@@ -1,0 +1,62 @@
+# Slice the original illustrations into pixel-aligned BGRA textures for the BNW UI.
+param([switch]$LandscapesOnly)
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Drawing
+$root = Split-Path -Parent $PSScriptRoot
+$art = Join-Path $root 'art'
+$ui = Join-Path $root 'ui'
+
+function Write-Dds($bitmap, $path) {
+    $rect = [Drawing.Rectangle]::new(0, 0, $bitmap.Width, $bitmap.Height)
+    $bits = $bitmap.LockBits($rect, [Drawing.Imaging.ImageLockMode]::ReadOnly,
+        [Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    try {
+        $bytes = New-Object byte[] ($bits.Stride * $bitmap.Height)
+        [Runtime.InteropServices.Marshal]::Copy($bits.Scan0, $bytes, 0, $bytes.Length)
+        $writer = [IO.BinaryWriter]::new([IO.File]::Create($path))
+        try {
+            $writer.Write([Text.Encoding]::ASCII.GetBytes('DDS '))
+            # DDS_HEADER and an ordinary 32-bit RGBA DDS_PIXELFORMAT.
+            $fields = @(124, 4111, $bitmap.Height, $bitmap.Width, $bits.Stride, 0, 0) +
+                @(0)*11 + @(32, 65, 0, 32, 16711680, 65280, 255, 4278190080, 4096, 0, 0, 0, 0)
+            foreach ($value in $fields) { $writer.Write([uint32]$value) }
+            $writer.Write($bytes)
+        } finally { $writer.Dispose() }
+    } finally { $bitmap.UnlockBits($bits) }
+}
+function Export-Sheet($source, $columns, $rows, $cellWidth, $cellHeight, $outWidth, $outHeight, $target, $single = -1) {
+    $image = [Drawing.Image]::FromFile((Join-Path $art $source))
+    $bitmap = [Drawing.Bitmap]::new($outWidth,$outHeight,[Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    $graphics = [Drawing.Graphics]::FromImage($bitmap)
+    try {
+        $graphics.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+        $graphics.PixelOffsetMode = [Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+        for ($i=0; $i -lt $columns * $rows; $i++) {
+            if ($single -ge 0 -and $i -ne $single) { continue }
+            $x=$i % $columns
+            $y=[math]::Floor($i / $columns)
+            $left=[math]::Round($image.Width * $x / $columns)
+            $top=[math]::Round($image.Height * $y / $rows)
+            $right=[math]::Round($image.Width * ($x+1) / $columns)
+            $bottom=[math]::Round($image.Height * ($y+1) / $rows)
+            $src=[Drawing.Rectangle]::new($left,$top,($right-$left),($bottom-$top))
+            if ($single -ge 0) { $x=0; $y=0 }
+            $dst=[Drawing.Rectangle]::new(($x*$cellWidth),($y*$cellHeight),$cellWidth,$cellHeight)
+            $graphics.DrawImage($image,$dst,$src,[Drawing.GraphicsUnit]::Pixel)
+        }
+        Write-Dds $bitmap (Join-Path $ui $target)
+    } finally { $graphics.Dispose(); $bitmap.Dispose(); $image.Dispose() }
+}
+Export-Sheet 'CHM_Landscapes.png' 5 2 128 128 1024 256 'CHM_Landscapes.dds'
+if ($LandscapesOnly) { return }
+Export-Sheet 'CHM_Categories.png' 4 4 128 128 512 512 'CHM_Categories.dds'
+Export-Sheet 'CHM_Categories.png' 4 4 32 32 128 128 'CHM_FamilyIcons.dds'
+foreach ($id in 'S1','S2','G1','G2','P1','P2') {
+    if (Test-Path -LiteralPath (Join-Path $art "CHM_$id.png")) {
+        Export-Sheet "CHM_$id.png" 5 3 128 128 1024 512 "CHM_$id.dds"
+    }
+}
+python (Join-Path $PSScriptRoot 'make_chm_controls.py')
+if ($LASTEXITCODE -ne 0) { throw 'Could not generate CHM controls' }
+python (Join-Path $PSScriptRoot 'make_chm_interface.py')
+if ($LASTEXITCODE -ne 0) { throw 'Could not generate the CHM interface skin' }

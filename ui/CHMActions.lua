@@ -1,0 +1,86 @@
+-- Action labels, immediate instructions and reasons to return later.
+local traditional=string.upper(Locale.GetCurrentLanguage().Type)=="ZH_HANT_HK"
+local function L(en,zh) return traditional and zh or en end
+local actions={
+ [165]={L("Pick a pantheon belief","選擇萬神殿信條"),L("Choose an available second pantheon belief.","點選仍可選擇的第二條萬神殿信條。"),L("Choose your first pantheon belief through the normal religion screen first.","請先在原版宗教介面選定第一條萬神殿信條。")},
+ [4]={L("Equip boots","裝備戰靴"),L("Click a land military unit to give it +1 Movement and +1 Sight immediately.","點選一支陸上軍事單位，立刻獲得 +1 移動力與 +1 視野。"),L("Train a land military unit to wear the boots. Settlers and Workers cannot wear them.","訓練一支陸上軍事單位就能裝備戰靴。開拓者和工人無法穿戴。")},
+ [268]={L("Hire army","徵召部隊"),L("Choose an allied city-state. The listed Gold price covers its entire army.","點選同盟城邦，支付所列金額徵召其軍隊。")},
+ [477]={L("Challenge rival","指定決鬥對手"),L("Choose a major civilization you are at war with.","選擇目前與你交戰的文明。")},
+ [664]={L("Mark unit","標記部隊"),L("Mark up to three units, then activate the Iron Curtain.","依序點選最多三支部隊，再點「啟動鐵幕」。")},
+ [670]={L("Remove augment","移除符文"),L("Choose the civilization and the public augment to remove.","點選目標文明名下要移除的已公開符文。")},
+ [5]={L("Claim tile","取得地塊"),L("Choose unowned land touching your border within 3 tiles of your capital. Click it on the map to claim it.","選擇與國境相鄰、距首都 3 格內的無主陸地，點一下即取得地塊。"),L("Look for unowned land beside your border and within 3 tiles of your capital.","尋找與國境相鄰且距首都 3 格內的無主陸地。")},
+ [10]={L("Survey terrain","勘察地形"),L("Click one of your land units to reveal the surrounding terrain and collect Gold.","點選己方陸上單位，揭露周圍地形並領取金幣。"),L("You need a land unit to survey from. A Settler or Worker can also do it.","需要一支陸上單位才能勘察。開拓者或工人也可以。")},
+ [15]={L("Train unit","訓練部隊"),L("Click the unit that gets the full XP. Your nearest other military unit within 2 tiles gets half automatically.","點選要獲得全額經驗值的軍事單位。兩格內最近的另一支己方軍事單位會自動獲得一半。"),L("Train or acquire a military unit to receive the XP. A second unit is optional.","需要一支軍事單位領取經驗值。附近沒有第二支部隊也能訓練。")},
+ [20]={L("Gain Influence","建立交情"),L("Choose a city-state you have met to gain 35 Influence.","點選已相遇的城邦，增加 35 影響力。"),L("Meet a city-state first.","先與一個城邦相遇。")},
+ [26]={L("Heal city","整備城市"),L("Restore a city to full health. It gains +1 Food, Culture and Production each turn.","點選一座城市，回復全部生命值，每回合 +1 糧食、文化與產能。"),L("A city at full health can still receive the yields.","滿血的城市也可獲得產出。")},
+ [27]={L("Mobilize city","城市動員"),L("For 10 turns this city can produce only military units, with +100% Production toward them.","選定城市在 10 回合內只能生產軍事單位，生產它們時產能 +100%。"),L("Found a city to mobilize.","先建立一座可動員的城市。")},
+ [28]={L("Teach third strike","傳授第三擊"),L("Click a land military unit to empower every third attack it makes against military units.","點選一支陸上軍事單位。它對軍事單位的每第三次攻擊會獲得戰力加成。"),L("Choose a land military unit that has not learned this ability.","需要一支尚未學過第三擊的陸上軍事單位。")},
+ [29]={L("Place beacon","設立烽火臺"),L("Click any unowned tile. Gain sight within 3 tiles until another civilization or city-state claims it.","點選任一無主地塊。獲得周圍 3 格視野，直到其他文明或城邦取得該格。"),L("Find a tile outside all borders.","尋找位於所有國境外的地塊。")},
+ [34]={L("Designate city","指定建設城"),L("Choose a city for +5 Production per turn and +30% Production toward ordinary buildings. It gives up World Wonders.","指定城市每回合 +5 產能，建造普通建築時 +30% 產能。該城無法建造世界奇觀。"),L("Choose a city with no World Wonder in its queue.","選擇生產佇列中沒有世界奇觀的城市。")},
+ [40]={L("Retrain archer","改訓弓兵"),L("Click an archery unit on land to convert it to the strongest eligible infantry you can train. It keeps its XP.","點選陸地上的弓兵系單位，改訓為目前可生產的最強免戰略資源步兵，保留經驗值。"),L("You need an archery unit on land and a city able to train resource-free infantry.","需要一支位於陸地的弓兵系單位，以及一座能生產免戰略資源步兵的城市。")},
+ [43]={L("Assign crew","派駐工班"),L("Click the city that gets the Production. The first assignment starts immediately. Later moves take effect at the start of your next turn.","點選要獲得產能的城市。首次派駐立即生效，改派則於下個己方回合開始時生效。"),L("The crew is already assigned here. Another city can receive it next turn.","工班已派駐此城。擁有其他城市後即可安排改派。")},
+ [47]={L("Mark technology","標記科技"),L("Mark a researchable technology. Then finish an ordinary building or military unit to gain research progress toward it.","標記目前可研究的科技，再完成一座普通建築或一支軍事單位，即可推進該科技。"),L("Choose an unmarked, researchable technology. A spent charge returns when you enter a new era.","選擇尚可標記且目前能研究的科技。次數用完後，進入新時代可再獲一次。")},
+ [50]={L("Gain Influence","拉攏城邦"),L("Click a city-state you have met to grant the one-time Influence bonus.","點選已相遇的城邦，立即提高與該城邦的影響力。"),L("Meet a city-state to grant your one-time Influence bonus.","與一個城邦相遇後，即可提高影響力。")},
+ [53]={L("Place luxury","發現奢侈資源"),L("Choose a city to place a random luxury within 3 tiles. Use different cities if you have two, or offer one placement to a declared friend.","選一座城市，在 3 格內隨機生成奢侈資源。有兩城須分開放置，也可將一份送給已宣友的文明。"),L("The city needs a legal empty tile within 3 tiles.","城市三格內須有合法空地。")},
+ [68]={L("Copy unit","複製部隊"),L("Click a non-nuclear land military unit to deploy a copy near your capital with 0 XP. Each class may be copied once.","點選非核陸上軍事單位，在首都附近部署一支零經驗的複製部隊。每種單位類別限一次。"),L("You need an unused unit class, its required strategic resources and space near your capital.","需要尚未複製過的單位類別、足夠的戰略資源，以及首都附近的部署空間。")},
+ [71]={L("Rush wonder","趕造奇觀"),L("Click a World Wonder under construction to finish it for the displayed Gold price.","點選建造中的世界奇觀，以畫面上的金額立即完工。"),L("Start a World Wonder in a city. You may rush one per era when you have enough Gold.","先在城市中開工建造世界奇觀。金幣足夠時，每個時代可趕造一次。")},
+ [75]={L("Transfer unit","調動部隊"),L("Click the row showing the unit and its destination city.","點選列有部隊及目的城市的那一行，即可調動。"),L("You need two cities, a land military unit in one, and a legal unblocked destination in the other.","需要兩座城市；一座有陸上軍事單位駐紮，另一座可讓該單位進駐。")},
+ [77]={L("Link cities","締結姊妹市"),L("Click the first city to reserve it, then click a different city to complete the link.","先點選第一座城市，再點選另一座城市，完成姊妹市連結。"),L("You need two different cities. You may reserve the first while waiting for the second.","需要兩座不同的城市。只有一城時也能先指定第一座。")},
+ [78]={L("Learn technology","取得科技"),L("Choose a technology known by a civilization you have met. Learn it immediately and receive its full research cost in Gold.","選擇已相遇文明擁有的科技，立即學會，並獲得相當於完整研究成本的金幣。"),L("Meet a civilization that knows a technology you do not.","先遇見擁有你尚未掌握之科技的文明。")},
+ [80]={L("Gain Influence","爭取城邦支持"),L("Click a known city-state that has not yet received this bonus.","點選已相遇且尚未領取此加成的城邦，提高影響力。"),L("Meet another city-state that has not already received this grant.","與另一個尚未獲得此援助的城邦相遇。")},
+ [82]={L("Copy building","複製建築"),L("Choose an ordinary building in your capital. All other eligible cities receive a maintenance-free copy immediately.","選擇首都擁有的普通建築。所有其他符合條件的城市立即各獲得一座免維護費的副本。"),L("Another city must be able to build it and must not already have it.","其他城市須能建造該首都建築，且尚未擁有。")},
+ [88]={L("Mark drop zone","標記空投區"),L("Click explored land. After two turns up to six troops land within two tiles and may act immediately.","點選已探索的陸地。兩回合後，最多六支部隊降落在標記兩格內，抵達即可行動。"),L("Choose an explored land tile.","選擇一格已探索的陸地。")},
+ [90]={L("Assign culture city","指定軍工城市"),L("Click the city that will convert empire Culture into extra military Production. Later assignments start next turn.","點選能把帝國文化轉為額外造兵產能的城市。首次指定立即生效，改派則於下個己方回合開始時生效。"),L("The current city keeps its assignment. Choose another city to receive it next turn.","目前指定的城市會繼續生效。擁有其他城市後，可安排下回合改派。")}
+}
+
+local steps={
+ activateShield={L("Activate Iron Curtain","啟動鐵幕"),L("Protect the marked units.","保護已標記部隊。")},
+ invite={L("Send invitation","送出邀請"),L("Offer this friend a random luxury. They choose a city with a legal placement.","向這位友邦贈送一種隨機奢侈資源。對方接受時自行指定有合法地塊的城市。")},
+ withdraw={L("Withdraw invite","撤回邀請"),L("Keep the reserved luxury placement for yourself.","收回原先保留的奢侈資源名額。")},
+ accept={L("Accept luxury","接受奢侈資源"),L("Place this luxury near the selected city.","在指定城市附近放置這份奢侈資源。")},
+ decline={L("Decline invite","婉拒邀請"),L("Return this luxury placement to the sender.","將這份奢侈資源名額退回給邀請人。")},
+ firstCity={L("Mark first city","指定第一城"),L("Choose the first city of the pair. You can add the second city later.","選擇第一座姊妹市。第二座可稍後指定。")},
+ secondCity={L("Link second city","連結第二城"),L("Choose another city to complete the pair and activate building copies.","點選另一座城市，完成連結並啟用建築複製。")},
+ reassign={L("Reassign next turn","預約改派"),L("Choose the city that should receive this effect at the start of your next turn.","選擇下個己方回合開始時要接手此效果的城市。")}
+}
+steps.keep={L("Keep assignment","維持原派駐"),L("Cancel the queued move and keep the current city.","取消預約改派，由目前的城市繼續接手。")}
+
+CHMActions={}
+local function entry(card,step) return steps[step] or actions[card] end
+function CHMActions.Label(card,step)
+    if CHMPoolSGActions and CHMPoolSGActions.Has(card) then return CHMPoolSGActions.Label(card) end
+    local item=entry(card,step)
+    return item and item[1] or ""
+end
+function CHMActions.Hint(card,step)
+    if CHMPoolSGActions and CHMPoolSGActions.Has(card) then return CHMPoolSGActions.Hint(card) end
+    local item=entry(card,step)
+    return item and item[2] or ""
+end
+function CHMActions.Empty(card)
+    if CHMPoolSGActions and CHMPoolSGActions.Has(card) then return CHMPoolSGActions.Hint(card) end
+    return actions[card] and actions[card][3] or ""
+end
+function CHMActions.Completed(card,targetLabel,step)
+    local text=CHMActions.Label(card,step)
+    return L("Completed · ","已完成 · ")..text..(targetLabel and targetLabel~="" and " · "..targetLabel or "")
+end
+function CHMActions.InvalidTile() return L("That tile cannot be chosen.","此地塊無法選取。") end
+function CHMActions.CurrentStep(card,actor)
+    if card==77 then return Game.ChmGetDetail(actor,77,0)<0 and "firstCity" or "secondCity" end
+    if (card==43 or card==90) and Game.ChmGetDetail(actor,card,0)>=0 then return "reassign" end
+end
+function CHMActions.MapHint(card)
+    if CHMPoolSGActions and CHMPoolSGActions.Has(card) then return CHMPoolSGActions.Hint(card) end
+    local text
+    if card==5 then text=L("Click unowned land beside your border, within 3 tiles of your capital, to claim it.","點選與國境相鄰且距首都三格內的無主陸地，即可取得。")
+    elseif card==29 then text=L("Click any unowned tile to place the beacon.","點選任一無主地塊設立烽火臺。")
+    else text=L("Click explored land to mark it. Troops land automatically after two turns.","點一下已探索的陸地。預告兩回合後，部隊會自動空降。") end
+    return text
+end
+function CHMActions.Step(card,t,o)
+    if card==664 and o==1 then return "activateShield" end
+    if card==53 then
+        if o>=200 then return "decline" elseif o>=100 then return "accept" elseif o>=0 then return "invite" elseif o==-2 then return "withdraw" end
+    end
+end

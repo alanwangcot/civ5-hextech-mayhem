@@ -1,0 +1,14 @@
+[Unit]
+Description=Hextech Mayhem diagnostic reports
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=chm-reports
+StateDirectoryMode=0700
+ExecStart=/usr/bin/python3 /srv/chm/service/reports.py /var/lib/chm-reports
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

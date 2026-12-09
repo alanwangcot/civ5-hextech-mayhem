@@ -1,0 +1,35 @@
+static void cityAndTradeCases() {
+    using namespace ChmSilverGold;owned.clear();GC.game.trade.m_aTradeConnections.clear();
+    CvCity cap{14,0,7},second{9,0,12},third{12,0,20},foreign{1,1,24};
+    CvPlayer& p=players[0];p= CvPlayer();p.cities={&cap,&second,&third};cap.capital=true;
+    CvPlot center,j1,j2,farJungle;cap.center=&center;
+    for(int id=0;id<8;++id)players[id].id=id;
+    assert(!Eligible(p,Boats));second.coastal=true;assert(Eligible(p,Boats) && Eligible(p,Merchant));
+    assert(!Eligible(p,Banana));p.banana=true;assert(Eligible(p,Banana));
+    assert(Eligible(p,Repair));p.policy.policies.insert(type("POLICY_CITIZENSHIP"));assert(!Eligible(p,Repair));p.policy.policies.clear();
+    cap.data.present.insert(type("BUILDING_PYRAMID"));assert(!Eligible(p,Repair));
+    GC.game.noBarb=true;assert(!Eligible(p,Camp));GC.game.noBarb=false;
+    farJungle.feat=type("FEATURE_JUNGLE");farJungle.purchaseOwner=0;farJungle.purchaseID=cap.id;GC.map.tile={&farJungle};
+    assert(!Eligible(p,Jungle));p.edu=true;assert(Eligible(p,Jungle));farJungle.owner=1;assert(!Eligible(p,Jungle));
+    pick(0,Granary);cap.buildings.insert("BUILDINGCLASS_GRANARY");
+    assert(CityYield(cap,YIELD_FOOD)==2 && CityYield(cap,YIELD_FAITH)==2);cap.religion.majority=0;assert(!CityYield(cap,YIELD_FOOD));cap.religion.majority=2;
+    pick(0,Seats);cap.buildings.insert("BUILDINGCLASS_LIBRARY");assert(!CityYield(cap,YIELD_SCIENCE));
+    cap.citizens.jobs[type("SPECIALIST_ENGINEER")]=2;assert(CityYield(cap,YIELD_SCIENCE)==2);
+    pick(0,Guilds);cap.citizens.guild[type("BUILDING_MUSICIANS_GUILD")]=2;
+    assert(CityYield(cap,YIELD_FOOD)==6 && CityYield(cap,YIELD_CULTURE)==4 && LocalHappiness(cap)==2);
+    pick(0,Workshop);assert(CityYield(cap,YIELD_GOLD)==6);
+    pick(0,Temples);cap.buildings.insert("BUILDINGCLASS_TEMPLE");cap.religion.followers=19;assert(CityYield(cap,YIELD_SCIENCE)==7);
+    pick(0,Roads);p.roads={second.id,third.id};assert(CityYield(cap,YIELD_PRODUCTION)==1 && CityYield(second,YIELD_FOOD)==1);
+    pick(0,Polar);held(0,Polar)->aux=1;p.era=3;cap.adjacency[type("TERRAIN_SNOW")]=1;cap.adjacency[type("TERRAIN_TUNDRA")]=2;
+    assert(CityYield(cap,YIELD_SCIENCE)==17); // (+3+2*2) snow + (+1+2) tundra, plus the library and temple.
+    pick(0,Jungle);cap.buildings.insert("BUILDINGCLASS_UNIVERSITY");j1.feat=j2.feat=type("FEATURE_JUNGLE");GC.map.tile={&j1,&j2};
+    cap.citizens.worked.insert(&j1);assert(CityYield(cap,YIELD_PRODUCTION)==1);cap.citizens.worked.insert(&j2);assert(CityYield(cap,YIELD_PRODUCTION)==2);
+    owned.clear();pick(0,Winds);pick(0,Business);
+    assert(TradeRange(p,DOMAIN_SEA,20)==25 && TradeRange(p,DOMAIN_LAND,20)==20);
+    GC.game.trade.m_aTradeConnections={{0,0,cap.position,0,second.position,0,DOMAIN_SEA},{1,0,foreign.position,0,cap.position,0,DOMAIN_SEA}};
+    assert(CityYield(cap,YIELD_GOLD)==4 && CityYield(cap,YIELD_SCIENCE)==2 && tradeYield(cap,-1,true)==2);
+    GC.game.trade.m_aTradeConnections.push_back(GC.game.trade.m_aTradeConnections[1]);
+    assert(CityYield(cap,YIELD_GOLD)==7 && CityYield(cap,YIELD_CULTURE)==4 && tradeYield(cap,-1,true)==4);
+    pick(0,Neighbors);p.diplomacy.friends.insert(1);assert(CityYield(cap,YIELD_GOLD)==9 && !CityYield(second,YIELD_GOLD));
+}
+

@@ -1,0 +1,236 @@
+#include <algorithm>
+#include <cassert>
+#include <cstdio>
+#include <cstdlib>
+#include <map>
+#include <set>
+#include <string>
+#include <vector>
+#include "../../native/prismatic/CHMPrismatic.h"
+
+using ChmEffects::Owned;
+typedef int BuildingClassTypes,BuildingTypes,PlayerTypes,BeliefTypes,ReligionTypes;
+const int RELIGION_PANTHEON=0,DOMAIN_LAND=0,MAX_MAJOR_CIVS=2,NUM_DIRECTION_TYPES=6,YIELD_PRODUCTION=1,NO_ROUTE=-1;
+typedef int DirectionTypes;
+typedef unsigned int uint;
+struct CvPlot {
+    int owner;
+    CvCity* city=NULL;
+    bool lake=false;
+    int getOwner() const {return owner;}
+    int getTeam() const {return owner;}
+    CvCity* getPlotCity() const {return city;}
+    bool isMountain() const {return false;}
+    bool isLake() const {return lake;}
+    int getFeatureType() const {return -1;}
+};
+static CvPlot* neighbors[6]={NULL,NULL,NULL,NULL,NULL,NULL};
+static CvPlot* plotDirection(int,int,int d) {return neighbors[d];}
+struct CvUnit {
+    int owner,id;
+    int getOwner() const {return owner;}
+    int getTeam() const {return owner;}
+    int getDomainType() const {return DOMAIN_LAND;}
+    int GetID() const {return id;}
+};
+struct Team {
+    bool war=false,met=false;
+    bool isAtWar(int) const {return war;}
+    bool isHasMet(int) const {return met;}
+};
+static Team teams[2];
+static Team& GET_TEAM(int id) {return teams[id];}
+struct Buildings {
+    std::set<int> founded;
+    int GetNumBuilding(int id) const {return (int)founded.count(id);}
+};
+struct Majority {
+    int religion=0;
+    int GetReligiousMajority() const {return religion;}
+};
+struct CvCity {
+    int index,x,owner=0,refresh=0,production=0,process=-1,perTurnHundredths=0;
+    bool connected=false;
+    Buildings buildings;
+    Majority majority;
+    int GetID() const {return index;}
+    int getX() const {return x;}
+    int getY() const {return 0;}
+    int getOwner() const {return owner;}
+    bool IsRouteToCapitalConnected() const {return connected;}
+    int getProductionProcess() const {return process;}
+    int getCurrentProductionDifferenceTimes100(bool ignoreFood,bool countOverflow) const {
+        assert(ignoreFood && !countOverflow);return perTurnHundredths;
+    }
+    const Buildings* GetCityBuildings() const {return &buildings;}
+    Majority* GetCityReligions() {return &majority;}
+    void UpdateReligion(int) {++refresh;}
+    void CreateBuilding(int id);
+};
+struct Beliefs {
+    std::vector<int> choices;
+    bool HasBelief(int id) const {return std::find(choices.begin(),choices.end(),id)!=choices.end();}
+    void AddBelief(int id) {assert(!HasBelief(id));choices.push_back(id);}
+};
+struct Religion {
+    int m_eReligion,m_eFounder;
+    Beliefs m_Beliefs;
+};
+typedef std::vector<Religion> ReligionList;
+struct CvCityConnections {
+    enum {HAS_WATER_ROUTE=2};
+    struct RouteInfo {int m_cRouteState=0;};
+    std::map<std::pair<int,int>,RouteInfo> routes;
+    uint GetIndexFromCity(CvCity* c) {return (uint)c->GetID();}
+    RouteInfo* GetRouteInfo(int a,int b) {return &routes[{a,b}];}
+};
+struct CvGameReligions {
+    ReligionList m_CurrentReligions;
+    std::vector<int> refreshed;
+    bool HasCreatedPantheon(int p) const {
+        for(const Religion& r:m_CurrentReligions) if(r.m_eReligion==0 && r.m_eFounder==p) return true;
+        return false;
+    }
+    std::vector<int> GetAvailablePantheonBeliefs() const {
+        std::vector<int> remaining;
+        for(int i=1;i<=5;++i) {
+            bool used=false;
+            for(const Religion& r:m_CurrentReligions) used=used || r.m_Beliefs.HasBelief(i);
+            if(!used) remaining.push_back(i);
+        }
+        return remaining;
+    }
+    void AddChmPantheon(int player,int belief);
+    void UpdateAllCitiesThisReligion(int religion) {refreshed.push_back(religion);}
+};
+struct CvPlayer {
+    int id,refresh=0;
+    std::vector<CvCity*> cities;
+    std::map<int,int> influence;
+    bool alive=true;
+    CvCityConnections connections;
+    std::set<int> connectedByRoad;
+    int getTeam() const {return id;}
+    bool isAlive() const {return alive;}
+    CvPlayer* GetCulture() {return this;}
+    void ChangeInfluenceOn(int p,int n) {influence[p]+=n;}
+    int GetID() const {return id;}
+    CvCity* firstCity(int* it) { *it=0;return cities.empty() ? NULL:cities[0]; }
+    const CvCity* getCapitalCity() const {return cities.empty() ? NULL:cities[0];}
+    CvCity* getCapitalCity() {return cities.empty() ? NULL:cities[0];}
+    CvCityConnections* GetCityConnections() {return &connections;}
+    bool IsCityConnectedToCity(CvCity*,CvCity* target,int,bool ignoreHarbors) {
+        assert(ignoreHarbors);return connectedByRoad.count(target->GetID())!=0;
+    }
+    CvCity* nextCity(int* it) {return ++*it<(int)cities.size() ? cities[*it]:NULL;}
+    void UpdateReligion() {++refresh;}
+};
+static CvPlayer players[2]={{0},{1}};
+static CvPlayer& GET_PLAYER(int p) {return players[p];}
+static int plotDistance(int x,int,int a,int) {return std::abs(x-a);}
+struct World {
+    std::map<std::pair<int,int>,Owned> items;
+    bool palace=false;int elapsed=25;
+    int getElapsedGameTurns() const {return elapsed;}
+    CvGameReligions religions;
+    World& getGame() {return *this;}
+    World& GetChmEffects() {return *this;}
+    CvGameReligions* GetGameReligions() {return &religions;}
+    Owned* Find(int p,int card) {
+        auto found=items.find(std::make_pair(p,card));return found==items.end() ? NULL : &found->second;
+    }
+    int getInfoTypeForString(const std::string& key) {
+        static const std::map<std::string,int> types={{"BUILDING_HYDRO_PLANT",11},{"BUILDING_SOLAR_PLANT",12},
+            {"BUILDING_NUCLEAR_PLANT",13},{"BUILDING_FORBIDDEN_PALACE",14},{"BUILDINGCLASS_FORBIDDEN_PALACE",15},{"FEATURE_OASIS",16},
+            {"PROCESS_CHM_ENTERTAINMENT",17}};
+        return types.at(key);
+    }
+    bool isBuildingClassMaxedOut(int id) const {assert(id==15);return palace;}
+} GC;
+namespace ChmCities { void GrantProduction(CvCity& c,int n) {c.production+=n;} }
+void CvCity::CreateBuilding(int id) {assert(id==14 && !GC.palace);GC.palace=true;buildings.founded.insert(id);}
+namespace ChmPrismatic {
+#include "PrismaticRules.inc"
+}
+#include "PantheonHook.inc"
+static Religion inheritPantheon(int ePlayer,int eBelief,int eBelief1) {
+    Religion kReligion={3,ePlayer};
+#include "InheritBelief.inc"
+    return kReligion;
+}
+static Owned& give(int p,int card) {
+    Owned& item=GC.items[std::make_pair(p,card)];item.player=p;item.card=card;item.target=-1;item.lastTurn=-1;return item;
+}
+int main() {
+    using namespace ChmPrismatic;
+    CvCity west{20,0}, middle{10,2}, east{30,4}, distant{6,12},foreign{4,1,1};
+    players[0].cities={&west,&middle,&east,&distant};players[1].cities={&foreign};
+    west.buildings.founded={11,12};east.buildings.founded={13};
+    assert(ProductionModifier(middle)==0);
+    give(0,Grid);
+    assert(ProductionModifier(middle)==60 && ProductionModifier(west)==0 && ProductionModifier(foreign)==0);
+    middle.buildings.founded={11};
+    assert(ProductionModifier(west)==30 && ProductionModifier(east)==0);
+    west.buildings.founded.clear();
+    assert(ProductionModifier(middle)==30);
+    players[0].cities={&west};west.buildings.founded={11};assert(ProductionModifier(west)==0);
+    players[0].cities={&west,&middle};
+    Owned& first=give(0,Palace);Owned& late=give(1,Palace);first.aux=late.aux=1;
+    players[1].cities.clear();
+    assert(mayClaimPalace(players[0]) && !mayClaimPalace(players[1]));
+    grantPalace(west,first);players[1].cities={&foreign};
+    assert(!mayClaimPalace(players[1]));
+    assert(!palaceAvailable() && west.buildings.GetNumBuilding(14)==1);
+    grantPalace(foreign,late);grantPalace(west,first);
+    assert(!late.aux && !first.aux && !foreign.buildings.GetNumBuilding(14));
+
+    Owned& echo=give(0,Pantheon);echo.charges=1;
+    Owned& other=give(1,Pantheon);other.charges=1;
+    assert(!CanUse(players[0],echo,2,0));
+    GC.religions.m_CurrentReligions={{0,0,{{1}}},{0,1,{{3}}},{7,0,{{1,10}}}};
+    west.majority.religion=0;middle.majority.religion=7;
+    assert(!CanUse(players[0],echo,1,0) && !CanUse(players[0],echo,2,1));
+    assert(CanUse(players[0],echo,2,0) && CanUse(players[1],other,2,0));
+    assert(Use(players[0],echo,2,0) && !Use(players[1],other,2,0) && !Use(players[0],echo,4,0));
+    assert(GC.religions.m_CurrentReligions[0].m_Beliefs.HasBelief(2));
+    assert(!GC.religions.m_CurrentReligions[1].m_Beliefs.HasBelief(2));
+    assert(GC.religions.m_CurrentReligions[2].m_Beliefs.HasBelief(2));
+    assert(west.refresh==1 && middle.refresh==0 && GC.religions.refreshed==std::vector<int>({7}));
+    assert(SecondBelief(0)==2 && SecondBelief(1)==-1);
+    Religion inherited=inheritPantheon(0,1,11);
+    assert(inherited.m_Beliefs.choices==std::vector<int>({1,2,11}));
+    assert(inheritPantheon(1,3,12).m_Beliefs.choices==std::vector<int>({3,12}));
+
+    give(0,Border);teams[1].war=true;
+    CvPlot neutral{-1},inside{0};CvUnit firstUnit{1,7},secondUnit{1,8};
+    assert(Stops(firstUnit,neutral,inside,false) && Stops(firstUnit,neutral,inside,false));
+    assert(Stops(firstUnit,neutral,inside,true) && !Stops(firstUnit,neutral,inside,true));
+    assert(!Stops(secondUnit,inside,inside,true) && Stops(secondUnit,neutral,inside,true));
+    ++GC.elapsed;assert(Stops(firstUnit,neutral,inside,true));
+    teams[1].war=false;assert(!Stops(secondUnit,neutral,inside,true));
+
+    give(0,Leap);give(0,FaithTour);
+    FaithPurchase(west,100);assert(west.production==25 && players[0].influence[1]==0);
+    teams[0].met=true;FaithPurchase(middle,207);
+    assert(middle.production==35 && players[0].influence[1]==103);
+    FaithPurchase(west,100);assert(west.production==25 && players[0].influence[1]==153);
+    ++GC.elapsed;FaithPurchase(west,83);
+    assert(west.production==45 && players[0].influence[1]==194 && players[0].influence[0]==0);
+
+    give(0,Canal);
+    CvPlot center{0,&west},lake{0};lake.lake=true;
+    assert(!CenterYield(center,0,YIELD_PRODUCTION));
+    neighbors[2]=&lake;
+    assert(CenterYield(center,0,YIELD_PRODUCTION)==1 && !CenterYield(center,0,7) && !CenterYield(center,1,YIELD_PRODUCTION));
+    Owned& sea=give(0,Harbor);
+    players[0].cities={&west,&middle,&east,&distant};
+    players[0].connections.routes[{20,10}].m_cRouteState=CvCityConnections::HAS_WATER_ROUTE;
+    middle.connected=east.connected=distant.connected=true;players[0].connectedByRoad={10,6};
+    UpdateSeaConnections(players[0]);assert(sea.usedTargets==std::vector<int>({10,30}));
+    east.connected=false;UpdateSeaConnections(players[0]);assert(sea.usedTargets==std::vector<int>({10}));
+    give(0,Circus);
+    west.process=middle.process=17;west.perTurnHundredths=1199;middle.perTurnHundredths=4650;
+    east.perTurnHundredths=4100;assert(Happiness(players[0])==12);
+    middle.process=-1;west.perTurnHundredths=1200;assert(Happiness(players[0])==3);
+    std::puts("P32 borders, P34 sea supply, P41 city center, P42 wonder, P43 happiness, P44/P46 faith, P45 pantheon and P60 power passed.");
+}

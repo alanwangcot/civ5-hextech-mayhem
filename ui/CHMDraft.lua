@@ -1,0 +1,1248 @@
+include("InstanceManager")
+include("FLuaVector")
+include("IconSupport")
+include("CHMActions")
+include("CHMPoolSGActions")
+print("Hextech Mayhem UI",ContextPtr:GetID(),Game.ChmGetBuildID and Game.ChmGetBuildID())
+
+local cards = InstanceManager:new("CHMCard", "Root", Controls.Cards)
+local rows = InstanceManager:new("CHMRow", "Row", Controls.Rows)
+local headers = InstanceManager:new("CHMPlayerHeader","HeaderRow",Controls.Rows)
+local targets = InstanceManager:new("CHMTargetCard","TargetRow",Controls.Rows)
+local tierKeys = {"SILVER", "GOLD", "PRISMATIC"}
+local stages = {"R1","R2","R3","R4","R5","R6","R7","R8"}
+local infantryCards = {[40]=true,[49]=true,[63]=true,[75]=true,[79]=true,[84]=true}
+local currentTab, actionCard, mapCard = "draft", nil, nil
+local overWorld=true
+local actor, shownRound, shownTurn = -1, 0, -1
+local confirmRemoval
+local actionRound
+local hasTargets=false
+local draw
+local active={}
+local PICK, REROLL, USE, DEV_GRANT = 1171,1172,1173,1174
+local pending, notice
+local draftLocks={}
+local loadScreenClosed=false
+-- A new hand announces its tier: each tier has its own, grander stinger (sounds/, tools/make_chm_sounds.py).
+local revealSounds={"AS2D_CHM_REVEAL_SILVER","AS2D_CHM_REVEAL_GOLD","AS2D_CHM_REVEAL_PRISMATIC"}
+local developer=Game.ChmIsDeveloper and Game.ChmIsDeveloper()
+local dev={tier=0,stage=0,page=1,query=""}
+local devRows=developer and InstanceManager:new("CHMDevCard","Row",Controls.Rows)
+-- Stock text colours closest to the silver, gold and prismatic card frames.
+local tierColors={"[COLOR_BUILDING_TEXT]","[COLOR_SELECTED_TEXT]","[COLOR_PLAYER_PURPLE_TEXT]"}
+
+local language = string.upper(Locale.GetCurrentLanguage().Type)=="ZH_HANT_HK" and "zh_Hant_HK" or "en_US"
+include(language=="en_US" and "CHM_English" or "CHM_TraditionalChinese")
+local function tr(key, ...)
+    if key:sub(1,12)=="TXT_KEY_CHM_" then
+        local value=CHMStrings[key]
+        if not value then return Locale.ConvertTextKey(key,...) end
+        if select("#",...)==0 then return value end
+        local args={...}
+        return (value:gsub("{(%d+)_[^}]+}",function(n) return tostring(args[tonumber(n)]) end))
+    end
+    return Locale.LookupLanguage(language,key)
+end
+local function ui(key, ...) return tr("TXT_KEY_CHM_UI_"..key, ...) end
+Controls.MapHint:SetText(ui("SELECT_PLOT"))
+Controls.DraftLabel:SetText(tr("TXT_KEY_CHM_DRAFT"))
+Controls.OwnedLabel:SetText(tr("TXT_KEY_CHM_OWNED"))
+Controls.LedgerLabel:SetText(tr("TXT_KEY_CHM_LEDGER"))
+Controls.CloseLabel:SetText(ui("CLOSE"))
+Controls.BackLabel:SetText(tr("TXT_KEY_CHM_OWNED"))
+Controls.Back:SetToolTipString(ui("BACK_TIP"))
+Controls.MapCancelLabel:SetText(ui("MAP_CANCEL"))
+Controls.LauncherLabel:SetText(ui("LAUNCHER"))
+Controls.Launcher:SetToolTipString(ui("TOGGLE_HINT"))
+Controls.DevTab:SetHide(not developer)
+local function cardCode(card)
+    return CHMCardCatalog[card].code
+end
+local function cardKey(card)
+    return "TXT_KEY_CHM_"..cardCode(card)
+end
+local function name(card) return tr(cardKey(card).."_NAME") end
+local function tierName(tier) return tr("TXT_KEY_CHM_TIER_"..tierKeys[tier+1]) end
+local function offer(card, round, prize, viewer, savedUnit)
+    local stage = stages[round]
+    if card == 56 and prize and prize > 0 then
+        local kind = ({"GOLD","PROD","FOOD","CULTURE","FAITH","SCIENCE"})[prize]
+        return tr("TXT_KEY_CHM_G26_PREVIEW", tr("TXT_KEY_CHM_G26_"..kind.."_"..stage))
+    end
+    if infantryCards[card] then
+        local unit = savedUnit or (viewer and Game.ChmGetInfantry and Game.ChmGetInfantry(viewer,card,round))
+        if unit then return tr(cardKey(card).."_PREVIEW_"..stage,tr(GameInfo.Units[unit].Description)) end
+    end
+    return tr(cardKey(card).."_HELP_"..stage)
+end
+local playtestNote=ui("PLAYTEST_NOTE")
+local function withPlaytestNote(card,text)
+    return CHMCardCatalog[card].playtest and (text.."[NEWLINE]"..playtestNote) or text
+end
+local function detailed(card, round) return withPlaytestNote(card,tr(cardKey(card).."_DETAIL_"..stages[round])) end
+-- Card copy runs from below the name to the frame's inner edge. Long copy first drops to the
+-- small font, then stops at a word with a hint; the card's tooltip always has the full text.
+local cardCopyBottom=354
+local function trimEnd(s)
+    local trimmed
+    repeat
+        trimmed=false
+        s=s:gsub("[%s,;:%.]+$","")
+        for _,mark in ipairs({"，","、","；","：","。"}) do
+            if s:sub(-#mark)==mark then s=s:sub(1,-#mark-1);trimmed=true end
+        end
+    until not trimmed
+    return s
+end
+local function fitCopy(view,text)
+    local top=math.max(239,215+view.Name:GetSizeY())
+    view.Help:SetOffsetY(top)
+    view.MoreHint:SetHide(true)
+    for _,font in ipairs({"TwCenMT16","TwCenMT14"}) do
+        view.Help:SetFontByName(font)
+        view.Help:SetText(text)
+        if view.Help:GetSizeY()<=cardCopyBottom-top then return end
+    end
+    view.MoreHint:SetHide(false)
+    local room=cardCopyBottom-top-view.MoreHint:GetSizeY()
+    -- Cut before a space or a CJK character, never inside [ICON_...] style markup.
+    local cuts,depth,i={},0,1
+    while i<=#text do
+        local b=text:byte(i)
+        if b==91 then depth=depth+1 elseif b==93 then depth=math.max(0,depth-1)
+        elseif depth==0 and (b==32 or b>=0xE3) and i>1 then cuts[#cuts+1]=i-1 end
+        i=i+1
+        while i<=#text and text:byte(i)>=0x80 and text:byte(i)<0xC0 do i=i+1 end
+    end
+    local low,high,best=1,#cuts,ui("ELLIPSIS")
+    while low<=high do
+        local middle=math.floor((low+high)/2)
+        local candidate=trimEnd(text:sub(1,cuts[middle]))..ui("ELLIPSIS")
+        view.Help:SetText(candidate)
+        if view.Help:GetSizeY()<=room then best=candidate;low=middle+1 else high=middle-1 end
+    end
+    view.Help:SetText(best)
+end
+local function playerLabel(id)
+    local civ = GameInfo.Civilizations[Players[id]:GetCivilizationType()]
+    local nick = Game.ChmGetPlayerLabel(id) or tostring(id)
+    return civ and (nick.."  /  "..tr(civ.ShortDescription)) or nick
+end
+local wonderRaces, wonderOwner, previousRaces = {}, nil, nil
+local wonderElapsed=0
+Controls.WonderTitle:SetText(name(269))
+local function notifyPlayer(player, title, text)
+    Players[player]:AddNotification(NotificationTypes.NOTIFICATION_GENERIC,text,title,-1,-1,-1)
+end
+local function racePosition(ours, theirs)
+    if ours<0 or theirs<0 then return "RACE_UNKNOWN",0 end
+    local delta=theirs-ours
+    if delta==0 then return "RACE_TIED",0 end
+    return delta>0 and "RACE_AHEAD" or "RACE_BEHIND", math.abs(delta)
+end
+-- English uses the key's _ONE form for a single turn.
+local function counted(key, n, ...)
+    if language=="en_US" and n==1 then return ui(key.."_ONE",n,...) end
+    return ui(key,n,...)
+end
+local function refreshWonderTracker()
+    if not Game.ChmGetWonderRaces then return end
+    local player=Game.GetActivePlayer()
+    if wonderOwner~=player then previousRaces=nil;wonderOwner=player end
+    local byWonder, ordered={},{}
+    for _,entry in ipairs(Game.ChmGetWonderRaces()) do
+        local race=byWonder[entry.building]
+        if not race then
+            race={building=entry.building,rivals={}}
+            byWonder[entry.building]=race;ordered[#ordered+1]=race
+        end
+        if entry.player==player then race.turns=entry.turns
+        else race.rivals[#race.rivals+1]=entry end
+    end
+    wonderRaces=ordered
+    local lines, statuses, alerts={},{},{}
+    for _,race in ipairs(ordered) do
+        local wonder=tr(GameInfo.Buildings[race.building].Description)
+        local closest
+        for _,rival in ipairs(race.rivals) do
+            local key, turns=racePosition(race.turns,rival.turns)
+            local id=race.building..":"..rival.player
+            statuses[id]=key
+            if previousRaces and previousRaces[id]~=key then
+                alerts[#alerts+1]=ui("RACE_VS",wonder,playerLabel(rival.player),counted(key,turns))
+            end
+            if not closest or (rival.turns>=0 and (closest.turns<0 or rival.turns<closest.turns)) then closest=rival end
+        end
+        local eta=race.turns>=0 and counted("RACE_ETA",race.turns) or ui("RACE_STALLED")
+        local summary=ui("RACE_NO_RIVALS")
+        if closest then
+            local key, turns=racePosition(race.turns,closest.turns)
+            summary=counted(key,turns)
+        end
+        lines[#lines+1]=ui("RACE_TRACKER_LINE",wonder,eta,summary)
+    end
+    previousRaces=statuses
+    Controls.WonderTracker:SetHide(#lines==0 or mapCard~=nil)
+    local text=table.concat(lines,"[NEWLINE]")
+    if Controls.WonderLines:GetText()~=text then
+        Controls.WonderLines:SetText(text)
+        Controls.WonderStack:CalculateSize()
+        Controls.WonderStack:ReprocessAnchoring()
+        local height=math.min(126,Controls.WonderLines:GetSizeY()+4)
+        Controls.WonderScroll:SetSizeY(height)
+        Controls.WonderScroll:CalculateInternalSize()
+        Controls.WonderTracker:SetSizeY(height+30)
+    end
+    for _,message in ipairs(alerts) do notifyPlayer(player,name(269),message) end
+end
+GameEvents.ChmRewardReceived.Add(function(player,card,kind,amount,unit)
+    if player~=Game.GetActivePlayer() then return end
+    local title=CHMCardCatalog[card] and name(card) or tr("TXT_KEY_CHM_TITLE")
+    local reward=kind==0 and ui("REWARD_UNITS",amount,tr(GameInfo.Units[unit].Description)) or ui("REWARD_GOLD",amount)
+    local message=CHMCardCatalog[card] and ui("REWARD_FROM_AUGMENT",title,reward) or ui("REWARD_RECEIVED",reward)
+    notifyPlayer(player,title,message)
+end)
+-- Players rarely read grid coordinates, so a unit is placed by its nearest city.
+local function unitLabel(unit)
+    local tile=unit:GetPlot()
+    local x,y=tile:GetX(),tile:GetY()
+    local where,nearest="("..x..", "..y..")",nil
+    for city in Players[actor]:Cities() do
+        local d=Map.PlotDistance(x,y,city:GetX(),city:GetY())
+        if not nearest or d<nearest then
+            nearest=d
+            where=d==0 and ui("IN_CITY",city:GetName()) or counted("TILES_FROM",d,city:GetName())
+        end
+    end
+    return tr(GameInfo.Units[unit:GetUnitType()].Description).."  ·  "..where
+end
+-- The unit selected on the map comes first: select it, then open the action.
+local function ownUnits(p)
+    local head=UI.GetHeadSelectedUnit()
+    local selected=head and head:GetOwner()==actor and head:GetID()
+    local list={}
+    for unit in p:Units() do
+        if unit:GetID()==selected then table.insert(list,1,unit) else list[#list+1]=unit end
+    end
+    return list,selected
+end
+-- Map picks outline tiles in a highlight style no stock screen uses, so clearing it touches only ours.
+local mapStyle="TempBorder"
+local mapColors={candidate=Vector4(0.42,0.86,0.8,1),valid=Vector4(1,0.84,0.38,1),invalid=Vector4(0.95,0.3,0.24,1)}
+local candidates,hovered,mapBack={},nil,nil
+local function mapOption(card) return card==88 and -1 or 0 end
+local function outline(index,color)
+    local tile=Map.GetPlotByIndex(index)
+    Events.SerialEventHexHighlight(ToHexFromGrid(Vector2(tile:GetX(),tile:GetY())),color~=nil,color or mapColors.valid,mapStyle)
+end
+local function leaveMap()
+    if mapCard then Events.ClearHexHighlightStyle(mapStyle) end
+    mapCard,mapBack,candidates,hovered=nil,nil,{},nil
+    Controls.MapMode:SetHide(true)
+end
+local function setMapHint(text)
+    Controls.MapHint:SetText(text)
+    Controls.MapMode:SetSizeY(math.max(64,Controls.MapHint:GetSizeY()+42))
+end
+local function clearStatus() Controls.Status:SetText("") end
+local function hide()
+    Controls.Shade:SetHide(true)
+    leaveMap()
+    notice=nil
+    Controls.WonderTracker:SetHide(#wonderRaces==0)
+end
+local function show(tab)
+    if not Game.ChmGetDraft then return end
+    leaveMap()
+    currentTab, actionCard = tab, nil
+    notice=nil
+    Controls.WonderTracker:SetHide(#wonderRaces==0)
+    Controls.Shade:SetHide(false)
+    clearStatus()
+    draw()
+end
+local function togglePanel()
+    if not Controls.Shade:IsHidden() or mapCard then hide();return end
+    local id=Game.GetActivePlayer()
+    if id<0 or not Game.ChmGetDraft then return end
+    local current=Game.ChmGetDraft(id)
+    show(current and current.locked==0 and "draft" or "owned")
+end
+local plotTargets = {[5]=true,[29]=true}
+-- Picks whose tiles sit within this range of your cities are outlined up front. For picks anywhere
+-- on the map (a beacon, a drop zone) the tile under the cursor alone shows whether it can be chosen.
+local nearbyPicks = {[5]=3,[486]=3,[506]=4}
+-- fromList: the pick was started from a target list, so cancelling returns to that list.
+local function mapPick(card,fromList)
+    leaveMap()
+    currentTab,actionCard,mapCard,mapBack="targets",card,card,fromList and card or nil
+    notice=nil
+    Controls.Shade:SetHide(true)
+    Controls.MapMode:SetHide(false)
+    Controls.WonderTracker:SetHide(true)
+    local family=CHMCardCatalog[card].family
+    Controls.MapEmblem:SetTextureOffsetVal((family%4)*32,math.floor(family/4)*32)
+    Controls.MapTitle:SetText(CHMActions.Label(card).."  ·  "..name(card))
+    setMapHint(CHMActions.MapHint(card))
+    local range=nearbyPicks[card]
+    if not range then return end
+    for city in Players[actor]:Cities() do
+        local x,y=city:GetX(),city:GetY()
+        for dx=-range,range do for dy=-range,range do
+            local tile=Map.PlotXYWithRangeCheck(x,y,dx,dy,range)
+            local index=tile and tile:GetPlotIndex()
+            if index and not candidates[index] and Game.ChmCanUse(card,index,mapOption(card)) then
+                candidates[index]=true
+                outline(index,mapColors.candidate)
+            end
+        end end
+    end
+end
+local function markedDrop(card)
+    return card==88 and Game.ChmGetDetail(actor,88,0)>=0
+end
+local function manualAction(card)
+    return active[card] and Game.ChmGetRemaining(actor,card)>0 and not markedDrop(card)
+end
+-- A normal pick may also have been granted for testing. Its actual reward
+-- keeps the original strength, while the numbered shortcut follows the draft.
+local function ownedEvents()
+    local list,byCard={},{}
+    for _,e in ipairs(Game.ChmGetHistory()) do
+        if e.player==actor and (e.action=="pick" or e.action=="auto" or e.action=="bonus") then
+            list[#list+1]={card=e.card,round=e.powerRound or e.round,prize=e.prize,unit=e.unit,shortcut=e.action~="bonus" and e.round or nil}
+            byCard[e.card]=list[#list]
+        end
+    end
+    if developer then
+        for _,g in ipairs(Game.ChmGetDevGrants()) do
+            local e=byCard[g.card]
+            if not e then
+                e={card=g.card}
+                list[#list+1]=e
+            end
+            e.round,e.prize,e.unit,e.test=g.round,g.prize,g.unit,true
+        end
+    end
+    return list
+end
+-- Another augment or an invitation still waits for this player after using card.
+local function waitingElsewhere(card)
+    for _,e in ipairs(ownedEvents()) do if e.card~=card and manualAction(e.card) then return true end end
+    for from=0,GameDefines.MAX_MAJOR_CIVS-1 do if Game.ChmGetDetail(from,53,0)==actor then return true end end
+    return false
+end
+local function openTargets(card)
+    confirmRemoval=nil
+    leaveMap()
+    currentTab,actionCard="targets",card
+    notice=nil
+    if Game.ChmCanAct() and not pending and
+       ((card==88 and not markedDrop(card)) or card==29 or (card==5 and Players[actor]:GetNumCities()>0)) then
+        mapPick(card)
+        return
+    end
+    actionRound=nil
+    for _,e in ipairs(ownedEvents()) do
+        if e.card==card then actionRound=e.round;break end
+    end
+    Controls.Shade:SetHide(false)
+    draw()
+end
+local function showAvailableTargets(card)
+    openTargets(card)
+    if not mapCard and not hasTargets then hide() end
+end
+local function addTarget(lead,body,callback,tip,info)
+    local view=targets:GetInstance()
+    local detail=info or {}
+    local icon=detail.icon
+    local family=CHMCardCatalog[actionCard].family
+    view.TargetArt:SetTexture("CHM_TargetIcons.dds")
+    view.TargetArt:SetTextureOffsetVal(family%4*64,math.floor(family/4)*64)
+    if icon then IconHookup(icon.PortraitIndex,64,icon.IconAtlas,view.TargetArt) end
+    view.TargetName:SetText(body)
+    view.Compare:SetText(detail.compare or "")
+    view.Compare:SetHide(not detail.compare)
+    view.TargetHelp:SetText(detail.help or "")
+    view.TargetHelp:SetHide(not detail.help)
+    view.Action:SetText(callback and lead or "")
+    view.TargetRow:SetDisabled(not callback or pending~=nil)
+    view.TargetRow:SetToolTipString(tip or (callback and CHMActions.Hint(actionCard,detail.step) or detail.help) or "")
+    view.TargetRow:RegisterCallback(Mouse.eLClick,callback or function() end)
+    view.TargetCopy:CalculateSize()
+    local height=math.max(84,view.TargetCopy:GetSizeY()+18)
+    view.TargetRow:SetSizeY(height)
+    view.TargetBack:SetSizeY(height)
+    view.TargetEdge:SetSizeY(height)
+    view.TargetHover:SetSizeY(height)
+    return view
+end
+-- A row with a callback reads as a button: the verb on a plate, its shortcut beneath and a gold
+-- edge. Other rows show their status and do not react to the mouse.
+local function addRow(lead,body,callback,tip,card,key)
+    if currentTab=="targets" then return addTarget(lead,body,callback,tip) end
+    local row=rows:GetInstance()
+    row.Emblem:SetHide(not card)
+    if card then
+        local family=CHMCardCatalog[card].family
+        row.Emblem:SetTextureOffsetVal((family%4)*32,math.floor(family/4)*32)
+    end
+    local action=callback~=nil
+    row.Lead:SetHide(action)
+    row.Lead:SetText(action and "" or lead)
+    row.Plate:SetHide(not action)
+    row.PlateHover:SetHide(not action)
+    row.ReadyEdge:SetHide(not action)
+    row.Shortcut:SetHide(not key)
+    row.Shortcut:SetText(key or "")
+    local left=row.Lead:GetSizeY()
+    if action then
+        row.PlateLabel:SetText(lead)
+        local plate=math.max(30,row.PlateLabel:GetSizeY()+10)
+        local lift=key and 9 or 0
+        for _,c in ipairs({row.Plate,row.PlateHover}) do c:SetSizeY(plate);c:SetOffsetY(-lift) end
+        row.Shortcut:SetOffsetY(math.floor(plate/2)-lift+10)
+        left=plate+(key and 18 or 0)
+    end
+    row.Body:SetText(body)
+    local height=math.max(48,row.Body:GetSizeY()+12,left+12)
+    row.Row:SetSizeY(height)
+    row.Back:SetSizeY(height-1)
+    row.ReadyEdge:SetSizeY(height-1)
+    row.Row:SetToolTipString(tip or "")
+    row.Row:RegisterCallback(Mouse.eLClick, callback or function() end)
+end
+local function use(card,target,option,label,step)
+    if pending then return end
+    if not Game.ChmCanUse(card,target,option) then
+        draw()
+        Controls.Status:SetText(ui("REJECTED").."  "..CHMActions.Empty(card))
+        return
+    end
+    local revision=Game.ChmGetUseRevision(actor)
+    pending={player=actor,command=USE,a=card,b=target,c=option,d=revision,label=label,step=step or CHMActions.Step(card,target,option)}
+    if card==4 and not label then
+        local unit=Players[actor]:GetUnitByID(target)
+        pending.label=unitLabel(unit)
+    end
+    notice=nil
+    draw()
+    if not Game.ChmSubmitUse(card,target,option,revision) then
+        pending=nil
+        notice=ui("REJECTED")
+        if mapCard==card then setMapHint(notice.."  "..CHMActions.MapHint(card)) end
+        draw()
+    end
+end
+-- The clock starts when this player first sees the hand. A carried hand or a
+-- reroll keeps the original clock, even if another tab was open in between.
+local function stepDraftLocks(delta)
+    local refresh=false
+    for id,lock in pairs(draftLocks) do
+        local before=math.ceil(lock.left)
+        -- The first frame delta can include time spent loading the map.
+        if lock.fresh then lock.fresh=false else lock.left=math.max(0,lock.left-delta) end
+        if id==actor and math.ceil(lock.left)~=before then refresh=true end
+    end
+    wonderElapsed=wonderElapsed+delta
+    if wonderElapsed>=1 then wonderElapsed=0;refreshWonderTracker() end
+    if refresh and currentTab=="draft" then draw() end
+end
+local function startDraftLock(player,round)
+    local lock={round=round,left=2,fresh=true}
+    draftLocks[player]=lock
+    return lock
+end
+local function sendDraft(slot,reroll,displayed)
+    local lock=draftLocks[actor]
+    if pending or (lock and lock.round==displayed.round and lock.left>0) or displayed.locked~=0 then return end
+    if reroll and (not displayed.canReroll or displayed.slots[slot].rerolled) then return end
+    pending={player=actor,command=reroll and REROLL or PICK,a=displayed.round,b=slot,c=displayed.revision,d=0,card=displayed.slots[slot].card}
+    notice=nil
+    draw()
+    local submit=reroll and Game.ChmSubmitReroll or Game.ChmSubmitPick
+    if not submit(displayed.round,slot,displayed.revision) then pending=nil;notice=ui("REJECTED");draw() end
+end
+local function drawOffers(draft)
+    if not draft then Controls.Status:SetText(ui("WAIT")); return end
+    local lock=draftLocks[actor]
+    if draft.locked==0 and (not lock or lock.round~=draft.round) then
+        lock=startDraftLock(actor,draft.round)
+    end
+    if draft.locked==0 and loadScreenClosed and not lock.announced and Game.ChmCanAct() then
+        lock.announced=true
+        Events.AudioPlay2DSound(revealSounds[draft.tier+1])
+    end
+    local reading=draft.locked==0 and lock.left>0
+    Controls.Subhead:SetText(ui("ROUND",draft.round,#Game.ChmGetRoundTurns()).."  ·  "..tierName(draft.tier).."  ·  "..ui("TURN",draft.turn))
+    if draft.locked==0 and draft.turn<Game.GetElapsedGameTurns() then
+        Controls.Status:SetText(ui("CARRIED_PICK"))
+    end
+    local tested={}
+    if developer then
+        for _,grant in ipairs(Game.ChmGetDevGrants()) do tested[grant.card]=true end
+    end
+    for slot,entry in ipairs(draft.slots) do
+        local index=slot
+        local view=cards:GetInstance()
+        local card=entry.card
+        local info=CHMCardCatalog[card]
+        local cell=info.cell
+        view.Frame:SetTexture("CHM_Frame"..draft.tier..".dds")
+        view.Art:SetTexture(info.texture)
+        view.Art:SetTextureOffsetVal((cell%5)*128,math.floor(cell/5)*128)
+        view.PlaytestNote:SetText(ui("PLAYTEST_TAG"))
+        view.PlaytestMarker:SetHide(not info.playtest)
+        view.Name:SetText(name(card))
+        view.Family:SetText(ui("F"..info.family))
+        view.MoreHint:SetText(ui("MORE_ON_HOVER"))
+        fitCopy(view,tested[card] and draft.locked==0 and ui("DEV_OVERLAP") or offer(card,draft.powerRound or draft.round,entry.prize,actor))
+        view.Choose:SetToolTipString(detailed(card,draft.powerRound or draft.round))
+        view.Prism:SetHide(draft.tier~=2)
+        view.Selected:SetHide(draft.locked~=card)
+        local canAct=Game.ChmCanAct()
+        view.Choose:SetDisabled(reading or not canAct or pending~=nil or draft.locked~=0)
+        -- Once a card is chosen, the others step back.
+        view.Choose:SetAlpha((draft.locked~=0 and draft.locked~=card) and 0.55 or 1)
+        view.Choose:RegisterCallback(Mouse.eLClick,function() sendDraft(index,false,draft) end)
+        local canActivate=draft.locked==card and manualAction(card)
+        local shuffleOff=reading or not canAct or pending~=nil or (not canActivate and (not draft.canReroll or entry.rerolled or draft.locked~=0))
+        view.Shuffle:SetDisabled(shuffleOff)
+        -- An unavailable reroll looks unavailable; the chosen card's label stays bright.
+        view.Shuffle:SetAlpha((shuffleOff and draft.locked~=card) and 0.45 or 1)
+        local label=""
+        if canActivate then label=CHMActions.Label(card)
+        elseif draft.locked==card then label=ui("CHOSEN")
+        elseif entry.rerolled then label=ui("SPENT") end
+        view.ShuffleText:SetText(label)
+        view.RerollLabel:SetText(ui("REROLL"))
+        view.RerollContent:SetHide(label~="")
+        view.RerollContent:CalculateSize()
+        view.RerollContent:ReprocessAnchoring()
+        view.ShuffleText:SetHide(label=="")
+        view.Shuffle:SetToolTipString(label~="" and label or (draft.canReroll and ui("REROLL_SLOT",index) or ui("NO_FRESH_REROLL")))
+        view.Shuffle:RegisterCallback(Mouse.eLClick,function()
+            if canActivate then openTargets(card) else sendDraft(index,true,draft) end
+        end)
+    end
+    Controls.Cards:CalculateSize()
+    Controls.Cards:ReprocessAnchoring()
+end
+local function ledgerColumnPair(left,right,list,grantByCard)
+    left:DestroyAllChildren()
+    right:DestroyAllChildren()
+    local split=math.ceil(#list/2)
+    for index,event in ipairs(list) do
+        local row={}
+        ContextPtr:BuildInstanceForControl("CHMLedgerPick",row,index<=split and left or right)
+        local card=event.card
+        local reward=grantByCard[card] or event
+        local power=reward.powerRound or reward.round
+        local tip=detailed(card,power)
+        if (card==56 and reward.prize and reward.prize>0) or (infantryCards[card] and reward.unit) then
+            tip=offer(card,power,reward.prize,nil,reward.unit).."[NEWLINE]"..tip
+        end
+        row.Caption:SetText(tierColors[event.tier+1]..tierName(event.tier).."[ENDCOLOR]  ·  "..name(card))
+        row.Hover:SetSizeY(math.max(20,row.Caption:GetSizeY()))
+        row.Hover:SetToolTipString(tip)
+    end
+    left:CalculateSize()
+    right:CalculateSize()
+    return math.max(left:GetSizeY(),right:GetSizeY())
+end
+local function drawLedger()
+    local picks={}
+    for _,event in ipairs(Game.ChmGetHistory()) do
+        if event.action=="pick" or event.action=="auto" or event.action=="bonus" then
+            local list=picks[event.player]
+            if not list then list={};picks[event.player]=list end
+            list[#list+1]=event
+        end
+    end
+    local function renderPlayer(id)
+        local list=picks[id]
+        local grants=developer and Game.ChmGetDevGrants(id) or {}
+        if not list and not Players[id]:IsAlive() and #grants==0 then return end
+        local header=headers:GetInstance()
+        local civ=GameInfo.Civilizations[Players[id]:GetCivilizationType()]
+        header.Leader:SetText(Game.ChmGetPlayerLabel(id))
+        header.Civilization:SetText(tr(civ.ShortDescription))
+        header.Crest:SetHide(false)
+        header.CrestBG:SetHide(false)
+        CivIconHookup(id,32,header.Crest,header.CrestBG,header.CrestShadow,false,true)
+        local count=list and #list or 0
+        header.PickCount:SetText(ui("PICK_COUNT",count,#Game.ChmGetRoundTurns()))
+        header.NoPicks:SetText(ui("NO_PICKS"))
+        header.NoPicks:SetHide(count>0)
+        local grantByCard={}
+        for _,grant in ipairs(grants) do grantByCard[grant.card]=grant end
+        local pickHeight=ledgerColumnPair(header.FirstPicks,header.MorePicks,list or {},grantByCard)
+        if count==0 then pickHeight=header.NoPicks:GetSizeY() end
+        header.Identity:CalculateSize()
+        header.DevPicks:SetHide(#grants==0)
+        header.FirstGrants:SetHide(#grants==0)
+        header.MoreGrants:SetHide(#grants==0)
+        if #grants>0 then
+            header.DevPicks:SetOffsetY(pickHeight+16)
+            header.DevPicks:SetText(ui("DEV_PUBLIC",#grants))
+            pickHeight=pickHeight+8+header.DevPicks:GetSizeY()
+            header.FirstGrants:SetOffsetY(10+pickHeight)
+            header.MoreGrants:SetOffsetY(10+pickHeight)
+            pickHeight=pickHeight+ledgerColumnPair(header.FirstGrants,header.MoreGrants,grants,grantByCard)
+        end
+        local height=math.max(68,header.Identity:GetSizeY()+16,pickHeight+20)
+        header.HeaderRow:SetSizeY(height)
+        header.HeaderEdge:SetSizeY(height)
+    end
+    renderPlayer(actor)
+    for id=0,GameDefines.MAX_MAJOR_CIVS-1 do if id~=actor then renderPlayer(id) end end
+end
+for _,id in ipairs({4,5,10,15,20,26,27,28,29,
+                    34,40,43,47,50,53,68,71,75,77,78,80,82,88,90,165,268,477,664,670,482,486,495,498,506,510,515}) do active[id]=true end
+local passiveBalance={
+    [1]="PURCHASES",[2]="GROWTHS",[8]="BUILDS",[17]="PURCHASES",[19]="KILLS",
+    [22]="UPGRADE_GOLD",[33]="GROWTHS",[54]="NEXT_UNITS",[59]="UPGRADES",[74]="REVIVES",[76]="NEXT_UNITS",[79]="KILLS"
+}
+local productionBalance={[3]=true,[23]=true,[56]=true}
+local cityTargets={[26]=true,[27]=true,[34]=true,[43]=true,[77]=true,[90]=true}
+local function ownedStatus(card,left)
+    if passiveBalance[card] then return ui(passiveBalance[card],left) end
+    if card==27 and left==0 then
+        local turns=Game.ChmGetDetail(actor,card,3)
+        if turns>0 then return counted("DRILL_TURNS",turns) end
+    end
+    if card==39 and left>0 then return ui("PYRAMID_PENDING") end
+    if card==71 then return ui("PER_ERA") end
+    if card==75 then return ui("TURN_USES",left) end
+    if card==43 or card==90 then return ui("REASSIGN") end
+    if card==88 and left>0 and markedDrop(card) then
+        local turn=Game.ChmGetDetail(actor,88,1)
+        return Game.GetGameTurn()<turn and ui("DROP_READY",turn) or ui("DROP_WAITING")
+    end
+    return left>0 and active[card] and ui("CREDITS",left) or ui("GAINED")
+end
+local function shortcut(round) return "Ctrl+Shift+"..tostring(round) end
+local function updateLauncher()
+    local lines={ui("TOGGLE_HINT")}
+    local hand=Game.ChmGetDraft(actor)
+    local waiting=hand and hand.locked==0
+    if waiting then lines[#lines+1]=ui("PICKS") end
+    for _,e in ipairs(Game.ChmGetHistory()) do
+        if e.player==actor and (e.action=="pick" or e.action=="auto" or e.action=="bonus") and manualAction(e.card) then
+            lines[#lines+1]=shortcut(e.round).."   "..name(e.card)
+        end
+    end
+    for from=0,GameDefines.MAX_MAJOR_CIVS-1 do
+        if Game.ChmGetDetail(from,53,0)==actor then lines[#lines+1]=ui("INVITATION");break end
+    end
+    Controls.LauncherSignal:SetHide(#lines==1)
+    local turns=Game.ChmGetRoundTurns()
+    lines[#lines+1]=ui("DRAFT_TIMETABLE",table.concat(turns,", "))
+    if developer then lines[#lines+1]=ui("DEV_TOGGLE") end
+    Controls.Launcher:SetToolTipString(table.concat(lines,"[NEWLINE]"))
+end
+local function drawOwned()
+    local events=ownedEvents()
+    local any=false
+    -- Invitations and usable actions come first, in the order drawn; everything else follows.
+    local first,later,waiting={},{},0
+    local function queue(lead,body,callback,tip,card,key,invitation)
+        local list=(callback or invitation) and first or later
+        list[#list+1]={lead=lead,body=body,callback=callback,tip=tip,card=card,key=key}
+    end
+    for sender=0,GameDefines.MAX_MAJOR_CIVS-1 do
+        local from=sender
+        if Game.ChmGetDetail(from,53,0)==actor then
+            any=true
+            waiting=waiting+1
+            if not Game.ChmCanAct() then
+                queue(ui("INVITATION"),playerLabel(from).."  ·  "..ui("YOUR_TURN_ACTION"),nil,nil,53,nil,true)
+            else
+                for city in Players[actor]:Cities() do
+                    local id,cityName=city:GetID(),city:GetName()
+                    if Game.ChmCanUse(53,id,100+from) then
+                        queue(CHMActions.Label(53,"accept"),ui("ACCEPT_IN",playerLabel(from),cityName),function() use(53,id,100+from,cityName) end,nil,53)
+                    end
+                end
+                if Game.ChmCanUse(53,-1,200+from) then
+                    queue(CHMActions.Label(53,"decline"),ui("DECLINE_FROM",playerLabel(from)),function() use(53,-1,200+from,playerLabel(from)) end,nil,53)
+                end
+            end
+        end
+    end
+    for i=#events,1,-1 do
+        local e=events[i]
+        any=true
+        local card=e.card
+        local left=Game.ChmGetRemaining(actor,card)
+        local body=name(card)
+        if productionBalance[card] then
+            local bank=Game.ChmGetDetail(actor,card,2)
+            if bank>0 then body=body.."  ·  "..ui("BANKED_PROD",bank/100) end
+        end
+        if card==47 then
+            local tech=Game.ChmGetDetail(actor,card,0)
+            if tech>=0 then body=body.."  ·  "..tr(GameInfo.Technologies[tech].Description) end
+        elseif cityTargets[card] then
+            for field=0,(card==77 and 1 or 0) do
+                local id=Game.ChmGetDetail(actor,card,field)
+                local city=id>=0 and Players[actor]:GetCityByID(id)
+                if city then body=body.."  ·  "..city:GetName() end
+            end
+        end
+        local ready=manualAction(card)
+        local label=ownedStatus(card,left)
+        if ready then
+            waiting=waiting+1
+            local step=CHMActions.CurrentStep(card,actor)
+            body=body.."  ·  "..label.."[NEWLINE]"..CHMActions.Hint(card,step)
+            label=CHMActions.Label(card,step)
+        elseif card~=88 or left==0 then
+            body=body.."[NEWLINE]"..offer(card,e.round,e.prize,nil,e.unit)
+        end
+        if card==269 then
+            for _,race in ipairs(wonderRaces) do
+                local wonder=tr(GameInfo.Buildings[race.building].Description)
+                for _,rival in ipairs(race.rivals) do
+                    local key,turns=racePosition(race.turns,rival.turns)
+                    body=body.."[NEWLINE]"..ui("RACE_VS",wonder,playerLabel(rival.player),counted(key,turns))
+                end
+            end
+        end
+        if e.test then body=body.."  ·  "..ui("DEV_SOURCE") end
+        queue(label,withPlaytestNote(card,body),ready and function() openTargets(card) end or nil,detailed(card,e.round),card,
+               ready and e.shortcut and shortcut(e.shortcut) or nil)
+    end
+    for _,grant in ipairs(Game.ChmGetPendingGrants()) do
+        local kind=grant.type<0 and ui("PENDING_INFANTRY") or tr(GameInfo.Units[grant.type].Description)
+        queue(ui("PENDING_UNITS"),ui("PENDING_DEPLOY",grant.count,kind))
+        any=true
+    end
+    for _,list in ipairs({first,later}) do
+        for _,r in ipairs(list) do addRow(r.lead,r.body,r.callback,r.tip,r.card,r.key) end
+    end
+    if not any then Controls.Status:SetText(ui("EMPTY"))
+    else Controls.Subhead:SetText(waiting>0 and ui("READY_COUNT",waiting) or ui("NOTHING_READY")) end
+end
+
+-- Actions pass stable object identifiers to the DLL. The DLL verifies the
+-- target again when the command arrives from the synchronized network stream.
+local unitTargets = {[4]=true,[10]=true,[15]=true,[28]=true,[40]=true,[68]=true,[75]=true}
+-- These actions also need a city to train, receive, move or produce their target.
+local otherCityActions = {[40]=true,[68]=true,[71]=true,[75]=true,[82]=true}
+local function waitingForCity(card)
+    return (cityTargets[card] or card==5 or otherCityActions[card])
+        and Players[actor]:GetNumCities()==0
+end
+local function drawTargets(card)
+    local p=Players[actor]
+    if waitingForCity(card) then
+        Controls.Status:SetText(ui("FOUND_CITY_FIRST"))
+        return false
+    end
+    local count=0
+    local phase=CHMActions.CurrentStep(card,actor)
+    local function choice(title,t,o,detail)
+        if Game.ChmCanUse(card,t,o) then
+            count=count+1
+            detail=detail or {}
+            local step=CHMActions.Step(card,t,o) or phase
+            if (card==43 or card==90) and t==Game.ChmGetDetail(actor,card,0) then step="keep" end
+            detail.step=step
+            local verb=CHMActions.Label(card,step)
+            addTarget(verb,title,function()
+                if card==670 and not confirmRemoval then
+                    confirmRemoval={player=t,card=o,title=title}
+                    draw()
+                else use(card,t,o,title,step) end
+            end,CHMActions.Hint(card,step),detail)
+        end
+    end
+    if CHMPoolSGActions.Has(card) then
+        return CHMPoolSGActions.Draw(card,actor,addTarget,use,function(c) mapPick(c,true) end)
+    end
+    if plotTargets[card] or card==88 then
+        if markedDrop(card) then
+            Controls.Status:SetText(ownedStatus(card,Game.ChmGetRemaining(actor,card)))
+            return false
+        end
+        addTarget(CHMActions.Label(card),CHMActions.MapHint(card),function() mapPick(card) end)
+        return true
+    elseif card==664 then
+        local list,selected=ownUnits(p)
+        for _,unit in ipairs(list) do
+            choice(unitLabel(unit),unit:GetID(),0,{help=unit:GetID()==selected and ui("SELECTED_ON_MAP") or nil})
+        end
+        choice(CHMActions.Label(card,"activateShield"),-1,1)
+    elseif card==268 then
+        for id=GameDefines.MAX_MAJOR_CIVS,GameDefines.MAX_CIV_PLAYERS-1 do
+            local quote=Game.ChmGetPreview(card,id,0)
+            if quote then choice(Players[id]:GetName(),id,0,{compare=ui("GOLD_COST",quote.gold)}) end
+        end
+    elseif card==477 then
+        for id=0,GameDefines.MAX_MAJOR_CIVS-1 do if Players[id]:IsAlive() then choice(playerLabel(id),id,0) end end
+    elseif card==670 then
+        if confirmRemoval then
+            choice((language=="en_US" and "Confirm removal · " or "確認移除 · ")..confirmRemoval.title,confirmRemoval.player,confirmRemoval.card)
+            addTarget(language=="en_US" and "Back" or "返回",language=="en_US" and "Choose another target" or "重新選擇目標",function() confirmRemoval=nil;draw() end)
+            return true
+        end
+        local function target(e)
+            if e.player~=actor then choice(playerLabel(e.player).."  ·  "..name(e.card),e.player,e.card,{help=detailed(e.card,e.powerRound or e.round)}) end
+        end
+        for _,e in ipairs(Game.ChmGetHistory()) do if e.action=="pick" or e.action=="auto" or e.action=="bonus" then target(e) end end
+        if developer then for id=0,GameDefines.MAX_MAJOR_CIVS-1 do for _,e in ipairs(Game.ChmGetDevGrants(id)) do target(e) end end end
+    elseif card==165 then
+        for belief in GameInfo.Beliefs() do
+            choice(tr(belief.ShortDescription),belief.ID,0,{compare=tr(belief.Description)})
+        end
+    elseif card==78 then
+        for tech in GameInfo.Technologies() do
+            local quote=Game.ChmGetPreview(card,tech.ID,-1)
+            if quote then choice(tr(tech.Description),tech.ID,-1,{icon=tech,compare=ui("COLLECT_GOLD",quote.gold)}) end
+        end
+    elseif card==47 then
+        for tech in GameInfo.Technologies() do choice(tr(tech.Description),tech.ID,0) end
+    elseif card==82 then
+        for b in GameInfo.Buildings() do choice(tr(b.Description),-1,b.ID,{icon=b}) end
+    elseif card==53 then
+        local invited=Game.ChmGetDetail(actor,53,0)
+        if invited>=0 then choice(playerLabel(invited),-1,-2) end
+        for city in p:Cities() do choice(city:GetName(),city:GetID(),-1) end
+        for id=0,GameDefines.MAX_MAJOR_CIVS-1 do
+            if id~=actor and Players[id]:IsAlive() then choice(playerLabel(id),-1,id) end
+        end
+    elseif unitTargets[card] then
+        local list,selected=ownUnits(p)
+        for _,unit in ipairs(list) do
+            local id=unit:GetID()
+            local icon=GameInfo.Units[unit:GetUnitType()]
+            local here=id==selected and ui("SELECTED_ON_MAP") or nil
+            if card==75 then
+                for city in p:Cities() do
+                    choice(unitLabel(unit).."  →  "..city:GetName(),id,city:GetID(),{icon=icon,help=here})
+                end
+            elseif card==4 then
+                local moves=unit:MaxMoves()/GameDefines.MOVE_DENOMINATOR
+                choice(unitLabel(unit),id,0,{icon=icon,help=here,compare=ui("BOOT_STATS",moves,moves+1,unit:VisibilityRange(),unit:VisibilityRange()+1)})
+            else choice(unitLabel(unit),id,0,{icon=icon,help=here}) end
+        end
+    elseif card==71 then
+        for city in p:Cities() do
+            local building=city:GetProductionBuilding()
+            if building>=0 then
+                local id=city:GetID()
+                local preview=Game.ChmGetPreview(card,id,building)
+                if preview then
+                    local wonder=GameInfo.Buildings[building]
+                    local title=tr(wonder.Description)
+                    local detail={icon=wonder,compare=ui("GOLD_COST",preview.gold),help=city:GetName()}
+                    if Game.ChmCanUse(card,id,building) then choice(title,id,building,detail)
+                    else detail.help=city:GetName().."  /  "..ui("NEED_GOLD");addTarget("",title,nil,nil,detail) end
+                end
+            end
+        end
+    elseif cityTargets[card] then
+        if card==43 or card==90 then
+            local assigned={}
+            for field=0,1 do
+                local id=Game.ChmGetDetail(actor,card,field)
+                local city=id and id>=0 and p:GetCityByID(id)
+                if city then assigned[#assigned+1]=ui(field==0 and "ASSIGNED" or "QUEUED",city:GetName()) end
+            end
+            if #assigned>0 then Controls.Status:SetText(table.concat(assigned,"     ")) end
+        end
+        for city in p:Cities() do choice(city:GetName(),city:GetID(),0) end
+    elseif card==20 or card==50 or card==80 then
+        for id=GameDefines.MAX_MAJOR_CIVS,GameDefines.MAX_CIV_PLAYERS-1 do
+            if Players[id]:IsAlive() and Teams[p:GetTeam()]:IsHasMet(Players[id]:GetTeam()) then
+                choice(Players[id]:GetName(),id,0)
+            end
+        end
+    else
+        choice(CHMActions.Hint(card),0,0)
+    end
+    if count==0 then
+        Controls.Status:SetText(CHMActions.Empty(card))
+        if actionRound then addRow(ui("DETAIL"),detailed(card,actionRound)) end
+    end
+    return count>0
+end
+local function stageLabel(round,turns)
+    return #turns==#stages and ("T"..turns[round]) or stages[round]
+end
+local function powerRound(turns,powers)
+    if dev.stage>0 then return dev.stage end
+    local turn=Game.GetElapsedGameTurns()
+    for round=#turns,1,-1 do
+        if turn>=turns[round] then return powers[round],turns[round] end
+    end
+    return 1,0
+end
+local function grantToSelf(card,round)
+    if pending or not Game.ChmCanAct() then return end
+    pending={player=actor,command=DEV_GRANT,a=card,b=round,c=0,d=0}
+    notice=nil
+    draw()
+    if not Game.ChmDevGrant(card,round) then pending=nil;notice=ui("REJECTED");draw() end
+end
+local function drawDeveloper()
+    Controls.Header:SetText(ui("DEV_PANEL"))
+    Controls.Subhead:SetText(ui("DEV_INTRO"))
+    local turns,powers=Game.ChmGetRoundTurns()
+    local round,currentTurn=powerRound(turns,powers)
+    local auto=ui("DEV_AUTO")
+    dev.stages[1].Caption:SetText(dev.stage==0 and (auto.." T"..currentTurn) or auto)
+    for i=1,#stages do dev.stages[i+1].Caption:SetText(stageLabel(i,turns)) end
+    for i,button in ipairs(dev.tiers) do button.Selected:SetHide(i~=dev.tier+1) end
+    for i,button in ipairs(dev.stages) do button.Selected:SetHide(i~=dev.stage+1) end
+    local held={}
+    for _,e in ipairs(ownedEvents()) do held[e.card]=e end
+    local matches={}
+    for _,card in ipairs(CHMAvailableCards) do
+        local entry=dev.index[card]
+        if (dev.tier==0 or dev.tier==CHMCardCatalog[card].tier+1) and
+           (entry.search:find(dev.query,1,true) or entry.short==dev.query) then
+            if entry.short==dev.query or cardCode(card):lower()==dev.query then
+                table.insert(matches,1,card)
+            else matches[#matches+1]=card end
+        end
+    end
+    local pageSize=6
+    local pages=math.max(1,math.ceil(#matches/pageSize))
+    dev.page=math.min(pages,dev.page)
+    Controls.DevPage:SetText(ui("DEV_PAGE",dev.page,pages))
+    Controls.DevPrev:SetDisabled(dev.page==1)
+    Controls.DevNext:SetDisabled(dev.page==pages)
+    local canAct=Game.ChmCanAct()
+    for index=(dev.page-1)*pageSize+1,math.min(dev.page*pageSize,#matches) do
+        local card=matches[index]
+        local e=held[card]
+        local power=e and e.round or round
+        local tier=CHMCardCatalog[card].tier+1
+        local row=devRows:GetInstance()
+        local family=CHMCardCatalog[card].family
+        row.Icon:SetTextureOffsetVal((family%4)*32,math.floor(family/4)*32)
+        row.Code:SetText(tierColors[tier]..cardCode(card).."  ·  "..tierName(tier-1).."[ENDCOLOR]")
+        row.Name:SetText(name(card))
+        row.Title:CalculateSize()
+        local effect=offer(card,power,e and e.prize,actor,e and e.unit)
+        if card==56 and not e then effect=ui("DEV_RANDOM_PRIZE") end
+        row.Effect:SetText(withPlaytestNote(card,effect))
+        local height=math.max(49,row.Title:GetSizeY()+8,row.Effect:GetSizeY()+10)
+        row.Back:SetSizeY(height);row.Row:SetSizeY(height)
+        local usable=e and manualAction(card)
+        row.Grant:SetText(ui(usable and "DEV_ACTION" or e and "DEV_HELD" or "DEV_GRANT"))
+        row.Row:SetToolTipString(detailed(card,power))
+        row.Row:SetDisabled(pending~=nil or not canAct or (e~=nil and not usable))
+        row.Row:RegisterCallback(Mouse.eLClick,function()
+            if not pending and Game.ChmCanAct() then
+                if usable then openTargets(card) elseif not e then grantToSelf(card,round) end
+            end
+        end)
+    end
+    if #matches==0 then Controls.Status:SetText(ui("DEV_NONE"))
+    elseif not canAct then Controls.Status:SetText(ui("YOUR_TURN_ACTION")) end
+end
+draw=function()
+    if Controls.Shade:IsHidden() or not Game.ChmGetDraft then return end
+    actor=Game.GetActivePlayer()
+    if actor<0 then hide();return end
+    clearStatus()
+    cards:ResetInstances();rows:ResetInstances();headers:ResetInstances();targets:ResetInstances()
+    if developer then devRows:ResetInstances() end
+    Controls.DevToolbar:SetHide(currentTab~="developer")
+    Controls.Cards:SetHide(currentTab~="draft")
+    Controls.Scroll:SetHide(currentTab=="draft")
+    Controls.ActionHint:SetHide(currentTab~="targets")
+    Controls.Back:SetHide(currentTab~="targets")
+    if developer then Controls.DevTab:SetHide(currentTab=="targets") end
+    Controls.DraftActive:SetHide(currentTab~="draft")
+    Controls.OwnedActive:SetHide(currentTab~="owned" and currentTab~="targets")
+    Controls.LedgerActive:SetHide(currentTab~="ledger")
+    Controls.Subhead:SetText("")
+    Controls.Header:SetToolTipString(Game.ChmGetBuildID())
+    local displayed
+    if currentTab=="draft" then
+        displayed=Game.ChmGetDraft(actor,true)
+        Controls.Header:SetText(ui("PICKS"));drawOffers(displayed)
+    elseif currentTab=="ledger" then
+        Controls.Header:SetText(tr("TXT_KEY_CHM_LEDGER"));drawLedger()
+    elseif currentTab=="owned" then
+        Controls.Header:SetText(tr("TXT_KEY_CHM_OWNED"));drawOwned()
+    elseif currentTab=="developer" then
+        drawDeveloper()
+    else
+        local step=CHMActions.CurrentStep(actionCard,actor)
+        Controls.Header:SetText(name(actionCard))
+        Controls.ActionHint:SetText(withPlaytestNote(actionCard,CHMActions.Hint(actionCard,step)))
+        Controls.Subhead:SetText(CHMActions.Label(actionCard,step).."  ·  "..ownedStatus(actionCard,Game.ChmGetRemaining(actor,actionCard)))
+        if Game.ChmCanAct() then hasTargets=drawTargets(actionCard)
+        else hasTargets=false;Controls.Status:SetText(ui("YOUR_TURN_ACTION")) end
+    end
+    if currentTab~="draft" then
+        local top=currentTab=="developer" and 143 or currentTab=="targets" and math.max(93,Controls.ActionHint:GetSizeY()+76) or 78
+        Controls.Scroll:SetOffsetY(top)
+        Controls.Scroll:SetSizeY(478-top)
+        Controls.Rows:CalculateSize();Controls.Rows:ReprocessAnchoring();Controls.Scroll:CalculateInternalSize()
+    end
+    if pending then Controls.Status:SetText(ui("SENDING"))
+    elseif notice then Controls.Status:SetText(notice) end
+    if displayed and displayed.locked==0 then
+        local lock=draftLocks[actor]
+        if lock.left>0 then
+            Controls.Status:SetText(ui("READ_HAND",math.ceil(lock.left)))
+        end
+    end
+end
+local highlighted={}
+local function updateAirdrops()
+    local marked={}
+    for id=0,GameDefines.MAX_MAJOR_CIVS-1 do
+        if Game.ChmGetRemaining(id,88)>0 then
+            local index=Game.ChmGetDetail(id,88,0)
+            if index and index>=0 then marked[index]=true end
+        end
+    end
+    local function highlight(index,visible)
+        local tile=Map.GetPlotByIndex(index)
+        local hex=ToHexFromGrid(Vector2(tile:GetX(),tile:GetY()))
+        Events.SerialEventHexHighlight(hex,visible,Vector4(0.89,0.35,0.95,1),"GUHB")
+    end
+    for index in pairs(highlighted) do if not marked[index] then highlight(index,false) end end
+    for index in pairs(marked) do if not highlighted[index] then highlight(index,true) end end
+    highlighted=marked
+end
+local function showPendingRound(draft)
+    shownRound,shownTurn=draft.round,Game.GetElapsedGameTurns()
+    show("draft")
+end
+local function onDirty()
+    if not Game.ChmGetDraft then return end
+    local id=Game.GetActivePlayer()
+    refreshWonderTracker()
+    if id<0 then hide();return end
+    updateAirdrops()
+    if actor~=id then actor=id;shownRound=0;shownTurn=-1;pending=nil;hide() end
+    updateLauncher()
+    local draft=Game.ChmGetDraft(id)
+    if draft and draft.locked==0 and Game.ChmCanAct() and
+       (draft.round~=shownRound or shownTurn~=Game.GetElapsedGameTurns()) then
+        showPendingRound(draft)
+        return
+    end
+    draw()
+end
+GameEvents.ChmCommandResult.Add(function(player,command,a,b,c,d,accepted)
+    local sent=pending
+    if not sent or sent.player~=player or sent.command~=command or sent.a~=a or sent.b~=b or sent.c~=c or sent.d~=d then return end
+    pending=nil
+    if player~=Game.GetActivePlayer() then return end
+    updateLauncher()
+    local visible=not Controls.Shade:IsHidden()
+    if not accepted then
+        notice=ui("REJECTED")
+        if command==USE and mapCard==a then setMapHint(notice.."  "..CHMActions.MapHint(a)) end
+    elseif command==PICK then
+        Events.AudioPlay2DSound("AS2D_CHM_PICK")
+        local message=ui("PICK_CONFIRMED",name(sent.card))
+        if visible and currentTab=="draft" then
+            local later={[40]=true,[71]=true,[73]=true,[75]=true}
+            local nextDraft=Game.ChmGetDraft(player)
+            if nextDraft and nextDraft.locked==0 and nextDraft.round~=a then
+                showPendingRound(nextDraft)
+            elseif waitingForCity(sent.card) then
+                message=message.." "..ui("FOUND_CITY_FIRST")
+                hide()
+            elseif active[sent.card] and not later[sent.card] and Game.ChmGetRemaining(player,sent.card)>0 then
+                showAvailableTargets(sent.card)
+            else hide() end
+        end
+        Events.GameplayAlertMessage(message)
+    elseif command==DEV_GRANT then
+        notice=ui("DEV_GRANTED",name(a),stageLabel(b,Game.ChmGetRoundTurns()))
+        Events.AudioPlay2DSound(revealSounds[CHMCardCatalog[a].tier+1])
+        Events.GameplayAlertMessage(notice)
+    elseif command==REROLL then
+        local draft=Game.ChmGetDraft(player)
+        if draft and draft.round==a then
+            notice=ui("REROLLED",b,name(draft.slots[b].card))
+            Events.AudioPlay2DSound("AS2D_CHM_REROLL")
+        end
+    else
+        if mapCard==a then hide() end
+        if visible and currentTab=="targets" and actionCard==a then
+            if a~=43 and a~=47 and a~=90 and a~=53 and Game.ChmGetRemaining(player,a)>0 then showAvailableTargets(a)
+            elseif waitingElsewhere(a) then show("owned")
+            else hide() end
+        end
+        local unit=a==4 and Players[player]:GetUnitByID(b)
+        if unit and unit:IsHasPromotion(GameInfoTypes.PROMOTION_CHM_TRAILBLAZER) then
+            notice=ui("BOOTS_EQUIPPED",sent.label,unit:MaxMoves()/GameDefines.MOVE_DENOMINATOR,unit:VisibilityRange())
+        elseif a==88 then notice=ui("DROP_READY",Game.ChmGetDetail(player,88,1))
+        else notice=CHMActions.Completed(a,sent.label,sent.step) end
+        Events.GameplayAlertMessage(notice)
+    end
+    draw()
+end)
+Controls.Close:RegisterCallback(Mouse.eLClick,hide)
+Controls.Back:RegisterCallback(Mouse.eLClick,function() show("owned") end)
+-- Cancelling a map pick returns to the list it was started from, or else to My augments.
+local function cancelMap()
+    local back=mapBack
+    if back then openTargets(back) else show("owned") end
+end
+Controls.MapCancel:RegisterCallback(Mouse.eLClick,cancelMap)
+-- While picking a tile, the tile under the cursor turns gold if it can be chosen and red if not.
+Events.SerialEventMouseOverHex.Add(function(x,y)
+    if not mapCard then return end
+    local tile=Map.GetPlot(x,y)
+    local index=tile and tile:GetPlotIndex()
+    if index==hovered then return end
+    if hovered then outline(hovered,candidates[hovered] and mapColors.candidate or nil) end
+    hovered=index
+    if index then outline(index,Game.ChmCanUse(mapCard,index,mapOption(mapCard)) and mapColors.valid or mapColors.invalid) end
+end)
+Controls.Launcher:RegisterCallback(Mouse.eLClick,togglePanel)
+Controls.LedgerTab:RegisterCallback(Mouse.eLClick,function() show("ledger") end)
+Controls.DraftTab:RegisterCallback(Mouse.eLClick,function() show("draft") end)
+Controls.OwnedTab:RegisterCallback(Mouse.eLClick,function() show("owned") end)
+local function toggleDeveloper()
+    if actor<0 then return end
+    if currentTab=="developer" and not Controls.Shade:IsHidden() then hide() else show("developer") end
+end
+if developer then
+    Controls.DevLabel:SetText(ui("DEV_PANEL"))
+    Controls.DevTab:SetToolTipString(ui("DEV_TOGGLE"))
+    Controls.DevTab:RegisterCallback(Mouse.eLClick,toggleDeveloper)
+    Controls.DevSearchLabel:SetText(ui("DEV_SEARCH"))
+    Controls.DevSearch:SetToolTipString(ui("DEV_INTRO"))
+    Controls.DevClear:SetToolTipString(ui("DEV_CLEAR"))
+    Controls.DevTierLabel:SetText(ui("DEV_TIER"))
+    Controls.DevStageLabel:SetText(ui("DEV_STAGE"))
+    local function refreshCatalog()
+        notice=nil
+        draw()
+        Controls.Scroll:SetScrollValue(0)
+    end
+    local function filters(parent,labels,field)
+        local manager=InstanceManager:new(field=="stage" and "CHMDevRoundFilter" or "CHMDevFilter","Filter",parent)
+        local buttons={}
+        for i,text in ipairs(labels) do
+            local value=i-1
+            local button=manager:GetInstance()
+            buttons[i]=button
+            button.Caption:SetText(text)
+            button.Filter:RegisterCallback(Mouse.eLClick,function()
+                dev[field]=value;dev.page=1;refreshCatalog()
+            end)
+        end
+        parent:CalculateSize()
+        parent:ReprocessAnchoring()
+        return buttons
+    end
+    dev.tiers=filters(Controls.DevTiers,{ui("DEV_ALL"),tierName(0),tierName(1),tierName(2)},"tier")
+    local roundFilters={ui("DEV_AUTO")}
+    for _,stage in ipairs(stages) do roundFilters[#roundFilters+1]=stage end
+    dev.stages=filters(Controls.DevStages,roundFilters,"stage")
+    dev.stages[1].Filter:SetToolTipString(ui("DEV_AUTO_TIP"))
+    dev.index={}
+    for _,card in ipairs(CHMAvailableCards) do
+        local code=cardCode(card):lower()
+        dev.index[card]={short=code:gsub("0(%d)$","%1"),
+                         search=(code.."\n"..name(card).."\n"..CHMCardCatalog[card].altName):lower()}
+    end
+    Controls.DevSearch:RegisterCallback(function()
+        local query=Controls.DevSearch:GetText():lower():match("^%s*(.-)%s*$")
+        if query~=dev.query then dev.query=query;dev.page=1;refreshCatalog() end
+    end)
+    Controls.DevClear:RegisterCallback(Mouse.eLClick,function()
+        dev.query="";dev.page=1;Controls.DevSearch:SetText("");refreshCatalog()
+    end)
+    Controls.DevPrev:RegisterCallback(Mouse.eLClick,function()
+        dev.page=math.max(1,dev.page-1);refreshCatalog()
+    end)
+    Controls.DevNext:RegisterCallback(Mouse.eLClick,function()
+        dev.page=dev.page+1;refreshCatalog()
+    end)
+end
+Events.WorldMouseOver.Add(function(isOver) overWorld=isOver end)
+ContextPtr:SetInputHandler(function(msg,key)
+    if (msg==KeyEvents.KeyUp or msg==KeyEvents.KeyDown) and UIManager:GetControl() and UIManager:GetShift() then
+        if developer and key==0x44 then
+            if msg==KeyEvents.KeyUp then toggleDeveloper() end
+            return true
+        end
+        if key==Keys.H then
+            if msg==KeyEvents.KeyUp then togglePanel() end
+            return true
+        end
+        -- Windows virtual key codes for the number row, using the draft round as a stable slot.
+        if key and key>=0x31 and key<=0x38 and actor>=0 and Game.ChmGetDraft then
+            local hand=Game.ChmGetDraft(actor)
+            if pending or (hand and hand.locked==0 and not Controls.Shade:IsHidden() and currentTab=="draft") then return true end
+            for _,e in ipairs(Game.ChmGetHistory()) do
+                if e.player==actor and e.round==key-0x30 and (e.action=="pick" or e.action=="auto" or e.action=="bonus") and manualAction(e.card) then
+                    if msg==KeyEvents.KeyUp then openTargets(e.card) end
+                    return true
+                end
+            end
+        end
+    end
+    -- Esc steps back one level: map pick or target list, then My augments, then the map.
+    if msg==KeyEvents.KeyDown and key==Keys.VK_ESCAPE then
+        if mapCard then cancelMap();return true end
+        if Controls.Shade:IsHidden() then return false end
+        if currentTab=="targets" and confirmRemoval then confirmRemoval=nil;draw()
+        elseif currentTab=="targets" then show("owned")
+        else hide() end
+        return true
+    elseif mapCard and overWorld and msg==MouseEvents.LButtonDown then
+        return true
+    elseif mapCard and overWorld and msg==MouseEvents.LButtonUp then
+        if pending then return true end
+        local tile=Map.GetPlot(UI.GetMouseOverHex())
+        if tile then
+            local t,o=tile:GetPlotIndex(),mapOption(mapCard)
+            if Game.ChmCanUse(mapCard,t,o) then
+                setMapHint(ui("SENDING"))
+                use(mapCard,t,o,ui("PLOT",tile:GetX(),tile:GetY()))
+            else
+                setMapHint(CHMActions.InvalidTile().."  "..CHMActions.MapHint(mapCard))
+            end
+        end
+        return true
+    end
+    return false
+end)
+Events.SerialEventGameDataDirty.Add(onDirty)
+Events.SerialEventCityInfoDirty.Add(refreshWonderTracker)
+Events.ActivePlayerTurnStart.Add(onDirty)
+GameEvents.ChmNuclearProgress.Add(function(player,bomb,percent)
+    Events.GameplayAlertMessage(ui(bomb==1 and "PUBLIC_BOMB" or "PUBLIC_MANHATTAN",Game.ChmGetPlayerLabel(player),percent))
+end)
+Events.GameplaySetActivePlayer.Add(onDirty)
+Events.SequenceGameInitComplete.Add(onDirty)
+Events.LoadScreenClose.Add(function()
+    -- Stock and EUI can open the first hand underneath the loading screen.
+    if loadScreenClosed then return end
+    loadScreenClosed=true
+    if currentTab~="draft" or actor<0 or Controls.Shade:IsHidden() or not Game.ChmGetDraft then return end
+    local hand=Game.ChmGetDraft(actor)
+    if hand and hand.locked==0 then
+        startDraftLock(actor,hand.round)
+        draw()
+    end
+end)
+GameEvents.ChmPickRequired.Add(function(id)
+    if id~=Game.GetActivePlayer() then return end
+    show("draft")
+    if not pending then
+        notice=ui("PICK_BEFORE_END")
+        draw()
+    end
+end)
+ContextPtr:SetUpdate(stepDraftLocks)
+onDirty()

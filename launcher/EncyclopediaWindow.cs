@@ -1,0 +1,307 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Windows.Forms;
+
+namespace ChmLauncher
+{
+    internal sealed class EncyclopediaWindow : Form
+    {
+        private static readonly Color[] TierColor = {
+            Color.FromArgb(184, 208, 215), Brand.Gold, Color.FromArgb(196, 174, 246)
+        };
+        private readonly EncyclopediaCatalog catalog;
+        private readonly TextBox query = new TextBox();
+        private readonly ComboBox tier = Filter("品级");
+        private readonly ComboBox family = Filter("效果分类");
+        private readonly ComboBox round = Filter("抽取轮次");
+        private readonly ComboBox rules = Filter("局规要求");
+        private readonly ListBox results = new ListBox { DrawMode = DrawMode.OwnerDrawFixed, IntegralHeight = false };
+        private readonly Label count = Brand.Caption("", 9.5F, Brand.Muted);
+        private readonly Label tag = Brand.Caption("", 11, Brand.Aqua, true);
+        private readonly Label cardTitle = Brand.Caption("", 23, Brand.Text, true);
+        private readonly Label english = Brand.Caption("", 11, Brand.Muted);
+        private readonly Label availability = Brand.Caption("", 10, Brand.Muted);
+        private readonly Label effectHeading = Brand.Caption("", 10, Brand.Gold, true);
+        private readonly Panel art = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty };
+        private readonly RichTextBox effect = new RichTextBox {
+            ReadOnly = true, BorderStyle = BorderStyle.None, DetectUrls = false
+        };
+
+        public EncyclopediaWindow(EncyclopediaCatalog catalog)
+        {
+            this.catalog = catalog;
+            Text = "海克斯百科 · 文明海斗";
+            StartPosition = FormStartPosition.CenterParent;
+            Brand.StyleWindow(this);
+            ClientSize = new Size(1040, 660);
+            MinimumSize = new Size(820, 520);
+            KeyPreview = true;
+            KeyDown += delegate(object sender, KeyEventArgs args) {
+                if (args.KeyCode == Keys.Escape)
+                    Close();
+            };
+
+            var layout = Table(1, 5);
+            layout.Padding = new Padding(26, 18, 26, 20);
+            foreach (int height in new[] { 53, 48, 43, 28 })
+                layout.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            Controls.Add(layout);
+
+            var heading = Table(2, 1);
+            heading.ColumnStyles[0].Width = 55;
+            heading.ColumnStyles[1].Width = 45;
+            heading.Controls.Add(Brand.Caption("海克斯百科", 26, Brand.Text, true), 0, 0);
+            var build = Brand.Caption("卡文版本  " + catalog.buildId, 10, Brand.Muted);
+            build.TextAlign = ContentAlignment.MiddleRight;
+            heading.Controls.Add(build, 1, 0);
+            layout.Controls.Add(heading, 0, 0);
+            layout.Controls.Add(SearchBar(), 0, 1);
+            layout.Controls.Add(Filters(), 0, 2);
+            layout.Controls.Add(count, 0, 3);
+
+            var columns = Table(2, 1);
+            columns.ColumnStyles[0].Width = 39;
+            columns.ColumnStyles[1].Width = 61;
+            layout.Controls.Add(columns, 0, 4);
+            results.Dock = DockStyle.Fill;
+            results.Margin = new Padding(0, 0, 12, 0);
+            results.BorderStyle = BorderStyle.None;
+            results.BackColor = Brand.Panel;
+            results.ForeColor = Brand.Text;
+            results.Font = Brand.Type(11);
+            results.AccessibleName = "海克斯搜索结果";
+            results.ItemHeight = results.Font.Height + 27;
+            results.DrawItem += DrawResult;
+            results.SelectedIndexChanged += delegate { ShowCard((EncyclopediaCatalog.Card)results.SelectedItem); };
+            columns.Controls.Add(results, 0, 0);
+            columns.Controls.Add(Details(), 1, 0);
+            query.TextChanged += delegate { UpdateResults(); };
+            foreach (var filter in new[] { tier, family, round, rules })
+                filter.SelectedIndexChanged += delegate { UpdateResults(); };
+            UpdateResults();
+            Shown += delegate { query.Focus(); };
+        }
+
+        private Control SearchBar()
+        {
+            var row = Table(2, 1);
+            row.ColumnStyles[0].Width = 88;
+            row.ColumnStyles[1].Width = 12;
+            var field = new Panel {
+                Dock = DockStyle.Fill, BackColor = Brand.Panel,
+                Margin = new Padding(0, 4, 9, 4), Padding = new Padding(13, 9, 10, 6)
+            };
+            query.Dock = DockStyle.Top;
+            query.BorderStyle = BorderStyle.None;
+            query.BackColor = Brand.Panel;
+            query.ForeColor = Brand.Text;
+            query.Font = Brand.Type(12);
+            query.AccessibleName = "搜索海克斯名称、编号或效果";
+            query.HandleCreated += delegate {
+                SendMessage(query.Handle, 0x1501, new IntPtr(1), "搜索海克斯名称、编号或效果");
+            };
+            query.KeyDown += delegate(object sender, KeyEventArgs args) {
+                if (args.KeyCode == Keys.Down && results.Items.Count > 0)
+                {
+                    results.Focus();
+                    args.SuppressKeyPress = true;
+                }
+            };
+            field.Controls.Add(query);
+            row.Controls.Add(field, 0, 0);
+
+            var clear = new LauncherButton { Text = "重置条件", Dock = DockStyle.Fill, Margin = new Padding(3, 4, 0, 4) };
+            Brand.StyleButton(clear, foreground: Brand.Aqua);
+            clear.Click += delegate {
+                foreach (var filter in new[] { tier, family, round, rules })
+                    filter.SelectedIndex = 0;
+                query.Clear();
+                query.Focus();
+            };
+            row.Controls.Add(clear, 1, 0);
+            return row;
+        }
+
+        private static ComboBox Filter(string label)
+        {
+            return new ComboBox {
+                DropDownStyle = ComboBoxStyle.DropDownList, Font = Brand.Type(10), BackColor = Brand.Panel,
+                ForeColor = Brand.Text, FlatStyle = FlatStyle.Flat, AccessibleName = label,
+                Anchor = AnchorStyles.Left | AnchorStyles.Right, Margin = new Padding(0, 0, 9, 0)
+            };
+        }
+
+        private Control Filters()
+        {
+            var filters = Table(4, 1);
+            tier.Items.Add("全部品级");
+            tier.Items.AddRange(EncyclopediaCatalog.Tiers);
+            family.Items.Add("全部效果分类");
+            family.Items.AddRange(catalog.cards.Select(card => card.family).Where(name => !String.IsNullOrEmpty(name))
+                .Distinct().OrderBy(name => name, StringComparer.CurrentCulture).ToArray());
+            round.Items.Add("全部抽取轮次");
+            int lastRound = catalog.cards.Max(card => card.EligibleRounds.Last());
+            for (int number = 1; number <= lastRound; number++)
+                round.Items.Add("第 " + number + " 轮");
+            rules.Items.AddRange(new[] {
+                "不限局规", "无局规要求", "须启用蛮族", "须启用城邦", "须允许核武器"
+            });
+            var controls = new[] { tier, family, round, rules };
+            for (int index = 0; index < controls.Length; index++)
+            {
+                controls[index].SelectedIndex = 0;
+                filters.Controls.Add(controls[index], index, 0);
+            }
+            rules.Margin = Padding.Empty;
+            return filters;
+        }
+
+        private Control Details()
+        {
+            var panel = Table(1, 4);
+            panel.BackColor = Brand.Panel;
+            panel.Padding = new Padding(22, 15, 22, 17);
+            foreach (int height in new[] { 106, 50, 30 })
+                panel.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
+            panel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+            var header = Table(2, 1);
+            header.ColumnStyles[1].SizeType = SizeType.Absolute;
+            header.ColumnStyles[1].Width = 112;
+            var identity = Table(1, 3);
+            identity.RowStyles.Add(new RowStyle(SizeType.Absolute, 26));
+            identity.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));
+            identity.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            cardTitle.AutoEllipsis = true;
+            identity.Controls.Add(tag, 0, 0);
+            identity.Controls.Add(cardTitle, 0, 1);
+            identity.Controls.Add(english, 0, 2);
+            header.Controls.Add(identity, 0, 0);
+            art.Paint += delegate(object sender, PaintEventArgs args) {
+                int size = Math.Min(art.ClientSize.Width, art.ClientSize.Height) - 6;
+                if (size > 0)
+                    catalog.DrawIcon(args.Graphics, (EncyclopediaCatalog.Card)results.SelectedItem,
+                        new Rectangle(art.ClientSize.Width - size, 0, size, size));
+            };
+            header.Controls.Add(art, 1, 0);
+            panel.Controls.Add(header, 0, 0);
+            panel.Controls.Add(availability, 0, 1);
+            panel.Controls.Add(effectHeading, 0, 2);
+            effect.Dock = DockStyle.Fill;
+            effect.Margin = Padding.Empty;
+            effect.Font = Brand.Type(12);
+            effect.BackColor = Brand.Panel;
+            effect.ForeColor = Brand.Text;
+            effect.AccessibleName = "海克斯效果";
+            panel.Controls.Add(effect, 0, 3);
+            return panel;
+        }
+
+        private void UpdateResults()
+        {
+            var selected = (EncyclopediaCatalog.Card)results.SelectedItem;
+            var matches = catalog.Find(query.Text, tier.SelectedIndex - 1,
+                family.SelectedIndex > 0 ? (string)family.SelectedItem : null,
+                round.SelectedIndex, (EncyclopediaCatalog.Rules)rules.SelectedIndex);
+            count.Text = matches.Length == catalog.cards.Length ? matches.Length + " 张海克斯" :
+                matches.Length + " / " + catalog.cards.Length + " 张海克斯";
+            results.BeginUpdate();
+            try
+            {
+                results.Items.Clear();
+                results.Items.AddRange(matches);
+                if (matches.Length > 0)
+                    results.SelectedIndex = Math.Max(0, Array.IndexOf(matches, selected));
+                else
+                    ShowCard(null);
+            }
+            finally
+            {
+                results.EndUpdate();
+            }
+        }
+
+        private void DrawResult(object sender, DrawItemEventArgs e)
+        {
+            if (e.Index < 0)
+                return;
+            var card = (EncyclopediaCatalog.Card)results.Items[e.Index];
+            bool active = (e.State & DrawItemState.Selected) != 0;
+            using (var fill = new SolidBrush(active ? Color.FromArgb(31, 58, 72) : Brand.Panel))
+                e.Graphics.FillRectangle(fill, e.Bounds);
+
+            var flags = TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter |
+                TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix;
+            int codeWidth = TextRenderer.MeasureText("P000", results.Font).Width + 15;
+            int tierWidth = TextRenderer.MeasureText("棱彩", results.Font).Width + 15;
+            int textX = e.Bounds.X + 10;
+            int size = e.Bounds.Height - 9;
+            if (catalog.DrawIcon(e.Graphics, card, new Rectangle(textX, e.Bounds.Y + 4, size, size)))
+                textX += size + 8;
+            TextRenderer.DrawText(e.Graphics, card.code, results.Font,
+                new Rectangle(textX, e.Bounds.Y, codeWidth, e.Bounds.Height), TierColor[card.tier], flags);
+            TextRenderer.DrawText(e.Graphics, card.name, results.Font,
+                new Rectangle(textX + codeWidth, e.Bounds.Y,
+                    Math.Max(0, e.Bounds.Right - textX - codeWidth - tierWidth - 10), e.Bounds.Height), Brand.Text, flags);
+            TextRenderer.DrawText(e.Graphics, EncyclopediaCatalog.Tiers[card.tier], results.Font,
+                new Rectangle(e.Bounds.Right - tierWidth, e.Bounds.Y, tierWidth, e.Bounds.Height),
+                TierColor[card.tier], flags);
+            if ((e.State & DrawItemState.Focus) != 0)
+                e.DrawFocusRectangle();
+        }
+
+        private void ShowCard(EncyclopediaCatalog.Card card)
+        {
+            art.Invalidate();
+            if (card == null)
+            {
+                tag.Text = english.Text = availability.Text = effectHeading.Text = String.Empty;
+                cardTitle.Text = "没有找到匹配的海克斯";
+                effect.Text = "可以尝试较短的关键词，或调整筛选条件。";
+                return;
+            }
+            tag.Text = card.code + "   ·   " + EncyclopediaCatalog.Tiers[card.tier] +
+                (String.IsNullOrEmpty(card.family) ? "" : "   ·   " + card.family);
+            tag.ForeColor = TierColor[card.tier];
+            cardTitle.Text = card.name;
+            english.Text = card.english;
+            var requirements = new List<string>();
+            if (card.barbarians) requirements.Add("须启用蛮族");
+            if (card.cityStates) requirements.Add("须启用城邦");
+            if (card.nukes) requirements.Add("须允许核武器");
+            availability.Text = RoundLabel(card.EligibleRounds) + "可能抽取" +
+                (requirements.Count > 0 ? "\r\n" + String.Join(" · ", requirements) : "");
+            effectHeading.Text = "卡牌效果 · 快速速度";
+            effect.Text = String.Join("\r\n\r\n", card.effects.Select(group => card.effects.Length == 1
+                ? group.text : RoundLabel(group.rounds) + "\r\n" + group.text));
+        }
+
+        private static string RoundLabel(IEnumerable<int> rounds)
+        {
+            var sorted = rounds.OrderBy(number => number).ToArray();
+            int first = sorted[0], last = sorted[sorted.Length - 1];
+            string value = sorted.Length > 1 && last - first + 1 == sorted.Length ?
+                first + "–" + last : String.Join("、", sorted);
+            return "第 " + value + " 轮";
+        }
+
+        private static TableLayoutPanel Table(int columns, int rows)
+        {
+            var table = new TableLayoutPanel {
+                Dock = DockStyle.Fill, ColumnCount = columns, RowCount = rows, Margin = Padding.Empty
+            };
+            for (int i = 0; i < columns; i++)
+                table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F / columns));
+            if (rows == 1)
+                table.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            return table;
+        }
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr parameter, string text);
+    }
+}

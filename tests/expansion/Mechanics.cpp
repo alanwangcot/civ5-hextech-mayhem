@@ -1,0 +1,141 @@
+#include "../../native/expansion/ChmSilverGold.h"
+#include <algorithm>
+#include <cassert>
+#include <cstdlib>
+#include <iostream>
+#include <set>
+#include <string>
+#include <vector>
+namespace ChmEffects { int SpeedAmount(int quick) {return quick;} }
+typedef int FeatureTypes;
+typedef int ResourceTypes;
+typedef int PlayerTypes;
+enum { DOMAIN_SEA=1, NO_OWNER=-1,NO_PLAYER=-1,NO_TEAM=-1,NO_FEATURE=-1,NO_RESOURCE=-1,NO_IMPROVEMENT=-1,NO_ROUTE=-1,NO_TERRAIN=-1,
+       MAX_MAJOR_CIVS=8,NUM_DIRECTION_TYPES=6,DOMAIN_LAND=0,RELIGION_PANTHEON=0,YIELD_FOOD=0,YIELD_GOLD,YIELD_PRODUCTION,YIELD_CULTURE,YIELD_FAITH,YIELD_SCIENCE };
+using DirectionTypes=int;using PolicyTypes=int;using SpecialistTypes=int;using ReligionTypes=int;using BuildingTypes=int;
+const int GAMEOPTION_NO_BARBARIANS=9;
+const int NUM_CITY_PLOTS=37;
+struct CvTypes {static int getGREAT_WORK_SLOT_LITERATURE(){return 1;}};
+struct Religion {int majority=2,followers=0,religions=1;int GetReligiousMajority()const{return majority;}int GetNumFollowers(int)const{return followers;}int GetNumReligionsWithFollowers()const{return religions;}};
+struct Citizens {
+    std::map<int,int> guild, jobs;std::set<const CvPlot*> worked;
+    int GetNumSpecialistsInBuilding(int b)const{auto i=guild.find(b);return i==guild.end()?0:i->second;}
+    int GetSpecialistCount(int b)const{auto i=jobs.find(b);return i==jobs.end()?0:i->second;}
+    bool IsWorkingPlot(const CvPlot* p)const{return worked.count(p)!=0;}
+};
+struct Buildings {int literature=0;std::set<int> present;int GetNumBuilding(int b)const{return present.count(b);}int GetNumGreatWorks(int)const{return literature;}};
+struct Policies {std::set<int> policies;bool HasPolicy(int n)const{return policies.count(n)!=0;}};
+struct Diplomacy {std::set<int> friends;bool IsDoFAccepted(int n)const{return friends.count(n)!=0;}};
+struct CvCity {
+    int id,owner,position,pop=3,production=0,food=0;
+    Religion religion;bool light=false,capital=false,coastal=false;
+    CvPlot* center=nullptr;CvUnit* garrison=nullptr;std::set<std::string> buildings;Buildings data;Citizens citizens;
+    std::map<int,int> adjacency;bool lakeNeighbor=false;int relMajority=0;
+    const Buildings* GetCityBuildings()const{return &data;}const Citizens* GetCityCitizens()const{return &citizens;}
+    bool isCapital()const{return capital;}bool isCoastal(int)const{return coastal;}CvPlot* plot()const{return center;}
+    CvUnit* GetGarrisonedUnit()const{return garrison;}
+    int GetID()const{return id;}int getOwner()const{return owner;}int getX()const{return position;}int getY()const{return 0;}
+    int getPopulation()const{return pop;}void changeFood(int n){food+=n;}
+    const Religion* GetCityReligions()const{return &religion;}
+};
+struct Entry {int ranged=0;int GetRangedCombat()const{return ranged;}};
+struct CvPlayer {
+    int id=0;bool civil=false,edu=false,banana=false,alive=true;std::vector<CvCity*> cities;int era=1,happy=1;
+    Policies policy;Diplomacy diplomacy;std::set<int> roads;
+    const Policies* GetPlayerPolicies()const{return &policy;}const Diplomacy* GetDiplomacyAI()const{return &diplomacy;}
+    int GetExcessHappiness()const{return happy;}int GetCurrentEra()const{return era;}bool isAlive()const{return alive;}
+    CvCity* getCity(int id)const{for(auto c:cities)if(c->id==id)return c;return nullptr;}
+    int GetID()const{return id;}int getTeam()const{return id;}
+    CvCity* firstCity(int* i){*i=0;return cities.empty()?nullptr:cities[0];}
+    CvCity* nextCity(int* i){return ++(*i)<(int)cities.size()?cities[*i]:nullptr;}
+} players[8];
+CvPlayer& GET_PLAYER(int id){return players[id];}
+struct CvPlot {
+    int id=0,owner=0,feat=-1,imp=-1,res=-1,terrain=0,route=-1;bool hill=false,water=false,lake=false,coast=false,mountain=false,city=false,
+    impassable=false,pillaged=false,resourceLegal=true,featureLegal=true;CvCity* working=nullptr;std::vector<CvUnit*> units;
+    bool isCity()const{return city;}bool isImpassable()const{return impassable;}bool isMountain()const{return mountain;}
+    bool isHills()const{return hill;}bool isWater()const{return water;}bool isLake()const{return lake;}bool isCoastalLand()const{return coast;}
+    int getOwner()const{return owner;}int getTeam()const{return owner;}int getRouteType()const{return route;}bool IsRoutePillaged()const{return pillaged;}
+    int getImprovementType()const{return imp;}int getFeatureType()const{return feat;}int getResourceType(int)const{return res;}
+    int getTerrainType()const{return terrain;}bool canHaveResource(int)const{return resourceLegal;}bool canHaveFeature(int)const{return featureLegal;}
+    int getX()const{return id;}int getY()const{return 0;}
+    int purchaseOwner=-1,purchaseID=-1;
+    int GetCityPurchaseOwner(){return purchaseOwner;}int GetCityPurchaseID(){return purchaseID;}
+    CvCity* getPlotCity()const{return city?working:nullptr;}
+    CvCity* getWorkingCity()const{return working;}
+    int getNumUnits()const{return (int)units.size();}CvUnit* getUnitByIndex(int i)const{return units[i];}
+};
+struct CvUnit {
+    int id=1,owner=0;CvPlot* location=nullptr;bool dead=false,military=true;Entry info;
+    int GetID()const{return id;}int getOwner()const{return owner;}int getTeam()const{return owner;}
+    int getX()const{return location->id;}int getY()const{return 0;}int getDomainType()const{return DOMAIN_LAND;}
+    CvPlot* plot()const{return location;}bool isDelayedDeath()const{return dead;}
+    const Entry& getUnitInfo()const{return info;}
+};
+struct CvGameTrade {
+    struct Route {int m_eOriginOwner,m_eDestOwner,m_iOriginX,m_iOriginY,m_iDestX,m_iDestY,m_eDomain=0;};
+    std::vector<Route> m_aTradeConnections;
+};
+typedef CvGameTrade::Route TradeConnection;
+struct Map {std::vector<CvPlot*> tile;int numPlots()const{return (int)tile.size();}CvPlot* plotByIndexUnchecked(int i){return tile[i];}
+    CvPlot* plot(int x,int){for(auto p:tile) if(p->id==x) return p;return nullptr;}};
+struct GameReligion {int pressure=10;int GetAdjacentCityReligiousPressure(int,CvCity*,CvCity*,int&,bool){return pressure;}};
+struct Game {bool noBarb=false;bool isOption(int)const{return noBarb;}GameReligion religions;GameReligion* GetGameReligions(){return &religions;}int turn=10;CvGameTrade trade;int getGameTurn()const{return turn;} CvGameTrade* GetGameTrade(){return &trade;}};
+struct Globals {Map map;Map& getMap(){return map;}int getMIN_WATER_SIZE_FOR_OCEAN()const{return 10;}int getNumSpecialistInfos(){return 256;}Game game;Game& getGame(){return game;}int getMOVE_DENOMINATOR()const{return 60;}} GC;
+struct Team {bool isAtWar(int other)const{return other==1;}} team;
+Team& GET_TEAM(int){return team;}
+CvPlot* ring[6]={};
+CvPlot* plotDirection(int,int,int i){return ring[i];}
+namespace ChmSilverGold {
+    using ChmEffects::Owned;std::map<std::pair<int,int>,Owned> owned;
+    Owned* held(int id,int card){auto it=owned.find({id,card});return it==owned.end()?nullptr:&it->second;}
+    void pick(int id,int card){owned[{id,card}]={};}
+    bool landArmy(const CvUnit& u){return u.military;}
+    int distance(const CvPlot& a,const CvPlot& b){return std::abs(a.id-b.id);}
+    int type(const char* key){static std::map<std::string,int> types;auto it=types.find(key);return it==types.end()?types[key]=(int)types.size()+10:it->second;}
+    bool tech(const CvPlayer& p,const char* key){return std::string(key)=="TECH_EDUCATION"?p.edu:p.civil;}
+    bool hasBananaSite(const CvPlayer& p){return p.banana;}
+    CvCity* firstCity(const CvPlayer& p,bool coast){for(auto c:p.cities) if(!coast || c->coastal)return c;return nullptr;}
+    bool connected(CvPlayer& p,const CvCity& c){return !c.capital && p.roads.count(c.id)!=0;}
+    int adjacent(const CvCity& c,int terrain,int feat,bool=false){auto i=c.adjacency.find(terrain==-1?feat:terrain);return i==c.adjacency.end()?0:i->second;}
+    CvPlot* plotCity(int,int,int i){return i<GC.map.numPlots()?GC.map.tile[i]:nullptr;}
+    bool hasBuilding(const CvCity& c,const char* name){return (std::string(name)=="BUILDINGCLASS_LIGHTHOUSE" && c.light) || c.buildings.count(name);}
+    void grantProduction(CvCity& c,int n){c.production+=n;}
+#include "Rules.inc"
+}
+#include "CityAndTradeCases.inc"
+int main() {
+    using namespace ChmSilverGold;
+    CvPlot pl;CvPlayer& p=players[0];CvCity home{7,0,1},foreign{8,1,2};
+    pick(0,Reed);pick(0,Polder);pl.feat=type("FEATURE_MARSH");
+    assert(PlotYield(pl,0,pl.feat,-1,YIELD_FOOD)==2 && PlotYield(pl,0,pl.feat,-1,YIELD_GOLD)==2);
+    assert(!PlotYield(pl,1,pl.feat,-1,YIELD_FOOD));
+    pick(0,Tundra);pl.feat=-1;pl.terrain=type("TERRAIN_TUNDRA");pl.city=true;
+    assert(!PlotYield(pl,0,pl.feat,-1,YIELD_FOOD) && TundraCenter(pl,0,YIELD_FOOD)==1);
+    pl.hill=true;assert(TundraCenter(pl,0,YIELD_PRODUCTION)==1 && !TundraCenter(pl,0,YIELD_FOOD));
+    pl.feat=type("FEATURE_FOREST");assert(!TundraCenter(pl,0,YIELD_PRODUCTION));
+    pick(0,Lighthouse);pl={};pl.terrain=type("TERRAIN_COAST");pl.water=true;pl.working=&home;home.light=true;
+    assert(PlotYield(pl,0,-1,-1,YIELD_SCIENCE)==2);pl.working=&foreign;assert(!PlotYield(pl,0,-1,-1,YIELD_SCIENCE));
+    pl.working=&home;pl.lake=true;assert(!PlotYield(pl,0,-1,-1,YIELD_SCIENCE));
+    pl={};pl.feat=type("FEATURE_JUNGLE");assert(eligibleSite(p,pl,Banana));pl.owner=-1;assert(!eligibleSite(p,pl,Banana));
+    pl.owner=0;pl.res=type("RESOURCE_URANIUM");assert(!eligibleSite(p,pl,Banana));pl.res=-1;pl.imp=4;assert(!eligibleSite(p,pl,Banana));
+    pl.imp=-1;pl.resourceLegal=false;assert(!eligibleSite(p,pl,Banana));
+    pl={};pl.terrain=type("TERRAIN_GRASS");pl.owner=1;assert(!eligibleSite(p,pl,Hills));pl.owner=0;assert(eligibleSite(p,pl,Hills));
+    pl.featureLegal=false;assert(!eligibleSite(p,pl,Polder));pl.city=true;assert(!eligibleSite(p,pl,Hills));
+    pick(0,Shields);CvPlot adjacent;CvUnit unit,ally;unit.location=&pl;ally.location=&adjacent;ring[2]=&adjacent;adjacent.units.push_back(&ally);
+    assert(RangedDamage(&unit,41)==36);ally.owner=1;assert(RangedDamage(&unit,41)==41);ally.owner=0;ally.info.ranged=5;assert(RangedDamage(&unit,41)==41);
+    pick(0,Mile);pl.id=2;pl.route=1;adjacent.id=3;adjacent.owner=1;
+    assert(MovementCost(unit,pl,adjacent,120)==30 && MovementCost(unit,pl,adjacent,120)==30);
+    Moved(unit,&pl,adjacent);assert(MovementCost(unit,pl,adjacent,120)==120);
+    ++GC.game.turn;pl.owner=1;assert(MovementCost(unit,pl,adjacent,120)==30);pl.pillaged=true;assert(MovementCost(unit,pl,adjacent,120)==120);
+    pick(0,Pilgrims);CvCity to{2,0,3};
+    GC.game.trade.m_aTradeConnections.push_back({0,0,home.position,0,to.position,0});
+    assert(DomesticPressure(&home,&to,2,1,10)==20 && DomesticPressure(&to,&home,2,1,10)==10 && DomesticPressure(&home,&foreign,2,1,10)==10);
+    assert(DomesticPressure(&home,&to,1,1,10)==10 && DomesticPressure(&home,&to,2,0,0)==0);
+    pick(0,Exams);CvCity a{9,0,1,4},b{5,0,2,2},c{4,0,3,4};
+    p.cities={&a,&b,&c};Policy(p);assert(b.food==15 && c.production==15 && !a.food);
+    p.cities={&a};Policy(p);assert(a.food==15 && a.production==15);
+    cityAndTradeCases();
+    std::cout<<"Passed: production terrain eligibility and stacking, tundra city floor, coast assignment, shields, per-unit movement, directed domestic pressure and population tie-breaking.\n";
+}
+

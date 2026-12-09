@@ -1,0 +1,116 @@
+#include "CvGameCoreDLLPCH.h"
+#include "Internal.h"
+namespace ChmPoolSG
+{
+    static bool solo(const CvUnit& u) {
+        for(int d=0;d<6;++d){CvPlot* pl=plotDirection(u.getX(),u.getY(),(DirectionTypes)d);if(!pl)continue;
+            for(int n=0;n<pl->getNumUnits();++n){CvUnit* v=pl->getUnitByIndex(n);if(v->getOwner()==u.getOwner()&&isMilitary(*v))return false;}}
+        return true;
+    }
+    int Attack(const CvUnit& u,const CvUnit* target,bool ranged) {
+        int out=0;
+        if(Has(u.getOwner(),Unarmed) && strategic(GET_PLAYER(u.getOwner()))){
+            bool free=true;for(int i=0;i<GC.getNumResourceInfos();++i)if(u.getUnitInfo().GetResourceQuantityRequirement(i)>0){free=false;break;}
+            if(free)out+=10;}
+        if(!target || !landArmy(u) || !isMilitary(*target))return out;
+        if(Has(u.getOwner(),Underdog) && target->getUnitInfo().GetCombat()>u.getUnitInfo().GetCombat())out+=25;
+        if(ranged && Has(u.getOwner(),Aim) && target->getDamage()>0)out+=10;
+        return out;
+    }
+    static int targetIndex(Owned& s,int owner,int unit,bool add) {
+        for(size_t i=0;i+2<s.usedTargets.size();i+=3)if(s.usedTargets[i]==owner && s.usedTargets[i+1]==unit)return (int)i;
+        if(!add)return -1;int i=(int)s.usedTargets.size();s.usedTargets.push_back(owner);s.usedTargets.push_back(unit);s.usedTargets.push_back(-1);return i;
+    }
+    int FinalDamage(const CvUnit* att,const CvUnit* def,int n,bool ranged) {
+        if(!def || n<=0)return n;
+        if(att && landArmy(*att)){
+            if(ranged && Has(att->getOwner(),Isolate) && isMilitary(*def) && solo(*def))n=n*150/100;
+            Owned* a=held(att->getOwner(),Assist);if(a && isMilitary(*def)){
+                int i=targetIndex(*a,def->getOwner(),def->GetID(),false);
+                if(i>=0 && a->usedTargets[i+2]>=0 && a->usedTargets[i+2]!=att->GetID())n=n*130/100;
+            }
+        }
+        Owned* s=held(def->getOwner(),Shield);if(s && landArmy(*def) && !seen(s->usedTargets,def->GetID()))n=std::max(1,n-10);
+        return n;
+    }
+    void Hit(CvUnit* att,CvUnit* def,CvCity* city) {
+        if(def){Owned* s=held(def->getOwner(),Shield);if(s && landArmy(*def))first(*s,def->GetID());}
+        if(!att || !landArmy(*att))return;
+        Owned* a=held(att->getOwner(),Assist);
+        if(a && def && isMilitary(*def)){
+            int i=targetIndex(*a,def->getOwner(),def->GetID(),true);
+            int& v=a->usedTargets[i+2];if(v==-1)v=att->GetID();else if(v>=0 && v!=att->GetID())v=-2;
+        }
+        if(att->getUnitInfo().GetUnitCombatType()!=type("UNITCOMBAT_SIEGE"))return;
+        Owned* s=held(att->getOwner(),SiegeLock);
+        if(s && (def || city)){int key=def?def->GetID():-1-city->plot()->GetPlotIndex();
+            int i=targetIndex(*s,def?def->getOwner():city->getOwner(),key,true);
+            int& phase=s->usedTargets[i+2];phase=(key>=0 && phase>=2)?3:1;}
+    }
+    static bool healBlocked(int owner,int key) {
+        for(int i=0;i<MAX_MAJOR_CIVS;++i){Owned* s=held(i,SiegeLock);if(!s)continue;
+            int k=targetIndex(*s,owner,key,false);if(k>=0 && s->usedTargets[k+2]>=(key<0?1:2))return true;}
+        return false;
+    }
+    bool BlocksHeal(const CvUnit& u){return healBlocked(u.getOwner(),u.GetID());}
+    bool BlocksHeal(const CvCity& c){return healBlocked(c.getOwner(),-1-c.plot()->GetPlotIndex());}
+    void BeginHealing(CvPlayer& p){
+        for(int i=0;i<MAX_MAJOR_CIVS;++i){Owned* s=held(i,SiegeLock);if(!s)continue;
+            for(size_t j=0;j+2<s->usedTargets.size();j+=3)if(s->usedTargets[j]==p.GetID() && s->usedTargets[j+1]>=0)s->usedTargets[j+2]=2;}
+    }
+    void FinishedHealing(CvPlayer& p,bool cities) {
+        for(int i=0;i<MAX_MAJOR_CIVS;++i){Owned* s=held(i,SiegeLock);if(!s)continue;
+            for(int j=(int)s->usedTargets.size()-3;j>=0;j-=3){
+                if(s->usedTargets[j]!=p.GetID() || (s->usedTargets[j+1]<0)!=cities)continue;
+                if(!cities && s->usedTargets[j+2]==3)s->usedTargets[j+2]=1;
+                else if(cities || s->usedTargets[j+2]==2)s->usedTargets.erase(s->usedTargets.begin()+j,s->usedTargets.begin()+j+3);
+            }}
+    }
+    bool CanHealMoved(const CvUnit& u) {
+        if(!Has(u.getOwner(),Rest) || !landArmy(u) || !u.plot())return false;
+        if(u.plot()->getOwner()==u.getOwner())return true;
+        for(int d=0;d<6;++d){CvPlot* pl=plotDirection(u.getX(),u.getY(),(DirectionTypes)d);if(pl && pl->isCity() && pl->getOwner()==u.getOwner())return true;}
+        return false;
+    }
+    void Rebased(CvUnit& u) {
+        Owned* s=held(u.getOwner(),Rebase);if(!s || !u.plot() || !u.plot()->isCity() || u.plot()->getOwner()!=u.getOwner() || !u.canAirDefend())return;
+        u.SetActivityType(ACTIVITY_INTERCEPT);s->cityCredits[u.GetID()]=u.plot()->GetPlotIndex()+1;
+    }
+    bool CanInterceptAfterRebase(const CvUnit& unit) {
+        const Owned* card=held(unit.getOwner(),Rebase);
+        const CvPlot* base=unit.plot();
+        if(!card || !base) return false;
+        const std::map<int,int>::const_iterator entry=card->cityCredits.find(unit.GetID());
+        const int baseKey=base->GetPlotIndex()+1;
+        return entry!=card->cityCredits.end() && (entry->second==baseKey || entry->second==-baseKey);
+    }
+    int Intercept(const CvUnit& u,int n,bool commit) {
+        if(n<=0 || !CanInterceptAfterRebase(u)) return n;
+        int& base=held(u.getOwner(),Rebase)->cityCredits.find(u.GetID())->second;
+        if(base<0) return n;
+        // Keep the aircraft eligible at this base after the bonus is spent.
+        if(commit) base=-base;
+        return n+20;
+    }
+    void CaptureStart(CvPlayer& p,CvCity& c) {
+        Owned* s=held(p.GetID(),Rebuild);if(!s || seen(s->usedTargets,c.plot()->GetPlotIndex()))return;
+        s->cityCredits.clear();s->target=c.plot()->GetPlotIndex();
+        for(int i=0;i<GC.getNumBuildingInfos();++i)if(c.GetCityBuildings()->GetNumBuilding((BuildingTypes)i)>0 && organic(c,i)){
+            CvBuildingEntry* e=GC.getBuildingInfo((BuildingTypes)i);
+            s->cityCredits[e->GetBuildingClassType()]=e->GetProductionCost();
+        }
+    }
+    void CaptureFinish(CvPlayer& p,CvCity& c) {
+        Owned* s=held(p.GetID(),Rebuild);if(!s || s->target!=c.plot()->GetPlotIndex() || !first(*s,s->target))return;
+        s->target=-1;CvCity* best=NULL;int build=-1,cost=-1,closest=INT_MAX,it;
+        for(std::map<int,int>::const_iterator x=s->cityCredits.begin();x!=s->cityCredits.end();++x){
+            if(x->second<cost)continue;
+            int b=p.getCivilizationInfo().getCivilizationBuildings(x->first);
+            if(b<0 || c.GetCityBuildings()->GetNumBuilding((BuildingTypes)b)>0)continue;
+            for(CvCity* o=p.firstCity(&it);o;o=p.nextCity(&it)){if(o==&c || !o->canConstruct((BuildingTypes)b))continue;
+                int d=distance(*c.plot(),*o->plot());if(x->second>cost || (x->second==cost && d<closest)){best=o;build=b;cost=x->second;closest=d;}}
+        }
+        s->cityCredits.clear();
+        if(best)best->GetCityBuildings()->SetNumFreeBuilding((BuildingTypes)build,1);else cash(p,amount(40));
+    }
+}

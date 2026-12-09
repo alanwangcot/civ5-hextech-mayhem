@@ -1,0 +1,186 @@
+#include "CvGameCoreDLLPCH.h"
+#include "Internal.h"
+#include "../ChmEngine.h"
+#include "../specials/CHMSpecials.h"
+#include "../prismatic/CHMPrismatic.h"
+namespace ChmPoolSG
+{
+    bool Implemented(int k) {
+        return (k>=Table && k<=Welcome) || (k>=Buy && k<=Office && k!=RemovedBaton && k!=RemovedDelivery && k!=RemovedRadar && k!=RemovedCurator);
+    }
+    bool Eligible(const CvPlayer&,int k) {return Implemented(k) && (k!=Delegates || !GC.getGame().isGameMultiPlayer()) &&
+        (k!=Spy || !GC.getGame().isOption(GAMEOPTION_NO_ESPIONAGE));}
+    bool Has(int p,int k) {return held(p,k)!=NULL;}
+    bool CapitalPrerequisite(const CvCity& c,int b){return ChmSpecials::PyramidPrerequisite(c,b);}
+    bool CapitalAllowsLocal(const CvCity& city,int building,int prerequisite) {
+        if(!Has(city.getOwner(),National))return false;
+        CvBuildingEntry* wonder=GC.getBuildingInfo((BuildingTypes)building);
+        int cls=GC.getBuildingInfo((BuildingTypes)prerequisite)->GetBuildingClassType();
+        if(!isNationalWonderClass(wonder->GetBuildingClassInfo()) || wonder->GetPrereqNumOfBuildingClass(cls)!=-1)return false;
+        CvCity* cap=GET_PLAYER(city.getOwner()).getCapitalCity();
+        return cap && (cap->GetCityBuildings()->GetNumBuilding((BuildingTypes)prerequisite)>0 || CapitalPrerequisite(*cap,prerequisite));
+    }
+    static bool civilianSight(const CvUnit& u){return u.getUnitClassType()==type("UNITCLASS_WORKER") || u.getUnitClassType()==type("UNITCLASS_SETTLER");}
+    void Spawned(CvUnit& u){if(Has(u.getOwner(),Eyes) && civilianSight(u))u.changeExtraVisibilityRange(1);}
+    void WorkersChanged(CvCity& c){
+        if(!Has(c.getOwner(),OneTile) && !Has(c.getOwner(),Swap))return;
+        for(int i=1;i<NUM_CITY_PLOTS;++i){CvPlot* pl=c.GetCityCitizens()->GetCityPlotFromIndex(i);if(pl)pl->updateYield();}
+    }
+    int RoadCost100(const CvPlayer& p,int base) {
+        if(!Has(p.GetID(),RoadBuild))return 100*base;
+        const RouteTypes road=(RouteTypes)type("ROUTE_ROAD");int total=0;
+        for(int i=0;i<GC.getMap().numPlots();++i){const CvPlot* pl=GC.getMap().plotByIndexUnchecked(i);
+            if(pl->getRouteType()!=road || pl->isCity() || !pl->MustPayMaintenanceHere(p.GetID()))continue;
+            if(pl->getOwner()!=p.GetID() && (pl->isOwned() || pl->GetPlayerResponsibleForRoute()!=p.GetID()))continue;
+            total+=ChmPrismatic::HillMaintenance(*pl,p.GetID(),GC.getRouteInfo(road)->GetGoldMaintenance());
+        }
+        const int rebate=total*50*(100+p.GetRouteGoldMaintenanceMod())/100*p.getHandicapInfo().getRouteCostPercent()/100;
+        return std::max(0,100*base-rebate);
+    }
+    void SpyArrived(CvPlayer& p){
+        Owned* s=held(p.GetID(),Spy);if(!s || !s->charges)return;
+        CvPlayerEspionage* esp=p.GetEspionage();int best=-1;
+        for(uint i=0;i<esp->m_aSpyList.size();++i){const CvEspionageSpy& sp=esp->m_aSpyList[i];
+            if(sp.m_eSpyState==SPY_STATE_DEAD)continue;
+            if(best<0 || sp.m_eRank<esp->m_aSpyList[best].m_eRank)best=i;}
+        if(best>=0){s->charges=0;esp->LevelUpSpy(best);}
+    }
+    void Revoke(CvPlayer& p,Owned& s) {
+        int it;
+        if(s.card==Payroll)p.changeBaseFreeUnits(-2);
+        if(s.card==Watch)for(int i=0;i<GC.getMap().numPlots();++i){CvPlot* pl=GC.getMap().plotByIndexUnchecked(i);if(pl->getOwner()==p.GetID())TileSight(*pl,p.GetID(),false);}
+        if(s.card==Eyes)for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it))if(civilianSight(*u))u->changeExtraVisibilityRange(-1);
+        if(s.card==PalaceScientist){BuildingTypes b=(BuildingTypes)type("BUILDING_CHM_PALACE_SCIENCE");
+            for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it))if(c->GetCityBuildings()->GetNumFreeBuilding(b))c->GetCityBuildings()->SetNumFreeBuilding(b,0);}
+        if(s.card==Swap){std::vector<int> old=s.usedTargets;s.usedTargets.clear();for(size_t i=0;i<old.size();++i)GC.getMap().plotByIndexUnchecked(old[i])->updateYield();}
+        if(s.card==FirstPromote){std::vector<int> old=s.usedTargets;s.usedTargets.clear();for(size_t i=0;i<old.size();++i){
+            CvUnit* u=p.getUnit(old[i]);if(u)u->testPromotionReady();}}
+    }
+    bool strategic(const CvPlayer& p) {
+        for(int i=0;i<GC.getNumResourceInfos();++i) if(GC.getResourceInfo((ResourceTypes)i)->getResourceUsage()==RESOURCEUSAGE_STRATEGIC &&
+            p.getNumResourceTotal((ResourceTypes)i)>0) return true;
+        return false;
+    }
+    int branches(const CvPlayer& p) {
+        int n=0;
+        for(int i=0;i<GC.getNumPolicyBranchInfos();++i) if(!GC.getPolicyBranchInfo((PolicyBranchTypes)i)->IsPurchaseByLevel() &&
+            p.GetPlayerPolicies()->IsPolicyBranchUnlocked((PolicyBranchTypes)i)) ++n;
+        return n;
+    }
+    CvCity* smallest(CvPlayer& p,bool newest) {
+        CvCity* best=NULL;int it;
+        for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it)) {
+            const int tie=newest?-c->getGameTurnAcquired():c->getGameTurnFounded();
+            const int old=best?(newest?-best->getGameTurnAcquired():best->getGameTurnFounded()):0;
+            if(!best || c->getPopulation()<best->getPopulation() || (c->getPopulation()==best->getPopulation() && (tie<old || (tie==old && c->GetID()<best->GetID()))))best=c;
+        }
+        return best;
+    }
+    void Pick(CvPlayer& p,Owned& s,int) {
+        int gold=0,culture=0,research=0,it;
+        switch(s.card) {
+        case Lunch:case SmallCity:case Flat:case Pantry:case Bags:case Quiet:case Fallow:case Boundary:
+        case Siege:case Lumber:case Empty:case Roads:s.charges=1;break;
+        case Payroll:gold=20;p.changeBaseFreeUnits(2);break;
+        case Stamps:case Supply:gold=15;break;
+        case Salvage:gold=18;break;
+        case Eyes:
+            for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it))
+                if(u->getUnitClassType()==type("UNITCLASS_WORKER") || u->getUnitClassType()==type("UNITCLASS_SETTLER"))u->changeExtraVisibilityRange(1);
+            gold=12;break;
+        case Watch:
+            for(int i=0;i<GC.getMap().numPlots();++i) {
+                CvPlot* pl=GC.getMap().plotByIndexUnchecked(i);
+                if(pl->getOwner()==p.GetID()) TileSight(*pl,p.GetID(),true);
+            }
+            break;
+        case Medic:s.charges=2;break;
+        case Collection:culture=10;break;
+        case Jobs:gold=12;break;
+        case News:case Haul:case Open:culture=15;break;
+        case Postcards:research=10;updateContacts(p);break;
+        case Export:case Upgrade:culture=20;break;
+        case Lessons:research=12;break;
+        case Parade:p.ChangeGoldenAgeProgressMeter(amount(15));break;
+        case Sale:case Insurance:gold=25;break;
+        case Inventory:{
+            int food=0;
+            for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it))food+=c->getFood();
+            cash(p,std::min(amount(120),std::max(amount(30),food/2)));break;}
+        case Issues:p.changeJONSCulture(std::max(amount(24),branches(p)*amount(12)));break;
+        case Shelter:for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it))c->changeDamage(-10);break;
+        case Medals:{
+            int level=0;for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it))if(isMilitary(*u))level=std::max(level,u->getLevel());
+            p.changeJONSCulture(std::max(amount(24),std::min(amount(72),amount(12)*level)));break;}
+        case Archive:{
+            int n=0;for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it))for(int b=0;b<GC.getNumBuildingInfos();++b) {
+                CvBuildingEntry* e=GC.getBuildingInfo((BuildingTypes)b);
+                if(e && isNationalWonderClass(e->GetBuildingClassInfo()))n+=c->GetCityBuildings()->GetNumBuilding((BuildingTypes)b);
+            }
+            science(p,std::max(amount(25),std::min(amount(100),n*amount(18))));s.charges=1;break;}
+        case Studies:research=15;break;
+        case Brief:research=30;break;
+        case PalaceFocus:case Masters:case Spy:s.charges=1;break;
+        case Swap:s.charges=3;break;
+        case Meet:updateContacts(p);break;
+        case PeaceTreaty:culture=30;break;
+        }
+        if(gold)cash(p,amount(gold));
+        if(s.card==Swap || s.card==Masters)s.lastTurn=p.GetCurrentEra();
+        if(s.card==Spy)SpyArrived(p);
+        if(culture)p.changeJONSCulture(amount(culture));
+        if(research)science(p,amount(research));
+        p.updateYield();
+    }
+    void OnCapital(CvPlayer& p) {
+        CvCity* cap=p.getCapitalCity();if(!cap)return;
+        const int food[]={Lunch,Pantry,Quiet,Fallow};const int foods[]={15,12,12,10};
+        for(int i=0;i<4;++i){Owned* s=held(p.GetID(),food[i]);if(s && s->charges){s->charges=0;cap->changeFood(amount(foods[i]));}}
+        const int production[]={Flat,Bags,Siege,Lumber,Empty,Roads};const int values[]={12,15,18,15,15,10};
+        for(int i=0;i<6;++i){Owned* s=held(p.GetID(),production[i]);if(s && s->charges){s->charges=0;ChmCities::GrantProduction(*cap,amount(values[i]));}}
+        Owned* s=held(p.GetID(),SmallCity);if(s && s->charges){s->charges=0;smallest(p,true)->changePopulation(1);}
+        s=held(p.GetID(),Boundary);if(s && s->charges){s->charges=0;cap->ChangeJONSCultureStored(amount(10));}
+        s=held(p.GetID(),Worker);if(s && s->aux){cap->changeFood(s->aux);s->aux=0;}
+        for(int i=0;i<MAX_MAJOR_CIVS;++i)for(int j=0;j<2;++j){
+            Owned* d=held(i,j?PeaceTreaty:Meet);if(!d)continue;
+            std::map<int,int>::iterator credit=d->cityCredits.find(-1-(int)p.GetID());
+            if(credit!=d->cityCredits.end()){cap->ChangeJONSCultureStored(credit->second);d->cityCredits.erase(credit);}
+        }
+        if(held(p.GetID(),PalaceScientist)){
+            int it;BuildingTypes b=(BuildingTypes)type("BUILDING_CHM_PALACE_SCIENCE");
+            for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it)){
+                if(c->GetCityBuildings()->GetNumFreeBuilding(b)!=(c==cap?1:0))c->GetCityBuildings()->SetNumFreeBuilding(b,c==cap?1:0);
+            }
+        }
+    }
+    void OnTurn(CvPlayer& p) {
+        const int id=p.GetID();int it;
+        BeginHealing(p);
+        Owned* shield=held(id,Shield);if(shield)shield->usedTargets.clear();
+        Owned* combo=held(id,Assist);if(combo)combo->usedTargets.clear();
+        Owned* plane=held(id,Rebase);if(plane)plane->cityCredits.clear();
+        if(Has(id,Parade) || Has(id,Bags)){
+            int g=0;
+            for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it)) {
+                if(c->GetGarrisonedUnit())++g;
+                UnitTypes t=c->getProductionUnit();
+                if(Has(id,Bags) && t!=NO_UNIT && (GC.getUnitInfo(t)->GetCombat()>0 || GC.getUnitInfo(t)->GetRangedCombat()>0))c->changeDamage(-5);
+            }
+            if(Has(id,Parade))p.ChangeGoldenAgeProgressMeter(std::min(6,g*2));
+        }
+        if(Has(id,Aid)){
+            std::vector<CvUnit*> heal;
+            for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it)) if(landArmy(*u) && u->getDamage()>0) {
+                bool buddy=false;
+                for(int d=0;d<6 && !buddy;++d){CvPlot* pl=plotDirection(u->getX(),u->getY(),(DirectionTypes)d);if(!pl)continue;
+                    for(int n=0;n<pl->getNumUnits();++n){CvUnit* v=pl->getUnitByIndex(n);if(v->getOwner()==p.GetID() && landArmy(*v) && v->getDamage()>0)buddy=true;}}
+                if(buddy)heal.push_back(u);
+            }
+            for(size_t i=0;i<heal.size();++i)heal[i]->changeDamage(-5);
+        }
+        Owned* s;
+        for(int i=0;i<2;++i){s=held(id,i?Masters:Swap);if(s && s->lastTurn!=(int)p.GetCurrentEra()){
+            s->lastTurn=(int)p.GetCurrentEra();s->charges=i?1:3;}}
+        if(GC.getGame().GetChmEngine().delegatesCardActions(id))AutoUse(p);
+    }
+}

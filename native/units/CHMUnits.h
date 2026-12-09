@@ -1,0 +1,59 @@
+#pragma once
+#include "../effects/CHMEffects.h"
+
+class CvUnit;
+class CvPlayer;
+class FDataStream;
+
+namespace ChmUnits
+{
+    struct Fallen
+    {
+        int owner, previousID, turn, type, xp, level, plot;
+        std::vector<int> promotions;
+    };
+    struct State
+    {
+        std::map<std::pair<int,int>,int> attacks;
+        std::vector<Fallen> fallen;
+        void Reset();
+        void Write(FDataStream& stream) const;
+        void Read(FDataStream& stream,bool extended=true);
+    };
+    class CombatScope
+    {
+    public:
+        explicit CombatScope(const CvUnit* captured);
+        ~CombatScope();
+    private:
+        bool priorBattle;
+        const CvUnit* priorCaptured;
+    };
+    class SupportScope
+    {
+    public:
+        explicit SupportScope(bool supporting);
+        ~SupportScope();
+    private:
+        bool prior;
+    };
+    bool Implemented(int card);
+    void Pick(CvPlayer& player, ChmEffects::Owned& item);
+    bool CanUse(CvPlayer& player, const ChmEffects::Owned& item, int target, int option);
+    bool Use(CvPlayer& player, ChmEffects::Owned& item, int target, int option);
+    int Infantry(CvPlayer& player);
+    int WorldInfantry(CvPlayer& player);
+    int ArmyTroop(CvPlayer& player,int stage);
+    int GateTroop(CvPlayer& player,int stage);
+    void OnTrained(CvUnit& unit);
+    void OnCapitalReady(CvPlayer& player);
+    void OnTurn(CvPlayer& player);
+    int ExtraMoves(const CvUnit& unit);
+    int ExtraHealing(const CvUnit& unit);
+    void OnBattleKill(CvUnit* winner, CvUnit* loser);
+    void OnUpgrade(const CvUnit& oldUnit, const CvUnit& newUnit);
+    int AttackBonus(const CvUnit& attacker,const CvUnit* defender,bool ranged);
+    int IncomingDamage(const CvUnit* unit,int damage);
+    void CombatDeath(const CvUnit& unit);
+    void AfterAttack(int player,int unit,bool targetedMilitary,bool melee);
+}

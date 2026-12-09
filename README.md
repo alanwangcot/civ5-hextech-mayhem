@@ -1,0 +1,104 @@
+<div align="center">
+
+# 文明海斗 · Hextech Mayhem
+
+**在《文明 5：美丽新世界》的对局中，每隔数回合从候选海克斯里选一张。**
+
+支持单人和联机。用启动器安装海斗、查看海克斯百科，或从 Steam 直接开局。
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Steam on Windows](https://img.shields.io/badge/platform-Windows%20%2B%20Steam-187795)](#快速开始)
+[![Launcher release](https://img.shields.io/github/v/release/alanwangcot/civ5-hextech-mayhem?label=launcher)](https://github.com/alanwangcot/civ5-hextech-mayhem/releases/latest)
+
+[快速开始](#快速开始) · [特色](#特色) · [怎么玩](#怎么玩) · [常见问题](#常见问题) · [开发](#开发) · [English](#english)
+
+</div>
+
+## 快速开始
+
+需要 Windows Steam 版《文明 5》1.0.3.279、《美丽新世界》和全部 DLC。
+
+1. 打开 [GitHub Releases](https://github.com/alanwangcot/civ5-hextech-mayhem/releases/latest)，下载 `HextechMayhemLauncher-*.exe`。
+2. 退出文明 5，打开启动器，确认 Steam 游戏目录，点击「安装最新版并启动」。如果提示迁移旧版 MSI，确认后按 Windows 提示操作。
+3. 联机前在启动器确认全桌使用同一个 Build ID。新手可以从快速速度、远古开局开始。
+
+## 特色
+
+- **一局八轮选牌。** 白银、黄金、棱彩三档海克斯可以改变城市经营、科技、外交和战斗。每人独立抽牌，每个候选槽可刷新一次。
+- **联机公开记录。** 候选只对自己可见。选定的海克斯会出现在所有人的总览里，存档重载或掉线重返后可继续选择。
+- **内置海克斯百科。** 按关键字、品级、分类和抽取轮次查找海克斯。中文搜索支持简繁互通，卡文和图标对应当前游戏包。
+- **便携启动器。** 支持通过 Steam 启动、安装和移除模组、恢复上一版，以及导出崩溃诊断 ZIP。
+
+## 怎么玩
+
+快速速度下，选牌安排在第 **0、10、25、40、60、85、110、130** 回合。每轮看自己的候选，按需刷新，再点选一张。总览记录已选海克斯。「我的符文」里可以为有主动效果的牌指定目标。
+
+| 快捷键 | 操作 |
+| --- | --- |
+| `Ctrl+Shift+H` | 打开海克斯界面 |
+| `Ctrl+Shift+1` 至 `Ctrl+Shift+8` | 打开对应轮次的主动符文 |
+| `Esc` | 返回上一层或取消地图目标选择 |
+
+## 常见问题
+
+**队友装了 EUI，可以一起玩吗？** 可以。EUI 放在自己的 `UI_bc1` 目录里，全桌使用同一个海斗 Build ID。
+
+**旧存档用哪个版本继续？** 用开局时的完整 Build ID。启动器可恢复上一版，也可固定当前版本。
+
+**怎么切回原版？** 退出游戏后，在启动器里点「移除模组」。手动安装的玩家可移出 `Assets/DLC/HextechMayhem`。
+
+**闪退后怎么反馈？** 打开「报告问题」，预览日志并导出 ZIP。报告里附上回合和闪退前的最后一个操作，便于与日志对照。
+
+## 开发
+
+仓库包含玩法补丁、Lua 界面、卡牌数据、测试和 WinForms 启动器。编译需要 Steam 中的 Civilization V SDK、Visual C++ 2008 SP1 x86、配套 Windows SDK 和 Python 3.10 或更新版本。启动器使用 .NET Framework 4.8。
+
+<details>
+<summary><b>构建联机包并运行测试</b></summary>
+
+在仓库根目录运行 PowerShell，将路径改成你的本机路径。
+
+```powershell
+python -m pip install Pillow NumPy
+$game = 'C:/Games/Steam/steamapps/common/Sid Meier''s Civilization V'
+$vc = 'C:/Toolchains/Visual Studio 9.0/VC'
+$windowsSdk = 'C:/Toolchains/Windows SDK/v6.0A'
+python tools/build.py --vc $vc --windows-sdk $windowsSdk --build-id 0.1.0
+python tools/package.py --game $game
+python tests/network/run.py --vc $vc --windows-sdk $windowsSdk --game $game
+```
+
+若 SDK 位于非默认 Steam 库，传入 `--sdk <CvGameCoreSource>`。制作开发面板包或固定首轮包时，给编译和打包命令同时加上 `--dev-panel` 或 `--fixture`。设置 `CHM_UI_TEST_EUI` 可用本机 `UI_bc1` 目录测试 EUI。
+
+打包器从本机游戏读取基础界面、音频定义和揭晓音效所需的录音，产物写到 `dist/`。手动安装和开发面板用法见[试玩说明](packaging/PLAYTEST.md)。
+
+</details>
+
+<details>
+<summary><b>构建启动器和发布清单</b></summary>
+
+将密钥路径指向仓库外已有目录。以下地址和版本为示例。
+
+```powershell
+$privateKey = 'C:/Keys/chm-private.xml'
+$publicKey = 'C:/Keys/chm-public.xml'
+$package = 'dist/HextechMayhem-0.1.0.zip'
+.\tools\launcher.ps1 key -PrivateKey $privateKey -PublicKey $publicKey
+.\tools\launcher.ps1 build -PublicKey $publicKey -Origin 'http://chm.example.test' -Archive $package
+.\tools\launcher.ps1 release -PrivateKey $privateKey -Archive $package
+.\tools\launcher.ps1 release-launcher -PrivateKey $privateKey -Executable 'dist/文明海斗启动器-0.4.5.exe'
+```
+
+发布源先在 `/chm/releases/` 放置版本化的 ZIP 和 EXE，再在 `/chm/updates/v1/` 切换 `latest.json` 和 `launcher.json`。诊断上传可使用 [`launcher/server/`](launcher/server/) 中的接收服务及 Nginx 示例配置。私钥由发布者保管，启动器只嵌入公钥。
+
+</details>
+
+## English
+
+Hextech Mayhem adds eight augment drafts to single-player and multiplayer games in Civilization V: Brave New World. Choose one augment each round, reroll individual slots, and view your table's confirmed picks. The launcher includes a searchable augment encyclopedia.
+
+Download the Windows launcher from [Releases](https://github.com/alanwangcot/civ5-hextech-mayhem/releases/latest). It requires the Steam version of Civilization V, Brave New World, and all DLC. Multiplayer seats should use the same Build ID.
+
+## 许可
+
+项目原创源码和素材采用 [MIT 许可证](LICENSE)。启动器附带的 [OpenCC 字形字典](launcher/assets/opencc/README.md) 保留 [Apache 2.0 许可证](launcher/assets/opencc/LICENSE)。游戏、Firaxis SDK、EUI 及本机安装提供的第三方素材分别适用各自许可。

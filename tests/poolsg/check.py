@@ -1,0 +1,50 @@
+"""Exercise the same native reward and combat functions called by the SDK hooks."""
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+HERE=Path(__file__).resolve().parent
+NATIVE=HERE.parents[1]/"native"/"poolsg"
+
+def body(file,signature):
+    s=(NATIVE/file).read_text(encoding="utf8")
+    i=s.index(signature)
+    pos=s.index("{",i)
+    depth=0
+    for j in range(pos,len(s)):
+        depth+=(s[j]=="{")-(s[j]=="}")
+        if depth==0:return s[i:j+1]
+    raise ValueError(signature)
+
+def main():
+    functions={
+        "Internal.h":["enum Card {","inline bool first(","inline bool cityFirst("],
+        "ChmPoolSG.cpp":["bool Implemented(","CvCity* smallest(","bool CapitalAllowsLocal("],
+        "CityYields.cpp":["int CityStrength(","int FoodDifference("],
+        "Actions.cpp":["static CvCity* buyer("],
+        "Events.cpp":["void Building(","void Growth(","void Founded(","void DraftLocked(","void Moved("],
+        "Military.cpp":["void Rebased(","bool CanInterceptAfterRebase(","int Intercept(","static int targetIndex(","int FinalDamage(","void Hit(","static bool healBlocked(",
+                        "bool BlocksHeal(const CvUnit","bool BlocksHeal(const CvCity","void BeginHealing(","void FinishedHealing("],
+    }
+    with tempfile.TemporaryDirectory(prefix="chm-poolsg-") as directory:
+        work=Path(directory)
+        source=[]
+        for f,signatures in functions.items():
+            for sig in signatures:source.append(body(f,sig)+(";" if sig.startswith("enum ") else ""))
+        (work/"actual.inc").write_text("\n".join(source),encoding="utf8")
+        exe=work/("mechanics.exe" if os.name=="nt" else "mechanics")
+        cpp=HERE/"Mechanics.cpp"
+        compiler=shutil.which("c++") or shutil.which("clang++")
+        if compiler:
+            subprocess.run([compiler,"-std=c++17","-I"+str(work),str(cpp),"-o",str(exe)],check=True)
+        else:
+            vswhere=Path(os.environ["ProgramFiles(x86)"])/"Microsoft Visual Studio/Installer/vswhere.exe"
+            vs=Path(subprocess.check_output([vswhere,"-latest","-products","*","-requires","Microsoft.VisualStudio.Component.VC.Tools.x86.x64","-property","installationPath"],text=True).strip())
+            bat=work/"compile.cmd"
+            cmd=["cl","/nologo","/EHsc","/std:c++17","/I"+str(work),str(cpp),"/Fe:"+str(exe)]
+            bat.write_text('@echo off\ncall "'+str(vs/"VC/Auxiliary/Build/vcvars64.bat")+'" >nul\nif errorlevel 1 exit /b 1\n'+subprocess.list2cmdline(cmd))
+            subprocess.run(["cmd","/d","/c",str(bat)],cwd=work,check=True)
+        subprocess.run([exe],cwd=work,check=True)
+if __name__=="__main__":main()

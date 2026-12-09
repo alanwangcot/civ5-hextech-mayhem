@@ -1,0 +1,120 @@
+"""Check draft availability and effect data against the game's localized card text."""
+import argparse
+import re
+import runpy
+import sqlite3
+from pathlib import Path
+from xml.etree import ElementTree
+
+
+ROOT = Path(__file__).resolve().parents[1]
+CIV_TABLES = ("Buildings", "BuildingClasses", "Units", "UnitClasses", "Civilizations",
+              "Features", "Terrains", "Technologies", "UnitPromotions", "Projects",
+              "Resources", "Improvements", "Routes", "Builds", "Eras", "UnitCombatInfos")
+
+
+def check(stock):
+    db = sqlite3.connect(":memory:")
+    db.execute("PRAGMA foreign_keys = ON")
+    db.executescript((ROOT / "gameplay/CHM_Rules.sql").read_text(encoding="utf-8"))
+    texts = ElementTree.parse(ROOT / "Hextech Mayhem - Localization.xml")
+    catalogs = {locale.tag: {r.get("Tag"): r.findtext("Text") for r in locale} for locale in texts.getroot()}
+    english = catalogs["Language_en_US"]
+    traditional = catalogs["Language_ZH_HANT_HK"]
+    assert english.keys() == traditional.keys(), "Missing English or Traditional Chinese localization"
+    for locale, translations in catalogs.items():
+        if locale not in ("Language_ZH_HANT_HK", "Language_en_US"):
+            assert translations == english, f"{locale} has diverged from the English fallback"
+    db.executescript((ROOT / "gameplay/CHM_YPools.sql").read_text(encoding="utf-8"))
+    cards = db.execute("SELECT * FROM CHM_Augments ORDER BY CardID").fetchall()
+    db.executescript((ROOT/"gameplay/CHM_ZRoundValues.sql").read_text(encoding="utf-8"))
+    dictionary=runpy.run_path(str(ROOT/"tools/round_text.py"))["dictionaries"]
+    english,traditional=dictionary("en_US"),dictionary("ZH_HANT_HK")
+    assert english.keys()==traditional.keys()
+    # New cards append to the saved numerical IDs even when their tier differs.
+    expected_codes = [f"{group}{number:02d}" for group in "SGP" for number in range(1, 31)] + ["G31"]
+    expected_codes += [f"S{i}" for i in range(31,61)]+["G48"]
+    expected_codes += [f"G{i}" for i in range(32,62) if i not in (39,48)]
+    expected_codes += [f"P{i}" for i in range(31,61) if i!=51]
+    design = ROOT / "design/pool-next"
+    proposals = [c for c in runpy.run_path(str(design/"build.py"))["read_proposals"]() if c["mask"]]
+    scaled_text = runpy.run_path(str(design/"speed.py"))["scaled_text"]
+    pool = {c["id"]:c for c in proposals}
+    assert len(pool)==201 and len(cards)==len(expected_codes)+len(pool)
+    library = {c["CardID"]: c for c in runpy.run_path(str(ROOT/"tools/ui_strings.py"))["read_card_catalog"]()}
+    assert set(library)=={c[0] for c in cards} and sum(bool(c[3]) for c in cards)==370
+    localized = {(lang,speed):dictionary(lang,speed) for lang in ("en_US","ZH_HANT_HK") for speed in (67,100,150,300)}
+    # Eligibility limits from the augment design.
+    barbs = {"S19", "P19"}
+    minors = {"S20", "G20", "P20"}
+    natives = {"G09": "MAYA", "G27": "ENGLAND", "P07": "POLAND",
+               "P12": "PERSIA", "P13": "INCA", "P22": "ROME"}
+    retired = {"S05","S11","S15","S23","S28","G10","G13","G28","P08","P19"}
+    masks = {"S07":7,"S18":7,"S19":7,"G21":12,"S21":63,"G11":254,"P03":255,"P09":252,"P10":3,"P23":252,"P27":64}
+    for index, (card_id, code, tier, mask, civ, barb, minor, nuke, effect) in enumerate(cards):
+        if card_id in pool:
+            proposal=pool[card_id]
+            assert code==proposal["code"] and tier=={"S":"SILVER","G":"GOLD","P":"PRISMATIC"}[proposal["t"]] and mask==proposal["mask"]
+            assert library[card_id]["Code"]==code and (ROOT/"ui"/("CHM_"+library[card_id]["sheet"]+".dds")).is_file(), code
+            for (lang,speed),table in localized.items():
+                title,text=(proposal["en"],proposal["ent"]) if lang=="en_US" else (proposal["zh"],proposal["zht"])
+                assert table["TXT_KEY_CHM_"+code+"_NAME"]==title
+                actual=scaled_text(code,text,speed)
+                for rnd in range(1,9):
+                    for kind in ("DETAIL","HELP"):
+                        assert table[f"TXT_KEY_CHM_{code}_{kind}_R{rnd}"]==actual,(code,lang,speed,rnd)
+            continue
+        assert card_id == index + 1 and code == expected_codes[index]
+        expected_tier={"S16":"GOLD","P45":"GOLD","G48":"SILVER"}.get(code,{"S":"SILVER","G":"GOLD","P":"PRISMATIC"}[code[0]])
+        assert tier == expected_tier
+        if card_id<=91:
+            assert mask == (0 if code in retired else masks.get(code,3 if int(code[1:])<=3 else 255)), (code,mask)
+            assert civ == ("CIVILIZATION_" + natives[code] if code in natives else None)
+            assert (bool(barb),bool(minor),bool(nuke)) == (code in barbs,code in minors,code=="P27")
+        else:
+            assert 0<mask<=255
+        assert effect
+        if card_id<=91: assert db.execute("SELECT 1 FROM CHM_Triggers WHERE CardID=?", (card_id,)).fetchone()
+        for catalog in (english,traditional):
+            descriptions=[catalog[f"TXT_KEY_CHM_{code}_DETAIL_R{r}"] for r in range(1,9)]
+            assert all(descriptions)
+            if card_id>91: continue  # Expansion cards describe fixed rules, including game-native yields.
+            for name,*values in db.execute("SELECT Name,R1,R2,R3,R4,R5,R6,R7,R8 FROM CHM_RoundValues WHERE CardID=?",(card_id,)):
+                if len(set(values))<=1: continue
+                for i,amount in enumerate(values):
+                    if name in ("XP","Experience") and not amount: continue
+                    numbers={int(m.replace(",","")) for m in re.findall(r"\d+(?:,\d{3})*",descriptions[i])}
+                    assert amount in numbers,(code,name,i+1,amount,descriptions[i])
+    if stock:
+        conn = sqlite3.connect(stock.resolve().as_uri() + "?mode=ro", uri=True)
+        available = {v for t in CIV_TABLES for (v,) in conn.execute(f"SELECT Type FROM {t}")}
+        refs = {v for (v,) in db.execute("SELECT GameType FROM CHM_References UNION SELECT NativeCiv "
+                                         "FROM CHM_Augments WHERE NativeCiv IS NOT NULL")}
+        # Replay the extension against a private copy of the actual stock schema and rows.
+        stock_copy=sqlite3.connect(":memory:")
+        conn.backup(stock_copy)
+        stock_copy.execute("DELETE FROM UnitPromotions WHERE Type LIKE 'PROMOTION_CHM_%'")
+        for path in sorted((ROOT/"gameplay").glob("*Promotions.sql")):
+            stock_copy.executescript(path.read_text(encoding="utf-8"))
+        stock_copy.execute("CREATE TABLE IF NOT EXISTS CHM_PromotionText(Type TEXT PRIMARY KEY, EnglishName TEXT, EnglishHelp TEXT, ChineseName TEXT, ChineseHelp TEXT)")
+        for path in sorted((ROOT/"gameplay/stock").glob("*.sql")):
+            stock_copy.executescript(path.read_text(encoding="utf-8-sig"))
+        available = {v for t in CIV_TABLES for (v,) in stock_copy.execute(f"SELECT Type FROM {t}")}
+        assert stock_copy.execute("SELECT MovesChange,ExtraNavalMovement FROM UnitPromotions WHERE Type='PROMOTION_CHM_BLITZ_DELIVERY'").fetchall()==[(2,2)]
+        assert stock_copy.execute("SELECT COUNT(*) FROM Unit_Builds WHERE UnitType='UNIT_WORKBOAT' AND BuildType='BUILD_FEITORIA'").fetchone()==(1,)
+        # Some SDK lookups are shared across cards (e.g. strongest-trainable-unit selection).
+        prefixes = "BUILD|BUILDING|BUILDINGCLASS|CIVILIZATION|ERA|FEATURE|IMPROVEMENT|PROMOTION|PROJECT|RESOURCE|TECH|TERRAIN|UNIT|UNITCLASS|UNITCOMBAT"
+        pattern = re.compile(r'"((?:' + prefixes + r')_[A-Z_]+)"')
+        for path in (ROOT / "native").rglob("*.cpp"):
+            refs.update(pattern.findall(path.read_text(encoding="utf-8")))
+        assert not refs - available, sorted(refs - available)
+        terrace = conn.execute("SELECT PrereqTech FROM Builds JOIN Unit_Builds ON BuildType=Type "
+                               "WHERE Type='BUILD_TERRACE_FARM' AND UnitType='UNIT_WORKER'").fetchone()
+        assert terrace == ("TECH_CONSTRUCTION",), "P13 must use the stock Worker build and Construction"
+    print(f"370 active cards and {len(cards)} saved card IDs: English and Traditional Chinese, 4 game speeds, 8 rounds, and {db.execute('SELECT count(*) FROM CHM_Values').fetchone()[0]} effect parameters verified")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--stock", type=Path, help="also verify Civ V references in a BNW debug database")
+    check(parser.parse_args().stock)

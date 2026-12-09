@@ -1,0 +1,65 @@
+// This fixture exercises the original 91 card IDs. Expansion behavior uses
+// the production BNW SDK and the separate expansion and prismatic suites.
+#include "CvGameCoreDLLPCH.h"
+#include "../../native/expansion/ChmSilverGold.h"
+#include "../../native/prismatic/CHMPrismatic.h"
+
+int mealNotifications=0, mealNotifiedGold=0;
+void ChmEffects::ReportReward(const CvPlayer&,int card,RewardKind kind,int amount,int) {
+    if (card==21 && kind==RewardGold) {
+        ++mealNotifications;
+        mealNotifiedGold+=amount;
+    }
+}
+
+namespace ChmSilverGold {
+    int PlotYield(const CvPlot&,int,int,int,int) { return 0; }
+    bool Implemented(int) { return false; }
+    int ForestSight(const CvUnit&) {return 0;}
+    int RangedDamage(const CvUnit*,int damage) {return damage;}
+    bool BuildingPrerequisite(const CvCity&,int) { return false; }
+    void OnCapital(CvPlayer&) {}
+    void OnTurn(CvPlayer&) {}
+    void Pick(CvPlayer&,ChmEffects::Owned&,int) { assert(false); }
+}
+namespace ChmPrismatic {
+    int PlotYield(const CvPlot&,int,int,int,int) { return 0; }
+    bool Implemented(int) { return false; }
+    void Refresh(CvPlayer&) {}
+    void RefreshMasterwork(CvCity*) {}
+    void Pick(CvPlayer&,ChmEffects::Owned&) { assert(false); }
+    bool CanUse(CvPlayer&,const ChmEffects::Owned&,int,int) { assert(false);return false; }
+    bool Use(CvPlayer&,ChmEffects::Owned&,int,int) { assert(false);return false; }
+}
+namespace ChmPoolCiv {
+    bool Implemented(int) {return false;}
+    void Pick(CvPlayer&,ChmEffects::Owned&) {assert(false);}
+    int PlotYield(const CvPlot&,int,int,int,int) {return 0;}
+}
+namespace ChmPoolP {
+    bool Implemented(int) {return false;}
+    void Pick(CvPlayer&,ChmEffects::Owned&) {assert(false);}
+    int plotYield(const CvPlot&,int,int,int) {return 0;}
+}
+namespace ChmPoolSG {
+    bool Implemented(int) {return false;}
+    void Pick(CvPlayer&,ChmEffects::Owned&,int) {assert(false);}
+    void OnCapital(CvPlayer&) {}
+    void OnTurn(CvPlayer&) {}
+    int Remaining(CvPlayer&,int) {return 0;}
+    bool CanUse(CvPlayer&,int,int,int) {return false;}
+    bool Use(CvPlayer&,int,int,int) {return false;}
+    int FinalDamage(const CvUnit*,const CvUnit*,int damage,bool) {return damage;}
+    bool FreePromotion(CvUnit&,bool) {return false;}
+}
+namespace ChmConcept {
+    void Upgrade(const CvUnit&,const CvUnit&) {}
+    bool Implemented(int) {return false;}
+    bool Has(int,int) {return false;}
+    void Pick(CvPlayer&,ChmEffects::Owned&) {assert(false);}
+    void OnCapital(CvPlayer&) {}
+    void OnTurn(CvPlayer&) {}
+    int Quote(CvPlayer&,int) {return 0;}
+    bool Use(CvPlayer&,ChmEffects::Owned&,int,int) {return false;}
+    bool CanUse(CvPlayer&,const ChmEffects::Owned&,int,int) {return false;}
+}

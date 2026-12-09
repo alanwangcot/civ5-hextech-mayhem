@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Script2DFile>
+  <Script2DSounds>
+    <Script2DSound>
+      <ScriptID>AS2D_CHM_PICK</ScriptID>
+      <SoundID>SND_CHM_PICK</SoundID>
+      <SoundType>GAME_SFX</SoundType>
+      <iMinVolume>50</iMinVolume>
+      <iMaxVolume>50</iMaxVolume>
+      <bDontTriggerDuplicates>1</bDontTriggerDuplicates>
+    </Script2DSound>
+    <Script2DSound>
+      <ScriptID>AS2D_CHM_REROLL</ScriptID>
+      <SoundID>SND_CHM_REROLL</SoundID>
+      <SoundType>GAME_SFX</SoundType>
+      <iMinVolume>42</iMinVolume>
+      <iMaxVolume>42</iMaxVolume>
+      <bDontTriggerDuplicates>1</bDontTriggerDuplicates>
+    </Script2DSound>
+    <Script2DSound>
+      <ScriptID>AS2D_CHM_REVEAL_SILVER</ScriptID>
+      <SoundID>SND_CHM_REVEAL_SILVER</SoundID>
+      <SoundType>GAME_SFX</SoundType>
+      <iMinVolume>50</iMinVolume>
+      <iMaxVolume>50</iMaxVolume>
+      <bDontTriggerDuplicates>1</bDontTriggerDuplicates>
+    </Script2DSound>
+    <Script2DSound>
+      <ScriptID>AS2D_CHM_REVEAL_GOLD</ScriptID>
+      <SoundID>SND_CHM_REVEAL_GOLD</SoundID>
+      <SoundType>GAME_SFX</SoundType>
+      <iMinVolume>56</iMinVolume>
+      <iMaxVolume>56</iMaxVolume>
+      <bDontTriggerDuplicates>1</bDontTriggerDuplicates>
+    </Script2DSound>
+    <Script2DSound>
+      <ScriptID>AS2D_CHM_REVEAL_PRISMATIC</ScriptID>
+      <SoundID>SND_CHM_REVEAL_PRISMATIC</SoundID>
+      <SoundType>GAME_SFX</SoundType>
+      <iMinVolume>62</iMinVolume>
+      <iMaxVolume>62</iMaxVolume>
+      <bDontTriggerDuplicates>1</bDontTriggerDuplicates>
+    </Script2DSound>
+  </Script2DSounds>
+</Script2DFile>

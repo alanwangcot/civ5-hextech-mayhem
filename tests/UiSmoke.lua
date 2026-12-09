@@ -1,0 +1,808 @@
+-- Execute with Lua 5.1 from the Civ V installation, with the repo as the working directory.
+-- Exercise the panel's real build, binding, ledger and target rendering code.
+local measuredHeights={}
+local function control(id)
+    local c={hidden=false}
+    function c:ChangeParent(parent) self.parent=parent end
+    function c:SetHide(value) self.hidden=value end
+    function c:IsHidden() return self.hidden end
+    function c:SetText(value) assert(type(value)=="string"); self.text=value end
+    function c:GetText() return self.text or "" end
+    function c:SetScrollValue(value) self.scroll=value end
+    function c:SetSizeY(v) self.height=v end
+    function c:SetOffsetY(v) self.offsetY=v end
+    function c:GetSizeY()
+        local measured=measuredHeights[id]
+        if type(measured)=="function" then return measured(self) end
+        return self.height or measured or 20
+    end
+    function c:SetFontByName(name) self.font=name end
+    function c:SetAlpha(value) self.alpha=value end
+    function c:SetTexture(value) local f=assert(io.open("ui/"..value,"rb")); assert(f:read(4)=="DDS "); f:close(); self.texture=value end
+    function c:SetTextureOffsetVal(x,y) assert(x>=0 and y>=0); self.texX,self.texY=x,y end
+    function c:SetToolTipString(value) assert(type(value)=="string");self.tip=value end
+    function c:SetDisabled(value) self.disabled=value end
+    function c:RegisterCallback(first,cb) self.click=cb or first end
+    function c:SetInputHandler(cb) self.input=cb end
+    function c:CalculateSize() end
+    function c:DestroyAllChildren() self.children={} end
+    function c:ReprocessAnchoring() end
+    function c:CalculateInternalSize() end
+    return c
+end
+local function controls() return setmetatable({},{__index=function(t,key)
+    if key=="Scrap" then return nil end -- The CHM layout has no EUI pool container.
+    local c=control(key);t[key]=c;return c
+end}) end
+Controls=controls();Controls.Shade:SetHide(true)
+ContextPtr=control()
+function ContextPtr:GetID() return "CHMDraft" end
+function ContextPtr:SetUpdate(cb) self.update=cb end
+function ContextPtr:ClearUpdate() self.update=nil end
+local groups={}
+local byParent={}
+local eui=os.getenv("CHM_UI_TEST_EUI")
+local file=assert(io.open("ui/CHMDraft.xml","rb"))
+local layouts={}
+local panelXml=file:read("*a")
+assert(not panelXml:find('ID="ActionLauncher"',1,true) and not panelXml:find('ID="ActionsTab"',1,true))
+for name,body in panelXml:gmatch('<Instance Name="([^"]+)">(.-)</Instance>') do layouts[name]=body end
+-- The exit button has its own enabled bronze plate and a hover state, apart from the tabs.
+local closeXml=assert(panelXml:match('<Button ID="Close".-</Button>'))
+assert(closeXml:find('TextureOffset="576,582"',1,true) and closeXml:find('<ShowOnMouseOver><Image[^>]-TextureOffset="732,582"'))
+file:close()
+-- In the Firaxis renderer "Full" measures the screen, even inside a 770px list row.
+for _,name in ipairs({"CHMPlayerHeader","CHMTargetCard"}) do
+    assert(not layouts[name]:find('Size="[^"]*Full'),name.." draws outside the player panel")
+end
+function ContextPtr:BuildInstance(name,instance)
+    for id in assert(layouts[name]):gmatch('%sID="([^"]+)"') do instance[id]=control(id) end
+end
+function ContextPtr:BuildInstanceForControl(name,instance,parent)
+    self:BuildInstance(name,instance)
+    parent.children=parent.children or {}
+    table.insert(parent.children,instance)
+end
+InstanceManager={}
+function InstanceManager:new(key,root,parent)
+    local group={items={}}
+    groups[key]=group
+    byParent[parent]=group
+    function group:GetInstance() local v=controls(); table.insert(self.items,v);return v end
+    function group:ResetInstances() self.items={} end
+    return group
+end
+local function event()
+    local v={}
+    function v.Add(cb) v.callback=cb end
+    return setmetatable(v,{__call=function(_,...) if v.callback then v.callback(...) end end})
+end
+local function events() return setmetatable({},{__index=function(t,k) local v=event();t[k]=v;return v end}) end
+Events=events();GameEvents=events();LuaEvents=events()
+local sounds={}
+local revealSounds={"AS2D_CHM_REVEAL_SILVER","AS2D_CHM_REVEAL_GOLD","AS2D_CHM_REVEAL_PRISMATIC"}
+local pickSound,rerollSound="AS2D_CHM_PICK","AS2D_CHM_REROLL"
+-- Every cue the panel played is one the package defines in sounds/XML.
+local function assertSoundsDefined()
+    local f=assert(io.open("sounds/XML/CHM_Audio2DScripts.xml","rb"));local scripts=f:read("*a");f:close()
+    for _,sound in ipairs(sounds) do assert(scripts:find("<ScriptID>"..sound.."</ScriptID>",1,true),sound) end
+end
+Events.AudioPlay2DSound.Add(function(sound) sounds[#sounds+1]=sound end)
+Mouse={eLClick=1};Keys={VK_ESCAPE=27,H=72};KeyEvents={KeyDown=1,KeyUp=3};MouseEvents={LButtonUp=2}
+UIManager={GetControl=function()return true end,GetShift=function()return true end}
+function IconHookup() return false end
+function CivIconHookup(id,_,crest) crest.player=id end
+function include(name)
+    if name=="CHMActions" or name=="CHMPoolSGActions" then dofile("ui/"..name..".lua") end
+    if eui and (name=="InstanceManager" or name=="StackInstanceManager") then
+        dofile(eui.."/zEUI/"..name..".lua")
+        if name=="InstanceManager" then
+            local create=InstanceManager.new
+            function InstanceManager:new(key,...)
+                local manager=create(self,key,...)
+                local get,reset=manager.GetInstance,manager.ResetInstances
+                groups[key]=manager
+                    local _,parent=...
+                    byParent[parent]=manager
+                manager.items={}
+                function manager:GetInstance(...)
+                    local row,new=get(self,...)
+                    table.insert(self.items,row)
+                    return row,new
+                end
+                function manager:ResetInstances(...) reset(self,...);self.items={} end
+                return manager
+            end
+        end
+    end
+    if name:sub(1,4)=="CHM_" then dofile(assert(os.getenv("CHM_UI_TEST_TEXT")).."/"..name..".lua") end
+end
+function Vector2(x,y) return {x=x,y=y} end
+function Vector4(r,g,b,a) return {r,g,b,a} end
+function ToHexFromGrid(v) return v end
+GameDefines={MAX_MAJOR_CIVS=2,MAX_CIV_PLAYERS=2,MOVE_DENOMINATOR=60}
+GameInfoTypes={UNITCLASS_WORKER=4,PROMOTION_CHM_TRAILBLAZER=12}
+local city={GetID=function() return 47 end,GetName=function()return "York" end,GetNumCityPlots=function()return 1 end}
+function city:IsHasBuilding() return true end
+function city:GetX() return 6 end
+function city:GetY() return 11 end
+function city:CanBuyPlotAt(x,y) return x==10 and y==11 end
+function city:GetBuyPlotCost() return 60 end
+function city:GetProductionBuilding() return 1 end
+local tile={GetX=function()return 10 end,GetY=function()return 11 end,GetPlotIndex=function()return 13 end,
+    GetTerrainType=function()return 1 end,GetOwner=function()return -1 end}
+function city:GetCityIndexPlot(i) if i==0 then return tile end end
+local unit={GetID=function()return 27 end,GetPlot=function()return tile end,GetUnitType=function()return 1 end,GetUnitClassType=function()return 4 end,
+    GetOwner=function()return 0 end}
+function unit:GetNameKey() return "TXT_KEY_STOCK" end
+function unit:GetCurrHitPoints() return 25 end
+local equipped=false
+function unit:MaxMoves() return equipped and 180 or 120 end
+function unit:VisibilityRange() return equipped and 3 or 2 end
+function unit:IsHasPromotion(p) return equipped and p==GameInfoTypes.PROMOTION_CHM_TRAILBLAZER end
+local function iterator(v) local first=true;return function() if first then first=false;return v end end end
+local player={GetCivilizationType=function()return 0 end,IsAlive=function()return true end,GetTeam=function()return 0 end,
+  GetNumCities=function()return 1 end,
+  GetCapitalCity=function() return city end,
+  GetCityByID=function(self,id) if id==47 then return city end end,
+  GetUnitByID=function(self,id) if id==27 then return unit end end,
+  Units=function()return iterator(unit)end,Cities=function()return iterator(city)end}
+Players={[0]=player,[1]=player}
+Map={GetPlotByIndex=function()return tile end,GetPlot=function()return tile end,PlotXYWithRangeCheck=function()return tile end}
+function Map.PlotDistance(x1,y1,x2,y2) return math.abs(x2-x1)+math.abs(y2-y1) end
+local function info()
+    local row={Description="TXT_KEY_STOCK",ShortDescription="TXT_KEY_STOCK",ID=1}
+    return setmetatable({},{__index=function()return row end,__call=function()return iterator(row)end})
+end
+GameInfo={GameSpeeds={[2]={ResearchPercent=100}},GoodyHuts=info(),Beliefs=info(),Units=info(),Civilizations=info(),Builds=info(),Technologies=info(),Buildings=info(),Terrains=info()}
+GameInfo.Units.UNIT_GREEK_COMPANIONCAVALRY={Description="TXT_KEY_UNIT_GREEK_COMPANIONCAVALRY"}
+local mode=os.getenv("CHM_UI_TEST_LANG") or "DE_DE"
+Locale={GetCurrentLanguage=function()return {Type=mode} end,
+ ConvertTextKey=function(key,...) return key.." "..table.concat({...}," ") end,
+ LookupLanguage=function(lang,key)
+     assert(lang==(mode=="ZH_HANT_HK" and "zh_Hant_HK" or "en_US"))
+     if key=="TXT_KEY_UNIT_GREEK_COMPANIONCAVALRY" then return mode=="ZH_HANT_HK" and "夥友騎兵" or "Companion Cavalry" end
+     return mode=="ZH_HANT_HK" and "勇士" or "Warrior"
+ end}
+local selectedUnit
+UI={LookAt=function()end,GetMouseOverHex=function()return 10,11 end,GetHeadSelectedUnit=function()return selectedUnit end}
+local function zero()return 0 end
+local current=1
+local log={}
+local function draft() return {round=8,tier=CHMCardCatalog[current].tier,turn=130,locked=0,revision=3,canReroll=true,
+    slots={{card=current,prize=current==56 and 1 or 0},{card=current,prize=0},{card=current,prize=0}}} end
+local sent,submissions,draftSubmissions=nil,0,0
+Game={GetGameSpeedType=function()return 2 end,GetActivePlayer=zero,GetGameTurn=function()return 110 end,GetElapsedGameTurns=function()return 110 end,ChmGetDraft=draft,ChmGetHistory=function()return log end,
+ ChmGetPlayerLabel=function(i)return "P"..i end,ChmGetDetail=function(_,card,field)
+    if card==56 then return 1 end
+    if card==88 then return field==0 and 13 or 3 end
+    return -1 end,
+ ChmGetRoundTurns=function()return {0,15,37,60,90,127,164,194},{1,2,3,4,5,6,7,8} end,
+ ChmGetBuildID=function()return "UI test" end,ChmGetInfantry=function(_,card,round)
+    if card==84 and round==5 then return "UNIT_GREEK_COMPANIONCAVALRY" end
+    return "UNIT_WARRIOR" end,
+ ChmGetWonderRaces=function()return {} end,ChmGetPendingGrants=function()return {} end,
+ ChmGetPreview=function(card)
+    if card==71 then return {gold=160,food=0,production=0} end
+    if card==78 then return {gold=60,food=0,production=0} end
+    if card==16 or card==81 then return {gold=5,food=0,production=0} end
+    if card==14 or card==64 then return {food=2,production=1} end
+ end,
+ ChmCanAct=function()return true end,ChmCanUse=function(c)return c~=4 or not equipped end,ChmGetRemaining=function(_,c)return c==4 and equipped and 0 or 1 end,ChmGetUseRevision=zero,
+ ChmSubmitUse=function(card,target,option,revision)submissions=submissions+1;sent={card,target,option,revision};return true end,
+ ChmSubmitReroll=function()draftSubmissions=draftSubmissions+1;return true end,ChmSubmitPick=function()draftSubmissions=draftSubmissions+1;return true end}
+local devMode=os.getenv("CHM_UI_TEST_DEV")=="1"
+local grantsByPlayer={[0]={},[1]={}}
+local grantSent
+Game.ChmIsDeveloper=function() return devMode end
+Game.ChmGetDevGrants=function(id) return grantsByPlayer[id or Game.GetActivePlayer()] end
+Game.ChmDevGrant=function(card,round)
+    grantSent={card,round};return true
+end
+dofile("ui/CHMDraft.lua")
+assert(not Controls.LauncherSignal:IsHidden() and not Controls.DraftActive:IsHidden())
+assert(groups.CHMCard.items[1].Choose.disabled and groups.CHMCard.items[1].Shuffle.disabled and Controls.Status.text:find("2"))
+groups.CHMCard.items[1].Choose.click()
+groups.CHMCard.items[1].Shuffle.click()
+assert(draftSubmissions==0)
+ContextPtr.update(4) -- the frame that introduced the panel included a slow map load
+assert(Controls.Status.text:find("2"))
+ContextPtr.update(3) -- the first hand can already be behind the load screen
+assert(#sounds==0)
+Events.LoadScreenClose()
+assert(#sounds==1 and sounds[1]==revealSounds[CHMCardCatalog[current].tier+1])
+ContextPtr.update(0)
+ContextPtr.update(1.125)
+assert(Controls.Status.text:find("1") and groups.CHMCard.items[1].Choose.disabled)
+Controls.Close.click()
+Controls.Launcher.click()
+Events.SerialEventGameDataDirty()
+ContextPtr.update(0.75)
+assert(#sounds==1)
+groups.CHMCard.items[1].Choose.click()
+assert(draftSubmissions==0 and groups.CHMCard.items[1].Shuffle.disabled)
+ContextPtr.update(0.125)
+assert(not groups.CHMCard.items[1].Choose.disabled and not groups.CHMCard.items[1].Shuffle.disabled)
+local notifications={}
+NotificationTypes={NOTIFICATION_GENERIC=1}
+function player:AddNotification(_,message,title) notifications[#notifications+1]={message,title} end
+GameInfo.Buildings[101]={Description="A"}
+GameInfo.Buildings[102]={Description="B"}
+local lookup=Locale.LookupLanguage
+Locale.LookupLanguage=function(lang,key) if key=="A" or key=="B" then return key end;return lookup(lang,key) end
+local first={building=101,player=0,turns=4}
+local rival={building=101,player=1,turns=6}
+local second={building=102,player=0,turns=3}
+local tracking={first,rival,second}
+Game.ChmGetWonderRaces=function()return tracking end
+Events.SerialEventCityInfoDirty()
+local function hasText(text,part) return text:find(part,1,true) end
+local chinese=mode=="ZH_HANT_HK"
+assert(not Controls.WonderTracker:IsHidden())
+assert(hasText(Controls.WonderLines.text,"A") and hasText(Controls.WonderLines.text,"B"))
+assert(hasText(Controls.WonderLines.text,chinese and "領先 2 回合" or "Ahead by 2 turns"))
+assert(#notifications==1 and hasText(notifications[1][1],chinese and "領先 2 回合" or "Ahead by 2 turns"))
+rival.turns=3
+ContextPtr.update(1.1)
+assert(hasText(Controls.WonderLines.text,chinese and "落後 1 回合" or "Behind by 1 turn"))
+assert(#notifications==2)
+rival.turns=4
+Events.SerialEventCityInfoDirty()
+assert(hasText(Controls.WonderLines.text,chinese and "持平" or "Tied"))
+tracking={}
+Events.SerialEventCityInfoDirty()
+assert(Controls.WonderTracker:IsHidden())
+GameEvents.ChmRewardReceived(1,21,1,50,-1)
+assert(#notifications==3)
+GameEvents.ChmRewardReceived(0,21,1,50,-1)
+GameEvents.ChmRewardReceived(0,712,0,2,1)
+assert(#notifications==5 and hasText(notifications[4][1],chinese and "50 金幣" or "50 Gold"))
+assert(hasText(notifications[5][1],chinese and "2 個新單位" or "2 ×"))
+Locale.LookupLanguage=lookup
+assert(CHMStrings.TXT_KEY_CHM_S21_HELP_R1:find("75",1,true)
+       and CHMStrings.TXT_KEY_CHM_S21_HELP_R1:find("10",1,true)
+       and CHMStrings.TXT_KEY_CHM_S21_HELP_R1:find("300",1,true))
+assert(CHMStrings.TXT_KEY_CHM_P27_HELP_R1:find("164",1,true))
+assert(CHMStrings.TXT_KEY_CHM_P52_HELP_R1:find("50%%") and CHMStrings.TXT_KEY_CHM_P52_HELP_R1:find("75",1,true))
+local playtestNote=CHMStrings.TXT_KEY_CHM_UI_PLAYTEST_NOTE
+assert(playtestNote==(mode=="ZH_HANT_HK" and "尚待實機驗證，可能出現未預期的錯誤。" or
+                                            "Awaiting playtesting. Unexpected bugs may occur."))
+for id,info in pairs(CHMCardCatalog) do
+    current=id;log={{player=0,round=8,tier=info.tier,slot=1,turn=130,card=id,action="pick",prize=id==56 and 1 or 0}}
+    Controls.DraftTab.click()
+    assert(#groups.CHMCard.items==3 and groups.CHMCard.items[1].Name.text)
+    assert(not groups.CHMCard.items[1].Name.text:find("TXT_KEY"))
+    assert(groups.CHMCard.items[1].PlaytestMarker:IsHidden()==(not info.playtest))
+    assert((groups.CHMCard.items[1].Choose.tip:find(playtestNote,1,true)~=nil)==(info.playtest==true))
+    assert(groups.CHMCard.items[1].Prism:IsHidden()==(info.tier~=2))
+    if id==91 then
+        local card=groups.CHMCard.items[1]
+        assert(info.code=="G31" and info.tier==1 and card.Family.text==CHMStrings.TXT_KEY_CHM_UI_F6)
+        assert(card.Art.texture=="CHM_G31.dds" and card.Art.texX==0 and card.Art.texY==0 and card.Frame.texture=="CHM_Frame1.dds")
+    end
+    if id==16 then assert(info.code=="S16" and info.tier==1 and groups.CHMCard.items[1].Frame.texture=="CHM_Frame1.dds") end
+    assert(not groups.CHMCard.items[1].RerollContent:IsHidden() and groups.CHMCard.items[1].ShuffleText:IsHidden())
+    assert(groups.CHMCard.items[1].RerollLabel.text==CHMStrings.TXT_KEY_CHM_UI_REROLL)
+    assert(not Controls.Subhead.text:find("{1_"))
+    Controls.OwnedTab.click()
+    assert(#groups.CHMRow.items==1)
+    assert((groups.CHMRow.items[1].Body.text:find(playtestNote,1,true)~=nil)==(info.playtest==true))
+    groups.CHMRow.items[1].Row.click()
+    local automatic={[13]=true,[14]=true,[16]=true,[18]=true,[24]=true,[48]=true,[54]=true,[55]=true,[57]=true,[58]=true,[64]=true,[73]=true,[76]=true,[81]=true,[84]=true,[89]=true,[91]=true}
+    if automatic[id] then
+        assert(Controls.Header.text==CHMStrings.TXT_KEY_CHM_OWNED and Controls.MapMode:IsHidden() and not groups.CHMRow.items[1].Lead.text:find("Ctrl",1,true))
+    end
+end
+-- Rebuild each speed's real Lua dictionary and feed its eight round-specific tooltips
+-- through the chooser. The verification copy stays distinct from the scaling values.
+do
+    local speed=GameInfo.GameSpeeds[Game.GetGameSpeedType()]
+    local originalCalendar=Game.ChmGetRoundTurns
+    local filename=mode=="ZH_HANT_HK" and "CHM_TraditionalChinese" or "CHM_English"
+    for _,percent in ipairs({67,100,150,300}) do
+        speed.ResearchPercent=percent
+        Game.ChmGetRoundTurns=function()
+            local dates={}
+            for i,turn in ipairs({0,10,25,40,60,85,110,130}) do dates[i]=math.floor((turn*percent+33)/67) end
+            return dates,{1,2,3,4,5,6,7,8}
+        end
+        include(filename)
+        for round=1,8 do
+            Game.ChmGetDraft=function() local hand=draft();hand.round=round;return hand end
+            for _,id in ipairs({9,21,91,87,165}) do
+                current=id
+                Controls.DraftTab.click()
+                local c=groups.CHMCard.items[1]
+                local key="TXT_KEY_CHM_"..CHMCardCatalog[id].code
+                assert(not c.PlaytestMarker:IsHidden() and c.PlaytestNote.text==CHMStrings.TXT_KEY_CHM_UI_PLAYTEST_TAG)
+                assert(c.Help.text==CHMStrings[key.."_HELP_R"..round])
+                assert(c.Choose.tip==CHMStrings[key.."_DETAIL_R"..round].."[NEWLINE]"..playtestNote)
+            end
+        end
+    end
+    speed.ResearchPercent=100;Game.ChmGetRoundTurns=originalCalendar;include(filename)
+    Game.ChmGetDraft=draft
+    -- A prize preview uses a different effect string. Flag it as a future review case.
+    current=56;CHMCardCatalog[56].playtest=true
+    Controls.DraftTab.click()
+    local c=groups.CHMCard.items[1]
+    assert(not c.PlaytestMarker:IsHidden() and c.Help.text~=CHMStrings.TXT_KEY_CHM_G26_HELP_R8)
+    assert(c.Choose.tip:find(playtestNote,1,true))
+    CHMCardCatalog[56].playtest=nil
+    ContextPtr.update(0);ContextPtr.update(2)
+end
+current=84
+Game.ChmGetDraft=function() local hand=draft();hand.round=5;hand.locked=84;hand.slots[2].card=9;return hand end
+Controls.DraftTab.click()
+assert(groups.CHMCard.items[1].Help.text:find(mode=="ZH_HANT_HK" and "夥友騎兵" or "Companion Cavalry",1,true))
+-- The chosen card keeps its bright label; the cards passed over step back.
+assert(groups.CHMCard.items[1].Choose.alpha==1 and groups.CHMCard.items[1].Shuffle.alpha==1)
+assert(groups.CHMCard.items[2].Choose.alpha<1 and groups.CHMCard.items[2].Shuffle.alpha<1)
+-- Long copy drops to the small font, then stops at a word with a hint. The tooltip keeps the full text.
+do
+    Game.ChmGetDraft=draft
+    for _,id in ipairs(CHMAvailableCards) do
+        local help=CHMStrings["TXT_KEY_CHM_"..CHMCardCatalog[id].code.."_HELP_R8"]
+        -- G26 and the infantry cards show a per-player preview instead of the round text.
+        local preview={[40]=true,[49]=true,[56]=true,[63]=true,[75]=true,[79]=true,[84]=true}
+        if not preview[id] and help and #help>120 then current=id;break end
+    end
+    local key="TXT_KEY_CHM_"..CHMCardCatalog[current].code
+    Controls.DraftTab.click()
+    local c=groups.CHMCard.items[1]
+    local full=c.Help.text
+    assert(c.Help.font=="TwCenMT16" and c.MoreHint:IsHidden() and #full>60)
+    measuredHeights.Help=function(label) return label.font=="TwCenMT16" and 200 or 90 end
+    Controls.DraftTab.click()
+    c=groups.CHMCard.items[1]
+    assert(c.Help.font=="TwCenMT14" and c.Help.text==full and c.MoreHint:IsHidden())
+    measuredHeights.Help=function(label) return #label.text>40 and 200 or 60 end
+    Controls.DraftTab.click()
+    c=groups.CHMCard.items[1]
+    local ellipsis=CHMStrings.TXT_KEY_CHM_UI_ELLIPSIS
+    local cut=c.Help.text
+    local kept=cut:sub(1,-#ellipsis-1)
+    assert(not c.MoreHint:IsHidden() and c.MoreHint.text==CHMStrings.TXT_KEY_CHM_UI_MORE_ON_HOVER)
+    assert(#cut<=40 and #kept>0 and cut:sub(-#ellipsis)==ellipsis and full:sub(1,#kept)==kept)
+    assert(not full:sub(#kept+1,#kept+1):match("%w") and select(2,kept:gsub("%[",""))==select(2,kept:gsub("%]","")))
+    assert(c.Choose.tip:find(CHMStrings[key.."_DETAIL_R8"],1,true)==1)
+    measuredHeights.Help=nil
+end
+Game.ChmGetDraft=draft
+current=75;log[1].card=75
+measuredHeights.TargetCopy=112
+local function cardName(id) return CHMStrings["TXT_KEY_CHM_"..CHMCardCatalog[id].code.."_NAME"] end
+-- An action row reads as a button with its verb on a plate; Esc and Back both step back to My augments.
+Controls.OwnedTab.click()
+assert(not groups.CHMRow.items[1].Plate:IsHidden() and groups.CHMRow.items[1].Lead:IsHidden()
+    and groups.CHMRow.items[1].PlateLabel.text==CHMActions.Label(75) and not groups.CHMRow.items[1].ReadyEdge:IsHidden())
+assert(Controls.Subhead.text==CHMStrings.TXT_KEY_CHM_UI_READY_COUNT:gsub("{1_Count}","1"))
+groups.CHMRow.items[1].Row.click()
+assert(Controls.Header.text==cardName(75) and not Controls.Back:IsHidden())
+assert(ContextPtr.input(KeyEvents.KeyDown,Keys.VK_ESCAPE) and not Controls.Shade:IsHidden()
+    and Controls.Header.text==CHMStrings.TXT_KEY_CHM_OWNED and Controls.Back:IsHidden())
+groups.CHMRow.items[1].Row.click()
+Controls.Back.click()
+assert(Controls.Header.text==CHMStrings.TXT_KEY_CHM_OWNED and not Controls.Shade:IsHidden())
+selectedUnit=unit
+groups.CHMRow.items[1].Row.click()
+assert(#groups.CHMTargetCard.items==1 and groups.CHMTargetCard.items[1].TargetName.text:find("York",1,true))
+-- Units are placed by their nearest city instead of grid coordinates; the selected one is marked.
+local where=CHMStrings.TXT_KEY_CHM_UI_TILES_FROM:gsub("{1_Count}","4"):gsub("{2_City}","York")
+assert(groups.CHMTargetCard.items[1].TargetName.text:find(where,1,true) and not groups.CHMTargetCard.items[1].TargetName.text:find("(10",1,true))
+assert(groups.CHMTargetCard.items[1].TargetHelp.text==CHMStrings.TXT_KEY_CHM_UI_SELECTED_ON_MAP and not groups.CHMTargetCard.items[1].TargetHelp:IsHidden())
+selectedUnit=nil
+local target=groups.CHMTargetCard.items[1]
+assert(target.TargetRow.height==130 and target.TargetBack.height==130 and target.TargetEdge.height==130 and target.TargetHover.height==130)
+measuredHeights.TargetCopy=nil
+groups.CHMTargetCard.items[1].TargetRow.click()
+assert(sent[1]==75 and sent[2]==27 and sent[3]==47)
+GameEvents.ChmCommandResult(0,1173,75,27,47,0,true)
+local function targets(card)
+    current=card;log[1].card=card
+    Controls.OwnedTab.click();groups.CHMRow.items[1].Row.click()
+end
+local outlines,cleared={},{}
+Events.SerialEventHexHighlight.Add(function(hex,on,color,style) outlines[#outlines+1]={x=hex.x,on=on,color=color,style=style} end)
+Events.ClearHexHighlightStyle.Add(function(style) cleared[#cleared+1]=style end)
+targets(5)
+assert(not Controls.MapMode:IsHidden() and submissions==1)
+-- The banner names the augment; legal tiles near your cities are outlined once each.
+assert(Controls.MapTitle.text:find(cardName(5),1,true) and Controls.MapCancelLabel.text==CHMStrings.TXT_KEY_CHM_UI_MAP_CANCEL)
+assert(#outlines==1 and outlines[1].on and outlines[1].style=="TempBorder" and outlines[1].color[1]<0.5)
+-- The hovered tile turns gold when it can be chosen and red when not; leaving it restores the outline.
+Events.SerialEventMouseOverHex(10,11)
+assert(#outlines==2 and outlines[2].on and outlines[2].color[1]==1 and outlines[2].color[2]>0.8)
+local farTile={GetX=function()return 11 end,GetY=function()return 11 end,GetPlotIndex=function()return 14 end}
+local getPlot,plotByIndex,canUseTile=Map.GetPlot,Map.GetPlotByIndex,Game.ChmCanUse
+Map.GetPlot=function() return farTile end
+Map.GetPlotByIndex=function(i) return i==14 and farTile or tile end
+Game.ChmCanUse=function(c,t) return t~=14 end
+Events.SerialEventMouseOverHex(11,11)
+assert(#outlines==4 and outlines[3].x==10 and outlines[3].color[1]<0.5 and outlines[4].x==11 and outlines[4].color[2]<0.5)
+Map.GetPlot,Map.GetPlotByIndex,Game.ChmCanUse=getPlot,plotByIndex,canUseTile
+ContextPtr.input(MouseEvents.LButtonUp)
+ContextPtr.input(MouseEvents.LButtonUp)
+assert(submissions==2 and sent[1]==5 and sent[2]==13 and sent[3]==0)
+GameEvents.ChmCommandResult(1,1173,5,13,0,0,true)
+GameEvents.ChmCommandResult(0,1173,5,14,0,0,true)
+assert(Controls.MapHint.text==CHMStrings.TXT_KEY_CHM_UI_SENDING)
+GameEvents.ChmCommandResult(0,1173,5,13,0,0,false)
+assert(Controls.MapHint.text:find(CHMStrings.TXT_KEY_CHM_UI_REJECTED,1,true))
+ContextPtr.input(KeyEvents.KeyDown,Keys.VK_ESCAPE)
+assert(Controls.Header.text==CHMStrings.TXT_KEY_CHM_OWNED and Controls.MapMode:IsHidden() and cleared[#cleared]=="TempBorder")
+-- A pick started from a target list returns to that list when cancelled.
+targets(506)
+assert(#groups.CHMTargetCard.items==2)
+groups.CHMTargetCard.items[1].TargetRow.click()
+assert(not Controls.MapMode:IsHidden() and Controls.Shade:IsHidden())
+assert(ContextPtr.input(KeyEvents.KeyDown,Keys.VK_ESCAPE) and Controls.MapMode:IsHidden() and Controls.Header.text==cardName(506))
+assert(ContextPtr.input(KeyEvents.KeyDown,Keys.VK_ESCAPE) and Controls.Header.text==CHMStrings.TXT_KEY_CHM_OWNED)
+targets(71)
+assert(groups.CHMTargetCard.items[1].Compare.text:find("160"))
+groups.CHMTargetCard.items[1].TargetRow.click()
+assert(sent[1]==71 and sent[2]==47 and sent[3]==1)
+GameEvents.ChmCommandResult(0,1173,71,47,1,0,true)
+targets(82)
+assert(#groups.CHMTargetCard.items==1)
+groups.CHMTargetCard.items[1].TargetRow.click()
+assert(sent[1]==82 and sent[2]==-1 and sent[3]==1)
+GameEvents.ChmCommandResult(0,1173,82,-1,1,0,true)
+local defaultDraft=Game.ChmGetDraft
+current=56
+for prize,kind in ipairs({"GOLD","PROD","FOOD","CULTURE","FAITH","SCIENCE"}) do
+    local hand=draft()
+    hand.slots[1].prize=prize
+    Game.ChmGetDraft=function() return hand end
+    Controls.DraftTab.click()
+    local expected=CHMStrings["TXT_KEY_CHM_G26_"..kind.."_R8"]
+    assert(groups.CHMCard.items[1].Help.text:find(expected,1,true))
+end
+Game.ChmGetDraft=defaultDraft
+Game.ChmGetPendingGrants=function() return {{type=-1,count=2},{type=1,count=1}} end
+Controls.OwnedTab.click()
+assert(#groups.CHMRow.items==3 and groups.CHMRow.items[2].Body.text:find(CHMStrings.TXT_KEY_CHM_UI_PENDING_INFANTRY,1,true))
+assert(groups.CHMRow.items[2].Body.text:find("2") and not groups.CHMRow.items[3].Body.text:find("TXT_KEY"))
+Game.ChmGetPendingGrants=function() return {} end
+log={}
+for i,a in ipairs({"prize","drop","gift","accept","decline","deal","reroll"}) do
+    log[i]={player=0,round=5,turn=111,tier=1,slot=1,card=({56,88,53,53,53,32,33})[i],action=a,prize=1}
+end
+for i,id in ipairs({11,36,90,7,53,81}) do
+    log[#log+1]={player=1,round=i,tier=CHMCardCatalog[id].tier,card=id,action=i==1 and "auto" or "pick"}
+end
+measuredHeights.MorePicks=76
+Controls.LedgerTab.click()
+assert(#groups.CHMPlayerHeader.items==2 and #groups.CHMRow.items==0)
+local owner,other=unpack(groups.CHMPlayerHeader.items)
+assert(owner.NoPicks.text==CHMStrings.TXT_KEY_CHM_UI_NO_PICKS and #owner.FirstPicks.children==0)
+assert(other.FirstPicks.children[1].Caption.text:find(CHMStrings.TXT_KEY_CHM_S11_NAME,1,true)
+    and other.FirstPicks.children[1].Hover.tip==CHMStrings.TXT_KEY_CHM_S11_DETAIL_R1
+    and other.FirstPicks.children[2].Hover.tip==CHMStrings.TXT_KEY_CHM_G06_DETAIL_R2
+    and other.FirstPicks.children[3].Caption.text:find(CHMStrings.TXT_KEY_CHM_TIER_PRISMATIC,1,true)
+    and other.MorePicks.children[3].Hover.tip==CHMStrings.TXT_KEY_CHM_P21_DETAIL_R6 and other.PickCount.text=="6 / 8")
+assert(other.HeaderRow.height==96 and other.HeaderEdge.height==96 and not other.HeaderRow.click)
+measuredHeights.MorePicks=nil
+GameEvents.ChmPickRequired(0);assert(not Controls.Shade:IsHidden() and #groups.CHMCard.items==3)
+current=4
+local acknowledged=draft()
+Game.ChmGetDraft=function() return acknowledged end
+Controls.DraftTab.click()
+groups.CHMCard.items[1].Choose.click()
+assert(#groups.CHMCard.items==3 and not equipped)
+acknowledged.locked=4
+Events.SerialEventGameDataDirty()
+assert(Controls.Status.text==CHMStrings.TXT_KEY_CHM_UI_SENDING)
+GameEvents.ChmCommandResult(0,1171,8,1,3,0,true)
+assert(Controls.Header.text==CHMStrings.TXT_KEY_CHM_S04_NAME)
+local equip=groups.CHMTargetCard.items[1]
+assert(equip.Action.text==CHMActions.Label(4) and equip.Compare.text:find("2 → 3"))
+equip.TargetRow.click()
+assert(sent[1]==4 and sent[2]==27 and not equipped)
+equipped=true
+Game.ChmGetUseRevision=function() return 1 end
+local alert=""
+Events.GameplayAlertMessage.Add(function(text) alert=text end)
+GameEvents.ChmNuclearProgress(1,0,37)
+assert(alert:find("P1",1,true) and alert:find("37%",1,true))
+local projectAlert=alert
+GameEvents.ChmNuclearProgress(1,1,37)
+assert(alert~=projectAlert and alert:find("P1",1,true) and alert:find("37%",1,true))
+GameEvents.ChmCommandResult(0,1173,4,27,0,0,true)
+Events.SerialEventGameDataDirty()
+assert(Controls.Shade:IsHidden() and alert:find("3") and not alert:find("TXT_KEY"))
+Controls.Launcher.click()
+assert(Controls.Header.text==CHMStrings.TXT_KEY_CHM_OWNED)
+assert(ContextPtr.input(KeyEvents.KeyDown,Keys.H) and not Controls.Shade:IsHidden())
+assert(ContextPtr.input(KeyEvents.KeyUp,Keys.H) and Controls.Shade:IsHidden())
+current=21;acknowledged=draft()
+ContextPtr.input(KeyEvents.KeyUp,Keys.H)
+groups.CHMCard.items[1].Choose.click()
+assert(not Controls.Shade:IsHidden())
+acknowledged.locked=21
+GameEvents.ChmCommandResult(0,1171,8,1,3,0,true)
+assert(Controls.Shade:IsHidden() and alert:find(CHMStrings.TXT_KEY_CHM_S21_NAME,1,true))
+log={{player=0,round=6,turn=110,tier=2,slot=1,card=88,action="pick",prize=0}}
+local marker=-1
+Game.ChmGetDetail=function(_,card,field)
+    if card==88 then return field==0 and marker or 111 end
+    return -1
+end
+targets(88)
+assert(not Controls.MapMode:IsHidden() and Controls.MapHint.text==CHMActions.MapHint(88))
+local beforeMark=submissions
+Events.WorldMouseOver(false)
+assert(not ContextPtr.input(MouseEvents.LButtonUp) and beforeMark==submissions)
+Events.WorldMouseOver(true)
+ContextPtr.input(MouseEvents.LButtonUp)
+ContextPtr.input(MouseEvents.LButtonUp)
+assert(sent[1]==88 and sent[2]==13 and sent[3]==-1 and submissions==beforeMark+1)
+marker=13
+GameEvents.ChmCommandResult(0,1173,88,13,-1,sent[4],true)
+assert(Controls.Shade:IsHidden() and Controls.MapMode:IsHidden() and alert:find("111"))
+Controls.OwnedTab.click()
+assert(groups.CHMRow.items[1].Lead.text:find("111") and groups.CHMRow.items[1].Shortcut:IsHidden() and groups.CHMRow.items[1].Plate:IsHidden())
+assert(Controls.Subhead.text==CHMStrings.TXT_KEY_CHM_UI_NOTHING_READY)
+local getTurn=Game.GetGameTurn
+Game.GetGameTurn=function()return 113 end
+Controls.OwnedTab.click()
+assert(groups.CHMRow.items[1].Lead.text==CHMStrings.TXT_KEY_CHM_UI_DROP_WAITING)
+Game.GetGameTurn=getTurn
+local founded=false
+local elapsed=0
+Game.GetElapsedGameTurns=function() return elapsed end
+local cityQueries=0
+player.GetNumCities=function() return founded and 1 or 0 end
+player.GetCapitalCity=function() if founded then return city end end
+player.GetCityByID=function(_,id) if founded and id==city:GetID() then return city end end
+player.Cities=function()
+    cityQueries=cityQueries+1
+    return iterator(founded and city or nil)
+end
+targets(29)
+assert(not Controls.MapMode:IsHidden())
+Controls.MapCancel.click()
+assert(Controls.MapMode:IsHidden() and not Controls.Shade:IsHidden() and Controls.Header.text==CHMStrings.TXT_KEY_CHM_OWNED)
+targets(29)
+ContextPtr.input(MouseEvents.LButtonUp)
+assert(sent[1]==29 and sent[2]==13 and sent[3]==0)
+GameEvents.ChmCommandResult(0,1173,29,13,0,sent[4],true)
+for _,card in ipairs({5,26,27,34,40,43,68,71,75,77,82,90}) do
+    current=card
+    acknowledged=draft()
+    acknowledged.round=1;acknowledged.turn=0
+    log={}
+    Controls.DraftTab.click()
+    if ContextPtr.update then ContextPtr.update(0);ContextPtr.update(2) end
+    groups.CHMCard.items[1].Choose.click()
+    acknowledged.locked=card
+    log[1]={player=0,round=1,turn=0,tier=acknowledged.tier,slot=1,card=card,action="pick",prize=0}
+    GameEvents.ChmCommandResult(0,1171,1,1,3,0,true)
+    assert(Controls.Shade:IsHidden() and alert:find(CHMStrings.TXT_KEY_CHM_UI_FOUND_CITY_FIRST,1,true),card)
+    Controls.OwnedTab.click()
+    groups.CHMRow.items[1].Row.click()
+    assert(Controls.Status.text==CHMStrings.TXT_KEY_CHM_UI_FOUND_CITY_FIRST and #groups.CHMTargetCard.items==0,card)
+end
+assert(cityQueries==0)
+targets(34)
+founded=true
+Events.SerialEventGameDataDirty()
+assert(#groups.CHMTargetCard.items==1 and groups.CHMTargetCard.items[1].TargetName.text==city:GetName())
+groups.CHMTargetCard.items[1].TargetRow.click()
+assert(sent[1]==34 and sent[2]==city:GetID() and sent[3]==0)
+local remaining=Game.ChmGetRemaining
+Game.ChmGetRemaining=function(who,c) return c==34 and 0 or remaining(who,c) end
+log[2]={player=0,card=75,round=2,tier=2,action="pick"}
+GameEvents.ChmCommandResult(0,1173,34,city:GetID(),0,sent[4],true)
+assert(not Controls.Shade:IsHidden() and Controls.Header.text==CHMStrings.TXT_KEY_CHM_OWNED and Controls.Status.text:find(CHMActions.Label(34),1,true))
+assert(groups.CHMRow.items[1].PlateLabel.text==CHMActions.Label(75) and groups.CHMRow.items[2].Plate:IsHidden())
+log[2]=nil
+Controls.Close.click()
+local activeTurn=true
+Game.ChmCanAct=function() return activeTurn end
+current=21
+acknowledged=draft()
+acknowledged.round=1;acknowledged.turn=0;acknowledged.slots[2].rerolled=true
+Events.ActivePlayerTurnStart()
+local cueCount=#sounds
+Controls.Close.click()
+GameEvents.ChmPickRequired(0)
+assert(not Controls.Shade:IsHidden() and Controls.Status.text==CHMStrings.TXT_KEY_CHM_UI_PICK_BEFORE_END)
+Controls.Close.click()
+activeTurn=false;elapsed=1
+Events.SerialEventGameDataDirty()
+assert(Controls.Shade:IsHidden())
+activeTurn=true
+Events.ActivePlayerTurnStart()
+assert(not Controls.Shade:IsHidden() and Controls.Status.text==CHMStrings.TXT_KEY_CHM_UI_CARRIED_PICK)
+assert(#sounds==cueCount)
+assert(groups.CHMCard.items[2].Shuffle.disabled)
+Controls.Close.click()
+Events.SerialEventGameDataDirty()
+assert(Controls.Shade:IsHidden()) -- one automatic reminder per active turn
+elapsed=10
+Events.ActivePlayerTurnStart()
+groups.CHMCard.items[1].Choose.click()
+acknowledged=draft();acknowledged.round=2;acknowledged.turn=10
+Events.SerialEventGameDataDirty() -- the second round may become visible before the first receipt
+GameEvents.ChmCommandResult(0,1171,1,1,3,0,true)
+-- The next hand announced its tier when it became visible; the receipt then locks in the pick.
+assert(#sounds==cueCount+2 and sounds[#sounds-1]==revealSounds[CHMCardCatalog[21].tier+1] and sounds[#sounds]==pickSound)
+assert(not Controls.Shade:IsHidden() and Controls.Header.text==CHMStrings.TXT_KEY_CHM_UI_PICKS)
+local before=draftSubmissions
+groups.CHMCard.items[1].Choose.click()
+assert(draftSubmissions==before and groups.CHMCard.items[1].Choose.disabled)
+ContextPtr.update(0)
+ContextPtr.update(2)
+groups.CHMCard.items[1].Choose.click()
+acknowledged.locked=21
+GameEvents.ChmCommandResult(0,1171,2,1,3,0,true)
+assert(Controls.Shade:IsHidden())
+-- Pool exhaustion yields a short hand. Rerolls use the original hand clock.
+acknowledged=draft();acknowledged.round=3;acknowledged.slots[3]=nil;acknowledged.canReroll=false
+Events.ActivePlayerTurnStart()
+ContextPtr.update(0)
+ContextPtr.update(2)
+assert(#groups.CHMCard.items==2 and not groups.CHMCard.items[2].Choose.disabled and groups.CHMCard.items[2].Shuffle.disabled)
+assert(groups.CHMCard.items[2].Shuffle.alpha<1 and groups.CHMCard.items[2].Choose.alpha==1)
+before=draftSubmissions
+cueCount=#sounds
+groups.CHMCard.items[2].Shuffle.click()
+assert(draftSubmissions==before and #sounds==cueCount)
+acknowledged.canReroll=true
+Events.SerialEventGameDataDirty()
+groups.CHMCard.items[2].Shuffle.click()
+assert(draftSubmissions==before+1)
+GameEvents.ChmCommandResult(1,1172,3,2,3,0,true)
+GameEvents.ChmCommandResult(0,1172,3,2,3,0,false)
+assert(#sounds==cueCount)
+groups.CHMCard.items[2].Shuffle.click()
+acknowledged.slots[2]={card=18,rerolled=true};acknowledged.revision=4
+GameEvents.ChmCommandResult(0,1172,3,2,3,0,true)
+GameEvents.ChmCommandResult(0,1172,3,2,3,0,true)
+Events.SerialEventGameDataDirty()
+assert(#sounds==cueCount+1 and sounds[#sounds]==rerollSound)
+assert(not groups.CHMCard.items[2].Choose.disabled and groups.CHMCard.items[2].Shuffle.disabled)
+acknowledged.locked=21
+Controls.Close.click()
+-- Two independent shortcuts and one map entrance. A map command cannot consume another card.
+log={{player=0,card=75,round=2,tier=2,action="pick"},{player=0,card=88,round=3,tier=2,action="pick"},{player=0,card=21,round=4,tier=0,action="pick"}}
+marker=-1
+Events.SerialEventGameDataDirty()
+assert(not Controls.LauncherSignal:IsHidden() and Controls.Launcher.tip:find("Ctrl+Shift+3",1,true))
+assert(Controls.Launcher.tip:find("0, 15, 37, 60, 90, 127, 164, 194",1,true))
+Controls.Launcher.click()
+assert(Controls.Header.text==CHMStrings.TXT_KEY_CHM_OWNED and #groups.CHMRow.items==3 and not Controls.OwnedActive:IsHidden())
+assert(groups.CHMRow.items[1].Shortcut.text=="Ctrl+Shift+3" and groups.CHMRow.items[2].Shortcut.text=="Ctrl+Shift+2")
+local passive=groups.CHMRow.items[3]
+assert(passive.Body.text:find(cardName(21),1,true) and passive.Plate:IsHidden() and passive.Shortcut:IsHidden() and passive.ReadyEdge:IsHidden())
+assert(Controls.Subhead.text==CHMStrings.TXT_KEY_CHM_UI_READY_COUNT:gsub("{1_Count}","2"))
+local count=submissions
+assert(ContextPtr.input(KeyEvents.KeyUp,0x33) and not Controls.MapMode:IsHidden())
+assert(ContextPtr.input(KeyEvents.KeyUp,0x32) and Controls.MapMode:IsHidden() and Controls.Header.text==CHMStrings.TXT_KEY_CHM_P15_NAME)
+assert(submissions==count)
+assert(ContextPtr.input(KeyEvents.KeyUp,0x33))
+local canUse=Game.ChmCanUse
+Game.ChmCanUse=function() return false end
+ContextPtr.input(MouseEvents.LButtonUp)
+assert(Controls.MapHint.text:find(CHMActions.InvalidTile(),1,true) and submissions==count)
+Game.ChmCanUse=canUse
+ContextPtr.input(MouseEvents.LButtonUp)
+assert(submissions==count+1 and sent[1]==88 and sent[2]==13 and sent[3]==-1)
+marker=13
+GameEvents.ChmCommandResult(0,1173,88,13,-1,sent[4],true)
+assert(Controls.Shade:IsHidden() and not ContextPtr.input(KeyEvents.KeyUp,0x33))
+log={}
+Game.ChmGetDetail=function(who,c,field) return who==1 and c==53 and field==0 and 0 or -1 end
+Events.SerialEventGameDataDirty()
+assert(Controls.Launcher.tip:find(CHMStrings.TXT_KEY_CHM_UI_INVITATION,1,true))
+Controls.Launcher.click()
+assert(Controls.Header.text==CHMStrings.TXT_KEY_CHM_OWNED and #groups.CHMRow.items==2 and groups.CHMRow.items[1].Body.text:find("York"))
+assert(CHMActions.Step(53,47,101)=="accept" and CHMActions.Step(53,-1,201)=="decline")
+assertSoundsDefined()
+print("Civ V Lua: unified entrance, dedicated action shortcuts, single-click airdrop and city transfer, automatic cards and gift replies passed.")
+print("Civ V Lua: card catalog, two-second draft lock, partial hands, first-city assignment and turn timer carry-over passed.")
+
+if not devMode then
+    assert(Controls.DevTab:IsHidden() and not ContextPtr.input(KeyEvents.KeyUp,0x44))
+    return
+end
+assert(not Controls.DevTab:IsHidden() and Controls.DevTab.click)
+Controls.DevTab.click()
+assert(not Controls.DevToolbar:IsHidden() and #groups.CHMDevCard.items==6)
+local seen={}
+local pages=math.ceil(#CHMAvailableCards/6)
+for page=1,pages do
+    for _,row in ipairs(groups.CHMDevCard.items) do
+        assert(not seen[row.Name.text] and row.Effect.text~="" and not row.Effect.text:find("TXT_KEY",1,true))
+        local code=row.Code.text:match("]([SGP]%d+)")
+        local hasNote=row.Effect.text:find(playtestNote,1,true)~=nil
+        assert(hasNote==(row.Row.tip:find(playtestNote,1,true)~=nil))
+        if code=="S21" or code=="P45" then assert(hasNote) end
+        seen[row.Name.text]=true
+    end
+    if page<pages then Controls.DevNext.click() end
+end
+assert(Controls.DevNext.disabled)
+for _,id in ipairs(CHMAvailableCards) do assert(seen[CHMStrings["TXT_KEY_CHM_"..CHMCardCatalog[id].code.."_NAME"]]) end
+assert(seen[CHMStrings.TXT_KEY_CHM_G31_NAME] and not seen[CHMStrings.TXT_KEY_CHM_S11_NAME])
+local function search(value)
+    Controls.DevSearch:SetText(value)
+    Controls.DevSearch.click()
+end
+local function firstDevCard() return groups.CHMDevCard.items[1] end
+byParent[Controls.DevTiers].items[4].Filter.click()
+assert(firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_P01_NAME)
+search("S21")
+assert(#groups.CHMDevCard.items==0 and Controls.Status.text==CHMStrings.TXT_KEY_CHM_UI_DEV_NONE)
+byParent[Controls.DevTiers].items[1].Filter.click()
+assert(firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_S21_NAME)
+search(CHMCardCatalog[88].altName)
+assert(#groups.CHMDevCard.items==1 and firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_P28_NAME)
+search("  p28 ")
+-- Moving between stages changes the preview and only the signed-in player can submit.
+byParent[Controls.DevStages].items[9].Filter.click()
+assert(firstDevCard().Effect.text==CHMStrings.TXT_KEY_CHM_P28_HELP_R8)
+Controls.DevClear.click()
+search("g4")
+assert(firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_G04_NAME)
+local afterGrant=#grantsByPlayer[0]+1
+cueCount=#sounds
+firstDevCard().Row.click()
+assert(grantSent[1]==34 and grantSent[2]==8 and firstDevCard().Row.disabled)
+GameEvents.ChmCommandResult(1,1174,34,8,0,0,true)
+assert(firstDevCard().Row.disabled and not Controls.DevToolbar:IsHidden())
+GameEvents.ChmCommandResult(0,1174,34,8,0,0,false)
+assert(#sounds==cueCount)
+assert(not firstDevCard().Row.disabled and Controls.Status.text==CHMStrings.TXT_KEY_CHM_UI_REJECTED)
+firstDevCard().Row.click()
+grantsByPlayer[0][afterGrant]={player=0,card=34,round=8,tier=1}
+GameEvents.ChmCommandResult(0,1174,34,8,0,0,true)
+assert(#sounds==cueCount+1 and sounds[#sounds]==revealSounds[CHMCardCatalog[34].tier+1])
+assert(not Controls.DevToolbar:IsHidden() and Controls.Status.text:find(CHMStrings.TXT_KEY_CHM_G04_NAME,1,true))
+assert(firstDevCard().Grant.text==CHMStrings.TXT_KEY_CHM_UI_DEV_HELD)
+-- These Standard-speed dates come from the same calendar as the actual deal.
+byParent[Controls.DevStages].items[1].Filter.click()
+search("p29")
+assert(byParent[Controls.DevStages].items[9].Caption.text=="T194")
+for _,pair in ipairs({{0,1},{10,1},{15,2},{36,2},{37,3},{60,4},{89,4},{90,5},{127,6},{164,7},{194,8}}) do
+    elapsed=pair[1];Events.SerialEventGameDataDirty()
+    firstDevCard().Row.click()
+    assert(grantSent[1]==89 and grantSent[2]==pair[2])
+    GameEvents.ChmCommandResult(0,1174,89,pair[2],0,0,false)
+end
+local currentCalendar=Game.ChmGetRoundTurns
+Game.ChmGetRoundTurns=function()return {0,10,25,50,75,110},{1,1,5,5,8,8} end
+elapsed=50;Events.SerialEventGameDataDirty()
+assert(byParent[Controls.DevStages].items[1].Caption.text:find("T50",1,true))
+assert(byParent[Controls.DevStages].items[9].Caption.text=="R8")
+firstDevCard().Row.click()
+assert(grantSent[2]==5 and Controls.Launcher.tip:find("0, 10, 25, 50, 75, 110",1,true))
+GameEvents.ChmCommandResult(0,1174,89,5,0,0,false)
+Game.ChmGetRoundTurns=currentCalendar
+-- Test grants can be used from the catalog. Their seats and power levels never claim real shortcuts.
+Game.ChmGetDetail=function() return -1 end
+grantsByPlayer[0][2]={player=0,card=88,round=1,tier=2}
+grantsByPlayer[1][1]={player=1,card=11,round=3,tier=0}
+search("p28")
+assert(firstDevCard().Grant.text==CHMStrings.TXT_KEY_CHM_UI_DEV_ACTION)
+firstDevCard().Row.click()
+assert(not Controls.MapMode:IsHidden())
+assert(ContextPtr.input(KeyEvents.KeyDown,Keys.VK_ESCAPE) and Controls.Header.text==CHMStrings.TXT_KEY_CHM_OWNED)
+assert(#groups.CHMRow.items==2 and groups.CHMRow.items[1].Shortcut:IsHidden())
+log={{player=0,card=88,round=2,tier=2,action="pick"}}
+Controls.OwnedTab.click()
+assert(#groups.CHMRow.items==2)
+local function ownedAirdrop()
+    for _,v in ipairs(groups.CHMRow.items) do if v.Body.text:find(CHMStrings.TXT_KEY_CHM_P28_NAME,1,true) then return v end end
+end
+assert(ownedAirdrop().Shortcut.text=="Ctrl+Shift+2" and ownedAirdrop().Row.tip==CHMStrings.TXT_KEY_CHM_P28_DETAIL_R1)
+Controls.LedgerTab.click()
+local headers=groups.CHMPlayerHeader.items
+assert(headers[1].MoreGrants.children[1].Hover.tip==CHMStrings.TXT_KEY_CHM_P28_DETAIL_R1)
+assert(headers[2].FirstGrants.children[1].Caption.text:find(CHMStrings.TXT_KEY_CHM_S11_NAME,1,true)
+    and headers[2].FirstGrants.children[1].Hover.tip==CHMStrings.TXT_KEY_CHM_S11_DETAIL_R3)
+assert(ContextPtr.input(KeyEvents.KeyUp,0x44) and not Controls.DevToolbar:IsHidden())
+assert(ContextPtr.input(KeyEvents.KeyUp,0x44) and Controls.Shade:IsHidden())
+assertSoundsDefined()
+print("Civ V Lua: active developer catalog, tiers, strength, matched network receipts, active effects and public ledger passed.")

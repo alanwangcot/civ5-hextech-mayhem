@@ -1,0 +1,4783 @@
+<?xml version='1.0' encoding='utf-8'?>
+<GameData>
+  <Language_en_US>
+    <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
+      <Text>After founding a city</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AIRLIFT_TURN">
+      <Text>Airlift · Turn {1_Turn}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_YOUR_TURN_ACTION">
+      <Text>Available on your turn.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTIONS">
+      <Text>Augment actions</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_COUNT">
+      <Text>Augment actions ({1_Count})</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_LIST_HELP">
+      <Text>Choose an augment action or respond to an invitation.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_ACTIONS">
+      <Text>You have no manual augment actions at the moment.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_READ_HAND">
+      <Text>Read your cards · Select or reroll in {1_Seconds}s</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_FRESH_REROLL">
+      <Text>No new card is available for this reroll.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLOSE">
+      <Text>Return to map</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICKS">
+      <Text>Choose one augment</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_WAIT">
+      <Text>No draft is open. Your next draft will appear automatically.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SPENT">
+      <Text>Reroll used</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHOSEN">
+      <Text>Selected</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_USE">
+      <Text>Use</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TARGET">
+      <Text>Choose a target</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_BEFORE_END">
+      <Text>Choose an augment before ending your turn.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CARRIED_PICK">
+      <Text>Your earlier choices and remaining rerolls are still available.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FOUND_CITY_FIRST">
+      <Text>Found a city, then choose this action in My augments.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NONE">
+      <Text>No eligible targets yet. You can use this later.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EMPTY">
+      <Text>No picks yet.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SENDING">
+      <Text>Waiting for confirmation...</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TURN">
+      <Text>Turn {1_Turn}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ROUND">
+      <Text>Round {1_Round} of {2_Total}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CREDITS">
+      <Text>Uses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLOT">
+      <Text>Tile ({1_X}, {2_Y})</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REVEAL">
+      <Text>Show on map</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BACK">
+      <Text>Back</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SELECT_PLOT">
+      <Text>Click an eligible tile on the map. Esc to cancel.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MAP">
+      <Text>Pick on map</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TAKEOVER">
+      <Text>Auto-selected</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FIRST">
+      <Text>Choose the first Great Person</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SECOND">
+      <Text>Choose a different Great Person</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GAINED">
+      <Text>Owned</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DETAIL">
+      <Text>Details</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NOCITY">
+      <Text>unit determined after settlement</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F0">
+      <Text>Treasury</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F1">
+      <Text>Growth</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F2">
+      <Text>Science</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F3">
+      <Text>Culture</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F4">
+      <Text>Faith</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F5">
+      <Text>Production</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F6">
+      <Text>Terrain</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F7">
+      <Text>City</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F8">
+      <Text>Combat</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F9">
+      <Text>Recruitment</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F10">
+      <Text>Mobility</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F11">
+      <Text>Diplomacy</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F12">
+      <Text>Wonder</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F13">
+      <Text>Great People</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F14">
+      <Text>Atomic project</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F15">
+      <Text>Exploration</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TROOPS">
+      <Text>Full army</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GENERAL">
+      <Text>Smaller army and a Great General</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SOLO">
+      <Text>Only this unit</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GOLD">
+      <Text>Take Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FOOD">
+      <Text>Give cities Food</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FAITH">
+      <Text>Take Faith</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOX_REVEAL">
+      <Text>{1_Player}’s supply box contained {2_Prize}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
+      <Text>{1_Player} marked {2_Tile} for airdrop. Click to locate.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_GIFT">
+      <Text>{1_Sender} offered a gift to {2_Recipient}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_ACCEPT">
+      <Text>{2_Recipient} accepted a gift from {1_Sender}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_DECLINE">
+      <Text>{2_Recipient} declined a gift from {1_Sender}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_INVITATION">
+      <Text>Luxury invitation</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACCEPT_IN">
+      <Text>Place the luxury from {1_Player} near {2_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DECLINE_FROM">
+      <Text>Decline the gift from {1_Player}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
+      <Text>Reserve {1_Building} for future cities</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_OPEN_AGAIN">
+      <Text>Reroll this reward once</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_WITHDRAW">
+      <Text>Withdraw pending invitation</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GIFT_TO">
+      <Text>Send a gift to {1_Player}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
+      <Text>Mark a tile for next turn’s airdrop</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_READY">
+      <Text>Drop zone marked. Automatic landing on turn {1_Turn}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAND">
+      <Text>Confirm airdrop for {1_Count} assigned units</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REMOVE">
+      <Text>Remove {1_Unit} from this airdrop</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LANDING">
+      <Text>Choose landing tile</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PER_ERA">
+      <Text>Once per era</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AUTO_AI">
+      <Text>AI seat chose automatically</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AUTO_FORCED">
+      <Text>Forced turn end</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ASSIGNED">
+      <Text>Current city: {1_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_QUEUED">
+      <Text>Next turn: {1_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHOOSE_UNIT">
+      <Text>Choose a unit</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EQUIP">
+      <Text>Equip</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EQUIP_BOOTS">
+      <Text>Choose a land military unit to equip now, or return to the map and use this later.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOT_TARGET">
+      <Text>{1_Unit}   Movement {2_From} → {3_To}, Sight {4_Old} → {5_New}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOTS_EQUIPPED">
+      <Text>{1_Unit} equipped Boots of Swiftness. Movement {2_Moves}, Sight {3_Sight}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_CONFIRMED">
+      <Text>Selected {1_Card}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PURCHASES">
+      <Text>Discounted purchases left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GROWTHS">
+      <Text>Growth bonuses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BUILDS">
+      <Text>Build bonuses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_KILLS">
+      <Text>Kill bonuses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_UPGRADE_GOLD">
+      <Text>Upgrade fund: {1_Gold} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_UPGRADES">
+      <Text>Upgrades left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REVIVES">
+      <Text>Revivals left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PYRAMID_PENDING">
+      <Text>Pyramid waiting for your capital</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TURN_USES">
+      <Text>Uses left this turn: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PER_TURN">
+      <Text>Once per turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REASSIGN">
+      <Text>Can change city</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BANKED_PROD">
+      <Text>{1_Amount} Production in reserve</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADD_FOOD">
+      <Text>+{1_Amount} Food</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADD_PROD">
+      <Text>+{1_Amount} Production</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLAIM_TILE">
+      <Text>Add to your territory: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BEACON_TILE">
+      <Text>Place beacon: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MARK_AT">
+      <Text>Announce drop zone: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAND_AT">
+      <Text>Assign this landing tile: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CONFIRM">
+      <Text>Confirm</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RESELECT">
+      <Text>Choose a different tile</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_COLLECT_GOLD">
+      <Text>Collect {1_Amount} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GOLD_COST">
+      <Text>Cost: {1_Amount} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLEAR_DROP">
+      <Text>Clear all assigned units and landing tiles</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NEED_GOLD">
+      <Text>More Gold needed</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_DONE">
+      <Text>{1_Card} took effect.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REJECTED">
+      <Text>The game could not apply that choice. Check the current options.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLLED">
+      <Text>Slot {1_Slot} now offers {2_Name}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_UNITS">
+      <Text>Awaiting deployment</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_INFANTRY">
+      <Text>Infantry (type set after founding)</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_DEPLOY">
+      <Text>{2_Unit} × {1_Count}. Appears when your capital has an open tile nearby.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAUNCHER">
+      <Text>Augments</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TOGGLE_HINT">
+      <Text>Augments · Ctrl+Shift+H</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLL_SLOT">
+      <Text>Reroll slot {1_Slot} once</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_OFFER_LIST">
+      <Text>Offered: {1_A}, {2_B}, {3_C}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_COUNT">
+      <Text>{1_Count} / {2_Total}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_PICKS">
+      <Text>Awaiting first pick</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EXPAND_LOG">
+      <Text>Show this player's draft history</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_COLLAPSE_LOG">
+      <Text>Hide this player's draft history</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOT_STATS">
+      <Text>Movement {1_Old} → {2_New}     Sight {3_Old} → {4_New}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_WAITING">
+      <Text>Waiting for troops or landing room · retries each turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>Developer panel</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>Open or close the developer panel (Ctrl+Shift+D)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>Search by name or card ID, then click a row to grant it to yourself.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEARCH"><Text>Search</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_TIER"><Text>Tier</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_STAGE"><Text>Power</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_ALL"><Text>All</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_AUTO"><Text>Auto</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_EARLY"><Text>Early</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_MID"><Text>Mid</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_LATE"><Text>Late</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant to self</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>Owned</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>No matching augments.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>Granted {1_Card} ({2_Stage}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>Test grants ({1_Count})</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>Test grant</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PAGE"><Text>{1_Current} / {2_Total}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_AUTO_TIP"><Text>Use the most recent scheduled draft round in this game.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRAFT_TIMETABLE"><Text>Draft turns: {1_Turns}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLAYTEST_NOTE"><Text>Awaiting playtesting. Unexpected bugs may occur.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_ACTION"><Text>Use augment</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_CLEAR"><Text>Clear search</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRILL_TURNS"><Text>Mobilized for {1_Count} more turns</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRILL_TURNS_ONE"><Text>Mobilized for {1_Count} more turn</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_NEXT_UNITS"><Text>Units left to train: {1_Count}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_RANDOM_PRIZE"><Text>Gain a random reward of Gold, Culture, Faith, capital Production, capital Food or Science.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PUBLIC_MANHATTAN"><Text>{1_Player} has completed {2_Percent}% of the Manhattan Project.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PUBLIC_BOMB"><Text>{1_Player} has completed {2_Percent}% of an Atomic Bomb.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_AHEAD">
+      <Text>Ahead by {1_Turns} turns</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_BEHIND">
+      <Text>Behind by {1_Turns} turns</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_TIED">
+      <Text>Tied</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_UNKNOWN">
+      <Text>No reliable estimate</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_ETA">
+      <Text>{1_Turns} turns remaining</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_STALLED">
+      <Text>Completion time unavailable</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_NO_RIVALS">
+      <Text>No known rival building it</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_VS">
+      <Text>{1_Wonder} against {2_Player} · {3_Position}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_TRACKER_LINE">
+      <Text>{1_Wonder} · {2_Eta} · {3_Position}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_UNITS">
+      <Text>{1_Count} × {2_Unit}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_GOLD">
+      <Text>{1_Amount} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_FROM_AUGMENT">
+      <Text>You received {2_Reward} from {1_Augment}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_RECEIVED">
+      <Text>You received {1_Reward}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_AHEAD_ONE">
+      <Text>Ahead by {1_Turns} turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_BEHIND_ONE">
+      <Text>Behind by {1_Turns} turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_ETA_ONE">
+      <Text>{1_Turns} turn remaining</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ELLIPSIS">
+      <Text>...</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MORE_ON_HOVER">
+      <Text>Hover for the full text</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLAYTEST_TAG">
+      <Text>Playtest</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLL">
+      <Text>Reroll</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_COUNT"><Text>Ready to use: {1_Count}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_NOTHING_READY"><Text>No augment needs a decision right now</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_MAP_CANCEL"><Text>Cancel (Esc)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_IN_CITY"><Text>in {1_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TILES_FROM"><Text>{1_Count} tiles from {2_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
+  </Language_en_US>
+  <Language_DE_DE>
+    <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
+      <Text>After founding a city</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AIRLIFT_TURN">
+      <Text>Airlift · Turn {1_Turn}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_YOUR_TURN_ACTION">
+      <Text>Available on your turn.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTIONS">
+      <Text>Augment actions</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_COUNT">
+      <Text>Augment actions ({1_Count})</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_LIST_HELP">
+      <Text>Choose an augment action or respond to an invitation.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_ACTIONS">
+      <Text>You have no manual augment actions at the moment.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_READ_HAND">
+      <Text>Read your cards · Select or reroll in {1_Seconds}s</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_FRESH_REROLL">
+      <Text>No new card is available for this reroll.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLOSE">
+      <Text>Return to map</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICKS">
+      <Text>Choose one augment</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_WAIT">
+      <Text>No draft is open. Your next draft will appear automatically.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SPENT">
+      <Text>Reroll used</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHOSEN">
+      <Text>Selected</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_USE">
+      <Text>Use</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TARGET">
+      <Text>Choose a target</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_BEFORE_END">
+      <Text>Choose an augment before ending your turn.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CARRIED_PICK">
+      <Text>Your earlier choices and remaining rerolls are still available.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FOUND_CITY_FIRST">
+      <Text>Found a city, then choose this action in My augments.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NONE">
+      <Text>No eligible targets yet. You can use this later.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EMPTY">
+      <Text>No picks yet.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SENDING">
+      <Text>Waiting for confirmation...</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TURN">
+      <Text>Turn {1_Turn}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ROUND">
+      <Text>Round {1_Round} of {2_Total}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CREDITS">
+      <Text>Uses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLOT">
+      <Text>Tile ({1_X}, {2_Y})</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REVEAL">
+      <Text>Show on map</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BACK">
+      <Text>Back</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SELECT_PLOT">
+      <Text>Click an eligible tile on the map. Esc to cancel.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MAP">
+      <Text>Pick on map</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TAKEOVER">
+      <Text>Auto-selected</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FIRST">
+      <Text>Choose the first Great Person</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SECOND">
+      <Text>Choose a different Great Person</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GAINED">
+      <Text>Owned</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DETAIL">
+      <Text>Details</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NOCITY">
+      <Text>unit determined after settlement</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F0">
+      <Text>Treasury</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F1">
+      <Text>Growth</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F2">
+      <Text>Science</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F3">
+      <Text>Culture</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F4">
+      <Text>Faith</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F5">
+      <Text>Production</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F6">
+      <Text>Terrain</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F7">
+      <Text>City</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F8">
+      <Text>Combat</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F9">
+      <Text>Recruitment</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F10">
+      <Text>Mobility</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F11">
+      <Text>Diplomacy</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F12">
+      <Text>Wonder</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F13">
+      <Text>Great People</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F14">
+      <Text>Atomic project</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F15">
+      <Text>Exploration</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TROOPS">
+      <Text>Full army</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GENERAL">
+      <Text>Smaller army and a Great General</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SOLO">
+      <Text>Only this unit</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GOLD">
+      <Text>Take Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FOOD">
+      <Text>Give cities Food</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FAITH">
+      <Text>Take Faith</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOX_REVEAL">
+      <Text>{1_Player}’s supply box contained {2_Prize}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
+      <Text>{1_Player} marked {2_Tile} for airdrop. Click to locate.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_GIFT">
+      <Text>{1_Sender} offered a gift to {2_Recipient}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_ACCEPT">
+      <Text>{2_Recipient} accepted a gift from {1_Sender}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_DECLINE">
+      <Text>{2_Recipient} declined a gift from {1_Sender}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_INVITATION">
+      <Text>Luxury invitation</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACCEPT_IN">
+      <Text>Place the luxury from {1_Player} near {2_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DECLINE_FROM">
+      <Text>Decline the gift from {1_Player}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
+      <Text>Reserve {1_Building} for future cities</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_OPEN_AGAIN">
+      <Text>Reroll this reward once</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_WITHDRAW">
+      <Text>Withdraw pending invitation</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GIFT_TO">
+      <Text>Send a gift to {1_Player}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
+      <Text>Mark a tile for next turn’s airdrop</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_READY">
+      <Text>Drop zone marked. Automatic landing on turn {1_Turn}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAND">
+      <Text>Confirm airdrop for {1_Count} assigned units</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REMOVE">
+      <Text>Remove {1_Unit} from this airdrop</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LANDING">
+      <Text>Choose landing tile</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PER_ERA">
+      <Text>Once per era</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AUTO_AI">
+      <Text>AI seat chose automatically</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AUTO_FORCED">
+      <Text>Forced turn end</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ASSIGNED">
+      <Text>Current city: {1_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_QUEUED">
+      <Text>Next turn: {1_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHOOSE_UNIT">
+      <Text>Choose a unit</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EQUIP">
+      <Text>Equip</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EQUIP_BOOTS">
+      <Text>Choose a land military unit to equip now, or return to the map and use this later.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOT_TARGET">
+      <Text>{1_Unit}   Movement {2_From} → {3_To}, Sight {4_Old} → {5_New}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOTS_EQUIPPED">
+      <Text>{1_Unit} equipped Boots of Swiftness. Movement {2_Moves}, Sight {3_Sight}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_CONFIRMED">
+      <Text>Selected {1_Card}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PURCHASES">
+      <Text>Discounted purchases left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GROWTHS">
+      <Text>Growth bonuses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BUILDS">
+      <Text>Build bonuses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_KILLS">
+      <Text>Kill bonuses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_UPGRADE_GOLD">
+      <Text>Upgrade fund: {1_Gold} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_UPGRADES">
+      <Text>Upgrades left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REVIVES">
+      <Text>Revivals left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PYRAMID_PENDING">
+      <Text>Pyramid waiting for your capital</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TURN_USES">
+      <Text>Uses left this turn: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PER_TURN">
+      <Text>Once per turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REASSIGN">
+      <Text>Can change city</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BANKED_PROD">
+      <Text>{1_Amount} Production in reserve</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADD_FOOD">
+      <Text>+{1_Amount} Food</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADD_PROD">
+      <Text>+{1_Amount} Production</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLAIM_TILE">
+      <Text>Add to your territory: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BEACON_TILE">
+      <Text>Place beacon: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MARK_AT">
+      <Text>Announce drop zone: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAND_AT">
+      <Text>Assign this landing tile: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CONFIRM">
+      <Text>Confirm</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RESELECT">
+      <Text>Choose a different tile</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_COLLECT_GOLD">
+      <Text>Collect {1_Amount} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GOLD_COST">
+      <Text>Cost: {1_Amount} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLEAR_DROP">
+      <Text>Clear all assigned units and landing tiles</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NEED_GOLD">
+      <Text>More Gold needed</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_DONE">
+      <Text>{1_Card} took effect.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REJECTED">
+      <Text>The game could not apply that choice. Check the current options.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLLED">
+      <Text>Slot {1_Slot} now offers {2_Name}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_UNITS">
+      <Text>Awaiting deployment</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_INFANTRY">
+      <Text>Infantry (type set after founding)</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_DEPLOY">
+      <Text>{2_Unit} × {1_Count}. Appears when your capital has an open tile nearby.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAUNCHER">
+      <Text>Augments</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TOGGLE_HINT">
+      <Text>Augments · Ctrl+Shift+H</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLL_SLOT">
+      <Text>Reroll slot {1_Slot} once</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_OFFER_LIST">
+      <Text>Offered: {1_A}, {2_B}, {3_C}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_COUNT">
+      <Text>{1_Count} / {2_Total}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_PICKS">
+      <Text>Awaiting first pick</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EXPAND_LOG">
+      <Text>Show this player's draft history</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_COLLAPSE_LOG">
+      <Text>Hide this player's draft history</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOT_STATS">
+      <Text>Movement {1_Old} → {2_New}     Sight {3_Old} → {4_New}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_WAITING">
+      <Text>Waiting for troops or landing room · retries each turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>Developer panel</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>Open or close the developer panel (Ctrl+Shift+D)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>Search by name or card ID, then click a row to grant it to yourself.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEARCH"><Text>Search</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_TIER"><Text>Tier</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_STAGE"><Text>Power</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_ALL"><Text>All</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_AUTO"><Text>Auto</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_EARLY"><Text>Early</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_MID"><Text>Mid</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_LATE"><Text>Late</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant to self</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>Owned</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>No matching augments.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>Granted {1_Card} ({2_Stage}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>Test grants ({1_Count})</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>Test grant</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PAGE"><Text>{1_Current} / {2_Total}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_AUTO_TIP"><Text>Use the most recent scheduled draft round in this game.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRAFT_TIMETABLE"><Text>Draft turns: {1_Turns}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLAYTEST_NOTE"><Text>Awaiting playtesting. Unexpected bugs may occur.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_ACTION"><Text>Use augment</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_CLEAR"><Text>Clear search</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRILL_TURNS"><Text>Mobilized for {1_Count} more turns</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRILL_TURNS_ONE"><Text>Mobilized for {1_Count} more turn</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_NEXT_UNITS"><Text>Units left to train: {1_Count}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_RANDOM_PRIZE"><Text>Gain a random reward of Gold, Culture, Faith, capital Production, capital Food or Science.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PUBLIC_MANHATTAN"><Text>{1_Player} has completed {2_Percent}% of the Manhattan Project.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PUBLIC_BOMB"><Text>{1_Player} has completed {2_Percent}% of an Atomic Bomb.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_AHEAD">
+      <Text>Ahead by {1_Turns} turns</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_BEHIND">
+      <Text>Behind by {1_Turns} turns</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_TIED">
+      <Text>Tied</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_UNKNOWN">
+      <Text>No reliable estimate</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_ETA">
+      <Text>{1_Turns} turns remaining</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_STALLED">
+      <Text>Completion time unavailable</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_NO_RIVALS">
+      <Text>No known rival building it</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_VS">
+      <Text>{1_Wonder} against {2_Player} · {3_Position}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_TRACKER_LINE">
+      <Text>{1_Wonder} · {2_Eta} · {3_Position}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_UNITS">
+      <Text>{1_Count} × {2_Unit}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_GOLD">
+      <Text>{1_Amount} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_FROM_AUGMENT">
+      <Text>You received {2_Reward} from {1_Augment}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_RECEIVED">
+      <Text>You received {1_Reward}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_AHEAD_ONE">
+      <Text>Ahead by {1_Turns} turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_BEHIND_ONE">
+      <Text>Behind by {1_Turns} turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_ETA_ONE">
+      <Text>{1_Turns} turn remaining</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ELLIPSIS">
+      <Text>...</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MORE_ON_HOVER">
+      <Text>Hover for the full text</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLAYTEST_TAG">
+      <Text>Playtest</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLL">
+      <Text>Reroll</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_COUNT"><Text>Ready to use: {1_Count}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_NOTHING_READY"><Text>No augment needs a decision right now</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_MAP_CANCEL"><Text>Cancel (Esc)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_IN_CITY"><Text>in {1_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TILES_FROM"><Text>{1_Count} tiles from {2_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
+  </Language_DE_DE>
+  <Language_ES_ES>
+    <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
+      <Text>After founding a city</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AIRLIFT_TURN">
+      <Text>Airlift · Turn {1_Turn}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_YOUR_TURN_ACTION">
+      <Text>Available on your turn.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTIONS">
+      <Text>Augment actions</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_COUNT">
+      <Text>Augment actions ({1_Count})</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_LIST_HELP">
+      <Text>Choose an augment action or respond to an invitation.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_ACTIONS">
+      <Text>You have no manual augment actions at the moment.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_READ_HAND">
+      <Text>Read your cards · Select or reroll in {1_Seconds}s</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_FRESH_REROLL">
+      <Text>No new card is available for this reroll.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLOSE">
+      <Text>Return to map</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICKS">
+      <Text>Choose one augment</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_WAIT">
+      <Text>No draft is open. Your next draft will appear automatically.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SPENT">
+      <Text>Reroll used</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHOSEN">
+      <Text>Selected</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_USE">
+      <Text>Use</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TARGET">
+      <Text>Choose a target</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_BEFORE_END">
+      <Text>Choose an augment before ending your turn.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CARRIED_PICK">
+      <Text>Your earlier choices and remaining rerolls are still available.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FOUND_CITY_FIRST">
+      <Text>Found a city, then choose this action in My augments.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NONE">
+      <Text>No eligible targets yet. You can use this later.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EMPTY">
+      <Text>No picks yet.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SENDING">
+      <Text>Waiting for confirmation...</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TURN">
+      <Text>Turn {1_Turn}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ROUND">
+      <Text>Round {1_Round} of {2_Total}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CREDITS">
+      <Text>Uses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLOT">
+      <Text>Tile ({1_X}, {2_Y})</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REVEAL">
+      <Text>Show on map</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BACK">
+      <Text>Back</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SELECT_PLOT">
+      <Text>Click an eligible tile on the map. Esc to cancel.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MAP">
+      <Text>Pick on map</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TAKEOVER">
+      <Text>Auto-selected</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FIRST">
+      <Text>Choose the first Great Person</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SECOND">
+      <Text>Choose a different Great Person</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GAINED">
+      <Text>Owned</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DETAIL">
+      <Text>Details</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NOCITY">
+      <Text>unit determined after settlement</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F0">
+      <Text>Treasury</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F1">
+      <Text>Growth</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F2">
+      <Text>Science</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F3">
+      <Text>Culture</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F4">
+      <Text>Faith</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F5">
+      <Text>Production</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F6">
+      <Text>Terrain</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F7">
+      <Text>City</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F8">
+      <Text>Combat</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F9">
+      <Text>Recruitment</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F10">
+      <Text>Mobility</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F11">
+      <Text>Diplomacy</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F12">
+      <Text>Wonder</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F13">
+      <Text>Great People</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F14">
+      <Text>Atomic project</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F15">
+      <Text>Exploration</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TROOPS">
+      <Text>Full army</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GENERAL">
+      <Text>Smaller army and a Great General</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SOLO">
+      <Text>Only this unit</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GOLD">
+      <Text>Take Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FOOD">
+      <Text>Give cities Food</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FAITH">
+      <Text>Take Faith</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOX_REVEAL">
+      <Text>{1_Player}’s supply box contained {2_Prize}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
+      <Text>{1_Player} marked {2_Tile} for airdrop. Click to locate.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_GIFT">
+      <Text>{1_Sender} offered a gift to {2_Recipient}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_ACCEPT">
+      <Text>{2_Recipient} accepted a gift from {1_Sender}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_DECLINE">
+      <Text>{2_Recipient} declined a gift from {1_Sender}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_INVITATION">
+      <Text>Luxury invitation</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACCEPT_IN">
+      <Text>Place the luxury from {1_Player} near {2_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DECLINE_FROM">
+      <Text>Decline the gift from {1_Player}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
+      <Text>Reserve {1_Building} for future cities</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_OPEN_AGAIN">
+      <Text>Reroll this reward once</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_WITHDRAW">
+      <Text>Withdraw pending invitation</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GIFT_TO">
+      <Text>Send a gift to {1_Player}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
+      <Text>Mark a tile for next turn’s airdrop</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_READY">
+      <Text>Drop zone marked. Automatic landing on turn {1_Turn}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAND">
+      <Text>Confirm airdrop for {1_Count} assigned units</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REMOVE">
+      <Text>Remove {1_Unit} from this airdrop</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LANDING">
+      <Text>Choose landing tile</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PER_ERA">
+      <Text>Once per era</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AUTO_AI">
+      <Text>AI seat chose automatically</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AUTO_FORCED">
+      <Text>Forced turn end</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ASSIGNED">
+      <Text>Current city: {1_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_QUEUED">
+      <Text>Next turn: {1_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHOOSE_UNIT">
+      <Text>Choose a unit</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EQUIP">
+      <Text>Equip</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EQUIP_BOOTS">
+      <Text>Choose a land military unit to equip now, or return to the map and use this later.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOT_TARGET">
+      <Text>{1_Unit}   Movement {2_From} → {3_To}, Sight {4_Old} → {5_New}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOTS_EQUIPPED">
+      <Text>{1_Unit} equipped Boots of Swiftness. Movement {2_Moves}, Sight {3_Sight}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_CONFIRMED">
+      <Text>Selected {1_Card}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PURCHASES">
+      <Text>Discounted purchases left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GROWTHS">
+      <Text>Growth bonuses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BUILDS">
+      <Text>Build bonuses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_KILLS">
+      <Text>Kill bonuses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_UPGRADE_GOLD">
+      <Text>Upgrade fund: {1_Gold} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_UPGRADES">
+      <Text>Upgrades left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REVIVES">
+      <Text>Revivals left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PYRAMID_PENDING">
+      <Text>Pyramid waiting for your capital</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TURN_USES">
+      <Text>Uses left this turn: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PER_TURN">
+      <Text>Once per turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REASSIGN">
+      <Text>Can change city</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BANKED_PROD">
+      <Text>{1_Amount} Production in reserve</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADD_FOOD">
+      <Text>+{1_Amount} Food</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADD_PROD">
+      <Text>+{1_Amount} Production</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLAIM_TILE">
+      <Text>Add to your territory: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BEACON_TILE">
+      <Text>Place beacon: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MARK_AT">
+      <Text>Announce drop zone: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAND_AT">
+      <Text>Assign this landing tile: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CONFIRM">
+      <Text>Confirm</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RESELECT">
+      <Text>Choose a different tile</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_COLLECT_GOLD">
+      <Text>Collect {1_Amount} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GOLD_COST">
+      <Text>Cost: {1_Amount} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLEAR_DROP">
+      <Text>Clear all assigned units and landing tiles</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NEED_GOLD">
+      <Text>More Gold needed</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_DONE">
+      <Text>{1_Card} took effect.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REJECTED">
+      <Text>The game could not apply that choice. Check the current options.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLLED">
+      <Text>Slot {1_Slot} now offers {2_Name}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_UNITS">
+      <Text>Awaiting deployment</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_INFANTRY">
+      <Text>Infantry (type set after founding)</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_DEPLOY">
+      <Text>{2_Unit} × {1_Count}. Appears when your capital has an open tile nearby.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAUNCHER">
+      <Text>Augments</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TOGGLE_HINT">
+      <Text>Augments · Ctrl+Shift+H</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLL_SLOT">
+      <Text>Reroll slot {1_Slot} once</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_OFFER_LIST">
+      <Text>Offered: {1_A}, {2_B}, {3_C}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_COUNT">
+      <Text>{1_Count} / {2_Total}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_PICKS">
+      <Text>Awaiting first pick</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EXPAND_LOG">
+      <Text>Show this player's draft history</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_COLLAPSE_LOG">
+      <Text>Hide this player's draft history</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOT_STATS">
+      <Text>Movement {1_Old} → {2_New}     Sight {3_Old} → {4_New}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_WAITING">
+      <Text>Waiting for troops or landing room · retries each turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>Developer panel</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>Open or close the developer panel (Ctrl+Shift+D)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>Search by name or card ID, then click a row to grant it to yourself.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEARCH"><Text>Search</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_TIER"><Text>Tier</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_STAGE"><Text>Power</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_ALL"><Text>All</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_AUTO"><Text>Auto</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_EARLY"><Text>Early</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_MID"><Text>Mid</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_LATE"><Text>Late</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant to self</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>Owned</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>No matching augments.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>Granted {1_Card} ({2_Stage}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>Test grants ({1_Count})</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>Test grant</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PAGE"><Text>{1_Current} / {2_Total}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_AUTO_TIP"><Text>Use the most recent scheduled draft round in this game.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRAFT_TIMETABLE"><Text>Draft turns: {1_Turns}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLAYTEST_NOTE"><Text>Awaiting playtesting. Unexpected bugs may occur.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_ACTION"><Text>Use augment</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_CLEAR"><Text>Clear search</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRILL_TURNS"><Text>Mobilized for {1_Count} more turns</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRILL_TURNS_ONE"><Text>Mobilized for {1_Count} more turn</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_NEXT_UNITS"><Text>Units left to train: {1_Count}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_RANDOM_PRIZE"><Text>Gain a random reward of Gold, Culture, Faith, capital Production, capital Food or Science.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PUBLIC_MANHATTAN"><Text>{1_Player} has completed {2_Percent}% of the Manhattan Project.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PUBLIC_BOMB"><Text>{1_Player} has completed {2_Percent}% of an Atomic Bomb.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_AHEAD">
+      <Text>Ahead by {1_Turns} turns</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_BEHIND">
+      <Text>Behind by {1_Turns} turns</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_TIED">
+      <Text>Tied</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_UNKNOWN">
+      <Text>No reliable estimate</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_ETA">
+      <Text>{1_Turns} turns remaining</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_STALLED">
+      <Text>Completion time unavailable</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_NO_RIVALS">
+      <Text>No known rival building it</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_VS">
+      <Text>{1_Wonder} against {2_Player} · {3_Position}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_TRACKER_LINE">
+      <Text>{1_Wonder} · {2_Eta} · {3_Position}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_UNITS">
+      <Text>{1_Count} × {2_Unit}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_GOLD">
+      <Text>{1_Amount} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_FROM_AUGMENT">
+      <Text>You received {2_Reward} from {1_Augment}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_RECEIVED">
+      <Text>You received {1_Reward}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_AHEAD_ONE">
+      <Text>Ahead by {1_Turns} turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_BEHIND_ONE">
+      <Text>Behind by {1_Turns} turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_ETA_ONE">
+      <Text>{1_Turns} turn remaining</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ELLIPSIS">
+      <Text>...</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MORE_ON_HOVER">
+      <Text>Hover for the full text</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLAYTEST_TAG">
+      <Text>Playtest</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLL">
+      <Text>Reroll</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_COUNT"><Text>Ready to use: {1_Count}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_NOTHING_READY"><Text>No augment needs a decision right now</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_MAP_CANCEL"><Text>Cancel (Esc)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_IN_CITY"><Text>in {1_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TILES_FROM"><Text>{1_Count} tiles from {2_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
+  </Language_ES_ES>
+  <Language_FR_FR>
+    <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
+      <Text>After founding a city</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AIRLIFT_TURN">
+      <Text>Airlift · Turn {1_Turn}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_YOUR_TURN_ACTION">
+      <Text>Available on your turn.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTIONS">
+      <Text>Augment actions</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_COUNT">
+      <Text>Augment actions ({1_Count})</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_LIST_HELP">
+      <Text>Choose an augment action or respond to an invitation.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_ACTIONS">
+      <Text>You have no manual augment actions at the moment.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_READ_HAND">
+      <Text>Read your cards · Select or reroll in {1_Seconds}s</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_FRESH_REROLL">
+      <Text>No new card is available for this reroll.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLOSE">
+      <Text>Return to map</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICKS">
+      <Text>Choose one augment</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_WAIT">
+      <Text>No draft is open. Your next draft will appear automatically.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SPENT">
+      <Text>Reroll used</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHOSEN">
+      <Text>Selected</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_USE">
+      <Text>Use</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TARGET">
+      <Text>Choose a target</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_BEFORE_END">
+      <Text>Choose an augment before ending your turn.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CARRIED_PICK">
+      <Text>Your earlier choices and remaining rerolls are still available.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FOUND_CITY_FIRST">
+      <Text>Found a city, then choose this action in My augments.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NONE">
+      <Text>No eligible targets yet. You can use this later.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EMPTY">
+      <Text>No picks yet.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SENDING">
+      <Text>Waiting for confirmation...</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TURN">
+      <Text>Turn {1_Turn}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ROUND">
+      <Text>Round {1_Round} of {2_Total}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CREDITS">
+      <Text>Uses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLOT">
+      <Text>Tile ({1_X}, {2_Y})</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REVEAL">
+      <Text>Show on map</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BACK">
+      <Text>Back</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SELECT_PLOT">
+      <Text>Click an eligible tile on the map. Esc to cancel.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MAP">
+      <Text>Pick on map</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TAKEOVER">
+      <Text>Auto-selected</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FIRST">
+      <Text>Choose the first Great Person</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SECOND">
+      <Text>Choose a different Great Person</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GAINED">
+      <Text>Owned</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DETAIL">
+      <Text>Details</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NOCITY">
+      <Text>unit determined after settlement</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F0">
+      <Text>Treasury</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F1">
+      <Text>Growth</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F2">
+      <Text>Science</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F3">
+      <Text>Culture</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F4">
+      <Text>Faith</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F5">
+      <Text>Production</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F6">
+      <Text>Terrain</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F7">
+      <Text>City</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F8">
+      <Text>Combat</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F9">
+      <Text>Recruitment</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F10">
+      <Text>Mobility</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F11">
+      <Text>Diplomacy</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F12">
+      <Text>Wonder</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F13">
+      <Text>Great People</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F14">
+      <Text>Atomic project</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F15">
+      <Text>Exploration</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TROOPS">
+      <Text>Full army</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GENERAL">
+      <Text>Smaller army and a Great General</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SOLO">
+      <Text>Only this unit</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GOLD">
+      <Text>Take Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FOOD">
+      <Text>Give cities Food</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FAITH">
+      <Text>Take Faith</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOX_REVEAL">
+      <Text>{1_Player}’s supply box contained {2_Prize}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
+      <Text>{1_Player} marked {2_Tile} for airdrop. Click to locate.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_GIFT">
+      <Text>{1_Sender} offered a gift to {2_Recipient}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_ACCEPT">
+      <Text>{2_Recipient} accepted a gift from {1_Sender}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_DECLINE">
+      <Text>{2_Recipient} declined a gift from {1_Sender}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_INVITATION">
+      <Text>Luxury invitation</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACCEPT_IN">
+      <Text>Place the luxury from {1_Player} near {2_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DECLINE_FROM">
+      <Text>Decline the gift from {1_Player}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
+      <Text>Reserve {1_Building} for future cities</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_OPEN_AGAIN">
+      <Text>Reroll this reward once</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_WITHDRAW">
+      <Text>Withdraw pending invitation</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GIFT_TO">
+      <Text>Send a gift to {1_Player}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
+      <Text>Mark a tile for next turn’s airdrop</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_READY">
+      <Text>Drop zone marked. Automatic landing on turn {1_Turn}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAND">
+      <Text>Confirm airdrop for {1_Count} assigned units</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REMOVE">
+      <Text>Remove {1_Unit} from this airdrop</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LANDING">
+      <Text>Choose landing tile</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PER_ERA">
+      <Text>Once per era</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AUTO_AI">
+      <Text>AI seat chose automatically</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AUTO_FORCED">
+      <Text>Forced turn end</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ASSIGNED">
+      <Text>Current city: {1_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_QUEUED">
+      <Text>Next turn: {1_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHOOSE_UNIT">
+      <Text>Choose a unit</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EQUIP">
+      <Text>Equip</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EQUIP_BOOTS">
+      <Text>Choose a land military unit to equip now, or return to the map and use this later.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOT_TARGET">
+      <Text>{1_Unit}   Movement {2_From} → {3_To}, Sight {4_Old} → {5_New}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOTS_EQUIPPED">
+      <Text>{1_Unit} equipped Boots of Swiftness. Movement {2_Moves}, Sight {3_Sight}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_CONFIRMED">
+      <Text>Selected {1_Card}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PURCHASES">
+      <Text>Discounted purchases left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GROWTHS">
+      <Text>Growth bonuses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BUILDS">
+      <Text>Build bonuses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_KILLS">
+      <Text>Kill bonuses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_UPGRADE_GOLD">
+      <Text>Upgrade fund: {1_Gold} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_UPGRADES">
+      <Text>Upgrades left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REVIVES">
+      <Text>Revivals left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PYRAMID_PENDING">
+      <Text>Pyramid waiting for your capital</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TURN_USES">
+      <Text>Uses left this turn: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PER_TURN">
+      <Text>Once per turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REASSIGN">
+      <Text>Can change city</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BANKED_PROD">
+      <Text>{1_Amount} Production in reserve</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADD_FOOD">
+      <Text>+{1_Amount} Food</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADD_PROD">
+      <Text>+{1_Amount} Production</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLAIM_TILE">
+      <Text>Add to your territory: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BEACON_TILE">
+      <Text>Place beacon: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MARK_AT">
+      <Text>Announce drop zone: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAND_AT">
+      <Text>Assign this landing tile: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CONFIRM">
+      <Text>Confirm</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RESELECT">
+      <Text>Choose a different tile</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_COLLECT_GOLD">
+      <Text>Collect {1_Amount} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GOLD_COST">
+      <Text>Cost: {1_Amount} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLEAR_DROP">
+      <Text>Clear all assigned units and landing tiles</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NEED_GOLD">
+      <Text>More Gold needed</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_DONE">
+      <Text>{1_Card} took effect.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REJECTED">
+      <Text>The game could not apply that choice. Check the current options.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLLED">
+      <Text>Slot {1_Slot} now offers {2_Name}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_UNITS">
+      <Text>Awaiting deployment</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_INFANTRY">
+      <Text>Infantry (type set after founding)</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_DEPLOY">
+      <Text>{2_Unit} × {1_Count}. Appears when your capital has an open tile nearby.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAUNCHER">
+      <Text>Augments</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TOGGLE_HINT">
+      <Text>Augments · Ctrl+Shift+H</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLL_SLOT">
+      <Text>Reroll slot {1_Slot} once</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_OFFER_LIST">
+      <Text>Offered: {1_A}, {2_B}, {3_C}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_COUNT">
+      <Text>{1_Count} / {2_Total}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_PICKS">
+      <Text>Awaiting first pick</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EXPAND_LOG">
+      <Text>Show this player's draft history</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_COLLAPSE_LOG">
+      <Text>Hide this player's draft history</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOT_STATS">
+      <Text>Movement {1_Old} → {2_New}     Sight {3_Old} → {4_New}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_WAITING">
+      <Text>Waiting for troops or landing room · retries each turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>Developer panel</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>Open or close the developer panel (Ctrl+Shift+D)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>Search by name or card ID, then click a row to grant it to yourself.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEARCH"><Text>Search</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_TIER"><Text>Tier</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_STAGE"><Text>Power</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_ALL"><Text>All</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_AUTO"><Text>Auto</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_EARLY"><Text>Early</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_MID"><Text>Mid</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_LATE"><Text>Late</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant to self</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>Owned</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>No matching augments.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>Granted {1_Card} ({2_Stage}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>Test grants ({1_Count})</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>Test grant</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PAGE"><Text>{1_Current} / {2_Total}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_AUTO_TIP"><Text>Use the most recent scheduled draft round in this game.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRAFT_TIMETABLE"><Text>Draft turns: {1_Turns}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLAYTEST_NOTE"><Text>Awaiting playtesting. Unexpected bugs may occur.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_ACTION"><Text>Use augment</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_CLEAR"><Text>Clear search</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRILL_TURNS"><Text>Mobilized for {1_Count} more turns</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRILL_TURNS_ONE"><Text>Mobilized for {1_Count} more turn</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_NEXT_UNITS"><Text>Units left to train: {1_Count}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_RANDOM_PRIZE"><Text>Gain a random reward of Gold, Culture, Faith, capital Production, capital Food or Science.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PUBLIC_MANHATTAN"><Text>{1_Player} has completed {2_Percent}% of the Manhattan Project.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PUBLIC_BOMB"><Text>{1_Player} has completed {2_Percent}% of an Atomic Bomb.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_AHEAD">
+      <Text>Ahead by {1_Turns} turns</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_BEHIND">
+      <Text>Behind by {1_Turns} turns</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_TIED">
+      <Text>Tied</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_UNKNOWN">
+      <Text>No reliable estimate</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_ETA">
+      <Text>{1_Turns} turns remaining</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_STALLED">
+      <Text>Completion time unavailable</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_NO_RIVALS">
+      <Text>No known rival building it</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_VS">
+      <Text>{1_Wonder} against {2_Player} · {3_Position}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_TRACKER_LINE">
+      <Text>{1_Wonder} · {2_Eta} · {3_Position}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_UNITS">
+      <Text>{1_Count} × {2_Unit}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_GOLD">
+      <Text>{1_Amount} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_FROM_AUGMENT">
+      <Text>You received {2_Reward} from {1_Augment}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_RECEIVED">
+      <Text>You received {1_Reward}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_AHEAD_ONE">
+      <Text>Ahead by {1_Turns} turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_BEHIND_ONE">
+      <Text>Behind by {1_Turns} turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_ETA_ONE">
+      <Text>{1_Turns} turn remaining</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ELLIPSIS">
+      <Text>...</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MORE_ON_HOVER">
+      <Text>Hover for the full text</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLAYTEST_TAG">
+      <Text>Playtest</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLL">
+      <Text>Reroll</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_COUNT"><Text>Ready to use: {1_Count}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_NOTHING_READY"><Text>No augment needs a decision right now</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_MAP_CANCEL"><Text>Cancel (Esc)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_IN_CITY"><Text>in {1_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TILES_FROM"><Text>{1_Count} tiles from {2_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
+  </Language_FR_FR>
+  <Language_IT_IT>
+    <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
+      <Text>After founding a city</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AIRLIFT_TURN">
+      <Text>Airlift · Turn {1_Turn}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_YOUR_TURN_ACTION">
+      <Text>Available on your turn.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTIONS">
+      <Text>Augment actions</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_COUNT">
+      <Text>Augment actions ({1_Count})</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_LIST_HELP">
+      <Text>Choose an augment action or respond to an invitation.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_ACTIONS">
+      <Text>You have no manual augment actions at the moment.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_READ_HAND">
+      <Text>Read your cards · Select or reroll in {1_Seconds}s</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_FRESH_REROLL">
+      <Text>No new card is available for this reroll.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLOSE">
+      <Text>Return to map</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICKS">
+      <Text>Choose one augment</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_WAIT">
+      <Text>No draft is open. Your next draft will appear automatically.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SPENT">
+      <Text>Reroll used</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHOSEN">
+      <Text>Selected</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_USE">
+      <Text>Use</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TARGET">
+      <Text>Choose a target</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_BEFORE_END">
+      <Text>Choose an augment before ending your turn.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CARRIED_PICK">
+      <Text>Your earlier choices and remaining rerolls are still available.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FOUND_CITY_FIRST">
+      <Text>Found a city, then choose this action in My augments.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NONE">
+      <Text>No eligible targets yet. You can use this later.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EMPTY">
+      <Text>No picks yet.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SENDING">
+      <Text>Waiting for confirmation...</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TURN">
+      <Text>Turn {1_Turn}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ROUND">
+      <Text>Round {1_Round} of {2_Total}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CREDITS">
+      <Text>Uses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLOT">
+      <Text>Tile ({1_X}, {2_Y})</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REVEAL">
+      <Text>Show on map</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BACK">
+      <Text>Back</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SELECT_PLOT">
+      <Text>Click an eligible tile on the map. Esc to cancel.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MAP">
+      <Text>Pick on map</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TAKEOVER">
+      <Text>Auto-selected</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FIRST">
+      <Text>Choose the first Great Person</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SECOND">
+      <Text>Choose a different Great Person</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GAINED">
+      <Text>Owned</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DETAIL">
+      <Text>Details</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NOCITY">
+      <Text>unit determined after settlement</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F0">
+      <Text>Treasury</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F1">
+      <Text>Growth</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F2">
+      <Text>Science</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F3">
+      <Text>Culture</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F4">
+      <Text>Faith</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F5">
+      <Text>Production</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F6">
+      <Text>Terrain</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F7">
+      <Text>City</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F8">
+      <Text>Combat</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F9">
+      <Text>Recruitment</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F10">
+      <Text>Mobility</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F11">
+      <Text>Diplomacy</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F12">
+      <Text>Wonder</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F13">
+      <Text>Great People</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F14">
+      <Text>Atomic project</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F15">
+      <Text>Exploration</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TROOPS">
+      <Text>Full army</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GENERAL">
+      <Text>Smaller army and a Great General</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SOLO">
+      <Text>Only this unit</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GOLD">
+      <Text>Take Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FOOD">
+      <Text>Give cities Food</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FAITH">
+      <Text>Take Faith</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOX_REVEAL">
+      <Text>{1_Player}’s supply box contained {2_Prize}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
+      <Text>{1_Player} marked {2_Tile} for airdrop. Click to locate.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_GIFT">
+      <Text>{1_Sender} offered a gift to {2_Recipient}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_ACCEPT">
+      <Text>{2_Recipient} accepted a gift from {1_Sender}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_DECLINE">
+      <Text>{2_Recipient} declined a gift from {1_Sender}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_INVITATION">
+      <Text>Luxury invitation</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACCEPT_IN">
+      <Text>Place the luxury from {1_Player} near {2_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DECLINE_FROM">
+      <Text>Decline the gift from {1_Player}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
+      <Text>Reserve {1_Building} for future cities</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_OPEN_AGAIN">
+      <Text>Reroll this reward once</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_WITHDRAW">
+      <Text>Withdraw pending invitation</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GIFT_TO">
+      <Text>Send a gift to {1_Player}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
+      <Text>Mark a tile for next turn’s airdrop</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_READY">
+      <Text>Drop zone marked. Automatic landing on turn {1_Turn}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAND">
+      <Text>Confirm airdrop for {1_Count} assigned units</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REMOVE">
+      <Text>Remove {1_Unit} from this airdrop</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LANDING">
+      <Text>Choose landing tile</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PER_ERA">
+      <Text>Once per era</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AUTO_AI">
+      <Text>AI seat chose automatically</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AUTO_FORCED">
+      <Text>Forced turn end</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ASSIGNED">
+      <Text>Current city: {1_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_QUEUED">
+      <Text>Next turn: {1_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHOOSE_UNIT">
+      <Text>Choose a unit</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EQUIP">
+      <Text>Equip</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EQUIP_BOOTS">
+      <Text>Choose a land military unit to equip now, or return to the map and use this later.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOT_TARGET">
+      <Text>{1_Unit}   Movement {2_From} → {3_To}, Sight {4_Old} → {5_New}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOTS_EQUIPPED">
+      <Text>{1_Unit} equipped Boots of Swiftness. Movement {2_Moves}, Sight {3_Sight}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_CONFIRMED">
+      <Text>Selected {1_Card}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PURCHASES">
+      <Text>Discounted purchases left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GROWTHS">
+      <Text>Growth bonuses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BUILDS">
+      <Text>Build bonuses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_KILLS">
+      <Text>Kill bonuses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_UPGRADE_GOLD">
+      <Text>Upgrade fund: {1_Gold} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_UPGRADES">
+      <Text>Upgrades left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REVIVES">
+      <Text>Revivals left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PYRAMID_PENDING">
+      <Text>Pyramid waiting for your capital</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TURN_USES">
+      <Text>Uses left this turn: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PER_TURN">
+      <Text>Once per turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REASSIGN">
+      <Text>Can change city</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BANKED_PROD">
+      <Text>{1_Amount} Production in reserve</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADD_FOOD">
+      <Text>+{1_Amount} Food</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADD_PROD">
+      <Text>+{1_Amount} Production</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLAIM_TILE">
+      <Text>Add to your territory: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BEACON_TILE">
+      <Text>Place beacon: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MARK_AT">
+      <Text>Announce drop zone: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAND_AT">
+      <Text>Assign this landing tile: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CONFIRM">
+      <Text>Confirm</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RESELECT">
+      <Text>Choose a different tile</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_COLLECT_GOLD">
+      <Text>Collect {1_Amount} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GOLD_COST">
+      <Text>Cost: {1_Amount} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLEAR_DROP">
+      <Text>Clear all assigned units and landing tiles</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NEED_GOLD">
+      <Text>More Gold needed</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_DONE">
+      <Text>{1_Card} took effect.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REJECTED">
+      <Text>The game could not apply that choice. Check the current options.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLLED">
+      <Text>Slot {1_Slot} now offers {2_Name}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_UNITS">
+      <Text>Awaiting deployment</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_INFANTRY">
+      <Text>Infantry (type set after founding)</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_DEPLOY">
+      <Text>{2_Unit} × {1_Count}. Appears when your capital has an open tile nearby.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAUNCHER">
+      <Text>Augments</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TOGGLE_HINT">
+      <Text>Augments · Ctrl+Shift+H</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLL_SLOT">
+      <Text>Reroll slot {1_Slot} once</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_OFFER_LIST">
+      <Text>Offered: {1_A}, {2_B}, {3_C}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_COUNT">
+      <Text>{1_Count} / {2_Total}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_PICKS">
+      <Text>Awaiting first pick</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EXPAND_LOG">
+      <Text>Show this player's draft history</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_COLLAPSE_LOG">
+      <Text>Hide this player's draft history</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOT_STATS">
+      <Text>Movement {1_Old} → {2_New}     Sight {3_Old} → {4_New}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_WAITING">
+      <Text>Waiting for troops or landing room · retries each turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>Developer panel</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>Open or close the developer panel (Ctrl+Shift+D)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>Search by name or card ID, then click a row to grant it to yourself.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEARCH"><Text>Search</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_TIER"><Text>Tier</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_STAGE"><Text>Power</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_ALL"><Text>All</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_AUTO"><Text>Auto</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_EARLY"><Text>Early</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_MID"><Text>Mid</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_LATE"><Text>Late</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant to self</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>Owned</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>No matching augments.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>Granted {1_Card} ({2_Stage}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>Test grants ({1_Count})</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>Test grant</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PAGE"><Text>{1_Current} / {2_Total}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_AUTO_TIP"><Text>Use the most recent scheduled draft round in this game.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRAFT_TIMETABLE"><Text>Draft turns: {1_Turns}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLAYTEST_NOTE"><Text>Awaiting playtesting. Unexpected bugs may occur.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_ACTION"><Text>Use augment</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_CLEAR"><Text>Clear search</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRILL_TURNS"><Text>Mobilized for {1_Count} more turns</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRILL_TURNS_ONE"><Text>Mobilized for {1_Count} more turn</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_NEXT_UNITS"><Text>Units left to train: {1_Count}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_RANDOM_PRIZE"><Text>Gain a random reward of Gold, Culture, Faith, capital Production, capital Food or Science.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PUBLIC_MANHATTAN"><Text>{1_Player} has completed {2_Percent}% of the Manhattan Project.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PUBLIC_BOMB"><Text>{1_Player} has completed {2_Percent}% of an Atomic Bomb.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_AHEAD">
+      <Text>Ahead by {1_Turns} turns</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_BEHIND">
+      <Text>Behind by {1_Turns} turns</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_TIED">
+      <Text>Tied</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_UNKNOWN">
+      <Text>No reliable estimate</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_ETA">
+      <Text>{1_Turns} turns remaining</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_STALLED">
+      <Text>Completion time unavailable</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_NO_RIVALS">
+      <Text>No known rival building it</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_VS">
+      <Text>{1_Wonder} against {2_Player} · {3_Position}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_TRACKER_LINE">
+      <Text>{1_Wonder} · {2_Eta} · {3_Position}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_UNITS">
+      <Text>{1_Count} × {2_Unit}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_GOLD">
+      <Text>{1_Amount} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_FROM_AUGMENT">
+      <Text>You received {2_Reward} from {1_Augment}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_RECEIVED">
+      <Text>You received {1_Reward}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_AHEAD_ONE">
+      <Text>Ahead by {1_Turns} turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_BEHIND_ONE">
+      <Text>Behind by {1_Turns} turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_ETA_ONE">
+      <Text>{1_Turns} turn remaining</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ELLIPSIS">
+      <Text>...</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MORE_ON_HOVER">
+      <Text>Hover for the full text</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLAYTEST_TAG">
+      <Text>Playtest</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLL">
+      <Text>Reroll</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_COUNT"><Text>Ready to use: {1_Count}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_NOTHING_READY"><Text>No augment needs a decision right now</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_MAP_CANCEL"><Text>Cancel (Esc)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_IN_CITY"><Text>in {1_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TILES_FROM"><Text>{1_Count} tiles from {2_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
+  </Language_IT_IT>
+  <Language_JA_JP>
+    <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
+      <Text>After founding a city</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AIRLIFT_TURN">
+      <Text>Airlift · Turn {1_Turn}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_YOUR_TURN_ACTION">
+      <Text>Available on your turn.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTIONS">
+      <Text>Augment actions</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_COUNT">
+      <Text>Augment actions ({1_Count})</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_LIST_HELP">
+      <Text>Choose an augment action or respond to an invitation.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_ACTIONS">
+      <Text>You have no manual augment actions at the moment.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_READ_HAND">
+      <Text>Read your cards · Select or reroll in {1_Seconds}s</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_FRESH_REROLL">
+      <Text>No new card is available for this reroll.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLOSE">
+      <Text>Return to map</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICKS">
+      <Text>Choose one augment</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_WAIT">
+      <Text>No draft is open. Your next draft will appear automatically.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SPENT">
+      <Text>Reroll used</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHOSEN">
+      <Text>Selected</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_USE">
+      <Text>Use</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TARGET">
+      <Text>Choose a target</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_BEFORE_END">
+      <Text>Choose an augment before ending your turn.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CARRIED_PICK">
+      <Text>Your earlier choices and remaining rerolls are still available.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FOUND_CITY_FIRST">
+      <Text>Found a city, then choose this action in My augments.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NONE">
+      <Text>No eligible targets yet. You can use this later.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EMPTY">
+      <Text>No picks yet.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SENDING">
+      <Text>Waiting for confirmation...</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TURN">
+      <Text>Turn {1_Turn}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ROUND">
+      <Text>Round {1_Round} of {2_Total}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CREDITS">
+      <Text>Uses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLOT">
+      <Text>Tile ({1_X}, {2_Y})</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REVEAL">
+      <Text>Show on map</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BACK">
+      <Text>Back</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SELECT_PLOT">
+      <Text>Click an eligible tile on the map. Esc to cancel.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MAP">
+      <Text>Pick on map</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TAKEOVER">
+      <Text>Auto-selected</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FIRST">
+      <Text>Choose the first Great Person</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SECOND">
+      <Text>Choose a different Great Person</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GAINED">
+      <Text>Owned</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DETAIL">
+      <Text>Details</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NOCITY">
+      <Text>unit determined after settlement</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F0">
+      <Text>Treasury</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F1">
+      <Text>Growth</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F2">
+      <Text>Science</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F3">
+      <Text>Culture</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F4">
+      <Text>Faith</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F5">
+      <Text>Production</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F6">
+      <Text>Terrain</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F7">
+      <Text>City</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F8">
+      <Text>Combat</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F9">
+      <Text>Recruitment</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F10">
+      <Text>Mobility</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F11">
+      <Text>Diplomacy</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F12">
+      <Text>Wonder</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F13">
+      <Text>Great People</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F14">
+      <Text>Atomic project</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F15">
+      <Text>Exploration</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TROOPS">
+      <Text>Full army</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GENERAL">
+      <Text>Smaller army and a Great General</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SOLO">
+      <Text>Only this unit</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GOLD">
+      <Text>Take Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FOOD">
+      <Text>Give cities Food</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FAITH">
+      <Text>Take Faith</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOX_REVEAL">
+      <Text>{1_Player}’s supply box contained {2_Prize}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
+      <Text>{1_Player} marked {2_Tile} for airdrop. Click to locate.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_GIFT">
+      <Text>{1_Sender} offered a gift to {2_Recipient}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_ACCEPT">
+      <Text>{2_Recipient} accepted a gift from {1_Sender}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_DECLINE">
+      <Text>{2_Recipient} declined a gift from {1_Sender}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_INVITATION">
+      <Text>Luxury invitation</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACCEPT_IN">
+      <Text>Place the luxury from {1_Player} near {2_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DECLINE_FROM">
+      <Text>Decline the gift from {1_Player}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
+      <Text>Reserve {1_Building} for future cities</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_OPEN_AGAIN">
+      <Text>Reroll this reward once</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_WITHDRAW">
+      <Text>Withdraw pending invitation</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GIFT_TO">
+      <Text>Send a gift to {1_Player}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
+      <Text>Mark a tile for next turn’s airdrop</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_READY">
+      <Text>Drop zone marked. Automatic landing on turn {1_Turn}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAND">
+      <Text>Confirm airdrop for {1_Count} assigned units</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REMOVE">
+      <Text>Remove {1_Unit} from this airdrop</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LANDING">
+      <Text>Choose landing tile</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PER_ERA">
+      <Text>Once per era</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AUTO_AI">
+      <Text>AI seat chose automatically</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AUTO_FORCED">
+      <Text>Forced turn end</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ASSIGNED">
+      <Text>Current city: {1_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_QUEUED">
+      <Text>Next turn: {1_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHOOSE_UNIT">
+      <Text>Choose a unit</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EQUIP">
+      <Text>Equip</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EQUIP_BOOTS">
+      <Text>Choose a land military unit to equip now, or return to the map and use this later.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOT_TARGET">
+      <Text>{1_Unit}   Movement {2_From} → {3_To}, Sight {4_Old} → {5_New}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOTS_EQUIPPED">
+      <Text>{1_Unit} equipped Boots of Swiftness. Movement {2_Moves}, Sight {3_Sight}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_CONFIRMED">
+      <Text>Selected {1_Card}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PURCHASES">
+      <Text>Discounted purchases left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GROWTHS">
+      <Text>Growth bonuses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BUILDS">
+      <Text>Build bonuses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_KILLS">
+      <Text>Kill bonuses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_UPGRADE_GOLD">
+      <Text>Upgrade fund: {1_Gold} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_UPGRADES">
+      <Text>Upgrades left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REVIVES">
+      <Text>Revivals left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PYRAMID_PENDING">
+      <Text>Pyramid waiting for your capital</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TURN_USES">
+      <Text>Uses left this turn: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PER_TURN">
+      <Text>Once per turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REASSIGN">
+      <Text>Can change city</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BANKED_PROD">
+      <Text>{1_Amount} Production in reserve</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADD_FOOD">
+      <Text>+{1_Amount} Food</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADD_PROD">
+      <Text>+{1_Amount} Production</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLAIM_TILE">
+      <Text>Add to your territory: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BEACON_TILE">
+      <Text>Place beacon: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MARK_AT">
+      <Text>Announce drop zone: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAND_AT">
+      <Text>Assign this landing tile: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CONFIRM">
+      <Text>Confirm</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RESELECT">
+      <Text>Choose a different tile</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_COLLECT_GOLD">
+      <Text>Collect {1_Amount} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GOLD_COST">
+      <Text>Cost: {1_Amount} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLEAR_DROP">
+      <Text>Clear all assigned units and landing tiles</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NEED_GOLD">
+      <Text>More Gold needed</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_DONE">
+      <Text>{1_Card} took effect.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REJECTED">
+      <Text>The game could not apply that choice. Check the current options.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLLED">
+      <Text>Slot {1_Slot} now offers {2_Name}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_UNITS">
+      <Text>Awaiting deployment</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_INFANTRY">
+      <Text>Infantry (type set after founding)</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_DEPLOY">
+      <Text>{2_Unit} × {1_Count}. Appears when your capital has an open tile nearby.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAUNCHER">
+      <Text>Augments</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TOGGLE_HINT">
+      <Text>Augments · Ctrl+Shift+H</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLL_SLOT">
+      <Text>Reroll slot {1_Slot} once</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_OFFER_LIST">
+      <Text>Offered: {1_A}, {2_B}, {3_C}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_COUNT">
+      <Text>{1_Count} / {2_Total}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_PICKS">
+      <Text>Awaiting first pick</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EXPAND_LOG">
+      <Text>Show this player's draft history</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_COLLAPSE_LOG">
+      <Text>Hide this player's draft history</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOT_STATS">
+      <Text>Movement {1_Old} → {2_New}     Sight {3_Old} → {4_New}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_WAITING">
+      <Text>Waiting for troops or landing room · retries each turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>Developer panel</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>Open or close the developer panel (Ctrl+Shift+D)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>Search by name or card ID, then click a row to grant it to yourself.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEARCH"><Text>Search</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_TIER"><Text>Tier</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_STAGE"><Text>Power</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_ALL"><Text>All</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_AUTO"><Text>Auto</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_EARLY"><Text>Early</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_MID"><Text>Mid</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_LATE"><Text>Late</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant to self</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>Owned</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>No matching augments.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>Granted {1_Card} ({2_Stage}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>Test grants ({1_Count})</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>Test grant</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PAGE"><Text>{1_Current} / {2_Total}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_AUTO_TIP"><Text>Use the most recent scheduled draft round in this game.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRAFT_TIMETABLE"><Text>Draft turns: {1_Turns}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLAYTEST_NOTE"><Text>Awaiting playtesting. Unexpected bugs may occur.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_ACTION"><Text>Use augment</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_CLEAR"><Text>Clear search</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRILL_TURNS"><Text>Mobilized for {1_Count} more turns</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRILL_TURNS_ONE"><Text>Mobilized for {1_Count} more turn</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_NEXT_UNITS"><Text>Units left to train: {1_Count}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_RANDOM_PRIZE"><Text>Gain a random reward of Gold, Culture, Faith, capital Production, capital Food or Science.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PUBLIC_MANHATTAN"><Text>{1_Player} has completed {2_Percent}% of the Manhattan Project.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PUBLIC_BOMB"><Text>{1_Player} has completed {2_Percent}% of an Atomic Bomb.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_AHEAD">
+      <Text>Ahead by {1_Turns} turns</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_BEHIND">
+      <Text>Behind by {1_Turns} turns</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_TIED">
+      <Text>Tied</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_UNKNOWN">
+      <Text>No reliable estimate</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_ETA">
+      <Text>{1_Turns} turns remaining</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_STALLED">
+      <Text>Completion time unavailable</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_NO_RIVALS">
+      <Text>No known rival building it</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_VS">
+      <Text>{1_Wonder} against {2_Player} · {3_Position}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_TRACKER_LINE">
+      <Text>{1_Wonder} · {2_Eta} · {3_Position}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_UNITS">
+      <Text>{1_Count} × {2_Unit}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_GOLD">
+      <Text>{1_Amount} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_FROM_AUGMENT">
+      <Text>You received {2_Reward} from {1_Augment}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_RECEIVED">
+      <Text>You received {1_Reward}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_AHEAD_ONE">
+      <Text>Ahead by {1_Turns} turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_BEHIND_ONE">
+      <Text>Behind by {1_Turns} turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_ETA_ONE">
+      <Text>{1_Turns} turn remaining</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ELLIPSIS">
+      <Text>...</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MORE_ON_HOVER">
+      <Text>Hover for the full text</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLAYTEST_TAG">
+      <Text>Playtest</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLL">
+      <Text>Reroll</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_COUNT"><Text>Ready to use: {1_Count}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_NOTHING_READY"><Text>No augment needs a decision right now</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_MAP_CANCEL"><Text>Cancel (Esc)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_IN_CITY"><Text>in {1_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TILES_FROM"><Text>{1_Count} tiles from {2_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
+  </Language_JA_JP>
+  <Language_RU_RU>
+    <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
+      <Text>After founding a city</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AIRLIFT_TURN">
+      <Text>Airlift · Turn {1_Turn}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_YOUR_TURN_ACTION">
+      <Text>Available on your turn.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTIONS">
+      <Text>Augment actions</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_COUNT">
+      <Text>Augment actions ({1_Count})</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_LIST_HELP">
+      <Text>Choose an augment action or respond to an invitation.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_ACTIONS">
+      <Text>You have no manual augment actions at the moment.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_READ_HAND">
+      <Text>Read your cards · Select or reroll in {1_Seconds}s</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_FRESH_REROLL">
+      <Text>No new card is available for this reroll.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLOSE">
+      <Text>Return to map</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICKS">
+      <Text>Choose one augment</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_WAIT">
+      <Text>No draft is open. Your next draft will appear automatically.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SPENT">
+      <Text>Reroll used</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHOSEN">
+      <Text>Selected</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_USE">
+      <Text>Use</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TARGET">
+      <Text>Choose a target</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_BEFORE_END">
+      <Text>Choose an augment before ending your turn.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CARRIED_PICK">
+      <Text>Your earlier choices and remaining rerolls are still available.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FOUND_CITY_FIRST">
+      <Text>Found a city, then choose this action in My augments.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NONE">
+      <Text>No eligible targets yet. You can use this later.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EMPTY">
+      <Text>No picks yet.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SENDING">
+      <Text>Waiting for confirmation...</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TURN">
+      <Text>Turn {1_Turn}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ROUND">
+      <Text>Round {1_Round} of {2_Total}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CREDITS">
+      <Text>Uses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLOT">
+      <Text>Tile ({1_X}, {2_Y})</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REVEAL">
+      <Text>Show on map</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BACK">
+      <Text>Back</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SELECT_PLOT">
+      <Text>Click an eligible tile on the map. Esc to cancel.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MAP">
+      <Text>Pick on map</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TAKEOVER">
+      <Text>Auto-selected</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FIRST">
+      <Text>Choose the first Great Person</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SECOND">
+      <Text>Choose a different Great Person</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GAINED">
+      <Text>Owned</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DETAIL">
+      <Text>Details</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NOCITY">
+      <Text>unit determined after settlement</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F0">
+      <Text>Treasury</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F1">
+      <Text>Growth</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F2">
+      <Text>Science</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F3">
+      <Text>Culture</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F4">
+      <Text>Faith</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F5">
+      <Text>Production</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F6">
+      <Text>Terrain</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F7">
+      <Text>City</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F8">
+      <Text>Combat</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F9">
+      <Text>Recruitment</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F10">
+      <Text>Mobility</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F11">
+      <Text>Diplomacy</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F12">
+      <Text>Wonder</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F13">
+      <Text>Great People</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F14">
+      <Text>Atomic project</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F15">
+      <Text>Exploration</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TROOPS">
+      <Text>Full army</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GENERAL">
+      <Text>Smaller army and a Great General</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SOLO">
+      <Text>Only this unit</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GOLD">
+      <Text>Take Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FOOD">
+      <Text>Give cities Food</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FAITH">
+      <Text>Take Faith</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOX_REVEAL">
+      <Text>{1_Player}’s supply box contained {2_Prize}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
+      <Text>{1_Player} marked {2_Tile} for airdrop. Click to locate.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_GIFT">
+      <Text>{1_Sender} offered a gift to {2_Recipient}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_ACCEPT">
+      <Text>{2_Recipient} accepted a gift from {1_Sender}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_DECLINE">
+      <Text>{2_Recipient} declined a gift from {1_Sender}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_INVITATION">
+      <Text>Luxury invitation</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACCEPT_IN">
+      <Text>Place the luxury from {1_Player} near {2_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DECLINE_FROM">
+      <Text>Decline the gift from {1_Player}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
+      <Text>Reserve {1_Building} for future cities</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_OPEN_AGAIN">
+      <Text>Reroll this reward once</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_WITHDRAW">
+      <Text>Withdraw pending invitation</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GIFT_TO">
+      <Text>Send a gift to {1_Player}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
+      <Text>Mark a tile for next turn’s airdrop</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_READY">
+      <Text>Drop zone marked. Automatic landing on turn {1_Turn}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAND">
+      <Text>Confirm airdrop for {1_Count} assigned units</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REMOVE">
+      <Text>Remove {1_Unit} from this airdrop</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LANDING">
+      <Text>Choose landing tile</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PER_ERA">
+      <Text>Once per era</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AUTO_AI">
+      <Text>AI seat chose automatically</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AUTO_FORCED">
+      <Text>Forced turn end</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ASSIGNED">
+      <Text>Current city: {1_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_QUEUED">
+      <Text>Next turn: {1_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHOOSE_UNIT">
+      <Text>Choose a unit</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EQUIP">
+      <Text>Equip</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EQUIP_BOOTS">
+      <Text>Choose a land military unit to equip now, or return to the map and use this later.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOT_TARGET">
+      <Text>{1_Unit}   Movement {2_From} → {3_To}, Sight {4_Old} → {5_New}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOTS_EQUIPPED">
+      <Text>{1_Unit} equipped Boots of Swiftness. Movement {2_Moves}, Sight {3_Sight}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_CONFIRMED">
+      <Text>Selected {1_Card}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PURCHASES">
+      <Text>Discounted purchases left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GROWTHS">
+      <Text>Growth bonuses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BUILDS">
+      <Text>Build bonuses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_KILLS">
+      <Text>Kill bonuses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_UPGRADE_GOLD">
+      <Text>Upgrade fund: {1_Gold} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_UPGRADES">
+      <Text>Upgrades left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REVIVES">
+      <Text>Revivals left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PYRAMID_PENDING">
+      <Text>Pyramid waiting for your capital</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TURN_USES">
+      <Text>Uses left this turn: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PER_TURN">
+      <Text>Once per turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REASSIGN">
+      <Text>Can change city</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BANKED_PROD">
+      <Text>{1_Amount} Production in reserve</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADD_FOOD">
+      <Text>+{1_Amount} Food</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADD_PROD">
+      <Text>+{1_Amount} Production</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLAIM_TILE">
+      <Text>Add to your territory: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BEACON_TILE">
+      <Text>Place beacon: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MARK_AT">
+      <Text>Announce drop zone: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAND_AT">
+      <Text>Assign this landing tile: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CONFIRM">
+      <Text>Confirm</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RESELECT">
+      <Text>Choose a different tile</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_COLLECT_GOLD">
+      <Text>Collect {1_Amount} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GOLD_COST">
+      <Text>Cost: {1_Amount} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLEAR_DROP">
+      <Text>Clear all assigned units and landing tiles</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NEED_GOLD">
+      <Text>More Gold needed</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_DONE">
+      <Text>{1_Card} took effect.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REJECTED">
+      <Text>The game could not apply that choice. Check the current options.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLLED">
+      <Text>Slot {1_Slot} now offers {2_Name}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_UNITS">
+      <Text>Awaiting deployment</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_INFANTRY">
+      <Text>Infantry (type set after founding)</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_DEPLOY">
+      <Text>{2_Unit} × {1_Count}. Appears when your capital has an open tile nearby.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAUNCHER">
+      <Text>Augments</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TOGGLE_HINT">
+      <Text>Augments · Ctrl+Shift+H</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLL_SLOT">
+      <Text>Reroll slot {1_Slot} once</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_OFFER_LIST">
+      <Text>Offered: {1_A}, {2_B}, {3_C}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_COUNT">
+      <Text>{1_Count} / {2_Total}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_PICKS">
+      <Text>Awaiting first pick</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EXPAND_LOG">
+      <Text>Show this player's draft history</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_COLLAPSE_LOG">
+      <Text>Hide this player's draft history</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOT_STATS">
+      <Text>Movement {1_Old} → {2_New}     Sight {3_Old} → {4_New}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_WAITING">
+      <Text>Waiting for troops or landing room · retries each turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>Developer panel</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>Open or close the developer panel (Ctrl+Shift+D)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>Search by name or card ID, then click a row to grant it to yourself.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEARCH"><Text>Search</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_TIER"><Text>Tier</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_STAGE"><Text>Power</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_ALL"><Text>All</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_AUTO"><Text>Auto</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_EARLY"><Text>Early</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_MID"><Text>Mid</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_LATE"><Text>Late</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant to self</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>Owned</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>No matching augments.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>Granted {1_Card} ({2_Stage}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>Test grants ({1_Count})</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>Test grant</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PAGE"><Text>{1_Current} / {2_Total}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_AUTO_TIP"><Text>Use the most recent scheduled draft round in this game.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRAFT_TIMETABLE"><Text>Draft turns: {1_Turns}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLAYTEST_NOTE"><Text>Awaiting playtesting. Unexpected bugs may occur.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_ACTION"><Text>Use augment</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_CLEAR"><Text>Clear search</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRILL_TURNS"><Text>Mobilized for {1_Count} more turns</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRILL_TURNS_ONE"><Text>Mobilized for {1_Count} more turn</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_NEXT_UNITS"><Text>Units left to train: {1_Count}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_RANDOM_PRIZE"><Text>Gain a random reward of Gold, Culture, Faith, capital Production, capital Food or Science.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PUBLIC_MANHATTAN"><Text>{1_Player} has completed {2_Percent}% of the Manhattan Project.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PUBLIC_BOMB"><Text>{1_Player} has completed {2_Percent}% of an Atomic Bomb.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_AHEAD">
+      <Text>Ahead by {1_Turns} turns</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_BEHIND">
+      <Text>Behind by {1_Turns} turns</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_TIED">
+      <Text>Tied</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_UNKNOWN">
+      <Text>No reliable estimate</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_ETA">
+      <Text>{1_Turns} turns remaining</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_STALLED">
+      <Text>Completion time unavailable</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_NO_RIVALS">
+      <Text>No known rival building it</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_VS">
+      <Text>{1_Wonder} against {2_Player} · {3_Position}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_TRACKER_LINE">
+      <Text>{1_Wonder} · {2_Eta} · {3_Position}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_UNITS">
+      <Text>{1_Count} × {2_Unit}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_GOLD">
+      <Text>{1_Amount} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_FROM_AUGMENT">
+      <Text>You received {2_Reward} from {1_Augment}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_RECEIVED">
+      <Text>You received {1_Reward}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_AHEAD_ONE">
+      <Text>Ahead by {1_Turns} turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_BEHIND_ONE">
+      <Text>Behind by {1_Turns} turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_ETA_ONE">
+      <Text>{1_Turns} turn remaining</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ELLIPSIS">
+      <Text>...</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MORE_ON_HOVER">
+      <Text>Hover for the full text</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLAYTEST_TAG">
+      <Text>Playtest</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLL">
+      <Text>Reroll</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_COUNT"><Text>Ready to use: {1_Count}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_NOTHING_READY"><Text>No augment needs a decision right now</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_MAP_CANCEL"><Text>Cancel (Esc)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_IN_CITY"><Text>in {1_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TILES_FROM"><Text>{1_Count} tiles from {2_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
+  </Language_RU_RU>
+  <Language_PL_PL>
+    <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
+      <Text>After founding a city</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AIRLIFT_TURN">
+      <Text>Airlift · Turn {1_Turn}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_YOUR_TURN_ACTION">
+      <Text>Available on your turn.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTIONS">
+      <Text>Augment actions</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_COUNT">
+      <Text>Augment actions ({1_Count})</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_LIST_HELP">
+      <Text>Choose an augment action or respond to an invitation.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_ACTIONS">
+      <Text>You have no manual augment actions at the moment.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_READ_HAND">
+      <Text>Read your cards · Select or reroll in {1_Seconds}s</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_FRESH_REROLL">
+      <Text>No new card is available for this reroll.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLOSE">
+      <Text>Return to map</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICKS">
+      <Text>Choose one augment</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_WAIT">
+      <Text>No draft is open. Your next draft will appear automatically.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SPENT">
+      <Text>Reroll used</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHOSEN">
+      <Text>Selected</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_USE">
+      <Text>Use</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TARGET">
+      <Text>Choose a target</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_BEFORE_END">
+      <Text>Choose an augment before ending your turn.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CARRIED_PICK">
+      <Text>Your earlier choices and remaining rerolls are still available.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FOUND_CITY_FIRST">
+      <Text>Found a city, then choose this action in My augments.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NONE">
+      <Text>No eligible targets yet. You can use this later.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EMPTY">
+      <Text>No picks yet.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SENDING">
+      <Text>Waiting for confirmation...</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TURN">
+      <Text>Turn {1_Turn}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ROUND">
+      <Text>Round {1_Round} of {2_Total}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CREDITS">
+      <Text>Uses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLOT">
+      <Text>Tile ({1_X}, {2_Y})</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REVEAL">
+      <Text>Show on map</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BACK">
+      <Text>Back</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SELECT_PLOT">
+      <Text>Click an eligible tile on the map. Esc to cancel.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MAP">
+      <Text>Pick on map</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TAKEOVER">
+      <Text>Auto-selected</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FIRST">
+      <Text>Choose the first Great Person</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SECOND">
+      <Text>Choose a different Great Person</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GAINED">
+      <Text>Owned</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DETAIL">
+      <Text>Details</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NOCITY">
+      <Text>unit determined after settlement</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F0">
+      <Text>Treasury</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F1">
+      <Text>Growth</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F2">
+      <Text>Science</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F3">
+      <Text>Culture</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F4">
+      <Text>Faith</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F5">
+      <Text>Production</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F6">
+      <Text>Terrain</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F7">
+      <Text>City</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F8">
+      <Text>Combat</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F9">
+      <Text>Recruitment</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F10">
+      <Text>Mobility</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F11">
+      <Text>Diplomacy</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F12">
+      <Text>Wonder</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F13">
+      <Text>Great People</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F14">
+      <Text>Atomic project</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F15">
+      <Text>Exploration</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TROOPS">
+      <Text>Full army</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GENERAL">
+      <Text>Smaller army and a Great General</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SOLO">
+      <Text>Only this unit</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GOLD">
+      <Text>Take Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FOOD">
+      <Text>Give cities Food</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FAITH">
+      <Text>Take Faith</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOX_REVEAL">
+      <Text>{1_Player}’s supply box contained {2_Prize}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
+      <Text>{1_Player} marked {2_Tile} for airdrop. Click to locate.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_GIFT">
+      <Text>{1_Sender} offered a gift to {2_Recipient}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_ACCEPT">
+      <Text>{2_Recipient} accepted a gift from {1_Sender}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_DECLINE">
+      <Text>{2_Recipient} declined a gift from {1_Sender}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_INVITATION">
+      <Text>Luxury invitation</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACCEPT_IN">
+      <Text>Place the luxury from {1_Player} near {2_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DECLINE_FROM">
+      <Text>Decline the gift from {1_Player}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
+      <Text>Reserve {1_Building} for future cities</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_OPEN_AGAIN">
+      <Text>Reroll this reward once</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_WITHDRAW">
+      <Text>Withdraw pending invitation</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GIFT_TO">
+      <Text>Send a gift to {1_Player}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
+      <Text>Mark a tile for next turn’s airdrop</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_READY">
+      <Text>Drop zone marked. Automatic landing on turn {1_Turn}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAND">
+      <Text>Confirm airdrop for {1_Count} assigned units</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REMOVE">
+      <Text>Remove {1_Unit} from this airdrop</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LANDING">
+      <Text>Choose landing tile</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PER_ERA">
+      <Text>Once per era</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AUTO_AI">
+      <Text>AI seat chose automatically</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AUTO_FORCED">
+      <Text>Forced turn end</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ASSIGNED">
+      <Text>Current city: {1_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_QUEUED">
+      <Text>Next turn: {1_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHOOSE_UNIT">
+      <Text>Choose a unit</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EQUIP">
+      <Text>Equip</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EQUIP_BOOTS">
+      <Text>Choose a land military unit to equip now, or return to the map and use this later.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOT_TARGET">
+      <Text>{1_Unit}   Movement {2_From} → {3_To}, Sight {4_Old} → {5_New}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOTS_EQUIPPED">
+      <Text>{1_Unit} equipped Boots of Swiftness. Movement {2_Moves}, Sight {3_Sight}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_CONFIRMED">
+      <Text>Selected {1_Card}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PURCHASES">
+      <Text>Discounted purchases left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GROWTHS">
+      <Text>Growth bonuses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BUILDS">
+      <Text>Build bonuses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_KILLS">
+      <Text>Kill bonuses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_UPGRADE_GOLD">
+      <Text>Upgrade fund: {1_Gold} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_UPGRADES">
+      <Text>Upgrades left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REVIVES">
+      <Text>Revivals left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PYRAMID_PENDING">
+      <Text>Pyramid waiting for your capital</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TURN_USES">
+      <Text>Uses left this turn: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PER_TURN">
+      <Text>Once per turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REASSIGN">
+      <Text>Can change city</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BANKED_PROD">
+      <Text>{1_Amount} Production in reserve</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADD_FOOD">
+      <Text>+{1_Amount} Food</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADD_PROD">
+      <Text>+{1_Amount} Production</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLAIM_TILE">
+      <Text>Add to your territory: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BEACON_TILE">
+      <Text>Place beacon: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MARK_AT">
+      <Text>Announce drop zone: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAND_AT">
+      <Text>Assign this landing tile: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CONFIRM">
+      <Text>Confirm</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RESELECT">
+      <Text>Choose a different tile</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_COLLECT_GOLD">
+      <Text>Collect {1_Amount} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GOLD_COST">
+      <Text>Cost: {1_Amount} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLEAR_DROP">
+      <Text>Clear all assigned units and landing tiles</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NEED_GOLD">
+      <Text>More Gold needed</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_DONE">
+      <Text>{1_Card} took effect.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REJECTED">
+      <Text>The game could not apply that choice. Check the current options.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLLED">
+      <Text>Slot {1_Slot} now offers {2_Name}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_UNITS">
+      <Text>Awaiting deployment</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_INFANTRY">
+      <Text>Infantry (type set after founding)</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_DEPLOY">
+      <Text>{2_Unit} × {1_Count}. Appears when your capital has an open tile nearby.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAUNCHER">
+      <Text>Augments</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TOGGLE_HINT">
+      <Text>Augments · Ctrl+Shift+H</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLL_SLOT">
+      <Text>Reroll slot {1_Slot} once</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_OFFER_LIST">
+      <Text>Offered: {1_A}, {2_B}, {3_C}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_COUNT">
+      <Text>{1_Count} / {2_Total}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_PICKS">
+      <Text>Awaiting first pick</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EXPAND_LOG">
+      <Text>Show this player's draft history</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_COLLAPSE_LOG">
+      <Text>Hide this player's draft history</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOT_STATS">
+      <Text>Movement {1_Old} → {2_New}     Sight {3_Old} → {4_New}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_WAITING">
+      <Text>Waiting for troops or landing room · retries each turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>Developer panel</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>Open or close the developer panel (Ctrl+Shift+D)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>Search by name or card ID, then click a row to grant it to yourself.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEARCH"><Text>Search</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_TIER"><Text>Tier</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_STAGE"><Text>Power</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_ALL"><Text>All</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_AUTO"><Text>Auto</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_EARLY"><Text>Early</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_MID"><Text>Mid</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_LATE"><Text>Late</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant to self</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>Owned</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>No matching augments.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>Granted {1_Card} ({2_Stage}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>Test grants ({1_Count})</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>Test grant</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PAGE"><Text>{1_Current} / {2_Total}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_AUTO_TIP"><Text>Use the most recent scheduled draft round in this game.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRAFT_TIMETABLE"><Text>Draft turns: {1_Turns}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLAYTEST_NOTE"><Text>Awaiting playtesting. Unexpected bugs may occur.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_ACTION"><Text>Use augment</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_CLEAR"><Text>Clear search</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRILL_TURNS"><Text>Mobilized for {1_Count} more turns</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRILL_TURNS_ONE"><Text>Mobilized for {1_Count} more turn</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_NEXT_UNITS"><Text>Units left to train: {1_Count}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_RANDOM_PRIZE"><Text>Gain a random reward of Gold, Culture, Faith, capital Production, capital Food or Science.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PUBLIC_MANHATTAN"><Text>{1_Player} has completed {2_Percent}% of the Manhattan Project.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PUBLIC_BOMB"><Text>{1_Player} has completed {2_Percent}% of an Atomic Bomb.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_AHEAD">
+      <Text>Ahead by {1_Turns} turns</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_BEHIND">
+      <Text>Behind by {1_Turns} turns</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_TIED">
+      <Text>Tied</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_UNKNOWN">
+      <Text>No reliable estimate</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_ETA">
+      <Text>{1_Turns} turns remaining</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_STALLED">
+      <Text>Completion time unavailable</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_NO_RIVALS">
+      <Text>No known rival building it</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_VS">
+      <Text>{1_Wonder} against {2_Player} · {3_Position}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_TRACKER_LINE">
+      <Text>{1_Wonder} · {2_Eta} · {3_Position}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_UNITS">
+      <Text>{1_Count} × {2_Unit}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_GOLD">
+      <Text>{1_Amount} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_FROM_AUGMENT">
+      <Text>You received {2_Reward} from {1_Augment}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_RECEIVED">
+      <Text>You received {1_Reward}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_AHEAD_ONE">
+      <Text>Ahead by {1_Turns} turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_BEHIND_ONE">
+      <Text>Behind by {1_Turns} turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_ETA_ONE">
+      <Text>{1_Turns} turn remaining</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ELLIPSIS">
+      <Text>...</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MORE_ON_HOVER">
+      <Text>Hover for the full text</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLAYTEST_TAG">
+      <Text>Playtest</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLL">
+      <Text>Reroll</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_COUNT"><Text>Ready to use: {1_Count}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_NOTHING_READY"><Text>No augment needs a decision right now</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_MAP_CANCEL"><Text>Cancel (Esc)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_IN_CITY"><Text>in {1_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TILES_FROM"><Text>{1_Count} tiles from {2_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
+  </Language_PL_PL>
+  <Language_KO_KR>
+    <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
+      <Text>After founding a city</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AIRLIFT_TURN">
+      <Text>Airlift · Turn {1_Turn}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_YOUR_TURN_ACTION">
+      <Text>Available on your turn.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTIONS">
+      <Text>Augment actions</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_COUNT">
+      <Text>Augment actions ({1_Count})</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_LIST_HELP">
+      <Text>Choose an augment action or respond to an invitation.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_ACTIONS">
+      <Text>You have no manual augment actions at the moment.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_READ_HAND">
+      <Text>Read your cards · Select or reroll in {1_Seconds}s</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_FRESH_REROLL">
+      <Text>No new card is available for this reroll.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLOSE">
+      <Text>Return to map</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICKS">
+      <Text>Choose one augment</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_WAIT">
+      <Text>No draft is open. Your next draft will appear automatically.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SPENT">
+      <Text>Reroll used</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHOSEN">
+      <Text>Selected</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_USE">
+      <Text>Use</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TARGET">
+      <Text>Choose a target</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_BEFORE_END">
+      <Text>Choose an augment before ending your turn.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CARRIED_PICK">
+      <Text>Your earlier choices and remaining rerolls are still available.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FOUND_CITY_FIRST">
+      <Text>Found a city, then choose this action in My augments.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NONE">
+      <Text>No eligible targets yet. You can use this later.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EMPTY">
+      <Text>No picks yet.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SENDING">
+      <Text>Waiting for confirmation...</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TURN">
+      <Text>Turn {1_Turn}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ROUND">
+      <Text>Round {1_Round} of {2_Total}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CREDITS">
+      <Text>Uses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLOT">
+      <Text>Tile ({1_X}, {2_Y})</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REVEAL">
+      <Text>Show on map</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BACK">
+      <Text>Back</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SELECT_PLOT">
+      <Text>Click an eligible tile on the map. Esc to cancel.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MAP">
+      <Text>Pick on map</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TAKEOVER">
+      <Text>Auto-selected</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FIRST">
+      <Text>Choose the first Great Person</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SECOND">
+      <Text>Choose a different Great Person</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GAINED">
+      <Text>Owned</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DETAIL">
+      <Text>Details</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NOCITY">
+      <Text>unit determined after settlement</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F0">
+      <Text>Treasury</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F1">
+      <Text>Growth</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F2">
+      <Text>Science</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F3">
+      <Text>Culture</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F4">
+      <Text>Faith</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F5">
+      <Text>Production</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F6">
+      <Text>Terrain</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F7">
+      <Text>City</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F8">
+      <Text>Combat</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F9">
+      <Text>Recruitment</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F10">
+      <Text>Mobility</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F11">
+      <Text>Diplomacy</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F12">
+      <Text>Wonder</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F13">
+      <Text>Great People</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F14">
+      <Text>Atomic project</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F15">
+      <Text>Exploration</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TROOPS">
+      <Text>Full army</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GENERAL">
+      <Text>Smaller army and a Great General</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SOLO">
+      <Text>Only this unit</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GOLD">
+      <Text>Take Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FOOD">
+      <Text>Give cities Food</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FAITH">
+      <Text>Take Faith</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOX_REVEAL">
+      <Text>{1_Player}’s supply box contained {2_Prize}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
+      <Text>{1_Player} marked {2_Tile} for airdrop. Click to locate.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_GIFT">
+      <Text>{1_Sender} offered a gift to {2_Recipient}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_ACCEPT">
+      <Text>{2_Recipient} accepted a gift from {1_Sender}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_DECLINE">
+      <Text>{2_Recipient} declined a gift from {1_Sender}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_INVITATION">
+      <Text>Luxury invitation</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACCEPT_IN">
+      <Text>Place the luxury from {1_Player} near {2_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DECLINE_FROM">
+      <Text>Decline the gift from {1_Player}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
+      <Text>Reserve {1_Building} for future cities</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_OPEN_AGAIN">
+      <Text>Reroll this reward once</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_WITHDRAW">
+      <Text>Withdraw pending invitation</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GIFT_TO">
+      <Text>Send a gift to {1_Player}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
+      <Text>Mark a tile for next turn’s airdrop</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_READY">
+      <Text>Drop zone marked. Automatic landing on turn {1_Turn}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAND">
+      <Text>Confirm airdrop for {1_Count} assigned units</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REMOVE">
+      <Text>Remove {1_Unit} from this airdrop</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LANDING">
+      <Text>Choose landing tile</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PER_ERA">
+      <Text>Once per era</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AUTO_AI">
+      <Text>AI seat chose automatically</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AUTO_FORCED">
+      <Text>Forced turn end</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ASSIGNED">
+      <Text>Current city: {1_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_QUEUED">
+      <Text>Next turn: {1_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHOOSE_UNIT">
+      <Text>Choose a unit</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EQUIP">
+      <Text>Equip</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EQUIP_BOOTS">
+      <Text>Choose a land military unit to equip now, or return to the map and use this later.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOT_TARGET">
+      <Text>{1_Unit}   Movement {2_From} → {3_To}, Sight {4_Old} → {5_New}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOTS_EQUIPPED">
+      <Text>{1_Unit} equipped Boots of Swiftness. Movement {2_Moves}, Sight {3_Sight}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_CONFIRMED">
+      <Text>Selected {1_Card}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PURCHASES">
+      <Text>Discounted purchases left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GROWTHS">
+      <Text>Growth bonuses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BUILDS">
+      <Text>Build bonuses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_KILLS">
+      <Text>Kill bonuses left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_UPGRADE_GOLD">
+      <Text>Upgrade fund: {1_Gold} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_UPGRADES">
+      <Text>Upgrades left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REVIVES">
+      <Text>Revivals left: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PYRAMID_PENDING">
+      <Text>Pyramid waiting for your capital</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TURN_USES">
+      <Text>Uses left this turn: {1_Count}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PER_TURN">
+      <Text>Once per turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REASSIGN">
+      <Text>Can change city</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BANKED_PROD">
+      <Text>{1_Amount} Production in reserve</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADD_FOOD">
+      <Text>+{1_Amount} Food</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADD_PROD">
+      <Text>+{1_Amount} Production</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLAIM_TILE">
+      <Text>Add to your territory: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BEACON_TILE">
+      <Text>Place beacon: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MARK_AT">
+      <Text>Announce drop zone: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAND_AT">
+      <Text>Assign this landing tile: {1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CONFIRM">
+      <Text>Confirm</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RESELECT">
+      <Text>Choose a different tile</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_COLLECT_GOLD">
+      <Text>Collect {1_Amount} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GOLD_COST">
+      <Text>Cost: {1_Amount} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLEAR_DROP">
+      <Text>Clear all assigned units and landing tiles</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NEED_GOLD">
+      <Text>More Gold needed</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_DONE">
+      <Text>{1_Card} took effect.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REJECTED">
+      <Text>The game could not apply that choice. Check the current options.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLLED">
+      <Text>Slot {1_Slot} now offers {2_Name}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_UNITS">
+      <Text>Awaiting deployment</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_INFANTRY">
+      <Text>Infantry (type set after founding)</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_DEPLOY">
+      <Text>{2_Unit} × {1_Count}. Appears when your capital has an open tile nearby.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAUNCHER">
+      <Text>Augments</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TOGGLE_HINT">
+      <Text>Augments · Ctrl+Shift+H</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLL_SLOT">
+      <Text>Reroll slot {1_Slot} once</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_OFFER_LIST">
+      <Text>Offered: {1_A}, {2_B}, {3_C}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_COUNT">
+      <Text>{1_Count} / {2_Total}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_PICKS">
+      <Text>Awaiting first pick</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EXPAND_LOG">
+      <Text>Show this player's draft history</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_COLLAPSE_LOG">
+      <Text>Hide this player's draft history</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOT_STATS">
+      <Text>Movement {1_Old} → {2_New}     Sight {3_Old} → {4_New}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_WAITING">
+      <Text>Waiting for troops or landing room · retries each turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>Developer panel</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>Open or close the developer panel (Ctrl+Shift+D)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>Search by name or card ID, then click a row to grant it to yourself.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEARCH"><Text>Search</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_TIER"><Text>Tier</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_STAGE"><Text>Power</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_ALL"><Text>All</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_AUTO"><Text>Auto</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_EARLY"><Text>Early</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_MID"><Text>Mid</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_LATE"><Text>Late</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant to self</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>Owned</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>No matching augments.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>Granted {1_Card} ({2_Stage}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>Test grants ({1_Count})</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>Test grant</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PAGE"><Text>{1_Current} / {2_Total}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_AUTO_TIP"><Text>Use the most recent scheduled draft round in this game.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRAFT_TIMETABLE"><Text>Draft turns: {1_Turns}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLAYTEST_NOTE"><Text>Awaiting playtesting. Unexpected bugs may occur.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_ACTION"><Text>Use augment</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_CLEAR"><Text>Clear search</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRILL_TURNS"><Text>Mobilized for {1_Count} more turns</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRILL_TURNS_ONE"><Text>Mobilized for {1_Count} more turn</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_NEXT_UNITS"><Text>Units left to train: {1_Count}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_RANDOM_PRIZE"><Text>Gain a random reward of Gold, Culture, Faith, capital Production, capital Food or Science.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PUBLIC_MANHATTAN"><Text>{1_Player} has completed {2_Percent}% of the Manhattan Project.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PUBLIC_BOMB"><Text>{1_Player} has completed {2_Percent}% of an Atomic Bomb.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_AHEAD">
+      <Text>Ahead by {1_Turns} turns</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_BEHIND">
+      <Text>Behind by {1_Turns} turns</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_TIED">
+      <Text>Tied</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_UNKNOWN">
+      <Text>No reliable estimate</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_ETA">
+      <Text>{1_Turns} turns remaining</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_STALLED">
+      <Text>Completion time unavailable</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_NO_RIVALS">
+      <Text>No known rival building it</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_VS">
+      <Text>{1_Wonder} against {2_Player} · {3_Position}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_TRACKER_LINE">
+      <Text>{1_Wonder} · {2_Eta} · {3_Position}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_UNITS">
+      <Text>{1_Count} × {2_Unit}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_GOLD">
+      <Text>{1_Amount} Gold</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_FROM_AUGMENT">
+      <Text>You received {2_Reward} from {1_Augment}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_RECEIVED">
+      <Text>You received {1_Reward}.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_AHEAD_ONE">
+      <Text>Ahead by {1_Turns} turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_BEHIND_ONE">
+      <Text>Behind by {1_Turns} turn</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_ETA_ONE">
+      <Text>{1_Turns} turn remaining</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ELLIPSIS">
+      <Text>...</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MORE_ON_HOVER">
+      <Text>Hover for the full text</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLAYTEST_TAG">
+      <Text>Playtest</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLL">
+      <Text>Reroll</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_COUNT"><Text>Ready to use: {1_Count}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_NOTHING_READY"><Text>No augment needs a decision right now</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_MAP_CANCEL"><Text>Cancel (Esc)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_IN_CITY"><Text>in {1_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TILES_FROM"><Text>{1_Count} tiles from {2_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
+  </Language_KO_KR>
+  <Language_ZH_HANT_HK>
+    <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
+      <Text>建城後可用</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AIRLIFT_TURN">
+      <Text>第 {1_Turn} 回合可空降</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_YOUR_TURN_ACTION">
+      <Text>輪到你時即可操作。</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTIONS">
+      <Text>符文行動</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_COUNT">
+      <Text>符文行動（{1_Count}）</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_LIST_HELP">
+      <Text>選擇符文行動，或回覆其他玩家的邀請。</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_ACTIONS">
+      <Text>你目前沒有需要手動操作的符文。</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_READ_HAND">
+      <Text>讀牌中 · {1_Seconds} 秒後可選牌或重抽</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_FRESH_REROLL">
+      <Text>這次沒有可供重抽的新符文。</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLOSE">
+      <Text>返回地圖</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICKS">
+      <Text>選擇一枚海克斯</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_WAIT">
+      <Text>目前沒有開放中的選牌。下一輪將自動開啟。</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SPENT">
+      <Text>已重抽</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHOSEN">
+      <Text>已選取</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_USE">
+      <Text>使用</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TARGET">
+      <Text>選擇目標</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_BEFORE_END">
+      <Text>請先選一枚強化符文，再結束回合。</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CARRIED_PICK">
+      <Text>上一回合的選項與重抽次數已保留，現在可以繼續選擇。</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FOUND_CITY_FIRST">
+      <Text>名額已保留。建城後，到「我的符文」點選這項行動。</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NONE">
+      <Text>目前沒有合適的目標，可保留至稍後使用。</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EMPTY">
+      <Text>尚未選牌。</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SENDING">
+      <Text>等待確認中…</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TURN">
+      <Text>第{1_Turn}回合</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ROUND">
+      <Text>第{1_Round}／{2_Total}輪</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CREDITS">
+      <Text>剩餘{1_Count}次</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLOT">
+      <Text>地塊（{1_X}，{2_Y}）</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REVEAL">
+      <Text>在地圖上查看</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BACK">
+      <Text>返回</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SELECT_PLOT">
+      <Text>點選地圖上的合適地塊，按 Esc 取消。</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MAP">
+      <Text>在地圖選取</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TAKEOVER">
+      <Text>自動選取</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FIRST">
+      <Text>選擇第一位偉人</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SECOND">
+      <Text>選擇另一種偉人</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GAINED">
+      <Text>已持有</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DETAIL">
+      <Text>詳細效果</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NOCITY">
+      <Text>建城後確定兵種</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F0">
+      <Text>國庫</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F1">
+      <Text>成長</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F2">
+      <Text>科研</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F3">
+      <Text>文化</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F4">
+      <Text>信仰</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F5">
+      <Text>生產</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F6">
+      <Text>地塊</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F7">
+      <Text>城市</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F8">
+      <Text>戰鬥</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F9">
+      <Text>徵兵</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F10">
+      <Text>機動</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F11">
+      <Text>外交</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F12">
+      <Text>奇觀</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F13">
+      <Text>偉人</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F14">
+      <Text>核子計畫</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_F15">
+      <Text>探索</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TROOPS">
+      <Text>全數領兵</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GENERAL">
+      <Text>少量部隊與一名大將軍</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_SOLO">
+      <Text>僅此單位</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GOLD">
+      <Text>領取金幣</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FOOD">
+      <Text>給城市糧食</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_FAITH">
+      <Text>領取信仰值</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOX_REVEAL">
+      <Text>{1_Player} 的補給箱獎品為{2_Prize}。</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
+      <Text>{1_Player} 在{2_Tile}發出空投預告。點選可查看位置。</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_GIFT">
+      <Text>{1_Sender} 向{2_Recipient}送出奢侈資源贈禮邀請。</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_ACCEPT">
+      <Text>{2_Recipient} 接受了{1_Sender}的贈禮。</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EVENT_DECLINE">
+      <Text>{2_Recipient} 婉拒了{1_Sender}的贈禮。</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_INVITATION">
+      <Text>奢侈資源贈禮邀請</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACCEPT_IN">
+      <Text>在{2_City}附近放置{1_Player}贈送的奢侈資源</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DECLINE_FROM">
+      <Text>婉拒{1_Player}的贈禮</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
+      <Text>指定{1_Building}，稍後選擇城市</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_OPEN_AGAIN">
+      <Text>重新抽取獎品（一次）</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_WITHDRAW">
+      <Text>收回尚未回覆的邀請</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GIFT_TO">
+      <Text>贈送給{1_Player}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
+      <Text>標記下一回合的空投地點</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_READY">
+      <Text>空投區已標記。部隊將於第 {1_Turn} 回合自動空降。</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAND">
+      <Text>確認空投已指定的{1_Count}個單位</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REMOVE">
+      <Text>取消{1_Unit}的空投</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LANDING">
+      <Text>指定降落地點</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PER_ERA">
+      <Text>每個時代一次</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AUTO_AI">
+      <Text>電腦席位自動選擇</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_AUTO_FORCED">
+      <Text>強制結束回合</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ASSIGNED">
+      <Text>目前城市：{1_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_QUEUED">
+      <Text>下回合改派：{1_City}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHOOSE_UNIT">
+      <Text>選擇單位</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EQUIP">
+      <Text>裝備</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EQUIP_BOOTS">
+      <Text>選擇要穿上靴子的陸上軍事單位。也可先返回地圖，稍後再裝備。</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOT_TARGET">
+      <Text>{1_Unit}　移動力 {2_From} → {3_To}，視野 {4_Old} → {5_New}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOTS_EQUIPPED">
+      <Text>{1_Unit} 已穿上疾行之靴。移動力 {2_Moves}，視野 {3_Sight}。</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_CONFIRMED">
+      <Text>已選擇「{1_Card}」。</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PURCHASES">
+      <Text>尚可折抵 {1_Count} 次購買</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GROWTHS">
+      <Text>尚可觸發 {1_Count} 次人口成長獎勵</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BUILDS">
+      <Text>尚可觸發 {1_Count} 次建造獎勵</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_KILLS">
+      <Text>尚可觸發 {1_Count} 次擊殺獎勵</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_UPGRADE_GOLD">
+      <Text>升級基金尚餘 {1_Gold} 金幣</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_UPGRADES">
+      <Text>尚可折抵 {1_Count} 次升級</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REVIVES">
+      <Text>尚可復活 {1_Count} 次</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PYRAMID_PENDING">
+      <Text>建立首都後取得馬雅金字塔</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TURN_USES">
+      <Text>本回合尚可使用 {1_Count} 次</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PER_TURN">
+      <Text>每回合可用一次</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REASSIGN">
+      <Text>可重新指定城市</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BANKED_PROD">
+      <Text>尚有 {1_Amount} 點產能待用</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADD_FOOD">
+      <Text>+{1_Amount} 糧食</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADD_PROD">
+      <Text>+{1_Amount} 產能</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLAIM_TILE">
+      <Text>將此地塊納入領土：{1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BEACON_TILE">
+      <Text>設置信標：{1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MARK_AT">
+      <Text>向全體玩家公布空降區：{1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAND_AT">
+      <Text>指定此空降地塊：{1_Plot}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CONFIRM">
+      <Text>確認</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RESELECT">
+      <Text>重新選擇地塊</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_COLLECT_GOLD">
+      <Text>領取 {1_Amount} 金幣</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_GOLD_COST">
+      <Text>花費 {1_Amount} 金幣</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_CLEAR_DROP">
+      <Text>清除所有已指派的單位與空降地塊</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NEED_GOLD">
+      <Text>金幣不足</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ACTION_DONE">
+      <Text>「{1_Card}」已生效。</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REJECTED">
+      <Text>遊戲未能套用這項選擇，請查看目前可用的選項。</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLLED">
+      <Text>第 {1_Slot} 欄已換成「{2_Name}」。</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_UNITS">
+      <Text>等待部署</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_INFANTRY">
+      <Text>步兵（建都後確定兵種）</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PENDING_DEPLOY">
+      <Text>{2_Unit} × {1_Count}。建立首都且附近有可用地塊後即會部署。</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_LAUNCHER">
+      <Text>海克斯</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_TOGGLE_HINT">
+      <Text>海克斯 · Ctrl+Shift+H</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLL_SLOT">
+      <Text>重抽第 {1_Slot} 欄（限一次）</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_OFFER_LIST">
+      <Text>候選：{1_A}、{2_B}、{3_C}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PICK_COUNT">
+      <Text>{1_Count} / {2_Total}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_NO_PICKS">
+      <Text>尚未選取第一張符文</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_EXPAND_LOG">
+      <Text>展開此玩家的選牌紀錄</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_COLLAPSE_LOG">
+      <Text>收合此玩家的選牌紀錄</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_BOOT_STATS">
+      <Text>移動力 {1_Old} → {2_New}　　視野 {3_Old} → {4_New}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DROP_WAITING">
+      <Text>等待部隊或空位，每回合自動再試</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>開發面板</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>開啟或關閉開發面板（Ctrl+Shift+D）</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>輸入名稱或編號搜尋，點選一列即可將符文授予自己。</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEARCH"><Text>搜尋</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_TIER"><Text>品質</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_STAGE"><Text>強度</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_ALL"><Text>全部</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_AUTO"><Text>隨進度</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_EARLY"><Text>前期</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_MID"><Text>中期</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_LATE"><Text>後期</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>授予自己</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>已持有</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>沒有符合的符文。</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>已授予「{1_Card}」（{2_Stage}）。</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>測試時已取得。選下此牌會記錄本輪選擇，效果只會生效一次。</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>測試授予（{1_Count}）</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>測試授予</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_PAGE"><Text>{1_Current} / {2_Total}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_AUTO_TIP"><Text>依本局最近一次發牌的輪次決定強度。</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRAFT_TIMETABLE"><Text>選牌回合：{1_Turns}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLAYTEST_NOTE"><Text>尚待實機驗證，可能出現未預期的錯誤。</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_ACTION"><Text>使用符文</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_CLEAR"><Text>清除搜尋</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRILL_TURNS"><Text>動員剩餘 {1_Count} 回合</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DRILL_TURNS_ONE"><Text>動員剩餘 {1_Count} 回合</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_NEXT_UNITS"><Text>後續受訓部隊：{1_Count}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_RANDOM_PRIZE"><Text>授予時隨機獲得金幣、文化、信仰、首都產能、首都糧食或科研。</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PUBLIC_MANHATTAN"><Text>{1_Player} 的曼哈頓計畫已完成 {2_Percent}%。</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_PUBLIC_BOMB"><Text>{1_Player} 的原子彈生產進度為 {2_Percent}%。</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_AHEAD">
+      <Text>領先 {1_Turns} 回合</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_BEHIND">
+      <Text>落後 {1_Turns} 回合</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_TIED">
+      <Text>持平</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_UNKNOWN">
+      <Text>暫無可靠預估</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_ETA">
+      <Text>預計 {1_Turns} 回合完成</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_STALLED">
+      <Text>暫無完工時間</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_NO_RIVALS">
+      <Text>暫無競爭者</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_VS">
+      <Text>{1_Wonder} · 相較於{2_Player}，{3_Position}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_TRACKER_LINE">
+      <Text>{1_Wonder} · {2_Eta} · {3_Position}</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_UNITS">
+      <Text>{1_Count} 個新單位（{2_Unit}）</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_GOLD">
+      <Text>{1_Amount} 金幣</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_FROM_AUGMENT">
+      <Text>您已獲得「{1_Augment}」提供的 {2_Reward}。</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REWARD_RECEIVED">
+      <Text>您已獲得 {1_Reward}。</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_AHEAD_ONE">
+      <Text>領先 {1_Turns} 回合</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_BEHIND_ONE">
+      <Text>落後 {1_Turns} 回合</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_RACE_ETA_ONE">
+      <Text>預計 {1_Turns} 回合完成</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_ELLIPSIS">
+      <Text>……</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_MORE_ON_HOVER">
+      <Text>游標停留可看完整說明</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_PLAYTEST_TAG">
+      <Text>待實測</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_REROLL">
+      <Text>重抽</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_COUNT"><Text>待使用：{1_Count}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_NOTHING_READY"><Text>目前沒有需要操作的符文</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_MAP_CANCEL"><Text>取消（Esc）</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_IN_CITY"><Text>位於{1_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TILES_FROM"><Text>距{2_City} {1_Count} 格</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>距{2_City} {1_Count} 格</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>地圖上目前選取的單位</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>返回我的符文（Esc）</Text></Row>
+  </Language_ZH_HANT_HK>
+</GameData>

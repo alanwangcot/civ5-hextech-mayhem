@@ -1,0 +1,117 @@
+#include "CvGameCoreDLLPCH.h"
+#include "SilverGoldInternal.h"
+#include "CvImprovementClasses.h"
+#include "CvCityCitizens.h"
+#include <set>
+
+namespace ChmSilverGold {
+    static bool openPlot(const CvPlayer& p,const CvPlot& pl) {
+        return !pl.isCity() && !pl.isImpassable() && !pl.isMountain() && (pl.getOwner()==p.GetID() || pl.getOwner()==NO_PLAYER) &&
+            pl.getResourceType(NO_TEAM)==NO_RESOURCE && pl.getImprovementType()==NO_IMPROVEMENT;
+    }
+    static bool eligibleSite(const CvPlayer& p,const CvPlot& pl,int card) {
+        if(!openPlot(p,pl)) return false;
+        const FeatureTypes feat=pl.getFeatureType();
+        if(card==Banana) return pl.getOwner()==p.GetID() && feat==type("FEATURE_JUNGLE") && pl.canHaveResource((ResourceTypes)type("RESOURCE_BANANA"));
+        if(card==Fish) return pl.isWater() && !pl.isLake() && pl.canHaveResource((ResourceTypes)type("RESOURCE_FISH"));
+        if(pl.isWater() || pl.isHills() || feat!=NO_FEATURE) return false;
+        if(card==Hills) return pl.getTerrainType()==type("TERRAIN_GRASS") || pl.getTerrainType()==type("TERRAIN_PLAINS");
+        if(card==Polder) return pl.getTerrainType()==type("TERRAIN_GRASS") && pl.canHaveFeature((FeatureTypes)type("FEATURE_MARSH"));
+        if(card==Oasis) return pl.getTerrainType()==type("TERRAIN_DESERT") && pl.canHaveFeature((FeatureTypes)type("FEATURE_OASIS"));
+        return card==Jungle && pl.canHaveFeature((FeatureTypes)type("FEATURE_JUNGLE"));
+    }
+    static CvPlot* bestSite(const CvCity& city,int card) {
+        CvPlot* best=NULL;int bestDistance=INT_MAX;
+        for(int dx=-3;dx<=3;++dx) for(int dy=-3;dy<=3;++dy) {
+            CvPlot* pl=plotXYWithRangeCheck(city.getX(),city.getY(),dx,dy,3);
+            if(!pl || !eligibleSite(GET_PLAYER(city.getOwner()),*pl,card)) continue;
+            const int d=distance(*city.plot(),*pl);
+            if(d<bestDistance || (d==bestDistance && (!best || pl->GetPlotIndex()<best->GetPlotIndex()))) {best=pl;bestDistance=d;}
+        }
+        return best;
+    }
+    bool hasBananaSite(const CvPlayer& p) {const CvCity* c=p.getCapitalCity();return c && bestSite(*c,Banana);}
+    void terrainGrant(CvPlayer& p,Owned& item) {
+        int card=item.card,n=0;
+        switch(card) {case Banana:n=1;break;case Fish:case Hills:n=3;break;case Polder:case Jungle:case Oasis:n=2;break;default:return;}
+        item.charges=0;
+        std::map<int,int> perCity;
+        while(n-->0) {
+            CvPlot* pl=NULL;int count=INT_MAX,cityID=INT_MAX,it;
+            for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it)) {
+                if(card!=Fish && card!=Oasis && !c->isCapital()) continue;
+                if(card==Fish && !c->isCoastal(GC.getMIN_WATER_SIZE_FOR_OCEAN())) continue;
+                CvPlot* site=bestSite(*c,card);
+                if(!site) continue;
+                int placed=perCity[c->GetID()];
+                if(placed<count || (placed==count && c->GetID()<cityID)) {pl=site;count=placed;cityID=c->GetID();}
+            }
+            if(!pl) break;
+            ++perCity[cityID];
+            if(card==Banana || card==Fish) {
+                pl->setResourceType((ResourceTypes)type(card==Fish ? "RESOURCE_FISH" : "RESOURCE_BANANA"),1);
+                if(card==Fish) pl->setImprovementType((ImprovementTypes)type("IMPROVEMENT_FISHING_BOATS"),p.GetID());
+            } else if(card==Hills) {
+                pl->setPlotType(PLOT_HILLS);
+                pl->setImprovementType((ImprovementTypes)type("IMPROVEMENT_MINE"),p.GetID());
+            } else pl->setFeatureType((FeatureTypes)type(card==Jungle ? "FEATURE_JUNGLE" : card==Oasis ? "FEATURE_OASIS" : "FEATURE_MARSH"));
+        }
+    }
+    int PlotYield(const CvPlot& pl,int owner,int feat,int imp,int y) {
+        if(owner<0 || owner>=MAX_MAJOR_CIVS) return 0;
+        int result=0;CvPlayer& p=GET_PLAYER((PlayerTypes)owner);
+        // Check ownership before the type-name lookups: this runs for every plot yield.
+        if((y==YIELD_FOOD || y==YIELD_GOLD) && (held(owner,Reed) || held(owner,Polder)) && feat==type("FEATURE_MARSH"))
+            result+=(held(owner,Reed)?1:0)+(held(owner,Polder)?1:0);
+        if(y==YIELD_FOOD && held(owner,Lake) && pl.isLake()) result+=tech(p,"TECH_CIVIL_SERVICE")?2:1;
+        if(y==YIELD_CULTURE && held(owner,Quarry) && imp==type("IMPROVEMENT_QUARRY")) ++result;
+        if(y==YIELD_GOLD && held(owner,Banana) && pl.getResourceType(p.getTeam())==type("RESOURCE_BANANA")) ++result;
+        if(y==YIELD_GOLD && held(owner,Spice) && imp==type("IMPROVEMENT_PLANTATION")) ++result;
+        if(y==YIELD_SCIENCE && held(owner,Lighthouse) && pl.isWater() && !pl.isLake() && pl.getTerrainType()==type("TERRAIN_COAST")) {
+            CvCity* city=pl.getWorkingCity();if(city && city->getOwner()==owner && hasBuilding(*city,"BUILDINGCLASS_LIGHTHOUSE")) result+=2;
+        }
+        if(held(owner,Tundra) && !pl.isMountain() && !pl.isCity() && feat!=type("FEATURE_FOREST") && pl.getTerrainType()==type("TERRAIN_TUNDRA"))
+            if(y==(pl.isHills()?YIELD_PRODUCTION:YIELD_FOOD)) ++result;
+        if((y==YIELD_FOOD || y==YIELD_GOLD || y==YIELD_PRODUCTION || y==YIELD_CULTURE) && held(owner,Oasis) && feat==type("FEATURE_OASIS")) ++result;
+        if((y==YIELD_FOOD || y==YIELD_PRODUCTION || y==YIELD_GOLD) && held(owner,Merchant) &&
+           imp==type("IMPROVEMENT_CUSTOMS_HOUSE") && pl.isCoastalLand()) result+=4;
+        return result;
+    }
+    void Improved(CvPlot& pl) {
+        const int id=pl.getOwner();
+        if(id<0 || id>=MAX_MAJOR_CIVS || pl.getImprovementType()==NO_IMPROVEMENT || pl.IsImprovementPillaged()) return;
+        CvPlayer& p=GET_PLAYER((PlayerTypes)id);
+        Owned* c=held(id,Boats);
+        ResourceTypes resource=pl.getResourceType(p.getTeam());
+        if(c && pl.isWater() && resource!=NO_RESOURCE && GC.getImprovementInfo(pl.getImprovementType())->IsImprovementResourceTrade(resource) &&
+           !seen(c->usedTargets,pl.GetPlotIndex())) {
+            c->usedTargets.push_back(pl.GetPlotIndex());p.GetTreasury()->ChangeGold(ChmEffects::SpeedAmount(12));
+        }
+        c=held(id,Quarry);
+        if(c && !c->aux && pl.getImprovementType()==type("IMPROVEMENT_QUARRY")) {
+            CvCity* city=nearest(p,pl);if(city) {c->aux=1;grantProduction(*city,ChmEffects::SpeedAmount(15));}
+        }
+    }
+    int TundraCenter(const CvPlot& pl,int owner,int y) {
+        return held(owner,Tundra) && pl.getTerrainType()==type("TERRAIN_TUNDRA") && pl.getFeatureType()!=type("FEATURE_FOREST") && y==(pl.isHills()?YIELD_PRODUCTION:YIELD_FOOD) ? 1:0;
+    }
+    void updateIron(CvPlayer& p) {
+        Owned* c=held(p.GetID(),Iron);if(!c) return;
+        const ResourceTypes iron=(ResourceTypes)type("RESOURCE_IRON");
+        int n=0;
+        if(GET_TEAM(p.getTeam()).GetTeamTechs()->HasTech((TechTypes)GC.getResourceInfo(iron)->getTechCityTrade()))
+            for(int i=0;i<GC.getMap().numPlots();++i) {
+                CvPlot* pl=GC.getMap().plotByIndexUnchecked(i);
+                if(pl->getOwner()==p.GetID() && pl->getResourceType(p.getTeam())==iron && !pl->IsImprovementPillaged() && pl->getImprovementType()==type("IMPROVEMENT_MINE")) ++n;
+            }
+        int delta=n-c->aux;
+        if(delta) {c->aux=n;p.changeNumResourceTotal(iron,delta);}
+    }
+    void PlotChanged(CvPlot& pl,int oldOwner) {
+        const int owner=pl.getOwner();
+        if(oldOwner>=0 && oldOwner!=owner && held(oldOwner,Iron)) updateIron(GET_PLAYER((PlayerTypes)oldOwner));
+        if(owner>=0 && held(owner,Iron)) updateIron(GET_PLAYER((PlayerTypes)owner));
+    }
+    bool IsPolder(const CvPlayer& p,int improvement) {return held(p.GetID(),Polder) && improvement==type("IMPROVEMENT_POLDER");}
+}
+

@@ -1,0 +1,79 @@
+#pragma once
+#include <map>
+#include <string>
+#include <vector>
+
+class CvPlayer;
+class CvCity;
+class CvPlot;
+class FDataStream;
+namespace ChmUnits { struct State; }
+
+namespace ChmEffects
+{
+    struct Owned
+    {
+        int player, card, stage, charges, target;
+        int aux, lastTurn;
+        std::vector<int> usedTargets;
+        std::map<int,int> cityCredits;
+    };
+
+    struct Grant
+    {
+        int player, unit, promotion, experience, sourceCard;
+    };
+
+    struct Amounts
+    {
+        int byStage[8];
+        bool speedScaled;
+    };
+
+    class State
+    {
+    public:
+        void Reset();
+        void Read(FDataStream& stream,bool extended=true);
+        void Write(FDataStream& stream) const;
+        void Add(const Owned& item);
+        void Remove(int player,int card);
+        Owned* Find(int player, int card);
+        int Value(int card, const char* name, int stage);
+        std::map<int,int> PendingGrants(int player,int elapsed,const ChmUnits::State& units) const;
+        std::map<int, std::vector<int> > lastCapitalYields;
+        std::vector<Owned> owned;
+        std::vector<Grant> grants;
+        std::map<int, std::vector<int> > firstFoundedPlots;
+    private:
+        std::vector<std::vector<int> > ownedIndex;
+        std::map<std::pair<int, std::string>, Amounts> parameters;
+    };
+
+    int SpeedAmount(int quickAmount);
+    bool Implemented(int cardID);
+    int Value(int cardID, const char* name, int stage);
+    enum RewardKind { RewardUnit, RewardGold };
+    void ReportReward(const CvPlayer& player, int card, RewardKind kind, int amount, int unit = -1);
+    void OnPicked(CvPlayer& player, int cardID, int stage, int prize);
+    int Remaining(CvPlayer& player, int cardID);
+    struct Preview { int gold, food, production; };
+    bool PreviewUse(CvPlayer& player,int card,int target,int option,Preview& preview);
+    bool CanUse(CvPlayer& player, int cardID, int target, int option);
+    bool Use(CvPlayer& player, int cardID, int target, int option);
+    void OnTurnStart(CvPlayer& player);
+    void OnCapitalReady(CvPlayer& player);
+    void OnCityReady(CvPlayer& player);
+    int CivilizationUnit(CvPlayer& player, const char* unitClass);
+    void QueueClass(CvPlayer& player, const char* unitClass, const char* promotion = NULL);
+    void QueueType(CvPlayer& player, int unit, int promotion = -1, int experience = 0);
+    CvPlot* FindGrantPlot(const CvPlayer& player, int unit, const CvCity* origin = 0);
+    void BanWonder(CvPlayer& player,const char* buildingType);
+    void MigrateEightRoundBonuses();
+    int Happiness(int player);
+    int PalaceCulture(const CvCity& city);
+    int CapitalWorldWonderProduction(const CvCity& city);
+    void OnTechAcquired(int team, int tech);
+    void OnEraEntered(int team);
+    void OnEligibleOrderCompleted(CvPlayer& player);
+}

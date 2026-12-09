@@ -1,0 +1,75 @@
+-- The core validates and applies each activation through the normal multiplayer command.
+local tw=string.upper(Locale.GetCurrentLanguage().Type)=="ZH_HANT_HK"
+local function L(en,zh) return tw and zh or en end
+CHMPoolSGActions={}
+local A=CHMPoolSGActions
+local prompts={
+ [482]={L("Withdraw unit","撤回部隊"),L("Choose a land military unit at 30 HP or less to pay for its withdrawal to the nearest friendly city.","點選生命值不高於 30 的己方陸軍，支付金幣撤至最近的己方城市。")},
+ [486]={L("Mark a tile","標記地格"),L("Choose up to three owned land tiles outside city centers. At a new era, your first new mark replaces the previous list.","最多可標記 3 格市民能工作的己方陸地，市中心除外。進入新時代後，新標記會取代上一輪的名單。")},
+ [495]={L("Set Palace yield","指定宮殿產出"),L("Choose Science or Culture. You may switch again after researching a technology or adopting a policy.","選擇科研或文化。完成科技或採納政策後可再改選。")},
+ [498]={L("Move the Palace","遷都"),L("Choose the city that will receive the Palace and its yields. Your original capital still counts for Domination Victory.","點選新的宮殿所在城市。征服勝利仍按原始首都判定。")},
+ [506]={L("Buy a fourth-ring tile","購買第四環地格"),L("Choose an unowned tile four hexes from a city and adjoining that city’s territory. The usual Gold price applies.","點選距己方城市 4 格、與該城領土相鄰的無主地格，支付正常購地價。")},
+ [510]={L("Choose a Great Person","指定偉人"),L("Choose the type of Great Person points the capital generates. You may switch in a new era.","選擇首都累積的偉人點數種類。進入新時代可改選。")},
+ [515]={L("Swap construction progress","交換工程進度"),L("Choose the pair of cities whose ordinary buildings will exchange invested Production. Excess remains at its original city.","點選兩座皆在建造一般建築的城市組合。兩城交換已投入的生產力，超出的部分留在原城。")},
+}
+function A.Has(card) return prompts[card]~=nil end
+function A.Label(card) return prompts[card] and prompts[card][1] end
+function A.Hint(card) return prompts[card] and prompts[card][2] end
+function A.Draw(card,actor,addTarget,use,mapPick)
+ local p=Players[actor]; local count=0
+ local function row(t,o,label,detail)
+  if Game.ChmCanUse(card,t,o) then
+   count=count+1
+   addTarget(A.Label(card),label,function() use(card,t,o,label) end,A.Hint(card),detail)
+  end
+ end
+ if card==482 then
+  for u in p:Units() do
+   local name=Locale.ConvertTextKey(u:GetNameKey()).." ("..tostring(u:GetCurrHitPoints()).." HP)"
+   row(u:GetID(),0,name,{icon=GameInfo.Units[u:GetUnitType()]})
+  end
+ elseif card==486 or card==506 then
+  if p:GetNumCities()>0 and Game.ChmGetRemaining(actor,card)>0 then
+   addTarget(A.Label(card),L("Select on map","在地圖上點選"),function() mapPick(card) end,A.Hint(card));count=count+1
+  end
+  if card==486 then row(-1,1,L("Clear the previous era’s marks","清除上一時代的標記")) end
+  if card==506 then
+   local offers={}
+   for c in p:Cities() do
+    local x,y=c:GetX(),c:GetY()
+    for dx=-4,4 do for dy=-4,4 do
+     local plot=Map.PlotXYWithRangeCheck(x,y,dx,dy,4)
+     if plot and Map.PlotDistance(x,y,plot:GetX(),plot:GetY())==4 and c:CanBuyPlotAt(plot:GetX(),plot:GetY(),false) then
+      local index=plot:GetPlotIndex()
+      local price=c:GetBuyPlotCost(plot:GetX(),plot:GetY())
+      local old=offers[index]
+      if not old or price<old.price or (price==old.price and c:GetID()<old.city:GetID()) then
+       offers[index]={price=price,city=c,x=plot:GetX(),y=plot:GetY()}
+      end
+     end
+    end end
+   end
+   local keys={}
+   for index in pairs(offers) do keys[#keys+1]=index end
+   table.sort(keys)
+   for _,index in ipairs(keys) do
+    local item=offers[index]
+    row(index,0,item.city:GetName().." ("..item.x..", "..item.y..")",{compare="[ICON_GOLD] "..item.price})
+   end
+  end
+ elseif card==495 then
+  row(-1,1,L("Science","科研"));row(-1,2,L("Culture","文化"))
+ elseif card==498 then
+  for c in p:Cities() do row(c:GetID(),0,c:GetName()) end
+ elseif card==510 then
+  for i,label in ipairs({L("Great Scientist","大科學家"),L("Great Engineer","大工程師"),L("Great Merchant","大商人")}) do row(-1,i,label) end
+ elseif card==515 then
+  local cities={}
+  for c in p:Cities() do if c:GetProductionBuilding()>=0 then cities[#cities+1]=c end end
+  for i=1,#cities-1 do for j=i+1,#cities do
+   local a,b=cities[i],cities[j]
+   row(a:GetID(),b:GetID(),a:GetName().." ↔ "..b:GetName(),{compare=tostring(a:GetProduction()).." ↔ "..tostring(b:GetProduction())})
+  end end
+ end
+ return count>0
+end

@@ -1,0 +1,196 @@
+#include "CvGameCoreDLLPCH.h"
+#include "PoolPInternal.h"
+#include "CvPolicyClasses.h"
+#include "CvTradeClasses.h"
+#include "CvTraitClasses.h"
+
+namespace ChmPoolP {
+bool inTopThree(const CvCity& c) {
+    int it,ahead=0;CvPlayer& p=GET_PLAYER(c.getOwner());
+    for(CvCity* x=p.firstCity(&it);x;x=p.nextCity(&it))
+        if(x->getPopulation()>c.getPopulation() || (x->getPopulation()==c.getPopulation() && x->GetID()<c.GetID())) ++ahead;
+    return ahead<3;
+}
+int spareLux(CvPlayer& p) {
+    int copies=0;
+    for(int i=0;i<GC.getNumResourceInfos();++i) if(GC.getResourceInfo((ResourceTypes)i)->getResourceUsage()==RESOURCEUSAGE_LUXURY)
+        copies+=std::max(0,p.getNumResourceTotal((ResourceTypes)i,false)-1);
+    return std::min(5,copies);
+}
+int barracksCount(const CvCity& c) {
+    return hasClass(c,"BUILDINGCLASS_BARRACKS")+hasClass(c,"BUILDINGCLASS_ARMORY")+hasClass(c,"BUILDINGCLASS_MILITARY_ACADEMY");
+}
+static int resources(const CvCity& c,std::set<int>& set,bool bonus) {
+    for(int i=1;i<NUM_CITY_PLOTS;++i) {
+        CvPlot* t=c.GetCityCitizens()->GetCityPlotFromIndex(i);if(!worked(c,t)) continue;
+        ResourceTypes r=t->getResourceType(c.getTeam());
+        if(r==NO_RESOURCE) continue;
+        if(bonus && (GC.getResourceInfo(r)->getResourceUsage()!=RESOURCEUSAGE_BONUS ||
+            t->getImprovementType()==NO_IMPROVEMENT || t->IsImprovementPillaged() ||
+            !GC.getImprovementInfo(t->getImprovementType())->IsImprovementResourceTrade(r))) continue;
+        set.insert(r);
+    }
+    return (int)set.size();
+}
+static int countBuilding(CvPlayer& p,const char* cls) {
+    int it,n=0;for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it)) if(hasClass(*c,cls)) ++n;
+    return n;
+}
+static int sinceMoved(const CvCity& c) {
+    World& data=GC.getGame().GetChmEngine().poolPWorld();
+    int n=0;
+    for(int i=0;i<GC.getNumBuildingInfos();++i) {
+        BuildingTypes b=(BuildingTypes)i;
+        if(!c.GetCityBuildings()->GetNumBuilding(b)) continue;
+        CvBuildingEntry* entry=GC.getBuildingInfo(b);
+        for(int slot=0;slot<entry->GetGreatWorkCount();++slot) {
+            int w=c.GetCityBuildings()->GetBuildingGreatWork((BuildingClassTypes)entry->GetBuildingClassType(),slot);
+            std::map<int,int>::const_iterator src=data.workOrigins.find(w);
+            if(src!=data.workOrigins.end() && src->second!=key(c)) ++n;
+        }
+    }
+    return n;
+}
+static int wonderYields(const CvCity& c,bool age) {
+    int n=0;World& data=GC.getGame().GetChmEngine().poolPWorld();
+    for(int i=0;i<GC.getNumBuildingInfos();++i) {
+        if(!c.GetCityBuildings()->GetNumBuilding((BuildingTypes)i) || (!national(i) && !worldWonder(i))) continue;
+        if(!age) {++n;continue;}
+        std::map<std::pair<int,int>,int>::const_iterator t=data.wonderEras.find(std::make_pair(key(c),GC.getBuildingInfo((BuildingTypes)i)->GetBuildingClassType()));
+        if(t!=data.wonderEras.end()) n+=std::max(0,std::min(6,GET_PLAYER(c.getOwner()).GetCurrentEra()-t->second));
+    }
+    return n;
+}
+static int records(Owned* item,int k) {
+    if(!item) return 0;
+    std::map<int,int>::const_iterator it=item->cityCredits.find(k);
+    return it==item->cityCredits.end()?0:it->second;
+}
+int cityYield(const CvCity& c,int y) {
+    const int owner=c.getOwner();if(owner<0 || owner>=MAX_MAJOR_CIVS) return 0;
+    CvPlayer& p=GET_PLAYER(c.getOwner());const bool cap=c.isCapital();
+    int it,n=0;const bool prod=y==YIELD_PRODUCTION,food=y==YIELD_FOOD,sci=y==YIELD_SCIENCE,gold=y==YIELD_GOLD,cult=y==YIELD_CULTURE;
+    if(!prod && !food && !sci && !gold && !cult) return 0;
+    if(prod && has(owner,Rising)) {
+        if(cap && p.getNumCities()==1) n+=4;
+        if(!cap && p.getCapitalCity()) {
+            CvCity* latest=NULL;
+            for(CvCity* x=p.firstCity(&it);x;x=p.nextCity(&it)) if(!x->isCapital() && (!latest ||
+                x->getGameTurnAcquired()>latest->getGameTurnAcquired() ||
+                (x->getGameTurnAcquired()==latest->getGameTurnAcquired() && x->GetID()>latest->GetID()))) latest=x;
+            // Only during the first 20 Quick turns (scaled by speed) after the city was founded or acquired.
+            if(latest==&c && GC.getGame().getGameTurn()-c.getGameTurnAcquired()<speed(20))
+                n+=p.getCapitalCity()->getBaseYieldRate(YIELD_PRODUCTION);
+        }
+    }
+    if(has(owner,PostRoad)) {
+        if(cap && cult) n+=3;
+        if(!cap && gold && p.IsCapitalConnectedToCity(const_cast<CvCity*>(&c))) n+=c.getPopulation();
+    }
+    if(cult && has(owner,Numbers) && inTopThree(c)) n+=c.getPopulation()/3;
+    if(cap && (sci || prod) && has(owner,Finish)) n+=(sci?6:4)*p.GetPlayerPolicies()->GetNumPolicyBranchesFinished();
+    if(has(owner,Franchise)) {
+        const char* cls=gold?"BUILDINGCLASS_MARKET":"BUILDINGCLASS_BANK";
+        if((gold || prod) && hasClass(c,cls)) n+=2*std::min(5,countBuilding(p,cls));
+    }
+    if(cap && sci && has(owner,Campus)) {
+        std::set<int> terrains;
+        for(int i=1;i<NUM_CITY_PLOTS;++i) {
+            CvPlot* t=c.GetCityCitizens()->GetCityPlotFromIndex(i);
+            if(worked(c,t) && !t->isWater() && t->getImprovementType()==NO_IMPROVEMENT) terrains.insert(t->getTerrainType());
+        }
+        n+=2*std::min(5,(int)terrains.size());
+    }
+    if(cult && has(owner,OuterRing)) n+=2;
+    if(cap && (sci || gold || cult) && has(owner,Collector)) {
+        std::set<int> types;for(CvCity* x=p.firstCity(&it);x;x=p.nextCity(&it)) resources(*x,types,false);
+        n+=3*std::min(10,(int)types.size());
+    }
+    if(cap && (gold || prod) && has(owner,Spare)) n+=3*spareLux(p);
+    if(sci && has(owner,Arts)) n+=3*barracksCount(c);
+    if((food || prod) && records(held(owner,NewGame),key(c))) n+=2;
+    if(cap && prod && has(owner,Standard)) n+=std::min(18,p.GetTreasury()->GetGold()/speed(50));
+    if(food && has(owner,Feast)) {std::set<int> types;n+=2*std::min(4,resources(c,types,true));}
+    if(prod && has(owner,BarracksTown)) {
+        int total=0;for(CvUnit* u=p.firstUnit(&it);u&&total<10;u=p.nextUnit(&it)) {
+            const CvPlot* plot=u->plot();
+            if(plot && u->getDomainType()==DOMAIN_LAND && u->IsCombatUnit() && distance(*plot,*c.plot())<=3) ++total;
+        }
+        n+=total;
+    }
+    if((prod || sci) && has(owner,ArtTour)) n+=3*sinceMoved(c);
+    if(cap && (prod || food) && has(owner,Breadwinner))
+        for(int d=0;d<6;++d) if(worked(c,plotDirection(c.getX(),c.getY(),(DirectionTypes)d))) ++n;
+    if(cap && gold && has(owner,RedInk)) n+=4;
+    if(prod || cult) n+=4*records(held(owner,History),key(c));
+    if(cap && (sci || cult || prod || food) && has(owner,Built)) {
+        const std::vector<chm::Event>& events=GC.getGame().GetChmEngine().draft().history();int picked=0;
+        for(size_t i=0;i<events.size();++i)
+            if(events[i].player==owner && (events[i].action==chm::Pick || events[i].action==chm::Auto)) picked|=1<<(events[i].round-1);
+        for(;picked;picked&=picked-1) n+=food || prod ? 2 : 4;
+    }
+    if(sci && has(owner,Curriculum) && hasClass(c,"BUILDINGCLASS_LIBRARY") && !hasClass(c,"BUILDINGCLASS_NATIONAL_COLLEGE")) {
+        for(CvCity* x=p.firstCity(&it);x;x=p.nextCity(&it)) if(hasClass(*x,"BUILDINGCLASS_NATIONAL_COLLEGE"))
+            n+=2*std::min(4,x->GetCityCitizens()->GetSpecialistCount((SpecialistTypes)type("SPECIALIST_SCIENTIST")));
+    }
+    if(cap && cult) {
+        Owned* v=held(owner,Honours);if(v) n+=4*(int)v->usedTargets.size();
+        v=held(owner,Songs);if(v) n+=v->aux;
+    }
+    if(food && has(owner,Heritage)) n+=2*wonderYields(c,false);
+    if((prod || sci) && has(owner,Foundry) && hasClass(c,"BUILDINGCLASS_WORKSHOP")) {
+        int mines=0;for(int i=1;i<NUM_CITY_PLOTS && mines<2;++i) {CvPlot* t=c.GetCityCitizens()->GetCityPlotFromIndex(i);
+            if(worked(c,t) && t->getImprovementType()==type("IMPROVEMENT_MINE") && !t->IsImprovementPillaged()) ++mines;}
+        if(mines>=2) n+=std::min(12,c.getPopulation());
+    }
+    return n;
+}
+int tourism(const CvCity& c) {return has(c.getOwner(),Heritage)?wonderYields(c,true):0;}
+// P94 raises whichever of Food or Production the tile and its improvement already yield more of.
+static int zoningYield(const CvPlot& t,int owner,int improvement) {
+    const TeamTypes team=GET_PLAYER((PlayerTypes)owner).getTeam();
+    const ImprovementTypes built=(ImprovementTypes)improvement;
+    const int food=t.calculateNatureYield(YIELD_FOOD,team)+t.calculateImprovementYieldChange(built,YIELD_FOOD,(PlayerTypes)owner);
+    const int production=t.calculateNatureYield(YIELD_PRODUCTION,team)+t.calculateImprovementYieldChange(built,YIELD_PRODUCTION,(PlayerTypes)owner);
+    return food>=production ? YIELD_FOOD : YIELD_PRODUCTION;
+}
+int plotYield(const CvPlot& t,int owner,int improvement,int y) {
+    if(owner<0 || owner>=MAX_MAJOR_CIVS || t.isCity()) return 0;
+    int n=0;
+    if(!t.isWater() && improvement==NO_IMPROVEMENT && t.getImprovementType()==NO_IMPROVEMENT && has(owner,Campus))
+        n+=(y==YIELD_SCIENCE?2:(y==YIELD_CULTURE || y==YIELD_FOOD)?1:0);
+    if(improvement!=NO_IMPROVEMENT && has(owner,Zoning) && (y==YIELD_FOOD || y==YIELD_PRODUCTION) && y==zoningYield(t,owner,improvement)) {
+        int first=NO_IMPROVEMENT;
+        for(int d=0;d<6;++d) {
+            CvPlot* adjacent=plotDirection(t.getX(),t.getY(),(DirectionTypes)d);
+            if(!adjacent || adjacent->getOwner()!=owner || adjacent->IsImprovementPillaged() || adjacent->getImprovementType()==NO_IMPROVEMENT) continue;
+            if(first!=NO_IMPROVEMENT && first!=adjacent->getImprovementType()) {n+=2;break;}
+            first=adjacent->getImprovementType();
+        }
+    }
+    if((y==YIELD_SCIENCE || y==YIELD_PRODUCTION) && has(owner,OuterRing)) {
+        CvCity* c=t.getWorkingCity();if(c && c->getOwner()==owner && distance(t,*c->plot())==3) ++n;
+    }
+    return n;
+}
+int centerYield(const CvPlot& t,int owner,int y) {
+    if(!has(owner,Living) || (y!=YIELD_FOOD && y!=YIELD_PRODUCTION)) return 0;
+    return (t.getTerrainType()==type("TERRAIN_GRASS") && y==YIELD_PRODUCTION) ||
+           (t.getTerrainType()==type("TERRAIN_PLAINS") && y==YIELD_FOOD) ? 4:2;
+}
+int happy(CvPlayer& p) {
+    int n=0,it,owner=p.GetID();
+    if(has(owner,Spare)) n+=2*spareLux(p);
+    if(p.getCapitalCity()) {if(has(owner,Pride)) n+=4;if(has(owner,HomeRule)) n+=4;}
+    if(!has(owner,PostRoad) && !has(owner,Numbers) && !has(owner,Feast)) return n;
+    for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it)) {
+        if(has(owner,PostRoad) && !c->isCapital() && p.IsCapitalConnectedToCity(c)) n+=2;
+        if(has(owner,Numbers) && inTopThree(*c)) n+=c->getPopulation()/3;
+        if(has(owner,Feast)) n+=c->getPopulation()/4;
+    }
+    return n;
+}
+int yieldModifier(const CvCity& c,int y) {
+    return (y==YIELD_PRODUCTION || y==YIELD_SCIENCE) && has(c.getOwner(),Pride) && c.GetWeLoveTheKingDayCounter()>0 ? 25:0;
+}
+}

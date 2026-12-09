@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Context ID="CHMDraft" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow">
+  <Instance Name="CHMCard">
+    <Box ID="Root" Size="256,432" Color="0,0,0,0">
+      <Button ID="Choose" Size="256,384" Anchor="C,T" StateOffsetIncrement="0,0">
+        <Image ID="Frame" Size="256,384" Texture="CHM_Frame0.dds" />
+        <Container ID="Prism" Size="256,384" Hidden="1">
+          <AlphaAnim Size="256,384" Pause="0" Cycle="Bounce" Speed=".48" AlphaStart=".04" AlphaEnd=".94">
+            <Image Size="256,384" Texture="CHM_PrismLight.dds" />
+          </AlphaAnim>
+          <AlphaAnim Size="256,384" Pause="0" Cycle="Bounce" Speed=".48" AlphaStart=".94" AlphaEnd=".04">
+            <Image Size="256,384" Texture="CHM_PrismLight.dds" TextureOffset="256,0" />
+          </AlphaAnim>
+        </Container>
+        <Image ID="Art" Anchor="C,T" Offset="0,49" Size="128,128" Texture="CHM_Categories.dds" />
+        <!-- A ribbon across the foot of the art; the card's tooltip carries the full playtest note. -->
+        <Box ID="PlaytestMarker" Anchor="C,T" Offset="0,161" Size="92,18" Color="47,34,18,242" Hidden="1">
+          <Box Anchor="C,T" Size="92,1" Color="214,170,92,255" />
+          <Box Anchor="C,B" Size="92,1" Color="214,170,92,255" />
+          <Label ID="PlaytestNote" Anchor="C,C" Font="TwCenMT14" Color0="246,208,134,255" />
+        </Box>
+        <Label ID="Family" Anchor="C,T" Offset="0,184" Font="TwCenMT16" Color0="165,210,202,255" Color1="Black,255" />
+        <Label ID="Name" Anchor="C,T" Offset="0,211" Font="TwCenMT22" WrapWidth="214" />
+        <Label ID="Help" Anchor="C,T" Offset="0,239" Font="TwCenMT16" WrapWidth="206" Color0="226,227,211,255" Color1="Black,255" />
+        <Label ID="MoreHint" Anchor="C,T" Offset="0,338" Font="TwCenMT14" Color0="138,198,187,255" Color1="Black,255" Hidden="1" />
+        <ShowOnMouseOver>
+          <Image Anchor="C,C" Size="252,380" Texture="CHM_Interface.dds" TextureOffset="772,634" />
+        </ShowOnMouseOver>
+        <Image ID="Selected" Anchor="R,T" Offset="8,9" Size="32,32" Texture="CHM_Controls.dds" TextureOffset="64,0" Hidden="1" />
+      </Button>
+      <Button ID="Shuffle" Anchor="C,B" Size="146,36" StateOffsetIncrement="0,0">
+        <Image Size="146,36" Texture="CHM_Interface.dds" TextureOffset="0,890" />
+        <ShowOnMouseOver><Image Size="146,36" Texture="CHM_Interface.dds" TextureOffset="150,890" /></ShowOnMouseOver>
+        <Stack ID="RerollContent" Anchor="C,C" StackGrowth="Right" Padding="3">
+          <Image ID="RefreshIcon" Anchor="L,C" Size="32,32" Texture="CHM_Controls.dds" />
+          <Label ID="RerollLabel" Anchor="L,C" Font="TwCenMT18" />
+        </Stack>
+        <Label ID="ShuffleText" Anchor="C,C" Font="TwCenMT18" />
+      </Button>
+    </Box>
+  </Instance>
+
+  <Instance Name="CHMDevFilter">
+    <Button ID="Filter" Size="91,28" StateOffsetIncrement="0,0">
+      <Box Size="91,28" Color="27,52,57,255" />
+      <Box ID="Selected" Anchor="C,B" Size="81,2" Color="237,205,139,255" Hidden="1" />
+      <ShowOnMouseOver><Box Anchor="C,T" Size="81,1" Color="166,220,204,255" /></ShowOnMouseOver>
+      <Label ID="Caption" Anchor="C,C" Font="TwCenMT16" />
+    </Button>
+  </Instance>
+  <Instance Name="CHMDevRoundFilter">
+    <Button ID="Filter" Size="54,28" StateOffsetIncrement="0,0">
+      <Box Size="54,28" Color="27,52,57,255" />
+      <Box ID="Selected" Anchor="C,B" Size="46,2" Color="237,205,139,255" Hidden="1" />
+      <ShowOnMouseOver><Box Anchor="C,T" Size="46,1" Color="166,220,204,255" /></ShowOnMouseOver>
+      <Label ID="Caption" Anchor="C,C" Font="TwCenMT16" />
+    </Button>
+  </Instance>
+  <Instance Name="CHMDevCard">
+    <Button ID="Row" Size="770,49" StateOffsetIncrement="0,0">
+      <Box ID="Back" Size="770,49" Color="18,39,45,255" />
+      <Image Anchor="L,C" Offset="9,0" Size="32,32" ID="Icon" Texture="CHM_FamilyIcons.dds" />
+      <Stack ID="Title" Anchor="L,C" Offset="51,0" StackGrowth="Bottom">
+        <Label ID="Code" Font="TwCenMT16" />
+        <Label ID="Name" Font="TwCenMT18" WrapWidth="187" />
+      </Stack>
+      <Label ID="Effect" Anchor="L,C" Offset="254,0" Font="TwCenMT16" WrapWidth="388" Color0="209,225,217,255" />
+      <Label ID="Grant" Anchor="R,C" Offset="13,0" Font="TwCenMT16" WrapWidth="100" Color0="239,208,149,255" />
+      <ShowOnMouseOver><Box Anchor="L,C" Size="3,38" Color="239,208,149,255" /></ShowOnMouseOver>
+    </Button>
+  </Instance>
+  <Instance Name="CHMRow">
+    <Button ID="Row" Size="770,48" StateOffsetIncrement="0,0">
+      <Box ID="Back" Anchor="L,T" Size="770,47" Color="16,37,43,255" />
+      <Image Anchor="L,T" Size="770,48" Texture="CHM_Interface.dds" TextureOffset="0,672" />
+      <Box ID="ReadyEdge" Anchor="L,T" Size="3,48" Color="214,182,112,255" Hidden="1" />
+      <Image ID="Emblem" Anchor="L,T" Offset="10,8" Size="32,32" Texture="CHM_FamilyIcons.dds" Hidden="1" />
+      <Label ID="Lead" Anchor="L,C" Offset="51,0" Font="TwCenMT16" WrapWidth="137" Color0="166,220,204,255" Color1="Black,255" />
+      <Box ID="Plate" Anchor="L,C" Offset="49,0" Size="138,30" Color="36,80,80,255" Hidden="1">
+        <Box Anchor="C,T" Size="138,1" Color="214,182,112,255" />
+        <Box Anchor="C,B" Size="138,1" Color="8,20,24,255" />
+        <Label ID="PlateLabel" Anchor="C,C" Font="TwCenMT16" WrapWidth="128" Color0="250,236,200,255" Color1="Black,255" />
+      </Box>
+      <Label ID="Shortcut" Anchor="L,C" Offset="53,0" Font="TwCenMT14" Color0="150,180,170,255" Color1="Black,255" Hidden="1" />
+      <Label ID="Body" Anchor="L,C" Offset="207,0" Font="TwCenMT18" WrapWidth="548" />
+      <ShowOnMouseOver>
+        <Box ID="PlateHover" Anchor="L,C" Offset="49,0" Size="138,30" Color="255,230,170,46" />
+      </ShowOnMouseOver>
+    </Button>
+  </Instance>
+
+  <Instance Name="CHMLedgerPick">
+    <Button ID="Hover" Size="246,20" StateOffsetIncrement="0,0">
+      <Label ID="Caption" Anchor="L,T" Font="TwCenMT18" WrapWidth="242" ConsumeMouse="0" />
+    </Button>
+  </Instance>
+  <Instance Name="CHMPlayerHeader">
+    <Box ID="HeaderRow" Size="770,68" Color="16,37,43,255">
+      <Image Anchor="L,T" Size="770,68" Texture="CHM_Interface.dds" TextureOffset="0,724" />
+      <Box ID="HeaderEdge" Anchor="L,T" Size="3,68" Color="142,164,135,255" />
+      <Image ID="CrestShadow" Anchor="L,T" Offset="12,13" Size="32,32" Hidden="1" />
+      <Image ID="CrestBG" Anchor="L,T" Offset="12,12" Size="32,32" />
+      <Image ID="Crest" Anchor="L,T" Offset="12,12" Size="32,32" />
+      <Stack ID="Identity" Anchor="L,T" Offset="53,8" StackGrowth="Bottom" Padding="1">
+        <Label ID="Leader" Anchor="L,T" Font="TwCenMT20" WrapWidth="188" />
+        <Label ID="Civilization" Anchor="L,T" Font="TwCenMT16" WrapWidth="188" Color0="174,218,202,255" Color1="Black,255" />
+        <Label ID="PickCount" Anchor="L,T" Font="TwCenMT16" Color0="200,197,170,255" Color1="Black,255" />
+      </Stack>
+      <Label ID="NoPicks" Anchor="L,T" Offset="251,10" Font="TwCenMT18" />
+      <Stack ID="FirstPicks" Anchor="L,T" Offset="251,10" StackGrowth="Bottom" />
+      <Stack ID="MorePicks" Anchor="L,T" Offset="510,10" StackGrowth="Bottom" />
+      <Label ID="DevPicks" Anchor="L,T" Offset="251,38" Font="TwCenMT16" Color0="197,216,204,255" Hidden="1" />
+      <Stack ID="FirstGrants" Anchor="L,T" Offset="251,0" StackGrowth="Bottom" />
+      <Stack ID="MoreGrants" Anchor="L,T" Offset="510,0" StackGrowth="Bottom" />
+    </Box>
+  </Instance>
+
+  <Instance Name="CHMTargetCard">
+    <Button ID="TargetRow" Size="770,84" StateOffsetIncrement="0,0">
+      <Box ID="TargetBack" Anchor="L,T" Size="770,84" Color="16,37,43,255" />
+      <Image Anchor="L,T" Size="770,84" Texture="CHM_Interface.dds" TextureOffset="0,798" />
+      <Box ID="TargetEdge" Anchor="L,T" Size="3,84" Color="90,150,152,245" />
+      <Image ID="TargetArt" Anchor="L,T" Offset="12,10" Size="64,64" Texture="CHM_TargetIcons.dds" />
+      <Stack ID="TargetCopy" Anchor="L,T" Offset="88,8" StackGrowth="Bottom" Padding="2">
+        <Label ID="TargetName" Anchor="L,T" Font="TwCenMT20" WrapWidth="520" />
+        <Label ID="Compare" Anchor="L,T" Font="TwCenMT18" WrapWidth="511" Color0="168,222,207,255" Color1="Black,255" />
+        <Label ID="TargetHelp" Anchor="L,T" Font="TwCenMT16" WrapWidth="511" Color0="218,217,199,255" Color1="Black,255" />
+      </Stack>
+      <Label ID="Action" Anchor="R,C" Offset="16,0" Font="TwCenMT18" WrapWidth="124" />
+      <ShowOnMouseOver><Box ID="TargetHover" Anchor="L,T" Size="3,84" Color="247,218,146,255" /></ShowOnMouseOver>
+    </Button>
+  </Instance>
+
+  <Button ID="Launcher" Anchor="C,T" Offset="0,42" Size="180,40" StateOffsetIncrement="0,0">
+    <Image Size="180,40" Texture="CHM_Interface.dds" TextureOffset="0,622" />
+    <ShowOnMouseOver><Image Size="180,40" Texture="CHM_Interface.dds" TextureOffset="184,622" /></ShowOnMouseOver>
+    <Image Anchor="L,C" Offset="10,0" Size="32,32" Texture="CHM_Controls.dds" TextureOffset="32,0" />
+    <Label ID="LauncherLabel" Anchor="C,C" Offset="9,0" Font="TwCenMT16" />
+    <Image ID="LauncherSignal" Anchor="R,C" Offset="8,0" Size="16,18" Texture="CHM_Interface.dds" TextureOffset="312,898" Hidden="1" />
+  </Button>
+  <Box ID="WonderTracker" Anchor="C,T" Offset="0,85" Size="530,72" Color="16,37,43,242" Hidden="1">
+    <Box Anchor="C,T" Size="530,1" Color="187,170,129,255" />
+    <Label ID="WonderTitle" Anchor="L,T" Offset="12,5" Font="TwCenMT16" Color0="247,218,146,255" />
+    <ScrollPanel ID="WonderScroll" Anchor="L,T" Offset="12,26" Size="512,126" Vertical="1">
+      <ScrollBar Style="VertSlider" Anchor="R,C" Length="88" />
+      <Stack ID="WonderStack" Anchor="L,T" StackGrowth="Bottom">
+        <Label ID="WonderLines" Font="TwCenMT16" WrapWidth="488" Color0="222,232,223,255" />
+      </Stack>
+    </ScrollPanel>
+  </Box>
+  <!-- Consumes the mouse so the stock world view reports it as off the map while it is over the banner. -->
+  <Box ID="MapMode" Anchor="C,T" Offset="0,86" Size="760,64" Color="16,37,43,250" Hidden="1" ConsumeMouseOver="1" ConsumeMouseButton="1">
+    <Box Anchor="C,T" Size="758,1" Color="187,170,129,255" />
+    <Box Anchor="C,B" Size="758,1" Color="120,146,131,255" />
+    <Image ID="MapEmblem" Anchor="L,T" Offset="14,12" Size="32,32" Texture="CHM_FamilyIcons.dds" />
+    <Label ID="MapTitle" Anchor="L,T" Offset="56,8" Font="TwCenMT20" WrapWidth="520" Color0="247,218,146,255" Color1="Black,255" />
+    <Label ID="MapHint" Anchor="L,T" Offset="56,33" Font="TwCenMT16" WrapWidth="520" />
+    <Button ID="MapCancel" Anchor="R,C" Offset="14,0" Size="150,34" StateOffsetIncrement="0,0">
+      <Image Size="150,34" Texture="CHM_Interface.dds" TextureOffset="576,582" />
+      <ShowOnMouseOver><Image Size="150,34" Texture="CHM_Interface.dds" TextureOffset="732,582" /></ShowOnMouseOver>
+      <Label ID="MapCancelLabel" Anchor="C,C" Offset="9,0" Font="TwCenMT18" />
+    </Button>
+  </Box>
+  <Box ID="Shade" Size="Full,Full" Anchor="C,C" Color="7,15,21,178" Hidden="1" ConsumeMouseOver="1" ConsumeMouseButton="1">
+    <Box Anchor="C,C" Size="838,574" Color="0,0,0,0">
+      <Image Anchor="C,C" Size="838,574" Texture="CHM_Interface.dds" />
+      <Label ID="Header" Anchor="L,T" Offset="97,6" Font="TwCenMT24" WrapWidth="574" />
+      <Label ID="Subhead" Anchor="L,T" Offset="98,36" Font="TwCenMT18" WrapWidth="675" Color0="177,215,198,255" Color1="Black,255" />
+      <Button ID="Back" Anchor="R,T" Offset="26,16" Size="150,34" StateOffsetIncrement="0,0" Hidden="1">
+        <Image Size="150,34" Texture="CHM_Interface.dds" TextureOffset="576,582" />
+        <ShowOnMouseOver><Image Size="150,34" Texture="CHM_Interface.dds" TextureOffset="732,582" /></ShowOnMouseOver>
+        <Label ID="BackLabel" Anchor="C,C" Offset="9,0" Font="TwCenMT18" />
+      </Button>
+      <Button ID="DevTab" Anchor="R,T" Offset="22,9" Size="130,26" StateOffsetIncrement="0,0" Hidden="1">
+        <Box Size="130,26" Color="28,54,58,255" />
+        <Box Anchor="C,B" Size="116,1" Color="185,163,113,255" />
+        <Label ID="DevLabel" Anchor="C,C" Font="TwCenMT16" />
+      </Button>
+      <Container ID="DevToolbar" Anchor="C,T" Offset="0,69" Size="770,65" Hidden="1">
+        <Label ID="DevSearchLabel" Anchor="L,T" Offset="0,3" Font="TwCenMT18" />
+        <Box Anchor="L,T" Offset="63,0" Size="242,28" Color="11,28,33,255">
+          <Box Anchor="C,B" Size="238,1" Color="143,179,167,255" />
+          <EditBox ID="DevSearch" Anchor="L,C" Offset="7,0" Size="197,24" EditMode="1" CallOnChar="1" MaxLength="60" Font="TwCenMT18" />
+          <Button ID="DevClear" Anchor="R,C" Size="30,24"><Label Anchor="C,C" String="×" Font="TwCenMT20" /></Button>
+        </Box>
+        <Label ID="DevTierLabel" Anchor="L,T" Offset="328,3" Font="TwCenMT18" />
+        <Stack ID="DevTiers" Anchor="R,T" StackGrowth="Right" Padding="3" />
+        <Label ID="DevStageLabel" Anchor="L,T" Offset="0,39" Font="TwCenMT18" />
+        <Stack ID="DevStages" Anchor="L,T" Offset="63,36" StackGrowth="Right" Padding="3" />
+        <Button ID="DevPrev" Anchor="R,T" Offset="154,36" Size="40,28"><Box Size="40,28" Color="27,52,57,255"/><Label Anchor="C,C" String="‹" Font="TwCenMT22" /></Button>
+        <Label ID="DevPage" Anchor="R,T" Offset="52,39" Font="TwCenMT16" />
+        <Button ID="DevNext" Anchor="R,T" Offset="0,36" Size="40,28"><Box Size="40,28" Color="27,52,57,255"/><Label Anchor="C,C" String="›" Font="TwCenMT22" /></Button>
+      </Container>
+      <Stack ID="Cards" Anchor="C,T" Offset="0,73" Size="808,432" StackGrowth="Right" Padding="18" />
+      <Label ID="ActionHint" Anchor="C,T" Offset="0,69" Font="TwCenMT16" WrapWidth="782" Hidden="1" />
+      <ScrollPanel ID="Scroll" Anchor="C,T" Offset="6,78" Size="796,400" Vertical="1" Hidden="1">
+        <ScrollBar Style="VertSlider" Anchor="R,C" Length="364" />
+        <UpButton Style="ScrollBarUp" Anchor="R,T" />
+        <DownButton Style="ScrollBarDown" Anchor="R,B" />
+        <Stack ID="Rows" Anchor="L,T" StackGrowth="Bottom" Padding="5" />
+      </ScrollPanel>
+      <Label ID="Status" Anchor="C,B" Offset="0,53" Font="TwCenMT16" WrapWidth="786" />
+      <Stack Anchor="L,B" Offset="40,9" StackGrowth="Right" Padding="8">
+        <Button ID="DraftTab" Size="186,34" StateOffsetIncrement="0,0">
+          <Image Size="186,34" Texture="CHM_Interface.dds" TextureOffset="0,582" />
+          <ShowOnMouseOver><Image Size="186,34" Texture="CHM_Interface.dds" TextureOffset="384,582" /></ShowOnMouseOver>
+          <Image ID="DraftActive" Size="186,34" Texture="CHM_Interface.dds" TextureOffset="192,582" Hidden="1" />
+          <Label ID="DraftLabel" Anchor="C,C" Font="TwCenMT18" />
+        </Button>
+        <Button ID="OwnedTab" Size="186,34" StateOffsetIncrement="0,0">
+          <Image Size="186,34" Texture="CHM_Interface.dds" TextureOffset="0,582" />
+          <ShowOnMouseOver><Image Size="186,34" Texture="CHM_Interface.dds" TextureOffset="384,582" /></ShowOnMouseOver>
+          <Image ID="OwnedActive" Size="186,34" Texture="CHM_Interface.dds" TextureOffset="192,582" Hidden="1" />
+          <Label ID="OwnedLabel" Anchor="C,C" Font="TwCenMT18" />
+        </Button>
+        <Button ID="LedgerTab" Size="186,34" StateOffsetIncrement="0,0">
+          <Image Size="186,34" Texture="CHM_Interface.dds" TextureOffset="0,582" />
+          <ShowOnMouseOver><Image Size="186,34" Texture="CHM_Interface.dds" TextureOffset="384,582" /></ShowOnMouseOver>
+          <Image ID="LedgerActive" Size="186,34" Texture="CHM_Interface.dds" TextureOffset="192,582" Hidden="1" />
+          <Label ID="LedgerLabel" Anchor="C,C" Font="TwCenMT18" />
+        </Button>
+      </Stack>
+      <Button ID="Close" Anchor="R,B" Offset="40,9" Size="150,34" StateOffsetIncrement="0,0">
+        <Image Size="150,34" Texture="CHM_Interface.dds" TextureOffset="576,582" />
+        <ShowOnMouseOver><Image Size="150,34" Texture="CHM_Interface.dds" TextureOffset="732,582" /></ShowOnMouseOver>
+        <Label ID="CloseLabel" Anchor="C,C" Offset="9,0" Font="TwCenMT18" />
+      </Button>
+    </Box>
+  </Box>
+</Context>

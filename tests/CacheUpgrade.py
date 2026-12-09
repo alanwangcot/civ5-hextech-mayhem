@@ -1,0 +1,57 @@
+"""Upgrade an isolated copy of a real BNW cache, preserving promotion IDs and rollback."""
+import argparse
+from pathlib import Path
+import runpy
+import sqlite3
+import tempfile
+import zipfile
+
+ROOT=Path(__file__).resolve().parents[1]
+
+
+def main():
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--game",type=Path,required=True)
+    ap.add_argument("--cache",type=Path,required=True)
+    ap.add_argument("--legacy-zip",type=Path,required=True)
+    args=ap.parse_args()
+    with sqlite3.connect(args.cache.resolve().as_uri()+"?mode=ro",uri=True) as source, sqlite3.connect(":memory:") as db:
+        source.backup(db)
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE name='CHM_Augments'").fetchone():
+            with zipfile.ZipFile(args.legacy_zip) as z:
+                db.executescript(z.read("HextechMayhem/CHM_Gameplay.sql").decode("utf-8-sig"))
+        def promotions():
+            return dict(db.execute("SELECT Type,ID FROM UnitPromotions"))
+        before=promotions()
+        assert any(k.startswith("PROMOTION_CHM_") for k in before)
+        old_count=db.execute("SELECT count(*) FROM CHM_Augments").fetchone()[0]
+        old_columns=[col[1] for col in db.execute("PRAGMA table_info(CHM_RoundValues)")]
+        assert old_count < 380, "supply a cache from before the unified pool update"
+        with tempfile.TemporaryDirectory() as directory:
+            sql_file=Path(directory)/"CHM_Gameplay.sql"
+            runpy.run_path(str(ROOT/"tools/package.py"))["make_gameplay_sql"](sql_file,args.game,"test-eight")
+            sql=sql_file.read_text(encoding="utf-8")
+            try:
+                db.executescript(sql.replace("RELEASE chm_import;","SELECT * FROM CHM_ForcedUpgradeFailure;"))
+            except sqlite3.OperationalError as exc:
+                assert "CHM_ForcedUpgradeFailure" in str(exc), exc
+                db.execute("ROLLBACK TO chm_import")
+                db.execute("RELEASE chm_import")
+            assert db.execute("SELECT count(*) FROM CHM_Augments").fetchone()[0]==old_count
+            assert promotions()==before
+            assert [col[1] for col in db.execute("PRAGMA table_info(CHM_RoundValues)")]==old_columns
+            db.executescript(sql)
+            assert db.execute("SELECT BuildID FROM CHM_PackageVersion").fetchone()==("test-eight",)
+            assert db.execute("SELECT count(*) FROM CHM_Augments").fetchone()==(380,)
+            assert db.execute("SELECT count(*) FROM CHM_Augments WHERE RoundMask != 0").fetchone()==(370,)
+            assert db.execute("SELECT R8,SpeedScaled FROM CHM_RoundValues WHERE CardID=71 AND Name='Gold'").fetchone()==(450,1)
+            assert db.execute("SELECT R8,SpeedScaled FROM CHM_RoundValues WHERE CardID=42 AND Name='Gold'").fetchone()==(2,0)
+            assert all(promotions()[key]==value for key,value in before.items())
+            after=promotions()
+            db.executescript(sql)
+            assert after==promotions()
+    print("Real BNW cache: rollback, upgrade, all original promotion IDs and a second import passed.")
+
+
+if __name__=="__main__":
+    main()

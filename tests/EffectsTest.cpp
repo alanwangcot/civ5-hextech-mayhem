@@ -1,0 +1,590 @@
+#include "CvGameCoreDLLPCH.h"
+#include "ChmDraft.h"
+#include "CHMSpecials.h"
+#include "CHMCities.h"
+#include "CHMExtra.h"
+#include "CHMEconomy.h"
+#include "CHMNuclear.h"
+#include <iostream>
+
+Globals GC;
+int rewardClass(const char* name) {return GC.getInfoTypeForString(name);}
+CvPlayer players[MAX_CIV_PLAYERS];
+Team teams[MAX_CIV_PLAYERS];
+using namespace ChmEffects;
+static std::set<int> exercisedCards;
+
+static void reset() {
+    auto names = GC.names;
+    GC = Globals();
+    GC.names = names;
+    for (int i = 0; i < MAX_CIV_PLAYERS; ++i) {
+        players[i] = CvPlayer();
+        players[i].id = i;
+        players[i].alive = true;
+        teams[i] = Team();
+    }
+    for (int i = 0; i < GC.map.numPlots(); ++i)
+        GC.map.plots[i].index = i;
+}
+static CvCity &initCity(CvPlayer &p, int id, int plot, bool capital, bool bDeferChmRewards) {
+    CvCity &city = p.cities[id];
+    city.id = id;
+    city.owner = p.id;
+    city.x = plot;
+    city.capital = capital;
+    GC.map.plots[plot].city = &city;
+    GC.map.plots[plot].owner = p.id;
+    GC.map.plots[plot].purchase = id;
+    city.founded = GC.game.turn;
+    city.original = p.id;
+    if (capital)
+        p.capital = id;
+#if __has_include("StagedInitHooks.inc")
+#include "StagedInitHooks.inc"
+#else
+    if(!bDeferChmRewards) OnCityReady(p);
+#endif
+    return city;
+}
+static CvCity &found(CvPlayer &p, int id, int plot, bool capital = true) {
+    CvCity& city=initCity(p,id,plot,capital,false);
+#if __has_include("StagedFoundingHooks.inc")
+#include "StagedFoundingHooks.inc"
+#else
+    ChmCities::OnFounded(city);
+#endif
+    return city;
+}
+static void transferComplete(CvPlayer& p,CvCity* pNewCity) {
+#if __has_include("StagedTransferHooks.inc")
+#include "StagedTransferHooks.inc"
+#else
+    if(pNewCity) OnCityReady(p);
+#endif
+}
+static void reload() {
+    FDataStream stream;
+    GC.game.effects.Write(stream);
+    GC.game.engine.units().Write(stream);
+    GC.game.effects.Reset();
+    GC.game.engine.units().Reset();
+    GC.game.effects.Read(stream);
+    GC.game.engine.units().Read(stream);
+    assert(stream.cursor == stream.data.size());
+}
+struct Offers : chm::Rules {
+    int card, round, prize, count = 0;
+    Offers(int c, int r, int reward) : card(c), round(r), prize(reward) {}
+    int randomBelow(int n) {
+        if (count++ == 0)
+            return 0;
+        if (count <= 9) {
+            int r = count - 1;
+            const int goldRolls[]={37,31,23,21,18,15,12,9};
+            int tier=chm::tierOf(card);
+            if (r == round) {
+                return tier==0 ? 2 : tier==1 ? goldRolls[r-1] : 98;
+            }
+            // Only the tested round needs this tiny fixture pool. Later rounds
+            // use a different tier, so the real future-card reservation still runs.
+            if(r<=3 && (tier!=2 || round>3)) return 98;
+            return tier==1 ? 98 : goldRolls[r-1];
+        }
+        return n == 6 ? prize - 1 : 0;
+    }
+    int roundMask(int c) const {return c==card ? 255 : chm::Rules::roundMask(c);}
+    bool eligible(int, int c) const {
+        if (c == card)
+            return true;
+        // Stable IDs no longer imply a tier (S16 moved to gold, G31 is ID 91).
+        static const int fillers[][3]={{14,17,19},{45,46,47},{75,76,77}};
+        const int tier=chm::tierOf(c);
+        int offered=0;
+        for(int i=0;i<3;++i) {
+            const int filler=fillers[tier][i];
+            if(filler!=card && ++offered<=2 && c==filler) return true;
+        }
+        return false;
+    }
+};
+static void grantLockedReward(CvPlayer& owner,int card,int round,int prize) {
+#include "PickedReward.inc"
+}
+static void pick(CvPlayer &p, int card, int stage, int specificRound = 0, int prize = 1) {
+    // A separate legal draft drives each fixture seed; game/effect state is shared per scenario.
+    chm::Draft &draft = GC.game.engine.draft();
+    draft.reset();
+    const int anchors[]={1,5,8};
+    int r = specificRound ? specificRound : anchors[stage];
+    Offers rules(card, r, prize);
+    static const int turns[] = {0, 10, 25, 40, 60, 85, 110, 130};
+    for (int i = 0; i < r-1; ++i)
+        draft.openTurn(turns[i], std::vector<int>(), rules);
+    draft.openTurn(turns[r-1], std::vector<int>(1,p.id), rules);
+    const chm::Seat *seat = draft.seat(p.id);
+    assert(seat && seat->round == r);
+    int slot = 1;
+    while (slot <= 3 && seat->slots[slot - 1].card != card)
+        ++slot;
+    if (slot > 3)
+        std::cerr << "Missing fixture offer " << card << " in round " << r << " (" << seat->tier << ")\n";
+    assert(slot <= 3);
+    assert(draft.pick(p.id, r, slot, seat->revision));
+    assert(seat->locked==card && chm::stageOfRound(seat->round)==r-1);
+    grantLockedReward(p,seat->locked,seat->round,seat->slots[slot-1].prize);
+    assert(Implemented(card) && (card==11 || GC.game.effects.Find(p.id, card)));
+    exercisedCards.insert(card);
+    assert(!draft.pick(p.id, r, slot, seat->revision));
+}
+static int type(const char *name) {
+    return GC.getInfoTypeForString(name);
+}
+static void grantsAndStocks() {
+    reset();
+    CvPlayer &p = players[0];
+    pick(p, 31, 0);
+    pick(p, 65, 1);
+    pick(p, 69, 2);
+    assert(GC.game.effects.grants.size() == 3 && p.units.empty() && p.faith == 260);
+    std::map<int,int> waiting=GC.game.effects.PendingGrants(0,0,GC.game.engine.units());
+    assert(waiting.size()==3 && waiting[type("UNITCLASS_WORKER")]==1 && waiting[type("UNITCLASS_ENGINEER")]==1 &&
+           waiting[type("UNITCLASS_PROPHET")]==1 && GC.game.effects.PendingGrants(1,0,GC.game.engine.units()).empty());
+    reload();
+    p.religion.id = 2;
+    CvCity &capital = found(p, 7, 5);
+    assert(p.units.size() == 1 && GC.game.effects.grants.size() == 2);
+    assert(GC.game.effects.PendingGrants(0,0,GC.game.engine.units()).size()==2);
+    assert(p.units.at(1).isHasPromotion(type("PROMOTION_CHM_AGILE_WORKER")));
+    assert(p.units.at(1).maxMoves()==180);
+    p.units.at(1).setEmbarked(true);
+    assert(p.units.at(1).maxMoves()==240);
+    p.units.at(1).setEmbarked(false);
+    assert(p.units.at(1).moves == 0 && p.units.at(1).loc->index == 5);
+    GC.map.plots[4].owner = p.id;
+    GC.map.plots[6].owner = p.id;
+    OnTurnStart(p);
+    assert(p.units.at(2).loc->index == 4 && p.units.at(3).loc->index == 6);
+    assert(p.units.at(3).religion.religion == 2 && p.units.at(3).religion.spreads == 4);
+    assert(GC.game.effects.grants.empty() && CapitalWorldWonderProduction(capital) == 25);
+    assert(GC.game.effects.PendingGrants(0,0,GC.game.engine.units()).empty());
+    assert(p.improvements[std::make_pair(type("IMPROVEMENT_HOLY_SITE"), YIELD_PRODUCTION)] == 3);
+    pick(p, 6, 1);
+    assert(p.culture == 32 && PalaceCulture(capital) == 0);
+    capital.buildings.real[type("BUILDINGCLASS_PALACE")] = 1;
+    assert(PalaceCulture(capital) == 1);
+    pick(p, 9, 2);
+    assert(p.treasury.gold == Value(9, "Gold", 7) && Happiness(0) == Value(9, "Happiness", 7));
+    pick(p, 37, 1);
+    assert(p.culture == 32 + Value(37, "Culture", 4) && p.getGoldenAgeTurns() == p.getGoldenAgeLength());
+    pick(p, 42, 2);
+    assert(p.improvements[std::make_pair(type("IMPROVEMENT_MINE"), YIELD_GOLD)] == 2);
+    OnPicked(p, 69, 2, 0);
+    OnCapitalReady(p);
+    assert(p.units.size() == 3 && p.faith == 260);
+    pick(p, 83, 0);
+    assert(!Use(p,83,2,4) && Remaining(p,83)==0);
+    assert(GC.game.effects.grants.size() == 2);
+    GC.map.plots[8].owner = p.id;
+    GC.map.plots[9].owner = p.id;
+    OnCapitalReady(p);
+    assert(p.units.size() == 5 && p.units.at(4).type == type("UNITCLASS_SCIENTIST") &&
+           p.units.at(5).type == type("UNITCLASS_ENGINEER"));
+}
+static void trailblazerMovementAndSight() {
+    for (int embarked = 0; embarked <= 1; ++embarked) {
+        reset();
+        CvPlayer& player=players[0];
+        CvUnit* unit=player.initUnit(1000,5,0,0,0,true);
+        unit->setEmbarked(embarked!=0);
+        unit->plot()->water=embarked!=0;
+        unit->plot()->trackUnitSight=true;
+        const int oldRange=unit->visibilityRange();
+        const int oldMaximum=unit->maxMoves();
+        const int remaining=embarked?0:35;
+        unit->setMoves(remaining);
+        unit->plot()->changeAdjacentSight(0,oldRange,true,-1,-1);
+        pick(player,4,0);
+        assert(unit->maxMoves()==oldMaximum && unit->getMoves()==remaining && unit->visibilityRange()==oldRange);
+        assert(Use(player,4,unit->GetID(),0));
+        assert(unit->maxMoves()==oldMaximum+60 && unit->getMoves()==remaining+60);
+        assert(unit->visibilityRange()==oldRange+1 && unit->plot()->sightAtRadius[oldRange+1]==1);
+        assert(unit->plot()->sightAtRadius[oldRange]==1 && !Use(player,4,unit->GetID(),0));
+        unit->setHasPromotion(type("PROMOTION_CHM_TRAILBLAZER"),true);
+        assert(unit->getMoves()==remaining+60 && unit->maxMoves()==oldMaximum+60);
+        reload();
+        assert(Remaining(player,4)==0);
+        CvUnit* upgraded=player.initUnit(1000,10,0,0,0,true);
+        upgraded->copyTravelOnUpgrade(unit);
+        assert(upgraded->isHasPromotion(type("PROMOTION_CHM_TRAILBLAZER")) && upgraded->maxMoves()==oldMaximum+60);
+        assert(upgraded->getMoves()==0 && upgraded->visibilityRange()==oldRange+1);
+    }
+    std::cout<<"Passed: S04 land 35/120 to 95/180, embarked 0/180 to 60/240, immediate sight and upgrade persistence.\n";
+}
+static void promotionsResearchAndPlots() {
+    reset();
+    CvPlayer &p = players[0];
+    CvPlayer &q = players[1];
+    found(p, 3, 1);
+    CvUnit *u = p.initUnit(1000, 1, 0, 0, 0, true);
+    CvUnit *civilian = p.initUnit(1001, 1, 0, 0, 0, true);
+    pick(p, 4, 1);
+    assert(!Use(p, 4, civilian->id, 0) && Use(p, 4, u->id, 0) && !Use(p, 4, u->id, 0));
+    assert(u->isHasPromotion(type("PROMOTION_CHM_TRAILBLAZER")));
+    pick(p, 47, 1);
+    assert(Use(p, 47, 13, 0) && Remaining(p, 47) == 1);
+    assert(ChmSpecials::Detail(p.id,47,0)==13);
+    OnTechAcquired(q.id, 13);
+    assert(GC.game.effects.Find(p.id, 47)->target == 13);
+    OnTechAcquired(p.id, 13);
+    assert(ChmSpecials::Detail(p.id,47,0)==-1);
+    assert(GC.game.effects.Find(p.id, 47)->target == -1 && Remaining(p, 47) == 1);
+    assert(Use(p, 47, 17, 0));
+    OnEligibleOrderCompleted(p);
+    OnEligibleOrderCompleted(p);
+    assert(teams[0].techs.progress[17] == 35 && Remaining(p, 47) == 0);
+    OnEraEntered(p.id);
+    assert(!Use(p, 47, 17, 0) && Remaining(p, 47) == 1);
+}
+static void gift() {
+    reset();
+    CvPlayer &p = players[0];
+    CvPlayer &q = players[1];
+    CvPlayer &r = players[2];
+    CvCity &home = found(p, 1, 1);
+    CvCity &abroad = found(q, 1, 10);
+    const int spice=type("RESOURCE_SPICES"),salt=type("RESOURCE_SALT");
+    for(int res:{spice,salt}) { GC.resInfo[res].usage=RESOURCEUSAGE_LUXURY;GC.resInfo[res].terrains.insert(0); }
+    pick(p, 53, 1);
+    assert(!Use(p, 53, -1, 1));
+    p.diplomacy.friends.insert(1);
+    assert(Use(p, 53, -1, 1));
+    reload();
+    assert(!Use(r, 53, 1, 100) && !Use(q, 53, 999, 100) && Use(q, 53, -1, 200) && Remaining(p, 53) == 2);
+    assert(Use(p, 53, -1, 1));
+    teams[0].wars.insert(1);
+    assert(!Use(q, 53, 1, 100));
+    OnTurnStart(p);
+    assert(ChmSpecials::Detail(0, 53, 0) == -1);
+    teams[0].wars.clear();
+    assert(Use(p, 53, -1, 1) && Use(p, 53, 1, -1));
+    assert(!Use(p, 53, 1, -1) && Use(q, 53, 1, 100) && !Use(q, 53, 1, 100));
+    assert(Remaining(p,53)==0);
+    std::set<int> deposits;
+    for(int i=0;i<GC.map.numPlots();++i) if(GC.map.plots[i].resource!=NO_RESOURCE) deposits.insert(GC.map.plots[i].resource);
+    assert(deposits==std::set<int>({spice,salt}));
+}
+static void airlift() {
+    reset();
+    CvPlayer& p=players[0];
+    CvPlayer& other=players[1];
+    CvUnit* far=p.initUnit(1000,0,0,0,0,true);
+    CvUnit* embarked=p.initUnit(1000,4,0,0,0,true);
+    CvUnit* near=p.initUnit(1000,7,0,0,0,true);
+    CvUnit* tied=p.initUnit(1000,13,0,0,0,true);
+    CvUnit* inCircle=p.initUnit(1000,12,0,0,0,true);
+    CvUnit* civilian=p.initUnit(2000,14,0,0,0,true);
+    civilian->combat=false;
+    embarked->setEmbarked(true);
+    embarked->plot()->water=true;
+    embarked->plot()->trackUnitSight=true;
+    embarked->plot()->changeAdjacentSight(0,embarked->visibilityRange(),true,-1,-1);
+    near->ordered=tied->ordered=embarked->ordered=true;
+    near->automated=true;
+    pick(p,88,1);
+    GC.game.turn=50;
+    GC.map.plots[10].revealed=false;
+    assert(!Use(p,88,10,-1) && !Use(p,88,-1,-1));
+    GC.map.plots[10].revealed=true;
+    assert(Use(p,88,10,-1) && !Use(p,88,9,-1));
+    assert(ChmSpecials::Detail(0,88,0)==10 && ChmSpecials::Detail(0,88,1)==52);
+    assert(!Use(p,88,near->id,10) && !Use(p,88,-1,-3));
+    OnTurnStart(p);
+    assert(near->loc->index==7 && Remaining(p,88)==1);
+    reload(); // Confirmed public mark survives the warning; no manual unit selection.
+    ++GC.game.turn;
+    OnTurnStart(p);OnTurnStart(other);
+    assert(near->loc->index==7);
+    ++GC.game.turn;
+    OnTurnStart(p);
+    assert(near->loc->index==10 && tied->loc->index==9 && embarked->loc->index==11);
+    assert(far->loc->index==8 && inCircle->loc->index==12 && civilian->loc->index==14);
+    assert(!embarked->isEmbarked() && near->moves==2 && tied->moves==2 && embarked->moves==2);
+    assert(!near->ordered && !tied->ordered && !embarked->ordered);
+    assert(!near->automated && near->awake && tied->awake);
+    assert(GC.map.plots[4].sightAtRadius[0]==0 && GC.map.plots[4].sightAtRadius[2]==0);
+    assert(!Remaining(p,88) && ChmSpecials::Detail(0,88,0)==10);
+    reload();++GC.game.turn;OnTurnStart(p);
+    assert(far->loc->index==8 && !Use(p,88,15,-1));
+
+    // Loaded pre-rule-9 plans keep their still-legal pairs ahead of nearby
+    // units. A blocked former pair can be filled automatically.
+    reset();
+    pick(p,88,0);
+    near=p.initUnit(1000,7,0,0,0,true);
+    tied=p.initUnit(1000,13,0,0,0,true);
+    far=p.initUnit(1000,0,0,0,0,true);
+    assert(Use(p,88,10,-1));
+    Owned* saved=GC.game.effects.Find(0,88);
+    saved->cityCredits[far->id]=11;
+    saved->cityCredits[tied->id]=9;
+    other.initUnit(1000,9,0,0,0,true);
+    reload();GC.game.turn+=2;OnTurnStart(p);
+    assert(far->loc->index==11 && near->loc->index==10 && tied->loc->index==8);
+    assert(!Remaining(p,88) && ChmSpecials::Detail(0,88,2)==0);
+
+    // No available army or tiles keeps the charge. At the next owner turn
+    // check actual borders even for explored tiles hidden behind fog.
+    reset();pick(p,88,2);
+    assert(Use(p,88,10,-1));
+    GC.game.turn+=2;OnTurnStart(p);
+    assert(Remaining(p,88)==1);
+    CvUnit* first=p.initUnit(1000,7,0,0,0,true);
+    CvUnit* restricted=p.initUnit(1000,13,0,0,0,true);
+    OnTurnStart(p);
+    assert(first->loc->index==7);
+    GC.map.plots[8].water=true;
+    GC.map.plots[9].blocked=true;
+    GC.map.plots[10].owner=1;
+    GC.map.plots[11].revealed=false;
+    found(other,1,12);
+    ++GC.game.turn;OnTurnStart(p);
+    assert(first->loc->index==7 && Remaining(p,88)==1);
+    reload();
+    teams[1].openBorders.insert(0);
+    GC.map.plots[11].revealed=true;
+    restricted->forbiddenTerrain.insert(11);
+    ++GC.game.turn;OnTurnStart(p);
+    assert(first->loc->index==11 && restricted->loc->index==10 && !Remaining(p,88));
+    // The closer unit yielded its first-choice tile to a unit that could
+    // land nowhere else. No foreign city was entered or war declared.
+    assert(teams[0].wars.empty() && teams[1].wars.empty());
+
+    reset();pick(p,88,2);
+    for(int x=1;x<=5;++x) p.initUnit(1000,x,0,0,0,true);
+    for(int x=8;x<=12;++x) GC.map.plots[x].owner=1;
+    teams[0].wars.insert(1);teams[1].wars.insert(0);
+    assert(Use(p,88,10,-1));GC.game.turn+=2;OnTurnStart(p);
+    std::set<int> arrived;
+    for(int id=1;id<=5;++id) {
+        const CvUnit* u=p.getUnit(id);
+        assert(u->moves==2 && u->getX()>=8 && u->getX()<=12 && arrived.insert(u->getX()).second);
+    }
+    assert(arrived.size()==5 && !Remaining(p,88)); // All five distinct legal plots on the linear fixture map.
+}
+static void borrowedUniques() {
+    reset();
+    CvPlayer &p = players[0];
+    CvPlayer &q = players[1];
+    const int shrine = type("BUILDING_SHRINE"), pyramid = type("BUILDING_MAYA_PYRAMID"),
+              cls = type("BUILDINGCLASS_SHRINE");
+    p.civ.buildings[cls] = shrine;
+    GC.buildings[shrine].cls = cls;
+    GC.buildings[pyramid].cls = cls;
+    CvCity &capital = found(p, 1, 1);
+    CvCity &colony = found(p, 2, 4, false);
+    colony.buildings.real[shrine] = 1;
+    pick(p, 39, 1);
+    assert(!capital.buildings.GetNumBuilding(pyramid));
+    teams[0].techs.known.insert(type("TECH_POTTERY"));
+    OnTechAcquired(0, type("TECH_POTTERY"));
+    assert(capital.buildings.free[pyramid] == 1 && colony.buildings.real[shrine] == 0 &&
+           colony.buildings.real[pyramid] == 1);
+    assert(ChmSpecials::CanBorrowBuilding(p, pyramid) && !ChmSpecials::CanBorrowBuilding(q, pyramid));
+    assert(!ChmSpecials::MayConstruct(capital, shrine) && ChmSpecials::PyramidPrerequisite(colony, shrine));
+    pick(p, 57, 0);
+    int bow = type("UNIT_ENGLISH_LONGBOWMAN");
+    assert(ChmSpecials::CanBorrowUnit(p, bow) && p.units.empty());
+    teams[0].techs.known.insert(type("TECH_MACHINERY"));
+    OnTechAcquired(0, type("TECH_MACHINERY"));
+    assert(p.units.size() == 1 && p.units.at(1).type == bow);
+    OnTechAcquired(0, type("TECH_MACHINERY"));
+    assert(p.units.size() == 1);
+    teams[1].techs.known.insert(type("TECH_INDUSTRIALIZATION"));
+    CvUnit *ranged = q.initUnit(1000, 8, 0, 0, 0, true);
+    pick(q, 57, 2);
+    assert(!ChmSpecials::CanBorrowUnit(q, bow) && !Use(q, 57, ranged->id, 0));
+    ranged->range = 10;
+    assert(!Use(q,57,ranged->id,0));
+    ranged->type=type("UNITCLASS_MACHINE_GUN");
+    ChmEconomy::Trained(ranged);
+    assert(ranged->isHasPromotion(type("PROMOTION_RANGE")));
+    pick(p, 73, 1);
+    int terrace = type("IMPROVEMENT_TERRACE_FARM");
+    assert(ChmSpecials::CanBorrowImprovement(p, terrace) && !ChmSpecials::CanBorrowImprovement(q, terrace));
+    CvUnit &worker = p.units.at(2);
+    assert(!Use(p, 73, worker.id, 0));
+    worker.buildable = true;
+    assert(!Use(p, 73, worker.id, 0) && Remaining(p, 73) == 0 &&
+           p.improvements[std::make_pair(terrace, YIELD_PRODUCTION)] == 0);
+}
+#include "CityEffectsCases.inc"
+#include "MilitaryEconomyCases.inc"
+static void eightRoundRewards() {
+    const char* classes[]={"HORSEMAN","HORSEMAN","HORSEMAN","HORSEMAN","HORSEMAN","KNIGHT","KNIGHT","CAVALRY"};
+    const int counts[]={1,1,1,2,2,1,1,1}, experience[]={0,15,30,0,15,0,15,0};
+    for(int round=1;round<=8;++round) {
+        reset();
+        CvPlayer& p=players[0];
+        stockArmy(p);
+        const int cls=type((std::string("UNITCLASS_")+classes[round-1]).c_str());
+        p.civ.unitTypes[cls]=type("UNIT_TEST_UNIQUE");
+        pick(p,35,0,round);
+        reload();
+        found(p,1,5);
+        assert(p.units.size()==counts[round-1]);
+        for(const auto& entry:p.units) {
+            assert(entry.second.type==type("UNIT_TEST_UNIQUE"));
+            assert(entry.second.xp==experience[round-1]);
+        }
+    }
+
+    reset();
+    CvPlayer& p=players[0];
+    const int soldier=stockArmy(p);
+    auto& capital=found(p,1,3);
+    auto& colony=found(p,2,22,false);
+    const int petra=type("BUILDING_PETRA"), market=type("BUILDING_MARKET");
+    capital.orders={{ORDER_CONSTRUCT,market},{ORDER_CONSTRUCT,petra}};
+    capital.buildings.invested[petra]=1325;
+    colony.buildings.invested[petra]=700; // Production banked in a paused order.
+    pick(p,64,1);
+    reload();
+    assert(p.treasury.gold==20 && p.treasury.cents==25);
+    assert(capital.orders.size()==1 && capital.orders[0].iData1==market);
+    assert(colony.buildings.invested[petra]==0 && !ChmCities::MayConstruct(colony,petra));
+    OnTurnStart(p);
+    assert(p.treasury.gold==20);
+    pick(p,74,0);
+    auto* unit=p.initUnit(soldier,24,0,0,0,true);
+    unit->setDamage(80);
+    {ChmUnits::CombatScope combat(nullptr);ChmUnits::CombatDeath(*unit);}
+    unit->kill(false);
+    reload();
+    ++GC.game.turn;
+    ChmUnits::OnTurn(p);
+    auto* revived=p.getUnit(p.nextID-1);
+    assert(revived->plot()==colony.plot() && revived->getDamage()==0);
+}
+#if __has_include("StagedRewardThresholds.inc")
+#include "StagedRewardThresholds.inc"
+#include "RewardThresholdCases.inc"
+#endif
+#include "TerrainEffectsCases.inc"
+#include "SaltCases.inc"
+#ifdef CHM_DEV_PANEL
+#include "DeveloperGrantCases.inc"
+#endif
+
+static void interestCapAtEachSpeed() {
+    for(int speed : {67,100,150,300}) {
+        reset();
+        GC.game.speed.research=speed;
+        CvPlayer& p=players[0];
+        GC.game.turn=60;
+        p.treasury.gold=10000;
+        pick(p,41,1);
+        OnTurnStart(p);
+        assert(p.treasury.gold==10000);
+        for(int turn : {61,99,100,101,300}) {
+            GC.game.turn=turn;
+            int before=p.treasury.gold;
+            OnTurnStart(p);
+            assert(p.treasury.gold-before==std::min(turn,100));
+            reload();
+            OnTurnStart(p);
+            assert(p.treasury.gold-before==std::min(turn,100));
+        }
+    }
+}
+
+extern int mealNotifications, mealNotifiedGold;
+static void rewardsAtEachSpeed() {
+    // Actual stock GameSpeeds percentages. Whole installments are rounded independently.
+    const int percentages[]={67,100,150,300}, food[]={10,15,22,45}, treasury[]={23,34,51,103};
+    const int meal[]={50,75,112,224}, interval[]={7,10,16,31}, drill[]={10,15,22,45};
+    for(int i=0;i<4;++i) {
+        reset();
+        mealNotifications=mealNotifiedGold=0;
+        GC.game.speed.research=percentages[i];
+        CvPlayer& p=players[0];
+        pick(p,2,0);
+        pick(p,9,0);
+        pick(p,21,0);
+        reload();
+        CvCity& city=found(p,1,1);
+        assert(city.food==food[i] && p.treasury.gold==treasury[i] && Happiness(0)==2);
+        assert(Value(42,"Gold",0)==2 && Value(17,"RefundPercent",0)==15);
+        assert(Value(88,"WarningTurns",0)==2 && Value(74,"DelayTurns",0)==1);
+        pick(p,27,0);
+        assert(Use(p,27,city.GetID(),0) && GC.game.effects.Find(0,27)->aux==drill[i]);
+        for(int n=1;n<=4;++n) {
+            GC.game.turn=n*interval[i]-1;
+            OnTurnStart(p);
+            assert(p.treasury.gold==treasury[i]+(n-1)*meal[i]);
+            assert(mealNotifications==n-1);
+            ++GC.game.turn;
+            OnTurnStart(p);
+            OnTurnStart(p);
+            assert(p.treasury.gold==treasury[i]+n*meal[i]);
+            assert(mealNotifications==n && mealNotifiedGold==n*meal[i]);
+            reload();
+        }
+        GC.game.turn+=interval[i];
+        OnTurnStart(p);
+        assert(p.treasury.gold==treasury[i]+4*meal[i]);
+        assert(mealNotifications==4);
+    }
+}
+
+int main() {
+    rewardsAtEachSpeed();
+    interestCapAtEachSpeed();
+    eightRoundRewards();
+#ifdef CHM_DEV_PANEL
+    allDeveloperGrants();
+    independentPandoraPrize();
+#endif
+    pickBeforeFounding();
+    firstCityByTransfer();
+    exercisedCards.clear(); // Individual effect assertions below still have to cover each card.
+    trailblazerMovementAndSight();
+    grantsAndStocks();
+    promotionsResearchAndPlots();
+    automaticPlotYields();
+    reviewedHillYields();
+    plantingAndMigration();
+    saltPlacements();
+    goldReviewPersistence();
+    gift();
+    airlift();
+    borrowedUniques();
+    cityOpening();
+    lostCitiesWhileAssigning();
+    migratedSilverAwards();
+    tileAndWorkerOrders();
+    cityTargetsAndYields();
+    constructionAndSupply();
+    automaticRewardsAcrossSaves();
+    claimOverdueSupplyBox();
+    citiesAcrossEras();
+    economicModifiers();
+    tradeUnitOrigins();
+    diplomacyAndProduction();
+    recruitsAndCombat();
+    civilizationUnitGifts();
+    transitAndCopy();
+    armyBeforeFirstCity();
+    nuclear();
+    unitUpgradeAndAttackCases();
+    reviewedPrismaticUnits();
+    prismaticReviewMigration();
+#if __has_include("StagedRewardThresholds.inc")
+    giftedRewardThresholds();
+#endif
+    for (int card = 1; card <= 91; ++card)
+        if (card != 11)
+            assert(exercisedCards.count(card));
+    std::cout << "Passed: "<<90<<" non-treasury cards via production draft, SQL, effects and save stream; S11 uses the "
+                 "separate network integration test.\n";
+}

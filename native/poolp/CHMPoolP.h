@@ -1,0 +1,83 @@
+#pragma once
+#include "../effects/CHMEffects.h"
+#include <utility>
+
+class CvUnit;
+class CvCombatInfo;
+struct TradeConnection;
+namespace ChmPoolP {
+    enum Card { Formation=672, Ram, Passage, Skirmish, LastStand, Cannon, Forts, Manual, Fortify,
+        Memorial, Wealth, Rising, HomeField, PostRoad, Numbers, Rent, Board, NightSchool, Finish,
+        Patent, Franchise, Campus, Zoning, OuterRing, Collector, Spare, Arts, Shock, Living, NewGame,
+        Packs, Standard, Citizen, Feast, Pride, BarracksTown, ArtTour, Immunity, Breadwinner, RedInk,
+        Placement, History, Blueprint, Waste, Arms, Built, BackCatalogue, Fire, Loot, Imports,
+        FieldTrip, Specialize, Freight, HomeRule, Command, Curriculum, Reverse, Treatise, Mileage,
+        Honours, Heritage, Migration, Foundry, Builders, Songs, Seat, Cover };
+    struct World {
+        std::map<int,int> workOrigins;
+        std::map<std::pair<int,int>,int> wonderEras;
+        void Read(FDataStream&);
+        void Write(FDataStream&) const;
+    };
+    bool Implemented(int card);
+    void Pick(CvPlayer&,ChmEffects::Owned&);
+    void Revoke(CvPlayer&,ChmEffects::Owned&);
+    void AfterRevoke(CvPlayer&,int card);
+    ChmEffects::Owned* held(int player,int card);
+    bool has(int player,int card);
+    int type(const char*);
+    int speed(int);
+    bool ordinary(int building);
+    bool national(int building);
+    bool worldWonder(int building);
+    bool military(int unit);
+    bool hasClass(const CvCity&,const char*);
+    bool worked(const CvCity&,const CvPlot*);
+    int key(const CvCity&);
+    void science(CvPlayer&,int amount);
+    void capital(CvPlayer&);
+    void turn(CvPlayer&);
+    void endTurn(CvPlayer&);
+    void unitTurn(CvUnit&);
+    void found(CvCity&);
+    void razed(CvCity&);
+    void growth(CvCity&);
+    void policy(CvPlayer&);
+    void trained(CvCity&,CvUnit&);
+    void built(CvCity&,int building);
+    void credits(CvCity&);
+    void capture(CvPlayer&,CvCity&);
+    void placeWork(CvCity&,int work);
+    void builtWonder(CvCity&,int building);
+    int cityYield(const CvCity&,int yield);
+    int plotYield(const CvPlot&,int owner,int improvement,int yield);
+    int centerYield(const CvPlot&,int owner,int yield);
+    int happy(CvPlayer&);
+    int unitProduction(const CvCity&,int unit);
+    int buildingProduction(const CvCity&,int building);
+    int buildingCost(const CvCity&,int building,int cost);
+    int yieldModifier(const CvCity&,int yield);
+    int maintenance(const CvPlayer&,int base);
+    int tourism(const CvCity&);
+    bool freeWorker(const CvUnit&);
+    bool oldBuilding(const CvCity&,int building);
+    int trade(const TradeConnection&,bool origin,int yield,int base);
+    void promote(CvUnit&);
+    void unitCreated(CvUnit&);
+    void upgrade(const CvUnit&,const CvUnit&);
+    int combatBonus(const CvUnit&,const CvPlot*,bool defense);
+    int cityDamage(const CvUnit&,const CvCity&,int base);
+    bool noRetaliation(const CvUnit&,const CvUnit&);
+    void beforeCombat(const CvCombatInfo&);
+    void killed(CvUnit*,CvUnit*);
+    void experience(CvUnit&,int gained);
+    void pillage(CvUnit&);
+    void sight(CvPlayer&);
+    void checkSight(CvPlot&,int team);
+    void moved(CvUnit&);
+    void greatWriter(CvPlayer&,int culture);
+    int imports(const CvPlayer&,int resource);
+    int researchCost(int player,int cost,int oneCity,int allCities);
+    bool passage(const CvUnit&,int team);
+    void refreshNeighbors(const CvPlot&);
+}

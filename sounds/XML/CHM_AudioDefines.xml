@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AudioDefinesFile>
+  <SoundDatas>
+    <SoundData>
+      <SoundID>SND_CHM_PICK</SoundID>
+      <Filename>Assets\DLC\HextechMayhem\Sounds\Interface\CHM_Pick</Filename>
+      <bDontCache/>
+      <LoadType>DYNAMIC_RES</LoadType>
+    </SoundData>
+    <SoundData>
+      <SoundID>SND_CHM_REROLL</SoundID>
+      <Filename>Assets\DLC\HextechMayhem\Sounds\Interface\CHM_Reroll</Filename>
+      <bDontCache/>
+      <LoadType>DYNAMIC_RES</LoadType>
+    </SoundData>
+    <SoundData>
+      <SoundID>SND_CHM_REVEAL_SILVER</SoundID>
+      <Filename>Assets\DLC\HextechMayhem\Sounds\Interface\CHM_RevealSilver</Filename>
+      <bDontCache/>
+      <LoadType>DYNAMIC_RES</LoadType>
+    </SoundData>
+    <SoundData>
+      <SoundID>SND_CHM_REVEAL_GOLD</SoundID>
+      <Filename>Assets\DLC\HextechMayhem\Sounds\Interface\CHM_RevealGold</Filename>
+      <bDontCache/>
+      <LoadType>DYNAMIC_RES</LoadType>
+    </SoundData>
+    <SoundData>
+      <SoundID>SND_CHM_REVEAL_PRISMATIC</SoundID>
+      <Filename>Assets\DLC\HextechMayhem\Sounds\Interface\CHM_RevealPrismatic</Filename>
+      <bDontCache/>
+      <LoadType>DYNAMIC_RES</LoadType>
+    </SoundData>
+  </SoundDatas>
+</AudioDefinesFile>

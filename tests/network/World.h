@@ -1,0 +1,227 @@
+#pragma once
+#include <cassert>
+#include <cstring>
+#include <stdexcept>
+#include <string>
+#include <vector>
+#include <lua.hpp>
+#include "ChmEngine.h"
+
+// Two independent vanilla-world fixtures. All draft handling, message decoding,
+// response routing, revision checks and CHM save methods are production code.
+typedef int BuildingClassTypes;
+typedef int PlayerTypes;
+typedef int UnitTypes;
+enum { MAX_MAJOR_CIVS=22, NO_UNIT=-1, GAMEOPTION_NO_BARBARIANS, GameData_DIRTY_BIT };
+enum ControlTypes {CONTROL_ENDTURN, CONTROL_ENDTURN_ALT, CONTROL_FORCEENDTURN, CONTROL_CENTERONSELECTION};
+enum {GAMEOPTION_END_TURN_TIMER_ENABLED=10,GAMEOPTION_NEW_RANDOM_SEED=11,GAMESTATE_ON=1,NO_PLAYER=-1};
+struct ICvUserInterface2 {
+    void setDirty(int,bool) {}
+    void updateEndTurnTimer(float) {}
+};
+namespace CvPreGame {inline void setEndTurnTimerLength(float) {}}
+struct TestClock {float seconds;TestClock():seconds(0) {}float Peek() const {return seconds;}};
+typedef unsigned int uint;
+enum { MAX_UNSIGNED_SHORT=65535,RAND_LOGGING_ASYNCHRONOUS_FLAG=1,RAND_LOGGING_PREGAME_FLAG=2 };
+class FDataStream {
+public:
+    FDataStream():cursor(0) {}
+    std::vector<int> words;
+    size_t cursor;
+    FDataStream& operator<<(int value) { words.push_back(value); return *this; }
+    FDataStream& operator<<(const std::string& value) {
+        *this << int(value.size());
+        for(size_t i=0;i<value.size();++i)*this << int(value[i]);
+        return *this;
+    }
+    FDataStream& operator>>(int& value) { value=words.at(cursor++); return *this; }
+    FDataStream& operator>>(unsigned int& value) { value=(unsigned int)words.at(cursor++); return *this; }
+    FDataStream& operator>>(unsigned long& value) { value=(unsigned long)words.at(cursor++); return *this; }
+    FDataStream& operator>>(bool& value) { value=words.at(cursor++)!=0; return *this; }
+    FDataStream& operator>>(std::string& value) {
+        int count=0;*this >> count;value.clear();
+        for(int i=0;i<count;++i)value+=(char)words.at(cursor++);
+        return *this;
+    }
+    unsigned GetSizeLeft() const { return unsigned((words.size()-cursor)*sizeof(int)); }
+    void RaiseException(const std::runtime_error& message) { throw message; }
+};
+#include "CvRandom.h"
+struct FILogFile {
+    enum {kDontTimeStamp=0};
+    void Msg(const char*) {}
+};
+struct LogManager {FILogFile* GetLog(const char*,int,const char*) {return NULL;}};
+extern LogManager LOGFILEMGR;
+
+namespace Database {
+struct Results {
+    Results():index(0),amounts(false) {}
+    int index;
+    bool amounts;
+    bool Step();
+    int GetInt(int n) const;
+    const char* GetText(int n) const;
+};
+struct Database {
+    bool Execute(Results& result,const char* sql) {
+        result.amounts=std::strstr(sql,"FROM CHM_RoundValues") != NULL;
+        return result.amounts || std::strstr(sql,"FROM CHM_Augments") != NULL;
+    }
+};
+}
+
+struct CvTreasury {
+    CvTreasury():gold(0) {}
+    int gold;
+    void ChangeGold(int amount) { gold+=amount; }
+};
+class CvPlot {public: void updateFog() {}};
+class CvCity {public: CvPlot tile;CvPlot* plot() {return &tile;}};
+class CvPlayer {
+public:
+    CvPlayer():alive(true),human(true),turnActive(true),ended(false) {}
+    bool alive,human,turnActive,ended;
+    int id;
+    CvTreasury treasury;
+    bool isAlive() const {return alive;}
+    bool isHuman() const {return human;}
+    bool isTurnActive() const {return turnActive;}
+    bool isSimultaneousTurns() const {return true;}
+    bool isEndTurn() const {return ended;}
+    int GetID() const {return id;}
+    CvCity* getCapitalCity() {return NULL;}
+    void updateYield() {}
+    void DoUpdateHappiness() {}
+    void DoUpdateNextPolicyCost() {}
+    int getBuildingClassCount(int) const {return 0;}
+    int getCivilizationType() const {return id;}
+    const char* getNickName() const {return id?"East":"West";}
+    const char* getName() const {return getNickName();}
+    CvTreasury* GetTreasury() {return &treasury;}
+};
+struct Message {
+    int player, city1, building1, index1, city2, building2, index2;
+    bool operator==(const Message& r) const {
+        return player==r.player && city1==r.city1 && building1==r.building1 && index1==r.index1 &&
+               city2==r.city2 && building2==r.building2 && index2==r.index2;
+    }
+};
+struct Culture {
+    std::vector<Message> moves;
+    void MoveGreatWorks(int p,int a,int b,int c,int d,int e,int f) {
+        Message m={p,a,b,c,d,e,f}; moves.push_back(m);
+    }
+};
+struct League {bool IsNoTrainingNuclearWeapons(int) const {return false;}};
+struct GameSpeed {
+    GameSpeed():research(67) {}
+    int research;
+    int getResearchPercent() const {return research;}
+};
+class CvGame {
+public:
+    CvGame():active(0),turn(0),roll(0),regular(false),smallPrismPool(false),onlyCard(0),banNukes(false),infantry(NO_UNIT),turnCompleteSent(false),
+        networkGame(true),hotseat(false),newSeed(false),timerEnabled(false),controlAllowed(true),finalReady(true),migrationCount(0),reviewCount(0),eightRoundCount(0),pickPrompts(0),stockControls(0),s_unitMoveTurnSlice(0),m_fCurrentTurnTimerPauseDelta(0) {
+        for(int i=0;i<MAX_MAJOR_CIVS;++i) {players[i].id=i;players[i].alive=i<2;}
+        chm.reset();
+    }
+    ChmEngine chm;
+    CvPlayer players[MAX_MAJOR_CIVS];
+    Culture culture;
+    League leagues;
+    GameSpeed speed;
+    const GameSpeed& getGameSpeedInfo() const {return speed;}
+    int active, turn, roll;
+    bool regular, smallPrismPool;int onlyCard;bool banNukes; int infantry;
+    bool turnCompleteSent;
+    bool timerEnabled,controlAllowed,finalReady;
+    int migrationCount,reviewCount,eightRoundCount;
+    int pickPrompts,stockControls,s_unitMoveTurnSlice;
+    float m_fCurrentTurnTimerPauseDelta;
+    TestClock m_curTurnTimer,m_timeSinceGameTurnStart;
+    void doControl(ControlTypes);
+    bool canDoControl(ControlTypes) const {return controlAllowed;}
+    bool hasTurnTimerExpired(PlayerTypes);
+    bool isPaused() const {return false;}
+    int getGameState() const {return GAMESTATE_ON;}
+    bool allUnitAIProcessed() const {return true;}
+    void resetTurnTimer(bool) {}
+    int getMaxTurnLen() const {return 70;}
+    int getNumSequentialHumans(int = NO_PLAYER) const {return 0;}
+    int countSeqHumanTurnsUntilPlayerTurn(int) const {return 0;}
+    bool networkGame,hotseat,newSeed;
+    bool isNetworkMultiPlayer() const {return networkGame;}
+    bool isGameMultiPlayer() const {return networkGame || hotseat;}
+    CvRandom jonRand;
+    std::vector<std::vector<int> > receipts;
+    int getGameTurn() const {return turn;}
+    int getTurnSlice() const {return 0;}
+    ChmEngine& GetChmEngine() {return chm;}
+    ChmEffects::State& GetChmEffects() {return chm.effects();}
+    Culture* GetGameCulture() {return &culture;}
+    League* GetGameLeagues() {return &leagues;}
+    int getActivePlayer() const {return active;}
+    bool isFinalInitialized() const {return finalReady;}
+    int getElapsedGameTurns() const {return turn;}
+    bool isOption(int id) const {return (id==GAMEOPTION_END_TURN_TIMER_ENABLED && timerEnabled) ||
+                                       (id==GAMEOPTION_NEW_RANDOM_SEED && newSeed);}
+    int GetNumMinorCivsEver() const {return 0;}
+    bool isNoNukes() const {return banNukes;}
+    int getJonRandNum(int limit,const char*) {
+        if(smallPrismPool) return limit==100 ? 88 : limit-1;
+        if(regular) return jonRand.get((unsigned short)limit,"CHM draft");
+        static const int schedule[]={0,0,40,80,40,80,80,80,80};
+        return limit==100 ? schedule[roll++%9] : limit-1;
+    }
+};
+struct Globals {
+    CvGame* current;
+    struct UnitInfo {const char* GetType() const {return "UNIT_WARRIOR";}} unit;
+    ICvUserInterface2 ui;
+    Database::Database db;
+    CvGame& getGame() const {return *current;}
+    bool getLogging() const {return false;}
+    int getRandLogging() const {return 0;}
+    int getInfoTypeForString(const char* key) const {return !std::strcmp(key,"CIVILIZATION_ASSYRIA") ? 0 : !std::strcmp(key,"CIVILIZATION_GERMANY") ? 1 : -1;}
+    Database::Database* GetGameDatabase() {return &db;}
+    ICvUserInterface2* GetEngineUserInterface() {return &ui;}
+    UnitInfo* getUnitInfo(int) {return &unit;}
+};
+extern Globals GC;
+#define GET_PLAYER(seat) (GC.getGame().players[(seat)])
+struct ICvEngineScriptSystem1 {};
+struct CvLuaArgsHandle {
+    std::vector<int> fields;
+    bool finalBoolean;
+    CvLuaArgsHandle():finalBoolean(false) {}
+    CvLuaArgsHandle* operator->() {return this;}
+    void Push(int v) {fields.push_back(v);finalBoolean=false;}
+    void Push(bool v) {fields.push_back(v?1:0);finalBoolean=true;}
+    CvLuaArgsHandle* get() {return this;}
+};
+namespace LuaSupport {
+inline void CallHook(ICvEngineScriptSystem1*,const char* name,CvLuaArgsHandle* args,bool&) {
+    if(!std::strcmp(name,"ChmPickRequired")) ++GC.getGame().pickPrompts;
+    if(!std::strcmp(name,"ChmCommandResult")) {
+        assert(args->finalBoolean);
+        GC.getGame().receipts.push_back(args->fields);
+    }
+}
+}
+struct EngineDLL {
+    std::vector<Message> sent;
+    void sendMoveGreatWorks(int p,int a,int b,int c,int d,int e,int f) {
+        Message m={p,a,b,c,d,e,f}; sent.push_back(m);
+    }
+    void netMessageDebugLog(const std::string&) {}
+    bool HasSentTurnComplete() const {return GC.getGame().turnCompleteSent;}
+    bool HasReceivedTurnComplete(int player) const {return GC.getGame().players[player].ended;}
+    bool allAICivsProcessedThisTurn() const {return true;}
+    ICvEngineScriptSystem1* GetScriptSystem() {static ICvEngineScriptSystem1 scripts;return &scripts;}
+};
+extern EngineDLL* gDLL;
+class CvDllNetMessageHandler {
+public:
+    void ResponseMoveGreatWorks(PlayerTypes,int,int,int,int,int,int);
+};

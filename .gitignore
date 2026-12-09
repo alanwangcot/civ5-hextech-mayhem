@@ -1,0 +1,13 @@
+/build/
+/dist/
+/output/
+__pycache__/
+*.py[cod]
+*.log
+*.mdmp
+*.dmp
+.env
+*.pem
+*.pfx
+*private*.xml
+/sounds/Interface/CHM_Reveal*.wav

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Civ5Package>
+  <GUID>{D44C5353-E6D0-402A-A6B7-4E4DC88A4C51}</GUID>
+  <Version>1</Version>
+  <Priority>275</Priority>
+  <PTags><Tag>Version</Tag></PTags>
+  <Name><Value language="en_US">Hextech Mayhem</Value></Name>
+  <Description><Value language="en_US">Quick-speed augment drafts for Brave New World.</Value></Description>
+  <Gameplay>
+    <GameCore>CvGameCore_Expansion2.dll</GameCore>
+    <Directory>Sounds</Directory>
+  </Gameplay>
+  <UISkin name="Expansion2Primary" set="Expansion2" platform="Common">
+    <GameplaySkin><Directory>UI</Directory></GameplaySkin>
+  </UISkin>
+</Civ5Package>

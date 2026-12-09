@@ -1,0 +1,108 @@
+// Called from the actual SDK combat suite. PoolCombatRules.inc contains the
+// unmodified production functions for each of these player actions.
+static ChmEffects::Owned& givePool(CvPlayer& player,int card) {
+    ChmEffects::Owned item={};
+    item.player=player.GetID();item.card=card;item.target=item.lastTurn=-1;
+    GC.game.effects.Add(item);
+    return *GC.game.effects.Find(item.player,card);
+}
+static void poolEconomyAndArmy() {
+    reset();
+    // BNW deletes the United Nations building while leaving a gap at ID 89.
+    GC.missingBuilding = 89;
+    const int fictionalNationalWonder = 90;
+    GC.buildings[fictionalNationalWonder].limit = 2;
+    assert(!ChmPoolP::national(89) && !ChmPoolP::worldWonder(89) && !ChmPoolP::ordinary(89));
+    assert(ChmPoolP::national(fictionalNationalWonder));
+    CvPlayer& p=players[0];
+    CvCity& capital=found(p,1,5);
+    CvCity& nearOld=found(p,2,8,false);
+    CvCity& nearNew=found(p,3,2,false);
+    CvCity& distant=found(p,4,18,false);
+    int warrior=stockArmy(p),building=GC.getInfoTypeForString("BUILDING_GRANARY");
+    givePool(p,ChmPoolP::Migration);givePool(p,ChmPoolP::Citizen);
+    capital.population=24;capital.unit=warrior;capital.production=0;
+    ChmPoolP::growth(capital);
+    assert(nearOld.food==20 && nearNew.food==20 && !distant.food);
+    nearOld.population=nearNew.population=3;nearNew.founded=7;distant.population=9;
+    givePool(p,ChmPoolP::Seat);
+    ChmPoolP::policy(p);
+    assert(nearNew.population==4 && nearOld.population==3);
+    assert(ChmPoolP::held(0,ChmPoolP::Seat)->cityCredits.at(nearNew.x)==1);
+
+    givePool(p,ChmPoolP::Memorial).aux=62;
+    givePool(p,ChmPoolP::Waste).cityCredits[capital.x]=40;
+    givePool(p,ChmPoolP::Builders).cityCredits[capital.x]=15;
+    capital.production=6500;capital.needed=100;
+    ChmPoolP::credits(capital);
+    assert(capital.getProduction()==100 && ChmPoolP::held(0,ChmPoolP::Memorial)->aux==27);
+    capital.production=0;capital.unit=NO_UNIT;capital.building=building;
+    ChmPoolP::credits(capital);ChmPoolP::credits(capital);
+    assert(capital.getProduction()==55 && ChmPoolP::held(0,ChmPoolP::Memorial)->aux==27);
+    capital.production=0;capital.building=NO_BUILDING;capital.unit=warrior;
+    ChmPoolP::credits(capital);assert(capital.getProduction()==27);
+
+    auto& visited=givePool(p,ChmPoolP::Reverse);
+    assert(ChmPoolP::claimCity(visited,nearOld) && !ChmPoolP::claimCity(visited,nearOld));
+    ++nearOld.founded;assert(ChmPoolP::claimCity(visited,nearOld));
+    givePool(p,ChmPoolP::Imports);GC.resInfo[3].tech=17;
+    assert(!ChmPoolP::imports(p,3));teams[0].techs.known.insert(17);
+    assert(ChmPoolP::imports(p,3)==3);
+    p.resources[3]=p.exports[3]=1;
+    assert(!ChmPoolP::imports(p,3));
+    givePool(p,ChmPoolP::HomeRule);
+    assert(ChmPoolP::researchCost(0,10000,5,5)==10500);
+    assert(ChmPoolP::researchCost(0,10000,5,20)==11000);
+    assert(ChmPoolP::researchCost(1,10000,5,20)==12000);
+
+    givePool(p,ChmPoolP::Freight);givePool(p,ChmPoolP::Mileage).cityCredits[3]=1;
+    TradeConnection route={0,0,0,15,0};route.m_eConnectionType=TRADE_CONNECTION_INTERNATIONAL;
+    route.m_iID=3;assert(ChmPoolP::trade(route,true,YIELD_GOLD,200)==200);
+    route.m_iID=4;assert(ChmPoolP::trade(route,true,YIELD_GOLD,200)==900);
+    route.m_eConnectionType=TRADE_CONNECTION_FOOD;p.trade.shipment100=550;
+    assert(ChmPoolP::trade(route,false,YIELD_PRODUCTION,0)==275 && !ChmPoolP::trade(route,true,YIELD_PRODUCTION,0));
+    route.m_eDestOwner=1;assert(!ChmPoolP::trade(route,false,YIELD_PRODUCTION,0));
+
+    givePool(p,ChmPoolP::Manual);givePool(p,ChmPoolP::Cover);
+    CvUnit& left=*p.initUnit(warrior,14,0,0,0,true);
+    CvUnit& middle=*p.initUnit(warrior,15,0,0,0,true);
+    CvUnit& right=*p.initUnit(warrior,16,0,0,0,true);
+    CvUnit& secondGuard=*p.initUnit(warrior,17,0,0,0,true);
+    left.dmg=33;right.dmg=80;
+    ChmPoolP::experience(middle,5);
+    assert(left.xp==3 && right.xp==3 && secondGuard.xp==0);
+    ChmPoolP::endTurn(p);
+    assert(right.dmg==60 && left.dmg==33 && middle.dmg==0 && secondGuard.dmg==0);
+    givePool(p,ChmPoolP::Living);
+    capital.plot()->terrain=GC.getInfoTypeForString("TERRAIN_GRASS");
+    assert(ChmPoolP::centerYield(*capital.plot(),0,YIELD_PRODUCTION)==4);
+    assert(ChmPoolP::centerYield(*capital.plot(),0,YIELD_FOOD)==2);
+    capital.plot()->terrain=GC.getInfoTypeForString("TERRAIN_PLAINS");
+    assert(ChmPoolP::centerYield(*capital.plot(),0,YIELD_FOOD)==4);
+    assert(!ChmPoolP::centerYield(*capital.plot(),1,YIELD_FOOD));
+
+    // A swapped work keeps its first city; a destroyed city and a later
+    // settlement on the same hex are different places.
+    int museum=40,work=31;
+    GC.buildings[museum].cls=11;GC.buildings[museum].workCount=2;
+    capital.buildings.real[museum]=nearOld.buildings.real[museum]=1;
+    ChmPoolP::placeWork(capital,work);ChmPoolP::placeWork(nearOld,work);
+    nearOld.buildings.works[{11,0}]=work;
+    assert(ChmPoolP::sinceMoved(nearOld)==1);
+    capital.buildings.works[{11,0}]=work;nearOld.buildings.works.clear();
+    assert(!ChmPoolP::sinceMoved(capital));
+    int world=41,national=42,palace=43;
+    GC.buildings[world].limit=1;GC.buildings[world].cls=12;
+    GC.buildings[national].limit=2;GC.buildings[national].cls=13;
+    GC.buildings[palace].limit=2;GC.buildings[palace].palace=true;
+    capital.buildings.real[world]=capital.buildings.real[national]=capital.buildings.real[palace]=1;
+    teams[0].era=1;ChmPoolP::builtWonder(capital,world);
+    teams[0].era=3;ChmPoolP::builtWonder(capital,national);ChmPoolP::builtWonder(capital,palace);
+    ChmPoolP::builtWonder(capital,world); // capturer sees the surviving historical record
+    teams[0].era=8;
+    assert(ChmPoolP::wonderYields(capital,false)==2 && ChmPoolP::wonderYields(capital,true)==11);
+    ChmPoolP::razed(capital);
+    assert(ChmPoolP::sinceMoved(capital)==1 && !ChmPoolP::wonderYields(capital,true));
+    std::cout<<"Passed: grass/plains capital, first Great Work placement, World/National Wonder construction ages, six-era cap and razed-site identity.\n";
+    std::cout<<"Passed: nearest growth, policy tie, three scoped production banks, one-time city identities, strategic imports, route origin/destination, XP sharing and one cover per ally.\n";
+}

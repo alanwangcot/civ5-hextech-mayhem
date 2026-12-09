@@ -1,0 +1,146 @@
+"""Wire PoolSG cards to the authoritative BNW purchase, production, and combat paths."""
+def apply(edit):
+    inc='#include "CvGameCoreDLLPCH.h"'
+    for f in ("CvCity","CvUnit","CvPlayer","CvTeam","CvPlot","CvUnitCombat","CvEspionageClasses","CvCityCitizens",
+              "CvTreasury","CvVotingClasses","CvTradeClasses","CvTechClasses","CvBuildingClasses","CvDealClasses"):
+        edit(f+".cpp",inc,inc+'\n#include "poolsg/ChmPoolSG.h"')
+    def w(f,sig,old,new): edit.within(f+".cpp",sig,old,new)
+    def before(f,sig,old,new): w(f,sig,old,new+'\n\t'+old)
+    def after(f,sig,old,new): w(f,sig,old,old+'\n\t'+new)
+    def append(f,old,new,n=1): edit(f+".cpp",old,old+'\n\t'+new,n)
+    def pre(f,old,new): edit(f+".cpp",old,new+'\n\t'+old)
+    ns="ChmPoolSG::"
+    append("CvCity","iCulturePerTurn += ChmSilverGold::CityYield(*this,YIELD_CULTURE);","iCulturePerTurn += "+ns+"CityYield(*this,YIELD_CULTURE);")
+    a="return m_aiBaseYieldRateFromMisc[eIndex]"
+    edit("CvCity.cpp",a,a+" + ChmPoolSG::CityYield(*this,eIndex)")
+    a="iYield = calculateNatureYield(eYield, ((ePlayer != NO_PLAYER) ? GET_PLAYER(ePlayer).getTeam() : NO_TEAM));"
+    append("CvPlot",a,"iYield += ChmPoolSG::PlotYield(*this,bDisplay ? getRevealedOwner(GC.getGame().getActiveTeam()) : getOwner(),IsImprovementPillaged()?NO_IMPROVEMENT:eImprovement,eYield);")
+    a="iYield = std::max(iYield, kYield.getMinCity());"
+    append("CvPlot",a,"if(eYield==YIELD_PRODUCTION && isFlatlands() && ChmPoolSG::Has(getOwner(),276)) iYield+=2;",2)
+    a="int CvPlot::calculateYield(YieldTypes eYield, bool bDisplay)\n{"
+    edit("CvPlot.cpp",a,a+"""
+    if(eYield==YIELD_FOOD || eYield==YIELD_PRODUCTION) {
+        if(ChmPoolSG::SwapYield(*this,eYield,0,1)) eYield=(eYield==YIELD_FOOD)?YIELD_PRODUCTION:YIELD_FOOD;
+    }""")
+    a="return std::max(0, (iModifier + 100));"
+    w("CvCity","int CvCity::getBaseYieldRateModifier(",a,a.replace("iModifier + 100","iModifier + 100 + ChmPoolSG::CityModifier(*this,eIndex)"))
+    a="iMultiplier += thisPlayer.getProductionModifier(eUnit, toolTipSink);"
+    append("CvCity",a,"iMultiplier += ChmPoolSG::BuildModifier(*this,eUnit,NO_BUILDING);")
+    a="iMultiplier += GET_PLAYER(getOwner()).getProductionModifier(eBuilding, toolTipSink);"
+    append("CvCity",a,"iMultiplier += ChmPoolSG::BuildModifier(*this,NO_UNIT,eBuilding);")
+    for sig,args in (("UnitTypes eUnit","eUnit,NO_BUILDING"),("BuildingTypes eBuilding","NO_UNIT,eBuilding")):
+        a="return ChmPoolCiv::PuppetPrice(*this,iCost);"
+        w("CvCity","int CvCity::GetPurchaseCost("+sig,a,"return ChmPoolSG::BuyPrice(*this,"+args+",ChmPoolCiv::PuppetPrice(*this,iCost));")
+    a="return iValue;"
+    w("CvCity","int CvCity::getStrengthValue(",a,"return ChmPoolSG::CityStrength(*this,iValue,true);")
+    w("CvCity","int CvCity::getStrengthValue(","return m_iStrengthValue;","return ChmPoolSG::CityStrength(*this,m_iStrengthValue,false);")
+    w("CvCity","int CvCity::foodDifferenceTimes100(","return iDifference;","return ChmPoolSG::FoodDifference(*this,iDifference);")
+    a="int iDiff = foodDifferenceTimes100();"
+    append("CvCity",a,"if(ChmPoolSG::Has(getOwner(),524) && GetCityCitizens()->IsForcedAvoidGrowth() && !isFoodProduction() && iDiff>0) iDiff-=200*std::min(6,iDiff/200);")
+    before("CvCity","void CvCity::doGrowth(","changePopulation(1);","ChmPoolSG::Growth(*this);")
+    append("CvCity","if (bResult) ChmEconomy::BuildingFinished(*this,eConstructBuilding);","if(bResult) ChmPoolSG::Building(*this,eConstructBuilding);")
+    append("CvCity","if(iResult!=FFreeList::INVALID_INDEX) ChmSilverGold::Trained(kOwner.getUnit(iResult));","if(iResult!=FFreeList::INVALID_INDEX) ChmPoolSG::Trained(*this,kOwner.getUnit(iResult));")
+    append("CvPlayer","ChmCities::OnFounded(*pCity);","ChmPoolSG::Founded(*pCity);")
+    append("CvCity","DoAcquirePlot(pPlotToAcquire->getX(), pPlotToAcquire->getY());","ChmPoolSG::Border(*this);")
+    after("CvCity","void CvCity::BuyPlot(","DoAcquirePlot(iPlotX, iPlotY);","ChmPoolSG::BoughtPlot(*this);")
+    w("CvCity","int CvCity::GetJONSCultureThreshold(","return iCultureThreshold;","return ChmPoolSG::Has(getOwner(),304) ? std::max(1,iCultureThreshold*85/100) : iCultureThreshold;")
+    w("CvBuildingClasses","int CvCityBuildings::GetSellBuildingRefund(","return iRefund;","return ChmPoolSG::Has(m_pCity->getOwner(),305)?2*iRefund:iRefund;")
+    for var in ("iAttackRange","iSearchRange","iRange"):
+        a="int "+var+" = GC.getCITY_ATTACK_RANGE();"
+        edit("CvCity.cpp",a,a.replace("GC.getCITY_ATTACK_RANGE()","(ChmPoolSG::Has(getOwner(),505)?std::max(3,GC.getCITY_ATTACK_RANGE()):GC.getCITY_ATTACK_RANGE())"))
+    w("CvCity","bool CvCity::canRangeStrikeAt(","if(!GC.getCAN_CITY_USE_INDIRECT_FIRE())","if(!GC.getCAN_CITY_USE_INDIRECT_FIRE() && !ChmPoolSG::Has(getOwner(),505))")
+    a="const int iMaxRange = /*3*/ GC.getMAXIMUM_BUY_PLOT_DISTANCE();"
+    edit("CvCity.cpp",a,a.replace("GC.getMAXIMUM_BUY_PLOT_DISTANCE()","(ChmPoolSG::Has(getOwner(),506)?4:GC.getMAXIMUM_BUY_PLOT_DISTANCE())"),3)
+    a="if(iNumHave < iNumNeeded)\n\t\t\t\t\t{\n\t\t\t\t\t\tePrereqBuilding ="
+    before("CvPlayer","bool CvPlayer::canConstruct(",a,"if(ChmPoolSG::Has(GetID(),499) && isNationalWonderClass(kBuildingClass) && getCapitalCity() && (getCapitalCity()->GetCityBuildings()->GetNumBuilding(ePrereqBuilding)>0 || ChmPoolSG::CapitalPrerequisite(*getCapitalCity(),ePrereqBuilding))) iNumHave=iNumNeeded;")
+    before("CvCity","bool CvCity::canConstruct(","if(!ChmSilverGold::BuildingPrerequisite(*this,ePrereqBuilding))","if(!ChmPoolSG::CapitalAllowsLocal(*this,eBuilding,ePrereqBuilding))")
+    a="GC.getBuildInfo(eBuild)->getTechPrereq() != NO_TECH)"
+    w("CvPlayer","bool CvPlayer::canBuild(",a,a[:-1]+" && !(ChmPoolSG::Has(GetID(),494) && eBuild==GC.getInfoTypeForString(\"BUILD_ROAD\")))")
+    append("CvTradeClasses","iRange=ChmSilverGold::TradeRange(*m_pPlayer,eDomain,iRange);","if(eDomain==DOMAIN_LAND && ChmPoolSG::Has(m_pPlayer->GetID(),296)) iRange+=3;")
+    w("CvPlayer","int CvPlayer::GetNumUnitsSupplied(","return iFreeUnits;","return iFreeUnits + (ChmPoolSG::Has(GetID(),286)?3:0);")
+    a="if(pLoopUnit->isAlwaysHeal())"
+    w("CvPlayer","void CvPlayer::DoUnitReset(",a,"if(pLoopUnit->isAlwaysHeal() || ChmPoolSG::CanHealMoved(*pLoopUnit))")
+    a="pLoopUnit->setMoves(pLoopUnit->maxMoves());"
+    after("CvPlayer","void CvPlayer::DoUnitReset(",a,"if(pLoopUnit->getDomainType()==DOMAIN_LAND && (pLoopUnit->IsCombatUnit() || pLoopUnit->IsCanAttackRanged())) { int moves=0; if(ChmPoolSG::Has(GetID(),280) && pLoopUnit->plot()->isCity() && pLoopUnit->plot()->getOwner()==GetID()) ++moves; if(ChmPoolSG::Has(GetID(),282) && pLoopUnit->GetCurrHitPoints()<=30) ++moves; pLoopUnit->changeMoves(moves*GC.getMOVE_DENOMINATOR()); }")
+    append("CvPlayer","DoUnitReset();","ChmPoolSG::FinishedHealing(*this,false);")
+    append("CvPlayer","if(!bNewValue && bDoTurn) ChmSilverGold::EndTurn(*this);","if(!bNewValue && bDoTurn) ChmPoolSG::EndTurn(*this);")
+    after("CvCityCitizens","void CvCityCitizens::DoSpecialists(","DoSpawnGreatPerson(eUnit, true, false);","ChmPoolSG::SpawnGreat(*GetCity(),eSpecialist);")
+    a="m_pTeam->setHasTech(eIndex, true, ePlayer, true, true);"
+    append("CvTechClasses",a,"if(ePlayer!=NO_PLAYER) ChmPoolSG::Tech(GET_PLAYER(ePlayer),eIndex);")
+    append("CvPlayer","ChmSilverGold::Policy(*this);","ChmPoolSG::Adopted(*this);")
+    after("CvTeam","void CvTeam::meet(","GET_TEAM(eTeam).makeHasMet(GetID(), bSuppressMessages);","ChmPoolSG::Met(GetID(),eTeam);")
+    after("CvTeam","void CvTeam::SetHasEmbassyAtTeam(","m_abEmbassy[eIndex] = bNewValue;","if(bNewValue) ChmPoolSG::Embassy(GetID());")
+    after("CvTeam","void CvTeam::DoMakePeace(","GET_TEAM(eTeam).setAtWar(GetID(), false);","ChmPoolSG::Peace(GetID(),eTeam);")
+    a='if(pkImprovement->IsDestroyedWhenPillaged())'
+    before("CvUnit","bool CvUnit::pillage(",a,"ChmPoolSG::Pillaged(*this,*pPlot);")
+    a="if(bFinished)\n\t{"
+    w("CvUnit","bool CvUnit::build(",a,a+"\n\t\tif(pkBuildInfo->getImprovement()!=NO_IMPROVEMENT) ChmPoolSG::Improved(*this,*pPlot);")
+    a="changeMoves(-GC.getMOVE_DENOMINATOR());"
+    w("CvUnit","void CvUnit::setSetUpForRangedAttack(",a,"if(!ChmPoolSG::Has(getOwner(),306) || getUnitInfo().GetUnitCombatType()!=GC.getInfoTypeForString(\"UNITCOMBAT_SIEGE\")) "+a)
+    a="setHasPromotion(ePromotion, true);"
+    after("CvUnit","void CvUnit::promote(",a,"ChmPoolSG::Promotion(*this,false);")
+    a="if(pkPromotionInfo->IsInstaHeal())"
+    before("CvUnit","void CvUnit::promote(",a,"if(pkPromotionInfo->IsInstaHeal()) ChmPoolSG::Promotion(*this,true);")
+    a="ChmEconomy::FreePromotion(*this,false)"
+    edit("CvUnit.cpp",a,"("+a+" || ChmPoolSG::FreePromotion(*this,false))")
+    a="!ChmEconomy::FreePromotion(*this,true)"
+    edit("CvUnit.cpp",a,"("+a+" && !ChmPoolSG::FreePromotion(*this,true))")
+    append("CvUnit","ChmEconomy::UpgradePrice(*this,upgradePriceBeforeCHM(eUnitType),true);","ChmPoolSG::Upgraded(*this);")
+    before("CvUnit","void CvUnit::scrap(","kill(true);","ChmPoolSG::Scrap(*this);")
+    before("CvUnit","void CvUnit::setXY(","CvCity* pkNewGarrisonCity = GetGarrisonedCity();","if(pOldPlot && pNewPlot && pNewPlot!=pOldPlot) ChmPoolSG::Moved(*this);")
+    before("CvUnit","bool CvUnit::rebase(","return true;","ChmPoolSG::Rebased(*this);")
+    before("CvUnit","void CvUnit::doHeal(","changeDamage(","if(ChmPoolSG::BlocksHeal(*this))return;")
+    after("CvUnit","int CvUnit::setDamage(","iOldValue = getDamage();","if(iNewValue<iOldValue && ChmPoolSG::BlocksHeal(*this))return 0;")
+    before("CvCity","void CvCity::doTurn(","changeDamage(-iHitsHealed);","if(!ChmPoolSG::BlocksHeal(*this))")
+    a="int iModifier = GetGenericMaxStrengthModifier(pDefender, pToPlot, /*bIgnoreFlanking*/ false);"
+    append("CvUnit",a,"iModifier+=ChmPoolSG::Attack(*this,pDefender,false);")
+    a="iModifier = getExtraCombatPercent();"
+    after("CvUnit","int CvUnit::GetMaxRangedCombatStrength(",a,"if(bAttacking) iModifier+=ChmPoolSG::Attack(*this,pOtherUnit,true);")
+    a="int iAttackerTotalDamageInflicted = iAttackerDamageInflicted + pkDefender->getDamage();"
+    before("CvUnitCombat","void CvUnitCombat::GenerateMeleeCombatInfo(",a,"iAttackerDamageInflicted=ChmPoolSG::FinalDamage(&kAttacker,pkDefender,iAttackerDamageInflicted,false);")
+    for f,sig,att in (("CvUnit","int CvUnit::GetRangeCombatDamage(","this"),("CvUnit","int CvUnit::GetAirCombatDamage(","this"),("CvCity","int CvCity::rangeCombatDamage(","NULL")):
+        before(f,sig,"return iAttackerDamage;","iAttackerDamage=ChmPoolSG::FinalDamage("+att+",pDefender,iAttackerDamage,true);")
+    a="CvUnit* pDefender = kInfo.getUnit(BATTLE_UNIT_DEFENDER);"
+    after("CvUnitCombat","void CvUnitCombat::ResolveCombat(",a,"if(kInfo.getDamageInflicted(BATTLE_UNIT_ATTACKER)>0) ChmPoolSG::Hit(pAttacker,pDefender,kInfo.getCity(BATTLE_UNIT_DEFENDER));")
+    edit("CvUnit.cpp",
+         "if((pLoopUnit->getDomainType() != DOMAIN_AIR) || !(pLoopUnit->hasMoved()))",
+         "if(pLoopUnit->getDomainType() != DOMAIN_AIR || !pLoopUnit->hasMoved() || ChmPoolSG::CanInterceptAfterRebase(*pLoopUnit))", 2)
+    # End-turn processing can also wake the aircraft before an enemy attacks.
+    edit("CvUnit.cpp",
+         "if((pLoopUnit->getDomainType() != DOMAIN_AIR) || (pLoopUnit->GetActivityType() == ACTIVITY_INTERCEPT))",
+         "if(pLoopUnit->getDomainType() != DOMAIN_AIR || pLoopUnit->GetActivityType() == ACTIVITY_INTERCEPT || ChmPoolSG::CanInterceptAfterRebase(*pLoopUnit))", 2)
+    w("CvUnit","int CvUnit::GetInterceptionDamage(","return iInterceptorDamage;","return ChmPoolSG::Intercept(*this,iInterceptorDamage,false);")
+    after("CvUnitCombat","void CvUnitCombat::ResolveCombat(","CvUnit* pDefenderSupport = kInfo.getUnit(BATTLE_UNIT_INTERCEPTOR);","if(pDefenderSupport && kInfo.getDamageInflicted(BATTLE_UNIT_INTERCEPTOR)>0) ChmPoolSG::Intercept(*pDefenderSupport,1,true);")
+    before("CvUnitCombat","void CvUnitCombat::GenerateAirSweepCombatInfo(","int iAttackerTotalDamageInflicted = iAttackerDamageInflicted + pkDefender->getDamage();","iDefenderDamageInflicted=ChmPoolSG::Intercept(*pkDefender,iDefenderDamageInflicted,false);")
+    after("CvUnitCombat","void CvUnitCombat::ResolveAirSweep(","int iDefenderDamageInflicted = kCombatInfo.getDamageInflicted(BATTLE_UNIT_DEFENDER);","if(pkDefender && iDefenderDamageInflicted>0) ChmPoolSG::Intercept(*pkDefender,1,true);")
+    w("CvEspionageClasses","int CvPlayerEspionage::CalcRequired(","return iTime;","return pCity && pCity->getOwner()!=m_pPlayer->GetID()?ChmPoolSG::EspionageTurns(m_pPlayer->GetID(),iTime):iTime;")
+    w("CvVotingClasses","int CvLeague::CalculateStartingVotesForMember(","return iVotes;","return iVotes + (!IsInSpecialSession() && ChmPoolSG::Has(ePlayer,526)?1:0);")
+    before("CvVotingClasses","void CvLeague::FinishSession(","DoClearProposals();","if(!IsInSpecialSession()) for(int i=0;i<MAX_MAJOR_CIVS;++i) if(ChmPoolSG::Has(i,526)) ChmPoolSG::Congress(i,GetSpentVotesForMember((PlayerTypes)i));")
+    append("CvPlayer","pCityPlot = pOldCity->plot();","if(bConquest) ChmPoolSG::CaptureStart(*this,*pOldCity);")
+    pre("CvPlayer","if(pNewCity) ChmEffects::OnCityReady(*this);","if(bConquest && pNewCity) ChmPoolSG::CaptureFinish(*this,*pNewCity);")
+    a="GET_PLAYER(eAcceptedFromPlayer).GetTreasury()->ChangeGold(-iGoldAmount);"
+    append("CvDealClasses",a,"if(iGoldAmount>0) ChmPoolSG::Spent(GET_PLAYER(eAcceptedFromPlayer));")
+    a="GET_PLAYER(getOwner()).GetTreasury()->ChangeGold(-iGoldCost);"
+    after("CvCity","void CvCity::Purchase(",a,"if(iGoldCost>0) ChmPoolSG::Spent(kPlayer);")
+    for sig in ("CvUnit* CvPlayer::initUnit(","CvUnit* CvPlayer::initUnitWithNameOffset("):
+        before("CvPlayer",sig,"return pUnit;","if(pUnit) ChmPoolSG::Spawned(*pUnit);")
+    before("CvCityCitizens","void CvCityCitizens::SetWorkingPlot(","if(GetCity()->isCitySelected())","ChmPoolSG::WorkersChanged(*GetCity());")
+    a="return iMaintenance;"
+    w("CvTreasury","int CvTreasury::GetImprovementGoldMaintenance(",a,"return ChmPoolSG::RoadCost100(*m_pPlayer,iMaintenance)/100;")
+    a="iNetGold -= CalculateInflatedCosts() * 100;"
+    after("CvTreasury","int CvTreasury::CalculateBaseNetGoldTimes100(",a,
+        "if(ChmPoolSG::Has(m_pPlayer->GetID(),494)){int raw=m_iBaseImprovementGoldMaintenance*(100+m_pPlayer->GetRouteGoldMaintenanceMod())/100*m_pPlayer->getHandicapInfo().getRouteCostPercent()/100; iNetGold-=ChmPoolSG::RoadCost100(*m_pPlayer,raw)%100;}")
+    append("CvEspionageClasses","m_aSpyList.push_back(kNewSpy);","ChmPoolSG::SpyArrived(*m_pPlayer);")
+    # Stock owner visibility is contributed once per owned plot. Use the same
+    # range when it is removed (transfer, border loss, hill/feature sight refresh).
+    for flag in ("bIncrement","false","true"):
+        a="changeAdjacentSight(getTeam(), GC.getPLOT_VISIBILITY_RANGE(), "+flag+", NO_INVISIBLE, NO_DIRECTION, false);"
+        edit("CvPlot.cpp",a,a.replace("GC.getPLOT_VISIBILITY_RANGE()","GC.getPLOT_VISIBILITY_RANGE()+(ChmPoolSG::Has(getOwner(),279)?1:0)"))
+    a="pLoopCity->doTurn();\n\t\t\t}"
+    append("CvPlayer",a,"ChmPoolSG::FinishedHealing(*this,true);")
+    a="int iModifier = GetGenericMaxStrengthModifier(pAttacker, pInPlot, /*bIgnoreUnitAdjacency*/ bFromRangedAttack);"
+    append("CvUnit",a,"iModifier+=ChmPoolSG::Attack(*this,NULL,false);")
+    a="if(bAttacking) iModifier+=ChmPoolSG::Attack(*this,pOtherUnit,true);"
+    edit("CvUnit.cpp",a,a+" else iModifier+=ChmPoolSG::Attack(*this,NULL,false);")
+    w("CvCity","bool CvCity::CanBuyAnyPlot(","const int iMaxRange = GC.getMAXIMUM_BUY_PLOT_DISTANCE();",
+      "const int iMaxRange = ChmPoolSG::Has(getOwner(),506)?4:GC.getMAXIMUM_BUY_PLOT_DISTANCE();")
