@@ -6,7 +6,7 @@
 
 支持单人和联机。用启动器安装海斗、查看海克斯百科，或从 Steam 直接开局。
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue.svg)](LICENSE)
 [![Steam on Windows](https://img.shields.io/badge/platform-Windows%20%2B%20Steam-187795)](#快速开始)
 [![Launcher release](https://img.shields.io/github/v/release/alanwangcot/civ5-hextech-mayhem?label=launcher)](https://github.com/alanwangcot/civ5-hextech-mayhem/releases/latest)
 
@@ -101,4 +101,4 @@ Download the Windows launcher from [Releases](https://github.com/alanwangcot/civ
 
 ## 许可
 
-项目原创源码和素材采用 [MIT 许可证](LICENSE)。启动器附带的 [OpenCC 字形字典](launcher/assets/opencc/README.md) 保留 [Apache 2.0 许可证](launcher/assets/opencc/LICENSE)。游戏、Firaxis SDK、EUI 及本机安装提供的第三方素材分别适用各自许可。
+项目原创源码和素材采用 [PolyForm Noncommercial 1.0.0](LICENSE)。源码公开，许可涵盖非商业使用。已经根据 MIT 获得的副本继续适用原许可。启动器附带的 [OpenCC 字形字典](launcher/assets/opencc/README.md) 保留 [Apache 2.0 许可证](launcher/assets/opencc/LICENSE)。游戏、Firaxis SDK、EUI 及本机安装提供的第三方素材分别适用各自许可。
