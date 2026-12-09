@@ -101,4 +101,4 @@ Download the Windows launcher from [Releases](https://github.com/alanwangcot/civ
 
 ## 许可
 
-项目原创源码和素材采用 [PolyForm Noncommercial 1.0.0](LICENSE)。源码公开，许可涵盖非商业使用。已经根据 MIT 获得的副本继续适用原许可。启动器附带的 [OpenCC 字形字典](launcher/assets/opencc/README.md) 保留 [Apache 2.0 许可证](launcher/assets/opencc/LICENSE)。游戏、Firaxis SDK、EUI 及本机安装提供的第三方素材分别适用各自许可。
+项目原创源码和素材采用 [PolyForm Noncommercial 1.0.0](LICENSE)。源码公开，许可涵盖非商业使用。启动器附带的 [OpenCC 字形字典](launcher/assets/opencc/README.md) 保留 [Apache 2.0 许可证](launcher/assets/opencc/LICENSE)。游戏、Firaxis SDK、EUI 及本机安装提供的第三方素材分别适用各自许可。
