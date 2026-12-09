@@ -1,4 +1,4 @@
-"""Bind P72–P138 to the BNW calculations that drive the game, UI and AI."""
+"""Bind P72–P142 to the BNW calculations that drive the game, UI and AI."""
 
 def apply(edit):
     inc = '#include "CvGameCoreDLLPCH.h"'
@@ -21,6 +21,8 @@ def apply(edit):
     add("CvPlayer.cpp","if(!bDeferChmRewards) ChmEffects::OnCityReady(*this);",
         "if(!bDeferChmRewards) ChmPoolP::capital(*this);")
     add("CvPlayer.cpp","if(pNewCity) ChmEffects::OnCityReady(*this);","if(pNewCity) ChmPoolP::capital(*this);")
+    add("CvPlayer.cpp","m_iCapitalCityID = FFreeList::INVALID_INDEX;\n\t\t}",
+        "\tif(ChmPoolP::has(GetID(),ChmPoolP::Breadwinner)) updateYield();",within="void CvPlayer::setCapitalCity(")
     add("CvPlayer.cpp","m_bTurnActive = bNewValue;","if(!bNewValue && bDoTurn) ChmPoolP::endTurn(*this);",
         before=True,within="void CvPlayer::setTurnActive(")
     add("CvCity.cpp","ChmCities::OnGrowth(*this);","ChmPoolP::growth(*this);")
@@ -101,7 +103,31 @@ def apply(edit):
     edit("CvTechClasses.cpp","iResearchCost = iResearchCost * (100 + iNumCitiesMod) / 100;",
          "iResearchCost=ChmPoolP::researchCost(ePlayer,iResearchCost,poolBase,iNumCitiesMod);")
     add("CvPolicyClasses.cpp","iMod = (iCost * (iNumCities - 1) * iMod);",
-        "if(ChmPoolP::has(m_pPlayer->GetID(),ChmPoolP::HomeRule)) iMod/=3;")
+        "if(ChmPoolP::has(m_pPlayer->GetID(),ChmPoolP::HomeRule)) iMod/=3;\n\tif(ChmPoolP::has(m_pPlayer->GetID(),ChmPoolP::Sprawl)) iMod/=2;")
+    # P141: no unhappiness from the number of cities, and costlier Settlers. CreateUnit
+    # serves training and every purchase, so it counts both.
+    add("CvPlayer.cpp","int iUnhappiness = 0;","if(ChmPoolP::has(GetID(),ChmPoolP::Sprawl)) return 0;",
+        within="int CvPlayer::GetUnhappinessFromCityCount(")
+    edit("CvPlayer.cpp","iProductionNeeded *= 100 + getUnitClassCount(eUnitClass) * pkUnitClassInfo->getInstanceCostModifier();",
+         "iProductionNeeded *= 100 + getUnitClassCount(eUnitClass) * pkUnitClassInfo->getInstanceCostModifier() + ChmPoolP::settlerCost(*this,eUnit);")
+    add("CvCity.cpp","addProductionExperience(pUnit);","ChmPoolP::cityUnit(*pUnit);",within="int CvCity::CreateUnit(")
+    # P141: national wonders ("in all cities" prerequisites) count at most 3 cities.
+    edit.within("CvPlayer.cpp","int CvPlayer::getBuildingClassPrereqBuilding(","return iNonPuppetCities;",
+                "return ChmPoolP::sprawlCities(*this,iNonPuppetCities);")
+    edit("CvPlayer.cpp","iProductionNeeded += (pkBuildingInfo->GetNumCityCostMod() * getNumCities());",
+         "iProductionNeeded += (pkBuildingInfo->GetNumCityCostMod() * ChmPoolP::sprawlCities(*this,getNumCities()));")
+    # P142: +15% Faith, and Faith buys what Gold buys for half the Gold price. Gold eligibility and
+    # the Gold price come from the Gold path itself; the outer checks cover resistance and placement.
+    add("CvPlayer.cpp","iFaithPerTurn += GetFaithPerTurnFromReligion();",
+        "if(ChmPoolP::has(GetID(),ChmPoolP::Tithe)) iFaithPerTurn=iFaithPerTurn*115/100;",within="int CvPlayer::GetTotalFaithPerTurn()")
+    add("CvCity.cpp","// Does this city have a majority religion?",
+        "if(ChmPoolP::goldForFaith(*this,eUnitType,eBuildingType)) {\n"
+        "\t\tconst int price=eUnitType!=NO_UNIT ? GetFaithPurchaseCost(eUnitType,true) : GetFaithPurchaseCost(eBuildingType);\n"
+        "\t\treturn price>0 && (!bTestPurchaseCost || GET_PLAYER(getOwner()).GetFaith()>=price) && IsCanPurchase(false,bTestTrainable,eUnitType,eBuildingType,eProjectType,YIELD_GOLD);\n"
+        "\t}",before=True,within="bool CvCity::IsCanPurchase(")
+    for kind,args in (("UnitTypes","eUnit,NO_BUILDING"),("BuildingTypes","NO_UNIT,eBuilding")):
+        edit.within("CvCity.cpp","int CvCity::GetFaithPurchaseCost("+kind,"\tiCost *= iDivisor;\n\n\treturn iCost;",
+                    "\tiCost *= iDivisor;\n\n\treturn ChmPoolP::faithPrice(*this,"+args+",iCost);")
     add("CvPlayer.cpp","iTotalNumResource += getResourceImport(eIndex);","iTotalNumResource+=ChmPoolP::imports(*this,eIndex);")
     add("CvTradeClasses.cpp","iNumRoutes /= 100;","if(ChmPoolP::has(m_pPlayer->GetID(),ChmPoolP::Freight)) ++iNumRoutes;\n\tif(ChmPoolP::has(m_pPlayer->GetID(),ChmPoolP::Mileage)) ++iNumRoutes;")
     add("CvTradeClasses.cpp","return iValue;","iValue=ChmPoolP::trade(kTradeConnection,bAsOriginPlayer,eYield,iValue);",before=True,

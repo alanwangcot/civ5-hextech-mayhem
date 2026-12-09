@@ -69,6 +69,91 @@ namespace ChmPoolSG
         if(!c || c->getOwner()!=p.GetID() || !c->GetCityCitizens()->IsWorkingPlot(&pl))c=ChmSilverGold::nearest(p,pl,NULL);
         if(c)c->changeFood(amount(6));else s->aux+=amount(6);
     }
+    // G134 pays 150% of BNW's Forest chop at this plot to the city that receives
+    // the chop Production, provided that city belongs to the builder.
+    static int chopBonus(const CvPlot& pl,int player,const CvCity* city) {
+        if(!city || city->getOwner()!=player || !Has(player,Chop))return 0;
+        const CvPlayer& p=GET_PLAYER((PlayerTypes)player);
+        int n=p.GetAllFeatureProduction()>0?p.GetAllFeatureProduction():
+            GC.getBuildInfo((BuildTypes)type("BUILD_REMOVE_FOREST"))->getFeatureProduction(type("FEATURE_FOREST"));
+        n-=std::max(0,plotDistance(pl.getX(),pl.getY(),city->getX(),city->getY())-2)*5;
+        n=n*std::max(0,p.getFeatureProductionModifier()+100)/100;
+        n=n*GC.getGame().getGameSpeedInfo().getFeatureProductionPercent()/100;
+        if(pl.getTeam()!=p.getTeam())n=n*GC.getDIFFERENT_TEAM_FEATURE_PRODUCTION_PERCENT()/100;
+        return std::max(0,n)*3/2;
+    }
+    // The technology of the standard build that improves this resource, e.g. Trapping for Deer.
+    static int improveTech(int resource) {
+        for(int b=0;b<GC.getNumBuildInfos();++b) {
+            const CvBuildInfo* build=GC.getBuildInfo((BuildTypes)b);
+            const int improvement=build ? build->getImprovement() : NO_IMPROVEMENT;
+            if(improvement==NO_IMPROVEMENT)continue;
+            const CvImprovementEntry* info=GC.getImprovementInfo((ImprovementTypes)improvement);
+            if(info && !info->IsSpecificCivRequired() && info->IsImprovementResourceTrade(resource))return build->getTechPrereq();
+        }
+        return NO_TECH;
+    }
+    static bool foodResource(int resource) {
+        return resource==type("RESOURCE_SHEEP") || resource==type("RESOURCE_WHEAT") || resource==type("RESOURCE_BANANA");
+    }
+    bool ResourceBuild(int build) {return build==type("BUILD_CHM_REMOVE_RESOURCE");}
+    bool CanRemoveResource(const CvPlot& pl,int player) {
+        const TeamTypes team=GET_PLAYER((PlayerTypes)player).getTeam();
+        const ResourceTypes r=pl.getResourceType(team);
+        if(!Has(player,Chop) || r==NO_RESOURCE || pl.isWater() || pl.isCity() || (pl.isOwned() && pl.getOwner()!=player) ||
+           GC.getResourceInfo(r)->getResourceUsage()!=RESOURCEUSAGE_BONUS)return false;
+        const int tech=improveTech(r);
+        return tech==NO_TECH || GET_TEAM(team).GetTeamTechs()->HasTech((TechTypes)tech);
+    }
+    int FeatureTime(const CvPlot& pl,int build,int player,int time) {
+        const int feature=pl.getFeatureType();
+        if((feature!=type("FEATURE_JUNGLE") && feature!=type("FEATURE_MARSH")) || !Has(player,Chop) ||
+           !GC.getBuildInfo((BuildTypes)build)->isFeatureRemove(feature))return time;
+        return std::min(time,GC.getBuildInfo((BuildTypes)type("BUILD_REMOVE_FOREST"))->getFeatureTime(type("FEATURE_FOREST")));
+    }
+    int ClearProduction(const CvPlot& pl,int build,int player,const CvCity* city,int production) {
+        const int feature=pl.getFeatureType(),bonus=chopBonus(pl,player,city);
+        if(!bonus || !GC.getBuildInfo((BuildTypes)build)->isFeatureRemove(feature))return production;
+        return feature==type("FEATURE_FOREST")?bonus:feature==type("FEATURE_JUNGLE")?bonus/2:production;
+    }
+    void ClearFood(const CvPlot& pl,int player,CvCity* city) {
+        const int feature=pl.getFeatureType(),bonus=chopBonus(pl,player,city);
+        if(bonus && feature==type("FEATURE_JUNGLE"))city->changeFood(bonus-bonus/2);
+        else if(bonus && feature==type("FEATURE_MARSH"))city->changeFood(bonus);
+    }
+    // A removed resource pays 20 Food (Sheep, Wheat, Bananas) or 20 Production, plus 10 turns of
+    // every yield the plot loses, in that yield. Amounts are at Quick; unclaimed land pays half.
+    void RemoveResource(CvPlot& pl,int build,int player) {
+        if(!ResourceBuild(build))return;
+        const TeamTypes team=GET_PLAYER((PlayerTypes)player).getTeam();
+        CvCity* city=pl.getWorkingCity();
+        if(!city)city=GC.getMap().findCity(pl.getX(),pl.getY(),NO_PLAYER,team,false);
+        const int base=foodResource(pl.getResourceType())?YIELD_FOOD:YIELD_PRODUCTION;
+        int before[NUM_YIELD_TYPES];
+        for(int y=0;y<NUM_YIELD_TYPES;++y)before[y]=pl.getYield((YieldTypes)y);
+        // Unlink first, as a razed city does, so the linked city stops counting the resource
+        // toward Stone Works and Stables.
+        pl.SetResourceLinkedCity(NULL);
+        pl.setResourceType(NO_RESOURCE,0);
+        // Pastures, Camps, Plantations and Quarries need the resource. A Farm on Wheat stays.
+        const ImprovementTypes improvement=pl.getImprovementType();
+        if(improvement!=NO_IMPROVEMENT && !pl.canHaveImprovement(improvement,team))pl.setImprovementType(NO_IMPROVEMENT);
+        if(!city || city->getOwner()!=player || !Has(player,Chop))return;
+        CvPlayer& p=GET_PLAYER((PlayerTypes)player);
+        const int share=pl.getTeam()==team?100:50;
+        for(int y=0;y<NUM_YIELD_TYPES;++y) {
+            const int n=(std::max(0,before[y]-pl.getYield((YieldTypes)y))*amount(10)+(y==base?amount(20):0))*share/100;
+            if(n<=0)continue;
+            switch(y) {
+            case YIELD_FOOD:city->changeFood(n);break;
+            case YIELD_PRODUCTION:city->changeFeatureProduction(n);break;
+            case YIELD_GOLD:cash(p,n);break;
+            case YIELD_SCIENCE:science(p,n);break;
+            case YIELD_CULTURE:p.changeJONSCulture(n);break;
+            case YIELD_FAITH:p.ChangeFaith(n);break;
+            }
+        }
+    }
     void Moved(CvUnit& u) {
         Owned* s=held(u.getOwner(),CityHeal);if(!s || !landArmy(u) || !u.plot() || !u.plot()->isCity() ||
                 u.plot()->getOwner()!=u.getOwner() || !u.getDamage())return;
@@ -103,6 +188,49 @@ namespace ChmPoolSG
     }
     void Adopted(CvPlayer& p){Owned* s=held(p.GetID(),PalaceFocus);if(s)s->charges=1;}
     void Spent(CvPlayer& p){Owned* s=held(p.GetID(),SaveGold);if(s)s->lastTurn=now();}
+    // S123 Fox Apostles. The unit is a Longswordsman with a Missionary's FaithCost, charges and
+    // strength, so BNW prices it and fills its religion like a Missionary bought in that city.
+    bool Apostle(int unit) {return unit!=NO_UNIT && unit==type("UNIT_CHM_FOX_APOSTLE");}
+    static int sword(const CvPlayer& p) {return p.getCivilizationInfo().getCivilizationUnits(type("UNITCLASS_LONGSWORDSMAN"));}
+    int ApostleGold(CvCity& c) {
+        const int unit=sword(GET_PLAYER(c.getOwner())),step=GC.getGOLD_PURCHASE_VISIBLE_DIVISOR();
+        return unit==NO_UNIT ? -1 : c.GetPurchaseCost((UnitTypes)unit)/2/step*step;
+    }
+    bool CanBuyApostle(CvCity& c,int yield,bool testCost,bool testTrainable) {
+        CvPlayer& p=GET_PLAYER(c.getOwner());
+        if(yield!=YIELD_FAITH || !Has(p.GetID(),Apostles) ||
+           !c.canTrain((UnitTypes)type("UNIT_CHM_FOX_APOSTLE"),false,!testTrainable,true,true)) return false;
+        const int gold=ApostleGold(c);
+        return gold>0 && (!testCost || p.GetTreasury()->GetGold()>=gold);
+    }
+    void PayApostle(CvCity& c) {CvPlayer& p=GET_PLAYER(c.getOwner());p.GetTreasury()->ChangeGold(-ApostleGold(c));Spent(p);}
+    // Upgrades cost what a Longswordsman's would.
+    int UpgradeFrom(const CvPlayer& p,int unit) {return Apostle(unit) ? sword(p) : unit;}
+    // A Fox Apostle outlives its preaching: after its last spread, or when rival territory wears
+    // its religious strength away, it keeps fighting without a religion.
+    static void stopPreaching(CvUnit& u) {
+        CvUnitReligion* r=u.GetReligionData();
+        r->SetReligion(NO_RELIGION);r->SetSpreadsLeft(0);r->SetReligiousStrength(0);
+    }
+    bool ApostleSpent(CvUnit& u) {if(!Apostle(u.getUnitType()))return false;stopPreaching(u);return true;}
+    bool ApostleAttrition(CvUnit& u,int lossPercent) {
+        if(!Apostle(u.getUnitType()))return false;
+        CvUnitReligion* r=u.GetReligionData();
+        if(r->GetReligion()<=RELIGION_PANTHEON)return true;
+        const int left=r->GetReligiousStrength()-u.getUnitInfo().GetReligiousStrength()*lossPercent/100;
+        if(left>0)r->SetReligiousStrength(left);else stopPreaching(u);
+        return true;
+    }
+    // Like a Missionary, a Fox Apostle may enter any civilization's territory. When war breaks out,
+    // BNW ejects units that lose their right of entry before the war starts; the apostle's right to
+    // the two warring teams' land is suspended for that ejection, so it leaves like other soldiers.
+    static int bumpTeams[2]={NO_TEAM,NO_TEAM};
+    void WarBump(int team,int other){bumpTeams[0]=team;bumpTeams[1]=other;}
+    bool ApostleEntry(const CvUnit& u,int team) {
+        if(!Apostle(u.getUnitType()))return false;
+        const int mine=u.getTeam();
+        return !((mine==bumpTeams[0] && team==bumpTeams[1]) || (mine==bumpTeams[1] && team==bumpTeams[0]));
+    }
     void EndTurn(CvPlayer& p) {
         Owned* s=held(p.GetID(),SaveGold);CvCity* cap=p.getCapitalCity();
         if(s && cap && s->lastTurn!=now() && s->aux!=now()+1){s->aux=now()+1;ChmCities::GrantProduction(*cap,std::min(15,3*p.getNumCities()));}

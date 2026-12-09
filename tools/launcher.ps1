@@ -72,6 +72,9 @@ switch ($Action) {
         $encyclopedia = Join-Path $buildDir 'CHM_Encyclopedia.json'
         $encyclopediaIcons = Join-Path $buildDir 'CHM_EncyclopediaIcons.png'
         $variants = Join-Path $launcher 'assets/opencc/TSCharacters.txt'
+        $traditionalVariants = Join-Path $launcher 'assets/opencc/STCharacters.txt'
+        $translations = Join-Path $launcher 'assets/LauncherEnglish.tsv'
+        $license = Join-Path $repo 'LICENSE'
         $variantsLicense = Join-Path $launcher 'assets/opencc/LICENSE'
         $catalogArguments = @($Archive, $buildDir)
         if ($PreviousArchive) { $catalogArguments += @('--previous-archive', $PreviousArchive) }
@@ -89,7 +92,8 @@ switch ($Action) {
             "/resource:$art,campaign.jpg", "/resource:$originFile,origin.txt", "/resource:$publicPath,release-key.xml",
             "/resource:$encyclopedia,CHM_Encyclopedia.json", "/resource:$encyclopediaIcons,CHM_EncyclopediaIcons.png",
             "/resource:$variants,TSCharacters.txt",
-            "/resource:$variantsLicense,OpenCC-LICENSE")
+            "/resource:$traditionalVariants,STCharacters.txt", "/resource:$translations,LauncherEnglish.tsv",
+            "/resource:$variantsLicense,OpenCC-LICENSE", "/resource:$license,LICENSE")
         if ($PreviousArchive) {
             $previousCatalog = Join-Path $buildDir 'previous/CHM_Encyclopedia.json'
             $previousIcons = Join-Path $buildDir 'previous/CHM_EncyclopediaIcons.png'

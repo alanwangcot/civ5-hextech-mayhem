@@ -50,7 +50,7 @@ namespace ChmLauncher
         {
             var release = ReadManifest<Release>("/chm/updates/v1/latest.json");
             if (release == null || !IsBuild(release.buildId) || String.IsNullOrEmpty(release.signature))
-                throw new InvalidDataException("发布服务器返回的更新清单无效。");
+                throw new InvalidDataException(Locale.Text("发布服务器返回的更新清单无效。"));
             return release;
         }
 
@@ -64,7 +64,7 @@ namespace ChmLauncher
                 var buffer = new char[4097];
                 int length = reader.ReadBlock(buffer, 0, buffer.Length);
                 if (length == buffer.Length)
-                    throw new InvalidDataException("更新清单过大。");
+                    throw new InvalidDataException(Locale.Text("更新清单过大。"));
                 return Json.Deserialize<T>(new string(buffer, 0, length));
             }
         }
@@ -87,7 +87,7 @@ namespace ChmLauncher
                 {
                     total += read;
                     if (total > limit)
-                        throw new InvalidDataException("更新包超过下载上限。");
+                        throw new InvalidDataException(Locale.Text("更新包超过下载上限。"));
                     output.Write(buffer, 0, read);
                 }
             }
@@ -120,10 +120,10 @@ namespace ChmLauncher
                         if (relative.Length == 0)
                             continue;
                         if (relative.IndexOfAny(new[] { '\\', ':' }) >= 0)
-                            throw new InvalidDataException("更新包含无效路径。");
+                            throw new InvalidDataException(Locale.Text("更新包含无效路径。"));
                         string file = Path.GetFullPath(Path.Combine(destination, relative));
                         if (!file.StartsWith(target, StringComparison.OrdinalIgnoreCase))
-                            throw new InvalidDataException("更新文件位于 Mod 目录之外。");
+                            throw new InvalidDataException(Locale.Text("更新文件位于 Mod 目录之外。"));
                         if (relative.EndsWith("/", StringComparison.Ordinal))
                         {
                             Directory.CreateDirectory(file);
@@ -137,7 +137,7 @@ namespace ChmLauncher
                 }
             }
             if (Dlc.BuildAt(destination) != release.buildId)
-                throw new InvalidDataException("包内 Build ID 与发布版本不符，或缺少必需文件。");
+                throw new InvalidDataException(Locale.Text("包内 Build ID 与发布版本不符，或缺少必需文件。"));
         }
 
         internal static void VerifySignature(Stream input, string signature)
@@ -147,7 +147,7 @@ namespace ChmLauncher
                 key.FromXmlString(Resource("release-key.xml"));
                 if (!key.VerifyData(input, Convert.FromBase64String(signature),
                     HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1))
-                    throw new InvalidDataException("更新文件签名无效。");
+                    throw new InvalidDataException(Locale.Text("更新文件签名无效。"));
             }
         }
 
@@ -219,7 +219,7 @@ namespace ChmLauncher
             {
                 RecoverSwap();
                 if (Updates.IsOlder(release.buildId, Current) || Updates.IsOlder(release.buildId, Previous))
-                    throw new InvalidOperationException("远端版本比本机已取得的版本更早。可使用当前包启动。");
+                    throw new InvalidOperationException(Locale.Text("远端版本比本机已取得的版本更早。可使用当前包启动。"));
                 DeleteOwnedDirectory(stage);
                 Directory.CreateDirectory(stage);
                 try
@@ -244,7 +244,7 @@ namespace ChmLauncher
                 RecoverSwap();
                 RequireChmTarget();
                 if (Previous == null)
-                    throw new InvalidOperationException("没有可恢复的上一版。");
+                    throw new InvalidOperationException(Locale.Text("没有可恢复的上一版。"));
                 SwitchTo(previous);
             }
         }
@@ -303,21 +303,21 @@ namespace ChmLauncher
         {
             Steam.RequireGameClosed(Root);
             if (!migrateLegacy && Steam.HasLegacyMsi())
-                throw new InvalidOperationException("检测到旧版 Hextech Mayhem MSI，请从启动器确认迁移后重试。");
+                throw new InvalidOperationException(Locale.Text("检测到旧版 Hextech Mayhem MSI，请从启动器确认迁移后重试。"));
             foreach (string directory in new[] { Root, Path.Combine(Root, "Assets"),
                 Path.GetDirectoryName(active), active, work, previous, displaced, stage })
                 RequireNormalDirectory(directory);
             Directory.CreateDirectory(work);
             var file = Path.Combine(work, "operation.lock");
             if (File.Exists(file) && (File.GetAttributes(file) & FileAttributes.ReparsePoint) != 0)
-                throw new IOException("启动器的操作记录路径无效。");
+                throw new IOException(Locale.Text("启动器的操作记录路径无效。"));
             return new FileStream(file, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
         }
 
         private void RequireChmTarget()
         {
             if (Exists && !IsChm(active))
-                throw new InvalidOperationException("目标目录无法识别为 Hextech Mayhem。请检查 " + active);
+                throw new InvalidOperationException(Locale.Text("目标目录无法识别为 Hextech Mayhem。请检查 {0}", active));
         }
 
         private void SwitchTo(string incoming)
@@ -348,7 +348,7 @@ namespace ChmLauncher
                 return;
             }
             if (Current == null)
-                throw new IOException("请检查当前 Mod 与待恢复目录 " + displaced);
+                throw new IOException(Locale.Text("请检查当前 Mod 与待恢复目录 {0}", displaced));
             if (!File.Exists(Path.Combine(displaced, Marker)))
             {
                 Directory.Move(displaced, Path.Combine(work, "original-" + Guid.NewGuid().ToString("N")));
@@ -365,7 +365,7 @@ namespace ChmLauncher
             foreach (string file in Directory.GetFiles(source))
             {
                 if ((File.GetAttributes(file) & FileAttributes.ReparsePoint) != 0)
-                    throw new IOException("旧版 Mod 包含链接，请先手工备份。");
+                    throw new IOException(Locale.Text("旧版 Mod 包含链接，请先手工备份。"));
                 File.Copy(file, Path.Combine(target, Path.GetFileName(file)));
             }
             foreach (string child in Directory.GetDirectories(source))
@@ -387,7 +387,7 @@ namespace ChmLauncher
         private static void RequireNormalDirectory(string directory)
         {
             if (Directory.Exists(directory) && (File.GetAttributes(directory) & FileAttributes.ReparsePoint) != 0)
-                throw new IOException("启动器无法修改链接目录 " + directory);
+                throw new IOException(Locale.Text("启动器无法修改链接目录 {0}", directory));
         }
     }
 }

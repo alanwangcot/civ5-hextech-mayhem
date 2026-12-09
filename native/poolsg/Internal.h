@@ -21,13 +21,13 @@ namespace ChmPoolSG
         Gate,Medic,Escape,Salvage,Aim,Aid,Supply,Eyes,Collection,Ribbon,CatchUp,Shop,Jobs,
         Mentor,News,Banquet,Haul,Open,Postcards,Quiet,Fallow,Export,Lessons,Parade,Boundary,
         Sale,Siege,Inventory,Issues,Shelter,Medals,Home,Insurance,Lumber,Upgrade,Archive,
-        Studies,Empty,Brief,Roads,Welcome,
+        Studies,Empty,Brief,Roads,Welcome,Apostles,
         Buy=479,UniqueOrder,LandDeal,Withdraw,Rest,Worker,Footnote,Swap,RemovedBaton,Underdog,
         Assist,Shield,PromotionHeal,CityHeal,Swords,RoadBuild,PalaceFocus,DraftGold,NewCity,
         Relocate,National,PalaceScientist,OneTile,Child,FirstPromote,Defense,Bombard,
         FourthRing,RemovedDelivery,SaveGold,RemovedRadar,Masters,Meet,Unarmed,Library,
         LocalDelivery,Exchange,Spy,Writings,RemovedCurator,Rebase,SiegeLock,Isolate,
-        Rebuild,Joint,Avoid,Seats,Delegates,PeaceTreaty,Office };
+        Rebuild,Joint,Avoid,Seats,Delegates,PeaceTreaty,Office,Chop };
     inline int amount(int quick) {return ChmEffects::SpeedAmount(quick);}
     inline int now() {return GC.getGame().getElapsedGameTurns();}
     inline bool first(Owned& s,int key) {

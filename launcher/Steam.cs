@@ -117,7 +117,7 @@ namespace ChmLauncher
         {
             using (var game = GameProcess(root))
                 if (game != null)
-                    throw new InvalidOperationException("请先退出文明 5，再修改 Mod。");
+                    throw new InvalidOperationException(Locale.Text("请先退出文明 5，再修改 Mod。"));
         }
 
         [DllImport("msi.dll", CharSet = CharSet.Unicode)]
@@ -135,7 +135,7 @@ namespace ChmLauncher
                 if (result == 259)
                     return products;
                 if (result != 0)
-                    throw new InvalidOperationException("无法查询旧版 MSI 的登记，Windows 错误 " + result + "。");
+                    throw new InvalidOperationException(Locale.Text("无法查询旧版 MSI 的登记，Windows 错误 {0}。", result));
                 products.Add(product.ToString());
             }
         }
@@ -161,8 +161,8 @@ namespace ChmLauncher
                 }
             }
             if (HasLegacyMsi())
-                throw new InvalidOperationException("旧版尚未卸载（Windows Installer 代码 " + code +
-                    "）。如果取消了 Windows 授权，可再点一次重试。");
+                throw new InvalidOperationException(Locale.Text(
+                    "旧版尚未卸载（Windows Installer 代码 {0}）。如果取消了 Windows 授权，可再点一次重试。", code));
         }
 
         public static string LegacyGameDirectory()

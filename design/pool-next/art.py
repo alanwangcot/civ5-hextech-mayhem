@@ -29,7 +29,7 @@ def art_for(proposals):
         for number, ref in enumerate(icons.split(), start=62 if prefix=="G" else 61):
             refs[f"{prefix}{number}"] = ref
     for p in proposals:
-        if p["review"]!=p["code"]: refs[p["code"]]=refs.pop(p["review"])
+        if p["review"]!=p["code"] and "art" not in p: refs[p["code"]]=refs.pop(p["review"])
     refs.update({p["code"]:p["art"] for p in proposals if "art" in p})
     assert refs.keys() == {p["code"] for p in proposals}
     # A reused illustration can depict the right object but belong to an unrelated

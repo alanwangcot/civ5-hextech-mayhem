@@ -6,9 +6,12 @@ namespace ChmLauncher
 {
     internal sealed partial class Launcher
     {
+        private Label wordmark;
+        private readonly Font englishWordmark = Brand.Type(21, true);
+        private Font chineseWordmark;
+
         private void CreateHome()
         {
-            Text = Brand.Name;
             StartPosition = FormStartPosition.CenterScreen;
             Brand.StyleWindow(this);
             MinimumSize = new Size(912, 590);
@@ -32,11 +35,11 @@ namespace ChmLauncher
             content.RowStyles.Add(new RowStyle(SizeType.Absolute, 55));
             right.Controls.Add(content);
             var heading = Grid(3, 1);
-            heading.ColumnStyles[0] = new ColumnStyle(SizeType.Absolute, 166);
+            heading.ColumnStyles[0] = new ColumnStyle(SizeType.Absolute, 194);
             heading.ColumnStyles[1] = new ColumnStyle(SizeType.Percent, 100);
             heading.ColumnStyles[2] = new ColumnStyle(SizeType.Absolute, 122);
             heading.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            heading.Controls.Add(Brand.Caption("联机启动", 23, Brand.Text, true), 0, 0);
+            heading.Controls.Add(HomeCaption("联机启动", 22, Brand.Text, true), 0, 0);
             var update = new Panel { Dock = DockStyle.Fill, Margin = new Padding(0, 7, 8, 7) };
             launcherVersion.Dock = DockStyle.Fill;
             launcherVersion.TextAlign = ContentAlignment.MiddleRight;
@@ -54,11 +57,11 @@ namespace ChmLauncher
             content.Controls.Add(CreateVersions(), 0, 1);
             content.Controls.Add(CreatePlayActions(), 0, 2);
             content.Controls.Add(CreateVersionActions(), 0, 3);
-            content.Controls.Add(Brand.Caption("联机玩家须使用相同版本。", 9, Brand.Muted), 0, 4);
+            content.Controls.Add(HomeCaption("联机玩家须使用相同版本。", 9, Brand.Muted), 0, 4);
             content.Controls.Add(new Panel {
                 Height = 1, Dock = DockStyle.Top, Margin = new Padding(0, 9, 0, 0), BackColor = Brand.Line
             }, 0, 5);
-            content.Controls.Add(Brand.Caption("管理与支持", 13, Brand.Text, true), 0, 6);
+            content.Controls.Add(HomeCaption("管理与支持", 13, Brand.Text, true), 0, 6);
             content.Controls.Add(CreateTools(), 0, 7);
             content.Controls.Add(CreateDirectory(), 0, 8);
             content.Controls.Add(CreateReportActions(), 0, 9);
@@ -66,7 +69,7 @@ namespace ChmLauncher
             AcceptButton = play;
         }
 
-        private static Control CreateCampaign()
+        private Control CreateCampaign()
         {
             var panel = new CampaignArt { Dock = DockStyle.Fill, Margin = Padding.Empty, Padding = new Padding(30) };
             var mark = Grid(1, 4);
@@ -81,11 +84,10 @@ namespace ChmLauncher
                 AccessibleName = "海斗水晶徽记"
             };
             mark.Controls.Add(emblem, 0, 0);
-            mark.Controls.Add(Brand.Caption("文明海斗", 31, Brand.Text, true), 0, 1);
-            var english = Brand.Caption("HEXTECH MAYHEM", 11, Brand.Gold, true);
-            english.Font = new Font("Segoe UI Semibold", 11, FontStyle.Regular);
-            mark.Controls.Add(english, 0, 2);
-            mark.Controls.Add(Brand.Caption("文明 V 联机模组", 10, Brand.Muted), 0, 3);
+            wordmark = HomeCaption("文明海斗", 31, Brand.Text, true);
+            chineseWordmark = wordmark.Font;
+            mark.Controls.Add(wordmark, 0, 1);
+            mark.Controls.Add(HomeCaption("文明 V 联机模组", 10, Brand.Muted), 0, 2);
             mark.BackColor = Color.Transparent;
             panel.Controls.Add(mark);
             return panel;
@@ -111,7 +113,7 @@ namespace ChmLauncher
             return card;
         }
 
-        private static Control VersionCell(string title, Label value, Color color)
+        private Control VersionCell(string title, Label value, Color color)
         {
             var cell = Grid(1, 2);
             cell.Padding = new Padding(15, 12, 10, 8);
@@ -123,7 +125,7 @@ namespace ChmLauncher
             value.Dock = DockStyle.Fill;
             value.TextAlign = ContentAlignment.MiddleLeft;
             value.Margin = Padding.Empty;
-            cell.Controls.Add(Brand.Caption(title, 9, Brand.Muted), 0, 0);
+            cell.Controls.Add(HomeCaption(title, 9, Brand.Muted), 0, 0);
             cell.Controls.Add(value, 0, 1);
             return cell;
         }
@@ -183,7 +185,7 @@ namespace ChmLauncher
             path.ColumnStyles[1].Width = 76;
             path.RowStyles.Add(new RowStyle(SizeType.Absolute, 25));
             path.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            path.Controls.Add(Brand.Caption("Steam 游戏目录", 9, Brand.Muted, true), 0, 0);
+            path.Controls.Add(HomeCaption("Steam 游戏目录", 9, Brand.Muted, true), 0, 0);
             game.Font = Brand.Type(9);
             game.ForeColor = Brand.Text;
             game.AutoEllipsis = true;
@@ -192,7 +194,6 @@ namespace ChmLauncher
             game.Margin = new Padding(0, 0, 8, 0);
             game.UseMnemonic = false;
             Brand.StyleButton(locate, foreground: Brand.Aqua);
-            locate.AccessibleName = "选择 Steam 游戏目录";
             locate.Dock = DockStyle.Fill;
             locate.Margin = new Padding(2, 2, 0, 3);
             path.Controls.Add(game, 0, 1);
@@ -202,16 +203,35 @@ namespace ChmLauncher
 
         private Control CreateReportActions()
         {
-            var tools = Grid(2, 1);
+            var tools = Grid(4, 1);
+            tools.ColumnStyles[0] = new ColumnStyle(SizeType.Percent, 100);
+            tools.ColumnStyles[1] = new ColumnStyle(SizeType.Absolute, 125);
+            tools.ColumnStyles[2] = new ColumnStyle(SizeType.Absolute, 110);
+            tools.ColumnStyles[3] = new ColumnStyle(SizeType.Absolute, 63);
             tools.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             Brand.StyleToggle(automatic);
             automatic.Anchor = AnchorStyles.Left;
             Brand.StyleButton(retry, foreground: Brand.Aqua);
             retry.Anchor = AnchorStyles.Right;
-            retry.Size = new Size(122, 28);
-            retry.Margin = Padding.Empty;
+            retry.Size = new Size(117, 28);
+            retry.Margin = new Padding(0, 0, 8, 0);
+            languagePicker.Font = Brand.Type(9.5F);
+            languagePicker.BackColor = Brand.Panel;
+            languagePicker.ForeColor = Brand.Text;
+            languagePicker.FlatStyle = FlatStyle.Flat;
+            languagePicker.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            languagePicker.Margin = new Padding(0, 0, 8, 0);
+            languagePicker.Items.AddRange(Locale.LanguageNames);
+            repository.Dock = DockStyle.Fill;
+            repository.TextAlign = ContentAlignment.MiddleRight;
+            repository.Margin = Padding.Empty;
+            repository.Font = Brand.Type(9.5F, true);
+            repository.ActiveLinkColor = Brand.Gold;
+            repository.VisitedLinkColor = Brand.Aqua;
             tools.Controls.Add(automatic, 0, 0);
             tools.Controls.Add(retry, 1, 0);
+            tools.Controls.Add(languagePicker, 2, 0);
+            tools.Controls.Add(repository, 3, 0);
             return tools;
         }
 
@@ -229,11 +249,42 @@ namespace ChmLauncher
             status.AutoEllipsis = true;
             status.Padding = new Padding(6, 0, 0, 0);
             status.UseMnemonic = false;
-            status.Text = "正在读取 Steam 游戏与发布版本…";
+            SetStatus("正在读取 Steam 游戏与发布版本…");
             status.TextChanged += delegate { tips.SetToolTip(status, status.Text); };
             block.Controls.Add(status);
             block.Controls.Add(strip);
             return block;
+        }
+
+        private Label HomeCaption(string key, float size, Color color, bool bold = false)
+        {
+            var label = Brand.Caption("", size, color, bold);
+            homeLabels.Add(label, key);
+            return label;
+        }
+
+        private void ApplyHomeLanguage()
+        {
+            Text = Locale.Text(Brand.Name);
+            foreach (var label in homeLabels)
+                label.Key.Text = Locale.Text(label.Value);
+            wordmark.Font = Locale.Language == Locale.English ? englishWordmark : chineseWordmark;
+            current.Text = Locale.Text("使用已装版本");
+            restore.Text = Locale.Text("恢复上一版");
+            remove.Text = Locale.Text("移除模组");
+            copy.Text = Locale.Text("复制版本号");
+            pin.Text = Locale.Text("固定当前版本");
+            automatic.Text = Locale.Text("自动发送崩溃日志");
+            locate.Text = Locale.Text("更改");
+            locate.AccessibleName = Locale.Text("选择 Steam 游戏目录");
+            report.Text = Locale.Text("报告问题");
+            retry.Text = Locale.Text("重试发送报告");
+            encyclopedia.Text = Locale.Text("海克斯百科");
+            launcherVersion.Text = Locale.Text("启动器 {0}", Brand.Version);
+            languagePicker.AccessibleName = Locale.Text("语言");
+            languagePicker.SelectedIndex = Array.IndexOf(Locale.Languages, Locale.Language);
+            tips.SetToolTip(repository, Brand.Repository);
+            SetStatus(statusKey, statusValues);
         }
 
         private static TableLayoutPanel Grid(int columns, int rows)

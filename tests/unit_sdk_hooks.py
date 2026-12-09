@@ -70,9 +70,10 @@ def write_unit_hooks(sdk, scratch):
     pool.extend(extract(combat,sig) for sig in ("static bool land(", "static bool melee(", "static bool major(", "static bool beside(", "bool noRetaliation(", "int cityDamage(", "void endTurn(", "void experience("))
     events=(ROOT/"native/poolp/PoolPEvents.cpp").read_text()
     pool.extend(extract(events,sig) for sig in ("static bool claimCity(", "int trade("))
-    pool.extend(extract(economy,sig) for sig in ("void placeWork(", "void builtWonder(", "void razed("))
+    pool.extend(extract(economy,sig) for sig in ("void placeWork(", "void builtWonder(", "void razed(", "int sprawlCities("))
     yields=(ROOT/"native/poolp/PoolPYields.cpp").read_text()
-    pool.extend(extract(yields,sig) for sig in ("static int sinceMoved(", "static int wonderYields(", "int centerYield("))
+    pool.extend(extract(yields,sig) for sig in ("static int sinceMoved(", "static int wonderYields(", "int centerYield(",
+                                               "static int zoningYield(", "int plotYield("))
     (scratch/"PoolCombatRules.inc").write_text("\n".join(pool))
 
     travel = ["inline " + method("CvUnit.cpp", sig) for sig in (
@@ -110,7 +111,7 @@ def write_unit_hooks(sdk, scratch):
                  "inline " + method("CvPlot.cpp", "void CvPlot::updateYield(")]
     improvement = method("CvPlot.cpp", "int CvPlot::calculateImprovementYieldChange(")
     start = improvement.index("iYield = pImprovement->GetYieldChange(eYield);")
-    plot_code.append("inline int CvPlot::calculateImprovementYieldChange(int eImprovement,int eYield,int) {\n"
+    plot_code.append("inline int CvPlot::calculateImprovementYieldChange(int eImprovement,int eYield,int) const {\n"
                      "int iYield=0;auto pImprovement=GC.getImprovementInfo(eImprovement);\n"
                      + improvement[start:improvement.index("\n\n",start)] + "\nreturn iYield;\n}")
     calc = method("CvPlot.cpp", "int CvPlot::calculateYield(")

@@ -8,7 +8,9 @@ TIERS = ('S', 'G', 'P')
 RETIRED = {'G87','G107','G109','G118'}
 # Cards that changed tier show a code of their new tier. The card ID still follows the review code, so saves keep working.
 RECODED = {'S106':'G130','P109':'G131','P110':'G132','P130':'G133','P132':'G129',
-           'G101':'S121','G104':'S122','G103':'P139','G120':'P140'}
+           'G101':'S121','G104':'S122','G103':'P139','G120':'P140',
+           # A later addition whose review code a recoded card already shows takes the next free code.
+           'G129':'G134','P139':'P141','P140':'P142','S121':'S123'}
 
 
 def read(name):

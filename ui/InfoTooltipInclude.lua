@@ -14,3 +14,4 @@ else
     include("CHMStockInfoTooltip")
 end
 include("CHMCityYieldTooltips")
+include("CHMUnitTooltips")

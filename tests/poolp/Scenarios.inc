@@ -19,6 +19,15 @@ static void poolEconomyAndArmy() {
     CvCity& nearOld=found(p,2,8,false);
     CvCity& nearNew=found(p,3,2,false);
     CvCity& distant=found(p,4,18,false);
+    givePool(p,ChmPoolP::Breadwinner);
+    CvPlot ring;ring.owner=0;ring.index=6;ring.working=&capital;
+    assert(!ring.worked && ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_FOOD)==1 &&
+           ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_PRODUCTION)==1);
+    ring.working=&nearOld;assert(!ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_FOOD));
+    ring.working=&capital;ring.index=7;assert(!ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_FOOD));
+    capital.capital=false;nearOld.capital=true;ring.working=&nearOld;
+    assert(ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_FOOD)==1);
+    capital.capital=true;nearOld.capital=false;
     int warrior=stockArmy(p),building=GC.getInfoTypeForString("BUILDING_GRANARY");
     givePool(p,ChmPoolP::Migration);givePool(p,ChmPoolP::Citizen);
     capital.population=24;capital.unit=warrior;capital.production=0;
@@ -54,6 +63,14 @@ static void poolEconomyAndArmy() {
     assert(ChmPoolP::researchCost(0,10000,5,5)==10500);
     assert(ChmPoolP::researchCost(0,10000,5,20)==11000);
     assert(ChmPoolP::researchCost(1,10000,5,20)==12000);
+    // Infinite City Sprawl halves each additional city's increase; with Home Rule, one sixth.
+    givePool(players[1],ChmPoolP::Sprawl);
+    assert(ChmPoolP::researchCost(1,10000,5,5)==10500 && ChmPoolP::researchCost(1,10000,5,20)==11250);
+    assert(ChmPoolP::sprawlCities(p,5)==5);
+    givePool(p,ChmPoolP::Sprawl);
+    assert(ChmPoolP::researchCost(0,10000,5,20)==10750);
+    // National wonders count at most 3 cities.
+    assert(ChmPoolP::sprawlCities(p,2)==2 && ChmPoolP::sprawlCities(p,5)==3);
 
     givePool(p,ChmPoolP::Freight);givePool(p,ChmPoolP::Mileage).cityCredits[3]=1;
     TradeConnection route={0,0,0,15,0};route.m_eConnectionType=TRADE_CONNECTION_INTERNATIONAL;

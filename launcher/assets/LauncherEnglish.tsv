@@ -1,0 +1,160 @@
+# Simplified Chinese source text and English translation, separated by one tab.
+EXE 不是文明海斗启动器。	This EXE is not the Hextech Mayhem launcher.
+Mod 版本：{0}	Mod version: {0}
+Steam 游戏目录	Steam game folder
+Steam 游戏目录未找到	Steam game folder not found
+ZIP 文件|*.zip	ZIP files|*.zip
+[已隐藏]	[redacted]
+{0} / {1} 张海克斯	{0} / {1} augments
+{0} 张海克斯	{0} augments
+{0}可能抽取	Available in {0}
+上传失败。报告已保存到 {0}	Upload failed. Report saved to {0}
+不限局规	Any rules
+使用已装版本	Play installed version
+全部品级	All tiers
+全部抽取轮次	All draft rounds
+全部效果分类	All categories
+军事与机动	Military & Mobility
+其他	Other
+包内 Build ID 与发布版本不符，或缺少必需文件。	The package build ID differs from the release, or a required file is missing.
+卡文版本 {0}	Catalog build {0}
+卡牌效果 · 快速速度	Effects · Quick speed
+卸载旧版	Uninstall old version
+原启动器尚未退出。	The old launcher is still running.
+发布服务器返回的更新清单无效。	The server returned an invalid update manifest.
+发布源当前版本较早。可使用当前版本启动。	The server offers an older version. You can play the installed version.
+发送给维护者	Send report
+取消	Cancel
+可以尝试较短的关键词，或调整筛选条件。	Try a shorter search term or adjust the filters.
+可安装最新发布的版本。	A new build is available.
+启动器 EXE 的版本与更新清单不符。	The launcher version does not match the update manifest.
+启动器 {0}	Launcher {0}
+启动器会先备份旧模组，再自动卸载旧版并继续。Windows 请求授权时请选择「是」。	The launcher backs up the old mod before uninstalling it. Select Yes if Windows asks for permission.
+启动器已经打开。	The launcher is already open.
+启动器操作参数无效。	The launcher command is invalid.
+启动器无法修改链接目录 {0}	The launcher cannot modify the linked folder {0}
+启动器更新参数无效。	The launcher update command is invalid.
+启动器更新失败。{0}	Launcher update failed. {0}
+启动器更新检查失败。{0}	Could not check for launcher updates. {0}
+启动器更新清单无效。	The launcher update manifest is invalid.
+启动器的操作记录路径无效。	The launcher operation log path is invalid.
+启动固定版本	Play pinned version
+启动游戏	Play
+品级	Tier
+固定当前版本	Pin installed version
+复制版本号	Copy build ID
+安装完成后将自动通过 Steam 启动。	The game will start through Steam after installation.
+安装最新版并启动	Install latest and play
+导出 ZIP	Export ZIP
+导出报告	Export report
+尚未检测到游戏。请检查 Steam 的启动或 DirectX 选项。	Game not detected yet. Check Steam and its DirectX selection.
+局规要求	Game rules
+外交与探索	Diplomacy & Exploration
+城市与地块	Cities & Terrain
+崩溃报告仍在本机，下次打开启动器时重试。	The crash report is saved locally and will retry next time.
+已发送报告 {0}	Report sent: {0}
+已取消管理员授权。	Administrator approval was cancelled.
+已复制本机版本 {0}。	Copied the installed build ID {0}.
+已安装相同或更新的启动器版本。	The same or a newer launcher version is already installed.
+已导出报告到 {0}	Report exported to {0}
+已恢复并固定版本 {0}。	Restored and pinned build {0}.
+已是最新版，可通过 Steam 启动。	Up to date. Ready to play through Steam.
+已移除 Mod，可以从 Steam 启动原版。	Mod removed. You can play the base game through Steam.
+已选择游戏目录。	Game folder selected.
+恢复上一版	Restore previous
+找不到可读取的海克斯图鉴。	Could not read an augment catalog.
+找不到对应的 Steam 文明 5 安装。	Could not find the matching Steam installation of Civilization V.
+报告服务返回了无效回执。	The report server returned an invalid receipt.
+报告超过 5 MiB。	The report exceeds 5 MiB.
+报告问题	Report a problem
+抽取轮次	Draft round
+接收的报告保留 30 天。	Received reports are kept for 30 days.
+接管现有 Mod	Manage existing mod
+搜索海克斯名称、编号或效果	Search by name, ID or effect
+效果分类	Category
+文明 5 崩溃后自动向 CHM 维护者发送本次的 Lua 和数据库日志、版本号和异常模块。	After a Civilization V crash, send this session's Lua and database logs, build ID and faulting module to the maintainers.
+文明 V 联机模组	Civilization V multiplayer mod
+文明海斗	Hextech Mayhem
+文明海斗启动器	Hextech Mayhem Launcher
+无局规要求	No rule requirement
+无法保存语言设置。{0}	Could not save the language setting. {0}
+无法打开 GitHub。{0}	Could not open GitHub. {0}
+无法查询旧版 MSI 的登记，Windows 错误 {0}。	Could not look up the older MSI installation. Windows error {0}.
+无法读取最新崩溃转储。	Could not read the latest crash dump.
+旧版 Mod 包含链接，请先手工备份。	The old mod contains links. Back it up manually first.
+旧版尚未卸载（Windows Installer 代码 {0}）。如果取消了 Windows 授权，可再点一次重试。	The old version is still installed (Windows Installer code {0}). If Windows approval was cancelled, try again.
+旧设置无法读取，已使用默认设置。	Could not read the settings. Using defaults.
+更改	Change
+更新包含无效路径。	The update contains an invalid path.
+更新包超过下载上限。	The update exceeds the download limit.
+更新文件位于 Mod 目录之外。	An update file is outside the mod directory.
+更新文件签名无效。	The update signature is invalid.
+更新清单过大。	The update manifest is too large.
+最新发布	Latest release
+最新崩溃转储是空文件。	The latest crash dump is empty.
+最新崩溃转储超过 4 MiB，无法附加。	The latest crash dump exceeds the 4 MiB attachment limit.
+最新转储 {0}	Latest dump: {0}
+未安装	Not installed
+未完成 Mod 操作。	The mod operation did not finish.
+未找到文明 5 的崩溃转储。	No Civilization V crash dump found.
+本机已装	Installed build
+本次报告没有可用的游戏日志。	No game logs are available for this report.
+检测到旧版 Hextech Mayhem MSI，请从启动器确认迁移后重试。	An older Hextech Mayhem MSI is installed. Confirm migration in the launcher and try again.
+检测到用旧版安装程序（MSI）安装的模组：	An older MSI installation was found:
+棱彩	Prismatic
+正在下载 {0}…	Downloading {0}…
+正在发送崩溃日志…	Sending crash logs…
+正在发送诊断报告…	Sending diagnostic report…
+正在备份并卸载旧版…	Backing up and uninstalling the old version…
+正在安装 {0}…	Installing {0}…
+正在检查更新…	Checking for updates…
+正在读取 Steam 游戏与发布版本…	Checking Steam and release versions…
+正在验证更新包并迁移旧版…	Verifying the package and migrating the old version…
+没有可恢复的上一版。	There is no previous version to restore.
+没有完整的 Mod 可以启动。	There is no complete mod installation to launch.
+没有找到匹配的海克斯	No matching augments
+海克斯卡文条目不完整。	The augment catalog entry is incomplete.
+海克斯搜索结果	Augment search results
+海克斯效果	Augment effects
+海克斯百科	Encyclopedia
+海克斯百科 · 文明海斗	Augment Encyclopedia · Hextech Mayhem
+海斗水晶徽记	Hextech Mayhem emblem
+游戏会话已结束。{0}	The game session ended. {0}
+游戏已退出。	The game has closed.
+游戏日志见下方预览。	The preview below shows the game logs.
+游戏运行中 {0}	Game running  {0}
+游戏运行中 {0}（无法写入日志设置）	Game running  {0} (log settings could not be saved)
+现有 HextechMayhem 目录将先移到游戏目录下的 .chm-launcher，再安装发布版。	The existing HextechMayhem folder will move to .chm-launcher before the released version is installed.
+白银	Silver
+科研与文化	Science & Culture
+目标目录无法识别为 Hextech Mayhem。请检查 {0}	This folder was not recognized as Hextech Mayhem. Check {0}
+移除模组	Remove mod
+第 {0} 各轮	Rounds {0}
+第 {0} 轮	Round {0}
+等待 Steam 启动游戏…	Waiting for Steam to start the game…
+等待 Steam 启动游戏…（无法写入日志设置）	Waiting for Steam to start the game. Log settings could not be saved.
+管理与支持	Manage and support
+经济与生产	Economy & Production
+联机启动	Multiplayer
+联机玩家须使用相同版本。	All multiplayer seats must use the same build.
+自动发送崩溃日志	Auto-send crash logs
+补充复现步骤（可选）	Steps to reproduce (optional)
+该目录未关联到 Steam 中的文明 5 与《美丽新世界》。	This folder does not match a Steam installation of Civilization V with Brave New World.
+语言	Language
+请先在 Steam 安装文明 5 和《美丽新世界》。	Install Civilization V and Brave New World through Steam first.
+请先退出文明 5，再修改 Mod。	Close Civilization V before changing the mod.
+请先退出文明 5，再重启更新启动器。	Close Civilization V before restarting to update the launcher.
+请关闭其他启动器窗口后重试。	Close the other launcher windows and try again.
+请检查当前 Mod 与待恢复目录 {0}	Check the current mod and recovery folder {0}
+请选择 Steam「浏览本地文件」打开的文明 5 目录。	Choose the Civilization V folder opened by Steam's Browse local files command.
+远端版本比本机已取得的版本更早。可使用当前包启动。	The server offers an older release. You can play the installed build.
+连接更新服务器失败。已安装的版本仍可启动。	Could not reach the update server. You can still play the installed version.
+选择 Steam 游戏目录	Select Steam game folder
+重启更新 {0}	Restart for {0}
+重置条件	Reset filters
+重试发送报告	Retry upload
+附带崩溃转储（可能含有游戏运行时的内存数据）	Include crash dump (may contain memory from the game session)
+须允许核武器	Requires nukes
+须启用城邦	Requires city-states
+须启用蛮族	Requires barbarians
+黄金	Gold

@@ -1,11 +1,8 @@
 using System;
-using System.Collections.Generic;
 using System.Drawing;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Text;
 
 namespace ChmLauncher
 {
@@ -16,11 +13,53 @@ namespace ChmLauncher
         private const string PreviousFileName = "CHM_Encyclopedia.previous.json";
         private const string PreviousIconsName = "CHM_EncyclopediaIcons.previous.png";
         public static readonly string[] Tiers = { "白银", "黄金", "棱彩" };
+        private static readonly string[] CategoryNames = {
+            "全部效果分类", "经济与生产", "城市与地块", "科研与文化", "军事与机动", "外交与探索", "其他"
+        };
         public string buildId { get; set; }
         public int iconSize { get; set; }
         public Card[] cards { get; set; }
         internal Image Icons { get; private set; }
+        internal bool HasEnglish { get { return cards.All(card => card.effects.All(effect =>
+            !String.IsNullOrEmpty(effect.english))); } }
         internal enum Rules { Any, Unrestricted, Barbarians, CityStates, Nukes }
+        internal enum Category { Any, Economy, Cities, Science, Military, Diplomacy, Other }
+
+        internal static string CategoryLabel(Category category)
+        {
+            return Locale.Text(CategoryNames[(int)category]);
+        }
+
+        private static Category CategoryOf(string family)
+        {
+            switch (Locale.SearchForm(family ?? String.Empty))
+            {
+                case "国库":
+                case "生产":
+                    return Category.Economy;
+                case "城市":
+                case "地块":
+                case "成长":
+                case "奇观":
+                    return Category.Cities;
+                case "科研":
+                case "文化":
+                case "信仰":
+                case "伟人":
+                    return Category.Science;
+                case "战斗":
+                case "机动":
+                case "征兵":
+                case "核子计画":
+                case "核子计划":
+                    return Category.Military;
+                case "外交":
+                case "探索":
+                    return Category.Diplomacy;
+                default:
+                    return Category.Other;
+            }
+        }
 
         public static EncyclopediaCatalog Open(Dlc dlc)
         {
@@ -38,7 +77,8 @@ namespace ChmLauncher
                     {
                         using (var stream = File.OpenRead(dlc.EncyclopediaIcons))
                             local.LoadIcons(stream);
-                        return local;
+                        if (local.HasEnglish)
+                            return local;
                     }
                 }
                 catch (IOException) { }
@@ -64,6 +104,8 @@ namespace ChmLauncher
                             using (var icons = assembly.GetManifestResourceStream(PreviousIconsName) ??
                                 assembly.GetManifestResourceStream(IconsName))
                                 previous.LoadIcons(icons);
+                            if (local != null)
+                                local.Dispose();
                             return previous;
                         }
                     }
@@ -71,6 +113,8 @@ namespace ChmLauncher
             }
             if (local != null && local.buildId != builtIn.buildId)
                 return local; // A previously published text-only catalog still matches its installed game.
+            if (local != null)
+                local.Dispose();
             using (var stream = assembly.GetManifestResourceStream(IconsName))
                 builtIn.LoadIcons(stream);
             return builtIn;
@@ -106,18 +150,18 @@ namespace ChmLauncher
             var catalog = Updates.Json.Deserialize<EncyclopediaCatalog>(reader.ReadToEnd());
             if (catalog == null || String.IsNullOrWhiteSpace(catalog.buildId) || catalog.cards == null ||
                 catalog.cards.Length == 0)
-                throw new InvalidDataException("找不到可读取的海克斯图鉴。");
+                throw new InvalidDataException(Locale.Text("找不到可读取的海克斯图鉴。"));
             foreach (var card in catalog.cards)
                 card.Prepare();
             return catalog;
         }
 
-        public Card[] Find(string query, int tier, string family, int round, Rules rules)
+        public Card[] Find(string query, int tier, Category category, int round, Rules rules)
         {
-            string normalized = ChineseText.SearchForm(query.Trim());
+            string normalized = Locale.SearchForm(query.Trim());
             string[] terms = normalized.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
             return cards.Where(card => (tier < 0 || card.tier == tier) &&
-                (family == null || card.family == family) &&
+                (category == Category.Any || card.EffectCategory == category) &&
                 (round == 0 || card.EligibleRounds.Contains(round)) && card.Matches(rules) &&
                 terms.All(term => card.SearchText.IndexOf(term, StringComparison.Ordinal) >= 0))
                 .OrderByDescending(card => card.code == normalized || card.SearchName == normalized ||
@@ -132,6 +176,7 @@ namespace ChmLauncher
             public string name { get; set; }
             public string english { get; set; }
             public string family { get; set; }
+            public string englishFamily { get; set; }
             public int? icon { get; set; }
             public bool barbarians { get; set; }
             public bool cityStates { get; set; }
@@ -140,6 +185,9 @@ namespace ChmLauncher
             internal string SearchName { get; private set; }
             internal string SearchText { get; private set; }
             internal int[] EligibleRounds { get; private set; }
+            internal Category EffectCategory { get; private set; }
+            internal string NameLabel { get { return Locale.CardText(name, english); } }
+            internal string TierLabel { get { return Locale.Text(Tiers[tier]); } }
 
             public void Prepare()
             {
@@ -147,11 +195,13 @@ namespace ChmLauncher
                     english == null || effects == null || effects.Length == 0 ||
                     effects.Any(effect => effect == null || effect.rounds == null || effect.rounds.Length == 0 ||
                         effect.text == null))
-                    throw new InvalidDataException("海克斯卡文条目不完整。");
-                SearchName = ChineseText.SearchForm(name);
+                    throw new InvalidDataException(Locale.Text("海克斯卡文条目不完整。"));
+                SearchName = Locale.SearchForm(name);
+                EffectCategory = CategoryOf(family);
                 EligibleRounds = effects.SelectMany(effect => effect.rounds).OrderBy(round => round).ToArray();
-                SearchText = ChineseText.SearchForm(String.Join("\n", new[] { code, name, english, Tiers[tier], family }
-                    .Concat(effects.Select(effect => effect.text))));
+                SearchText = Locale.SearchForm(String.Join("\n", new[] { code, name, english, Tiers[tier], family,
+                    englishFamily, CategoryNames[(int)EffectCategory], CategoryLabel(EffectCategory) }
+                    .Concat(effects.SelectMany(effect => new[] { effect.text, effect.english }))));
             }
 
             public bool Matches(Rules filter)
@@ -166,48 +216,15 @@ namespace ChmLauncher
                 }
             }
 
-            public override string ToString() { return code + " " + name + " " + Tiers[tier]; }
+            public override string ToString() { return code + " " + NameLabel + " " + TierLabel; }
         }
 
         internal sealed class Effect
         {
             public int[] rounds { get; set; }
             public string text { get; set; }
-        }
-    }
-
-    internal static class ChineseText
-    {
-        private static readonly Dictionary<string, string> Variants = ReadVariants();
-
-        public static string SearchForm(string text)
-        {
-            var normalized = new StringBuilder(text.Length);
-            var characters = StringInfo.GetTextElementEnumerator(text.Normalize(NormalizationForm.FormKC));
-            while (characters.MoveNext())
-            {
-                string letter = characters.GetTextElement();
-                string simplified;
-                normalized.Append(Variants.TryGetValue(letter, out simplified) ? simplified : letter);
-            }
-            return normalized.ToString().ToUpperInvariant();
-        }
-
-        private static Dictionary<string, string> ReadVariants()
-        {
-            var variants = new Dictionary<string, string>(StringComparer.Ordinal);
-            using (var reader = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("TSCharacters.txt")))
-            {
-                string line;
-                while ((line = reader.ReadLine()) != null)
-                {
-                    if (line.Length == 0 || line[0] == '#')
-                        continue;
-                    string[] entry = line.Split(new[] { '\t', ' ' }, StringSplitOptions.RemoveEmptyEntries);
-                    variants[entry[0]] = entry[1];
-                }
-            }
-            return variants;
+            public string english { get; set; }
+            internal string DisplayText { get { return Locale.CardText(text, english); } }
         }
     }
 }

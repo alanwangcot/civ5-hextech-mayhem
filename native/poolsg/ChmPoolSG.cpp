@@ -6,7 +6,7 @@
 namespace ChmPoolSG
 {
     bool Implemented(int k) {
-        return (k>=Table && k<=Welcome) || (k>=Buy && k<=Office && k!=RemovedBaton && k!=RemovedDelivery && k!=RemovedRadar && k!=RemovedCurator);
+        return (k>=Table && k<=Apostles) || (k>=Buy && k<=Chop && k!=RemovedBaton && k!=RemovedDelivery && k!=RemovedRadar && k!=RemovedCurator);
     }
     bool Eligible(const CvPlayer&,int k) {return Implemented(k) && (k!=Delegates || !GC.getGame().isGameMultiPlayer()) &&
         (k!=Spy || !GC.getGame().isOption(GAMEOPTION_NO_ESPIONAGE));}
@@ -124,6 +124,7 @@ namespace ChmPoolSG
         case Swap:s.charges=3;break;
         case Meet:updateContacts(p);break;
         case PeaceTreaty:culture=30;break;
+        case Chop:ChmEffects::QueueClass(p,"UNITCLASS_WORKER");break;
         }
         if(gold)cash(p,amount(gold));
         if(s.card==Swap || s.card==Masters)s.lastTurn=p.GetCurrentEra();

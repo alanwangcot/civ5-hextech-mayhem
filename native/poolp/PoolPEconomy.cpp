@@ -25,7 +25,7 @@ void builtWonder(CvCity& c,int b) {
     if(!worldWonder(b) && !national(b)) return;
     GC.getGame().GetChmEngine().poolPWorld().wonderEras.insert(std::make_pair(std::make_pair(key(c),GC.getBuildingInfo((BuildingTypes)b)->GetBuildingClassType()),(int)GET_PLAYER(c.getOwner()).GetCurrentEra()));
 }
-bool Implemented(int n) {return n>=Formation && n<=Cover;}
+bool Implemented(int n) {return n>=Formation && n<=Tithe;}
 Owned* held(int p,int card) {return GC.getGame().GetChmEffects().Find(p,card);}
 bool has(int p,int card) {return held(p,card)!=NULL;}
 int type(const char* key) {return GC.getInfoTypeForString(key);}
@@ -98,8 +98,8 @@ void Pick(CvPlayer& p,Owned& v) {
     v.aux=(k==Numbers || k==Board || k==Franchise || k==Arts || k==Migration ||
         k==Skirmish || k==Fire || k==Packs || ((k==NewGame || k==Builders) && !p.getCapitalCity())) ? 1 : 0;
     capital(p);
-    if(k==Campus || k==Zoning || k==OuterRing || k==Living) p.updateYield();
-    if(k==HomeRule) p.DoUpdateNextPolicyCost();
+    if(k==Campus || k==Zoning || k==OuterRing || k==Breadwinner || k==Living) p.updateYield();
+    if(k==HomeRule || k==Sprawl) p.DoUpdateNextPolicyCost();
     p.DoUpdateHappiness();
 }
 void Revoke(CvPlayer& p,Owned& item) {
@@ -159,9 +159,46 @@ void razed(CvCity& c) {
                              history.wonderEras.upper_bound(std::make_pair(site,INT_MAX)));
 }
 int researchCost(int player,int cost,int oneCity,int allCities) {
-    if(!has(player,HomeRule)) return (int)((long long)cost*(100+allCities)/100);
-    // Preserve the capital's normal modifier. Only additional cities pay one third.
-    return (int)((long long)cost*(300+3*oneCity+allCities-oneCity)/300);
+    // Preserve the capital's normal modifier. Additional cities pay one third with
+    // Home Rule and half with Infinite City Sprawl; together, one sixth.
+    const int share=(has(player,HomeRule)?3:1)*(has(player,Sprawl)?2:1);
+    return (int)((long long)cost*(share*(100+oneCity)+allCities-oneCity)/(share*100));
+}
+// P141: each Settler trained or bought since the pick adds 15% to the base cost of the next.
+int settlerCost(const CvPlayer& p,int unit) {
+    const Owned* s=held(p.GetID(),Sprawl);
+    const CvUnitEntry* info=s ? GC.getUnitInfo((UnitTypes)unit) : NULL;
+    return info && info->IsFound() ? 15*s->aux : 0;
+}
+// P141: national wonders count at most 3 cities, both for the buildings they need and their cost.
+int sprawlCities(const CvPlayer& p,int cities) {return has(p.GetID(),Sprawl) ? std::min(cities,3) : cities;}
+void cityUnit(CvUnit& u) {
+    Owned* s=held(u.getOwner(),Sprawl);
+    if(s && u.isFound()) ++s->aux;
+}
+// P142: whatever a city could buy with Gold it can buy with Faith for half the Gold price, near
+// what Holy Warriors and Jesuit Education charge. BNW's own Faith purchases (beliefs, Great
+// People, religious units) keep their price, or take the half-Gold one when that is lower.
+static bool nativeOnly=false;
+bool goldForFaith(CvCity& c,int unit,int building) {
+    if(nativeOnly || (unit<0 && building<0) || !has(c.getOwner(),Tithe)) return false;
+    nativeOnly=true;
+    const UnitTypes u=(UnitTypes)unit;const BuildingTypes b=(BuildingTypes)building;
+    const bool gold=!c.IsCanPurchase(false,false,u,b,NO_PROJECT,YIELD_FAITH) && c.IsCanPurchase(false,false,u,b,NO_PROJECT,YIELD_GOLD);
+    nativeOnly=false;
+    return gold;
+}
+int faithPrice(CvCity& c,int unit,int building,int cost) {
+    if(nativeOnly || (unit<0 && building<0) || !has(c.getOwner(),Tithe)) return cost;
+    nativeOnly=true;
+    const UnitTypes u=(UnitTypes)unit;const BuildingTypes b=(BuildingTypes)building;
+    const bool gold=c.IsCanPurchase(false,false,u,b,NO_PROJECT,YIELD_GOLD);
+    const bool faith=gold && c.IsCanPurchase(false,false,u,b,NO_PROJECT,YIELD_FAITH);
+    nativeOnly=false;
+    if(!gold) return cost;
+    const int step=GC.getGOLD_PURCHASE_VISIBLE_DIVISOR();
+    const int half=(unit>=0 ? c.GetPurchaseCost(u) : c.GetPurchaseCost(b))/2/step*step;
+    return faith ? std::min(cost,half) : half;
 }
 void growth(CvCity& c) {
     CvPlayer& p=GET_PLAYER(c.getOwner());

@@ -746,16 +746,16 @@
       <Text>Mining Towns</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_EARLY">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_MID">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_LATE">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G13_NAME">
       <Text>Flex the Crew</Text>
@@ -1151,16 +1151,16 @@
       <Text>Pilgrim Kings</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP">
-      <Text>Gain a Great Prophet and 65 / 130 / 260 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 65 / 130 / 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_EARLY">
-      <Text>Gain a Great Prophet and 65 Faith. Worked Holy Sites give +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 65 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_MID">
-      <Text>Gain a Great Prophet and 130 Faith. Worked Holy Sites give +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 130 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_LATE">
-      <Text>Gain a Great Prophet and 260 Faith. Worked Holy Sites give +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_NAME">
       <Text>Twin Harvest</Text>
@@ -1976,13 +1976,13 @@
       <Text>Starting next turn, earn 4% of your treasury each turn, rounded down. Raise this to at least 10 Gold, then cap it at the current turn number or 100 Gold, whichever is lower.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_EARLY">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_MID">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_LATE">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G13_DETAIL_EARLY">
       <Text>Assign +3 Production per turn to one city. Choose a new city at any time. The change takes effect at the start of your next turn.</Text>
@@ -2237,13 +2237,13 @@
       <Text>Bank 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_EARLY">
-      <Text>Gain a Great Prophet and 65 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 65 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_MID">
-      <Text>Gain a Great Prophet and 130 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 130 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_LATE">
-      <Text>Gain a Great Prophet and 260 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_DETAIL_EARLY">
       <Text>Your capital gains 2 Population and 15 Food. Every natural population gain there pays 12 Science and the same amount of Gold.</Text>
@@ -3255,16 +3255,16 @@
       <Text>Mining Towns</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_EARLY">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_MID">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_LATE">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G13_NAME">
       <Text>Flex the Crew</Text>
@@ -3660,16 +3660,16 @@
       <Text>Pilgrim Kings</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP">
-      <Text>Gain a Great Prophet and 65 / 130 / 260 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 65 / 130 / 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_EARLY">
-      <Text>Gain a Great Prophet and 65 Faith. Worked Holy Sites give +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 65 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_MID">
-      <Text>Gain a Great Prophet and 130 Faith. Worked Holy Sites give +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 130 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_LATE">
-      <Text>Gain a Great Prophet and 260 Faith. Worked Holy Sites give +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_NAME">
       <Text>Twin Harvest</Text>
@@ -4485,13 +4485,13 @@
       <Text>Starting next turn, earn 4% of your treasury each turn, rounded down. Raise this to at least 10 Gold, then cap it at the current turn number or 100 Gold, whichever is lower.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_EARLY">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_MID">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_LATE">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G13_DETAIL_EARLY">
       <Text>Assign +3 Production per turn to one city. Choose a new city at any time. The change takes effect at the start of your next turn.</Text>
@@ -4746,13 +4746,13 @@
       <Text>Bank 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_EARLY">
-      <Text>Gain a Great Prophet and 65 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 65 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_MID">
-      <Text>Gain a Great Prophet and 130 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 130 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_LATE">
-      <Text>Gain a Great Prophet and 260 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_DETAIL_EARLY">
       <Text>Your capital gains 2 Population and 15 Food. Every natural population gain there pays 12 Science and the same amount of Gold.</Text>
@@ -5764,16 +5764,16 @@
       <Text>Mining Towns</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_EARLY">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_MID">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_LATE">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G13_NAME">
       <Text>Flex the Crew</Text>
@@ -6169,16 +6169,16 @@
       <Text>Pilgrim Kings</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP">
-      <Text>Gain a Great Prophet and 65 / 130 / 260 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 65 / 130 / 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_EARLY">
-      <Text>Gain a Great Prophet and 65 Faith. Worked Holy Sites give +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 65 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_MID">
-      <Text>Gain a Great Prophet and 130 Faith. Worked Holy Sites give +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 130 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_LATE">
-      <Text>Gain a Great Prophet and 260 Faith. Worked Holy Sites give +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_NAME">
       <Text>Twin Harvest</Text>
@@ -6994,13 +6994,13 @@
       <Text>Starting next turn, earn 4% of your treasury each turn, rounded down. Raise this to at least 10 Gold, then cap it at the current turn number or 100 Gold, whichever is lower.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_EARLY">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_MID">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_LATE">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G13_DETAIL_EARLY">
       <Text>Assign +3 Production per turn to one city. Choose a new city at any time. The change takes effect at the start of your next turn.</Text>
@@ -7255,13 +7255,13 @@
       <Text>Bank 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_EARLY">
-      <Text>Gain a Great Prophet and 65 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 65 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_MID">
-      <Text>Gain a Great Prophet and 130 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 130 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_LATE">
-      <Text>Gain a Great Prophet and 260 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_DETAIL_EARLY">
       <Text>Your capital gains 2 Population and 15 Food. Every natural population gain there pays 12 Science and the same amount of Gold.</Text>
@@ -8273,16 +8273,16 @@
       <Text>Mining Towns</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_EARLY">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_MID">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_LATE">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G13_NAME">
       <Text>Flex the Crew</Text>
@@ -8678,16 +8678,16 @@
       <Text>Pilgrim Kings</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP">
-      <Text>Gain a Great Prophet and 65 / 130 / 260 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 65 / 130 / 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_EARLY">
-      <Text>Gain a Great Prophet and 65 Faith. Worked Holy Sites give +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 65 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_MID">
-      <Text>Gain a Great Prophet and 130 Faith. Worked Holy Sites give +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 130 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_LATE">
-      <Text>Gain a Great Prophet and 260 Faith. Worked Holy Sites give +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_NAME">
       <Text>Twin Harvest</Text>
@@ -9503,13 +9503,13 @@
       <Text>Starting next turn, earn 4% of your treasury each turn, rounded down. Raise this to at least 10 Gold, then cap it at the current turn number or 100 Gold, whichever is lower.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_EARLY">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_MID">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_LATE">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G13_DETAIL_EARLY">
       <Text>Assign +3 Production per turn to one city. Choose a new city at any time. The change takes effect at the start of your next turn.</Text>
@@ -9764,13 +9764,13 @@
       <Text>Bank 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_EARLY">
-      <Text>Gain a Great Prophet and 65 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 65 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_MID">
-      <Text>Gain a Great Prophet and 130 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 130 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_LATE">
-      <Text>Gain a Great Prophet and 260 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_DETAIL_EARLY">
       <Text>Your capital gains 2 Population and 15 Food. Every natural population gain there pays 12 Science and the same amount of Gold.</Text>
@@ -10782,16 +10782,16 @@
       <Text>Mining Towns</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_EARLY">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_MID">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_LATE">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G13_NAME">
       <Text>Flex the Crew</Text>
@@ -11187,16 +11187,16 @@
       <Text>Pilgrim Kings</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP">
-      <Text>Gain a Great Prophet and 65 / 130 / 260 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 65 / 130 / 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_EARLY">
-      <Text>Gain a Great Prophet and 65 Faith. Worked Holy Sites give +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 65 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_MID">
-      <Text>Gain a Great Prophet and 130 Faith. Worked Holy Sites give +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 130 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_LATE">
-      <Text>Gain a Great Prophet and 260 Faith. Worked Holy Sites give +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_NAME">
       <Text>Twin Harvest</Text>
@@ -12012,13 +12012,13 @@
       <Text>Starting next turn, earn 4% of your treasury each turn, rounded down. Raise this to at least 10 Gold, then cap it at the current turn number or 100 Gold, whichever is lower.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_EARLY">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_MID">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_LATE">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G13_DETAIL_EARLY">
       <Text>Assign +3 Production per turn to one city. Choose a new city at any time. The change takes effect at the start of your next turn.</Text>
@@ -12273,13 +12273,13 @@
       <Text>Bank 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_EARLY">
-      <Text>Gain a Great Prophet and 65 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 65 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_MID">
-      <Text>Gain a Great Prophet and 130 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 130 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_LATE">
-      <Text>Gain a Great Prophet and 260 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_DETAIL_EARLY">
       <Text>Your capital gains 2 Population and 15 Food. Every natural population gain there pays 12 Science and the same amount of Gold.</Text>
@@ -13291,16 +13291,16 @@
       <Text>Mining Towns</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_EARLY">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_MID">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_LATE">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G13_NAME">
       <Text>Flex the Crew</Text>
@@ -13696,16 +13696,16 @@
       <Text>Pilgrim Kings</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP">
-      <Text>Gain a Great Prophet and 65 / 130 / 260 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 65 / 130 / 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_EARLY">
-      <Text>Gain a Great Prophet and 65 Faith. Worked Holy Sites give +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 65 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_MID">
-      <Text>Gain a Great Prophet and 130 Faith. Worked Holy Sites give +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 130 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_LATE">
-      <Text>Gain a Great Prophet and 260 Faith. Worked Holy Sites give +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_NAME">
       <Text>Twin Harvest</Text>
@@ -14521,13 +14521,13 @@
       <Text>Starting next turn, earn 4% of your treasury each turn, rounded down. Raise this to at least 10 Gold, then cap it at the current turn number or 100 Gold, whichever is lower.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_EARLY">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_MID">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_LATE">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G13_DETAIL_EARLY">
       <Text>Assign +3 Production per turn to one city. Choose a new city at any time. The change takes effect at the start of your next turn.</Text>
@@ -14782,13 +14782,13 @@
       <Text>Bank 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_EARLY">
-      <Text>Gain a Great Prophet and 65 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 65 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_MID">
-      <Text>Gain a Great Prophet and 130 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 130 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_LATE">
-      <Text>Gain a Great Prophet and 260 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_DETAIL_EARLY">
       <Text>Your capital gains 2 Population and 15 Food. Every natural population gain there pays 12 Science and the same amount of Gold.</Text>
@@ -15800,16 +15800,16 @@
       <Text>Mining Towns</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_EARLY">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_MID">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_LATE">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G13_NAME">
       <Text>Flex the Crew</Text>
@@ -16205,16 +16205,16 @@
       <Text>Pilgrim Kings</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP">
-      <Text>Gain a Great Prophet and 65 / 130 / 260 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 65 / 130 / 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_EARLY">
-      <Text>Gain a Great Prophet and 65 Faith. Worked Holy Sites give +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 65 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_MID">
-      <Text>Gain a Great Prophet and 130 Faith. Worked Holy Sites give +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 130 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_LATE">
-      <Text>Gain a Great Prophet and 260 Faith. Worked Holy Sites give +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_NAME">
       <Text>Twin Harvest</Text>
@@ -17030,13 +17030,13 @@
       <Text>Starting next turn, earn 4% of your treasury each turn, rounded down. Raise this to at least 10 Gold, then cap it at the current turn number or 100 Gold, whichever is lower.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_EARLY">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_MID">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_LATE">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G13_DETAIL_EARLY">
       <Text>Assign +3 Production per turn to one city. Choose a new city at any time. The change takes effect at the start of your next turn.</Text>
@@ -17291,13 +17291,13 @@
       <Text>Bank 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_EARLY">
-      <Text>Gain a Great Prophet and 65 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 65 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_MID">
-      <Text>Gain a Great Prophet and 130 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 130 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_LATE">
-      <Text>Gain a Great Prophet and 260 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_DETAIL_EARLY">
       <Text>Your capital gains 2 Population and 15 Food. Every natural population gain there pays 12 Science and the same amount of Gold.</Text>
@@ -18309,16 +18309,16 @@
       <Text>Mining Towns</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_EARLY">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_MID">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_LATE">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G13_NAME">
       <Text>Flex the Crew</Text>
@@ -18714,16 +18714,16 @@
       <Text>Pilgrim Kings</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP">
-      <Text>Gain a Great Prophet and 65 / 130 / 260 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 65 / 130 / 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_EARLY">
-      <Text>Gain a Great Prophet and 65 Faith. Worked Holy Sites give +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 65 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_MID">
-      <Text>Gain a Great Prophet and 130 Faith. Worked Holy Sites give +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 130 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_LATE">
-      <Text>Gain a Great Prophet and 260 Faith. Worked Holy Sites give +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_NAME">
       <Text>Twin Harvest</Text>
@@ -19539,13 +19539,13 @@
       <Text>Starting next turn, earn 4% of your treasury each turn, rounded down. Raise this to at least 10 Gold, then cap it at the current turn number or 100 Gold, whichever is lower.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_EARLY">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_MID">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_LATE">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G13_DETAIL_EARLY">
       <Text>Assign +3 Production per turn to one city. Choose a new city at any time. The change takes effect at the start of your next turn.</Text>
@@ -19800,13 +19800,13 @@
       <Text>Bank 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_EARLY">
-      <Text>Gain a Great Prophet and 65 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 65 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_MID">
-      <Text>Gain a Great Prophet and 130 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 130 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_LATE">
-      <Text>Gain a Great Prophet and 260 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_DETAIL_EARLY">
       <Text>Your capital gains 2 Population and 15 Food. Every natural population gain there pays 12 Science and the same amount of Gold.</Text>
@@ -20818,16 +20818,16 @@
       <Text>Mining Towns</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_EARLY">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_MID">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_LATE">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G13_NAME">
       <Text>Flex the Crew</Text>
@@ -21223,16 +21223,16 @@
       <Text>Pilgrim Kings</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP">
-      <Text>Gain a Great Prophet and 65 / 130 / 260 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 65 / 130 / 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_EARLY">
-      <Text>Gain a Great Prophet and 65 Faith. Worked Holy Sites give +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 65 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_MID">
-      <Text>Gain a Great Prophet and 130 Faith. Worked Holy Sites give +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 130 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_LATE">
-      <Text>Gain a Great Prophet and 260 Faith. Worked Holy Sites give +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_NAME">
       <Text>Twin Harvest</Text>
@@ -22048,13 +22048,13 @@
       <Text>Starting next turn, earn 4% of your treasury each turn, rounded down. Raise this to at least 10 Gold, then cap it at the current turn number or 100 Gold, whichever is lower.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_EARLY">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_MID">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_LATE">
-      <Text>Unpillaged Mines you work yield +2 Gold.</Text>
+      <Text>Your intact Mines yield +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G13_DETAIL_EARLY">
       <Text>Assign +3 Production per turn to one city. Choose a new city at any time. The change takes effect at the start of your next turn.</Text>
@@ -22309,13 +22309,13 @@
       <Text>Bank 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_EARLY">
-      <Text>Gain a Great Prophet and 65 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 65 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_MID">
-      <Text>Gain a Great Prophet and 130 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 130 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_LATE">
-      <Text>Gain a Great Prophet and 260 Faith. Worked Holy Sites also produce +3 Food and +3 Production.</Text>
+      <Text>Gain a Great Prophet and 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_DETAIL_EARLY">
       <Text>Your capital gains 2 Population and 15 Food. Every natural population gain there pays 12 Science and the same amount of Gold.</Text>
@@ -23327,16 +23327,16 @@
       <Text>家裡有礦</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP">
-      <Text>市民工作有完好礦場的地塊時，該地塊 +2 金幣。</Text>
+      <Text>己方完好的礦場 +2 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_EARLY">
-      <Text>市民工作有完好礦場的地塊時，該地塊 +2 金幣。</Text>
+      <Text>己方完好的礦場 +2 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_MID">
-      <Text>市民工作有完好礦場的地塊時，該地塊 +2 金幣。</Text>
+      <Text>己方完好的礦場 +2 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_HELP_LATE">
-      <Text>市民工作有完好礦場的地塊時，該地塊 +2 金幣。</Text>
+      <Text>己方完好的礦場 +2 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G13_NAME">
       <Text>搬磚，哪裡亮了點哪裡</Text>
@@ -23732,16 +23732,16 @@
       <Text>聖光顯靈</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP">
-      <Text>獲得一名大預言家與 65/130/260 信仰值。有市民工作的聖地額外產出 3 糧食及 3 生產力。</Text>
+      <Text>獲得一名大預言家與 65/130/260 信仰值。己方聖地 +3 糧食、+3 生產力。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_EARLY">
-      <Text>獲得一名大預言家和 65 信仰值。有市民工作的聖地額外產出 3 糧食、3 生產力。</Text>
+      <Text>獲得一名大預言家和 65 信仰值。己方聖地 +3 糧食、+3 生產力。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_MID">
-      <Text>獲得一名大預言家和 130 信仰值。有市民工作的聖地額外產出 3 糧食、3 生產力。</Text>
+      <Text>獲得一名大預言家和 130 信仰值。己方聖地 +3 糧食、+3 生產力。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP_LATE">
-      <Text>獲得一名大預言家和 260 信仰值。有市民工作的聖地額外產出 3 糧食、3 生產力。</Text>
+      <Text>獲得一名大預言家和 260 信仰值。己方聖地 +3 糧食、+3 生產力。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_NAME">
       <Text>人多好辦事</Text>
@@ -24557,13 +24557,13 @@
       <Text>從下個己方回合起，每回合獲得國庫金幣的 4%（小數捨去），不足 10 金幣時按 10 計。實領金額不超過目前回合數，每回合最多 100 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_EARLY">
-      <Text>市民工作有完好礦場的地塊時，該地塊 +2 金幣。</Text>
+      <Text>己方完好的礦場 +2 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_MID">
-      <Text>市民工作有完好礦場的地塊時，該地塊 +2 金幣。</Text>
+      <Text>己方完好的礦場 +2 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G12_DETAIL_LATE">
-      <Text>市民工作有完好礦場的地塊時，該地塊 +2 金幣。</Text>
+      <Text>己方完好的礦場 +2 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G13_DETAIL_EARLY">
       <Text>選擇一座城市，每回合額外獲得 3 生產力。可隨時預選另一座己方城市，於下個己方回合開始時改派。</Text>
@@ -24818,13 +24818,13 @@
       <Text>儲備 4 份兵馬俑複製名額，須分給不同單位類別。每次選擇一支己方非核陸上軍事單位為原型，獲得一支同型單位。複製品僅保留兵種自帶晉升，經驗值及移動力為零，照常占用資源。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_EARLY">
-      <Text>獲得一名大預言家與 65 信仰值。有市民工作的聖地額外產出 3 糧食及 3 生產力。</Text>
+      <Text>獲得一名大預言家與 65 信仰值。己方聖地 +3 糧食、+3 生產力。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_MID">
-      <Text>獲得一名大預言家與 130 信仰值。有市民工作的聖地額外產出 3 糧食及 3 生產力。</Text>
+      <Text>獲得一名大預言家與 130 信仰值。己方聖地 +3 糧食、+3 生產力。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_LATE">
-      <Text>獲得一名大預言家與 260 信仰值。有市民工作的聖地額外產出 3 糧食及 3 生產力。</Text>
+      <Text>獲得一名大預言家與 260 信仰值。己方聖地 +3 糧食、+3 生產力。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_DETAIL_EARLY">
       <Text>首都增加 2 人口，並獲得 15 糧食。此後首都每自然增加一名市民，便獲得 12 科技值及等額金幣。</Text>

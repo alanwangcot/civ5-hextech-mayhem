@@ -121,6 +121,7 @@ def make_package(args):
         dest.mkdir()
         shutil.copy2(folder / "CvGameCore_Expansion2.dll", dest)
         shutil.copy2(folder / "build-id.txt", dest)
+        shutil.copy2(ROOT / "LICENSE", dest)
         shutil.copy2(ROOT / "packaging/PLAYTEST.md", dest)
         make_gameplay_sql(dest / "CHM_Gameplay.sql", args.game, version)
 

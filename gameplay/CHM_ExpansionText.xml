@@ -119,7 +119,7 @@
       <Text>Lighthouse Laboratory</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S50_HELP">
-      <Text>Requires a coastal city. Shallow sea tiles worked by a city with a Lighthouse yield +2 Science. Excludes lakes and deep ocean.</Text>
+      <Text>Requires a coastal city. Shallow sea tiles assigned to your Lighthouse cities yield +2 Science. Excludes lakes and deep ocean.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S51_NAME">
       <Text>Night Market</Text>
@@ -395,7 +395,7 @@
       <Text>Miracle on Ice</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P37_HELP">
-      <Text>Requires a coastal city. Citizens can work sea ice. Each worked ice tile yields an extra 10 Food, 10 Production, 10 Science and 10 Gold.</Text>
+      <Text>Requires a coastal city. Citizens can work sea ice. Your sea ice tiles yield +10 Food, +10 Production, +10 Science and +10 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P38_NAME">
       <Text>Desert Caravan</Text>
@@ -419,7 +419,7 @@
       <Text>Canal Works</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P41_HELP">
-      <Text>Cities next to a lake or Oasis gain +1 Production in their center and on worked Farms. The first qualifying city also gains two population.</Text>
+      <Text>Your cities next to a lake or Oasis gain +1 Production on their center tile and assigned intact Farms. The first qualifying city also gains two population.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P42_NAME">
       <Text>Mandate of Heaven</Text>
@@ -649,7 +649,7 @@
       <Text>燈塔實驗室</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S50_HELP">
-      <Text>須已有沿海城市。有燈塔的城市，每工作一格淺海，該格額外 +2 科技值。湖泊與深海不適用。</Text>
+      <Text>須已有沿海城市。有燈塔的己方城市，其管轄的淺海地塊 +2 科技值。湖泊與深海不適用。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S51_NAME">
       <Text>港口夜市</Text>
@@ -925,7 +925,7 @@
       <Text>冰上奇蹟</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P37_HELP">
-      <Text>須已有沿海城市。己方城市可派市民工作帶有冰層的海面。每格額外 +10 糧食、+10 生產力、+10 科技值、+10 金幣。</Text>
+      <Text>須已有沿海城市。己方城市可派市民工作帶有冰層的海面。己方有冰層的海面地塊 +10 糧食、+10 生產力、+10 科技值、+10 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P38_NAME">
       <Text>沙海淘金</Text>
@@ -949,7 +949,7 @@
       <Text>水往高處流</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P41_HELP">
-      <Text>每座鄰接湖泊或綠洲的城市，城心與其市民工作的所有農場 +1 生產力。首座符合條件的城市另外獲得 2 人口。</Text>
+      <Text>鄰接湖泊或綠洲的己方城市，其市中心與管轄的完好農場各 +1 生產力。首座符合條件的城市另外獲得 2 人口。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P42_NAME">
       <Text>紫禁之巔</Text>

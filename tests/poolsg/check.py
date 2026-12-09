@@ -23,8 +23,12 @@ def main():
         "Internal.h":["enum Card {","inline bool first(","inline bool cityFirst("],
         "ChmPoolSG.cpp":["bool Implemented(","CvCity* smallest(","bool CapitalAllowsLocal("],
         "CityYields.cpp":["int CityStrength(","int FoodDifference("],
-        "Actions.cpp":["static CvCity* buyer("],
-        "Events.cpp":["void Building(","void Growth(","void Founded(","void DraftLocked(","void Moved("],
+        "Actions.cpp":["static CvCity* buyer(","bool SwapsFoodProduction("],
+        "Events.cpp":["void Building(","void Growth(","void Founded(","void DraftLocked(","void Moved(",
+                      "static int chopBonus(","static int improveTech(","static bool foodResource(","bool ResourceBuild(","bool CanRemoveResource(","int FeatureTime(",
+                      "int ClearProduction(","void ClearFood(","void RemoveResource(",
+                      "bool Apostle(int","static void stopPreaching(","bool ApostleSpent(","bool ApostleAttrition(",
+                      "static int bumpTeams[2]","void WarBump(","bool ApostleEntry("],
         "Military.cpp":["void Rebased(","bool CanInterceptAfterRebase(","int Intercept(","static int targetIndex(","int FinalDamage(","void Hit(","static bool healBlocked(",
                         "bool BlocksHeal(const CvUnit","bool BlocksHeal(const CvCity","void BeginHealing(","void FinishedHealing("],
     }
@@ -32,7 +36,7 @@ def main():
         work=Path(directory)
         source=[]
         for f,signatures in functions.items():
-            for sig in signatures:source.append(body(f,sig)+(";" if sig.startswith("enum ") else ""))
+            for sig in signatures:source.append(body(f,sig)+(";" if sig.startswith(("enum ","static int bumpTeams")) else ""))
         (work/"actual.inc").write_text("\n".join(source),encoding="utf8")
         exe=work/("mechanics.exe" if os.name=="nt" else "mechanics")
         cpp=HERE/"Mechanics.cpp"

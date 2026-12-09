@@ -17,11 +17,12 @@ def apply(edit):
     append("CvPlot",a,"iYield += ChmPoolSG::PlotYield(*this,bDisplay ? getRevealedOwner(GC.getGame().getActiveTeam()) : getOwner(),IsImprovementPillaged()?NO_IMPROVEMENT:eImprovement,eYield);")
     a="iYield = std::max(iYield, kYield.getMinCity());"
     append("CvPlot",a,"if(eYield==YIELD_PRODUCTION && isFlatlands() && ChmPoolSG::Has(getOwner(),276)) iYield+=2;",2)
-    a="int CvPlot::calculateYield(YieldTypes eYield, bool bDisplay)\n{"
-    edit("CvPlot.cpp",a,a+"""
-    if(eYield==YIELD_FOOD || eYield==YIELD_PRODUCTION) {
-        if(ChmPoolSG::SwapYield(*this,eYield,0,1)) eYield=(eYield==YIELD_FOOD)?YIELD_PRODUCTION:YIELD_FOOD;
-    }""")
+    for signature in ("int CvPlot::calculateYield(YieldTypes eYield, bool bDisplay)",
+                      "int CvPlot::getYieldWithBuild(BuildTypes eBuild, YieldTypes eYield, bool bWithUpgrade, PlayerTypes ePlayer) const"):
+        a=signature+"\n{"
+        edit("CvPlot.cpp",a,a+"""
+    if((eYield==YIELD_FOOD || eYield==YIELD_PRODUCTION) && ChmPoolSG::SwapsFoodProduction(*this))
+        eYield=(eYield==YIELD_FOOD)?YIELD_PRODUCTION:YIELD_FOOD;""")
     a="return std::max(0, (iModifier + 100));"
     w("CvCity","int CvCity::getBaseYieldRateModifier(",a,a.replace("iModifier + 100","iModifier + 100 + ChmPoolSG::CityModifier(*this,eIndex)"))
     a="iMultiplier += thisPlayer.getProductionModifier(eUnit, toolTipSink);"
@@ -75,6 +76,33 @@ def apply(edit):
     before("CvUnit","bool CvUnit::pillage(",a,"ChmPoolSG::Pillaged(*this,*pPlot);")
     a="if(bFinished)\n\t{"
     w("CvUnit","bool CvUnit::build(",a,a+"\n\t\tif(pkBuildInfo->getImprovement()!=NO_IMPROVEMENT) ChmPoolSG::Improved(*this,*pPlot);")
+    # G134: bonus-resource removal, clearing yields and the Jungle clearing time.
+    before("CvPlot","bool CvPlot::canBuild(","bValid = false;","if(ChmPoolSG::ResourceBuild(eBuild)) return ChmPoolSG::CanRemoveResource(*this,ePlayer);")
+    # S123 Fox Apostles: bought only with Faith, only by holders, with the Gold part paid alongside.
+    # GetPurchaseCost reports that Gold part. Preaching ends, not the unit, when charges or strength run out.
+    before("CvCity","bool CvCity::IsCanPurchase(",'CvAssertMsg(eUnitType >= 0 || eBuildingType >= 0 || eProjectType >= 0, "No valid passed in");',
+           "if(ChmPoolSG::Apostle(eUnitType) && !ChmPoolSG::CanBuyApostle(*this,ePurchaseYield,bTestPurchaseCost,bTestTrainable)) return false;")
+    before("CvCity","int CvCity::GetPurchaseCost(UnitTypes","int iModifier = pkUnitInfo->GetHurryCostModifier();",
+           "if(ChmPoolSG::Apostle(eUnit)) return ChmPoolSG::ApostleGold(*this);")
+    before("CvCity","void CvCity::Purchase(","// Prophets are always of the religion the player founded",
+           "if(ChmPoolSG::Apostle(eUnitType)) ChmPoolSG::PayApostle(*this);")
+    a="kPlayer.getProductionNeeded(getUnitType())"
+    w("CvUnit","int CvUnit::upgradePriceBeforeCHM(",a,"kPlayer.getProductionNeeded((UnitTypes)ChmPoolSG::UpgradeFrom(kPlayer,getUnitType()))")
+    a="if(GetReligionData()->GetSpreadsLeft() <= 0)"
+    w("CvUnit","bool CvUnit::DoSpreadReligion(",a,"if(GetReligionData()->GetSpreadsLeft() <= 0 && !ChmPoolSG::ApostleSpent(*this))")
+    a="if (iReligiousStrengthLoss > 0)"
+    w("CvUnit","void CvUnit::DoAttrition(",a,"if (iReligiousStrengthLoss > 0 && !ChmPoolSG::ApostleAttrition(*this,iReligiousStrengthLoss))")
+    # Missionary-style entry, after P74's own right of passage so P74 holders keep their units in place.
+    before("CvUnit","bool CvUnit::canEnterTerritory(","if(kMyTeam.isFriendlyTerritory(eTeam))",
+           "if(!bIsCity && ChmPoolSG::ApostleEntry(*this,eTeam)) return true;")
+    a="GC.getMap().verifyUnitValidPlot();"
+    w("CvTeam","void CvTeam::DoDeclareWar(",a,"ChmPoolSG::WarBump(GetID(),eTeam);\n\t"+a+"\n\tChmPoolSG::WarBump(NO_TEAM,NO_TEAM);")
+    a="iTime += GC.getBuildInfo(eBuild)->getFeatureTime(getFeatureType());"
+    w("CvPlot","int CvPlot::getBuildTime(",a,"iTime += ChmPoolSG::FeatureTime(*this,eBuild,ePlayer,GC.getBuildInfo(eBuild)->getFeatureTime(getFeatureType()));")
+    a="return std::max(0, iProduction);"
+    w("CvPlot","int CvPlot::getFeatureProduction(",a,"return ChmPoolSG::ClearProduction(*this,eBuild,ePlayer,*ppCity,std::max(0, iProduction));")
+    before("CvPlot","bool CvPlot::changeBuildProgress(","setFeatureType(NO_FEATURE);","ChmPoolSG::ClearFood(*this,ePlayer,pCity);")
+    before("CvPlot","bool CvPlot::changeBuildProgress(","bFinished = true;","ChmPoolSG::RemoveResource(*this,eBuild,ePlayer);")
     a="changeMoves(-GC.getMOVE_DENOMINATOR());"
     w("CvUnit","void CvUnit::setSetUpForRangedAttack(",a,"if(!ChmPoolSG::Has(getOwner(),306) || getUnitInfo().GetUnitCombatType()!=GC.getInfoTypeForString(\"UNITCOMBAT_SIEGE\")) "+a)
     a="setHasPromotion(ePromotion, true);"

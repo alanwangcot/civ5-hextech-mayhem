@@ -52,7 +52,7 @@ namespace ChmLauncher
             Version version;
             if (manifest == null || !Version.TryParse(manifest.version, out version) || version.Build < 0 ||
                 version.Revision != -1 || version.ToString() != manifest.version || String.IsNullOrEmpty(manifest.signature))
-                throw new InvalidDataException("启动器更新清单无效。");
+                throw new InvalidDataException(Locale.Text("启动器更新清单无效。"));
             if (version <= new Version(Brand.Version))
                 return null;
 
@@ -67,7 +67,7 @@ namespace ChmLauncher
                 {
                     Updates.VerifySignature(download, manifest.signature);
                     if (VersionOf(file) != version)
-                        throw new InvalidDataException("启动器 EXE 的版本与更新清单不符。");
+                        throw new InvalidDataException(Locale.Text("启动器 EXE 的版本与更新清单不符。"));
                     // Keep the verified executable open for reading until Windows starts it.
                     return new LauncherUpdate(version, download);
                 }
@@ -103,7 +103,7 @@ namespace ChmLauncher
         {
             int parentId;
             if (args.Length != 3 || !Int32.TryParse(args[1], out parentId) || parentId <= 0 || !Path.IsPathRooted(args[2]))
-                throw new InvalidOperationException("启动器更新参数无效。");
+                throw new InvalidOperationException(Locale.Text("启动器更新参数无效。"));
             string target = Path.GetFullPath(args[2]);
 
             Process parent;
@@ -111,16 +111,16 @@ namespace ChmLauncher
             catch (ArgumentException) { parent = null; }
             using (parent)
                 if (parent != null && !parent.WaitForExit(WaitMilliseconds))
-                    throw new IOException("原启动器尚未退出。");
+                    throw new IOException(Locale.Text("原启动器尚未退出。"));
 
             using (var mutex = new Mutex(false, Program.LauncherMutex))
             {
                 if (!Program.EnterLauncherMutex(mutex, WaitMilliseconds))
-                    throw new IOException("请关闭其他启动器窗口后重试。");
+                    throw new IOException(Locale.Text("请关闭其他启动器窗口后重试。"));
                 try
                 {
                     if (VersionOf(target) >= new Version(Brand.Version))
-                        throw new InvalidDataException("已安装相同或更新的启动器版本。");
+                        throw new InvalidDataException(Locale.Text("已安装相同或更新的启动器版本。"));
                     ReplaceAndStart(target);
                 }
                 finally
@@ -160,7 +160,7 @@ namespace ChmLauncher
         {
             var info = FileVersionInfo.GetVersionInfo(file);
             if (info.ProductName != Brand.Name)
-                throw new InvalidDataException("EXE 不是文明海斗启动器。");
+                throw new InvalidDataException(Locale.Text("EXE 不是文明海斗启动器。"));
             return new Version(info.FileMajorPart, info.FileMinorPart, info.FileBuildPart);
         }
 

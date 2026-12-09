@@ -25,7 +25,7 @@ int rewardClass(const char* name);
 #include "CHMTerrain.h"
 
 typedef int BuildingTypes, UnitTypes, PromotionTypes, ImprovementTypes, TechTypes, ReligionTypes, BuildTypes,
-    PlayerTypes;
+    PlayerTypes, TeamTypes;
 enum {
     NO_BUILDING = -1,
     NO_UNIT = -1,
@@ -172,7 +172,8 @@ struct CvPlot {
     void updateYield();
     int calculateYield(int y);
     int projectedTerrainBonus(int build,int yield) const;
-    int calculateImprovementYieldChange(int improvement, int y, int player);
+    int calculateNatureYield(int, int) const { return 0; }
+    int calculateImprovementYieldChange(int improvement, int y, int player) const;
 #else
     void updateYield() {}
 #endif

@@ -68,6 +68,21 @@ namespace ChmPackage
             "UPDATE Processes SET Description=(SELECT EnglishName FROM CHM_ProcessText WHERE Type=Processes.Type),"
             "Help=(SELECT EnglishHelp FROM CHM_ProcessText WHERE Type=Processes.Type),"
             "Strategy=(SELECT EnglishHelp FROM CHM_ProcessText WHERE Type=Processes.Type) WHERE Type IN (SELECT Type FROM CHM_ProcessText)";
-        return db.Execute(update) && db.Execute(processText);
+        const char* buildText = chinese ?
+            "UPDATE Builds SET Description=(SELECT ChineseName FROM CHM_BuildText WHERE Type=Builds.Type) WHERE Type IN (SELECT Type FROM CHM_BuildText)" :
+            "UPDATE Builds SET Description=(SELECT EnglishName FROM CHM_BuildText WHERE Type=Builds.Type) WHERE Type IN (SELECT Type FROM CHM_BuildText)";
+        const char* unitText = chinese ?
+            "UPDATE Units SET Description=(SELECT ChineseName FROM CHM_UnitText WHERE Type=Units.Type),"
+            "Help=(SELECT ChineseHelp FROM CHM_UnitText WHERE Type=Units.Type),"
+            "Strategy=(SELECT ChineseHelp FROM CHM_UnitText WHERE Type=Units.Type),"
+            "Civilopedia=(SELECT ChineseHelp FROM CHM_UnitText WHERE Type=Units.Type) WHERE Type IN (SELECT Type FROM CHM_UnitText)" :
+            "UPDATE Units SET Description=(SELECT EnglishName FROM CHM_UnitText WHERE Type=Units.Type),"
+            "Help=(SELECT EnglishHelp FROM CHM_UnitText WHERE Type=Units.Type),"
+            "Strategy=(SELECT EnglishHelp FROM CHM_UnitText WHERE Type=Units.Type),"
+            "Civilopedia=(SELECT EnglishHelp FROM CHM_UnitText WHERE Type=Units.Type) WHERE Type IN (SELECT Type FROM CHM_UnitText)";
+        const char* unitClassText = chinese ?
+            "UPDATE UnitClasses SET Description=(SELECT ChineseName FROM CHM_UnitText WHERE Type=UnitClasses.DefaultUnit) WHERE DefaultUnit IN (SELECT Type FROM CHM_UnitText)" :
+            "UPDATE UnitClasses SET Description=(SELECT EnglishName FROM CHM_UnitText WHERE Type=UnitClasses.DefaultUnit) WHERE DefaultUnit IN (SELECT Type FROM CHM_UnitText)";
+        return db.Execute(update) && db.Execute(processText) && db.Execute(buildText) && db.Execute(unitText) && db.Execute(unitClassText);
     }
 }

@@ -21,7 +21,7 @@ namespace ChmPoolSG
     int Detail(int player,int card,int field);
     int CityYield(const CvCity& c,int yield);
     int PlotYield(const CvPlot& plot,int owner,int improvement,int yield);
-    int SwapYield(const CvPlot& plot,int yield,int value,int other);
+    bool SwapsFoodProduction(const CvPlot& plot);
     int CityStrength(const CvCity& c,int base,bool ranged);
     int FoodDifference(const CvCity& c,int base);
     int CityModifier(const CvCity& c,int yield);
@@ -38,6 +38,23 @@ namespace ChmPoolSG
     void Growth(CvCity& c);
     void Pillaged(CvUnit& u,CvPlot& plot);
     void Improved(CvUnit& u,CvPlot& plot);
+    bool ResourceBuild(int build);
+    // S123 Fox Apostles: Missionary rules for the Faith price, religion and charges; the
+    // DLL adds the Gold part, limits buying to holders and keeps the soldier when preaching ends.
+    bool Apostle(int unit);
+    int ApostleGold(CvCity& c);
+    bool CanBuyApostle(CvCity& c,int yield,bool testCost,bool testTrainable);
+    void PayApostle(CvCity& c);
+    int UpgradeFrom(const CvPlayer& p,int unit);
+    bool ApostleSpent(CvUnit& u);
+    bool ApostleAttrition(CvUnit& u,int lossPercent);
+    bool ApostleEntry(const CvUnit& u,int team);
+    void WarBump(int team,int other);
+    bool CanRemoveResource(const CvPlot& plot,int player);
+    int FeatureTime(const CvPlot& plot,int build,int player,int time);
+    int ClearProduction(const CvPlot& plot,int build,int player,const CvCity* city,int production);
+    void ClearFood(const CvPlot& plot,int player,CvCity* city);
+    void RemoveResource(CvPlot& plot,int build,int player);
     void Moved(CvUnit& u);
     void Scrap(CvUnit& u);
     void SpawnGreat(CvCity& c,int specialist);

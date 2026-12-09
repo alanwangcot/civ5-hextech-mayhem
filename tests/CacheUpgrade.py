@@ -42,8 +42,8 @@ def main():
             assert [col[1] for col in db.execute("PRAGMA table_info(CHM_RoundValues)")]==old_columns
             db.executescript(sql)
             assert db.execute("SELECT BuildID FROM CHM_PackageVersion").fetchone()==("test-eight",)
-            assert db.execute("SELECT count(*) FROM CHM_Augments").fetchone()==(380,)
-            assert db.execute("SELECT count(*) FROM CHM_Augments WHERE RoundMask != 0").fetchone()==(370,)
+            assert db.execute("SELECT count(*) FROM CHM_Augments").fetchone()==(384,)
+            assert db.execute("SELECT count(*) FROM CHM_Augments WHERE RoundMask != 0").fetchone()==(374,)
             assert db.execute("SELECT R8,SpeedScaled FROM CHM_RoundValues WHERE CardID=71 AND Name='Gold'").fetchone()==(450,1)
             assert db.execute("SELECT R8,SpeedScaled FROM CHM_RoundValues WHERE CardID=42 AND Name='Gold'").fetchone()==(2,0)
             assert all(promotions()[key]==value for key,value in before.items())

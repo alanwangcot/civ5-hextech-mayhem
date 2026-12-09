@@ -63,6 +63,7 @@ static const Card cards[]={
     {318,0,240,""},
     {319,0,248,""},
     {320,0,255,""},
+    {321,0,255,""},
     {462,1,240,"CIVILIZATION_AUSTRIA"},
     {463,1,252,"CIVILIZATION_BRAZIL"},
     {464,1,252,"CIVILIZATION_FRANCE"},
@@ -126,6 +127,7 @@ static const Card cards[]={
     {526,1,224,""},
     {527,1,248,""},
     {528,1,248,""},
+    {529,1,255,""},
     {661,2,252,"CIVILIZATION_MOROCCO"},
     {662,2,248,"CIVILIZATION_SIAM"},
     {663,2,252,"CIVILIZATION_VENICE"},
@@ -204,8 +206,10 @@ static const Card cards[]={
     {736,2,255,""},
     {737,2,255,""},
     {738,2,255,""},
+    {739,2,255,""},
+    {740,2,255,""},
 };
-enum { Count=sizeof(cards)/sizeof(cards[0]), LastID=738 };
+enum { Count=sizeof(cards)/sizeof(cards[0]), LastID=740 };
 inline const Card* find(int id) {
     int lo=0,hi=Count;
     while(lo<hi) { int mid=(lo+hi)/2; if(cards[mid].id<id) lo=mid+1; else hi=mid; }

@@ -12,7 +12,7 @@ namespace ChmPoolP {
         Packs, Standard, Citizen, Feast, Pride, BarracksTown, ArtTour, Immunity, Breadwinner, RedInk,
         Placement, History, Blueprint, Waste, Arms, Built, BackCatalogue, Fire, Loot, Imports,
         FieldTrip, Specialize, Freight, HomeRule, Command, Curriculum, Reverse, Treatise, Mileage,
-        Honours, Heritage, Migration, Foundry, Builders, Songs, Seat, Cover };
+        Honours, Heritage, Migration, Foundry, Builders, Songs, Seat, Cover, Sprawl, Tithe };
     struct World {
         std::map<int,int> workOrigins;
         std::map<std::pair<int,int>,int> wonderEras;
@@ -78,6 +78,11 @@ namespace ChmPoolP {
     void greatWriter(CvPlayer&,int culture);
     int imports(const CvPlayer&,int resource);
     int researchCost(int player,int cost,int oneCity,int allCities);
+    int settlerCost(const CvPlayer&,int unit);
+    int sprawlCities(const CvPlayer&,int cities);
+    void cityUnit(CvUnit&);
+    bool goldForFaith(CvCity&,int unit,int building);
+    int faithPrice(CvCity&,int unit,int building,int cost);
     bool passage(const CvUnit&,int team);
     void refreshNeighbors(const CvPlot&);
 }

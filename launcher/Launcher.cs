@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
@@ -24,6 +25,7 @@ namespace ChmLauncher
             {
                 try
                 {
+                    Settings.LoadHelperLanguage();
                     if (args[0] == LauncherUpdate.ApplyArgument)
                         LauncherUpdate.Apply(args);
                     else
@@ -32,7 +34,7 @@ namespace ChmLauncher
                 }
                 catch (Exception error)
                 {
-                    MessageBox.Show(error.Message, Brand.Name, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(error.Message, Locale.Text(Brand.Name), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return 1;
                 }
             }
@@ -40,7 +42,8 @@ namespace ChmLauncher
             {
                 if (!EnterLauncherMutex(mutex, restarting ? 15000 : 0))
                 {
-                    MessageBox.Show("启动器已经打开。", Brand.Name);
+                    Settings.LoadHelperLanguage();
+                    MessageBox.Show(Locale.Text("启动器已经打开。"), Locale.Text(Brand.Name));
                     return 1;
                 }
                 try
@@ -64,7 +67,7 @@ namespace ChmLauncher
         internal static void Change(string[] args)
         {
             if (args.Length < 2 || !Steam.GameDirectories().Contains(args[1], StringComparer.OrdinalIgnoreCase))
-                throw new InvalidOperationException("找不到对应的 Steam 文明 5 安装。");
+                throw new InvalidOperationException(Locale.Text("找不到对应的 Steam 文明 5 安装。"));
             var dlc = new Dlc(args[1]);
             switch (args[0])
             {
@@ -84,15 +87,31 @@ namespace ChmLauncher
                     dlc.Recover();
                     return;
             }
-            throw new InvalidOperationException("启动器操作参数无效。");
+            throw new InvalidOperationException(Locale.Text("启动器操作参数无效。"));
         }
     }
 
     internal sealed class Settings
     {
+        public static readonly string DataDirectory = Path.Combine(Environment.GetFolderPath(
+            Environment.SpecialFolder.LocalApplicationData), "HextechMayhem", "Launcher");
         public string game { get; set; }
         public string pinnedBuild { get; set; }
         public bool automaticReports { get; set; }
+        public string language { get; set; }
+
+        public static Settings Read(string file)
+        {
+            return File.Exists(file) ? Updates.Json.Deserialize<Settings>(File.ReadAllText(file)) ?? new Settings() : new Settings();
+        }
+
+        public static void LoadHelperLanguage()
+        {
+            try { Locale.Select(Read(Path.Combine(DataDirectory, "settings.json")).language); }
+            catch (ArgumentException) { }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
     }
 
     internal sealed partial class Launcher : Form
@@ -103,20 +122,22 @@ namespace ChmLauncher
         private readonly Label status = new Label();
         private readonly ToolTip tips = new ToolTip();
         private readonly Button play = new LauncherButton();
-        private readonly Button current = new LauncherButton { Text = "使用已装版本" };
-        private readonly Button restore = new LauncherButton { Text = "恢复上一版" };
-        private readonly Button remove = new LauncherButton { Text = "移除模组" };
-        private readonly Button copy = new LauncherButton { Text = "复制版本号" };
-        private readonly CheckBox pin = new CheckBox { Text = "固定当前版本", AutoSize = true };
-        private readonly CheckBox automatic = new CheckBox { Text = "自动发送崩溃日志", AutoSize = true };
-        private readonly Button locate = new LauncherButton { Text = "更改" };
-        private readonly Button report = new LauncherButton { Text = "报告问题" };
-        private readonly Button retry = new LauncherButton { Text = "重试发送报告", Visible = false };
-        private readonly Button encyclopedia = new LauncherButton { Text = "海克斯百科" };
-        private readonly Label launcherVersion = Brand.Caption("启动器 " + Brand.Version, 9, Brand.Muted);
+        private readonly Button current = new LauncherButton();
+        private readonly Button restore = new LauncherButton();
+        private readonly Button remove = new LauncherButton();
+        private readonly Button copy = new LauncherButton();
+        private readonly CheckBox pin = new CheckBox { AutoSize = true };
+        private readonly CheckBox automatic = new CheckBox { AutoSize = true };
+        private readonly Button locate = new LauncherButton();
+        private readonly Button report = new LauncherButton();
+        private readonly Button retry = new LauncherButton { Visible = false };
+        private readonly Button encyclopedia = new LauncherButton();
+        private readonly Label launcherVersion = Brand.Caption("", 9, Brand.Muted);
         private readonly Button restartUpdate = new LauncherButton { Visible = false };
-        private readonly string data = Path.Combine(Environment.GetFolderPath(
-            Environment.SpecialFolder.LocalApplicationData), "HextechMayhem", "Launcher");
+        private readonly ComboBox languagePicker = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+        private readonly LinkLabel repository = new LinkLabel { Text = "GitHub", LinkColor = Brand.Aqua };
+        private readonly Dictionary<Label, string> homeLabels = new Dictionary<Label, string>();
+        private readonly string data = Settings.DataDirectory;
         private string Queue { get { return Path.Combine(data, "reports"); } }
         private string ManualReports { get { return Path.Combine(data, "manual-reports"); } }
         private string SettingsFile { get { return Path.Combine(data, "settings.json"); } }
@@ -128,23 +149,37 @@ namespace ChmLauncher
         private bool refreshing;
         private bool retrying;
         private LauncherUpdate launcherUpdate;
+        private string statusKey;
+        private object[] statusValues;
 
         public Launcher()
         {
             CreateHome();
+            ApplyHomeLanguage();
 
             play.Click += async delegate { await Run(PlayLatest); };
             current.Click += async delegate { await Run(StartCurrent); };
             locate.Click += delegate { ChooseGame(); };
             copy.Click += delegate {
                 Clipboard.SetText(dlc.Current);
-                status.Text = "已复制本机版本 " + dlc.Current + "。";
+                SetStatus("已复制本机版本 {0}。", dlc.Current);
             };
             restore.Click += async delegate { await Run(Restore); };
             remove.Click += async delegate { await Run(Remove); };
             report.Click += async delegate { await Run(ReportProblem); };
             retry.Click += async delegate { await Run(RetryManualReport); };
             restartUpdate.Click += delegate { RestartForUpdate(); };
+            languagePicker.SelectionChangeCommitted += delegate { ChangeLanguage(); };
+            repository.LinkClicked += delegate {
+                try
+                {
+                    Process.Start(new ProcessStartInfo(Brand.Repository) { UseShellExecute = true });
+                }
+                catch (Win32Exception error)
+                {
+                    SetStatus("无法打开 GitHub。{0}", error.Message);
+                }
+            };
             encyclopedia.Click += delegate {
                 try
                 {
@@ -154,7 +189,7 @@ namespace ChmLauncher
                 }
                 catch (Exception error)
                 {
-                    MessageBox.Show(this, error.Message, "海克斯百科", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(this, error.Message, Locale.Text("海克斯百科"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             };
             pin.CheckedChanged += delegate {
@@ -174,6 +209,8 @@ namespace ChmLauncher
             Disposed += delegate {
                 if (launcherUpdate != null)
                     launcherUpdate.Dispose();
+                englishWordmark.Dispose();
+                chineseWordmark.Dispose();
                 tips.Dispose();
             };
         }
@@ -181,19 +218,18 @@ namespace ChmLauncher
         private async Task Initialize()
         {
             Directory.CreateDirectory(data);
-            settings = new Settings();
-            CheckLauncherUpdate();
-            if (File.Exists(SettingsFile))
+            try
             {
-                try
-                {
-                    settings = Updates.Json.Deserialize<Settings>(File.ReadAllText(SettingsFile)) ?? new Settings();
-                }
-                catch (ArgumentException)
-                {
-                    status.Text = "旧设置无法读取，已使用默认设置。";
-                }
+                settings = Settings.Read(SettingsFile);
             }
+            catch (ArgumentException)
+            {
+                settings = new Settings();
+                SetStatus("旧设置无法读取，已使用默认设置。");
+            }
+            Locale.Select(settings.language);
+            ApplyHomeLanguage();
+            CheckLauncherUpdate();
             var installed = Steam.GameDirectories();
             string selected = installed.FirstOrDefault(path =>
                 String.Equals(settings.game, path, StringComparison.OrdinalIgnoreCase)) ?? installed.FirstOrDefault();
@@ -207,14 +243,43 @@ namespace ChmLauncher
             try
             {
                 latest = (await Task.Run(() => Updates.Latest())).buildId;
-                status.Text = dlc == null ? "请先在 Steam 安装文明 5 和《美丽新世界》。" :
+                SetStatus(dlc == null ? "请先在 Steam 安装文明 5 和《美丽新世界》。" :
                     dlc.Current == latest && dlc.Managed ? "已是最新版，可通过 Steam 启动。" :
-                    dlc.Current == null ? "安装完成后将自动通过 Steam 启动。" : "可安装最新发布的版本。";
+                    dlc.Current == null ? "安装完成后将自动通过 Steam 启动。" : "可安装最新发布的版本。");
             }
             catch (System.Net.WebException)
             {
-                status.Text = "连接更新服务器失败。已安装的版本仍可启动。";
+                SetStatus("连接更新服务器失败。已安装的版本仍可启动。");
             }
+        }
+
+        private void ChangeLanguage()
+        {
+            if (settings == null || languagePicker.SelectedIndex < 0)
+                return;
+            string previous = settings.language;
+            try
+            {
+                settings.language = Locale.Languages[languagePicker.SelectedIndex];
+                SaveSettings();
+            }
+            catch (Exception error)
+            {
+                settings.language = previous;
+                languagePicker.SelectedIndex = Array.IndexOf(Locale.Languages, Locale.Language);
+                SetStatus("无法保存语言设置。{0}", error.Message);
+                return;
+            }
+            Locale.Select(settings.language);
+            ApplyHomeLanguage();
+            RefreshControls();
+        }
+
+        private void SetStatus(string key, params object[] values)
+        {
+            statusKey = key;
+            statusValues = values;
+            status.Text = Locale.Text(key, values);
         }
 
         private async void CheckLauncherUpdate()
@@ -230,13 +295,12 @@ namespace ChmLauncher
                     return;
                 }
                 launcherUpdate = update;
-                restartUpdate.Text = "重启更新 " + update.ReleaseVersion;
                 RefreshControls();
             }
             catch (Exception error)
             {
                 if (!IsDisposed && !Disposing)
-                    tips.SetToolTip(launcherVersion, "启动器更新检查失败。" + error.Message);
+                    tips.SetToolTip(launcherVersion, Locale.Text("启动器更新检查失败。{0}", error.Message));
             }
         }
 
@@ -249,13 +313,13 @@ namespace ChmLauncher
                 if (dlc != null)
                     using (var gameProcess = Steam.GameProcess(dlc.Root))
                         if (gameProcess != null)
-                            throw new InvalidOperationException("请先退出文明 5，再重启更新启动器。");
+                            throw new InvalidOperationException(Locale.Text("请先退出文明 5，再重启更新启动器。"));
                 launcherUpdate.Restart();
                 Close();
             }
             catch (Exception error)
             {
-                status.Text = "启动器更新失败。" + error.Message;
+                SetStatus("启动器更新失败。{0}", error.Message);
             }
         }
 
@@ -271,7 +335,7 @@ namespace ChmLauncher
             }
             catch (Exception error)
             {
-                status.Text = error.Message;
+                SetStatus("{0}", error.Message);
             }
             finally
             {
@@ -286,14 +350,14 @@ namespace ChmLauncher
             string installed = dlc == null ? null : dlc.Current;
             string previous = dlc == null ? null : dlc.Previous;
             bool pinned = installed != null && settings != null && settings.pinnedBuild == installed;
-            game.Text = dlc == null ? "Steam 游戏目录未找到" : dlc.Root;
-            installedVersion.Text = installed ?? "未安装";
+            game.Text = dlc == null ? Locale.Text("Steam 游戏目录未找到") : dlc.Root;
+            installedVersion.Text = installed ?? Locale.Text("未安装");
             publishedVersion.Text = latest ?? "—";
             tips.SetToolTip(game, game.Text);
             tips.SetToolTip(installedVersion, installedVersion.Text);
             tips.SetToolTip(publishedVersion, publishedVersion.Text);
-            play.Text = pinned ? "启动固定版本" :
-                installed != null && installed == latest && dlc.Managed ? "启动游戏" : "安装最新版并启动";
+            play.Text = pinned ? Locale.Text("启动固定版本") :
+                installed != null && installed == latest && dlc.Managed ? Locale.Text("启动游戏") : Locale.Text("安装最新版并启动");
             bool available = !busy && !playing && dlc != null;
             play.Enabled = available;
             current.Enabled = available && installed != null;
@@ -308,17 +372,20 @@ namespace ChmLauncher
             launcherVersion.Visible = launcherUpdate == null;
             restartUpdate.Visible = launcherUpdate != null;
             restartUpdate.Enabled = !busy && !playing;
+            if (launcherUpdate != null)
+                restartUpdate.Text = Locale.Text("重启更新 {0}", launcherUpdate.ReleaseVersion);
             retry.Visible = PendingManualReport() != null;
             retry.Enabled = !busy;
             automatic.Enabled = settings != null;
             automatic.Checked = settings != null && settings.automaticReports;
+            languagePicker.Enabled = !busy && settings != null;
             refreshing = false;
         }
 
         private void ChooseGame()
         {
             using (var dialog = new FolderBrowserDialog {
-                Description = "请选择 Steam「浏览本地文件」打开的文明 5 目录。",
+                Description = Locale.Text("请选择 Steam「浏览本地文件」打开的文明 5 目录。"),
                 SelectedPath = dlc == null ? String.Empty : dlc.Root,
                 ShowNewFolderButton = false
             })
@@ -328,14 +395,14 @@ namespace ChmLauncher
                 string root = Steam.Normalize(dialog.SelectedPath);
                 if (!Steam.GameDirectories().Contains(root, StringComparer.OrdinalIgnoreCase))
                 {
-                    status.Text = "该目录未关联到 Steam 中的文明 5 与《美丽新世界》。";
+                    SetStatus("该目录未关联到 Steam 中的文明 5 与《美丽新世界》。");
                     return;
                 }
                 settings.game = root;
                 settings.pinnedBuild = null;
                 SaveSettings();
                 dlc = new Dlc(root);
-                status.Text = "已选择游戏目录。";
+                SetStatus("已选择游戏目录。");
                 RefreshControls();
             }
         }
@@ -349,34 +416,34 @@ namespace ChmLauncher
                 await StartCurrent();
                 return;
             }
-            status.Text = "正在检查更新…";
+            SetStatus("正在检查更新…");
             Updates.Release release = await Task.Run(() => Updates.Latest());
             latest = release.buildId;
             if (dlc.Current != release.buildId || !dlc.Managed)
             {
                 if (Updates.IsOlder(release.buildId, dlc.Current) || Updates.IsOlder(release.buildId, dlc.Previous))
-                    throw new InvalidOperationException("发布源当前版本较早。可使用当前版本启动。");
+                    throw new InvalidOperationException(Locale.Text("发布源当前版本较早。可使用当前版本启动。"));
                 string file = Path.Combine(data, Guid.NewGuid().ToString("N") + ".zip");
                 try
                 {
-                    status.Text = "正在下载 " + release.buildId + "…";
+                    SetStatus("正在下载 {0}…", release.buildId);
                     await Task.Run(() => Updates.Download(release, file));
                     bool legacy = Steam.HasLegacyMsi();
                     if (legacy && !ConfirmLegacyMigration())
                         return;
                     // Agreeing to the MSI migration also covers the files its uninstall leaves behind.
                     if (!legacy && dlc.Exists && !dlc.Managed && MessageBox.Show(this,
-                        "现有 HextechMayhem 目录将先移到游戏目录下的 .chm-launcher，再安装发布版。",
-                        "接管现有 Mod", MessageBoxButtons.OKCancel) != DialogResult.OK)
+                        Locale.Text("现有 HextechMayhem 目录将先移到游戏目录下的 .chm-launcher，再安装发布版。"),
+                        Locale.Text("接管现有 Mod"), MessageBoxButtons.OKCancel) != DialogResult.OK)
                         return;
                     if (legacy)
                     {
-                        status.Text = "正在验证更新包并迁移旧版…";
+                        SetStatus("正在验证更新包并迁移旧版…");
                         await PerformChange("--install", file, release.buildId, release.signature, "--migrate-msi");
                     }
                     else
                     {
-                        status.Text = "正在安装 " + release.buildId + "…";
+                        SetStatus("正在安装 {0}…", release.buildId);
                         await PerformChange("--install", file, release.buildId, release.signature);
                     }
                 }
@@ -395,7 +462,7 @@ namespace ChmLauncher
             await PerformChange("--restore");
             settings.pinnedBuild = dlc.Current;
             SaveSettings();
-            status.Text = "已恢复并固定版本 " + dlc.Current + "。";
+            SetStatus("已恢复并固定版本 {0}。", dlc.Current);
         }
 
         private async Task Remove()
@@ -408,7 +475,7 @@ namespace ChmLauncher
                 await PerformChange("--remove");
             settings.pinnedBuild = null;
             SaveSettings();
-            status.Text = "已移除 Mod，可以从 Steam 启动原版。";
+            SetStatus("已移除 Mod，可以从 Steam 启动原版。");
         }
 
         private async Task<bool> ReadyForChange()
@@ -418,7 +485,7 @@ namespace ChmLauncher
                 return true;
             if (!ConfirmLegacyMigration())
                 return false;
-            status.Text = "正在备份并卸载旧版…";
+            SetStatus("正在备份并卸载旧版…");
             await Task.Run(() => dlc.MigrateLegacy());
             return true;
         }
@@ -427,9 +494,9 @@ namespace ChmLauncher
         {
             string legacy = Steam.LegacyGameDirectory() ?? dlc.Root;
             return MessageBox.Show(this,
-                "检测到用旧版安装程序（MSI）安装的模组：" + Environment.NewLine + legacy + Environment.NewLine +
-                Environment.NewLine + "启动器会先备份旧模组，再自动卸载旧版并继续。Windows 请求授权时请选择「是」。",
-                "卸载旧版", MessageBoxButtons.OKCancel) == DialogResult.OK;
+                Locale.Text("检测到用旧版安装程序（MSI）安装的模组：") + Environment.NewLine + legacy + Environment.NewLine +
+                Environment.NewLine + Locale.Text("启动器会先备份旧模组，再自动卸载旧版并继续。Windows 请求授权时请选择「是」。"),
+                Locale.Text("卸载旧版"), MessageBoxButtons.OKCancel) == DialogResult.OK;
         }
 
         private async Task PerformChange(string verb, params string[] rest)
@@ -457,14 +524,14 @@ namespace ChmLauncher
                 {
                     await Task.Run(() => process.WaitForExit());
                     if (process.ExitCode != 0)
-                        throw new IOException("未完成 Mod 操作。");
+                        throw new IOException(Locale.Text("未完成 Mod 操作。"));
                 }
             }
             catch (Win32Exception error)
             {
                 if (error.NativeErrorCode != 1223)
                     throw;
-                throw new InvalidOperationException("已取消管理员授权。");
+                throw new InvalidOperationException(Locale.Text("已取消管理员授权。"));
             }
         }
 
@@ -473,9 +540,9 @@ namespace ChmLauncher
             await PerformChange("--recover");
             Steam.RequireGameClosed(dlc.Root);
             if (dlc.Current == null)
-                throw new InvalidOperationException("没有完整的 Mod 可以启动。");
+                throw new InvalidOperationException(Locale.Text("没有完整的 Mod 可以启动。"));
             string build = dlc.Current;
-            string loggingWarning = String.Empty;
+            bool loggingFailed = false;
             try
             {
                 GameDiagnostics.EnableLogging(GameDiagnostics.Profile);
@@ -484,23 +551,23 @@ namespace ChmLauncher
             {
                 if (!(error is IOException) && !(error is UnauthorizedAccessException))
                     throw;
-                loggingWarning = "（无法写入游戏日志设置）";
+                loggingFailed = true;
             }
             Steam.Start();
-            status.Text = "等待 Steam 启动游戏…" + loggingWarning;
+            SetStatus(loggingFailed ? "等待 Steam 启动游戏…（无法写入日志设置）" : "等待 Steam 启动游戏…");
             for (int i = 0; i < 60; i++)
             {
                 Process process = Steam.GameProcess(dlc.Root);
                 if (process != null)
                 {
                     playing = true;
-                    status.Text = "游戏运行中  " + build + loggingWarning;
+                    SetStatus(loggingFailed ? "游戏运行中 {0}（无法写入日志设置）" : "游戏运行中 {0}", build);
                     FollowGame(process, build);
                     return;
                 }
                 await Task.Delay(1000);
             }
-            status.Text = "尚未检测到游戏。请检查 Steam 的启动或 DirectX 选项。";
+            SetStatus("尚未检测到游戏。请检查 Steam 的启动或 DirectX 选项。");
         }
 
         private async void FollowGame(Process process, string build)
@@ -513,7 +580,7 @@ namespace ChmLauncher
                     string path = process.MainModule.FileName;
                     int pid = process.Id;
                     await Task.Run(() => process.WaitForExit());
-                    status.Text = "游戏已退出。";
+                    SetStatus("游戏已退出。");
                     if (settings.automaticReports && process.ExitCode != 0)
                     {
                         await Task.Delay(1500);
@@ -529,7 +596,7 @@ namespace ChmLauncher
                 }
                 catch (Exception error)
                 {
-                    status.Text = "游戏会话已结束。" + error.Message;
+                    SetStatus("游戏会话已结束。{0}", error.Message);
                 }
                 finally
                 {
@@ -544,9 +611,9 @@ namespace ChmLauncher
             if (refreshing)
                 return;
             if (automatic.Checked && MessageBox.Show(this,
-                "文明 5 崩溃后自动向 CHM 维护者发送本次的 Lua 和数据库日志、版本号和异常模块。" +
-                Environment.NewLine + "接收的报告保留 30 天。",
-                "自动发送崩溃日志", MessageBoxButtons.OKCancel) != DialogResult.OK)
+                Locale.Text("文明 5 崩溃后自动向 CHM 维护者发送本次的 Lua 和数据库日志、版本号和异常模块。") +
+                Environment.NewLine + Locale.Text("接收的报告保留 30 天。"),
+                Locale.Text("自动发送崩溃日志"), MessageBoxButtons.OKCancel) != DialogResult.OK)
             {
                 RefreshControls();
                 return;
@@ -574,15 +641,15 @@ namespace ChmLauncher
                     }
                     if (!settings.automaticReports)
                         return;
-                    status.Text = "正在发送崩溃日志…";
+                    SetStatus("正在发送崩溃日志…");
                     string id = await Task.Run(() => BugReport.Send(file));
                     File.Delete(file);
-                    status.Text = "已发送报告 " + id;
+                    SetStatus("已发送报告 {0}", id);
                 }
             }
             catch (Exception)
             {
-                status.Text = "崩溃报告仍在本机，下次打开启动器时重试。";
+                SetStatus("崩溃报告仍在本机，下次打开启动器时重试。");
             }
             finally
             {
@@ -604,7 +671,7 @@ namespace ChmLauncher
                     await SendManualReport(file);
                 }
                 else if (dialog.SavedPath != null)
-                    status.Text = "已导出报告到 " + dialog.SavedPath;
+                    SetStatus("已导出报告到 {0}", dialog.SavedPath);
             }
         }
 
@@ -624,16 +691,16 @@ namespace ChmLauncher
 
         private async Task SendManualReport(string file)
         {
-            status.Text = "正在发送诊断报告…";
+            SetStatus("正在发送诊断报告…");
             try
             {
                 string id = await Task.Run(() => BugReport.Send(file));
                 File.Delete(file);
-                status.Text = "已发送报告 " + id;
+                SetStatus("已发送报告 {0}", id);
             }
             catch (Exception)
             {
-                status.Text = "上传失败。报告已保存到 " + file;
+                SetStatus("上传失败。报告已保存到 {0}", file);
             }
         }
 
@@ -651,7 +718,7 @@ namespace ChmLauncher
     internal sealed class ReportDialog : Form
     {
         private readonly CheckBox includeDump = new CheckBox {
-            Text = "附带崩溃转储（可能含有游戏运行时的内存数据）", AutoSize = true
+            Text = Locale.Text("附带崩溃转储（可能含有游戏运行时的内存数据）"), AutoSize = true
         };
         public bool IncludeDump { get { return includeDump.Checked; } }
         private readonly TextBox steps = new TextBox {
@@ -662,7 +729,7 @@ namespace ChmLauncher
 
         public ReportDialog(BugReport report)
         {
-            Text = "报告问题";
+            Text = Locale.Text("报告问题");
             StartPosition = FormStartPosition.CenterParent;
             Brand.StyleWindow(this);
             MinimumSize = new Size(565, 470);
@@ -685,7 +752,7 @@ namespace ChmLauncher
                 ReadOnly = true, ScrollBars = ScrollBars.Both, WordWrap = false, BorderStyle = BorderStyle.FixedSingle,
                 BackColor = Brand.Panel, ForeColor = Brand.Text };
             layout.Controls.Add(preview, 0, 2);
-            layout.Controls.Add(new Label { Text = "补充复现步骤（可选）", AutoSize = true,
+            layout.Controls.Add(new Label { Text = Locale.Text("补充复现步骤（可选）"), AutoSize = true,
                 ForeColor = Brand.Muted, Margin = new Padding(3, 12, 3, 4) }, 0, 3);
             steps.BackColor = Brand.Panel;
             steps.ForeColor = Brand.Text;
@@ -693,9 +760,9 @@ namespace ChmLauncher
             layout.Controls.Add(steps, 0, 4);
             var buttons = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.RightToLeft,
                 Dock = DockStyle.Fill, WrapContents = false, Margin = new Padding(0, 10, 0, 0) };
-            var send = new Button { Text = "发送给维护者", AutoSize = true, DialogResult = DialogResult.OK };
-            var cancel = new Button { Text = "取消", AutoSize = true, DialogResult = DialogResult.Cancel };
-            var export = new Button { Text = "导出 ZIP", AutoSize = true };
+            var send = new Button { Text = Locale.Text("发送给维护者"), AutoSize = true, DialogResult = DialogResult.OK };
+            var cancel = new Button { Text = Locale.Text("取消"), AutoSize = true, DialogResult = DialogResult.Cancel };
+            var export = new Button { Text = Locale.Text("导出 ZIP"), AutoSize = true };
             Brand.StyleButton(send, true);
             Brand.StyleButton(cancel);
             Brand.StyleButton(export);
@@ -703,7 +770,7 @@ namespace ChmLauncher
             cancel.Size = new Size(76, 40);
             export.Size = new Size(96, 40);
             export.Click += delegate {
-                using (var file = new SaveFileDialog { Filter = "ZIP 文件|*.zip",
+                using (var file = new SaveFileDialog { Filter = Locale.Text("ZIP 文件|*.zip"),
                     FileName = "CHM-report-" + report.Id + ".zip" })
                 {
                     if (file.ShowDialog(this) != DialogResult.OK)
@@ -716,11 +783,11 @@ namespace ChmLauncher
                     }
                     catch (IOException error)
                     {
-                        MessageBox.Show(this, error.Message, "导出报告");
+                        MessageBox.Show(this, error.Message, Locale.Text("导出报告"));
                     }
                     catch (UnauthorizedAccessException error)
                     {
-                        MessageBox.Show(this, error.Message, "导出报告");
+                        MessageBox.Show(this, error.Message, Locale.Text("导出报告"));
                     }
                 }
             };

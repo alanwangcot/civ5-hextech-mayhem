@@ -99,8 +99,8 @@ namespace ChmPoolSG
             if(CanUse(p,Exchange,c->GetID(),d->GetID()) && c->getProductionTimes100()>d->getProductionTimes100()
                 && d->getProductionNeeded()>0 && c->getProduction()>=d->getProductionNeeded()){Use(p,Exchange,c->GetID(),d->GetID());return;}}
     }
-    int SwapYield(const CvPlot& pl,int y,int value,int other){
-        if((y!=YIELD_FOOD && y!=YIELD_PRODUCTION) || !pl.getWorkingCity() || !pl.getWorkingCity()->GetCityCitizens()->IsWorkingPlot(&pl))return value;
-        Owned* s=held(pl.getOwner(),Swap);return s && seen(s->usedTargets,pl.GetPlotIndex())?other:value;
+    bool SwapsFoodProduction(const CvPlot& plot) {
+        Owned* swap=held(plot.getOwner(),Swap);
+        return swap && !plot.isCity() && seen(swap->usedTargets,plot.GetPlotIndex());
     }
 }

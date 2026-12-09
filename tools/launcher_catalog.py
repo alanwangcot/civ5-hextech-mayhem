@@ -95,13 +95,16 @@ def encode(build_id, read):
         by_effect = {}
         for number in range(1, 9):
             if mask & (1 << (number - 1)):
-                effect = zh[f"{prefix}DETAIL_R{number}"]
+                tag = f"{prefix}DETAIL_R{number}"
+                effect = (zh[tag], en[tag])
                 by_effect.setdefault(effect, []).append(number)
         cards.append({
             "code": code, "tier": TIERS.index(tier), "name": zh[prefix + "NAME"],
             "english": en[prefix + "NAME"], "family": zh[f"TXT_KEY_CHM_UI_F{family}"], "icon": icon,
+            "englishFamily": en[f"TXT_KEY_CHM_UI_F{family}"],
             "barbarians": bool(barbarians), "cityStates": bool(city_states), "nukes": bool(nukes),
-            "effects": [{"rounds": rounds, "text": text} for text, rounds in by_effect.items()],
+            "effects": [{"rounds": rounds, "text": text, "english": english}
+                        for (text, english), rounds in by_effect.items()],
         })
     if not cards:
         raise ValueError("The package does not contain draftable cards")
@@ -125,7 +128,10 @@ def from_archive(archive):
         if not re.fullmatch(r"\d+\.\d+\.\d+(?:-alpha\d+)?", build_id):
             raise ValueError("Build the launcher against an ordinary multiplayer package")
         if {"HextechMayhem/" + name for name in (CATALOG, ICONS)}.issubset(package.namelist()):
-            return read(CATALOG), read(ICONS)
+            catalog = read(CATALOG)
+            missing_source = "HextechMayhem/UI/CHM_English.lua" not in package.namelist()
+            if missing_source or all("englishFamily" in card for card in json.loads(catalog)["cards"]):
+                return catalog, read(ICONS)
         return encode(build_id, read)
 
 

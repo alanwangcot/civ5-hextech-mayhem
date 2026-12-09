@@ -91,7 +91,7 @@ void DraftLocked(int,int,int) {}
 void Revoke(CvPlayer&,ChmEffects::Owned&) {}
 }
 namespace ChmPoolP {
-bool Implemented(int c){return c>=Formation && c<=Cover;}
+bool Implemented(int c){return c>=Formation && c<=Tithe;}
 void Revoke(CvPlayer&,ChmEffects::Owned&) {}
 void AfterRevoke(CvPlayer&,int) {}
 }

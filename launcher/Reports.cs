@@ -74,7 +74,7 @@ namespace ChmLauncher
 
         private void CollectDump(string gameDirectory)
         {
-            dumpStatus = "未找到文明 5 的崩溃转储。";
+            dumpStatus = Locale.Text("未找到文明 5 的崩溃转储。");
             if (!Directory.Exists(gameDirectory))
                 return;
 
@@ -90,12 +90,12 @@ namespace ChmLauncher
                 {
                     if (stream.Length > DumpLimit)
                     {
-                        dumpStatus = "最新崩溃转储超过 4 MiB，无法附加。";
+                        dumpStatus = Locale.Text("最新崩溃转储超过 4 MiB，无法附加。");
                         return;
                     }
                     if (stream.Length == 0)
                     {
-                        dumpStatus = "最新崩溃转储是空文件。";
+                        dumpStatus = Locale.Text("最新崩溃转储是空文件。");
                         return;
                     }
 
@@ -104,21 +104,21 @@ namespace ChmLauncher
                 }
                 dumpName = newest.Name;
                 dumpTime = newest.LastWriteTimeUtc;
-                dumpStatus = "最新转储 " + dumpName + Environment.NewLine +
+                dumpStatus = Locale.Text("最新转储 {0}", dumpName) + Environment.NewLine +
                     dumpTime.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") + " · " +
                     ((dump.Length + 1023) / 1024) + " KiB";
             }
-            catch (IOException) { dumpStatus = "无法读取最新崩溃转储。"; }
-            catch (UnauthorizedAccessException) { dumpStatus = "无法读取最新崩溃转储。"; }
+            catch (IOException) { dumpStatus = Locale.Text("无法读取最新崩溃转储。"); }
+            catch (UnauthorizedAccessException) { dumpStatus = Locale.Text("无法读取最新崩溃转储。"); }
         }
 
         public string Summary
         {
             get
             {
-                return "Mod 版本：" + (build ?? "未安装") + Environment.NewLine +
-                    (logs.Count == 0 ? "本次报告没有可用的游戏日志。" :
-                    "游戏日志见下方预览。") + Environment.NewLine + dumpStatus;
+                return Locale.Text("Mod 版本：{0}", build ?? Locale.Text("未安装")) + Environment.NewLine +
+                    (logs.Count == 0 ? Locale.Text("本次报告没有可用的游戏日志。") :
+                    Locale.Text("游戏日志见下方预览。")) + Environment.NewLine + dumpStatus;
             }
         }
 
@@ -165,7 +165,7 @@ namespace ChmLauncher
             using (var input = File.OpenRead(path))
             {
                 if (input.Length > Limit)
-                    throw new IOException("报告超过 5 MiB。");
+                    throw new IOException(Locale.Text("报告超过 5 MiB。"));
                 request.ContentLength = input.Length;
                 using (var stream = request.GetRequestStream())
                     input.CopyTo(stream);
@@ -176,19 +176,19 @@ namespace ChmLauncher
                 var buffer = new char[1025];
                 int length = body.ReadBlock(buffer, 0, buffer.Length);
                 if (length == buffer.Length)
-                    throw new IOException("报告服务返回了无效回执。");
+                    throw new IOException(Locale.Text("报告服务返回了无效回执。"));
                 var receipt = Updates.Json.Deserialize<Dictionary<string, string>>(new string(buffer, 0, length));
                 string id;
                 if (receipt == null || !receipt.TryGetValue("reportId", out id) ||
                     id != Path.GetFileNameWithoutExtension(path))
-                    throw new IOException("报告服务返回了无效回执。");
+                    throw new IOException(Locale.Text("报告服务返回了无效回执。"));
                 return id;
             }
         }
 
         private static string Redact(string text)
         {
-            return PrivateText.Replace(text, "[已隐藏]");
+            return PrivateText.Replace(text, Locale.Text("[已隐藏]"));
         }
 
         private static void Add(ZipArchive zip, string name, string content)

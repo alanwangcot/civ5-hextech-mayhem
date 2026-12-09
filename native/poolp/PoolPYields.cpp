@@ -119,8 +119,6 @@ int cityYield(const CvCity& c,int y) {
         n+=total;
     }
     if((prod || sci) && has(owner,ArtTour)) n+=3*sinceMoved(c);
-    if(cap && (prod || food) && has(owner,Breadwinner))
-        for(int d=0;d<6;++d) if(worked(c,plotDirection(c.getX(),c.getY(),(DirectionTypes)d))) ++n;
     if(cap && gold && has(owner,RedInk)) n+=4;
     if(prod || cult) n+=4*records(held(owner,History),key(c));
     if(cap && (sci || cult || prod || food) && has(owner,Built)) {
@@ -170,6 +168,10 @@ int plotYield(const CvPlot& t,int owner,int improvement,int y) {
     }
     if((y==YIELD_SCIENCE || y==YIELD_PRODUCTION) && has(owner,OuterRing)) {
         CvCity* c=t.getWorkingCity();if(c && c->getOwner()==owner && distance(t,*c->plot())==3) ++n;
+    }
+    if((y==YIELD_FOOD || y==YIELD_PRODUCTION) && has(owner,Breadwinner)) {
+        CvCity* capital=t.getWorkingCity();
+        if(capital && capital->getOwner()==owner && capital->isCapital() && distance(t,*capital->plot())==1) ++n;
     }
     return n;
 }

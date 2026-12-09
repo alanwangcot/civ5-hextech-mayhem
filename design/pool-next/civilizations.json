@@ -25,8 +25,8 @@
   "The Bossa Nova Economy",
   "紅木也搖擺",
   252,
-  "Worked Brazilwood Camps yield +2 Culture, +1 Production, +1 Food and +1 Gold.",
-  "市民工作的巴西紅木林場 +2 文化值、+1 生產力、+1 糧食、+1 金幣。",
+  "Your intact Brazilwood Camps yield +2 Culture, +1 Production, +1 Food and +1 Gold.",
+  "己方完好的巴西紅木林場 +2 文化值、+1 生產力、+1 糧食、+1 金幣。",
   "原版改良及其后续科技加成保留。"
  ],
  [
@@ -55,8 +55,8 @@
   "The Great Green Road",
   "林深自有糧道",
   255,
-  "Worked Forest and Jungle tiles yield +1 Production and +1 Gold.",
-  "市民工作的森林和叢林地塊 +1 生產力、+1 金幣。",
+  "Your Forest and Jungle tiles yield +1 Production and +1 Gold.",
+  "己方的森林與叢林地塊 +1 生產力、+1 金幣。",
   "与长屋相加。保留森林或丛林就有效，不要求伐木场。"
  ],
  [
@@ -65,8 +65,8 @@
   "The Anglers’ Club",
   "海釣部招新",
   255,
-  "Work Boats cost 50% less Production to train. Worked Fishing Boat improvements yield +1 Culture.",
-  "生產工作船所需的生產力減半。市民工作的漁船改良設施 +1 文化值。",
+  "Work Boats cost 50% less Production to train. Your intact Fishing Boat improvements yield +1 Culture.",
+  "生產工作船所需的生產力減半。己方完好的漁船改良設施 +1 文化值。",
   "须已有沿海城市。减工作船的造价，与五代一次消耗工作船建改良的机制对应。"
  ],
  [
@@ -125,8 +125,8 @@
   "Cross That Bridge",
   "逢水搭橋",
   255,
-  "Worked river tiles gain +1 Food and +1 Gold. River cities gain +10% Production. Connected roads can cross rivers without losing their movement bonus immediately.",
-  "市民工作的沿河地塊 +1 糧食、+1 金幣。沿河城市 +10% 生產力。道路立即可跨河保留道路移動加成。",
+  "Your riverside tiles yield +1 Food and +1 Gold. River cities gain +10% Production. Connected roads can cross rivers without losing their movement bonus immediately.",
+  "己方的沿河地塊 +1 糧食、+1 金幣。沿河城市 +10% 生產力。道路立即可跨河保留道路移動加成。",
   "只提前桥梁通行能力，不赠科技。五代原版桥梁在工程学解锁。"
  ],
  [
