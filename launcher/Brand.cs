@@ -17,7 +17,7 @@ namespace ChmLauncher
     internal static class Brand
     {
         public const string Name = "文明海斗启动器";
-        public const string Version = "0.4.7";
+        public const string Version = "0.4.8";
         public const string Repository = "https://github.com/alanwangcot/civ5-hextech-mayhem";
         public static readonly Color Background = Color.FromArgb(13, 23, 33);
         public static readonly Color Panel = Color.FromArgb(20, 34, 46);

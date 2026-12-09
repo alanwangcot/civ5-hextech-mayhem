@@ -132,32 +132,44 @@ namespace ChmLauncher
 
         private Control CreatePlayActions()
         {
-            var actions = Grid(2, 1);
-            actions.ColumnStyles[0].Width = 57;
-            actions.ColumnStyles[1].Width = 43;
+            var actions = Grid(3, 1);
+            actions.ColumnStyles[0].Width = 41;
+            actions.ColumnStyles[1].Width = 27;
+            actions.ColumnStyles[2].Width = 32;
             actions.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             Brand.StyleButton(play, true);
+            Brand.StyleButton(updateOnly);
             Brand.StyleButton(current);
-            play.Dock = current.Dock = DockStyle.Fill;
+            play.Dock = updateOnly.Dock = current.Dock = DockStyle.Fill;
             play.Margin = new Padding(0, 11, 5, 4);
+            updateOnly.Margin = new Padding(5, 11, 5, 4);
             current.Margin = new Padding(5, 11, 0, 4);
             actions.Controls.Add(play, 0, 0);
-            actions.Controls.Add(current, 1, 0);
+            actions.Controls.Add(updateOnly, 1, 0);
+            actions.Controls.Add(current, 2, 0);
             return actions;
         }
 
         private Control CreateVersionActions()
         {
-            var options = Grid(2, 1);
+            var options = Grid(3, 1);
+            options.ColumnStyles[0].Width = 100;
+            options.ColumnStyles[1] = new ColumnStyle(SizeType.Absolute, 158);
+            options.ColumnStyles[2] = new ColumnStyle(SizeType.Absolute, 104);
             options.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             Brand.StyleToggle(pin);
             pin.Anchor = AnchorStyles.Left;
+            Brand.StyleButton(checkUpdate, foreground: Brand.Aqua);
+            checkUpdate.Anchor = AnchorStyles.Right;
+            checkUpdate.Size = new Size(148, 28);
+            checkUpdate.Margin = new Padding(0, 0, 10, 0);
             Brand.StyleButton(copy, foreground: Brand.Aqua);
             copy.Anchor = AnchorStyles.Right;
             copy.Size = new Size(104, 28);
             copy.Margin = Padding.Empty;
             options.Controls.Add(pin, 0, 0);
-            options.Controls.Add(copy, 1, 0);
+            options.Controls.Add(checkUpdate, 1, 0);
+            options.Controls.Add(copy, 2, 0);
             return options;
         }
 
@@ -269,6 +281,8 @@ namespace ChmLauncher
             foreach (var label in homeLabels)
                 label.Key.Text = Locale.Text(label.Value);
             wordmark.Font = Locale.Language == Locale.English ? englishWordmark : chineseWordmark;
+            updateOnly.Text = Locale.Text("仅更新模组");
+            checkUpdate.Text = Locale.Text("检查更新");
             current.Text = Locale.Text("使用已装版本");
             restore.Text = Locale.Text("恢复上一版");
             remove.Text = Locale.Text("移除模组");

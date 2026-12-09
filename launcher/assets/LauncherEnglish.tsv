@@ -10,6 +10,7 @@ ZIP 文件|*.zip	ZIP files|*.zip
 {0}可能抽取	Available in {0}
 上传失败。报告已保存到 {0}	Upload failed. Report saved to {0}
 不限局规	Any rules
+仅更新模组	Update only
 使用已装版本	Play installed version
 全部品级	All tiers
 全部抽取轮次	All draft rounds
@@ -26,7 +27,7 @@ ZIP 文件|*.zip	ZIP files|*.zip
 发送给维护者	Send report
 取消	Cancel
 可以尝试较短的关键词，或调整筛选条件。	Try a shorter search term or adjust the filters.
-可安装最新发布的版本。	A new build is available.
+可安装版本 {0}。	Build {0} is available to install.
 启动器 EXE 的版本与更新清单不符。	The launcher version does not match the update manifest.
 启动器 {0}	Launcher {0}
 启动器会先备份旧模组，再自动卸载旧版并继续。Windows 请求授权时请选择「是」。	The launcher backs up the old mod before uninstalling it. Select Yes if Windows asks for permission.
@@ -43,7 +44,6 @@ ZIP 文件|*.zip	ZIP files|*.zip
 品级	Tier
 固定当前版本	Pin installed version
 复制版本号	Copy build ID
-安装完成后将自动通过 Steam 启动。	The game will start through Steam after installation.
 安装最新版并启动	Install latest and play
 导出 ZIP	Export ZIP
 导出报告	Export report
@@ -99,9 +99,11 @@ ZIP 文件|*.zip	ZIP files|*.zip
 未找到文明 5 的崩溃转储。	No Civilization V crash dump found.
 本机已装	Installed build
 本次报告没有可用的游戏日志。	No game logs are available for this report.
+检查更新	Check for updates
 检测到旧版 Hextech Mayhem MSI，请从启动器确认迁移后重试。	An older Hextech Mayhem MSI is installed. Confirm migration in the launcher and try again.
 检测到用旧版安装程序（MSI）安装的模组：	An older MSI installation was found:
 棱彩	Prismatic
+模组已更新至 {0}。	Mod updated to {0}.
 正在下载 {0}…	Downloading {0}…
 正在发送崩溃日志…	Sending crash logs…
 正在发送诊断报告…	Sending diagnostic report…

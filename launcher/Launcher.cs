@@ -122,7 +122,9 @@ namespace ChmLauncher
         private readonly Label status = new Label();
         private readonly ToolTip tips = new ToolTip();
         private readonly Button play = new LauncherButton();
+        private readonly Button updateOnly = new LauncherButton();
         private readonly Button current = new LauncherButton();
+        private readonly Button checkUpdate = new LauncherButton();
         private readonly Button restore = new LauncherButton();
         private readonly Button remove = new LauncherButton();
         private readonly Button copy = new LauncherButton();
@@ -157,8 +159,10 @@ namespace ChmLauncher
             CreateHome();
             ApplyHomeLanguage();
 
-            play.Click += async delegate { await Run(PlayLatest); };
+            play.Click += async delegate { await Run(() => UpdateLatest(true)); };
+            updateOnly.Click += async delegate { await Run(() => UpdateLatest(false)); };
             current.Click += async delegate { await Run(StartCurrent); };
+            checkUpdate.Click += async delegate { await Run(CheckGameUpdate); };
             locate.Click += delegate { ChooseGame(); };
             copy.Click += delegate {
                 Clipboard.SetText(dlc.Current);
@@ -240,17 +244,41 @@ namespace ChmLauncher
                 await PerformChange("--recover");
             if (settings.automaticReports)
                 RetryReports();
+            await CheckGameUpdate();
+        }
+
+        private async Task<Updates.Release> CheckLatest()
+        {
+            SetStatus("正在检查更新…");
             try
             {
-                latest = (await Task.Run(() => Updates.Latest())).buildId;
-                SetStatus(dlc == null ? "请先在 Steam 安装文明 5 和《美丽新世界》。" :
-                    dlc.Current == latest && dlc.Managed ? "已是最新版，可通过 Steam 启动。" :
-                    dlc.Current == null ? "安装完成后将自动通过 Steam 启动。" : "可安装最新发布的版本。");
+                var release = await Task.Run(() => Updates.Latest());
+                latest = release.buildId;
+                return release;
             }
             catch (System.Net.WebException)
             {
                 SetStatus("连接更新服务器失败。已安装的版本仍可启动。");
+                return null;
             }
+        }
+
+        private async Task CheckGameUpdate()
+        {
+            if (await CheckLatest() == null)
+                return;
+            if (dlc == null)
+            {
+                SetStatus("请先在 Steam 安装文明 5 和《美丽新世界》。");
+                return;
+            }
+            string installed = dlc.Current;
+            if (installed == latest && dlc.Managed)
+                SetStatus("已是最新版，可通过 Steam 启动。");
+            else if (Updates.IsOlder(latest, installed))
+                SetStatus("发布源当前版本较早。可使用当前版本启动。");
+            else
+                SetStatus("可安装版本 {0}。", latest);
         }
 
         private void ChangeLanguage()
@@ -360,7 +388,9 @@ namespace ChmLauncher
                 installed != null && installed == latest && dlc.Managed ? Locale.Text("启动游戏") : Locale.Text("安装最新版并启动");
             bool available = !busy && !playing && dlc != null;
             play.Enabled = available;
+            updateOnly.Enabled = available;
             current.Enabled = available && installed != null;
+            checkUpdate.Enabled = !busy;
             pin.Enabled = available && installed != null;
             pin.Checked = pinned;
             copy.Enabled = installed != null;
@@ -407,21 +437,24 @@ namespace ChmLauncher
             }
         }
 
-        private async Task PlayLatest()
+        private async Task UpdateLatest(bool launch)
         {
             Steam.RequireGameClosed(dlc.Root);
             await PerformChange("--recover");
-            if (dlc.Current != null && settings.pinnedBuild == dlc.Current)
+            string installed = dlc.Current;
+            bool pinned = installed != null && settings.pinnedBuild == installed;
+            if (launch && pinned)
             {
                 await StartCurrent();
                 return;
             }
-            SetStatus("正在检查更新…");
-            Updates.Release release = await Task.Run(() => Updates.Latest());
-            latest = release.buildId;
-            if (dlc.Current != release.buildId || !dlc.Managed)
+            Updates.Release release = await CheckLatest();
+            if (release == null)
+                return;
+            bool needsInstall = installed != release.buildId || !dlc.Managed;
+            if (needsInstall)
             {
-                if (Updates.IsOlder(release.buildId, dlc.Current) || Updates.IsOlder(release.buildId, dlc.Previous))
+                if (Updates.IsOlder(release.buildId, installed) || Updates.IsOlder(release.buildId, dlc.Previous))
                     throw new InvalidOperationException(Locale.Text("发布源当前版本较早。可使用当前版本启动。"));
                 string file = Path.Combine(data, Guid.NewGuid().ToString("N") + ".zip");
                 try
@@ -451,8 +484,18 @@ namespace ChmLauncher
                 {
                     File.Delete(file);
                 }
+                if (pinned)
+                {
+                    settings.pinnedBuild = release.buildId;
+                    SaveSettings();
+                }
             }
-            await StartCurrent();
+            if (launch)
+                await StartCurrent();
+            else if (needsInstall)
+                SetStatus("模组已更新至 {0}。", release.buildId);
+            else
+                SetStatus("已是最新版，可通过 Steam 启动。");
         }
 
         private async Task Restore()
