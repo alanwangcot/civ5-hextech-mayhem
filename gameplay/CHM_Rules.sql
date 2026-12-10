@@ -160,9 +160,9 @@ INSERT INTO CHM_Triggers VALUES (17, 'Purchased');
 
 -- S18  ScholarCity
 INSERT INTO CHM_Augments VALUES (18, 'S18', 'SILVER', 14, NULL, 0, 0, 0, 'ScholarCity');
-INSERT INTO CHM_Values VALUES (18, 'Science', 2, 2, 2);
-INSERT INTO CHM_Values VALUES (18, 'Culture', 2, 2, 2);
-INSERT INTO CHM_Values VALUES (18, 'BuildingBonus', 2, 2, 2);
+INSERT INTO CHM_Values VALUES (18, 'Science', 1, 1, 1);
+INSERT INTO CHM_Values VALUES (18, 'Culture', 1, 1, 1);
+INSERT INTO CHM_Values VALUES (18, 'BuildingBonus', 1, 1, 1);
 INSERT INTO CHM_Triggers VALUES (18, 'CityYield');
 
 -- S19  BarbarianBounties
@@ -508,6 +508,7 @@ INSERT INTO CHM_Augments VALUES (60, 'G30', 'GOLD', 255, NULL, 0, 0, 0, 'Science
 INSERT INTO CHM_Values VALUES (60, 'ScienceTurns', 1, 1, 1);
 INSERT INTO CHM_Values VALUES (60, 'MinScience', 12, 30, 60);
 INSERT INTO CHM_Values VALUES (60, 'CulturePercent', 8, 8, 8);
+INSERT INTO CHM_Values VALUES (60, 'MaxCulture', 30, 30, 30);
 INSERT INTO CHM_Triggers VALUES (60, 'Picked');
 INSERT INTO CHM_Triggers VALUES (60, 'TechnologyResearched');
 INSERT INTO CHM_Triggers VALUES (60, 'TurnYieldRecorded');

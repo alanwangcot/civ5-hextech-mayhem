@@ -27,8 +27,8 @@
   "論文也是文化",
   255,
   "科研",
-  "Gain additional Culture each turn equal to 25% of your Science output. Science output is retained.",
-  "每回合額外獲得相當於當回合科技值產出 25% 的文化值。科技值照常產出。",
+  "Gain additional Culture each turn equal to 15% of your Science output. Science output is retained.",
+  "每回合額外獲得相當於當回合科技值產出 15% 的文化值。科技值照常產出。",
   "通用",
   "以实际经常性科研为基数，不含烧大科或一次性科技；文化不重复计回本轮科研。"
  ],

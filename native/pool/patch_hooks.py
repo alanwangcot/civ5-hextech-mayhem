@@ -22,7 +22,7 @@ def apply(edit):
     for source in ('Cities','MinorCivs','Religion'):
         method='return BasicLuaMethod(L, &CvPlayerAI::GetFaithPerTurnFrom'+source+');'
         edit('Lua/CvLuaPlayer.cpp',method,'if(ChmConcept::Has(GetInstance(L)->GetID(),263)) {lua_pushinteger(L,0);return 1;}\n\t'+method)
-    before(p,'int CvPlayer::GetTotalJONSCulturePerTurn()', 'return iCulturePerTurn;','if(ChmConcept::Window(GetID(),473)) return 0;\n\tif(ChmConcept::Has(GetID(),665)) iCulturePerTurn+=GetScienceTimes100()/400;')
+    before(p,'int CvPlayer::GetTotalJONSCulturePerTurn()', 'return iCulturePerTurn;','if(ChmConcept::Window(GetID(),473)) return 0;\n\tif(ChmConcept::Has(GetID(),665)) iCulturePerTurn+=GetScienceTimes100()*15/10000;')
     before(p,'int CvPlayer::calculateGoldRateTimes100()', 'return iRate;','if(iRate>0 && ChmConcept::Window(GetID(),473)) return 0;')
     a='return m_aiBaseYieldRateFromMisc[eIndex]'
     edit(c,a,a+' + (eIndex==YIELD_PRODUCTION && ChmConcept::WarProduction(getOwner()) && getProductionUnit()!=NO_UNIT && (GC.getUnitInfo(getProductionUnit())->GetCombat() || GC.getUnitInfo(getProductionUnit())->GetRangedCombat()) ? 3 : 0)')

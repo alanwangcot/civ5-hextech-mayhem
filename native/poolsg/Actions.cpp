@@ -12,6 +12,9 @@ namespace ChmPoolSG
             if(clear){best=pl;closest=d;if(!d)break;}}
         return best;
     }
+    // G138 Corvée: a city of at least 4 Population gives one up for Production.
+    static bool levyable(const CvCity& c) {return c.getPopulation()>=4 && !c.IsRazing();}
+    static void levy(CvCity& c) {ChmCities::GrantProduction(c,amount(30)+amount(5)*c.getPopulation());c.changePopulation(-1,true);}
     int Remaining(CvPlayer& p,int k) {
         Owned* s=held(p.GetID(),k);if(!s)return 0;
         switch(k){
@@ -19,6 +22,7 @@ namespace ChmPoolSG
         case Swap:return s->charges>0? s->charges:0;
         case Masters:return s->charges;
         case Relocate:return s->lastTurn<0 || now()-s->lastTurn>=amount(15);
+        case Corvee:return s->lastTurn<0 || now()-s->lastTurn>=amount(8);
         case Exchange:return s->lastTurn!=(int)p.GetCurrentEra();
         case FourthRing:return p.getNumCities()>0;
         default:return 0;}
@@ -49,6 +53,7 @@ namespace ChmPoolSG
         if(k==FourthRing)return buyer(p,t)!=NULL;
         CvCity* c=p.getCity(t);if(!c)return false;
         if(k==Relocate)return !c->isCapital();
+        if(k==Corvee)return levyable(*c);
         if(k==Exchange){CvCity* to=p.getCity(o);return to && c!=to && c->getProductionBuilding()!=NO_BUILDING && to->getProductionBuilding()!=NO_BUILDING &&
             organic(*c,c->getProductionBuilding()) && organic(*to,to->getProductionBuilding());}
         return false;
@@ -69,6 +74,7 @@ namespace ChmPoolSG
             BuildingTypes palace=(BuildingTypes)p.getCivilizationInfo().getCivilizationBuildings(GC.getCAPITAL_BUILDINGCLASS());
             if(old){old->GetCityBuildings()->SetNumRealBuilding(palace,0);old->GetCityBuildings()->SetNumFreeBuilding(palace,0);}
             dest->GetCityBuildings()->SetNumRealBuilding(palace,1);p.setCapitalCity(dest);s->lastTurn=now();OnCapital(p);p.updateYield();}
+        else if(k==Corvee){levy(*p.getCity(t));s->lastTurn=now();}
         else if(k==Exchange){CvCity* a=p.getCity(t);CvCity* b=p.getCity(o);
             int aa=a->getProductionTimes100(),bb=b->getProductionTimes100();
             int na=std::min(bb,100*a->getProductionNeeded()),nb=std::min(aa,100*b->getProductionNeeded());
@@ -80,6 +86,7 @@ namespace ChmPoolSG
         Owned* s=held(id,k);if(!s)return -1;
         if(k==Swap)return field<0 || field>=(int)s->usedTargets.size()?-1:s->usedTargets[field];
         if(k==Relocate)return s->lastTurn<0?0:std::max(0,s->lastTurn+amount(15)-now());
+        if(k==Corvee)return s->lastTurn<0?0:std::max(0,s->lastTurn+amount(8)-now());
         if(k==Masters)return s->target;
         return -1;
     }

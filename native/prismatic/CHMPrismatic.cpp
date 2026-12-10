@@ -191,6 +191,9 @@ namespace ChmPrismatic
     bool MayBuild(const CvCity& c,int building) {
         return !Has(c.getOwner(),Border) || building!=type("BUILDING_GREAT_WALL");
     }
+    bool LocalResourceWaived(const CvCity& c,int building) {
+        return Has(c.getOwner(),Circus) && building==type("BUILDING_CIRCUS");
+    }
     int HillMaintenance(const CvPlot& tile,int who,int cost) {
         return tile.isHills() && Has(who,Alpine) ? 0 : cost;
     }
@@ -266,7 +269,6 @@ namespace ChmPrismatic
             }
             if(Has(p.GetID(),Canal) && besideWater(*city) && (!wet || older(*city,*wet))) wet=city;
             if(Has(p.GetID(),Caravan) && city->plot()->getTerrainType()==type("TERRAIN_DESERT")) freeBuilding(*city,"BUILDING_CARAVANSARY");
-            if(Has(p.GetID(),Circus)) freeBuilding(*city,"BUILDING_CIRCUS");
         }
         Owned* harbor=held(p.GetID(),Harbor);
         if(harbor && (portsChanged || harbor->target<0)) {

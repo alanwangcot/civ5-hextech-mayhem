@@ -28,6 +28,7 @@ namespace ChmSilverGold {
     int adjacent(const CvCity& c,int terrain,int feature,bool lake=false);
     void grantProduction(CvCity& c,int amount);
     bool hasBananaSite(const CvPlayer& p);
+    bool hasOasisSite(const CvPlayer& p);
     void terrainGrant(CvPlayer& p,Owned& card);
     void cityGrant(CvPlayer& p,Owned& card);
     void militaryGrant(CvPlayer& p,Owned& card);

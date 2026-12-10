@@ -388,7 +388,7 @@ namespace ChmCities
     {
         Owned* c=get(p,Thinkers);
         if(c && GET_TEAM(p.getTeam()).GetTeamTechs()->HasTech((TechTypes)tech))
-            p.changeJONSCulture(cost*val(*c,"CulturePercent")/100);
+            p.changeJONSCulture(std::min(val(*c,"MaxCulture"),cost*val(*c,"CulturePercent")/100));
     }
 
     void ClearAbsentPaperMaker(const CvCity& city,int b)

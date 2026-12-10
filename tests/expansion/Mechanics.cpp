@@ -40,7 +40,7 @@ struct CvCity {
 };
 struct Entry {int ranged=0;int GetRangedCombat()const{return ranged;}};
 struct CvPlayer {
-    int id=0;bool civil=false,edu=false,banana=false,alive=true;std::vector<CvCity*> cities;int era=1,happy=1;
+    int id=0;bool civil=false,edu=false,banana=false,oasis=false,alive=true;std::vector<CvCity*> cities;int era=1,happy=1;
     Policies policy;Diplomacy diplomacy;std::set<int> roads;
     const Policies* GetPlayerPolicies()const{return &policy;}const Diplomacy* GetDiplomacyAI()const{return &diplomacy;}
     int GetExcessHappiness()const{return happy;}int GetCurrentEra()const{return era;}bool isAlive()const{return alive;}
@@ -95,6 +95,7 @@ namespace ChmSilverGold {
     int type(const char* key){static std::map<std::string,int> types;auto it=types.find(key);return it==types.end()?types[key]=(int)types.size()+10:it->second;}
     bool tech(const CvPlayer& p,const char* key){return std::string(key)=="TECH_EDUCATION"?p.edu:p.civil;}
     bool hasBananaSite(const CvPlayer& p){return p.banana;}
+    bool hasOasisSite(const CvPlayer& p){return p.oasis;}
     CvCity* firstCity(const CvPlayer& p,bool coast){for(auto c:p.cities) if(!coast || c->coastal)return c;return nullptr;}
     bool connected(CvPlayer& p,const CvCity& c){return !c.capital && p.roads.count(c.id)!=0;}
     int adjacent(const CvCity& c,int terrain,int feat,bool=false){auto i=c.adjacency.find(terrain==-1?feat:terrain);return i==c.adjacency.end()?0:i->second;}
@@ -120,6 +121,8 @@ int main() {
     pl={};pl.feat=type("FEATURE_JUNGLE");assert(eligibleSite(p,pl,Banana));pl.owner=-1;assert(!eligibleSite(p,pl,Banana));
     pl.owner=0;pl.res=type("RESOURCE_URANIUM");assert(!eligibleSite(p,pl,Banana));pl.res=-1;pl.imp=4;assert(!eligibleSite(p,pl,Banana));
     pl.imp=-1;pl.resourceLegal=false;assert(!eligibleSite(p,pl,Banana));
+    pl={};pl.terrain=type("TERRAIN_DESERT");assert(eligibleSite(p,pl,Oasis));pl.hill=true;assert(!eligibleSite(p,pl,Oasis));
+    pl.hill=false;pl.featureLegal=false;assert(!eligibleSite(p,pl,Oasis));
     pl={};pl.terrain=type("TERRAIN_GRASS");pl.owner=1;assert(!eligibleSite(p,pl,Hills));pl.owner=0;assert(eligibleSite(p,pl,Hills));
     pl.featureLegal=false;assert(!eligibleSite(p,pl,Polder));pl.city=true;assert(!eligibleSite(p,pl,Hills));
     pick(0,Shields);CvPlot adjacent;CvUnit unit,ally;unit.location=&pl;ally.location=&adjacent;ring[2]=&adjacent;adjacent.units.push_back(&ally);

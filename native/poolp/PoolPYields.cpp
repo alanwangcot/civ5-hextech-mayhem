@@ -93,10 +93,10 @@ int cityYield(const CvCity& c,int y) {
         const char* cls=gold?"BUILDINGCLASS_MARKET":"BUILDINGCLASS_BANK";
         if((gold || prod) && hasClass(c,cls)) n+=(gold?2:1)*std::min(5,countBuilding(p,cls));
     }
-    if(cult && has(owner,OuterRing)) n+=2;
+    if(cult && has(owner,OuterRing)) ++n;
     if(cap && (sci || gold || cult) && has(owner,Collector)) {
         std::set<int> types;for(CvCity* x=p.firstCity(&it);x;x=p.nextCity(&it)) resources(*x,types,false);
-        n+=2*std::min(10,(int)types.size());
+        n+=2*std::min(6,(int)types.size());
     }
     if(cap && (gold || prod) && has(owner,Spare)) n+=3*spareLux(p);
     if(sci && has(owner,Arts)) n+=3*barracksCount(c);
@@ -112,6 +112,7 @@ int cityYield(const CvCity& c,int y) {
     }
     if((prod || sci) && has(owner,ArtTour)) n+=3*sinceMoved(c);
     if(cap && gold && has(owner,RedInk)) n+=4;
+    if(cap && food && has(owner,Breadwinner)) n+=2;
     if(prod || cult) n+=4*records(held(owner,History),key(c));
     if(cap && (sci || cult || prod || food) && has(owner,Built)) {
         const std::vector<chm::Event>& events=GC.getGame().GetChmEngine().draft().history();int picked=0;
@@ -131,7 +132,7 @@ int cityYield(const CvCity& c,int y) {
     if((prod || sci) && has(owner,Foundry) && hasClass(c,"BUILDINGCLASS_WORKSHOP")) {
         int mines=0;for(int i=1;i<NUM_CITY_PLOTS && mines<2;++i) {CvPlot* t=c.GetCityCitizens()->GetCityPlotFromIndex(i);
             if(worked(c,t) && t->getImprovementType()==type("IMPROVEMENT_MINE") && !t->IsImprovementPillaged()) ++mines;}
-        if(mines>=2) n+=std::min(12,c.getPopulation());
+        if(mines>=2) n+=std::min(10,c.getPopulation()/2);
     }
     return n;
 }
@@ -144,7 +145,7 @@ static int zoningYield(const CvPlot& t,int owner,int improvement) {
     const int production=t.calculateNatureYield(YIELD_PRODUCTION,team)+t.calculateImprovementYieldChange(built,YIELD_PRODUCTION,(PlayerTypes)owner);
     return food>=production ? YIELD_FOOD : YIELD_PRODUCTION;
 }
-// P93 counts only the capital's tiles and skips those that yield nothing on their own, such as flat Desert, Snow and Mountains.
+// P93 and G132 skip tiles that yield nothing on their own, such as flat Desert, Snow and Mountains.
 static bool baseYield(const CvPlot& t,int owner) {
     const TeamTypes team=GET_PLAYER((PlayerTypes)owner).getTeam();
     for(int y=0;y<NUM_YIELD_TYPES;++y) if(t.calculateNatureYield((YieldTypes)y,team)>0) return true;
@@ -155,8 +156,8 @@ int plotYield(const CvPlot& t,int owner,int improvement,int y) {
     int n=0;
     if((y==YIELD_FOOD || y==YIELD_PRODUCTION) && !t.isWater() && improvement==NO_IMPROVEMENT && t.getImprovementType()==NO_IMPROVEMENT &&
        has(owner,Campus) && baseYield(t,owner)) {
-        CvCity* capital=t.getWorkingCity();
-        if(capital && capital->getOwner()==owner && capital->isCapital()) ++n;
+        CvCity* city=t.getWorkingCity();
+        if(city && city->getOwner()==owner) ++n;
     }
     if(improvement!=NO_IMPROVEMENT && has(owner,Zoning) && (y==YIELD_FOOD || y==YIELD_PRODUCTION) && y==zoningYield(t,owner,improvement)) {
         int first=NO_IMPROVEMENT;
@@ -170,9 +171,9 @@ int plotYield(const CvPlot& t,int owner,int improvement,int y) {
     if((y==YIELD_SCIENCE || y==YIELD_PRODUCTION) && has(owner,OuterRing)) {
         CvCity* c=t.getWorkingCity();if(c && c->getOwner()==owner && distance(t,*c->plot())==3) ++n;
     }
-    if((y==YIELD_FOOD || y==YIELD_PRODUCTION) && has(owner,Breadwinner)) {
+    if(y==YIELD_FOOD && has(owner,Breadwinner)) {
         CvCity* capital=t.getWorkingCity();
-        if(capital && capital->getOwner()==owner && capital->isCapital() && distance(t,*capital->plot())==1) ++n;
+        if(capital && capital->getOwner()==owner && capital->isCapital() && distance(t,*capital->plot())==1 && baseYield(t,owner)) ++n;
     }
     return n;
 }

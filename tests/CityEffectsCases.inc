@@ -249,11 +249,11 @@ static void cityTargetsAndYields() {
     pick(p, 12, 1);
     assert(p.overflow == 48);
     pick(p, 18, 2);
-    assert(!Use(p,18,2,0) && !ChmCities::CityYield(other,YIELD_SCIENCE) && ChmCities::CityYield(cap,YIELD_SCIENCE)==2);
+    assert(!Use(p,18,2,0) && !ChmCities::CityYield(other,YIELD_SCIENCE) && ChmCities::CityYield(cap,YIELD_SCIENCE)==1);
     cap.buildings.real[type("BUILDINGCLASS_LIBRARY")]=1;
-    assert(ChmCities::CityYield(cap,YIELD_SCIENCE)==4 && ChmCities::CityYield(cap,YIELD_CULTURE)==2);
+    assert(ChmCities::CityYield(cap,YIELD_SCIENCE)==2 && ChmCities::CityYield(cap,YIELD_CULTURE)==1);
     cap.buildings.real[type("BUILDINGCLASS_AMPHITHEATER")]=1;
-    assert(ChmCities::CityYield(cap,YIELD_CULTURE)==4);
+    assert(ChmCities::CityYield(cap,YIELD_CULTURE)==2);
     cap.buildings.real.erase(type("BUILDINGCLASS_LIBRARY"));
     cap.buildings.real.erase(type("BUILDINGCLASS_AMPHITHEATER"));
     pick(p, 21, 1);
@@ -294,7 +294,7 @@ static void cityTargetsAndYields() {
     ChmCities::OnBuildingCompleted(other,built);
     reload();OnCapitalReady(p);ChmCities::OnBuildingCompleted(other,paper);
     assert(p.treasury.gold==openingGold+60 && other.buildings.real[paper]==1);
-    assert(ChmCities::CityYield(cap,YIELD_SCIENCE)==4 && !ChmCities::CityYield(other,YIELD_SCIENCE));
+    assert(ChmCities::CityYield(cap,YIELD_SCIENCE)==2 && !ChmCities::CityYield(other,YIELD_SCIENCE));
     // Last copy sold: a genuine rebuild can pay again even in the same turn. A surviving free copy cannot.
     other.buildings.real[paper]=0;other.buildings.free[paper]=1;
     ChmCities::ClearAbsentPaperMaker(other,paper);ChmCities::OnBuildingCompleted(other,paper);

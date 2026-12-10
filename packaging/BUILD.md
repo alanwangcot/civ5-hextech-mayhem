@@ -41,7 +41,7 @@ python tools/build_msi.py dist/HextechMayhem-0.1.0-alpha27.zip --wix 'C:/Tools/W
 
 ## 加载与验收
 
-DLL 从同一目录读取 `CHM_Gameplay.sql`。在五代缓存单位晋升前，它将 374 张可抽取卡的规则和晋升写入当前游戏数据库。打包器从 `gameplay/` 下的 SQL 生成此文件，从项目的本地化 XML 生成卡面词表和晋升的中英文名称。
+DLL 从同一目录读取 `CHM_Gameplay.sql`。在五代缓存单位晋升前，它将 387 张可抽取卡的规则和晋升写入当前游戏数据库。打包器从 `gameplay/` 下的 SQL 生成此文件，从项目的本地化 XML 生成卡面词表和晋升的中英文名称。
 
 使用已由游戏生成的数据库核对卡池时可运行 `python tools/check_catalog.py --stock "<Civ5DebugDatabase.db>"`。使用 `python tools/check_effects.py --sdk "<CvGameCoreSource>"` 编译和运行卡牌效果测试。
 

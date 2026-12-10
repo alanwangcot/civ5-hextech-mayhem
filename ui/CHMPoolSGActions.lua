@@ -7,6 +7,7 @@ local prompts={
  [482]={L("Withdraw unit","撤回部隊"),L("Choose a land military unit at 30 HP or less to pay for its withdrawal to the nearest friendly city.","點選生命值不高於 30 的己方陸軍，支付金幣撤至最近的己方城市。")},
  [486]={L("Mark a tile","標記地格"),L("Choose up to three owned land tiles outside city centers. At a new era, your first new mark replaces the previous list.","最多可標記 3 格市民能工作的己方陸地，市中心除外。進入新時代後，新標記會取代上一輪的名單。")},
  [498]={L("Move the Palace","遷都"),L("Choose the city that will receive the Palace and its yields. Your original capital still counts for Domination Victory.","點選新的宮殿所在城市。征服勝利仍按原始首都判定。")},
+ [532]={L("Levy a corvée","徵發徭役"),L("Choose a city with at least 4 Population. It loses 1 Population and gains Production for each Population it had.","點選人口至少 4 的城市。該城減少 1 人口，並按原有人口獲得生產力。")},
  [506]={L("Buy a fourth-ring tile","購買第四環地格"),L("Choose an unowned tile four hexes from a city and adjoining that city’s territory. The usual Gold price applies.","點選距己方城市 4 格、與該城領土相鄰的無主地格，支付正常購地價。")},
  [510]={L("Choose a Great Person","指定偉人"),L("Choose the type of Great Person points the capital generates. You may switch in a new era.","選擇首都累積的偉人點數種類。進入新時代可改選。")},
  [515]={L("Swap construction progress","交換工程進度"),L("Choose the pair of cities whose ordinary buildings will exchange invested Production. Excess remains at its original city.","點選兩座皆在建造一般建築的城市組合。兩城交換已投入的生產力，超出的部分留在原城。")},
@@ -58,6 +59,8 @@ function A.Draw(card,actor,addTarget,use,mapPick)
   end
  elseif card==498 then
   for c in p:Cities() do row(c:GetID(),0,c:GetName()) end
+ elseif card==532 then
+  for c in p:Cities() do row(c:GetID(),0,c:GetName(),{compare="[ICON_CITIZEN] "..c:GetPopulation()}) end
  elseif card==510 then
   for i,label in ipairs({L("Great Scientist","大科學家"),L("Great Engineer","大工程師"),L("Great Merchant","大商人")}) do row(-1,i,label) end
  elseif card==515 then

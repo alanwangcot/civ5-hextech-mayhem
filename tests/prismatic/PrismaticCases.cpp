@@ -147,7 +147,7 @@ struct World {
     int getInfoTypeForString(const std::string& key) {
         static const std::map<std::string,int> types={{"BUILDING_HYDRO_PLANT",11},{"BUILDING_SOLAR_PLANT",12},
             {"BUILDING_NUCLEAR_PLANT",13},{"BUILDING_FORBIDDEN_PALACE",14},{"BUILDINGCLASS_FORBIDDEN_PALACE",15},{"FEATURE_OASIS",16},
-            {"PROCESS_CHM_ENTERTAINMENT",17},{"UNIT_KOREAN_TURTLE_SHIP",18}};
+            {"PROCESS_CHM_ENTERTAINMENT",17},{"UNIT_KOREAN_TURTLE_SHIP",18},{"BUILDING_CIRCUS",19},{"BUILDING_COLOSSEUM",20}};
         return types.at(key);
     }
     bool isBuildingClassMaxedOut(int id) const {assert(id==15);return palace;}
@@ -233,7 +233,10 @@ int main() {
     middle.connected=east.connected=distant.connected=true;players[0].connectedByRoad={10,6};
     UpdateSeaConnections(players[0]);assert(sea.usedTargets==std::vector<int>({10,30}));
     east.connected=false;UpdateSeaConnections(players[0]);assert(sea.usedTargets==std::vector<int>({10}));
+    const int circus=GC.getInfoTypeForString("BUILDING_CIRCUS"),colosseum=GC.getInfoTypeForString("BUILDING_COLOSSEUM");
+    assert(!LocalResourceWaived(west,circus));
     give(0,Circus);
+    assert(LocalResourceWaived(west,circus) && !LocalResourceWaived(west,colosseum));
     west.process=middle.process=17;west.perTurnHundredths=1199;middle.perTurnHundredths=4650;
     east.perTurnHundredths=4100;assert(Happiness(players[0])==12);
     middle.process=-1;west.perTurnHundredths=1200;assert(Happiness(players[0])==3);

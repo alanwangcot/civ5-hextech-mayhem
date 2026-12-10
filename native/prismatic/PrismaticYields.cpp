@@ -41,8 +41,8 @@ namespace ChmPrismatic
            Has(owner,Pearls) && improvement==id("IMPROVEMENT_FISHING_BOATS")) {
             int r=t.getResourceType();if(r==id("RESOURCE_PEARLS") || r==id("RESOURCE_CRAB") || r==id("RESOURCE_WHALE")) n+=2;
         }
-        if((y==YIELD_FOOD || y==YIELD_PRODUCTION || y==YIELD_SCIENCE || y==YIELD_GOLD) && Has(owner,Ice) &&
-           t.isWater() && feature==id("FEATURE_ICE")) n+=5;
+        if((y==YIELD_FOOD || y==YIELD_PRODUCTION || y==YIELD_SCIENCE || y==YIELD_CULTURE) && Has(owner,Ice) &&
+           t.isWater() && feature==id("FEATURE_ICE")) n+=(y==YIELD_FOOD || y==YIELD_PRODUCTION) ? 4 : 2;
         if(y==YIELD_CULTURE && Has(owner,Caravan) && t.getTerrainType()==id("TERRAIN_DESERT")) n+=2;
         if(y==YIELD_PRODUCTION && Has(owner,Canal) && !t.isCity() && improvement==id("IMPROVEMENT_FARM")) {
             CvCity* c=t.getWorkingCity();
@@ -150,11 +150,7 @@ namespace ChmPrismatic
                 n+=2*c.GetCityBuildings()->GetNumGreatWorks(CvTypes::getGREAT_WORK_SLOT_ART_ARTIFACT());
         }
         n+=turtleYield(c,y);
-        if(y==YIELD_FOOD && Has(p,Circus)) {
-            n+=buildings(c,"BUILDING_CIRCUS");
-            BuildingTypes colosseum=(BuildingTypes)GET_PLAYER((PlayerTypes)p).getCivilizationInfo().getCivilizationBuildings(id("BUILDINGCLASS_COLOSSEUM"));
-            if(colosseum!=NO_BUILDING) n+=2*c.GetCityBuildings()->GetNumBuilding(colosseum);
-        }
+        if(y==YIELD_FOOD && Has(p,Circus)) n+=buildings(c,"BUILDING_CIRCUS");
         if(y==YIELD_SCIENCE && c.isCapital()) {
             for(int i=0;i<MAX_MAJOR_CIVS;++i) {
                 CvPlayer& other=GET_PLAYER((PlayerTypes)i);

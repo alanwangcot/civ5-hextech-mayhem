@@ -82,6 +82,9 @@ def apply(edit):
                 "return m_iGreatScientistRateModifier + (ChmPrismatic::Has(GetID(),ChmPrismatic::Academy) ? 50 : 0);")
     after("CvPlayer.cpp","m_iHappiness += GetHappinessFromTradeRoutes();","m_iHappiness += ChmPrismatic::Happiness(*this);")
     edit.within("CvCity.cpp","bool CvCity::canMaintain(", "VALIDATE_OBJECT", "VALIDATE_OBJECT\n\tif(!ChmPrismatic::CanMaintain(*this,eProcess)) return false;")
+    # canConstruct and the Lua production list both ask this before building a Circus.
+    edit.within("CvCity.cpp","bool CvCity::IsBuildingLocalResourceValid(", "VALIDATE_OBJECT",
+                "VALIDATE_OBJECT\n\tif(ChmPrismatic::LocalResourceWaived(*this,eBuilding)) return true;")
     # popOrder has removed the preceding head before startHeadOrder (including an empty one).
     after("CvCity.cpp","void CvCity::startHeadOrder()\n{",
           "if(ChmPrismatic::Has(getOwner(),ChmPrismatic::Circus)) GET_PLAYER(getOwner()).DoUpdateHappiness();")

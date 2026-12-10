@@ -21,16 +21,17 @@ def body(file,signature):
 def main():
     functions={
         "Internal.h":["enum Card {","inline bool first(","inline bool cityFirst("],
-        "ChmPoolSG.cpp":["bool Implemented(","CvCity* smallest(","bool CapitalAllowsLocal("],
-        "CityYields.cpp":["int CityStrength(","int FoodDifference("],
-        "Actions.cpp":["static CvCity* buyer(","bool SwapsFoodProduction("],
-        "Events.cpp":["void Building(","void Growth(","void Founded(","void DraftLocked(","void Moved(","void JointGreat(",
-                      "static int chopBonus(","static int improveTech(","static bool foodResource(","bool ResourceBuild(","bool CanRemoveResource(","int FeatureTime(",
+        "ChmPoolSG.cpp":["bool Implemented(","CvCity* smallest(","bool CapitalAllowsLocal(","static void GrantSpy("],
+        "CityYields.cpp":["static int tolls(","int CityStrength(","int FoodDifference("],
+        "Actions.cpp":["static CvCity* buyer(","static bool levyable(","static void levy(","bool SwapsFoodProduction("],
+        "Events.cpp":["void Cleansed(","bool Guarded(","void Resettle(","void Celebrated(","void CitiesDone(","void Building(","void Growth(","void Founded(","void DraftLocked(","void Moved(","void JointGreat(",
+                      "static int chopBonus(","static int improveTech(","static bool foodResource(","bool ResourceBuild(","bool CanRemoveResource(","static bool scrubs(","bool FalloutSafe(","int FeatureTime(",
                       "int ClearProduction(","void ClearFood(","void RemoveResource(",
                       "bool Apostle(int","static void stopPreaching(","bool ApostleSpent(","bool ApostleAttrition(",
                       "static int bumpTeams[2]","void WarBump(","bool ApostleEntry("],
+        "World.cpp":["static bool sameWonder(","static bool wonderTile(","bool wonderSite(","int Tourism(","void WonderFound(","static void shareMaps(","void EmbassyMap(","void atlasPicked(","static bool alongRiver(","bool RiverRoad("],
         "Military.cpp":["static bool bomber(","void Rebased(","bool CanRebaseAgain(","bool CanInterceptAfterRebase(","int Intercept(","static int targetIndex(","int FinalDamage(","static void assistHit(","void Hit(","static bool healBlocked(",
-                        "bool BlocksHeal(const CvUnit","bool BlocksHeal(const CvCity","void BeginHealing(","void FinishedHealing("],
+                        "bool BlocksHeal(const CvUnit","bool BlocksHeal(const CvCity","void BeginHealing(","void FinishedHealing(","int Plundered(","void Gifted("],
     }
     with tempfile.TemporaryDirectory(prefix="chm-poolsg-") as directory:
         work=Path(directory)

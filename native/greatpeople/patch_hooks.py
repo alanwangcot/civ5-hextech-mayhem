@@ -1,4 +1,5 @@
-"""Keep scientist, engineer and merchant specialist costs independent in BNW."""
+"""Keep scientist, engineer and merchant specialist costs independent in BNW,
+and let Great Merchants hold a trade mission anywhere."""
 
 
 def apply(edit):
@@ -55,3 +56,49 @@ void CvPlayer::IncrementChmBirthCount(UnitClassTypes unitClass)
 }
 
 """ + anchor)
+
+    # A trade mission may be held anywhere on the map. In another major civilization's
+    # territory it also pays twice that civilization's Gold per turn, from 50 to 200,
+    # at every game speed. Only a city-state at peace with the merchant gains Influence.
+    unit = "CvUnit.cpp"
+    edit.within(unit, "bool CvUnit::canTrade(", """\t// Things that block usage but not visibility
+\tif(!bTestVisible)
+\t{
+\t\t// Not owned
+\t\tif(pPlot->getOwner() == NO_PLAYER)
+\t\t\treturn false;
+
+\t\t// Owned by a non-minor civ
+\t\tif(!GET_PLAYER(pPlot->getOwner()).isMinorCiv())
+\t\t\treturn false;
+
+\t\tif(GET_TEAM(pPlot->getTeam()).isAtWar(getTeam()))
+\t\t{
+\t\t\treturn false;
+\t\t}
+\t}
+""", """\tif(!bTestVisible && pPlot == NULL)
+\t\treturn false;
+""")
+    edit(unit, "int CvUnit::getTradeGold(const CvPlot* /*pPlot*/) const", "int CvUnit::getTradeGold(const CvPlot* pPlot) const")
+    edit.within(unit, "int CvUnit::getTradeGold(", "\treturn std::max(0, iGold);", """\tconst PlayerTypes eChmHost = pPlot ? pPlot->getOwner() : NO_PLAYER;
+\tif(eChmHost != NO_PLAYER && eChmHost < MAX_MAJOR_CIVS && GET_PLAYER(eChmHost).getTeam() != getTeam())
+\t\tiGold += std::min(200, std::max(50, 2 * GET_PLAYER(eChmHost).GetTreasury()->CalculateBaseNetGoldTimes100() / 100));
+
+\treturn std::max(0, iGold);""")
+    edit.within(unit, "bool CvUnit::trade()", """\tCvAssertMsg(eMinor != NO_PLAYER, "Performing a trade mission and not in city state territory. This is bad. Please send Jon this with your last 5 autosaves and what changelist # you're playing.");
+\tint iFriendship = getTradeInfluence(pPlot);
+\tGET_PLAYER(eMinor).GetMinorCivAI()->ChangeFriendshipWithMajor(getOwner(), iFriendship);""",
+        """\tconst bool bChmCityState = eMinor != NO_PLAYER && GET_PLAYER(eMinor).isMinorCiv() && !GET_TEAM(pPlot->getTeam()).isAtWar(getTeam());
+\tconst int iFriendship = bChmCityState ? getTradeInfluence(pPlot) : 0;
+\tif(bChmCityState)
+\t\tGET_PLAYER(eMinor).GetMinorCivAI()->ChangeFriendshipWithMajor(getOwner(), iFriendship);""")
+    message = 'DLLUI->AddUnitMessage(0, GetIDInfo(), getOwner(), true, GC.getEVENT_MESSAGE_TIME(), GetLocalizedText("TXT_KEY_MERCHANT_RESULT", iTradeGold, iFriendship));'
+    edit.within(unit, "bool CvUnit::trade()", message, """if(bChmCityState)
+\t\t\t""" + message + """
+\t\telse
+\t\t{
+\t\t\tchar text[64] = {0};
+\t\t\tsprintf_s(text, "[COLOR_YELLOW]+%d[ENDCOLOR][ICON_GOLD]", iTradeGold);
+\t\t\tDLLUI->AddPopupText(pPlot->getX(), pPlot->getY(), text, 0.0f);
+\t\t}""")

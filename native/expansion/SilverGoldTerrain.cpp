@@ -31,6 +31,11 @@ namespace ChmSilverGold {
         return best;
     }
     bool hasBananaSite(const CvPlayer& p) {const CvCity* c=p.getCapitalCity();return c && bestSite(*c,Banana);}
+    bool hasOasisSite(const CvPlayer& p) {
+        int it;CvPlayer& owner=GET_PLAYER(p.GetID());
+        for(CvCity* c=owner.firstCity(&it);c;c=owner.nextCity(&it)) if(bestSite(*c,Oasis)) return true;
+        return false;
+    }
     void terrainGrant(CvPlayer& p,Owned& item) {
         int card=item.card,n=0;
         switch(card) {case Banana:n=1;break;case Fish:case Hills:n=3;break;case Polder:case Jungle:case Oasis:n=2;break;default:return;}

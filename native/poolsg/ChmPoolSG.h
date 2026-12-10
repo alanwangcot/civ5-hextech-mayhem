@@ -84,4 +84,16 @@ namespace ChmPoolSG
     int EspionageTurns(int owner,int turns);
     void Congress(int player,int votes);
     void DraftLocked(int player,int round,int slots);
+    int Tourism(const CvCity& c);
+    void WonderFound(const CvPlot& plot,int team);
+    void EmbassyMap(int team,int other);
+    bool RiverRoad(const CvUnit& u,const CvPlot& from,const CvPlot& to);
+    void Celebrated(const CvCity& c);
+    void CitiesDone(CvPlayer& p);
+    int Plundered(CvPlayer& p,const CvPlot& plot,int gold);
+    void Cleansed(const CvUnit& inquisitor,CvCity& c);
+    bool Guarded(const CvCity& c,int religion);
+    void Resettle(const CvCity& c,int citizens);
+    bool FalloutSafe(const CvUnit& u);
+    void Gifted(CvUnit& u);
 }

@@ -73,6 +73,12 @@ WHERE NOT EXISTS (SELECT 1 FROM Unit_FreePromotions WHERE UnitType='UNIT_CHM_FOX
 INSERT OR REPLACE INTO CHM_PromotionText VALUES ('PROMOTION_CHM_FOX_APOSTLE','Fox Apostle',
 'Spreads the religion of the city it was bought in twice, with a Missionary''s strength. Loses 250 religious strength each turn it ends in another civilization''s territory without Open Borders. Like a Missionary, it may enter that territory, but it is expelled when war breaks out with its owner. Upgrading ends its preaching.',
 '狐衛兵','可傳播購買城市的宗教 2 次，宗教強度與傳教士相同。每回合在未開放邊界的其他文明領土結束時，宗教強度 -250。與傳教士一樣可進入該領土，但與其擁有者開戰時會被逐出。升級後不再傳教。');
+-- G143: marks a unit that has already paid out under Lend-Lease. Upgrades and gifts keep it.
+INSERT INTO UnitPromotions (Type,Description,Help,CannotBeChosen,LostWithUpgrade,PortraitIndex,IconAtlas)
+SELECT 'PROMOTION_CHM_LEND_LEASE','Lend-Lease','Lend-Lease',1,0,0,'PROMOTION_ATLAS'
+WHERE NOT EXISTS(SELECT 1 FROM UnitPromotions WHERE Type='PROMOTION_CHM_LEND_LEASE');
+INSERT OR REPLACE INTO CHM_PromotionText VALUES ('PROMOTION_CHM_LEND_LEASE','Lend-Lease',
+'Already paid out under Lend-Lease. Gifting this unit again pays no Gold.','租借法案','已依租借法案領取過金幣，再次贈送此單位不會獲得金幣。');
 CREATE TABLE IF NOT EXISTS CHM_UnitText (Type TEXT PRIMARY KEY, EnglishName TEXT, EnglishHelp TEXT, ChineseName TEXT, ChineseHelp TEXT);
 INSERT OR REPLACE INTO CHM_UnitText VALUES ('UNIT_CHM_FOX_APOSTLE','Fox Apostle',
 'A Longswordsman who preaches. Bought with Faith in a city with a majority religion. Spreads that religion twice with a Missionary''s strength, and loses 250 religious strength each turn it ends in another civilization''s territory without Open Borders. Like a Missionary, it may enter other civilizations'' territory without Open Borders, but it is expelled from a civilization''s territory when war breaks out with it. Upgrades to a Musketman.',

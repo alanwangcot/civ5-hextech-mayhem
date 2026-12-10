@@ -386,16 +386,16 @@
       <Text>Night Classes</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_EARLY">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_MID">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_LATE">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S19_NAME">
       <Text>Bounty Board</Text>
@@ -1016,16 +1016,16 @@
       <Text>Science Fair</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP">
-      <Text>Gain one turn of empire Science immediately, minimum 12 / 30 / 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 12 / 30 / 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_EARLY">
-      <Text>Gain one turn of Science, at least 12. Each tech you finish researching gives 8% of its cost as Culture.</Text>
+      <Text>Gain one turn of Science, at least 12. Each tech you finish researching gives 8% of its cost as Culture, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_MID">
-      <Text>Gain one turn of Science, at least 30. Each tech you finish researching gives 8% of its cost as Culture.</Text>
+      <Text>Gain one turn of Science, at least 30. Each tech you finish researching gives 8% of its cost as Culture, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_LATE">
-      <Text>Gain one turn of Science, at least 60. Each tech you finish researching gives 8% of its cost as Culture.</Text>
+      <Text>Gain one turn of Science, at least 60. Each tech you finish researching gives 8% of its cost as Culture, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P01_NAME">
       <Text>Two-City Starter</Text>
@@ -1751,13 +1751,13 @@
       <Text>Your next 3 Gold purchases of units or buildings each refund 15% of the price, with no cap.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_EARLY">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_MID">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_LATE">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S19_DETAIL_EARLY">
       <Text>Gain 20 Gold. Each of your next two barbarian military kills pays that amount again.</Text>
@@ -2147,13 +2147,13 @@
       <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_EARLY">
-      <Text>Gain one turn of empire Science immediately, minimum 12. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 12. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_MID">
-      <Text>Gain one turn of empire Science immediately, minimum 30. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 30. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_LATE">
-      <Text>Gain one turn of empire Science immediately, minimum 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P01_DETAIL_EARLY">
       <Text>Gain a Settler. Your first 2 founded cities each get a free Granary and Library, including cities already founded.</Text>
@@ -2895,16 +2895,16 @@
       <Text>Night Classes</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_EARLY">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_MID">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_LATE">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S19_NAME">
       <Text>Bounty Board</Text>
@@ -3525,16 +3525,16 @@
       <Text>Science Fair</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP">
-      <Text>Gain one turn of empire Science immediately, minimum 12 / 30 / 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 12 / 30 / 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_EARLY">
-      <Text>Gain one turn of Science, at least 12. Each tech you finish researching gives 8% of its cost as Culture.</Text>
+      <Text>Gain one turn of Science, at least 12. Each tech you finish researching gives 8% of its cost as Culture, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_MID">
-      <Text>Gain one turn of Science, at least 30. Each tech you finish researching gives 8% of its cost as Culture.</Text>
+      <Text>Gain one turn of Science, at least 30. Each tech you finish researching gives 8% of its cost as Culture, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_LATE">
-      <Text>Gain one turn of Science, at least 60. Each tech you finish researching gives 8% of its cost as Culture.</Text>
+      <Text>Gain one turn of Science, at least 60. Each tech you finish researching gives 8% of its cost as Culture, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P01_NAME">
       <Text>Two-City Starter</Text>
@@ -4260,13 +4260,13 @@
       <Text>Your next 3 Gold purchases of units or buildings each refund 15% of the price, with no cap.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_EARLY">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_MID">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_LATE">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S19_DETAIL_EARLY">
       <Text>Gain 20 Gold. Each of your next two barbarian military kills pays that amount again.</Text>
@@ -4656,13 +4656,13 @@
       <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_EARLY">
-      <Text>Gain one turn of empire Science immediately, minimum 12. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 12. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_MID">
-      <Text>Gain one turn of empire Science immediately, minimum 30. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 30. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_LATE">
-      <Text>Gain one turn of empire Science immediately, minimum 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P01_DETAIL_EARLY">
       <Text>Gain a Settler. Your first 2 founded cities each get a free Granary and Library, including cities already founded.</Text>
@@ -5404,16 +5404,16 @@
       <Text>Night Classes</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_EARLY">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_MID">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_LATE">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S19_NAME">
       <Text>Bounty Board</Text>
@@ -6034,16 +6034,16 @@
       <Text>Science Fair</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP">
-      <Text>Gain one turn of empire Science immediately, minimum 12 / 30 / 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 12 / 30 / 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_EARLY">
-      <Text>Gain one turn of Science, at least 12. Each tech you finish researching gives 8% of its cost as Culture.</Text>
+      <Text>Gain one turn of Science, at least 12. Each tech you finish researching gives 8% of its cost as Culture, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_MID">
-      <Text>Gain one turn of Science, at least 30. Each tech you finish researching gives 8% of its cost as Culture.</Text>
+      <Text>Gain one turn of Science, at least 30. Each tech you finish researching gives 8% of its cost as Culture, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_LATE">
-      <Text>Gain one turn of Science, at least 60. Each tech you finish researching gives 8% of its cost as Culture.</Text>
+      <Text>Gain one turn of Science, at least 60. Each tech you finish researching gives 8% of its cost as Culture, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P01_NAME">
       <Text>Two-City Starter</Text>
@@ -6769,13 +6769,13 @@
       <Text>Your next 3 Gold purchases of units or buildings each refund 15% of the price, with no cap.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_EARLY">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_MID">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_LATE">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S19_DETAIL_EARLY">
       <Text>Gain 20 Gold. Each of your next two barbarian military kills pays that amount again.</Text>
@@ -7165,13 +7165,13 @@
       <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_EARLY">
-      <Text>Gain one turn of empire Science immediately, minimum 12. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 12. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_MID">
-      <Text>Gain one turn of empire Science immediately, minimum 30. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 30. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_LATE">
-      <Text>Gain one turn of empire Science immediately, minimum 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P01_DETAIL_EARLY">
       <Text>Gain a Settler. Your first 2 founded cities each get a free Granary and Library, including cities already founded.</Text>
@@ -7913,16 +7913,16 @@
       <Text>Night Classes</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_EARLY">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_MID">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_LATE">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S19_NAME">
       <Text>Bounty Board</Text>
@@ -8543,16 +8543,16 @@
       <Text>Science Fair</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP">
-      <Text>Gain one turn of empire Science immediately, minimum 12 / 30 / 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 12 / 30 / 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_EARLY">
-      <Text>Gain one turn of Science, at least 12. Each tech you finish researching gives 8% of its cost as Culture.</Text>
+      <Text>Gain one turn of Science, at least 12. Each tech you finish researching gives 8% of its cost as Culture, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_MID">
-      <Text>Gain one turn of Science, at least 30. Each tech you finish researching gives 8% of its cost as Culture.</Text>
+      <Text>Gain one turn of Science, at least 30. Each tech you finish researching gives 8% of its cost as Culture, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_LATE">
-      <Text>Gain one turn of Science, at least 60. Each tech you finish researching gives 8% of its cost as Culture.</Text>
+      <Text>Gain one turn of Science, at least 60. Each tech you finish researching gives 8% of its cost as Culture, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P01_NAME">
       <Text>Two-City Starter</Text>
@@ -9278,13 +9278,13 @@
       <Text>Your next 3 Gold purchases of units or buildings each refund 15% of the price, with no cap.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_EARLY">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_MID">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_LATE">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S19_DETAIL_EARLY">
       <Text>Gain 20 Gold. Each of your next two barbarian military kills pays that amount again.</Text>
@@ -9674,13 +9674,13 @@
       <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_EARLY">
-      <Text>Gain one turn of empire Science immediately, minimum 12. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 12. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_MID">
-      <Text>Gain one turn of empire Science immediately, minimum 30. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 30. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_LATE">
-      <Text>Gain one turn of empire Science immediately, minimum 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P01_DETAIL_EARLY">
       <Text>Gain a Settler. Your first 2 founded cities each get a free Granary and Library, including cities already founded.</Text>
@@ -10422,16 +10422,16 @@
       <Text>Night Classes</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_EARLY">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_MID">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_LATE">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S19_NAME">
       <Text>Bounty Board</Text>
@@ -11052,16 +11052,16 @@
       <Text>Science Fair</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP">
-      <Text>Gain one turn of empire Science immediately, minimum 12 / 30 / 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 12 / 30 / 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_EARLY">
-      <Text>Gain one turn of Science, at least 12. Each tech you finish researching gives 8% of its cost as Culture.</Text>
+      <Text>Gain one turn of Science, at least 12. Each tech you finish researching gives 8% of its cost as Culture, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_MID">
-      <Text>Gain one turn of Science, at least 30. Each tech you finish researching gives 8% of its cost as Culture.</Text>
+      <Text>Gain one turn of Science, at least 30. Each tech you finish researching gives 8% of its cost as Culture, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_LATE">
-      <Text>Gain one turn of Science, at least 60. Each tech you finish researching gives 8% of its cost as Culture.</Text>
+      <Text>Gain one turn of Science, at least 60. Each tech you finish researching gives 8% of its cost as Culture, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P01_NAME">
       <Text>Two-City Starter</Text>
@@ -11787,13 +11787,13 @@
       <Text>Your next 3 Gold purchases of units or buildings each refund 15% of the price, with no cap.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_EARLY">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_MID">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_LATE">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S19_DETAIL_EARLY">
       <Text>Gain 20 Gold. Each of your next two barbarian military kills pays that amount again.</Text>
@@ -12183,13 +12183,13 @@
       <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_EARLY">
-      <Text>Gain one turn of empire Science immediately, minimum 12. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 12. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_MID">
-      <Text>Gain one turn of empire Science immediately, minimum 30. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 30. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_LATE">
-      <Text>Gain one turn of empire Science immediately, minimum 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P01_DETAIL_EARLY">
       <Text>Gain a Settler. Your first 2 founded cities each get a free Granary and Library, including cities already founded.</Text>
@@ -12931,16 +12931,16 @@
       <Text>Night Classes</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_EARLY">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_MID">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_LATE">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S19_NAME">
       <Text>Bounty Board</Text>
@@ -13561,16 +13561,16 @@
       <Text>Science Fair</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP">
-      <Text>Gain one turn of empire Science immediately, minimum 12 / 30 / 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 12 / 30 / 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_EARLY">
-      <Text>Gain one turn of Science, at least 12. Each tech you finish researching gives 8% of its cost as Culture.</Text>
+      <Text>Gain one turn of Science, at least 12. Each tech you finish researching gives 8% of its cost as Culture, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_MID">
-      <Text>Gain one turn of Science, at least 30. Each tech you finish researching gives 8% of its cost as Culture.</Text>
+      <Text>Gain one turn of Science, at least 30. Each tech you finish researching gives 8% of its cost as Culture, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_LATE">
-      <Text>Gain one turn of Science, at least 60. Each tech you finish researching gives 8% of its cost as Culture.</Text>
+      <Text>Gain one turn of Science, at least 60. Each tech you finish researching gives 8% of its cost as Culture, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P01_NAME">
       <Text>Two-City Starter</Text>
@@ -14296,13 +14296,13 @@
       <Text>Your next 3 Gold purchases of units or buildings each refund 15% of the price, with no cap.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_EARLY">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_MID">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_LATE">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S19_DETAIL_EARLY">
       <Text>Gain 20 Gold. Each of your next two barbarian military kills pays that amount again.</Text>
@@ -14692,13 +14692,13 @@
       <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_EARLY">
-      <Text>Gain one turn of empire Science immediately, minimum 12. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 12. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_MID">
-      <Text>Gain one turn of empire Science immediately, minimum 30. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 30. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_LATE">
-      <Text>Gain one turn of empire Science immediately, minimum 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P01_DETAIL_EARLY">
       <Text>Gain a Settler. Your first 2 founded cities each get a free Granary and Library, including cities already founded.</Text>
@@ -15440,16 +15440,16 @@
       <Text>Night Classes</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_EARLY">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_MID">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_LATE">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S19_NAME">
       <Text>Bounty Board</Text>
@@ -16070,16 +16070,16 @@
       <Text>Science Fair</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP">
-      <Text>Gain one turn of empire Science immediately, minimum 12 / 30 / 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 12 / 30 / 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_EARLY">
-      <Text>Gain one turn of Science, at least 12. Each tech you finish researching gives 8% of its cost as Culture.</Text>
+      <Text>Gain one turn of Science, at least 12. Each tech you finish researching gives 8% of its cost as Culture, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_MID">
-      <Text>Gain one turn of Science, at least 30. Each tech you finish researching gives 8% of its cost as Culture.</Text>
+      <Text>Gain one turn of Science, at least 30. Each tech you finish researching gives 8% of its cost as Culture, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_LATE">
-      <Text>Gain one turn of Science, at least 60. Each tech you finish researching gives 8% of its cost as Culture.</Text>
+      <Text>Gain one turn of Science, at least 60. Each tech you finish researching gives 8% of its cost as Culture, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P01_NAME">
       <Text>Two-City Starter</Text>
@@ -16805,13 +16805,13 @@
       <Text>Your next 3 Gold purchases of units or buildings each refund 15% of the price, with no cap.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_EARLY">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_MID">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_LATE">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S19_DETAIL_EARLY">
       <Text>Gain 20 Gold. Each of your next two barbarian military kills pays that amount again.</Text>
@@ -17201,13 +17201,13 @@
       <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_EARLY">
-      <Text>Gain one turn of empire Science immediately, minimum 12. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 12. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_MID">
-      <Text>Gain one turn of empire Science immediately, minimum 30. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 30. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_LATE">
-      <Text>Gain one turn of empire Science immediately, minimum 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P01_DETAIL_EARLY">
       <Text>Gain a Settler. Your first 2 founded cities each get a free Granary and Library, including cities already founded.</Text>
@@ -17949,16 +17949,16 @@
       <Text>Night Classes</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_EARLY">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_MID">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_LATE">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S19_NAME">
       <Text>Bounty Board</Text>
@@ -18579,16 +18579,16 @@
       <Text>Science Fair</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP">
-      <Text>Gain one turn of empire Science immediately, minimum 12 / 30 / 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 12 / 30 / 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_EARLY">
-      <Text>Gain one turn of Science, at least 12. Each tech you finish researching gives 8% of its cost as Culture.</Text>
+      <Text>Gain one turn of Science, at least 12. Each tech you finish researching gives 8% of its cost as Culture, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_MID">
-      <Text>Gain one turn of Science, at least 30. Each tech you finish researching gives 8% of its cost as Culture.</Text>
+      <Text>Gain one turn of Science, at least 30. Each tech you finish researching gives 8% of its cost as Culture, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_LATE">
-      <Text>Gain one turn of Science, at least 60. Each tech you finish researching gives 8% of its cost as Culture.</Text>
+      <Text>Gain one turn of Science, at least 60. Each tech you finish researching gives 8% of its cost as Culture, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P01_NAME">
       <Text>Two-City Starter</Text>
@@ -19314,13 +19314,13 @@
       <Text>Your next 3 Gold purchases of units or buildings each refund 15% of the price, with no cap.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_EARLY">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_MID">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_LATE">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S19_DETAIL_EARLY">
       <Text>Gain 20 Gold. Each of your next two barbarian military kills pays that amount again.</Text>
@@ -19710,13 +19710,13 @@
       <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_EARLY">
-      <Text>Gain one turn of empire Science immediately, minimum 12. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 12. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_MID">
-      <Text>Gain one turn of empire Science immediately, minimum 30. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 30. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_LATE">
-      <Text>Gain one turn of empire Science immediately, minimum 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P01_DETAIL_EARLY">
       <Text>Gain a Settler. Your first 2 founded cities each get a free Granary and Library, including cities already founded.</Text>
@@ -20458,16 +20458,16 @@
       <Text>Night Classes</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_EARLY">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_MID">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_LATE">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S19_NAME">
       <Text>Bounty Board</Text>
@@ -21088,16 +21088,16 @@
       <Text>Science Fair</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP">
-      <Text>Gain one turn of empire Science immediately, minimum 12 / 30 / 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 12 / 30 / 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_EARLY">
-      <Text>Gain one turn of Science, at least 12. Each tech you finish researching gives 8% of its cost as Culture.</Text>
+      <Text>Gain one turn of Science, at least 12. Each tech you finish researching gives 8% of its cost as Culture, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_MID">
-      <Text>Gain one turn of Science, at least 30. Each tech you finish researching gives 8% of its cost as Culture.</Text>
+      <Text>Gain one turn of Science, at least 30. Each tech you finish researching gives 8% of its cost as Culture, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_LATE">
-      <Text>Gain one turn of Science, at least 60. Each tech you finish researching gives 8% of its cost as Culture.</Text>
+      <Text>Gain one turn of Science, at least 60. Each tech you finish researching gives 8% of its cost as Culture, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P01_NAME">
       <Text>Two-City Starter</Text>
@@ -21823,13 +21823,13 @@
       <Text>Your next 3 Gold purchases of units or buildings each refund 15% of the price, with no cap.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_EARLY">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_MID">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_LATE">
-      <Text>Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.</Text>
+      <Text>Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S19_DETAIL_EARLY">
       <Text>Gain 20 Gold. Each of your next two barbarian military kills pays that amount again.</Text>
@@ -22219,13 +22219,13 @@
       <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_EARLY">
-      <Text>Gain one turn of empire Science immediately, minimum 12. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 12. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_MID">
-      <Text>Gain one turn of empire Science immediately, minimum 30. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 30. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_LATE">
-      <Text>Gain one turn of empire Science immediately, minimum 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
+      <Text>Gain one turn of empire Science immediately, minimum 60. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost, up to 30.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P01_DETAIL_EARLY">
       <Text>Gain a Settler. Your first 2 founded cities each get a free Granary and Library, including cities already founded.</Text>
@@ -22967,16 +22967,16 @@
       <Text>鑿壁偷光</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP">
-      <Text>首都每回合 +2 科技值、+2 文化。圖書館再 +2 科技值，圓形劇場再 +2 文化。</Text>
+      <Text>首都每回合 +1 科技值、+1 文化。圖書館再 +1 科技值，圓形劇場再 +1 文化。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_EARLY">
-      <Text>首都每回合 +2 科技值、+2 文化。圖書館再 +2 科技值，圓形劇場再 +2 文化。</Text>
+      <Text>首都每回合 +1 科技值、+1 文化。圖書館再 +1 科技值，圓形劇場再 +1 文化。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_MID">
-      <Text>首都每回合 +2 科技值、+2 文化。圖書館再 +2 科技值，圓形劇場再 +2 文化。</Text>
+      <Text>首都每回合 +1 科技值、+1 文化。圖書館再 +1 科技值，圓形劇場再 +1 文化。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_HELP_LATE">
-      <Text>首都每回合 +2 科技值、+2 文化。圖書館再 +2 科技值，圓形劇場再 +2 文化。</Text>
+      <Text>首都每回合 +1 科技值、+1 文化。圖書館再 +1 科技值，圓形劇場再 +1 文化。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S19_NAME">
       <Text>懸賞揭榜</Text>
@@ -23597,16 +23597,16 @@
       <Text>百家爭鳴</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP">
-      <Text>立即獲得相當於帝國一回合產量的科技值，至少 12/30/60 點。此後每自行研發一項科技，獲得相當於其研究成本 8% 的文化值。</Text>
+      <Text>立即獲得相當於帝國一回合產量的科技值，至少 12/30/60 點。此後每自行研發一項科技，獲得相當於其研究成本 8% 的文化值，最多 30 點。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_EARLY">
-      <Text>獲得一回合的科技產量，至少 12 點。此後每自行研發一項科技，獲得其成本 8% 的文化值。</Text>
+      <Text>獲得一回合的科技產量，至少 12 點。此後每自行研發一項科技，獲得其成本 8% 的文化值，最多 30 點。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_MID">
-      <Text>獲得一回合的科技產量，至少 30 點。此後每自行研發一項科技，獲得其成本 8% 的文化值。</Text>
+      <Text>獲得一回合的科技產量，至少 30 點。此後每自行研發一項科技，獲得其成本 8% 的文化值，最多 30 點。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_HELP_LATE">
-      <Text>獲得一回合的科技產量，至少 60 點。此後每自行研發一項科技，獲得其成本 8% 的文化值。</Text>
+      <Text>獲得一回合的科技產量，至少 60 點。此後每自行研發一項科技，獲得其成本 8% 的文化值，最多 30 點。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P01_NAME">
       <Text>開局送分城</Text>
@@ -24332,13 +24332,13 @@
       <Text>接下來 3 次以金幣購買單位或建築時，各返還價款的 15%，無金額上限。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_EARLY">
-      <Text>首都每回合 +2 科技值、+2 文化。圖書館再 +2 科技值，圓形劇場再 +2 文化。</Text>
+      <Text>首都每回合 +1 科技值、+1 文化。圖書館再 +1 科技值，圓形劇場再 +1 文化。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_MID">
-      <Text>首都每回合 +2 科技值、+2 文化。圖書館再 +2 科技值，圓形劇場再 +2 文化。</Text>
+      <Text>首都每回合 +1 科技值、+1 文化。圖書館再 +1 科技值，圓形劇場再 +1 文化。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S18_DETAIL_LATE">
-      <Text>首都每回合 +2 科技值、+2 文化。圖書館再 +2 科技值，圓形劇場再 +2 文化。</Text>
+      <Text>首都每回合 +1 科技值、+1 文化。圖書館再 +1 科技值，圓形劇場再 +1 文化。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S19_DETAIL_EARLY">
       <Text>立即獲得 20 金幣。接下來兩次消滅蠻族軍事單位時，各再領取相同金額的賞金。</Text>
@@ -24728,13 +24728,13 @@
       <Text>接下來 5 次軍事單位升級免付金幣，仍須符合原有科技與資源條件。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_EARLY">
-      <Text>立即獲得相當於帝國一回合產量的科技值，至少 12 點。此後每自行研發一項科技，獲得相當於其研究成本 8% 的文化值。</Text>
+      <Text>立即獲得相當於帝國一回合產量的科技值，至少 12 點。此後每自行研發一項科技，獲得相當於其研究成本 8% 的文化值，最多 30 點。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_MID">
-      <Text>立即獲得相當於帝國一回合產量的科技值，至少 30 點。此後每自行研發一項科技，獲得相當於其研究成本 8% 的文化值。</Text>
+      <Text>立即獲得相當於帝國一回合產量的科技值，至少 30 點。此後每自行研發一項科技，獲得相當於其研究成本 8% 的文化值，最多 30 點。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_LATE">
-      <Text>立即獲得相當於帝國一回合產量的科技值，至少 60 點。此後每自行研發一項科技，獲得相當於其研究成本 8% 的文化值。</Text>
+      <Text>立即獲得相當於帝國一回合產量的科技值，至少 60 點。此後每自行研發一項科技，獲得相當於其研究成本 8% 的文化值，最多 30 點。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P01_DETAIL_EARLY">
       <Text>獲得一名開拓者。你建立的前 2 座城市各免費獲得一座糧倉與圖書館，包括已建立的城市。</Text>

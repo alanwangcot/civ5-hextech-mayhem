@@ -19,13 +19,13 @@ RECODED = {'S106':'G130','P109':'G131','P110':'G132','P130':'G133','P132':'G129'
            'G101':'S121','G104':'S122','G103':'P139','G120':'P140',
            # A later addition whose review code a recoded card already shows takes the next free code.
            'G129':'G134','P139':'P141','P140':'P142','P141':'P143','S121':'S123','S122':'S124',
-           'G86':'S125'}
+           'G86':'S125','G130':'G136','G131':'G137','S123':'S126','S124':'S127','G132':'G138','G133':'G139','G134':'G140','G135':'G141','S125':'S128','S126':'S129','G136':'G142','S127':'S130','G137':'G143'}
 # Exclude both successful and failed branches of these situation-dependent
 # eligibility checks for a lower bound. Also omit purely religious rewards
 # in the religion-off stress case, even where alpha21 still deals them.
 OMIT = set("""
 S07 S34 S35 S36 S37 S38 S47 S50 S51 S52 S55 S59
-G35 G44 G45 G46 G47 G53 G54 G57 G61
+G35 G38 G44 G45 G46 G47 G53 G54 G57 G61
 P04 P09 P31 P32 P34 P35 P36 P37 P39 P42 P44 P45 P46 P53 P55 P58 P60
 """.split())
 

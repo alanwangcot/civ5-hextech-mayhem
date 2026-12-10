@@ -42,8 +42,8 @@ def main():
             assert [col[1] for col in db.execute("PRAGMA table_info(CHM_RoundValues)")]==old_columns
             db.executescript(sql)
             assert db.execute("SELECT BuildID FROM CHM_PackageVersion").fetchone()==("test-eight",)
-            assert db.execute("SELECT count(*) FROM CHM_Augments").fetchone()==(386,)
-            assert db.execute("SELECT count(*) FROM CHM_Augments WHERE RoundMask != 0").fetchone()==(374,)
+            assert db.execute("SELECT count(*) FROM CHM_Augments").fetchone()==(399,)
+            assert db.execute("SELECT count(*) FROM CHM_Augments WHERE RoundMask != 0").fetchone()==(387,)
             assert db.execute("SELECT Domain,PrereqTech FROM Units WHERE Type='UNIT_CHM_ATLANTIS_WORKBOAT'").fetchone()==("DOMAIN_SEA",None)
             platform="IMPROVEMENT_CHM_ATLANTIS_PLATFORM"
             assert db.execute("SELECT Yield FROM Improvement_Yields WHERE ImprovementType=? AND YieldType='YIELD_PRODUCTION'",(platform,)).fetchone()==(1,)

@@ -113,7 +113,7 @@ namespace ChmSilverGold {
                p.GetDiplomacyAI()->IsDoFAccepted((PlayerTypes)i)) out+=3;
         }
         if(held(id,Seats) && y==YIELD_SCIENCE && hasBuilding(c,"BUILDINGCLASS_LIBRARY")) {
-            for(int i=0;i<GC.getNumSpecialistInfos();++i) if(c.GetCityCitizens()->GetSpecialistCount((SpecialistTypes)i)>0) {out+=2;break;}
+            for(int i=0;i<GC.getNumSpecialistInfos();++i) if(c.GetCityCitizens()->GetSpecialistCount((SpecialistTypes)i)>0) {++out;break;}
         }
         if(held(id,Roads)) {
             if(y==YIELD_FOOD && connected(p,c)) ++out;
@@ -122,7 +122,7 @@ namespace ChmSilverGold {
             }
         }
         if(held(id,Faiths) && (y==YIELD_FAITH || y==YIELD_CULTURE) && c.GetCityReligions()->GetNumReligionsWithFollowers()>=2) out+=(y==YIELD_FAITH?2:1);
-        if(held(id,Scouts) && y==YIELD_PRODUCTION && adjacent(c,NO_TERRAIN,type("FEATURE_FOREST"))>=2) out+=3;
+        if(held(id,Scouts) && y==YIELD_PRODUCTION && adjacent(c,NO_TERRAIN,type("FEATURE_FOREST"))>=2) out+=2;
         if(held(id,Temples) && y==YIELD_SCIENCE && hasBuilding(c,"BUILDINGCLASS_TEMPLE")) {
             ReligionTypes rel=c.GetCityReligions()->GetReligiousMajority();
             if(rel>RELIGION_PANTHEON) out+=std::min(5,c.GetCityReligions()->GetNumFollowers(rel)/3);

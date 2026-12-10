@@ -610,7 +610,7 @@ local function drawLedger()
     for id=0,GameDefines.MAX_MAJOR_CIVS-1 do if id~=actor then renderPlayer(id) end end
 end
 for _,id in ipairs({4,5,10,15,20,26,27,28,29,
-                    34,40,43,47,50,53,68,71,75,77,78,80,82,88,90,165,268,322,477,664,670,482,486,498,506,510,515}) do active[id]=true end
+                    34,40,43,47,50,53,68,71,75,77,78,80,82,88,90,165,268,322,477,664,670,482,486,498,506,510,515,532}) do active[id]=true end
 local passiveBalance={
     [1]="PURCHASES",[2]="GROWTHS",[8]="BUILDS",[17]="PURCHASES",[19]="KILLS",
     [22]="UPGRADE_GOLD",[33]="GROWTHS",[54]="NEXT_UNITS",[59]="UPGRADES",[74]="REVIVES",[76]="NEXT_UNITS",[79]="KILLS"
@@ -626,7 +626,7 @@ local function ownedStatus(card,left)
     if card==39 and left>0 then return ui("PYRAMID_PENDING") end
     if card==71 then return ui("PER_ERA") end
     if card==75 then return ui("TURN_USES",left) end
-    if card==322 and left==0 then return counted("CAMP_COOLDOWN",Game.ChmGetDetail(actor,card,0)) end
+    if (card==322 or card==532) and left==0 then return counted("CAMP_COOLDOWN",Game.ChmGetDetail(actor,card,0)) end
     if card==43 or card==90 then return ui("REASSIGN") end
     if card==88 and left>0 and markedDrop(card) then
         local turn=Game.ChmGetDetail(actor,88,1)

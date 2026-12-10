@@ -48,6 +48,7 @@ namespace ChmSilverGold {
     bool Eligible(const CvPlayer& p,int card) {
         switch(card) {
         case Banana:return hasBananaSite(p);
+        case Oasis:return hasOasisSite(p);
         case Boats:case Winds:case CoastGuard:case Lighthouse:case Markets:case Fish:case Broadside:
         case PrizeCrew:case Drydock:case Merchant:return firstCity(p,true)!=NULL;
         case Repair: {

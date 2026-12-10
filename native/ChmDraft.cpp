@@ -87,7 +87,7 @@ bool allowedForAI(int card) {
     case 288: case 289: case 290: case 291: case 292: case 294:
     case 295: case 296: case 299: case 300: case 303: case 304:
     case 305: case 307: case 308: case 309: case 310: case 311:
-    case 313: case 316: case 317: case 319: case 320: case 504:
+    case 313: case 316: case 317: case 319: case 320: case 323: case 324: case 325: case 326: case 327: case 504:
     // Gold: normal production, purchases, trade, training and combat.
     case 16: case 31: case 33: case 35: case 37: case 41:
     case 42: case 44: case 45: case 48: case 51: case 52:
@@ -95,7 +95,7 @@ bool allowedForAI(int card) {
     case 143: case 146: case 149: case 479: case 480: case 483:
     case 484: case 488: case 490: case 491: case 494: case 496:
     case 497: case 500: case 505: case 517: case 521: case 528:
-    case 710: case 730: case 732:
+    case 530: case 531: case 533: case 534: case 535: case 536: case 537: case 710: case 730: case 732:
     // Prismatic: automatic effects, including unit grants queued until settlement.
     case 65: case 72: case 73: case 81: case 83: case 156:
     case 665: case 672: case 675: case 676: case 678: case 680:

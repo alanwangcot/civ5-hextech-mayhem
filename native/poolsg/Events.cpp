@@ -7,7 +7,7 @@ namespace ChmPoolSG
         CvPlayer& p=GET_PLAYER(c.getOwner());int id=p.GetID();
         CvBuildingEntry* info=GC.getBuildingInfo((BuildingTypes)b);
         if(isWorldWonderClass(info->GetBuildingClassInfo()))for(int i=0;i<MAX_MAJOR_CIVS;++i){
-            CvPlayer& o=GET_PLAYER((PlayerTypes)i);Owned* news=held(i,News);if(o.isAlive() && news && news->aux<6){++news->aux;o.changeJONSCulture(amount(25));}}
+            CvPlayer& o=GET_PLAYER((PlayerTypes)i);Owned* news=held(i,News);if(o.isAlive() && news && news->aux<6){++news->aux;o.changeJONSCulture(amount(15));}}
         Owned* s=held(id,Archive);if(s && s->charges && isNationalWonderClass(info->GetBuildingClassInfo())){s->charges=0;science(p,amount(30));}
         s=held(id,Library);if(s && info->GetBuildingClassType()==type("BUILDINGCLASS_LIBRARY") && cityFirst(*s,c))science(p,amount(20));
         if(!organic(c,b))return;
@@ -104,13 +104,21 @@ namespace ChmPoolSG
         const int tech=improveTech(r);
         return tech==NO_TECH || GET_TEAM(team).GetTeamTechs()->HasTech((TechTypes)tech);
     }
+    // S130 Hazmat Crews: Fallout comes off in one turn, pays Production to your city and spares civilians.
+    static bool scrubs(const CvPlot& pl,int build,int player) {
+        const int feature=pl.getFeatureType();
+        return feature==type("FEATURE_FALLOUT") && Has(player,Hazmat) && GC.getBuildInfo((BuildTypes)build)->isFeatureRemove(feature);
+    }
+    bool FalloutSafe(const CvUnit& u) {return !isMilitary(u) && u.plot()->getFeatureType()==type("FEATURE_FALLOUT") && Has(u.getOwner(),Hazmat);}
     int FeatureTime(const CvPlot& pl,int build,int player,int time) {
+        if(scrubs(pl,build,player))return std::min(time,1);
         const int feature=pl.getFeatureType();
         if((feature!=type("FEATURE_JUNGLE") && feature!=type("FEATURE_MARSH")) || !Has(player,Chop) ||
            !GC.getBuildInfo((BuildTypes)build)->isFeatureRemove(feature))return time;
         return std::min(time,GC.getBuildInfo((BuildTypes)type("BUILD_REMOVE_FOREST"))->getFeatureTime(type("FEATURE_FOREST")));
     }
     int ClearProduction(const CvPlot& pl,int build,int player,const CvCity* city,int production) {
+        if(scrubs(pl,build,player) && city->getOwner()==player)return production+amount(20);
         const int feature=pl.getFeatureType(),bonus=chopBonus(pl,player,city);
         if(!bonus || !GC.getBuildInfo((BuildTypes)build)->isFeatureRemove(feature))return production;
         return feature==type("FEATURE_FOREST")?bonus:feature==type("FEATURE_JUNGLE")?bonus/2:production;
@@ -278,4 +286,36 @@ namespace ChmPoolSG
     }
     int EspionageTurns(int owner,int turns){return Has(owner,Brief)?std::max(1,turns-2):turns;}
     void Congress(int player,int votes){if(Has(player,Delegates))GET_PLAYER((PlayerTypes)player).changeJONSCulture(std::min(amount(96),votes*amount(12)));}
+    // S129 Heresy Hunters. Removing heresy pays for each follower of another religion, then keeps every other
+    // religion out of the city for 10 turns. The record is kept under the city's plot: the expiry turn, and at
+    // -1-plot the religion that stays.
+    void Cleansed(const CvUnit& u,CvCity& c){
+        Owned* s=held(u.getOwner(),Heresy);if(!s)return;
+        const int rel=u.GetReligionData()->GetReligion(),at=c.plot()->GetPlotIndex();
+        GET_PLAYER(u.getOwner()).ChangeFaith(amount(5)*c.GetCityReligions()->GetFollowersOtherReligions((ReligionTypes)rel));
+        s->cityCredits[at]=now()+amount(10);s->cityCredits[-1-at]=rel;
+    }
+    bool Guarded(const CvCity& c,int religion){
+        if(religion<=RELIGION_PANTHEON)return false;
+        Owned* s=held(c.getOwner(),Heresy);if(!s)return false;
+        const int at=c.plot()->GetPlotIndex();
+        std::map<int,int>::const_iterator until=s->cityCredits.find(at);
+        return until!=s->cityCredits.end() && now()<until->second && s->cityCredits[-1-at]!=religion;
+    }
+    // G142 Resettlement: each citizen a city loses while the player razes it moves to a random other city of theirs.
+    void Resettle(const CvCity& c,int citizens){
+        if(!Has(c.getOwner(),Exodus))return;
+        CvPlayer& p=GET_PLAYER(c.getOwner());std::vector<CvCity*> homes;int it;
+        for(CvCity* o=p.firstCity(&it);o;o=p.nextCity(&it))if(o!=&c && !o->IsRazing())homes.push_back(o);
+        if(homes.empty())return;
+        for(int i=0;i<citizens;++i)homes[GC.getGame().getJonRandNum((int)homes.size(),"CHM resettlement")]->changePopulation(1,true);
+    }
+    // G140 Festival Circuit. A city starts We Love the King Day during its turn; once all of the player's
+    // cities have had theirs, every city celebrates for at least 5 turns.
+    void Celebrated(const CvCity& c){Owned* s=held(c.getOwner(),Festival);if(s)s->aux=1;}
+    void CitiesDone(CvPlayer& p){
+        Owned* s=held(p.GetID(),Festival);if(!s || !s->aux)return;
+        s->aux=0;int it;
+        for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it))if(c->GetWeLoveTheKingDayCounter()<amount(5))c->SetWeLoveTheKingDayCounter(amount(5));
+    }
 }

@@ -277,7 +277,7 @@ local unitTypes={{Description="TXT_KEY_WARRIOR",ID=0,PortraitIndex=0,IconAtlas="
 local civs={{ShortDescription="TXT_KEY_CIV_A"},{ShortDescription="TXT_KEY_CIV_B"},{ShortDescription="TXT_KEY_CIV_C"},{ShortDescription="TXT_KEY_CIV_D"}}
 local function table0(list) local t={} for i,v in ipairs(list) do t[i-1]=v end return t end
 local function rows(list) return setmetatable(table0(list),{__call=function() local i=-1;return function() i=i+1;return list[i+1] end end}) end
-GameInfo={GameSpeeds={[2]={ResearchPercent=67}},Units=rows(unitTypes),Civilizations=rows(civs),
+GameInfo={GameSpeeds={[2]={ResearchPercent=67,TrainPercent=67}},Units=rows(unitTypes),Civilizations=rows(civs),
     Buildings=rows({{Description="TXT_KEY_LIBRARY",ID=0}}),Technologies=rows({{Description="TXT_KEY_WRITING",ID=0}}),
     Beliefs=rows({}),GoodyHuts=rows({}),Builds=rows({}),Terrains=rows({})}
 local tile={GetX=function() return 10 end,GetY=function() return 11 end,GetPlotIndex=function() return 13 end}

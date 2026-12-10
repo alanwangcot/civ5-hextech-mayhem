@@ -23,12 +23,25 @@ namespace ChmPoolSG
             if(other!=&c && ((u!=NO_UNIT && other->getProductionUnit()==u)||(b!=NO_BUILDING && other->getProductionBuilding()==b)))return false;
         return true;
     }
+    // G141 Toll Road: each trade route from another team pays for the tiles of yours it crosses, outside cities,
+    // up to 4 a route. The Gold is new; the route's owner keeps its full income.
+    static int tolls(const CvPlayer& p) {
+        CvGameTrade* trade=GC.getGame().GetGameTrade();int n=0;
+        for(size_t i=0;i<trade->m_aTradeConnections.size();++i){const TradeConnection& r=trade->m_aTradeConnections[i];
+            if(r.m_eOriginOwner==NO_PLAYER || GET_PLAYER(r.m_eOriginOwner).getTeam()==p.getTeam())continue;
+            int tiles=0;
+            for(size_t j=0;j<r.m_aPlotList.size() && tiles<4;++j){const CvPlot* pl=GC.getMap().plot(r.m_aPlotList[j].m_iX,r.m_aPlotList[j].m_iY);
+                if(pl && pl->getOwner()==p.GetID() && !pl->isCity())++tiles;}
+            n+=tiles;}
+        return n;
+    }
     int CityYield(const CvCity& c,int y) {
         const int id=c.getOwner();const CvPlayer& p=GET_PLAYER(c.getOwner());int n=0;
         if(y!=YIELD_FOOD && y!=YIELD_PRODUCTION && y!=YIELD_SCIENCE && y!=YIELD_GOLD && y!=YIELD_CULTURE)return 0;
         if(c.isCapital()) {
             if(y==YIELD_FOOD && Has(id,Table))n+=std::max(1,std::min(4,c.getPopulation()/4));
             if(Has(id,Letters)){if(y==YIELD_GOLD)++n;else if(y==YIELD_CULTURE)n+=std::min(5,p.getNumCities()-1);}
+            if(y==YIELD_GOLD && Has(id,Toll))n+=tolls(p);
             if(y==YIELD_SCIENCE && Has(id,CatchUp)){
                 ++n;TechTypes t=p.GetPlayerTechs()->GetCurrentResearch();
                 if(t!=NO_TECH)for(int i=0;i<MAX_MAJOR_CIVS;++i){const CvPlayer& other=GET_PLAYER((PlayerTypes)i);
@@ -89,6 +102,8 @@ namespace ChmPoolSG
         if(id==NO_PLAYER)return 0;
         int n=0;
         if(y==YIELD_FOOD && Has(id,Lumber) && imp==type("IMPROVEMENT_LUMBERMILL"))++n;
+        if(Has(id,Tourist) && pl.getOwner()==id && pl.IsNaturalWonder() &&
+           GC.getFeatureInfo(pl.getFeatureType())->getYieldChange(y)>0)n+=2;
         if((y==YIELD_FOOD || y==YIELD_PRODUCTION) && Has(id,OneTile) && !pl.isCity()) {
             CvCity* c=pl.getWorkingCity();if(c && c->getOwner()==id && c->GetCityCitizens()->IsWorkingPlot(&pl)){
                 int k=0;for(int i=1;i<NUM_CITY_PLOTS && k<2;++i){CvPlot* v=c->GetCityCitizens()->GetCityPlotFromIndex(i);

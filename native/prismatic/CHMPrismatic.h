@@ -34,6 +34,7 @@ namespace ChmPrismatic
     int SecondBelief(int player);
     bool CanMaintain(const CvCity& city,int process);
     bool MayBuild(const CvCity& city,int building);
+    bool LocalResourceWaived(const CvCity& city,int building);
     bool IceWork(const CvCity& city,const CvPlot& plot);
     void Trained(CvUnit* unit);
     bool Stops(const CvUnit& unit,const CvPlot& from,const CvPlot& to,bool commit);

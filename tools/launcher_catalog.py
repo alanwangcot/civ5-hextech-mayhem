@@ -44,6 +44,7 @@ CIVS = {
 }
 COAST = ("須有沿海城市", "Requires a coastal city")
 RELIGION = ("須啟用宗教", "Requires religion")
+ESPIONAGE = ("須啟用間諜", "Requires espionage")
 # Card-specific draft checks from the native Eligible functions, as players see them.
 # Rounds, civilizations and the barbarian, city-state and nuclear rules come from the card data.
 CONDITIONS = {
@@ -58,12 +59,19 @@ CONDITIONS = {
     "S65": [RELIGION, ("你創立的宗教已能用信仰購買大學時不會抽到",
                        "Not offered if your founded religion already lets you buy Universities with Faith")],
     "S68": [("須有擁有軍隊的同盟城邦", "Requires an allied city-state that has military units")],
-    "G35": [COAST], "G44": [COAST], "G53": [COAST],
+    "G35": [COAST],
+    "G38": [("你的城市三格內須有無主或你境內、沒有資源、改良和地貌、可形成綠洲的平坦沙漠",
+             "Requires a flat Desert tile within three tiles of one of your cities, unclaimed or inside your borders, "
+             "with no resource, improvement or feature, where an Oasis can form")],
+    "G44": [COAST], "G53": [COAST],
     "G54": [("須已研發教育，且你的城市能工作境內的雨林", "Requires Education and a Jungle tile your cities can work")],
     "G57": [COAST], "G61": [COAST], "G68": [COAST],
     "G77": [("須正與主要文明交戰", "Requires a war with a major civilization")],
-    "G116": [("須啟用間諜", "Requires espionage")],
+    "G116": [ESPIONAGE],
     "G126": [("僅限單人遊戲", "Single-player games only")],
+    "G136": [ESPIONAGE],
+    "S129": [RELIGION],
+    "G137": [("須已發現一處無人佔有或屬於你的自然奇觀", "Requires a natural wonder you have found that is unclaimed or yours")],
     "P04": [("擁有佩特拉時不會抽到", "Not offered if you own Petra")],
     "P31": [COAST],
     "P32": [("擁有長城時不會抽到", "Not offered if you own the Great Wall")],

@@ -2,7 +2,7 @@
 def apply(edit):
     inc='#include "CvGameCoreDLLPCH.h"'
     for f in ("CvCity","CvUnit","CvPlayer","CvTeam","CvPlot","CvUnitCombat","CvEspionageClasses","CvCityCitizens",
-              "CvTreasury","CvVotingClasses","CvTradeClasses","CvTechClasses","CvBuildingClasses","CvDealClasses"):
+              "CvTreasury","CvVotingClasses","CvTradeClasses","CvTechClasses","CvBuildingClasses","CvDealClasses","CvCultureClasses","CvUnitMovement","CvReligionClasses"):
         edit(f+".cpp",inc,inc+'\n#include "poolsg/ChmPoolSG.h"')
     def w(f,sig,old,new): edit.within(f+".cpp",sig,old,new)
     def before(f,sig,old,new): w(f,sig,old,new+'\n\t'+old)
@@ -69,7 +69,7 @@ def apply(edit):
     a="m_pTeam->setHasTech(eIndex, true, ePlayer, true, true);"
     append("CvTechClasses",a,"if(ePlayer!=NO_PLAYER) ChmPoolSG::Tech(GET_PLAYER(ePlayer),eIndex);")
     after("CvTeam","void CvTeam::meet(","GET_TEAM(eTeam).makeHasMet(GetID(), bSuppressMessages);","ChmPoolSG::Met(GetID(),eTeam);")
-    after("CvTeam","void CvTeam::SetHasEmbassyAtTeam(","m_abEmbassy[eIndex] = bNewValue;","if(bNewValue) ChmPoolSG::Embassy(GetID());")
+    after("CvTeam","void CvTeam::SetHasEmbassyAtTeam(","m_abEmbassy[eIndex] = bNewValue;","if(bNewValue) { ChmPoolSG::Embassy(GetID()); ChmPoolSG::EmbassyMap(GetID(),eIndex); }")
     after("CvTeam","void CvTeam::DoMakePeace(","GET_TEAM(eTeam).setAtWar(GetID(), false);","ChmPoolSG::Peace(GetID(),eTeam);")
     a='if(pkImprovement->IsDestroyedWhenPillaged())'
     before("CvUnit","bool CvUnit::pillage(",a,"ChmPoolSG::Pillaged(*this,*pPlot);")
@@ -174,3 +174,39 @@ def apply(edit):
     edit("CvUnit.cpp",a,a+" else iModifier+=ChmPoolSG::Attack(*this,NULL,false);")
     w("CvCity","bool CvCity::CanBuyAnyPlot(","const int iMaxRange = GC.getMAXIMUM_BUY_PLOT_DISTANCE();",
       "const int iMaxRange = ChmPoolSG::Has(getOwner(),506)?4:GC.getMAXIMUM_BUY_PLOT_DISTANCE();")
+    # G137: natural wonders add Tourism to the capital and pay when another civilization finds them.
+    before("CvCultureClasses","int CvCityCulture::GetBaseTourismBeforeModifiers()","return iBase;","iBase += ChmPoolSG::Tourism(*m_pCity);")
+    after("CvPlot","bool CvPlot::setRevealed(","GET_TEAM(eTeam).ChangeNumNaturalWondersDiscovered(1);","ChmPoolSG::WonderFound(*this,eTeam);")
+    # S127: moving along a river costs what a Road does, as the Iroquois move through friendly forest.
+    a="\telse\n\t{\n\t\tiRouteCost = INT_MAX;\n\t\tiRouteFlatCost = INT_MAX;\n\t}"
+    w("CvUnitMovement","void CvUnitMovement::GetCostsForMove(",a,"\telse if(ChmPoolSG::RiverRoad(*pUnit,*pFromPlot,*pToPlot))\n\t{\n\t\tCvRouteInfo* pRoadInfo = GC.getRouteInfo(ROUTE_ROAD);\n\t\tiRouteCost = pRoadInfo->getMovementCost();\n\t\tiRouteFlatCost = pRoadInfo->getFlatMovementCost() * iBaseMoves;\n\t}\n"+a)
+    # G139: BNW's bonus for technologies that civilizations you have met already know is doubled.
+    a="iModifier += (GC.getTECH_COST_TOTAL_KNOWN_TEAM_MODIFIER() * iKnownCount) / iPossibleKnownCount;"
+    w("CvPlayer","int CvPlayer::calculateResearchModifier(",a,a.replace("iKnownCount)","iKnownCount * (ChmPoolSG::Has(GetID(),533) ? 2 : 1))"))
+    # G140: a city that starts We Love the King Day sets the player's other cities celebrating.
+    after("CvCity","void CvCity::DoTestResourceDemanded()","SetWeLoveTheKingDayCounter(/*20*/ GC.getCITY_RESOURCE_WLTKD_TURNS());","ChmPoolSG::Celebrated(*this);")
+    append("CvPlayer","pLoopCity->doTurn();\n\t\t\t}","ChmPoolSG::CitiesDone(*this);")
+    # S128: plundering pays double, and the plundering unit heals and gains experience.
+    before("CvTradeClasses","bool CvPlayerTrade::PlunderTradeRoute(","m_pPlayer->GetTreasury()->ChangeGold(iPlunderGoldValue);",
+           "iPlunderGoldValue = ChmPoolSG::Plundered(*m_pPlayer,*pPlunderPlot,iPlunderGoldValue);")
+    # S129: cheaper Inquisitors; removing heresy pays Faith and keeps other religions out for a while.
+    before("CvCity","int CvCity::GetFaithPurchaseCost(UnitTypes","// Make the number not be funky",
+           "if(pkUnitInfo->IsRemoveHeresy() && ChmPoolSG::Has(getOwner(),326)) iCost = iCost * 70 / 100;\n")
+    before("CvUnit","bool CvUnit::DoRemoveHeresy()","pCity->GetCityReligions()->RemoveOtherReligions(GetReligionData()->GetReligion(), getOwner());",
+           "ChmPoolSG::Cleansed(*this,*pCity);")
+    before("CvReligionClasses","bool CvCityReligions::IsDefendedAgainstSpread(","CvUnit* pLoopUnit;",
+           "if(ChmPoolSG::Guarded(*m_pCity,eReligion)) return true;")
+    for sig in ("void CvCityReligions::AddReligiousPressure(","void CvCityReligions::AddSpyPressure("):
+        before("CvReligionClasses",sig,"ReligionTypes eOldMajorityReligion = GetReligiousMajority();",
+               "if(ChmPoolSG::Guarded(*m_pCity,eReligion)) return;")
+    w("CvReligionClasses","void CvCityReligions::AddHolyCityPressure()","if(it->m_bFoundedHere)",
+      "if(it->m_bFoundedHere && !ChmPoolSG::Guarded(*m_pCity,it->m_eReligion))")
+    # G142: citizens of a city being razed move to the player's other cities.
+    before("CvCity","bool CvCity::DoRazingTurn()","kPlayer.disband(this);","ChmPoolSG::Resettle(*this,getPopulation());")
+    before("CvCity","bool CvCity::DoRazingTurn()","changePopulation(-iPopulationDrop, true);","ChmPoolSG::Resettle(*this,std::min(iPopulationDrop,getPopulation()));")
+    # S130: civilians take no Fallout damage.
+    a="if(0 != GC.getFeatureInfo(eFeature)->getTurnDamage())"
+    w("CvUnit","void CvUnit::doTurn()",a,a[:-1]+" && !ChmPoolSG::FalloutSafe(*this))")
+    # G143: gifting a unit, in another civilization's territory or from afar to a city-state, pays Gold.
+    before("CvUnit","void CvUnit::gift(","pGiftUnit->convert(this, false);","ChmPoolSG::Gifted(*this);")
+    after("CvPlayer","void CvPlayer::AddIncomingUnit(","SetIncomingUnitType(eFromPlayer, eUnitType);","ChmPoolSG::Gifted(*pUnit);")

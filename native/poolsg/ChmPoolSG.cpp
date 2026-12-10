@@ -6,10 +6,11 @@
 namespace ChmPoolSG
 {
     bool Implemented(int k) {
-        return (k>=Table && k<=Apostles) || (k>=Buy && k<=Chop && k!=RemovedBaton && k!=RemovedDelivery && k!=RemovedRadar && k!=RemovedCurator);
+        return (k>=Table && k<=Apostles) || (k>=Atlas && k<=Hazmat) || (k>=Buy && k<=LendLease && k!=RemovedBaton && k!=RemovedDelivery && k!=RemovedRadar && k!=RemovedCurator);
     }
-    bool Eligible(const CvPlayer&,int k) {return Implemented(k) && (k!=Delegates || !GC.getGame().isGameMultiPlayer()) &&
-        (k!=Spy || !GC.getGame().isOption(GAMEOPTION_NO_ESPIONAGE));}
+    bool Eligible(const CvPlayer& p,int k) {return Implemented(k) && (k!=Delegates || !GC.getGame().isGameMultiPlayer()) &&
+        ((k!=Spy && k!=Informant) || !GC.getGame().isOption(GAMEOPTION_NO_ESPIONAGE)) && (k!=Tourist || wonderSite(p)) &&
+        (k!=Heresy || !GC.getGame().isOption(GAMEOPTION_NO_RELIGION));}
     bool Has(int p,int k) {return held(p,k)!=NULL;}
     bool CapitalPrerequisite(const CvCity& c,int b){return ChmSpecials::PyramidPrerequisite(c,b);}
     bool CapitalAllowsLocal(const CvCity& city,int building,int prerequisite) {
@@ -45,6 +46,12 @@ namespace ChmPoolSG
             if(sp.m_eSpyState==SPY_STATE_DEAD)continue;
             if(best<0 || sp.m_eRank<esp->m_aSpyList[best].m_eRank)best=i;}
         if(best>=0){s->charges=0;esp->LevelUpSpy(best);}
+    }
+    // BNW adds a civilization's extra Spies, such as England's, with its first Spy and skips them once it has one.
+    static void GrantSpy(CvPlayer& p){
+        CvPlayerEspionage* esp=p.GetEspionage();
+        if(esp->GetNumSpies()==0)for(int i=0;i<p.GetPlayerTraits()->GetExtraSpies();++i)esp->CreateSpy();
+        esp->CreateSpy();
     }
     void Revoke(CvPlayer& p,Owned& s) {
         int it;
@@ -126,6 +133,8 @@ namespace ChmPoolSG
         case Meet:updateContacts(p);break;
         case PeaceTreaty:culture=30;break;
         case Chop:ChmEffects::QueueClass(p,"UNITCLASS_WORKER");break;
+        case Informant:GrantSpy(p);break;
+        case Atlas:atlasPicked(p);break;
         }
         if(gold)cash(p,amount(gold));
         if(s.card==Swap || s.card==Masters)s.lastTurn=p.GetCurrentEra();

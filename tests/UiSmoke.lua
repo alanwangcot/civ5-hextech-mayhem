@@ -122,7 +122,7 @@ function Vector4(r,g,b,a) return {r,g,b,a} end
 function ToHexFromGrid(v) return v end
 GameDefines={MAX_MAJOR_CIVS=2,MAX_CIV_PLAYERS=2,MOVE_DENOMINATOR=60}
 GameInfoTypes={UNITCLASS_WORKER=4,PROMOTION_CHM_TRAILBLAZER=12}
-local city={GetID=function() return 47 end,GetName=function()return "York" end,GetNumCityPlots=function()return 1 end}
+local city={GetID=function() return 47 end,GetName=function()return "York" end,GetNumCityPlots=function()return 1 end,GetPopulation=function()return 6 end}
 function city:IsHasBuilding() return true end
 function city:GetX() return 6 end
 function city:GetY() return 11 end
@@ -334,6 +334,8 @@ do
             return dates,{1,2,3,4,5,6,7,8}
         end
         include(filename)
+        -- No card awaits playtesting now. Mark these five so the ribbon and note stay covered.
+        for _,id in ipairs({9,21,91,87,165}) do CHMCardCatalog[id].playtest=true end
         for round=1,8 do
             Game.ChmGetDraft=function() local hand=draft();hand.round=round;return hand end
             for _,id in ipairs({9,21,91,87,165}) do

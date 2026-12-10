@@ -6,6 +6,7 @@ static void cityAndTradeCases() {
     for(int id=0;id<8;++id)players[id].id=id;
     assert(!Eligible(p,Boats));second.coastal=true;assert(Eligible(p,Boats) && Eligible(p,Merchant));
     assert(!Eligible(p,Banana));p.banana=true;assert(Eligible(p,Banana));
+    assert(!Eligible(p,Oasis));p.oasis=true;assert(Eligible(p,Oasis));
     assert(Eligible(p,Repair));p.policy.policies.insert(type("POLICY_CITIZENSHIP"));assert(!Eligible(p,Repair));p.policy.policies.clear();
     cap.data.present.insert(type("BUILDING_PYRAMID"));assert(!Eligible(p,Repair));
     GC.game.noBarb=true;assert(!Eligible(p,Camp));GC.game.noBarb=false;
@@ -14,14 +15,17 @@ static void cityAndTradeCases() {
     pick(0,Granary);cap.buildings.insert("BUILDINGCLASS_GRANARY");
     assert(CityYield(cap,YIELD_FOOD)==1 && CityYield(cap,YIELD_FAITH)==1);cap.religion.majority=0;assert(!CityYield(cap,YIELD_FOOD));cap.religion.majority=2;
     pick(0,Seats);cap.buildings.insert("BUILDINGCLASS_LIBRARY");assert(!CityYield(cap,YIELD_SCIENCE));
-    cap.citizens.jobs[type("SPECIALIST_ENGINEER")]=2;assert(CityYield(cap,YIELD_SCIENCE)==2);
+    cap.citizens.jobs[type("SPECIALIST_ENGINEER")]=2;assert(CityYield(cap,YIELD_SCIENCE)==1);
+    const int production=CityYield(cap,YIELD_PRODUCTION);pick(0,Scouts);cap.adjacency[type("FEATURE_FOREST")]=1;
+    assert(CityYield(cap,YIELD_PRODUCTION)==production);cap.adjacency[type("FEATURE_FOREST")]=2;
+    assert(CityYield(cap,YIELD_PRODUCTION)==production+2);cap.adjacency.clear();
     pick(0,Guilds);cap.citizens.guild[type("BUILDING_MUSICIANS_GUILD")]=2;
     assert(CityYield(cap,YIELD_FOOD)==5 && CityYield(cap,YIELD_CULTURE)==4 && LocalHappiness(cap)==2);
     pick(0,Workshop);assert(CityYield(cap,YIELD_GOLD)==6);
-    pick(0,Temples);cap.buildings.insert("BUILDINGCLASS_TEMPLE");cap.religion.followers=19;assert(CityYield(cap,YIELD_SCIENCE)==7);
+    pick(0,Temples);cap.buildings.insert("BUILDINGCLASS_TEMPLE");cap.religion.followers=19;assert(CityYield(cap,YIELD_SCIENCE)==6);
     pick(0,Roads);p.roads={second.id,third.id};assert(CityYield(cap,YIELD_PRODUCTION)==1 && CityYield(second,YIELD_FOOD)==1);
     pick(0,Polar);held(0,Polar)->aux=1;p.era=3;cap.adjacency[type("TERRAIN_SNOW")]=1;cap.adjacency[type("TERRAIN_TUNDRA")]=2;
-    assert(CityYield(cap,YIELD_SCIENCE)==17); // (+3+2*2) snow + (+1+2) tundra, plus the library and temple.
+    assert(CityYield(cap,YIELD_SCIENCE)==16); // (+3+2*2) snow + (+1+2) tundra, plus the library and temple.
     pick(0,Jungle);cap.buildings.insert("BUILDINGCLASS_UNIVERSITY");j1.feat=j2.feat=type("FEATURE_JUNGLE");GC.map.tile={&j1,&j2};
     cap.citizens.worked.insert(&j1);assert(CityYield(cap,YIELD_PRODUCTION)==1);cap.citizens.worked.insert(&j2);assert(CityYield(cap,YIELD_PRODUCTION)==2);
     owned.clear();pick(0,Winds);pick(0,Business);

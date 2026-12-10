@@ -25,4 +25,4 @@ UPDATE CHM_RoundValues SET SpeedScaled=1 WHERE
     OR (Name='BaseCulture' AND CardID=25)
     OR (Name='Turns' AND CardID=27)
     OR (Name IN ('MinPayout','MaxPayout') AND CardID=30)
-    OR (Name='MinScience' AND CardID=60);
+    OR (Name IN ('MinScience','MaxCulture') AND CardID=60);

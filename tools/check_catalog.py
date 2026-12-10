@@ -41,9 +41,9 @@ def check(stock):
     proposals = [c for c in runpy.run_path(str(design/"build.py"))["read_proposals"]() if c["mask"] or c["withdrawn"]]
     scaled_text = runpy.run_path(str(design/"speed.py"))["scaled_text"]
     pool = {c["id"]:c for c in proposals}
-    assert len(pool)==207 and len(cards)==len(expected_codes)+len(pool)
+    assert len(pool)==220 and len(cards)==len(expected_codes)+len(pool)
     library = {c["CardID"]: c for c in runpy.run_path(str(ROOT/"tools/ui_strings.py"))["read_card_catalog"]()}
-    assert set(library)=={c[0] for c in cards} and sum(bool(c[3]) for c in cards)==374
+    assert set(library)=={c[0] for c in cards} and sum(bool(c[3]) for c in cards)==387
     localized = {(lang,speed):dictionary(lang,speed) for lang in ("en_US","ZH_HANT_HK") for speed in (67,100,150,300)}
     # Eligibility limits from the augment design.
     barbs = {"S19", "P19"}
@@ -113,7 +113,7 @@ def check(stock):
         terrace = conn.execute("SELECT PrereqTech FROM Builds JOIN Unit_Builds ON BuildType=Type "
                                "WHERE Type='BUILD_TERRACE_FARM' AND UnitType='UNIT_WORKER'").fetchone()
         assert terrace == ("TECH_CONSTRUCTION",), "P13 must use the stock Worker build and Construction"
-    print(f"374 active cards and {len(cards)} saved card IDs: English and Traditional Chinese, 4 game speeds, 8 rounds, and {db.execute('SELECT count(*) FROM CHM_Values').fetchone()[0]} effect parameters verified")
+    print(f"387 active cards and {len(cards)} saved card IDs: English and Traditional Chinese, 4 game speeds, 8 rounds, and {db.execute('SELECT count(*) FROM CHM_Values').fetchone()[0]} effect parameters verified")
 
 
 if __name__ == "__main__":

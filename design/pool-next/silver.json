@@ -23,7 +23,7 @@
   ["Shop Around the Corner","轉角有間店","Each improved tile you own directly adjacent to one of your city centers adds +1 Gold to that city, up to +2 Gold per city. Pillaged improvements do not count.","己方市中心每鄰接一格己方完好改良設施，該城每回合 +1 金幣，每城最多 +2。",255],
   ["Unemployment Benefits","待業也有薪","Unemployed citizens in your cities yield +1 Food and +1 Gold each in addition to their normal Production. Gain 12 Gold immediately.","己方城市的失業市民除了原有生產力，每人另產出 1 糧食與 1 金幣。立即獲得 12 金幣。",255],
   ["Show Them the Ropes","老兵帶新兵","When a city with a garrison trains a land military unit, the recruit gains 6 extra XP and the garrison gains 2 XP.","有駐軍的己方城市訓練出陸上軍事單位時，新兵額外獲得 6 點經驗值，駐軍獲得 2 點經驗值。",255],
-  ["Front-Page News","號外！號外！","Gain 15 Culture. The next 6 times any civilization completes a World Wonder, gain 25 Culture.","獲得 15 文化值。此後任一文明建成世界奇觀時，你便獲得 25 文化值，最多 6 次。",31],
+  ["Front-Page News","號外！號外！","Gain 15 Culture. The next 6 times any civilization completes a World Wonder, gain 15 Culture.","獲得 15 文化值。此後任一文明建成世界奇觀時，你便獲得 15 文化值，最多 6 次。",31],
   ["Opening Banquet","開張大吉","In each of your cities, the first ordinary building you complete with Production after taking this augment grants 18 Food to that city. Future cities qualify too.","獲選後，每座己方城市以生產力建成的第一棟一般建築使該城獲得 18 糧食。日後取得的城市同樣適用。",31],
   ["The Long Haul","走南闖北","Your land trade routes can reach 3 tiles farther. Gain 15 Culture immediately.","己方陸上商路的最遠距離增加 3 格。立即獲得 15 文化值。",255],
   ["Open House Policy","大門常開","Gain 15 Culture. Each major civilization to which you grant Open Borders gives your capital +2 Culture per turn, up to +4.","獲得 15 文化值。你每向一個主要文明開放邊界，協議期間首都每回合 +2 文化值，最多 +4。",252],

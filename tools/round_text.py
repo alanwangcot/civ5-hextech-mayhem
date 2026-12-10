@@ -79,7 +79,7 @@ def quick_strings(language):
         xp=min(TURNS[i],25)
         card("S46", f"Gain an Archer or its civilization replacement with {xp} XP.",
              f"獲得 1 支弓箭手或本文明替代兵種，初始經驗值為 {xp}。")
-        card("S18","Your capital gains +2 Science and +2 Culture per turn. A Library adds +2 Science and an Amphitheater adds +2 Culture.","首都每回合 +2 科技、+2 文化。圖書館再 +2 科技，圓形劇場再 +2 文化。")
+        card("S18","Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.","首都每回合 +1 科技、+1 文化。圖書館再 +1 科技，圓形劇場再 +1 文化。")
         card("S21","Gain 50 Gold every 7 turns after choosing this augment, up to four times (200 Gold total).","自選取日起，每過 7 回合獲得 50 金幣，最多 4 次，合計 200 金幣。")
         card("G12","Your intact Mines yield +2 Gold.","己方完好的礦場 +2 金幣。")
         for key in ("HELP","DETAIL","PREVIEW"):

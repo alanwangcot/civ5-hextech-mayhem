@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 namespace ChmPoolSG {
@@ -20,7 +21,13 @@ enum {FOREST=101,JUNGLE,MARSH,REMOVE_FOREST=201,REMOVE_JUNGLE,REMOVE_MARSH,TRADI
       WHEAT=301,COW,IRON,SILK,SHEEP,BANANA,STONE,PASTURE=401,FARM_IMPROVEMENT,POLDER,QUARRY,AGRICULTURE=501,HUSBANDRY,GUILDS};
 struct Owned{int charges=0,target=-1,lastTurn=-1,aux=0;std::map<int,int> cityCredits;std::vector<int> usedTargets;};
 struct CvCity;
-struct Plot {int index=0,x=0,y=0,owner=0,feature=-1,resource=-1,improvement=-1;bool water=false,hidden=false;CvCity* city=nullptr;CvCity* working=nullptr;
+typedef int DirectionTypes;typedef int ReligionTypes;typedef int PromotionTypes;const int NUM_DIRECTION_TYPES=6,NO_DIRECTION=-1,DOMAIN_LAND=0,DOMAIN_SEA=1;
+struct CvUnit;
+struct Plot {int index=0,x=0,y=0,owner=0,feature=-1,resource=-1,improvement=-1;bool water=false,hidden=false,wonder=false;CvCity* city=nullptr;CvCity* working=nullptr;
+    std::vector<int> revealed;bool isRevealed(int team)const{return std::find(revealed.begin(),revealed.end(),team)!=revealed.end();}
+    std::vector<CvUnit*> units;int getNumUnits()const{return (int)units.size();}CvUnit* getUnitByIndex(int i)const{return units[i];}
+    std::vector<int> rivers;bool isRiverCrossing(int d)const{return std::find(rivers.begin(),rivers.end(),d)!=rivers.end();}
+    std::vector<std::pair<int,int>> shared;void setRevealed(int team,bool,bool,int from){revealed.push_back(team);shared.push_back({team,from});}bool IsNaturalWonder()const{return wonder;}
     int GetPlotIndex()const{return index;}int getX()const{return x;}int getY()const{return y;}
     int getOwner()const{return owner;}CvCity* getPlotCity()const{return city;}bool isCity()const{return city!=nullptr;}
     bool isOwned()const{return owner!=NO_PLAYER;}int getTeam()const{return owner;}bool isWater()const{return water;}
@@ -34,7 +41,10 @@ struct Plot {int index=0,x=0,y=0,owner=0,feature=-1,resource=-1,improvement=-1;b
 typedef Plot CvPlot;
 int distance(const CvPlot& a,const CvPlot& b){return std::max(abs(a.x-b.x),abs(a.y-b.y));}
 struct CvCity {
-    int id=0,owner=0,pop=1,turn=0,acquired=0,worked=0,culture=0,food=0,production=0,price=50;bool garrison=false,canBuy=true;Plot at;
+    int id=0,owner=0,pop=1,turn=0,acquired=0,worked=0,culture=0,food=0,production=0,price=50;bool garrison=false,canBuy=true,capital=false,razing=false;Plot at;
+    bool isCapital()const{return capital;}bool IsRazing()const{return razing;}void changePopulation(int n,bool){pop+=n;}
+    int otherFollowers=0;CvCity* GetCityReligions(){return this;}int GetFollowersOtherReligions(int)const{return otherFollowers;}
+    int wltkd=0;int GetWeLoveTheKingDayCounter()const{return wltkd;}void SetWeLoveTheKingDayCounter(int n){wltkd=n;}
     int GetID()const{return id;}int getOwner()const{return owner;}int getPopulation()const{return pop;}
     int getGameTurnFounded()const{return turn;}int getGameTurnAcquired()const{return acquired;}
     const Plot* plot()const{return &at;}bool GetGarrisonedUnit()const{return garrison;}
@@ -46,11 +56,15 @@ struct CvCity {
     std::map<int,int> greatPeople;CvCity* GetCityCitizens(){return this;}void ChangeSpecialistGreatPersonProgressTimes100(int s,int n){greatPeople[s]+=n;}
 };
 typedef int SpecialistTypes;
+struct CvPlayerEspionage {int spies=0;int GetNumSpies()const{return spies;}void CreateSpy(){++spies;}};
+struct CvPlayerTraits {int extraSpies=0;int GetExtraSpies()const{return extraSpies;}};
 struct CvPlayer {int id=0,culture=0,gold=0,sc=0,faith=0;bool alive=true;std::vector<CvCity*> cities;
+    CvPlayerEspionage espionage;CvPlayerTraits traits;
+    CvPlayerEspionage* GetEspionage(){return &espionage;}CvPlayerTraits* GetPlayerTraits(){return &traits;}
     int GetID()const{return id;}void changeJONSCulture(int n){culture+=n;}void ChangeFaith(int n){faith+=n;}bool isAlive()const{return alive;}
     int getTeam()const{return id;}int GetAllFeatureProduction()const{return 0;}int getFeatureProductionModifier()const{return 0;}
     CvCity* firstCity(int* i){*i=0;return nextCity(i);}CvCity* nextCity(int* i){return *i<(int)cities.size()?cities[(*i)++]:NULL;}
-    CvCity* getCapitalCity(){return cities.empty()?NULL:cities[0];}
+    CvCity* getCapitalCity(){return cities.empty()?NULL:cities[0];}int getProductionNeeded(int unit)const{return unit;}
 } players[3];CvPlayer& GET_PLAYER(int n){return players[n];}
 struct CvBuildingEntry {int b;int GetBuildingClassInfo()const{return b;}int GetBuildingClassType()const{return b;}
     int GetPrereqNumOfBuildingClass(int cls)const{return b==10 && cls==7?-1:0;}};
@@ -65,17 +79,20 @@ struct CvUnit {int owner=0,id=0,damage=0,activity=0,unitType=0,moves=0,unitClass
     mutable CvUnitReligion faith;int getUnitType()const{return unitType;}CvUnitReligion* GetReligionData()const{return &faith;}
     int GetReligiousStrength()const{return 1000;}int getTeam()const{return owner;}
     CvPlot* tile=nullptr;CvPlot* plot()const{return tile;}int getDamage()const{return damage;}
+    int xp=0;void changeExperience(int n){xp+=n;}
+    std::set<int> promotions;bool isHasPromotion(int p)const{return promotions.count(p)>0;}void setHasPromotion(int p,bool on){if(on)promotions.insert(p);else promotions.erase(p);}
     void changeDamage(int n){damage=std::max(0,damage+n);}void SetActivityType(int a){activity=a;}bool canAirDefend()const{return canIntercept;}
     int getOwner()const{return owner;}int GetID()const{return id;}const CvUnit& getUnitInfo()const{return *this;}
     int GetUnitCombatType()const{return siege?9:-1;}int getUnitCombatType()const{return bomber?7:GetUnitCombatType();}
     int GetNukeDamageLevel()const{return -1;}bool IsCanAttackRanged()const{return ranged || siege;}
-    void setMoves(int n){moves=n;}int maxMoves()const{return 60;}int getUnitClassType()const{return unitClass;}};
+    void setMoves(int n){moves=n;}int maxMoves()const{return 60;}int getUnitClassType()const{return unitClass;}
+    int getDomainType()const{return land?DOMAIN_LAND:DOMAIN_SEA;}};
 int elapsed=0;int now(){return elapsed;}
 bool landArmy(const CvUnit& u){return u.land && u.mil;}bool isMilitary(const CvUnit& u){return u.mil;}
 bool solo(const CvUnit& u){return u.isolated;}int adjacentWorked(const CvCity& c){return c.worked;}
 bool organic(const CvCity&,int b){return b<10;}
 int type(const char* t){
-    static const std::map<std::string,int> chop={{"FEATURE_FOREST",FOREST},{"FEATURE_JUNGLE",JUNGLE},{"FEATURE_MARSH",MARSH},
+    static const std::map<std::string,int> chop={{"FEATURE_FOREST",FOREST},{"FEATURE_FALLOUT",150},{"FEATURE_JUNGLE",JUNGLE},{"FEATURE_MARSH",MARSH},
         {"BUILD_REMOVE_FOREST",REMOVE_FOREST},{"BUILD_CHM_REMOVE_RESOURCE",REMOVE_RESOURCE},
         {"RESOURCE_SHEEP",SHEEP},{"RESOURCE_WHEAT",WHEAT},{"RESOURCE_BANANA",BANANA},{"UNIT_CHM_FOX_APOSTLE",FOX_APOSTLE},
         {"UNITCLASS_SCIENTIST",40},{"UNITCLASS_ENGINEER",41},{"UNITCLASS_MERCHANT",42},
@@ -86,7 +103,9 @@ bool isWorldWonderClass(int cls){return cls==11;}bool isNationalWonderClass(int 
 int plotDistance(int x1,int y1,int x2,int y2){return std::max(abs(x1-x2),abs(y1-y2));}
 std::vector<std::pair<int,int>> known;
 struct CvTeamTechs {int id;bool HasTech(int t)const{return std::find(known.begin(),known.end(),std::make_pair(id,t))!=known.end();}};
-struct CvTeam {CvTeamTechs techs;const CvTeamTechs* GetTeamTechs()const{return &techs;}};
+const int MAX_CIV_TEAMS=6;std::vector<std::pair<int,int>> embassies;
+struct CvTeam {CvTeamTechs techs;const CvTeamTechs* GetTeamTechs()const{return &techs;}bool isMinorCiv()const{return techs.id>=MAX_MAJOR_CIVS;}bool isAlive()const{return true;}
+    bool HasEmbassyAtTeam(int t)const{return std::find(embassies.begin(),embassies.end(),std::make_pair(techs.id,t))!=embassies.end();}};
 CvTeam GET_TEAM(int t){return CvTeam{{t}};}
 // BNW's rows: Forest 400 time and 20 Production, Jungle 700, Marsh 600. A Farm clears all three.
 struct CvBuildInfo {int id;
@@ -98,16 +117,34 @@ struct CvBuildInfo {int id;
 struct CvImprovementEntry {int id;bool IsSpecificCivRequired()const{return id==POLDER;}
     bool IsImprovementResourceTrade(int r)const{return id==FARM_IMPROVEMENT?r==WHEAT:id==PASTURE?r==COW||r==SHEEP:id==POLDER&&r==COW;}};
 struct CvResourceInfo {int id;int getResourceUsage()const{return id==IRON?RESOURCEUSAGE_STRATEGIC:id==SILK?RESOURCEUSAGE_LUXURY:RESOURCEUSAGE_BONUS;}};
+struct TradeConnectionPlot {int m_iX,m_iY;};
+struct TradeConnection {int m_eOriginOwner=-1;std::vector<TradeConnectionPlot> m_aPlotList;};
+struct CvGameTrade {std::vector<TradeConnection> m_aTradeConnections;};
 struct Globals {CvBuildingEntry* getBuildingInfo(int b){static CvBuildingEntry e[16];e[b].b=b;return &e[b];}
     Globals& getGame(){return *this;}Globals& GetChmEngine(){return *this;}Globals& draft(){return *this;}int turnOf(int r){return r==2?10:130;}
-    Globals& getMap(){return *this;}int numPlots()const{return 1;}CvPlot tile;CvPlot* plotByIndexUnchecked(int){return &tile;}
+    // One tile, or the tiles a test lists in map.
+    Globals& getMap(){return *this;}std::vector<CvPlot*> map;CvPlot tile;
+    int numPlots()const{return map.empty()?1:(int)map.size();}CvPlot* plotByIndexUnchecked(int i){return map.empty()?&tile:map[i];}
     CvBuildInfo build;CvBuildInfo* getBuildInfo(int b){build.id=b;return &build;}int getNumBuildInfos()const{return PASTURE_BUILD+1;}
     CvImprovementEntry improvement;CvImprovementEntry* getImprovementInfo(int i){improvement.id=i;return &improvement;}
     CvResourceInfo resourceInfo;CvResourceInfo* getResourceInfo(int r){resourceInfo.id=r;return &resourceInfo;}
     Globals& getGameSpeedInfo(){return *this;}int getFeatureProductionPercent()const{return 67;}   // Quick
     int getDIFFERENT_TEAM_FEATURE_PRODUCTION_PERCENT()const{return 67;}
     CvCity* nearest=nullptr;CvCity* findCity(int,int,int,int,bool){return nearest;}
+    CvPlot* plot(int x,int y){for(CvPlot* p:map)if(p->x==x && p->y==y)return p;return nullptr;}
+    std::vector<int> rolls;int getJonRandNum(int n,const char*){int r=rolls.front();rolls.erase(rolls.begin());assert(r<n);return r;}
+    CvGameTrade trade;CvGameTrade* GetGameTrade(){return &trade;}
 } GC;
+// Axial hex neighbours in BNW's order: northeast, east, southeast, southwest, west, northwest.
+const int hexX[]={1,1,0,-1,-1,0},hexY[]={-1,0,1,1,0,-1};
+CvPlot* plotDirection(int x,int y,DirectionTypes d){
+    for(CvPlot* p:GC.map)if(p->x==x+hexX[d] && p->y==y+hexY[d])return p;
+    return nullptr;
+}
+DirectionTypes directionXY(const CvPlot* a,const CvPlot* b){
+    for(int d=0;d<6;++d)if(b->x==a->x+hexX[d] && b->y==a->y+hexY[d])return d;
+    return NO_DIRECTION;
+}
 int amount(int n){return n;}void cash(CvPlayer& p,int n){p.gold+=n;}void science(CvPlayer& p,int n){p.sc+=n;}
 namespace ChmCities{void GrantProduction(CvCity& c,int n){c.production+=n;}}
 std::map<std::pair<int,int>,Owned> cards;
@@ -118,7 +155,11 @@ bool seen(const std::vector<int>& v,int a){return std::find(v.begin(),v.end(),a)
 void run(){
     for(int i=0;i<3;++i)players[i].id=i;
     int count=0;for(int i=0;i<800;++i)if(Implemented(i))++count;
-    assert(count==99 && Implemented(321) && Implemented(529) && !Implemented(487) && !Implemented(507) && !Implemented(509) && !Implemented(518));
+    assert(count==112 && Implemented(327) && Implemented(537) && Implemented(535) && !Implemented(322) && Implemented(531) && !Implemented(487) && !Implemented(507) && !Implemented(509) && !Implemented(518));
+    // G136: a first Spy from the card brings England's extra Spy, as BNW's first Spy does. Later grants add one.
+    players[2].traits.extraSpies=1;GrantSpy(players[2]);assert(players[2].espionage.spies==2);
+    GrantSpy(players[2]);assert(players[2].espionage.spies==3);
+    GrantSpy(players[1]);assert(players[1].espionage.spies==1);
     CvCity a,b;a.at.index=10;b.at.index=12;b.id=1;b.turn=b.acquired=4;players[0].cities={&a,&b};
     a.at.city=&a;b.at.city=&b;
     cards[{0,National}];assert(!CapitalAllowsLocal(b,10,7));b.building=7;assert(!CapitalAllowsLocal(b,10,7));
@@ -160,10 +201,10 @@ void run(){
     Building(a,7);Building(a,7);Building(b,7);
     assert(players[0].gold==39 && players[0].culture==24 && a.food==18 && b.food==18 && players[0].sc==40);
     cards[{1,News}];Building(a,10);Building(b,10);Building(a,11);
-    assert(players[0].sc==70 && players[1].culture==25 && a.food==18);
+    assert(players[0].sc==70 && players[1].culture==15 && a.food==18);
     for(int i=0;i<6;++i)Building(b,11); // S94 pays for six wonders in total.
-    assert(players[1].culture==25*6);
-    players[1].culture=25;
+    assert(players[1].culture==15*6);
+    players[1].culture=15;
     CvCity replacement;replacement.at.index=a.at.index;replacement.turn=50;Building(replacement,7);
     assert(players[0].culture==36 && players[0].sc==90 && replacement.food==18);
     cards[{0,Child}];Growth(b);assert(b.food==18);Growth(a);assert(a.food==28 && a.culture==5);
@@ -267,6 +308,118 @@ void run(){
     WarBump(1,0);assert(!ApostleEntry(apostle,1));
     WarBump(2,1);assert(ApostleEntry(apostle,1) && ApostleEntry(apostle,2));
     WarBump(NO_TEAM,NO_TEAM);assert(ApostleEntry(apostle,1));
+
+    // G137: a two-tile wonder counts once. Tourism goes to the capital; each other major civilization
+    // that finds one of your wonders pays 20 Gold once, whichever tile it sees first.
+    const int REEF=901,PEAK=902;
+    Plot reefA,reefB,peak;reefA.index=20;reefA.x=10;reefB.index=21;reefB.x=11;peak.index=22;peak.x=20;
+    reefA.feature=reefB.feature=REEF;peak.feature=PEAK;reefA.wonder=reefB.wonder=peak.wonder=true;
+    GC.map={&reefA,&reefB,&peak};
+    CvCity seat;seat.capital=true;
+    assert(Tourism(seat)==0);cards[{0,Tourist}];assert(Tourism(seat)==6);
+    peak.owner=1;assert(Tourism(seat)==3);seat.capital=false;assert(Tourism(seat)==0);
+    int purse=players[0].gold;
+    reefB.revealed={1};WonderFound(reefB,1);assert(players[0].gold==purse+20);
+    reefA.revealed={1};WonderFound(reefA,1);assert(players[0].gold==purse+20);
+    reefA.revealed={0,2,5};WonderFound(reefA,0);WonderFound(reefA,5);assert(players[0].gold==purse+20);
+    WonderFound(reefA,2);assert(players[0].gold==purse+40);
+    WonderFound(peak,0);assert(players[0].gold==purse+40); // only the holder's own wonders pay
+    // Offered once a found wonder is unclaimed or yours.
+    assert(!wonderSite(players[1]));peak.revealed={2};assert(!wonderSite(players[2]));
+    peak.owner=NO_PLAYER;assert(wonderSite(players[2]));peak.owner=2;assert(wonderSite(players[2]));
+    // S126: on pick, maps are exchanged with each civilization where the holder has an Embassy,
+    // and again with each new Embassy. Each side gains the other's explored tiles.
+    Plot m0,m1,m2;m0.index=30;m0.revealed={0};m1.index=31;m1.revealed={1,0};m2.index=32;m2.revealed={2};
+    GC.map={&m0,&m1,&m2};
+    embassies={{0,1},{1,2}};EmbassyMap(0,1);atlasPicked(players[0]);assert(m0.shared.empty());
+    cards[{0,Atlas}];atlasPicked(players[0]);
+    const std::vector<std::pair<int,int>> toTeamOne={{1,0}};
+    assert(m0.shared==toTeamOne && m1.shared.empty() && m2.shared.empty());
+    EmbassyMap(1,2);EmbassyMap(0,4);EmbassyMap(0,0);assert(m2.shared.empty()); // only the holder's team, majors only
+    EmbassyMap(0,2);assert(m2.isRevealed(0) && m0.isRevealed(2) && m1.isRevealed(2) && m2.shared.size()==1);
+    GC.map.clear();embassies.clear();
+
+    // S127: east from a tile, the river must run along both tiles' edges with the same shared
+    // neighbour (northeast of the source, northwest of the target, or southeast and southwest).
+    Plot bank,next,far2;next.x=1;far2.x=3;
+    CvUnit rower;rower.owner=1;
+    bank.rivers={0};next.rivers={5};assert(!RiverRoad(rower,bank,next));cards[{1,River}];
+    assert(RiverRoad(rower,bank,next) && RiverRoad(rower,next,bank));
+    bank.rivers={2};next.rivers={3};assert(RiverRoad(rower,bank,next));
+    bank.rivers={0,1};next.rivers={5};assert(!RiverRoad(rower,bank,next)); // crossing between them
+    bank.rivers={0};next.rivers={3};assert(!RiverRoad(rower,bank,next));    // different corners
+    bank.rivers={0};next.rivers={};assert(!RiverRoad(rower,bank,next));     // the river ends
+    bank.rivers={0};next.rivers={5};assert(!RiverRoad(rower,bank,far2));    // not adjacent
+    next.water=true;assert(!RiverRoad(rower,bank,next));next.water=false;
+    rower.land=false;assert(!RiverRoad(rower,bank,next));
+
+    // G138: the levy pays 30 Production plus 5 for each Population the city had, then takes one.
+    CvCity town;town.pop=3;assert(!levyable(town));town.pop=4;town.razing=true;assert(!levyable(town));
+    town.razing=false;assert(levyable(town));levy(town);assert(town.production==50 && town.pop==3 && !levyable(town));
+
+    // G140: after the city turns, each city celebrates for at least 5 turns; longer celebrations stay.
+    CvCity fest,host,quiet;fest.owner=host.owner=quiet.owner=2;host.wltkd=20;quiet.wltkd=2;
+    players[2].cities={&fest,&host,&quiet};
+    Celebrated(host);CitiesDone(players[2]);assert(fest.wltkd==0 && quiet.wltkd==2);
+    cards[{2,Festival}];CitiesDone(players[2]);assert(fest.wltkd==0);
+    Celebrated(host);CitiesDone(players[2]);assert(fest.wltkd==5 && host.wltkd==20 && quiet.wltkd==5);
+    fest.wltkd=quiet.wltkd=1;CitiesDone(players[2]);assert(fest.wltkd==1 && quiet.wltkd==1); // once per start
+    players[2].cities.clear();
+
+    // G141: each route from another team pays for up to 4 of your tiles outside cities.
+    std::vector<Plot> road(7);for(int i=0;i<7;++i){road[i].x=40+i;road[i].owner=0;GC.map.push_back(&road[i]);}
+    CvCity gate;road[0].city=&gate;road[6].owner=1;
+    TradeConnection caravan;caravan.m_eOriginOwner=1;for(int i=0;i<7;++i)caravan.m_aPlotList.push_back({40+i,0});
+    TradeConnection domestic=caravan;domestic.m_eOriginOwner=0;TradeConnection empty;
+    GC.trade.m_aTradeConnections={caravan,domestic,empty};
+    assert(tolls(players[0])==4 && tolls(players[1])==1);
+    road[2].owner=road[3].owner=road[4].owner=2;assert(tolls(players[0])==2 && tolls(players[2])==6); // both routes cross it
+    GC.trade.m_aTradeConnections.clear();GC.map.clear();
+
+    // S128: double Gold; the holder's military unit on the tile heals 30 HP and gains 10 XP.
+    Plot raid;CvUnit escort,corsair,foe;escort.mil=false;escort.damage=corsair.damage=50;foe.owner=2;foe.damage=50;
+    raid.units={&foe,&escort,&corsair};
+    assert(Plundered(players[0],raid,150)==150 && corsair.damage==50);
+    cards[{0,Privateer}];assert(Plundered(players[0],raid,150)==300);
+    assert(corsair.damage==20 && corsair.xp==10 && escort.damage==50 && escort.xp==0 && foe.damage==50);
+    corsair.damage=10;Plundered(players[0],raid,150);assert(corsair.damage==0 && corsair.xp==20);
+
+    // S129: 5 Faith per follower removed; for 10 turns only the Inquisitor's religion and pantheons spread.
+    const int CROSS=3,CRESCENT=4;
+    CvCity abbey;abbey.owner=1;abbey.at.index=77;abbey.otherFollowers=6;CvUnit inquisitor;inquisitor.owner=1;inquisitor.faith.religion=CROSS;
+    elapsed=40;int devout=players[1].faith;
+    Cleansed(inquisitor,abbey);assert(players[1].faith==devout && !Guarded(abbey,CRESCENT));
+    cards[{1,Heresy}];Cleansed(inquisitor,abbey);assert(players[1].faith==devout+30);
+    assert(Guarded(abbey,CRESCENT) && !Guarded(abbey,CROSS) && !Guarded(abbey,RELIGION_PANTHEON) && !Guarded(abbey,NO_RELIGION));
+    CvCity chapel=abbey;chapel.at.index=78;assert(!Guarded(chapel,CRESCENT));
+    elapsed=49;assert(Guarded(abbey,CRESCENT));elapsed=50;assert(!Guarded(abbey,CRESCENT));
+    abbey.owner=2;elapsed=45;assert(!Guarded(abbey,CRESCENT));elapsed=0;
+
+    // G142: each lost citizen moves to a random other city that is not being razed.
+    CvCity ruin,hamlet,burning,town2;ruin.razing=burning.razing=true;ruin.owner=hamlet.owner=burning.owner=town2.owner=1;
+    players[1].cities={&ruin,&hamlet,&burning,&town2};
+    Resettle(ruin,2);assert(hamlet.pop==1 && town2.pop==1);
+    cards[{1,Exodus}];GC.rolls={1,0,1};Resettle(ruin,3);
+    assert(GC.rolls.empty() && hamlet.pop==2 && town2.pop==3 && burning.pop==1 && ruin.pop==1);
+    players[1].cities={&ruin};Resettle(ruin,1);assert(ruin.pop==1);players[1].cities.clear();
+
+    // S130: scrubbing Fallout takes one turn and pays 20 Production to your own city; civilians on it take no damage.
+    const int FALLOUT=150,SCRUB=250;
+    Plot ash;ash.feature=FALLOUT;CvCity near,abroad;near.owner=2;abroad.owner=0;
+    CvUnit crew,guard;crew.owner=guard.owner=2;crew.mil=false;crew.tile=guard.tile=&ash;
+    assert(FeatureTime(ash,SCRUB,2,300)==300 && ClearProduction(ash,SCRUB,2,&near,4)==4 && !FalloutSafe(crew));
+    cards[{2,Hazmat}];
+    assert(FeatureTime(ash,SCRUB,2,300)==1 && FeatureTime(ash,FARM,2,0)==0 && FeatureTime(ash,SCRUB,0,300)==300);
+    assert(ClearProduction(ash,SCRUB,2,&near,4)==24 && ClearProduction(ash,SCRUB,2,&abroad,4)==4);
+    assert(FalloutSafe(crew) && !FalloutSafe(guard));
+    crew.tile=&marsh;assert(!FalloutSafe(crew));
+
+    // G143: a gift pays a quarter of the unit's Production cost, once for each unit.
+    CvUnit loan;loan.owner=2;loan.unitType=130;int coffers=players[2].gold;
+    Gifted(loan);assert(players[2].gold==coffers && loan.promotions.empty()); // without the card nothing is marked
+    cards[{2,LendLease}];Gifted(loan);assert(players[2].gold==coffers+32 && !loan.promotions.empty());
+    CvUnit returned=loan;returned.owner=0;cards[{0,LendLease}];int lender=players[0].gold;
+    Gifted(loan);Gifted(returned);assert(players[2].gold==coffers+32 && players[0].gold==lender);
 }
 }
-int main(){ChmPoolSG::run();std::cout<<"PoolSG production logic: pass (99 registered, city credit, food, combat, healing, draft rewards, clearing and Fox Apostles)\n";}
+int main(){ChmPoolSG::run();std::cout<<"PoolSG production logic: pass (112 registered, spy grants, city credit, food, combat, healing, draft rewards, clearing, Fox Apostles, natural wonders, shared maps, river movement, corvée, festivals, tolls, plunder, inquisitions, resettlement, Fallout and gifts)\n";}

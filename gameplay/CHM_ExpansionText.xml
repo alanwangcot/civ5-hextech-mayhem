@@ -155,7 +155,7 @@
       <Text>Window Seat</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S56_HELP">
-      <Text>Libraries in cities with at least one working specialist yield +2 Science.</Text>
+      <Text>Libraries in cities with at least one working specialist yield +1 Science.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S57_NAME">
       <Text>Iron Rations</Text>
@@ -179,7 +179,7 @@
       <Text>Forest Ranger</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S60_HELP">
-      <Text>Recon units in forests gain +1 sight. Cities adjacent to at least two forests yield +3 Production.</Text>
+      <Text>Recon units in forests gain +1 sight. Cities adjacent to at least two forests yield +2 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G48_NAME">
       <Text>Night at the Museum</Text>
@@ -227,7 +227,7 @@
       <Text>Oasis Maker</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G38_HELP">
-      <Text>Create up to two Oases on eligible flat Desert near cities. All your Oases yield +1 each of Food, Gold, Production and Culture.</Text>
+      <Text>Requires flat Desert within three tiles of one of your cities where an Oasis can form. Create up to two Oases on such tiles. All your Oases yield +1 each of Food, Gold, Production and Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G40_NAME">
       <Text>Floating Gardens</Text>
@@ -395,7 +395,7 @@
       <Text>Miracle on Ice</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P37_HELP">
-      <Text>Requires a coastal city. Citizens can work sea ice. Your sea ice tiles yield +5 Food, +5 Production, +5 Science and +5 Gold.</Text>
+      <Text>Requires a coastal city. Citizens can work sea ice. Your sea ice tiles yield +4 Food, +4 Production, +2 Science and +2 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P38_NAME">
       <Text>Desert Caravan</Text>
@@ -431,7 +431,7 @@
       <Text>Bread and Circuses</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P43_HELP">
-      <Text>All cities gain a free Circus without its Horse or Ivory requirement. Circuses yield +1 Food. Colosseums yield +2 Food. The Entertainment process converts 25% of current Production to Happiness, up to 10 per city.</Text>
+      <Text>Your cities can build Circuses without their Horse or Ivory requirement. Circuses yield +1 Food. The Entertainment process converts 25% of current Production to Happiness, up to 10 per city.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P44_NAME">
       <Text>Leap of Faith</Text>
@@ -685,7 +685,7 @@
       <Text>蹭個座</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S56_HELP">
-      <Text>每座圖書館只要所在城市至少有 1 名專家，就額外 +2 科技值。</Text>
+      <Text>每座圖書館只要所在城市至少有 1 名專家，就額外 +1 科技值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S57_NAME">
       <Text>打鐵還需自身硬</Text>
@@ -709,7 +709,7 @@
       <Text>護林員</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S60_HELP">
-      <Text>己方斥候類單位在森林中視野 +1。每座鄰接至少 2 格森林的城市 +3 生產力。</Text>
+      <Text>己方斥候類單位在森林中視野 +1。每座鄰接至少 2 格森林的城市 +2 生產力。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G48_NAME">
       <Text>博物館奇妙夜</Text>
@@ -757,7 +757,7 @@
       <Text>塞上江南</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G38_HELP">
-      <Text>在己方城市三格內最多 2 格合法平坦沙漠形成綠洲。境內綠洲額外各 +1 糧食、+1 金幣、+1 生產力、+1 文化值。</Text>
+      <Text>己方城市三格內須有可形成綠洲的平坦沙漠才會出現。在其中最多 2 格形成綠洲。境內綠洲額外各 +1 糧食、+1 金幣、+1 生產力、+1 文化值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G40_NAME">
       <Text>向海借糧</Text>
@@ -925,7 +925,7 @@
       <Text>冰上奇蹟</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P37_HELP">
-      <Text>須已有沿海城市。己方城市可派市民工作帶有冰層的海面。己方有冰層的海面地塊 +5 糧食、+5 生產力、+5 科技值、+5 金幣。</Text>
+      <Text>須已有沿海城市。己方城市可派市民工作帶有冰層的海面。己方有冰層的海面地塊 +4 糧食、+4 生產力、+2 科技值、+2 文化值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P38_NAME">
       <Text>沙海淘金</Text>
@@ -961,7 +961,7 @@
       <Text>麵包與馬戲</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P43_HELP">
-      <Text>每座現有與日後取得的城市免費獲得馬戲團，無須已改良的馬匹或象牙。每座馬戲團 +1 糧食。保留「娛樂」項目（當回合生產力的 25% 轉為帝國幸福度，每城最多 +10）及每座競技場 +2 糧食。</Text>
+      <Text>己方城市建造馬戲團時無須附近有馬匹或象牙。每座馬戲團 +1 糧食。可使用「娛樂」項目：當回合生產力的 25% 轉為帝國幸福度，每城最多 +10。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P44_NAME">
       <Text>信仰之躍</Text>

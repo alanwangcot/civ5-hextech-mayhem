@@ -90,7 +90,10 @@ namespace ChmPackage
             "UPDATE Improvements SET Description=(SELECT EnglishName FROM CHM_ImprovementText WHERE Type=Improvements.Type),"
             "Help=(SELECT EnglishHelp FROM CHM_ImprovementText WHERE Type=Improvements.Type),"
             "Civilopedia=(SELECT EnglishHelp FROM CHM_ImprovementText WHERE Type=Improvements.Type) WHERE Type IN (SELECT Type FROM CHM_ImprovementText)";
+        const char* missionText = chinese ?
+            "UPDATE Missions SET Help=(SELECT ChineseHelp FROM CHM_MissionText WHERE Type=Missions.Type) WHERE Type IN (SELECT Type FROM CHM_MissionText)" :
+            "UPDATE Missions SET Help=(SELECT EnglishHelp FROM CHM_MissionText WHERE Type=Missions.Type) WHERE Type IN (SELECT Type FROM CHM_MissionText)";
         return db.Execute(update) && db.Execute(processText) && db.Execute(buildText) && db.Execute(unitText) &&
-            db.Execute(unitClassText) && db.Execute(improvementText);
+            db.Execute(unitClassText) && db.Execute(improvementText) && db.Execute(missionText);
     }
 }

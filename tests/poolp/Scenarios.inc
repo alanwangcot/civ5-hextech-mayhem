@@ -21,8 +21,10 @@ static void poolEconomyAndArmy() {
     CvCity& distant=found(p,4,18,false);
     givePool(p,ChmPoolP::Breadwinner);
     CvPlot ring;ring.owner=0;ring.index=6;ring.working=&capital;
-    assert(!ring.worked && ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_FOOD)==1 &&
-           ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_PRODUCTION)==1);
+    assert(!ring.worked && !ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_FOOD)); // Yields nothing on its own, like flat Desert.
+    ring.nature[YIELD_PRODUCTION]=1;
+    assert(ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_FOOD)==1 && !ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_PRODUCTION));
+    assert(ChmPoolP::cityYield(capital,YIELD_FOOD)==2 && !ChmPoolP::cityYield(nearOld,YIELD_FOOD));
     ring.working=&nearOld;assert(!ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_FOOD));
     ring.working=&capital;ring.index=7;assert(!ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_FOOD));
     capital.capital=false;nearOld.capital=true;ring.working=&nearOld;

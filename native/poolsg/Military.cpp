@@ -130,4 +130,21 @@ namespace ChmPoolSG
         s->cityCredits.clear();
         if(best)best->GetCityBuildings()->SetNumFreeBuilding((BuildingTypes)build,1);else cash(p,amount(40));
     }
+    // S128 Privateer's Letter. BNW does not say which unit plundered, but only one military unit can stand
+    // on the trade unit's tile: the plunderer.
+    int Plundered(CvPlayer& p,const CvPlot& plot,int gold){
+        if(!Has(p.GetID(),Privateer))return gold;
+        for(int i=0;i<plot.getNumUnits();++i){CvUnit* u=plot.getUnitByIndex(i);
+            if(u->getOwner()==p.GetID() && isMilitary(*u)){u->changeDamage(-30);u->changeExperience(10);break;}}
+        return 2*gold;
+    }
+    // G143 Lend-Lease: a unit gifted to another player pays 25% of its Production cost. The gift keeps the
+    // mark, so passing a unit back and forth pays only once.
+    void Gifted(CvUnit& u){
+        if(!Has(u.getOwner(),LendLease))return;
+        const PromotionTypes mark=(PromotionTypes)type("PROMOTION_CHM_LEND_LEASE");
+        if(u.isHasPromotion(mark))return;
+        u.setHasPromotion(mark,true);
+        CvPlayer& p=GET_PLAYER(u.getOwner());cash(p,p.getProductionNeeded(u.getUnitType())/4);
+    }
 }
