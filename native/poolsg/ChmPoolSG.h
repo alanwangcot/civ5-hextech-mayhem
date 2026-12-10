@@ -40,11 +40,9 @@ namespace ChmPoolSG
     void Improved(CvUnit& u,CvPlot& plot);
     bool ResourceBuild(int build);
     // S123 Fox Apostles: Missionary rules for the Faith price, religion and charges; the
-    // DLL adds the Gold part, limits buying to holders and keeps the soldier when preaching ends.
+    // DLL limits buying to holders and keeps the soldier when preaching ends.
     bool Apostle(int unit);
-    int ApostleGold(CvCity& c);
-    bool CanBuyApostle(CvCity& c,int yield,bool testCost,bool testTrainable);
-    void PayApostle(CvCity& c);
+    bool CanBuyApostle(CvCity& c,int yield,bool testTrainable);
     int UpgradeFrom(const CvPlayer& p,int unit);
     bool ApostleSpent(CvUnit& u);
     bool ApostleAttrition(CvUnit& u,int lossPercent);
@@ -55,11 +53,11 @@ namespace ChmPoolSG
     int ClearProduction(const CvPlot& plot,int build,int player,const CvCity* city,int production);
     void ClearFood(const CvPlot& plot,int player,CvCity* city);
     void RemoveResource(CvPlot& plot,int build,int player);
-    void Moved(CvUnit& u);
+    void Moved(CvUnit& u,const CvPlot& from);
     void Scrap(CvUnit& u);
     void SpawnGreat(CvCity& c,int specialist);
+    void JointGreat(CvUnit& u);
     void Tech(CvPlayer& p,int tech);
-    void Adopted(CvPlayer& p);
     void EndTurn(CvPlayer& p);
     void TileSight(CvPlot& plot,int owner,bool add);
     void Spent(CvPlayer& p);
@@ -75,6 +73,8 @@ namespace ChmPoolSG
     bool BlocksHeal(const CvCity& c);
     void Rebased(CvUnit& u);
     bool CanInterceptAfterRebase(const CvUnit& unit);
+    bool CanRebaseAgain(const CvUnit& unit);
+    int CityAttack(const CvUnit& unit);
     int Intercept(const CvUnit& u,int damage,bool commit);
     void FinishedHealing(CvPlayer& p,bool cities);
     void BeginHealing(CvPlayer& p);

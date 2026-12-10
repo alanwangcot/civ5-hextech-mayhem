@@ -8,6 +8,10 @@ def apply(edit):
     def before(f,sig,anchor,code): w(f,sig,anchor,code+'\n\t'+anchor)
     def after(f,sig,anchor,code): w(f,sig,anchor,anchor+'\n\t'+code)
     p,c='CvPlayer.cpp','CvCity.cpp'
+    # G74: foreign spies and diplomats cannot target the holder's capital. This also removes it from AI and UI lists.
+    e='CvEspionageClasses.cpp'
+    edit(e,inc,inc+'\n#include "pool/ChmConcept.h"')
+    before(e,'bool CvPlayerEspionage::CanEverMoveSpyTo(','CvPlot* pPlot = pCity->plot();','if(ChmConcept::BlocksSpy(*pCity,m_pPlayer->GetID())) return false;')
     # S63 turns all generated Faith into Science, so no Faith accrues and the UI shows +0.
     w(p,'int CvPlayer::GetTotalFaithPerTurn()', 'return iFaithPerTurn;',
       'if(ChmConcept::Window(GetID(),473) || ChmConcept::Has(GetID(),263)) return 0;\n\treturn iFaithPerTurn;')

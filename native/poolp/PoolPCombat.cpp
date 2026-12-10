@@ -66,7 +66,7 @@ int combatBonus(const CvUnit& u,const CvPlot* site,bool defense) {
             for(int i=0;i<t->getNumUnits();++i) {CvUnit* x=t->getUnitByIndex(i);
                 if(x && x!=&u && x->getOwner()==p && x->getUnitClassType()==u.getUnitClassType() && !x->isDelayedDeath()) ++adjacent;}
         }
-        n+=adjacent>=3?100:adjacent*33;
+        n+=15*std::min(3,adjacent);
     }
     return n;
 }
@@ -85,7 +85,8 @@ int cityDamage(const CvUnit& a,const CvCity& d,int base) {
         if(ram && (ram->lastTurn!=GC.getGame().getGameTurn() || !ram->cityCredits.count(a.GetID()))) return base+20;
     }
     Owned* fire=held(a.getOwner(),Fire);
-    if(fire && a.getUnitCombatType()==type("UNITCOMBAT_SIEGE") && major(d.getOwner()) && fire->lastTurn==GC.getGame().getGameTurn()) {
+    // P119: every other ranged unit, siege or not, at sea or in the air, adds damage against the marked city.
+    if(fire && a.IsCanAttackRanged() && major(d.getOwner()) && fire->lastTurn==GC.getGame().getGameTurn()) {
         std::map<int,int>::const_iterator mark=fire->cityCredits.find(key(d));
         if(mark!=fire->cityCredits.end() && mark->second!=a.GetID()) {
             int hp=std::max(0,d.GetMaxHitPoints()-d.getDamage()-base);
@@ -108,6 +109,7 @@ void beforeCombat(const CvCombatInfo& battle) {
         Owned* v=held(a->getOwner(),Ram);
         if(v && melee(*a)){newTurn(*v);v->cityCredits[a->GetID()]=1;}
         v=held(a->getOwner(),Fire);
+        // P119: only siege units mark the city.
         if(v && major(city->getOwner()) && a->getUnitCombatType()==type("UNITCOMBAT_SIEGE")) {
             newTurn(*v);v->cityCredits.insert(std::make_pair(key(*city),a->GetID()));
         }
@@ -136,13 +138,24 @@ void killed(CvUnit* winner,CvUnit* loser) {
     if(v && v->target==winner->GetID()) {winner->changeDamage(-25);v->target=-1;}
     loss(*loser,w);
     if(!major(l) || !loser->IsCombatUnit() || !land(*winner)) return;
-    v=held(w,Honours);int cls=winner->getUnitClassType();
-    if(v && v->usedTargets.size()<5 && !seen(*v,cls)) v->usedTargets.push_back(cls);
+    // P131 honours the first five classes to win, and every winning unit for P136's promotion Food.
+    v=held(w,Honours);
+    if(v) {
+        int cls=winner->getUnitClassType();
+        if(v->usedTargets.size()<5 && !seen(*v,cls)) v->usedTargets.push_back(cls);
+        v->cityCredits[winner->GetID()]=1;
+    }
+    // P136 is no longer dealt; earlier holders keep its effect.
     v=held(w,Songs);
     if(v && !v->cityCredits.count(winner->GetID())) {v->cityCredits[winner->GetID()]=1;v->aux=std::min(12,v->aux+1);}
 }
+static bool honoured(const CvUnit& u) {
+    const int cards[]={Honours,Songs};
+    for(int i=0;i<2;++i) {Owned* v=held(u.getOwner(),cards[i]);if(v && v->cityCredits.count(u.GetID())) return true;}
+    return false;
+}
 void promote(CvUnit& u) {
-    Owned* v=held(u.getOwner(),Songs);if(!v || !v->cityCredits.count(u.GetID())) return;
+    if(!honoured(u)) return;
     int it,bestDist=INT_MAX;CvCity* best=NULL;CvPlayer& p=GET_PLAYER(u.getOwner());
     for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it)) {int d=distance(*u.plot(),*c->plot());
         if(d<bestDist || (d==bestDist && c->GetID()<best->GetID())) {best=c;bestDist=d;}}
@@ -150,8 +163,8 @@ void promote(CvUnit& u) {
 }
 void upgrade(const CvUnit& old,const CvUnit& next) {
     if(old.getOwner()!=next.getOwner()) return;
-    const int cards[]={Songs,Ram};
-    for(int i=0;i<2;++i) {Owned* v=held(old.getOwner(),cards[i]);if(v && v->cityCredits.erase(old.GetID())) v->cityCredits[next.GetID()]=1;}
+    const int cards[]={Honours,Songs,Ram};
+    for(int i=0;i<3;++i) {Owned* v=held(old.getOwner(),cards[i]);if(v && v->cityCredits.erase(old.GetID())) v->cityCredits[next.GetID()]=1;}
     Owned* v=held(old.getOwner(),Skirmish);
     if(v) {
         const PromotionTypes move=(PromotionTypes)type("PROMOTION_CAN_MOVE_AFTER_ATTACKING");
@@ -171,27 +184,29 @@ bool passage(const CvUnit& u,int team) {
     if(team==NO_TEAM) return false;
     return has(u.getOwner(),Passage) || (has(u.getOwner(),Immunity) && !GET_TEAM((TeamTypes)team).isMinorCiv() && u.getUnitCombatType()==type("UNITCOMBAT_RECON"));
 }
+int workRate(const CvUnit& u,int build,int rate) {
+    return has(u.getOwner(),Forts) && build==type("BUILD_FORT") ? rate*3/2 : rate;
+}
 void unitTurn(CvUnit& u) {
     if(!land(u) || !has(u.getOwner(),Forts)) return;
     for(int d=-1;d<6;++d) {
         CvPlot* t=d<0?u.plot():plotDirection(u.getX(),u.getY(),(DirectionTypes)d);
         if(t && t->getOwner()==u.getOwner() && !t->IsImprovementPillaged() &&
            (t->getImprovementType()==type("IMPROVEMENT_FORT") || t->getImprovementType()==type("IMPROVEMENT_CITADEL"))) {
-            u.changeDamage(-18);u.changeMoves(GC.getMOVE_DENOMINATOR());return;
+            u.changeDamage(-25);u.changeMoves(GC.getMOVE_DENOMINATOR());return;
         }
     }
 }
+// P138: each damaged land unit regains 20 HP for every full-health land unit beside it.
+// Health is read before anyone heals, so a unit healed to full does not cover others this turn.
 void endTurn(CvPlayer& p) {
     if(!has(p.GetID(),Cover)) return;
-    std::vector<int> healthy;std::set<int> healed;int it;
-    for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it)) if(land(*u) && !u->getDamage()) healthy.push_back(u->GetID());
-    std::sort(healthy.begin(),healthy.end());
-    for(size_t i=0;i<healthy.size();++i) {CvUnit* src=p.getUnit(healthy[i]),*best=NULL;
-        for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it)) {
-            if(!land(*u) || !u->getDamage() || healed.count(u->GetID()) || !beside(*src->plot(),*u)) continue;
-            if(!best || u->GetCurrHitPoints()<best->GetCurrHitPoints() || (u->GetCurrHitPoints()==best->GetCurrHitPoints() && u->GetID()<best->GetID())) best=u;
-        }
-        if(best) {healed.insert(best->GetID());best->changeDamage(-20);}
+    std::vector<const CvPlot*> healthy;int it;
+    for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it)) if(land(*u) && !u->getDamage()) healthy.push_back(u->plot());
+    for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it)) {
+        if(!land(*u) || !u->getDamage()) continue;
+        int cover=0;for(size_t i=0;i<healthy.size();++i) if(beside(*healthy[i],*u)) ++cover;
+        if(cover) u->changeDamage(-20*cover);
     }
 }
 }

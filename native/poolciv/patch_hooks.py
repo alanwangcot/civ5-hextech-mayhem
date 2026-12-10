@@ -71,6 +71,8 @@ def apply(edit):
     w("CvCity.cpp","int CvCity::getBaseYieldRateModifier(",a,a+"\n\tif(eIndex==YIELD_PRODUCTION) iModifier+=ChmPoolCiv::RiverProduction(*this);")
     a="int iTraitMod = GetPlayerTraits()->GetDOFGreatPersonModifier();"
     w("CvPlayer.cpp","int CvPlayer::GetGreatPeopleRateModFromFriendships()",a,"int iTraitMod=ChmPoolCiv::FriendshipModifier(*this,GetPlayerTraits()->GetDOFGreatPersonModifier());")
+    a="iRtnValue = GetDiplomacyAI()->GetNumDoF() * iTraitMod;"
+    w("CvPlayer.cpp","int CvPlayer::GetGreatPeopleRateModFromFriendships()",a,"iRtnValue = ChmPoolCiv::FriendshipCount(*this,GetDiplomacyAI()->GetNumDoF()) * iTraitMod;")
     a="m_chmEngine.closeTurn(*this);"
     edit("CvGame.cpp",a,"ChmPoolCiv::Snapshot();\n\t"+a)
     w("CvCity.cpp","int CvCity::getYieldRateTimes100(","return iModifiedYield;","return iModifiedYield+ChmPoolCiv::FriendshipYield100(*this,eIndex);")

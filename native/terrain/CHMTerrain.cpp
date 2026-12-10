@@ -217,8 +217,8 @@ namespace ChmTerrain
                 }
                 break;
             case Pastures:
-                if(yield==YIELD_PRODUCTION && (improvement==GC.getInfoTypeForString("IMPROVEMENT_PASTURE") ||
-                   improvement==GC.getInfoTypeForString("IMPROVEMENT_CAMP"))) result+=value(item,"PlotYield");
+                if((yield==YIELD_PRODUCTION || yield==YIELD_GOLD) && (improvement==GC.getInfoTypeForString("IMPROVEMENT_PASTURE") ||
+                   improvement==GC.getInfoTypeForString("IMPROVEMENT_CAMP"))) result+=value(item,yield==YIELD_GOLD ? "PlotGold" : "PlotYield");
                 break;
             case Roads:
                 if(yield==YIELD_GOLD && route!=NO_ROUTE) result+=value(item,"PlotYield");

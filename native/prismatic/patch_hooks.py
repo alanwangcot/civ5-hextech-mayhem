@@ -59,7 +59,7 @@ def apply(edit):
                 "if(!GET_TEAM(GetTeam()).isWaterWork() && !ChmPrismatic::IceWork(*m_pCity,*pPlot))")
     edit.within("CvPlayer.cpp", "bool CvPlayer::canBuild(", "pkEntry->IsSpecificCivRequired()", "pkEntry->IsSpecificCivRequired() && "
          "!(eImprovement==GC.getInfoTypeForString(\"IMPROVEMENT_KASBAH\") && ChmPrismatic::Has(GetID(),ChmPrismatic::Caravan))")
-    edit("CvTradeClasses.cpp", "iNumRoutes /= 100;", "iNumRoutes /= 100;\n\tif(ChmPrismatic::Has(m_pPlayer->GetID(),ChmPrismatic::Caravan)) iNumRoutes+=2;")
+    edit("CvTradeClasses.cpp", "iNumRoutes /= 100;", "iNumRoutes /= 100;\n\tif(ChmPrismatic::Has(m_pPlayer->GetID(),ChmPrismatic::Caravan)) iNumRoutes+=2;\n\tif(ChmPrismatic::Has(m_pPlayer->GetID(),ChmPrismatic::Silk)) iNumRoutes+=2;")
     at="return iValue;"
     edit.within("CvTradeClasses.cpp","int CvPlayerTrade::GetTradeConnectionValueTimes100 (",at,
                 """if(bAsOriginPlayer && eYield==YIELD_PRODUCTION && kTradeConnection.m_eConnectionType==TRADE_CONNECTION_INTERNATIONAL &&
@@ -113,6 +113,16 @@ def apply(edit):
 /// Has this player created a pantheon?""")
     edit("Lua/CvLuaPlayer.cpp", "const bool bResult = pkPlayer->GetReligions()->HasCreatedPantheon();",
          "const bool bResult = GC.getGame().GetGameReligions()->GetBeliefInPantheon(pkPlayer->GetID()) != NO_BELIEF;")
+    # Faith can arrive before the first city. Wait for a capital before normal
+    # pantheon founding, including commands already queued in multiplayer.
+    edit.within("CvReligionClasses.cpp", "CvGameReligions::FOUNDING_RESULT CvGameReligions::CanCreatePantheon(",
+                "if(kPlayer.isMinorCiv())", "if(kPlayer.isMinorCiv() || !kPlayer.getCapitalCity())")
+    found_pantheon = "void CvGameReligions::FoundPantheon(PlayerTypes ePlayer, BeliefTypes eBelief)"
+    edit.within("CvReligionClasses.cpp", found_pantheon, "CvPlayer& kPlayer = GET_PLAYER(ePlayer);",
+                "CvPlayer& kPlayer = GET_PLAYER(ePlayer);\n\tconst CvCity* capital = kPlayer.getCapitalCity();\n"
+                "\tif(!capital) return;")
+    edit.within("CvReligionClasses.cpp", found_pantheon, "args->Push(GET_PLAYER(ePlayer).getCapitalCity()->GetID());",
+                "args->Push(capital->GetID());")
     after("CvReligionClasses.h", "void FoundPantheon(PlayerTypes ePlayer, BeliefTypes eBelief);",
           "void AddChmPantheon(PlayerTypes player, BeliefTypes belief);")
     before("CvReligionClasses.cpp","void CvGameReligions::FoundPantheon(PlayerTypes ePlayer, BeliefTypes eBelief)",
@@ -136,7 +146,7 @@ def apply(edit):
     edit.within("CvCultureClasses.cpp","int CvCityCulture::GetBaseTourismBeforeModifiers()", "return iBase;",
                 "return iBase + ChmPrismatic::Tourism(*m_pCity);")
     edit.within("CvCultureClasses.cpp","int CvCityCulture::GetThemingBonus(", "return iRtnValue;",
-                "return ChmPrismatic::Has(m_pCity->getOwner(),ChmPrismatic::Theme) ? iRtnValue*10 : iRtnValue;")
+                "return ChmPrismatic::Has(m_pCity->getOwner(),ChmPrismatic::Theme) ? iRtnValue*6 : iRtnValue;")
     anchor="kUnitOwner.GetCulture()->ChangeInfluenceOn(eOwner, iTourismBlast);"
     edit("CvUnit.cpp",anchor,anchor.replace("iTourismBlast);","iTourismBlast + (ChmPrismatic::Has(getOwner(),ChmPrismatic::Music) ? iTourismBlast/2 : 0));"))
     after("CvUnit.cpp","int iGWindex = pCulture->CreateGreatWork(eGreatWorkType, eClass, m_eOwner, kPlayer.GetCurrentEra(), getName());",
@@ -149,14 +159,12 @@ def apply(edit):
          "int iModifier = GET_PLAYER(ePlayer).GetPlayerTraits()->GetCityStateBonusModifier()+ChmPrismatic::SiamBonus(ePlayer);",7)
     after("CvUnitCombat.cpp","void CvUnitCombat::ApplyPostCombatTraitEffects(CvUnit* pkWinner, CvUnit* pkLoser)\n{",
           "ChmPrismatic::Killed(pkWinner,pkLoser);")
-    after("CvUnit.cpp","void CvUnit::convert(CvUnit* pUnit, bool bIsUpgrade)\n{",
-          "if(bIsUpgrade) ChmPrismatic::Upgraded(*pUnit,*this);")
     after("CvPlayer.cpp","pLoopUnit->SetIgnoreDangerWakeup(false);","ChmPrismatic::RailTurn(*pLoopUnit);")
     edit("CvUnit.cpp","int CvUnit::workRate(bool bMax, BuildTypes /*eBuild*/) const","int CvUnit::workRate(bool bMax, BuildTypes eBuild) const")
     edit.within("CvUnit.cpp","int CvUnit::workRate(", "return iRate;",
                 "return ChmPrismatic::RailWork(*this,eBuild==NO_BUILD ? getBuildType() : eBuild,iRate);")
     edit.within("CvGame.cpp","int CvGame::GetResearchAgreementCost(", "return iCost;",
-                "return ChmPrismatic::Has(ePlayer1,ChmPrismatic::Review) ? iCost/2 : iCost;")
+                "return ChmPrismatic::Has(ePlayer1,ChmPrismatic::Review) ? iCost/4 : iCost;")
     after("CvDealClasses.cpp","iBeakersBonus = (iBeakersBonus * toPlayer.GetMedianTechPercentage()) / 100;",
           "if(ChmPrismatic::Has(toPlayer.GetID(),ChmPrismatic::Review)) iBeakersBonus+=iBeakersBonus/2;")
     edit.within("CvPlayer.cpp","void CvPlayer::acquireCity(", "IDInfo* pUnitNode;",

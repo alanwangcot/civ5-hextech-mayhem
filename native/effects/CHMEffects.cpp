@@ -1,5 +1,6 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CHMEffects.h"
+#include "../atlantis/Atlantis.h"
 #include "../poolciv/ChmPoolCiv.h"
 #include "../poolp/CHMPoolP.h"
 #include "../poolsg/ChmPoolSG.h"
@@ -48,7 +49,7 @@ namespace ChmEffects
         {
         case Trailblazer: case Palace: case Housing: case Treasury:
         case AgileWorker: case GoldenAge: case Mines: case Eureka:
-        case Engineer: case HolySites: case GreatPeople:
+        case Engineer: case HolySites: case GreatPeople: case ChmAtlantis::Card:
             return true;
         default:
             return ChmTerrain::Implemented(card) || ChmCities::Implemented(card) || ChmSpecials::Implemented(card) || ChmExtra::Implemented(card)
@@ -82,9 +83,9 @@ namespace ChmEffects
         return palace != NO_BUILDING && city.GetCityBuildings()->GetNumBuilding(palace) ? value : 0;
     }
 
-    int CapitalWorldWonderProduction(const CvCity& city)
+    int WorldWonderProduction(const CvCity& city)
     {
-        return city.isCapital() ? Passive(city.getOwner(), Engineer, "WonderPercent") : 0;
+        return Passive(city.getOwner(), Engineer, "WonderPercent");
     }
 
     // Pick effects may recursively grant a second augment.
@@ -297,7 +298,9 @@ namespace ChmEffects
             player.GetTreasury()->ChangeGold(Value(card, "Gold", stage));
             player.DoUpdateHappiness();
             break;
-        case AgileWorker: QueueClass(player, "UNITCLASS_WORKER", "PROMOTION_CHM_AGILE_WORKER"); break;
+        case AgileWorker:
+            for (int i = Value(card, "Workers", stage); i > 0; --i) QueueClass(player, "UNITCLASS_WORKER", "PROMOTION_CHM_AGILE_WORKER");
+            break;
         case GoldenAge:
             player.changeJONSCulture(Value(card, "Culture", stage));
             ChmCities::GrantGoldenAge(player, state.owned.back());
@@ -307,6 +310,7 @@ namespace ChmEffects
                                                 YIELD_GOLD, Value(card, "Gold", stage));
             break;
         case Engineer: QueueClass(player, "UNITCLASS_ENGINEER"); break;
+        case ChmAtlantis::Card: player.updateYield(); ChmAtlantis::Refresh(player); break;
         case HolySites:
         {
             player.ChangeFaith(Value(card, "Faith", stage));
@@ -338,6 +342,7 @@ namespace ChmEffects
         Owned* item = GameState().Find(player.GetID(), card);
         if(ChmPoolSG::Implemented(card)) return ChmPoolSG::Remaining(player,card);
         if(ChmTerrain::Implemented(card)) return 0;
+        if(card==ChmSpecials::BarbarianCamp && item) return ChmSpecials::CampCooldown(*item)==0 ? item->charges : 0;
         if(card==77 && item && item->usedTargets.size()==1 && !player.getCity(item->usedTargets[0]))
             return Value(card,"Cities",item->stage);
         return item ? item->charges : 0;

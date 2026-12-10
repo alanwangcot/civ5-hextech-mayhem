@@ -12,11 +12,11 @@ static void cityAndTradeCases() {
     farJungle.feat=type("FEATURE_JUNGLE");farJungle.purchaseOwner=0;farJungle.purchaseID=cap.id;GC.map.tile={&farJungle};
     assert(!Eligible(p,Jungle));p.edu=true;assert(Eligible(p,Jungle));farJungle.owner=1;assert(!Eligible(p,Jungle));
     pick(0,Granary);cap.buildings.insert("BUILDINGCLASS_GRANARY");
-    assert(CityYield(cap,YIELD_FOOD)==2 && CityYield(cap,YIELD_FAITH)==2);cap.religion.majority=0;assert(!CityYield(cap,YIELD_FOOD));cap.religion.majority=2;
+    assert(CityYield(cap,YIELD_FOOD)==1 && CityYield(cap,YIELD_FAITH)==1);cap.religion.majority=0;assert(!CityYield(cap,YIELD_FOOD));cap.religion.majority=2;
     pick(0,Seats);cap.buildings.insert("BUILDINGCLASS_LIBRARY");assert(!CityYield(cap,YIELD_SCIENCE));
     cap.citizens.jobs[type("SPECIALIST_ENGINEER")]=2;assert(CityYield(cap,YIELD_SCIENCE)==2);
     pick(0,Guilds);cap.citizens.guild[type("BUILDING_MUSICIANS_GUILD")]=2;
-    assert(CityYield(cap,YIELD_FOOD)==6 && CityYield(cap,YIELD_CULTURE)==4 && LocalHappiness(cap)==2);
+    assert(CityYield(cap,YIELD_FOOD)==5 && CityYield(cap,YIELD_CULTURE)==4 && LocalHappiness(cap)==2);
     pick(0,Workshop);assert(CityYield(cap,YIELD_GOLD)==6);
     pick(0,Temples);cap.buildings.insert("BUILDINGCLASS_TEMPLE");cap.religion.followers=19;assert(CityYield(cap,YIELD_SCIENCE)==7);
     pick(0,Roads);p.roads={second.id,third.id};assert(CityYield(cap,YIELD_PRODUCTION)==1 && CityYield(second,YIELD_FOOD)==1);
@@ -30,6 +30,10 @@ static void cityAndTradeCases() {
     assert(CityYield(cap,YIELD_GOLD)==4 && CityYield(cap,YIELD_SCIENCE)==2 && tradeYield(cap,-1,true)==2);
     GC.game.trade.m_aTradeConnections.push_back(GC.game.trade.m_aTradeConnections[1]);
     assert(CityYield(cap,YIELD_GOLD)==7 && CityYield(cap,YIELD_CULTURE)==4 && tradeYield(cap,-1,true)==4);
-    pick(0,Neighbors);p.diplomacy.friends.insert(1);assert(CityYield(cap,YIELD_GOLD)==9 && !CityYield(second,YIELD_GOLD));
+    pick(0,Neighbors);p.diplomacy.friends.insert(1);assert(CityYield(cap,YIELD_GOLD)==10 && !CityYield(second,YIELD_GOLD));
+    // S48: +2 Culture per Great Work of Music and per Musician, besides the guild.
+    cap.data.music=2;cap.citizens.jobs[type("SPECIALIST_MUSICIAN")]=1;const int culture=CityYield(cap,YIELD_CULTURE);
+    pick(0,Concerts);assert(CityYield(cap,YIELD_CULTURE)==culture+6);
+    cap.buildings.insert("BUILDINGCLASS_MUSICIANS_GUILD");assert(CityYield(cap,YIELD_CULTURE)==culture+8);
 }
 

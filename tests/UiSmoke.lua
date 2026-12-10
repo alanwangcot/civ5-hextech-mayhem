@@ -154,7 +154,7 @@ local function info()
     local row={Description="TXT_KEY_STOCK",ShortDescription="TXT_KEY_STOCK",ID=1}
     return setmetatable({},{__index=function()return row end,__call=function()return iterator(row)end})
 end
-GameInfo={GameSpeeds={[2]={ResearchPercent=100}},GoodyHuts=info(),Beliefs=info(),Units=info(),Civilizations=info(),Builds=info(),Technologies=info(),Buildings=info(),Terrains=info()}
+GameInfo={GameSpeeds={[2]={ResearchPercent=100,TrainPercent=100}},GoodyHuts=info(),Beliefs=info(),Units=info(),Civilizations=info(),Builds=info(),Technologies=info(),Buildings=info(),Terrains=info()}
 GameInfo.Units.UNIT_GREEK_COMPANIONCAVALRY={Description="TXT_KEY_UNIT_GREEK_COMPANIONCAVALRY"}
 local mode=os.getenv("CHM_UI_TEST_LANG") or "DE_DE"
 Locale={GetCurrentLanguage=function()return {Type=mode} end,
@@ -225,7 +225,10 @@ ContextPtr.update(0.125)
 assert(not groups.CHMCard.items[1].Choose.disabled and not groups.CHMCard.items[1].Shuffle.disabled)
 local notifications={}
 NotificationTypes={NOTIFICATION_GENERIC=1}
-function player:AddNotification(_,message,title) notifications[#notifications+1]={message,title} end
+function player:AddNotification(kind,message,title,x,y)
+    assert(kind==NotificationTypes.NOTIFICATION_GENERIC)
+    notifications[#notifications+1]={message,title,x,y}
+end
 GameInfo.Buildings[101]={Description="A"}
 GameInfo.Buildings[102]={Description="B"}
 local lookup=Locale.LookupLanguage
@@ -258,6 +261,29 @@ GameEvents.ChmRewardReceived(0,21,1,50,-1)
 GameEvents.ChmRewardReceived(0,712,0,2,1)
 assert(#notifications==5 and hasText(notifications[4][1],chinese and "50 金幣" or "50 Gold"))
 assert(hasText(notifications[5][1],chinese and "2 個新單位" or "2 ×"))
+do
+    GameInfo.Civilizations[1]={ShortDescription="Assyria"}
+    Locale.LookupLanguage=function(lang,key)
+        if key=="Assyria" then return lang=="zh_Hant_HK" and "亞述" or "Assyria" end
+        return lookup(lang,key)
+    end
+    Players[1]={GetCivilizationType=function()return 1 end}
+    GameEvents.ChmAugmentActivated(1,88,13)
+    GameEvents.ChmAugmentActivated(1,664,-1)
+    GameEvents.ChmAugmentActivated(1,322,13)
+    Players[1]=player
+    local drop=notifications[6]
+    local name=CHMStrings.TXT_KEY_CHM_P28_NAME
+    local expected=chinese and ("「亞述」的技能「"..name.."」已發動。") or ("Assyria activated “"..name.."”.")
+    assert(#notifications==8 and drop[1]==expected and drop[2]==expected)
+    assert(drop[3]==tile:GetX() and drop[4]==tile:GetY())
+    local shield=notifications[7]
+    assert(hasText(shield[1],CHMStrings.TXT_KEY_CHM_P64_NAME) and shield[1]==shield[2])
+    assert(shield[3]==-1 and shield[4]==-1)
+    local camp=notifications[8]
+    assert(hasText(camp[1],CHMStrings.TXT_KEY_CHM_S124_NAME) and hasText(camp[1],"10, 11"))
+    assert(camp[3]==tile:GetX() and camp[4]==tile:GetY())
+end
 Locale.LookupLanguage=lookup
 assert(CHMStrings.TXT_KEY_CHM_S21_HELP_R1:find("75",1,true)
        and CHMStrings.TXT_KEY_CHM_S21_HELP_R1:find("10",1,true)
@@ -280,7 +306,7 @@ for id,info in pairs(CHMCardCatalog) do
         assert(info.code=="G31" and info.tier==1 and card.Family.text==CHMStrings.TXT_KEY_CHM_UI_F6)
         assert(card.Art.texture=="CHM_G31.dds" and card.Art.texX==0 and card.Art.texY==0 and card.Frame.texture=="CHM_Frame1.dds")
     end
-    if id==16 then assert(info.code=="S16" and info.tier==1 and groups.CHMCard.items[1].Frame.texture=="CHM_Frame1.dds") end
+    if id==16 then assert(info.code=="G135" and info.tier==1 and groups.CHMCard.items[1].Frame.texture=="CHM_Frame1.dds") end
     assert(not groups.CHMCard.items[1].RerollContent:IsHidden() and groups.CHMCard.items[1].ShuffleText:IsHidden())
     assert(groups.CHMCard.items[1].RerollLabel.text==CHMStrings.TXT_KEY_CHM_UI_REROLL)
     assert(not Controls.Subhead.text:find("{1_"))
@@ -301,6 +327,7 @@ do
     local filename=mode=="ZH_HANT_HK" and "CHM_TraditionalChinese" or "CHM_English"
     for _,percent in ipairs({67,100,150,300}) do
         speed.ResearchPercent=percent
+        speed.TrainPercent=percent
         Game.ChmGetRoundTurns=function()
             local dates={}
             for i,turn in ipairs({0,10,25,40,60,85,110,130}) do dates[i]=math.floor((turn*percent+33)/67) end
@@ -320,7 +347,7 @@ do
             end
         end
     end
-    speed.ResearchPercent=100;Game.ChmGetRoundTurns=originalCalendar;include(filename)
+    speed.ResearchPercent=100;speed.TrainPercent=100;Game.ChmGetRoundTurns=originalCalendar;include(filename)
     Game.ChmGetDraft=draft
     -- A prize preview uses a different effect string. Flag it as a future review case.
     current=56;CHMCardCatalog[56].playtest=true
@@ -567,6 +594,29 @@ targets(29)
 ContextPtr.input(MouseEvents.LButtonUp)
 assert(sent[1]==29 and sent[2]==13 and sent[3]==0)
 GameEvents.ChmCommandResult(0,1173,29,13,0,sent[4],true)
+do
+    log={{player=0,round=1,turn=0,tier=0,slot=1,card=322,action="pick",prize=0}}
+    local detail,remain=Game.ChmGetDetail,Game.ChmGetRemaining
+    local ready=true
+    Game.ChmGetDetail=function(id,card,field)
+        if card==322 then return ready and 0 or 15 end
+        return detail(id,card,field)
+    end
+    Game.ChmGetRemaining=function(id,card)
+        if card==322 then return ready and 1 or 0 end
+        return remain(id,card)
+    end
+    targets(322)
+    assert(Controls.Shade:IsHidden() and not Controls.MapMode:IsHidden())
+    local previous=submissions
+    assert(ContextPtr.input(MouseEvents.LButtonUp))
+    assert(sent[1]==322 and sent[2]==13 and sent[3]==0 and submissions==previous+1)
+    ready=false
+    GameEvents.ChmCommandResult(0,1173,322,13,0,sent[4],true)
+    Controls.OwnedTab.click()
+    assert(Controls.MapMode:IsHidden() and hasText(groups.CHMRow.items[1].Lead.text,"15"))
+    Game.ChmGetDetail,Game.ChmGetRemaining=detail,remain
+end
 for _,card in ipairs({5,26,27,34,40,43,68,71,75,77,82,90}) do
     current=card
     acknowledged=draft()
@@ -714,18 +764,19 @@ local seen={}
 local pages=math.ceil(#CHMAvailableCards/6)
 for page=1,pages do
     for _,row in ipairs(groups.CHMDevCard.items) do
-        assert(not seen[row.Name.text] and row.Effect.text~="" and not row.Effect.text:find("TXT_KEY",1,true))
         local code=row.Code.text:match("]([SGP]%d+)")
+        assert(code and not seen[code] and row.Name.text==CHMStrings["TXT_KEY_CHM_"..code.."_NAME"])
+        assert(row.Effect.text~="" and not row.Effect.text:find("TXT_KEY",1,true))
         local hasNote=row.Effect.text:find(playtestNote,1,true)~=nil
         assert(hasNote==(row.Row.tip:find(playtestNote,1,true)~=nil))
         if code=="S21" or code=="P45" then assert(hasNote) end
-        seen[row.Name.text]=true
+        seen[code]=true
     end
     if page<pages then Controls.DevNext.click() end
 end
 assert(Controls.DevNext.disabled)
-for _,id in ipairs(CHMAvailableCards) do assert(seen[CHMStrings["TXT_KEY_CHM_"..CHMCardCatalog[id].code.."_NAME"]]) end
-assert(seen[CHMStrings.TXT_KEY_CHM_G31_NAME] and not seen[CHMStrings.TXT_KEY_CHM_S11_NAME])
+for _,id in ipairs(CHMAvailableCards) do assert(seen[CHMCardCatalog[id].code]) end
+assert(seen.G31 and not seen.S11)
 local function search(value)
     Controls.DevSearch:SetText(value)
     Controls.DevSearch.click()

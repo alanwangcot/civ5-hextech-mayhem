@@ -1,7 +1,7 @@
 [
  [
   "P",
-  "Iron Curtain",
+  "Iron Curtain Device",
   "鐵幕降臨",
   248,
   "軍隊",
@@ -93,8 +93,8 @@
   "裂縫產生器",
   252,
   "情報",
-  "Your capital’s tile appears as unexplored white fog to other civilizations. A civilization sees it while it has an embassy in your capital or one of its units adjacent to the city.",
-  "其他文明眼中，你的首都格永久覆蓋白霧。對方在你首都設有大使館，或有單位緊鄰首都時，才能看見該格。",
+  "Your capital’s tile appears as unexplored white fog to other civilizations. A civilization sees it while it has an embassy in your capital or one of its units adjacent to the city. Other civilizations cannot place spies or diplomats in your capital, and any already there return home.",
+  "其他文明眼中，你的首都格永久覆蓋白霧。對方在你首都設有大使館，或有單位緊鄰首都時，才能看見該格。其他文明不能派間諜或外交官進駐你的首都，已在當地者會被遣回。",
   "需原型验证",
   "作用于当前首都格。看过也能重新罩白雾，不能清除真人记忆。按观察者过滤地图、旗帜、小地图、城市标签和战斗预览；同步世界底图不能真的删格。须验证原版、EUI、AI视野与观战。"
  ],
@@ -159,8 +159,8 @@
   "奇觀競速",
   255,
   "情報",
-  "Track the estimated completion of every World Wonder you are building. If another major civilization is building the same Wonder, privately see whether you are ahead, behind, or tied based on current Production.",
-  "持續查看己方正在建造的各座世界奇觀的預計完工時間。若有其他主要文明建造同一座奇觀，依目前生產力私下顯示領先、落後或持平。",
+  "Your cities gain +10% Production toward World Wonders. Track the estimated completion of every World Wonder you are building. If another major civilization is building the same Wonder, privately see whether you are ahead, behind, or tied based on current Production.",
+  "己方城市建造世界奇觀時生產力 +10%。持續查看己方正在建造的各座世界奇觀的預計完工時間。若有其他主要文明建造同一座奇觀，依目前生產力私下顯示領先、落後或持平。",
   "通用",
   "对每个竞争者比较剩余锤与当前每回合锤，显示同回合/领先/落后；开工、领先方变化时通知，具体差值在详情更新。预测不含未知大工或突发加速。"
  ],
@@ -179,7 +179,7 @@
   "P",
   "Three Shifts Ahead",
   "三班倒，三廠開工",
-  248,
+  224,
   "工業",
   "At Industrialization, your first three cities each receive a free Factory. Fill missing cities as you acquire them. Build Factories 50% faster. Each Factory gives +10% additional city Production.",
   "研發工業化後，最早取得的 3 座己方城市各獲免費工廠。城市不足時，之後取得的城市補足。建造工廠 +50% 生產力，每座工廠使該城額外 +10% 生產力。",
@@ -234,7 +234,7 @@
   "P",
   "Scourge on Wheels",
   "匈奴快遞，使命必達",
-  7,
+  12,
   "軍隊",
   "Gain The Wheel if needed, and gain 2 Hun Horse Archers. You can train Hun Horse Archers instead of Chariot Archers. Up to 3 of your existing Chariot Archers become Horse Archers immediately.",
   "若尚未研發車輪，立即獲得該科技，並獲得 2 支匈奴騎射手。可訓練匈奴騎射手取代戰車弓兵，並立即將至多 3 支現有戰車弓兵轉為匈奴騎射手。",

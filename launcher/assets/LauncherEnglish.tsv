@@ -9,7 +9,7 @@ ZIP 文件|*.zip	ZIP files|*.zip
 {0} 张海克斯	{0} augments
 {0}可能抽取	Available in {0}
 上传失败。报告已保存到 {0}	Upload failed. Report saved to {0}
-不限局规	Any rules
+不限抽取条件	Any conditions
 仅更新模组	Update only
 使用已装版本	Play installed version
 全部品级	All tiers
@@ -19,7 +19,7 @@ ZIP 文件|*.zip	ZIP files|*.zip
 其他	Other
 包内 Build ID 与发布版本不符，或缺少必需文件。	The package build ID differs from the release, or a required file is missing.
 卡文版本 {0}	Catalog build {0}
-卡牌效果 · 快速速度	Effects · Quick speed
+卡牌效果 · {0}	Effects · {0}
 卸载旧版	Uninstall old version
 原启动器尚未退出。	The old launcher is still running.
 发布服务器返回的更新清单无效。	The server returned an invalid update manifest.
@@ -28,6 +28,7 @@ ZIP 文件|*.zip	ZIP files|*.zip
 取消	Cancel
 可以尝试较短的关键词，或调整筛选条件。	Try a shorter search term or adjust the filters.
 可安装版本 {0}。	Build {0} is available to install.
+史诗速度	Epic speed
 启动器 EXE 的版本与更新清单不符。	The launcher version does not match the update manifest.
 启动器 {0}	Launcher {0}
 启动器会先备份旧模组，再自动卸载旧版并继续。Windows 请求授权时请选择「是」。	The launcher backs up the old mod before uninstalling it. Select Yes if Windows asks for permission.
@@ -48,7 +49,6 @@ ZIP 文件|*.zip	ZIP files|*.zip
 导出 ZIP	Export ZIP
 导出报告	Export report
 尚未检测到游戏。请检查 Steam 的启动或 DirectX 选项。	Game not detected yet. Check Steam and its DirectX selection.
-局规要求	Game rules
 外交与探索	Diplomacy & Exploration
 城市与地块	Cities & Terrain
 崩溃报告仍在本机，下次打开启动器时重试。	The crash report is saved locally and will retry next time.
@@ -61,12 +61,14 @@ ZIP 文件|*.zip	ZIP files|*.zip
 已是最新版，可通过 Steam 启动。	Up to date. Ready to play through Steam.
 已移除 Mod，可以从 Steam 启动原版。	Mod removed. You can play the base game through Steam.
 已选择游戏目录。	Game folder selected.
+快速速度	Quick speed
 恢复上一版	Restore previous
 找不到可读取的海克斯图鉴。	Could not read an augment catalog.
 找不到对应的 Steam 文明 5 安装。	Could not find the matching Steam installation of Civilization V.
 报告服务返回了无效回执。	The report server returned an invalid receipt.
 报告超过 5 MiB。	The report exceeds 5 MiB.
 报告问题	Report a problem
+抽取条件	Draw conditions
 抽取轮次	Draft round
 接收的报告保留 30 天。	Received reports are kept for 30 days.
 接管现有 Mod	Manage existing mod
@@ -76,7 +78,7 @@ ZIP 文件|*.zip	ZIP files|*.zip
 文明 V 联机模组	Civilization V multiplayer mod
 文明海斗	Hextech Mayhem
 文明海斗启动器	Hextech Mayhem Launcher
-无局规要求	No rule requirement
+无其他抽取条件	No other conditions
 无法保存语言设置。{0}	Could not save the language setting. {0}
 无法打开 GitHub。{0}	Could not open GitHub. {0}
 无法查询旧版 MSI 的登记，Windows 错误 {0}。	Could not look up the older MSI installation. Windows error {0}.
@@ -99,6 +101,7 @@ ZIP 文件|*.zip	ZIP files|*.zip
 未找到文明 5 的崩溃转储。	No Civilization V crash dump found.
 本机已装	Installed build
 本次报告没有可用的游戏日志。	No game logs are available for this report.
+标准速度	Standard speed
 检查更新	Check for updates
 检测到旧版 Hextech Mayhem MSI，请从启动器确认迁移后重试。	An older Hextech Mayhem MSI is installed. Confirm migration in the launcher and try again.
 检测到用旧版安装程序（MSI）安装的模组：	An older MSI installation was found:
@@ -126,6 +129,7 @@ ZIP 文件|*.zip	ZIP files|*.zip
 游戏日志见下方预览。	The preview below shows the game logs.
 游戏运行中 {0}	Game running  {0}
 游戏运行中 {0}（无法写入日志设置）	Game running  {0} (log settings could not be saved)
+游戏速度	Game speed
 现有 HextechMayhem 目录将先移到游戏目录下的 .chm-launcher，再安装发布版。	The existing HextechMayhem folder will move to .chm-launcher before the released version is installed.
 白银	Silver
 科研与文化	Science & Culture
@@ -133,6 +137,7 @@ ZIP 文件|*.zip	ZIP files|*.zip
 移除模组	Remove mod
 第 {0} 各轮	Rounds {0}
 第 {0} 轮	Round {0}
+第 {0} 轮 · 第 {1} 回合	Round {0} · turn {1}
 等待 Steam 启动游戏…	Waiting for Steam to start the game…
 等待 Steam 启动游戏…（无法写入日志设置）	Waiting for Steam to start the game. Log settings could not be saved.
 管理与支持	Manage and support
@@ -159,4 +164,5 @@ ZIP 文件|*.zip	ZIP files|*.zip
 须允许核武器	Requires nukes
 须启用城邦	Requires city-states
 须启用蛮族	Requires barbarians
+马拉松速度	Marathon speed
 黄金	Gold

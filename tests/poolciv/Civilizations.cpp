@@ -128,6 +128,7 @@ int main() {
     u.ranged=true;assert(CaptureChance(u,25)==25);
     give(0,Rivers);home.tile.river=true;assert(RiverProduction(home)==10 && plot(nullptr,nullptr,YIELD_FOOD)==1 && plot(nullptr,nullptr,YIELD_GOLD)==1);
     give(0,Nobel);assert(FriendshipModifier(p,10)==20 && FriendshipModifier(players[1],10)==10);
+    assert(FriendshipCount(p,6)==4 && FriendshipCount(p,3)==3 && FriendshipCount(players[1],6)==6);
     give(0,Library);int lib=key("BUILDING_ROYAL_LIBRARY");home.buildings.built.insert(lib);
     Building(home,lib);assert(home.buildings.slot==0 && GC.game.culture.works[0]==key("GREAT_WORK_GILGAMESH"));
     home.buildings.slot=-1;Building(home,lib);assert(home.buildings.slot==-1);

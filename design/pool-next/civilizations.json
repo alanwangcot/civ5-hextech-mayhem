@@ -135,8 +135,8 @@
   "The Nobel Network",
   "諾獎朋友圈",
   255,
-  "Each active Declaration of Friendship gives Sweden +20% Great Person generation in its cities, up from +10%.",
-  "瑞典每有一份有效的友好宣言，城市偉人產生速度由 +10% 提高至 +20%。",
+  "Each active Declaration of Friendship gives Sweden +20% Great Person generation in its cities, up from +10%. At most 4 friendships count, for +80%.",
+  "瑞典每有一份有效的友好宣言，城市偉人產生速度由 +10% 提高至 +20%，最多計 4 份友好宣言（+80%）。",
   "20% 是每份宣友的总额。友邦收到的原版加成不提高。只影响原版伟人进度，不影响将军战斗点数和先知信仰门槛。"
  ],
  [

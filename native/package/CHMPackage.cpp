@@ -83,6 +83,14 @@ namespace ChmPackage
         const char* unitClassText = chinese ?
             "UPDATE UnitClasses SET Description=(SELECT ChineseName FROM CHM_UnitText WHERE Type=UnitClasses.DefaultUnit) WHERE DefaultUnit IN (SELECT Type FROM CHM_UnitText)" :
             "UPDATE UnitClasses SET Description=(SELECT EnglishName FROM CHM_UnitText WHERE Type=UnitClasses.DefaultUnit) WHERE DefaultUnit IN (SELECT Type FROM CHM_UnitText)";
-        return db.Execute(update) && db.Execute(processText) && db.Execute(buildText) && db.Execute(unitText) && db.Execute(unitClassText);
+        const char* improvementText = chinese ?
+            "UPDATE Improvements SET Description=(SELECT ChineseName FROM CHM_ImprovementText WHERE Type=Improvements.Type),"
+            "Help=(SELECT ChineseHelp FROM CHM_ImprovementText WHERE Type=Improvements.Type),"
+            "Civilopedia=(SELECT ChineseHelp FROM CHM_ImprovementText WHERE Type=Improvements.Type) WHERE Type IN (SELECT Type FROM CHM_ImprovementText)" :
+            "UPDATE Improvements SET Description=(SELECT EnglishName FROM CHM_ImprovementText WHERE Type=Improvements.Type),"
+            "Help=(SELECT EnglishHelp FROM CHM_ImprovementText WHERE Type=Improvements.Type),"
+            "Civilopedia=(SELECT EnglishHelp FROM CHM_ImprovementText WHERE Type=Improvements.Type) WHERE Type IN (SELECT Type FROM CHM_ImprovementText)";
+        return db.Execute(update) && db.Execute(processText) && db.Execute(buildText) && db.Execute(unitText) &&
+            db.Execute(unitClassText) && db.Execute(improvementText);
     }
 }

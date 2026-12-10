@@ -132,8 +132,8 @@ end
 local wonderRaces, wonderOwner, previousRaces = {}, nil, nil
 local wonderElapsed=0
 Controls.WonderTitle:SetText(name(269))
-local function notifyPlayer(player, title, text)
-    Players[player]:AddNotification(NotificationTypes.NOTIFICATION_GENERIC,text,title,-1,-1,-1)
+local function notifyPlayer(player, title, text, x, y)
+    Players[player]:AddNotification(NotificationTypes.NOTIFICATION_GENERIC,text,title,x or -1,y or -1,-1)
 end
 local function racePosition(ours, theirs)
     if ours<0 or theirs<0 then return "RACE_UNKNOWN",0 end
@@ -203,6 +203,16 @@ GameEvents.ChmRewardReceived.Add(function(player,card,kind,amount,unit)
     local message=CHMCardCatalog[card] and ui("REWARD_FROM_AUGMENT",title,reward) or ui("REWARD_RECEIVED",reward)
     notifyPlayer(player,title,message)
 end)
+GameEvents.ChmAugmentActivated.Add(function(player,card,index)
+    local recipient=Game.GetActivePlayer()
+    if recipient<0 then return end
+    local civ=GameInfo.Civilizations[Players[player]:GetCivilizationType()]
+    local tile=index>=0 and Map.GetPlotByIndex(index)
+    local x,y=tile and tile:GetX(),tile and tile:GetY()
+    local message=card==322 and ui("CAMP_PLACED",tr(civ.ShortDescription),name(card),x,y)
+        or ui("AUGMENT_ACTIVATED",tr(civ.ShortDescription),name(card))
+    notifyPlayer(recipient,message,message,x,y)
+end)
 -- Players rarely read grid coordinates, so a unit is placed by its nearest city.
 local function unitLabel(unit)
     local tile=unit:GetPlot()
@@ -269,7 +279,7 @@ local function togglePanel()
     local current=Game.ChmGetDraft(id)
     show(current and current.locked==0 and "draft" or "owned")
 end
-local plotTargets = {[5]=true,[29]=true}
+local plotTargets = {[5]=true,[29]=true,[322]=true}
 -- Picks whose tiles sit within this range of your cities are outlined up front. For picks anywhere
 -- on the map (a beacon, a drop zone) the tile under the cursor alone shows whether it can be chosen.
 local nearbyPicks = {[5]=3,[486]=3,[506]=4}
@@ -339,7 +349,7 @@ local function openTargets(card)
     currentTab,actionCard="targets",card
     notice=nil
     if Game.ChmCanAct() and not pending and
-       ((card==88 and not markedDrop(card)) or card==29 or (card==5 and Players[actor]:GetNumCities()>0)) then
+       ((card==88 and not markedDrop(card)) or card==29 or card==322 or (card==5 and Players[actor]:GetNumCities()>0)) then
         mapPick(card)
         return
     end
@@ -600,7 +610,7 @@ local function drawLedger()
     for id=0,GameDefines.MAX_MAJOR_CIVS-1 do if id~=actor then renderPlayer(id) end end
 end
 for _,id in ipairs({4,5,10,15,20,26,27,28,29,
-                    34,40,43,47,50,53,68,71,75,77,78,80,82,88,90,165,268,477,664,670,482,486,495,498,506,510,515}) do active[id]=true end
+                    34,40,43,47,50,53,68,71,75,77,78,80,82,88,90,165,268,322,477,664,670,482,486,498,506,510,515}) do active[id]=true end
 local passiveBalance={
     [1]="PURCHASES",[2]="GROWTHS",[8]="BUILDS",[17]="PURCHASES",[19]="KILLS",
     [22]="UPGRADE_GOLD",[33]="GROWTHS",[54]="NEXT_UNITS",[59]="UPGRADES",[74]="REVIVES",[76]="NEXT_UNITS",[79]="KILLS"
@@ -616,6 +626,7 @@ local function ownedStatus(card,left)
     if card==39 and left>0 then return ui("PYRAMID_PENDING") end
     if card==71 then return ui("PER_ERA") end
     if card==75 then return ui("TURN_USES",left) end
+    if card==322 and left==0 then return counted("CAMP_COOLDOWN",Game.ChmGetDetail(actor,card,0)) end
     if card==43 or card==90 then return ui("REASSIGN") end
     if card==88 and left>0 and markedDrop(card) then
         local turn=Game.ChmGetDetail(actor,88,1)

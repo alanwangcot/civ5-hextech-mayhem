@@ -39,6 +39,7 @@ namespace ChmPoolP {
     void turn(CvPlayer&);
     void endTurn(CvPlayer&);
     void unitTurn(CvUnit&);
+    int workRate(const CvUnit&,int build,int rate);
     void found(CvCity&);
     void razed(CvCity&);
     void growth(CvCity&);
@@ -75,11 +76,11 @@ namespace ChmPoolP {
     void sight(CvPlayer&);
     void checkSight(CvPlot&,int team);
     void moved(CvUnit&);
-    void greatWriter(CvPlayer&,int culture);
+    void greatWriter(CvUnit& writer);
+    void wroteWork(CvUnit& writer,int workClass);
     int imports(const CvPlayer&,int resource);
     int researchCost(int player,int cost,int oneCity,int allCities);
     int settlerCost(const CvPlayer&,int unit);
-    int sprawlCities(const CvPlayer&,int cities);
     void cityUnit(CvUnit&);
     bool goldForFaith(CvCity&,int unit,int building);
     int faithPrice(CvCity&,int unit,int building,int cost);

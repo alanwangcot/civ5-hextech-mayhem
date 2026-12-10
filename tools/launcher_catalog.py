@@ -27,6 +27,69 @@ ART = re.compile(
     re.MULTILINE,
 )
 QUICK_AMOUNT = re.compile(r"\{q(\d+)x(\d+)\}")
+ROOT = Path(__file__).resolve().parents[1]
+POOL_CATALOG = ROOT / "native/pool/CHMPoolCatalog.h"
+DRAFT = ROOT / "native/ChmDraft.cpp"
+CIVS = {
+    "AMERICA": ("美國", "America"), "ARABIA": ("阿拉伯", "Arabia"), "ASSYRIA": ("亞述", "Assyria"),
+    "AUSTRIA": ("奧地利", "Austria"), "AZTEC": ("阿茲特克", "the Aztecs"), "BABYLON": ("巴比倫", "Babylon"),
+    "BRAZIL": ("巴西", "Brazil"), "ENGLAND": ("英格蘭", "England"), "FRANCE": ("法國", "France"),
+    "GERMANY": ("德國", "Germany"), "HUNS": ("匈奴", "the Huns"), "INCA": ("印加", "the Inca"),
+    "IROQUOIS": ("易洛魁", "the Iroquois"), "JAPAN": ("日本", "Japan"), "MAYA": ("馬雅", "the Maya"),
+    "MOROCCO": ("摩洛哥", "Morocco"), "NETHERLANDS": ("荷蘭", "the Netherlands"),
+    "OTTOMAN": ("鄂圖曼", "the Ottomans"), "PERSIA": ("波斯", "Persia"), "POLAND": ("波蘭", "Poland"),
+    "POLYNESIA": ("玻里尼西亞", "Polynesia"), "PORTUGAL": ("葡萄牙", "Portugal"), "ROME": ("羅馬", "Rome"),
+    "SIAM": ("暹羅", "Siam"), "SONGHAI": ("桑海", "Songhai"), "SWEDEN": ("瑞典", "Sweden"),
+    "VENICE": ("威尼斯", "Venice"),
+}
+COAST = ("須有沿海城市", "Requires a coastal city")
+RELIGION = ("須啟用宗教", "Requires religion")
+# Card-specific draft checks from the native Eligible functions, as players see them.
+# Rounds, civilizations and the barbarian, city-state and nuclear rules come from the card data.
+CONDITIONS = {
+    "S34": [("首都三格內須有你境內、沒有資源和改良的雨林",
+             "Requires a Jungle tile with no resource or improvement inside your borders within three tiles of your capital")],
+    "S35": [COAST], "S36": [COAST], "S47": [COAST], "S50": [COAST], "S51": [COAST],
+    "S52": [("擁有金字塔或已採用公民權時不會抽到", "Not offered if you own the Pyramids or have adopted Citizenship")],
+    "S62": [COAST],
+    "S63": [RELIGION],
+    "S64": [RELIGION, ("你創立的宗教已能用信仰購買陸軍單位時不會抽到",
+                       "Not offered if your founded religion already lets you buy land units with Faith")],
+    "S65": [RELIGION, ("你創立的宗教已能用信仰購買大學時不會抽到",
+                       "Not offered if your founded religion already lets you buy Universities with Faith")],
+    "S68": [("須有擁有軍隊的同盟城邦", "Requires an allied city-state that has military units")],
+    "G35": [COAST], "G44": [COAST], "G53": [COAST],
+    "G54": [("須已研發教育，且你的城市能工作境內的雨林", "Requires Education and a Jungle tile your cities can work")],
+    "G57": [COAST], "G61": [COAST], "G68": [COAST],
+    "G77": [("須正與主要文明交戰", "Requires a war with a major civilization")],
+    "G116": [("須啟用間諜", "Requires espionage")],
+    "G126": [("僅限單人遊戲", "Single-player games only")],
+    "P04": [("擁有佩特拉時不會抽到", "Not offered if you own Petra")],
+    "P31": [COAST],
+    "P32": [("擁有長城時不會抽到", "Not offered if you own the Great Wall")],
+    "P34": [COAST],
+    "P35": [("須有沿海城市，且其三格內有可放置珍珠的海面",
+             "Requires a coastal city with a sea tile within three tiles where Pearls can be placed")],
+    "P36": [COAST],
+    "P37": [("須有沿海城市，且其三格內有你境內的海冰", "Requires a coastal city with sea ice inside your borders within three tiles")],
+    "P39": [("首都三格內須有可放置小麥的陸地；尚未建城時不限",
+             "Requires a land tile within three tiles of your capital where Wheat can be placed; not checked before your first city")],
+    "P42": [("須已有首都，且尚無人建成紫禁城", "Requires a capital, and no one may have built the Forbidden Palace")],
+    "P44": [RELIGION],
+    "P45": [RELIGION, ("僅在你仍可建立萬神殿、且至少剩兩種萬神殿信仰時抽到",
+                       "Only while you can still found a Pantheon and at least two Pantheon beliefs remain")],
+    "P46": [RELIGION],
+    "P53": [("須已結識城邦", "Requires a met city-state")],
+    "P55": [COAST],
+    "P58": [("須有生效中的研究協定，或已與某文明滿足簽訂研究協定的條件",
+             "Requires an active Research Agreement, or a civilization you meet the conditions to sign one with")],
+    "P60": [("須有城市已建成水力、太陽能或核能發電廠", "Requires a city with a Hydro, Solar or Nuclear Plant")],
+}
+
+
+def card_templates(lua):
+    """Card text with the game-speed tokens the generated Lua resolves in play."""
+    return {tag: json.loads(literal) for tag, literal in LUA_TEXT.findall(lua)}
 
 
 def quick_card_text(lua):
@@ -34,12 +97,13 @@ def quick_card_text(lua):
     nuclear = re.search(r"math\.floor\(\((\d+)\*percent\+33\)/67\)", lua)
     duel = re.search(r"local duelTurns = percent <= 67 and (\d+)", lua)
     texts = {}
-    for tag, literal in LUA_TEXT.findall(lua):
-        value = QUICK_AMOUNT.sub(lambda match: str(int(match[1]) * int(match[2])), json.loads(literal))
+    for tag, value in card_templates(lua).items():
+        value = QUICK_AMOUNT.sub(lambda match: str(int(match[1]) * int(match[2])), value)
         if "{nuclearTurn}" in value:
             value = value.replace("{nuclearTurn}", nuclear[1])
         if "{duelTurns}" in value:
             value = value.replace("{duelTurns}", duel[1])
+        value = re.sub(r"\{faith(\d+)\}", lambda match: str(int(match[1]) * 67 // 1000 * 10), value)
         texts[tag] = value
     return texts
 
@@ -56,10 +120,23 @@ def draftable_cards(gameplay):
             if line.startswith("INSERT INTO CHM_Augments ("):
                 database.execute(line)
         return database.execute(
-            "SELECT Code, Tier, RoundMask, NeedsBarbarians, NeedsCityStates, NeedsNukes "
+            "SELECT CardID, Code, Tier, RoundMask, NativeCiv, NeedsBarbarians, NeedsCityStates, NeedsNukes "
             "FROM CHM_Augments WHERE RoundMask <> 0 "
             "ORDER BY CASE Tier WHEN 'SILVER' THEN 0 WHEN 'GOLD' THEN 1 ELSE 2 END, CardID"
         ).fetchall()
+
+
+def card_limits(card_id, code, native_civ, only_civs):
+    """Civilization and situational checks, in the order a player meets them."""
+    limits = []
+    if card_id in only_civs:
+        zh, en = CIVS[only_civs[card_id]]
+        limits.append((f"僅限{zh}", f"Only for {en}"))
+    if native_civ:
+        zh, en = CIVS[native_civ.removeprefix("CIVILIZATION_")]
+        limits.append((f"{zh}不會抽到", f"Not offered to {en}"))
+    limits += CONDITIONS.get(code, [])
+    return [{"text": zh, "english": en} for zh, en in limits]
 
 
 def icon_atlas(references, read):
@@ -82,13 +159,18 @@ def icon_atlas(references, read):
 
 def encode(build_id, read):
     zh_lua = read("UI/CHM_TraditionalChinese.lua").decode("utf-8-sig")
-    zh = quick_card_text(zh_lua)
-    en = quick_card_text(read("UI/CHM_English.lua").decode("utf-8-sig"))
+    en_lua = read("UI/CHM_English.lua").decode("utf-8-sig")
+    zh, en = quick_card_text(zh_lua), quick_card_text(en_lua)
+    # Launchers that predate speed selection read only the Quick text, so the tokens travel alongside it.
+    zh_template, en_template = card_templates(zh_lua), card_templates(en_lua)
     art = {code: (family, texture, int(cell)) for code, family, texture, cell in ART.findall(zh_lua)}
+    # The engine reads civilization-exclusive pool cards from this generated table, not the database.
+    only_civs = {int(card): civ for card, civ in
+                 re.findall(r'\{(\d+),\d+,\d+,"CIVILIZATION_(\w+)"\}', POOL_CATALOG.read_text(encoding="utf-8"))}
     references = {}
     cards = []
     for row in draftable_cards(read("CHM_Gameplay.sql").decode("utf-8-sig")):
-        code, tier, mask, barbarians, city_states, nukes = row
+        card_id, code, tier, mask, native_civ, barbarians, city_states, nukes = row
         family, texture, cell = art[code]
         icon = references.setdefault((texture, cell), len(references))
         prefix = f"TXT_KEY_CHM_{code}_"
@@ -96,19 +178,30 @@ def encode(build_id, read):
         for number in range(1, 9):
             if mask & (1 << (number - 1)):
                 tag = f"{prefix}DETAIL_R{number}"
-                effect = (zh[tag], en[tag])
-                by_effect.setdefault(effect, []).append(number)
+                by_effect.setdefault((zh_template[tag], en_template[tag]), []).append(number)
+        effects = []
+        for (text_template, english_template), rounds in by_effect.items():
+            tag = f"{prefix}DETAIL_R{rounds[0]}"
+            effect = {"rounds": rounds, "text": zh[tag], "english": en[tag]}
+            if text_template != zh[tag]:
+                effect["template"] = text_template
+            if english_template != en[tag]:
+                effect["englishTemplate"] = english_template
+            effects.append(effect)
         cards.append({
             "code": code, "tier": TIERS.index(tier), "name": zh[prefix + "NAME"],
             "english": en[prefix + "NAME"], "family": zh[f"TXT_KEY_CHM_UI_F{family}"], "icon": icon,
             "englishFamily": en[f"TXT_KEY_CHM_UI_F{family}"],
             "barbarians": bool(barbarians), "cityStates": bool(city_states), "nukes": bool(nukes),
-            "effects": [{"rounds": rounds, "text": text, "english": english}
-                        for (text, english), rounds in by_effect.items()],
+            "limits": card_limits(card_id, code, native_civ, only_civs),
+            "effects": effects,
         })
     if not cards:
         raise ValueError("The package does not contain draftable cards")
-    data = {"buildId": build_id, "iconSize": ICON_SIZE, "cards": cards}
+    # Quick-speed turns of the draft rounds, which every other speed scales.
+    turns = re.search(r"^const int turns\[\] = \{([\d, ]+)\};", DRAFT.read_text(encoding="utf-8"), re.M)
+    data = {"buildId": build_id, "iconSize": ICON_SIZE, "roundTurns": [int(turn) for turn in turns[1].split(",")],
+            "cards": cards}
     catalog = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     return catalog.encode("utf-8"), icon_atlas(references, read)
 

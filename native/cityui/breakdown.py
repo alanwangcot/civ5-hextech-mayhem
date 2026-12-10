@@ -24,7 +24,7 @@ def apply(edit):
 
     def bonuses(source):
         functions = (
-            "CityYield|cityYield|PalaceCulture|FriendshipYield100|CapitalWorldWonderProduction|"
+            "CityYield|cityYield|PalaceCulture|FriendshipYield100|WorldWonderProduction|"
             "DrillModifier|BuildingProductionModifier|SignalProduction|unitProduction|buildingProduction|"
             "BuildModifier|ProductionModifier|Factory|RiverProduction|SoloCapitalModifier|CityModifier|yieldModifier"
         )

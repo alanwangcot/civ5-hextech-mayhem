@@ -20,6 +20,7 @@ namespace ChmConcept {
     bool Shield(const CvUnit&);
     bool Duel(int player,int attacker);
     bool Fog(const CvPlot&,int team);
+    bool BlocksSpy(const CvCity&,int player);
     bool FaithBuy(const CvCity&,int unit,int building);
     std::map<int,int> WonderRaces(CvPlayer&);
     void RefreshFog(const CvPlot*);

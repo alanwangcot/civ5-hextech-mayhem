@@ -14,6 +14,7 @@
 #include "CvMinorCivAI.h"
 #include "CvTechClasses.h"
 #include "CvTreasury.h"
+#include "CvEspionageClasses.h"
 #include "CvInfos.h"
 #include <algorithm>
 
@@ -59,6 +60,20 @@ bool Fog(const CvPlot& plot,int team) {
         for(int i=0;i<tile->getNumUnits();++i) if(tile->getUnitByIndex(i)->getTeam()==team) return false;
     }
     return true;
+}
+// G74: no foreign spy or diplomat may enter the holder's capital.
+bool BlocksSpy(const CvCity& city,int player) {
+    return city.getOwner()!=player && city.isCapital() && Has(city.getOwner(),474);
+}
+static void expelSpies(CvPlayer& p) {
+    CvCity* capital=p.getCapitalCity();
+    if(!capital) return;
+    for(int i=0;i<MAX_MAJOR_CIVS;++i) {
+        CvPlayer& other=GET_PLAYER((PlayerTypes)i);
+        if(i==p.GetID() || !other.isAlive() || !other.GetEspionage()) continue;
+        const int spy=other.GetEspionage()->GetSpyIndexInCity(capital);
+        if(spy>=0) other.GetEspionage()->MoveSpyTo(NULL,(uint)spy,false);
+    }
 }
 static BuildingTypes building(const CvCity& c,const char* name) {
     return (BuildingTypes)GET_PLAYER(c.getOwner()).getCivilizationInfo().getCivilizationBuildings(type(name));
@@ -149,7 +164,7 @@ void Pick(CvPlayer& p,Owned& item) {
     case 268:case 477:case 670:case 664:item.charges=1;break;
     case 669:p.DoUpdateNextPolicyCost();break;
     case 671:horseArchers(p);for(int n=0;n<2;++n) ChmEffects::QueueType(p,type("UNIT_HUN_HORSE_ARCHER"));break;
-    case 474:if(p.getCapitalCity()) p.getCapitalCity()->plot()->updateFog();break;
+    case 474:if(p.getCapitalCity()) p.getCapitalCity()->plot()->updateFog();expelSpies(p);break;
     }
 }
 static void freeBuilding(CvCity& city,BuildingTypes b) {
@@ -283,6 +298,8 @@ void RefreshFog(const CvPlot* origin) {
     }
 }
 void OnTurn(CvPlayer& p) {
+    // Also covers spies already travelling when G74 was taken and a capital that moved.
+    if(Has(p.GetID(),474)) expelSpies(p);
     Owned* item=held(p.GetID(),664);if(item && item->lastTurn>=0 && turn()>=item->lastTurn+15)item->charges=1;
     item=held(p.GetID(),268);if(item && item->target>=0 && turn()>=item->lastTurn+ChmEffects::SpeedAmount(20))returnArmy(p,*item);
     if(!GC.getGame().GetChmEngine().delegatesCardActions(p.GetID()))return;

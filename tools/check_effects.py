@@ -25,7 +25,7 @@ def main():
            ROOT / "native/extra/CHMExtra.cpp", ROOT / "native/extra/CHMEconomy.cpp",
            ROOT / "native/terrain/CHMTerrain.cpp",
            ROOT / "native/units/CHMUnits.cpp", ROOT / "native/units/CHMUnitState.cpp",
-           ROOT / "native/nuclear/CHMNuclear.cpp"]
+           ROOT / "native/nuclear/CHMNuclear.cpp", ROOT / "native/atlantis/Atlantis.cpp"]
     includes = [ROOT / "tests/effects", ROOT / "native", ROOT / "native/effects",
                 ROOT / "native/specials", ROOT / "native/extra", ROOT / "native/units", ROOT / "native/nuclear", ROOT / "native/terrain"]
     with tempfile.TemporaryDirectory(prefix="chm-effects-") as scratch:

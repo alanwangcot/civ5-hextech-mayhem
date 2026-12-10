@@ -73,7 +73,7 @@ void turn(CvPlayer& p) {
     }
     if(has(p.GetID(),RedInk)) {
         int last=(int)p.GetTreasury()->AverageIncome(1);
-        if(last<0) p.GetTreasury()->ChangeGold(std::min(30,-last));else science(p,std::min(30,last/2));
+        if(last<0) p.GetTreasury()->ChangeGold(std::min(50,-last));else science(p,std::min(50,last/2));
     }
     if(has(p.GetID(),NightSchool)) {
         TechTypes current=p.GetPlayerTechs()->GetCurrentResearch();

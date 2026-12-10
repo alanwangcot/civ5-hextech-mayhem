@@ -233,7 +233,7 @@
       <Text>Gain 50 Faith. Your capital also gives +1 Faith per turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S08_NAME">
-      <Text>Measure Twice</Text>
+      <Text>Sharpen the Axe</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S08_HELP">
       <Text>Your next 2 legal Worker jobs that build an improvement or clear Forest or Jungle finish in 1 turn. Normal technology requirements apply.</Text>
@@ -248,7 +248,7 @@
       <Text>Your next 2 legal Worker jobs that build an improvement or clear Forest or Jungle finish in 1 turn. Normal technology requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S09_NAME">
-      <Text>Open House</Text>
+      <Text>Housewarming Envelope</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S09_HELP">
       <Text>Gain 23 / 60 / 120 Gold and +2 permanent empire Happiness.</Text>
@@ -293,7 +293,7 @@
       <Text>Gain 210 Gold now.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S12_NAME">
-      <Text>Fresh Pages</Text>
+      <Text>Big Brain</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S12_HELP">
       <Text>Gain 20 / 48 / 115 Science toward your current research. Excess carries over.</Text>
@@ -352,20 +352,20 @@
     <Row Tag="TXT_KEY_CHM_S15_HELP_LATE">
       <Text>One military unit gains 20 XP. Your nearest other military unit within 2 tiles gains 10 XP.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_NAME">
+    <Row Tag="TXT_KEY_CHM_G135_NAME">
       <Text>Honest Work</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_EARLY">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_EARLY">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_MID">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_MID">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_LATE">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_LATE">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S17_NAME">
       <Text>Cashback</Text>
@@ -443,19 +443,19 @@
       <Text>Gain 50 Gold every 7 turns after choosing this augment, up to four times (200 Gold total).</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_NAME">
-      <Text>Spare Parts</Text>
+      <Text>Trade-In</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP">
-      <Text>Bank 100 / 200 / 400 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 80 / 160 / 320 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_EARLY">
-      <Text>Bank 100 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 80 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_MID">
-      <Text>Bank 200 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 160 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_LATE">
-      <Text>Bank 400 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 320 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S23_NAME">
       <Text>Foreman’s Chalk</Text>
@@ -563,7 +563,7 @@
       <Text>Place a beacon on any unowned tile to see within 3 tiles. It remains active on neutral or your own land. If another civilization or city-state claims it, the beacon is permanently lost.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_NAME">
-      <Text>Exchange Desk</Text>
+      <Text>Equivalent Exchange</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_HELP">
       <Text>Gain Faith equal to the Science your empire produced last turn. The reward is 20–45 / 45–100 / 80–190 Faith, depending on when you pick this augment.</Text>
@@ -578,19 +578,19 @@
       <Text>Gain last turn’s Science as Faith, between 80 and 190.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_NAME">
-      <Text>Early Shift</Text>
+      <Text>Work Boots</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_EARLY">
-      <Text>Gain a Worker in your capital with +1 permanent Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_MID">
-      <Text>Gain a Worker in your capital with +1 permanent Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_LATE">
-      <Text>Gain a Worker in your capital with +1 permanent Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G02_NAME">
       <Text>Double Scout Opener</Text>
@@ -848,7 +848,7 @@
       <Text>Forest and Jungle tiles yield +1 Culture. Gain 25 Culture immediately.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G19_NAME">
-      <Text>Border Bounties</Text>
+      <Text>Bounty Hunter</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G19_HELP">
       <Text>Gain your strongest trainable resource-free melee or gunpowder land unit. Whenever that unit kills a military unit, earn Gold equal to 50% of the victim’s base combat strength. The granted unit starts with 30 XP.</Text>
@@ -866,16 +866,16 @@
       <Text>Top Donor</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_EARLY">
-      <Text>Gain 50 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_MID">
-      <Text>Gain 50 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_LATE">
-      <Text>Gain 50 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_NAME">
       <Text>Just One More City</Text>
@@ -938,7 +938,7 @@
       <Text>Your next 3 newly trained land ranged, mounted ranged or siege units gain +100% ranged attack strength and take 50% more combat damage. The effects survive upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_NAME">
-      <Text>Hill of Beans</Text>
+      <Text>Hillside Feast</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_HELP">
       <Text>Hills with an unpillaged improvement yield +1 Food. Empire-wide Happiness increases by 1.</Text>
@@ -998,19 +998,19 @@
       <Text>Forests yield +1 Production. Plant 3 Forest tiles near your capital. Gain 25 Gold per tile that cannot be planted.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_NAME">
-      <Text>Fleet Refit</Text>
+      <Text>Free Refit</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_EARLY">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_MID">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_LATE">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_NAME">
       <Text>Science Fair</Text>
@@ -1091,16 +1091,16 @@
       <Text>Wonders Are for Winners</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_EARLY">
-      <Text>Gain a Great Engineer. Your capital gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_MID">
-      <Text>Gain a Great Engineer. Your capital gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_LATE">
-      <Text>Gain a Great Engineer. Your capital gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_NAME">
       <Text>Mad Scientist</Text>
@@ -1148,7 +1148,7 @@
       <Text>Copy up to 4 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_NAME">
-      <Text>Pilgrim Kings</Text>
+      <Text>A Sign from Above</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP">
       <Text>Gain a Great Prophet and 65 / 130 / 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
@@ -1163,7 +1163,7 @@
       <Text>Gain a Great Prophet and 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_NAME">
-      <Text>Twin Harvest</Text>
+      <Text>Many Hands</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_HELP">
       <Text>Your capital gains 2 Population and 15 / 30 / 60 Food. Every natural population gain there pays 12 / 24 / 48 Science and the same amount of Gold.</Text>
@@ -1238,7 +1238,7 @@
       <Text>Your next 6 non-nuclear land military units killed in combat return next turn at full HP near your city closest to their defeat. They retain XP and promotions. If deployment is blocked, the unit waits for space.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_NAME">
-      <Text>Strategic Reserve</Text>
+      <Text>Hextech Gates</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_HELP">
       <Text>Gain 1 Warrior (your civilization’s replacement). Twice per turn, transfer a land military unit between your cities. It keeps its remaining Movement. The destination must have a free tile with no adjacent enemy.</Text>
@@ -1358,7 +1358,7 @@
       <Text>Gain Rome’s Glory of Rome: other cities gain +25% Production toward buildings your capital owns. Once, choose one ordinary building in your capital. Every eligible other city immediately receives a free, maintenance-free copy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P23_NAME">
-      <Text>Renaissance Fair</Text>
+      <Text>Sleeping Dragon, Young Phoenix</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P23_HELP">
       <Text>Gain one free Great Scientist and one free Great Engineer at your capital.</Text>
@@ -1732,14 +1732,14 @@
     <Row Tag="TXT_KEY_CHM_S15_DETAIL_LATE">
       <Text>Give one of your military units 20 XP. Your nearest other military unit within 2 tiles gains 10 XP. The first unit gets full XP even if alone.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_EARLY">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_EARLY">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_MID">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_MID">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_LATE">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_LATE">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S17_DETAIL_EARLY">
       <Text>Your next 3 Gold purchases of units or buildings each refund 15% of the price, with no cap.</Text>
@@ -1787,13 +1787,13 @@
       <Text>Gain 50 Gold every 7 turns after choosing this augment, up to four times (200 Gold total).</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_EARLY">
-      <Text>Bank 100 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 80 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_MID">
-      <Text>Bank 200 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 160 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_LATE">
-      <Text>Bank 400 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 320 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S23_DETAIL_EARLY">
       <Text>Your two largest cities each bank 8 Production for ordinary buildings. Your only city gets both shares. If you have no city yet, your first city receives both.</Text>
@@ -1868,13 +1868,13 @@
       <Text>Gain Faith equal to the Science your empire produced last turn, with a minimum of 80 and a maximum of 190.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_EARLY">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_MID">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_LATE">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G02_DETAIL_EARLY">
       <Text>Gain 2 Scouts (Pathfinders for the Shoshone) with the Pathfinder’s promotion that lets them choose their Ancient Ruins rewards.</Text>
@@ -2057,13 +2057,13 @@
       <Text>Gain your strongest trainable resource-free melee or gunpowder land unit. Whenever that unit kills a military unit, earn Gold equal to 50% of the victim’s base combat strength. The granted unit starts with 30 XP.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_EARLY">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_MID">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_LATE">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_DETAIL_EARLY">
       <Text>Gain a free Settler. The next city you found starts with a Granary.</Text>
@@ -2138,13 +2138,13 @@
       <Text>Forests yield +1 Production. Plant 3 Forest tiles near your capital. Gain 25 Gold per tile that cannot be planted. Yield bonuses apply to your tiles outside city centers. Uses the nearest legal empty tiles you own within 3 tiles. Existing features, resources, improvements, routes, units and unfinished jobs are left alone. If you have no capital yet, planting waits for it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_EARLY">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_MID">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_LATE">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_EARLY">
       <Text>Gain one turn of empire Science immediately, minimum 12. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
@@ -2201,13 +2201,13 @@
       <Text>Non-Flood-Plains Desert yields +1 Food and +1 Production, including city centers. You can no longer build Petra. Any Production already invested in Petra is refunded as Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_EARLY">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_MID">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_LATE">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_EARLY">
       <Text>Gain a Great Scientist. If this particular Scientist discovers a technology, it is replaced once by another Great Scientist. Your Academies yield +5 Science.</Text>
@@ -2742,7 +2742,7 @@
       <Text>Gain 50 Faith. Your capital also gives +1 Faith per turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S08_NAME">
-      <Text>Measure Twice</Text>
+      <Text>Sharpen the Axe</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S08_HELP">
       <Text>Your next 2 legal Worker jobs that build an improvement or clear Forest or Jungle finish in 1 turn. Normal technology requirements apply.</Text>
@@ -2757,7 +2757,7 @@
       <Text>Your next 2 legal Worker jobs that build an improvement or clear Forest or Jungle finish in 1 turn. Normal technology requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S09_NAME">
-      <Text>Open House</Text>
+      <Text>Housewarming Envelope</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S09_HELP">
       <Text>Gain 23 / 60 / 120 Gold and +2 permanent empire Happiness.</Text>
@@ -2802,7 +2802,7 @@
       <Text>Gain 210 Gold now.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S12_NAME">
-      <Text>Fresh Pages</Text>
+      <Text>Big Brain</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S12_HELP">
       <Text>Gain 20 / 48 / 115 Science toward your current research. Excess carries over.</Text>
@@ -2861,20 +2861,20 @@
     <Row Tag="TXT_KEY_CHM_S15_HELP_LATE">
       <Text>One military unit gains 20 XP. Your nearest other military unit within 2 tiles gains 10 XP.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_NAME">
+    <Row Tag="TXT_KEY_CHM_G135_NAME">
       <Text>Honest Work</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_EARLY">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_EARLY">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_MID">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_MID">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_LATE">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_LATE">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S17_NAME">
       <Text>Cashback</Text>
@@ -2952,19 +2952,19 @@
       <Text>Gain 50 Gold every 7 turns after choosing this augment, up to four times (200 Gold total).</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_NAME">
-      <Text>Spare Parts</Text>
+      <Text>Trade-In</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP">
-      <Text>Bank 100 / 200 / 400 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 80 / 160 / 320 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_EARLY">
-      <Text>Bank 100 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 80 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_MID">
-      <Text>Bank 200 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 160 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_LATE">
-      <Text>Bank 400 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 320 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S23_NAME">
       <Text>Foreman’s Chalk</Text>
@@ -3072,7 +3072,7 @@
       <Text>Place a beacon on any unowned tile to see within 3 tiles. It remains active on neutral or your own land. If another civilization or city-state claims it, the beacon is permanently lost.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_NAME">
-      <Text>Exchange Desk</Text>
+      <Text>Equivalent Exchange</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_HELP">
       <Text>Gain Faith equal to the Science your empire produced last turn. The reward is 20–45 / 45–100 / 80–190 Faith, depending on when you pick this augment.</Text>
@@ -3087,19 +3087,19 @@
       <Text>Gain last turn’s Science as Faith, between 80 and 190.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_NAME">
-      <Text>Early Shift</Text>
+      <Text>Work Boots</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_EARLY">
-      <Text>Gain a Worker in your capital with +1 permanent Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_MID">
-      <Text>Gain a Worker in your capital with +1 permanent Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_LATE">
-      <Text>Gain a Worker in your capital with +1 permanent Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G02_NAME">
       <Text>Double Scout Opener</Text>
@@ -3357,7 +3357,7 @@
       <Text>Forest and Jungle tiles yield +1 Culture. Gain 25 Culture immediately.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G19_NAME">
-      <Text>Border Bounties</Text>
+      <Text>Bounty Hunter</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G19_HELP">
       <Text>Gain your strongest trainable resource-free melee or gunpowder land unit. Whenever that unit kills a military unit, earn Gold equal to 50% of the victim’s base combat strength. The granted unit starts with 30 XP.</Text>
@@ -3375,16 +3375,16 @@
       <Text>Top Donor</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_EARLY">
-      <Text>Gain 50 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_MID">
-      <Text>Gain 50 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_LATE">
-      <Text>Gain 50 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_NAME">
       <Text>Just One More City</Text>
@@ -3447,7 +3447,7 @@
       <Text>Your next 3 newly trained land ranged, mounted ranged or siege units gain +100% ranged attack strength and take 50% more combat damage. The effects survive upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_NAME">
-      <Text>Hill of Beans</Text>
+      <Text>Hillside Feast</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_HELP">
       <Text>Hills with an unpillaged improvement yield +1 Food. Empire-wide Happiness increases by 1.</Text>
@@ -3507,19 +3507,19 @@
       <Text>Forests yield +1 Production. Plant 3 Forest tiles near your capital. Gain 25 Gold per tile that cannot be planted.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_NAME">
-      <Text>Fleet Refit</Text>
+      <Text>Free Refit</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_EARLY">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_MID">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_LATE">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_NAME">
       <Text>Science Fair</Text>
@@ -3600,16 +3600,16 @@
       <Text>Wonders Are for Winners</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_EARLY">
-      <Text>Gain a Great Engineer. Your capital gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_MID">
-      <Text>Gain a Great Engineer. Your capital gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_LATE">
-      <Text>Gain a Great Engineer. Your capital gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_NAME">
       <Text>Mad Scientist</Text>
@@ -3657,7 +3657,7 @@
       <Text>Copy up to 4 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_NAME">
-      <Text>Pilgrim Kings</Text>
+      <Text>A Sign from Above</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP">
       <Text>Gain a Great Prophet and 65 / 130 / 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
@@ -3672,7 +3672,7 @@
       <Text>Gain a Great Prophet and 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_NAME">
-      <Text>Twin Harvest</Text>
+      <Text>Many Hands</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_HELP">
       <Text>Your capital gains 2 Population and 15 / 30 / 60 Food. Every natural population gain there pays 12 / 24 / 48 Science and the same amount of Gold.</Text>
@@ -3747,7 +3747,7 @@
       <Text>Your next 6 non-nuclear land military units killed in combat return next turn at full HP near your city closest to their defeat. They retain XP and promotions. If deployment is blocked, the unit waits for space.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_NAME">
-      <Text>Strategic Reserve</Text>
+      <Text>Hextech Gates</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_HELP">
       <Text>Gain 1 Warrior (your civilization’s replacement). Twice per turn, transfer a land military unit between your cities. It keeps its remaining Movement. The destination must have a free tile with no adjacent enemy.</Text>
@@ -3867,7 +3867,7 @@
       <Text>Gain Rome’s Glory of Rome: other cities gain +25% Production toward buildings your capital owns. Once, choose one ordinary building in your capital. Every eligible other city immediately receives a free, maintenance-free copy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P23_NAME">
-      <Text>Renaissance Fair</Text>
+      <Text>Sleeping Dragon, Young Phoenix</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P23_HELP">
       <Text>Gain one free Great Scientist and one free Great Engineer at your capital.</Text>
@@ -4241,14 +4241,14 @@
     <Row Tag="TXT_KEY_CHM_S15_DETAIL_LATE">
       <Text>Give one of your military units 20 XP. Your nearest other military unit within 2 tiles gains 10 XP. The first unit gets full XP even if alone.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_EARLY">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_EARLY">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_MID">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_MID">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_LATE">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_LATE">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S17_DETAIL_EARLY">
       <Text>Your next 3 Gold purchases of units or buildings each refund 15% of the price, with no cap.</Text>
@@ -4296,13 +4296,13 @@
       <Text>Gain 50 Gold every 7 turns after choosing this augment, up to four times (200 Gold total).</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_EARLY">
-      <Text>Bank 100 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 80 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_MID">
-      <Text>Bank 200 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 160 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_LATE">
-      <Text>Bank 400 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 320 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S23_DETAIL_EARLY">
       <Text>Your two largest cities each bank 8 Production for ordinary buildings. Your only city gets both shares. If you have no city yet, your first city receives both.</Text>
@@ -4377,13 +4377,13 @@
       <Text>Gain Faith equal to the Science your empire produced last turn, with a minimum of 80 and a maximum of 190.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_EARLY">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_MID">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_LATE">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G02_DETAIL_EARLY">
       <Text>Gain 2 Scouts (Pathfinders for the Shoshone) with the Pathfinder’s promotion that lets them choose their Ancient Ruins rewards.</Text>
@@ -4566,13 +4566,13 @@
       <Text>Gain your strongest trainable resource-free melee or gunpowder land unit. Whenever that unit kills a military unit, earn Gold equal to 50% of the victim’s base combat strength. The granted unit starts with 30 XP.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_EARLY">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_MID">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_LATE">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_DETAIL_EARLY">
       <Text>Gain a free Settler. The next city you found starts with a Granary.</Text>
@@ -4647,13 +4647,13 @@
       <Text>Forests yield +1 Production. Plant 3 Forest tiles near your capital. Gain 25 Gold per tile that cannot be planted. Yield bonuses apply to your tiles outside city centers. Uses the nearest legal empty tiles you own within 3 tiles. Existing features, resources, improvements, routes, units and unfinished jobs are left alone. If you have no capital yet, planting waits for it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_EARLY">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_MID">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_LATE">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_EARLY">
       <Text>Gain one turn of empire Science immediately, minimum 12. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
@@ -4710,13 +4710,13 @@
       <Text>Non-Flood-Plains Desert yields +1 Food and +1 Production, including city centers. You can no longer build Petra. Any Production already invested in Petra is refunded as Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_EARLY">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_MID">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_LATE">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_EARLY">
       <Text>Gain a Great Scientist. If this particular Scientist discovers a technology, it is replaced once by another Great Scientist. Your Academies yield +5 Science.</Text>
@@ -5251,7 +5251,7 @@
       <Text>Gain 50 Faith. Your capital also gives +1 Faith per turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S08_NAME">
-      <Text>Measure Twice</Text>
+      <Text>Sharpen the Axe</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S08_HELP">
       <Text>Your next 2 legal Worker jobs that build an improvement or clear Forest or Jungle finish in 1 turn. Normal technology requirements apply.</Text>
@@ -5266,7 +5266,7 @@
       <Text>Your next 2 legal Worker jobs that build an improvement or clear Forest or Jungle finish in 1 turn. Normal technology requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S09_NAME">
-      <Text>Open House</Text>
+      <Text>Housewarming Envelope</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S09_HELP">
       <Text>Gain 23 / 60 / 120 Gold and +2 permanent empire Happiness.</Text>
@@ -5311,7 +5311,7 @@
       <Text>Gain 210 Gold now.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S12_NAME">
-      <Text>Fresh Pages</Text>
+      <Text>Big Brain</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S12_HELP">
       <Text>Gain 20 / 48 / 115 Science toward your current research. Excess carries over.</Text>
@@ -5370,20 +5370,20 @@
     <Row Tag="TXT_KEY_CHM_S15_HELP_LATE">
       <Text>One military unit gains 20 XP. Your nearest other military unit within 2 tiles gains 10 XP.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_NAME">
+    <Row Tag="TXT_KEY_CHM_G135_NAME">
       <Text>Honest Work</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_EARLY">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_EARLY">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_MID">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_MID">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_LATE">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_LATE">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S17_NAME">
       <Text>Cashback</Text>
@@ -5461,19 +5461,19 @@
       <Text>Gain 50 Gold every 7 turns after choosing this augment, up to four times (200 Gold total).</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_NAME">
-      <Text>Spare Parts</Text>
+      <Text>Trade-In</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP">
-      <Text>Bank 100 / 200 / 400 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 80 / 160 / 320 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_EARLY">
-      <Text>Bank 100 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 80 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_MID">
-      <Text>Bank 200 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 160 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_LATE">
-      <Text>Bank 400 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 320 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S23_NAME">
       <Text>Foreman’s Chalk</Text>
@@ -5581,7 +5581,7 @@
       <Text>Place a beacon on any unowned tile to see within 3 tiles. It remains active on neutral or your own land. If another civilization or city-state claims it, the beacon is permanently lost.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_NAME">
-      <Text>Exchange Desk</Text>
+      <Text>Equivalent Exchange</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_HELP">
       <Text>Gain Faith equal to the Science your empire produced last turn. The reward is 20–45 / 45–100 / 80–190 Faith, depending on when you pick this augment.</Text>
@@ -5596,19 +5596,19 @@
       <Text>Gain last turn’s Science as Faith, between 80 and 190.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_NAME">
-      <Text>Early Shift</Text>
+      <Text>Work Boots</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_EARLY">
-      <Text>Gain a Worker in your capital with +1 permanent Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_MID">
-      <Text>Gain a Worker in your capital with +1 permanent Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_LATE">
-      <Text>Gain a Worker in your capital with +1 permanent Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G02_NAME">
       <Text>Double Scout Opener</Text>
@@ -5866,7 +5866,7 @@
       <Text>Forest and Jungle tiles yield +1 Culture. Gain 25 Culture immediately.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G19_NAME">
-      <Text>Border Bounties</Text>
+      <Text>Bounty Hunter</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G19_HELP">
       <Text>Gain your strongest trainable resource-free melee or gunpowder land unit. Whenever that unit kills a military unit, earn Gold equal to 50% of the victim’s base combat strength. The granted unit starts with 30 XP.</Text>
@@ -5884,16 +5884,16 @@
       <Text>Top Donor</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_EARLY">
-      <Text>Gain 50 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_MID">
-      <Text>Gain 50 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_LATE">
-      <Text>Gain 50 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_NAME">
       <Text>Just One More City</Text>
@@ -5956,7 +5956,7 @@
       <Text>Your next 3 newly trained land ranged, mounted ranged or siege units gain +100% ranged attack strength and take 50% more combat damage. The effects survive upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_NAME">
-      <Text>Hill of Beans</Text>
+      <Text>Hillside Feast</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_HELP">
       <Text>Hills with an unpillaged improvement yield +1 Food. Empire-wide Happiness increases by 1.</Text>
@@ -6016,19 +6016,19 @@
       <Text>Forests yield +1 Production. Plant 3 Forest tiles near your capital. Gain 25 Gold per tile that cannot be planted.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_NAME">
-      <Text>Fleet Refit</Text>
+      <Text>Free Refit</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_EARLY">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_MID">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_LATE">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_NAME">
       <Text>Science Fair</Text>
@@ -6109,16 +6109,16 @@
       <Text>Wonders Are for Winners</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_EARLY">
-      <Text>Gain a Great Engineer. Your capital gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_MID">
-      <Text>Gain a Great Engineer. Your capital gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_LATE">
-      <Text>Gain a Great Engineer. Your capital gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_NAME">
       <Text>Mad Scientist</Text>
@@ -6166,7 +6166,7 @@
       <Text>Copy up to 4 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_NAME">
-      <Text>Pilgrim Kings</Text>
+      <Text>A Sign from Above</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP">
       <Text>Gain a Great Prophet and 65 / 130 / 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
@@ -6181,7 +6181,7 @@
       <Text>Gain a Great Prophet and 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_NAME">
-      <Text>Twin Harvest</Text>
+      <Text>Many Hands</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_HELP">
       <Text>Your capital gains 2 Population and 15 / 30 / 60 Food. Every natural population gain there pays 12 / 24 / 48 Science and the same amount of Gold.</Text>
@@ -6256,7 +6256,7 @@
       <Text>Your next 6 non-nuclear land military units killed in combat return next turn at full HP near your city closest to their defeat. They retain XP and promotions. If deployment is blocked, the unit waits for space.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_NAME">
-      <Text>Strategic Reserve</Text>
+      <Text>Hextech Gates</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_HELP">
       <Text>Gain 1 Warrior (your civilization’s replacement). Twice per turn, transfer a land military unit between your cities. It keeps its remaining Movement. The destination must have a free tile with no adjacent enemy.</Text>
@@ -6376,7 +6376,7 @@
       <Text>Gain Rome’s Glory of Rome: other cities gain +25% Production toward buildings your capital owns. Once, choose one ordinary building in your capital. Every eligible other city immediately receives a free, maintenance-free copy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P23_NAME">
-      <Text>Renaissance Fair</Text>
+      <Text>Sleeping Dragon, Young Phoenix</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P23_HELP">
       <Text>Gain one free Great Scientist and one free Great Engineer at your capital.</Text>
@@ -6750,14 +6750,14 @@
     <Row Tag="TXT_KEY_CHM_S15_DETAIL_LATE">
       <Text>Give one of your military units 20 XP. Your nearest other military unit within 2 tiles gains 10 XP. The first unit gets full XP even if alone.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_EARLY">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_EARLY">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_MID">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_MID">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_LATE">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_LATE">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S17_DETAIL_EARLY">
       <Text>Your next 3 Gold purchases of units or buildings each refund 15% of the price, with no cap.</Text>
@@ -6805,13 +6805,13 @@
       <Text>Gain 50 Gold every 7 turns after choosing this augment, up to four times (200 Gold total).</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_EARLY">
-      <Text>Bank 100 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 80 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_MID">
-      <Text>Bank 200 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 160 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_LATE">
-      <Text>Bank 400 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 320 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S23_DETAIL_EARLY">
       <Text>Your two largest cities each bank 8 Production for ordinary buildings. Your only city gets both shares. If you have no city yet, your first city receives both.</Text>
@@ -6886,13 +6886,13 @@
       <Text>Gain Faith equal to the Science your empire produced last turn, with a minimum of 80 and a maximum of 190.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_EARLY">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_MID">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_LATE">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G02_DETAIL_EARLY">
       <Text>Gain 2 Scouts (Pathfinders for the Shoshone) with the Pathfinder’s promotion that lets them choose their Ancient Ruins rewards.</Text>
@@ -7075,13 +7075,13 @@
       <Text>Gain your strongest trainable resource-free melee or gunpowder land unit. Whenever that unit kills a military unit, earn Gold equal to 50% of the victim’s base combat strength. The granted unit starts with 30 XP.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_EARLY">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_MID">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_LATE">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_DETAIL_EARLY">
       <Text>Gain a free Settler. The next city you found starts with a Granary.</Text>
@@ -7156,13 +7156,13 @@
       <Text>Forests yield +1 Production. Plant 3 Forest tiles near your capital. Gain 25 Gold per tile that cannot be planted. Yield bonuses apply to your tiles outside city centers. Uses the nearest legal empty tiles you own within 3 tiles. Existing features, resources, improvements, routes, units and unfinished jobs are left alone. If you have no capital yet, planting waits for it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_EARLY">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_MID">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_LATE">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_EARLY">
       <Text>Gain one turn of empire Science immediately, minimum 12. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
@@ -7219,13 +7219,13 @@
       <Text>Non-Flood-Plains Desert yields +1 Food and +1 Production, including city centers. You can no longer build Petra. Any Production already invested in Petra is refunded as Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_EARLY">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_MID">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_LATE">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_EARLY">
       <Text>Gain a Great Scientist. If this particular Scientist discovers a technology, it is replaced once by another Great Scientist. Your Academies yield +5 Science.</Text>
@@ -7760,7 +7760,7 @@
       <Text>Gain 50 Faith. Your capital also gives +1 Faith per turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S08_NAME">
-      <Text>Measure Twice</Text>
+      <Text>Sharpen the Axe</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S08_HELP">
       <Text>Your next 2 legal Worker jobs that build an improvement or clear Forest or Jungle finish in 1 turn. Normal technology requirements apply.</Text>
@@ -7775,7 +7775,7 @@
       <Text>Your next 2 legal Worker jobs that build an improvement or clear Forest or Jungle finish in 1 turn. Normal technology requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S09_NAME">
-      <Text>Open House</Text>
+      <Text>Housewarming Envelope</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S09_HELP">
       <Text>Gain 23 / 60 / 120 Gold and +2 permanent empire Happiness.</Text>
@@ -7820,7 +7820,7 @@
       <Text>Gain 210 Gold now.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S12_NAME">
-      <Text>Fresh Pages</Text>
+      <Text>Big Brain</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S12_HELP">
       <Text>Gain 20 / 48 / 115 Science toward your current research. Excess carries over.</Text>
@@ -7879,20 +7879,20 @@
     <Row Tag="TXT_KEY_CHM_S15_HELP_LATE">
       <Text>One military unit gains 20 XP. Your nearest other military unit within 2 tiles gains 10 XP.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_NAME">
+    <Row Tag="TXT_KEY_CHM_G135_NAME">
       <Text>Honest Work</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_EARLY">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_EARLY">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_MID">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_MID">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_LATE">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_LATE">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S17_NAME">
       <Text>Cashback</Text>
@@ -7970,19 +7970,19 @@
       <Text>Gain 50 Gold every 7 turns after choosing this augment, up to four times (200 Gold total).</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_NAME">
-      <Text>Spare Parts</Text>
+      <Text>Trade-In</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP">
-      <Text>Bank 100 / 200 / 400 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 80 / 160 / 320 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_EARLY">
-      <Text>Bank 100 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 80 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_MID">
-      <Text>Bank 200 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 160 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_LATE">
-      <Text>Bank 400 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 320 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S23_NAME">
       <Text>Foreman’s Chalk</Text>
@@ -8090,7 +8090,7 @@
       <Text>Place a beacon on any unowned tile to see within 3 tiles. It remains active on neutral or your own land. If another civilization or city-state claims it, the beacon is permanently lost.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_NAME">
-      <Text>Exchange Desk</Text>
+      <Text>Equivalent Exchange</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_HELP">
       <Text>Gain Faith equal to the Science your empire produced last turn. The reward is 20–45 / 45–100 / 80–190 Faith, depending on when you pick this augment.</Text>
@@ -8105,19 +8105,19 @@
       <Text>Gain last turn’s Science as Faith, between 80 and 190.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_NAME">
-      <Text>Early Shift</Text>
+      <Text>Work Boots</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_EARLY">
-      <Text>Gain a Worker in your capital with +1 permanent Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_MID">
-      <Text>Gain a Worker in your capital with +1 permanent Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_LATE">
-      <Text>Gain a Worker in your capital with +1 permanent Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G02_NAME">
       <Text>Double Scout Opener</Text>
@@ -8375,7 +8375,7 @@
       <Text>Forest and Jungle tiles yield +1 Culture. Gain 25 Culture immediately.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G19_NAME">
-      <Text>Border Bounties</Text>
+      <Text>Bounty Hunter</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G19_HELP">
       <Text>Gain your strongest trainable resource-free melee or gunpowder land unit. Whenever that unit kills a military unit, earn Gold equal to 50% of the victim’s base combat strength. The granted unit starts with 30 XP.</Text>
@@ -8393,16 +8393,16 @@
       <Text>Top Donor</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_EARLY">
-      <Text>Gain 50 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_MID">
-      <Text>Gain 50 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_LATE">
-      <Text>Gain 50 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_NAME">
       <Text>Just One More City</Text>
@@ -8465,7 +8465,7 @@
       <Text>Your next 3 newly trained land ranged, mounted ranged or siege units gain +100% ranged attack strength and take 50% more combat damage. The effects survive upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_NAME">
-      <Text>Hill of Beans</Text>
+      <Text>Hillside Feast</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_HELP">
       <Text>Hills with an unpillaged improvement yield +1 Food. Empire-wide Happiness increases by 1.</Text>
@@ -8525,19 +8525,19 @@
       <Text>Forests yield +1 Production. Plant 3 Forest tiles near your capital. Gain 25 Gold per tile that cannot be planted.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_NAME">
-      <Text>Fleet Refit</Text>
+      <Text>Free Refit</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_EARLY">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_MID">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_LATE">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_NAME">
       <Text>Science Fair</Text>
@@ -8618,16 +8618,16 @@
       <Text>Wonders Are for Winners</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_EARLY">
-      <Text>Gain a Great Engineer. Your capital gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_MID">
-      <Text>Gain a Great Engineer. Your capital gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_LATE">
-      <Text>Gain a Great Engineer. Your capital gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_NAME">
       <Text>Mad Scientist</Text>
@@ -8675,7 +8675,7 @@
       <Text>Copy up to 4 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_NAME">
-      <Text>Pilgrim Kings</Text>
+      <Text>A Sign from Above</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP">
       <Text>Gain a Great Prophet and 65 / 130 / 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
@@ -8690,7 +8690,7 @@
       <Text>Gain a Great Prophet and 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_NAME">
-      <Text>Twin Harvest</Text>
+      <Text>Many Hands</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_HELP">
       <Text>Your capital gains 2 Population and 15 / 30 / 60 Food. Every natural population gain there pays 12 / 24 / 48 Science and the same amount of Gold.</Text>
@@ -8765,7 +8765,7 @@
       <Text>Your next 6 non-nuclear land military units killed in combat return next turn at full HP near your city closest to their defeat. They retain XP and promotions. If deployment is blocked, the unit waits for space.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_NAME">
-      <Text>Strategic Reserve</Text>
+      <Text>Hextech Gates</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_HELP">
       <Text>Gain 1 Warrior (your civilization’s replacement). Twice per turn, transfer a land military unit between your cities. It keeps its remaining Movement. The destination must have a free tile with no adjacent enemy.</Text>
@@ -8885,7 +8885,7 @@
       <Text>Gain Rome’s Glory of Rome: other cities gain +25% Production toward buildings your capital owns. Once, choose one ordinary building in your capital. Every eligible other city immediately receives a free, maintenance-free copy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P23_NAME">
-      <Text>Renaissance Fair</Text>
+      <Text>Sleeping Dragon, Young Phoenix</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P23_HELP">
       <Text>Gain one free Great Scientist and one free Great Engineer at your capital.</Text>
@@ -9259,14 +9259,14 @@
     <Row Tag="TXT_KEY_CHM_S15_DETAIL_LATE">
       <Text>Give one of your military units 20 XP. Your nearest other military unit within 2 tiles gains 10 XP. The first unit gets full XP even if alone.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_EARLY">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_EARLY">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_MID">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_MID">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_LATE">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_LATE">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S17_DETAIL_EARLY">
       <Text>Your next 3 Gold purchases of units or buildings each refund 15% of the price, with no cap.</Text>
@@ -9314,13 +9314,13 @@
       <Text>Gain 50 Gold every 7 turns after choosing this augment, up to four times (200 Gold total).</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_EARLY">
-      <Text>Bank 100 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 80 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_MID">
-      <Text>Bank 200 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 160 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_LATE">
-      <Text>Bank 400 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 320 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S23_DETAIL_EARLY">
       <Text>Your two largest cities each bank 8 Production for ordinary buildings. Your only city gets both shares. If you have no city yet, your first city receives both.</Text>
@@ -9395,13 +9395,13 @@
       <Text>Gain Faith equal to the Science your empire produced last turn, with a minimum of 80 and a maximum of 190.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_EARLY">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_MID">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_LATE">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G02_DETAIL_EARLY">
       <Text>Gain 2 Scouts (Pathfinders for the Shoshone) with the Pathfinder’s promotion that lets them choose their Ancient Ruins rewards.</Text>
@@ -9584,13 +9584,13 @@
       <Text>Gain your strongest trainable resource-free melee or gunpowder land unit. Whenever that unit kills a military unit, earn Gold equal to 50% of the victim’s base combat strength. The granted unit starts with 30 XP.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_EARLY">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_MID">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_LATE">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_DETAIL_EARLY">
       <Text>Gain a free Settler. The next city you found starts with a Granary.</Text>
@@ -9665,13 +9665,13 @@
       <Text>Forests yield +1 Production. Plant 3 Forest tiles near your capital. Gain 25 Gold per tile that cannot be planted. Yield bonuses apply to your tiles outside city centers. Uses the nearest legal empty tiles you own within 3 tiles. Existing features, resources, improvements, routes, units and unfinished jobs are left alone. If you have no capital yet, planting waits for it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_EARLY">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_MID">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_LATE">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_EARLY">
       <Text>Gain one turn of empire Science immediately, minimum 12. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
@@ -9728,13 +9728,13 @@
       <Text>Non-Flood-Plains Desert yields +1 Food and +1 Production, including city centers. You can no longer build Petra. Any Production already invested in Petra is refunded as Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_EARLY">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_MID">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_LATE">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_EARLY">
       <Text>Gain a Great Scientist. If this particular Scientist discovers a technology, it is replaced once by another Great Scientist. Your Academies yield +5 Science.</Text>
@@ -10269,7 +10269,7 @@
       <Text>Gain 50 Faith. Your capital also gives +1 Faith per turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S08_NAME">
-      <Text>Measure Twice</Text>
+      <Text>Sharpen the Axe</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S08_HELP">
       <Text>Your next 2 legal Worker jobs that build an improvement or clear Forest or Jungle finish in 1 turn. Normal technology requirements apply.</Text>
@@ -10284,7 +10284,7 @@
       <Text>Your next 2 legal Worker jobs that build an improvement or clear Forest or Jungle finish in 1 turn. Normal technology requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S09_NAME">
-      <Text>Open House</Text>
+      <Text>Housewarming Envelope</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S09_HELP">
       <Text>Gain 23 / 60 / 120 Gold and +2 permanent empire Happiness.</Text>
@@ -10329,7 +10329,7 @@
       <Text>Gain 210 Gold now.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S12_NAME">
-      <Text>Fresh Pages</Text>
+      <Text>Big Brain</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S12_HELP">
       <Text>Gain 20 / 48 / 115 Science toward your current research. Excess carries over.</Text>
@@ -10388,20 +10388,20 @@
     <Row Tag="TXT_KEY_CHM_S15_HELP_LATE">
       <Text>One military unit gains 20 XP. Your nearest other military unit within 2 tiles gains 10 XP.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_NAME">
+    <Row Tag="TXT_KEY_CHM_G135_NAME">
       <Text>Honest Work</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_EARLY">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_EARLY">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_MID">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_MID">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_LATE">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_LATE">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S17_NAME">
       <Text>Cashback</Text>
@@ -10479,19 +10479,19 @@
       <Text>Gain 50 Gold every 7 turns after choosing this augment, up to four times (200 Gold total).</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_NAME">
-      <Text>Spare Parts</Text>
+      <Text>Trade-In</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP">
-      <Text>Bank 100 / 200 / 400 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 80 / 160 / 320 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_EARLY">
-      <Text>Bank 100 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 80 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_MID">
-      <Text>Bank 200 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 160 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_LATE">
-      <Text>Bank 400 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 320 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S23_NAME">
       <Text>Foreman’s Chalk</Text>
@@ -10599,7 +10599,7 @@
       <Text>Place a beacon on any unowned tile to see within 3 tiles. It remains active on neutral or your own land. If another civilization or city-state claims it, the beacon is permanently lost.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_NAME">
-      <Text>Exchange Desk</Text>
+      <Text>Equivalent Exchange</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_HELP">
       <Text>Gain Faith equal to the Science your empire produced last turn. The reward is 20–45 / 45–100 / 80–190 Faith, depending on when you pick this augment.</Text>
@@ -10614,19 +10614,19 @@
       <Text>Gain last turn’s Science as Faith, between 80 and 190.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_NAME">
-      <Text>Early Shift</Text>
+      <Text>Work Boots</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_EARLY">
-      <Text>Gain a Worker in your capital with +1 permanent Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_MID">
-      <Text>Gain a Worker in your capital with +1 permanent Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_LATE">
-      <Text>Gain a Worker in your capital with +1 permanent Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G02_NAME">
       <Text>Double Scout Opener</Text>
@@ -10884,7 +10884,7 @@
       <Text>Forest and Jungle tiles yield +1 Culture. Gain 25 Culture immediately.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G19_NAME">
-      <Text>Border Bounties</Text>
+      <Text>Bounty Hunter</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G19_HELP">
       <Text>Gain your strongest trainable resource-free melee or gunpowder land unit. Whenever that unit kills a military unit, earn Gold equal to 50% of the victim’s base combat strength. The granted unit starts with 30 XP.</Text>
@@ -10902,16 +10902,16 @@
       <Text>Top Donor</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_EARLY">
-      <Text>Gain 50 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_MID">
-      <Text>Gain 50 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_LATE">
-      <Text>Gain 50 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_NAME">
       <Text>Just One More City</Text>
@@ -10974,7 +10974,7 @@
       <Text>Your next 3 newly trained land ranged, mounted ranged or siege units gain +100% ranged attack strength and take 50% more combat damage. The effects survive upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_NAME">
-      <Text>Hill of Beans</Text>
+      <Text>Hillside Feast</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_HELP">
       <Text>Hills with an unpillaged improvement yield +1 Food. Empire-wide Happiness increases by 1.</Text>
@@ -11034,19 +11034,19 @@
       <Text>Forests yield +1 Production. Plant 3 Forest tiles near your capital. Gain 25 Gold per tile that cannot be planted.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_NAME">
-      <Text>Fleet Refit</Text>
+      <Text>Free Refit</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_EARLY">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_MID">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_LATE">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_NAME">
       <Text>Science Fair</Text>
@@ -11127,16 +11127,16 @@
       <Text>Wonders Are for Winners</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_EARLY">
-      <Text>Gain a Great Engineer. Your capital gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_MID">
-      <Text>Gain a Great Engineer. Your capital gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_LATE">
-      <Text>Gain a Great Engineer. Your capital gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_NAME">
       <Text>Mad Scientist</Text>
@@ -11184,7 +11184,7 @@
       <Text>Copy up to 4 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_NAME">
-      <Text>Pilgrim Kings</Text>
+      <Text>A Sign from Above</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP">
       <Text>Gain a Great Prophet and 65 / 130 / 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
@@ -11199,7 +11199,7 @@
       <Text>Gain a Great Prophet and 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_NAME">
-      <Text>Twin Harvest</Text>
+      <Text>Many Hands</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_HELP">
       <Text>Your capital gains 2 Population and 15 / 30 / 60 Food. Every natural population gain there pays 12 / 24 / 48 Science and the same amount of Gold.</Text>
@@ -11274,7 +11274,7 @@
       <Text>Your next 6 non-nuclear land military units killed in combat return next turn at full HP near your city closest to their defeat. They retain XP and promotions. If deployment is blocked, the unit waits for space.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_NAME">
-      <Text>Strategic Reserve</Text>
+      <Text>Hextech Gates</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_HELP">
       <Text>Gain 1 Warrior (your civilization’s replacement). Twice per turn, transfer a land military unit between your cities. It keeps its remaining Movement. The destination must have a free tile with no adjacent enemy.</Text>
@@ -11394,7 +11394,7 @@
       <Text>Gain Rome’s Glory of Rome: other cities gain +25% Production toward buildings your capital owns. Once, choose one ordinary building in your capital. Every eligible other city immediately receives a free, maintenance-free copy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P23_NAME">
-      <Text>Renaissance Fair</Text>
+      <Text>Sleeping Dragon, Young Phoenix</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P23_HELP">
       <Text>Gain one free Great Scientist and one free Great Engineer at your capital.</Text>
@@ -11768,14 +11768,14 @@
     <Row Tag="TXT_KEY_CHM_S15_DETAIL_LATE">
       <Text>Give one of your military units 20 XP. Your nearest other military unit within 2 tiles gains 10 XP. The first unit gets full XP even if alone.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_EARLY">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_EARLY">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_MID">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_MID">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_LATE">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_LATE">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S17_DETAIL_EARLY">
       <Text>Your next 3 Gold purchases of units or buildings each refund 15% of the price, with no cap.</Text>
@@ -11823,13 +11823,13 @@
       <Text>Gain 50 Gold every 7 turns after choosing this augment, up to four times (200 Gold total).</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_EARLY">
-      <Text>Bank 100 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 80 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_MID">
-      <Text>Bank 200 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 160 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_LATE">
-      <Text>Bank 400 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 320 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S23_DETAIL_EARLY">
       <Text>Your two largest cities each bank 8 Production for ordinary buildings. Your only city gets both shares. If you have no city yet, your first city receives both.</Text>
@@ -11904,13 +11904,13 @@
       <Text>Gain Faith equal to the Science your empire produced last turn, with a minimum of 80 and a maximum of 190.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_EARLY">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_MID">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_LATE">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G02_DETAIL_EARLY">
       <Text>Gain 2 Scouts (Pathfinders for the Shoshone) with the Pathfinder’s promotion that lets them choose their Ancient Ruins rewards.</Text>
@@ -12093,13 +12093,13 @@
       <Text>Gain your strongest trainable resource-free melee or gunpowder land unit. Whenever that unit kills a military unit, earn Gold equal to 50% of the victim’s base combat strength. The granted unit starts with 30 XP.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_EARLY">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_MID">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_LATE">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_DETAIL_EARLY">
       <Text>Gain a free Settler. The next city you found starts with a Granary.</Text>
@@ -12174,13 +12174,13 @@
       <Text>Forests yield +1 Production. Plant 3 Forest tiles near your capital. Gain 25 Gold per tile that cannot be planted. Yield bonuses apply to your tiles outside city centers. Uses the nearest legal empty tiles you own within 3 tiles. Existing features, resources, improvements, routes, units and unfinished jobs are left alone. If you have no capital yet, planting waits for it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_EARLY">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_MID">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_LATE">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_EARLY">
       <Text>Gain one turn of empire Science immediately, minimum 12. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
@@ -12237,13 +12237,13 @@
       <Text>Non-Flood-Plains Desert yields +1 Food and +1 Production, including city centers. You can no longer build Petra. Any Production already invested in Petra is refunded as Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_EARLY">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_MID">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_LATE">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_EARLY">
       <Text>Gain a Great Scientist. If this particular Scientist discovers a technology, it is replaced once by another Great Scientist. Your Academies yield +5 Science.</Text>
@@ -12778,7 +12778,7 @@
       <Text>Gain 50 Faith. Your capital also gives +1 Faith per turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S08_NAME">
-      <Text>Measure Twice</Text>
+      <Text>Sharpen the Axe</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S08_HELP">
       <Text>Your next 2 legal Worker jobs that build an improvement or clear Forest or Jungle finish in 1 turn. Normal technology requirements apply.</Text>
@@ -12793,7 +12793,7 @@
       <Text>Your next 2 legal Worker jobs that build an improvement or clear Forest or Jungle finish in 1 turn. Normal technology requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S09_NAME">
-      <Text>Open House</Text>
+      <Text>Housewarming Envelope</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S09_HELP">
       <Text>Gain 23 / 60 / 120 Gold and +2 permanent empire Happiness.</Text>
@@ -12838,7 +12838,7 @@
       <Text>Gain 210 Gold now.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S12_NAME">
-      <Text>Fresh Pages</Text>
+      <Text>Big Brain</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S12_HELP">
       <Text>Gain 20 / 48 / 115 Science toward your current research. Excess carries over.</Text>
@@ -12897,20 +12897,20 @@
     <Row Tag="TXT_KEY_CHM_S15_HELP_LATE">
       <Text>One military unit gains 20 XP. Your nearest other military unit within 2 tiles gains 10 XP.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_NAME">
+    <Row Tag="TXT_KEY_CHM_G135_NAME">
       <Text>Honest Work</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_EARLY">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_EARLY">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_MID">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_MID">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_LATE">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_LATE">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S17_NAME">
       <Text>Cashback</Text>
@@ -12988,19 +12988,19 @@
       <Text>Gain 50 Gold every 7 turns after choosing this augment, up to four times (200 Gold total).</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_NAME">
-      <Text>Spare Parts</Text>
+      <Text>Trade-In</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP">
-      <Text>Bank 100 / 200 / 400 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 80 / 160 / 320 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_EARLY">
-      <Text>Bank 100 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 80 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_MID">
-      <Text>Bank 200 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 160 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_LATE">
-      <Text>Bank 400 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 320 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S23_NAME">
       <Text>Foreman’s Chalk</Text>
@@ -13108,7 +13108,7 @@
       <Text>Place a beacon on any unowned tile to see within 3 tiles. It remains active on neutral or your own land. If another civilization or city-state claims it, the beacon is permanently lost.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_NAME">
-      <Text>Exchange Desk</Text>
+      <Text>Equivalent Exchange</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_HELP">
       <Text>Gain Faith equal to the Science your empire produced last turn. The reward is 20–45 / 45–100 / 80–190 Faith, depending on when you pick this augment.</Text>
@@ -13123,19 +13123,19 @@
       <Text>Gain last turn’s Science as Faith, between 80 and 190.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_NAME">
-      <Text>Early Shift</Text>
+      <Text>Work Boots</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_EARLY">
-      <Text>Gain a Worker in your capital with +1 permanent Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_MID">
-      <Text>Gain a Worker in your capital with +1 permanent Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_LATE">
-      <Text>Gain a Worker in your capital with +1 permanent Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G02_NAME">
       <Text>Double Scout Opener</Text>
@@ -13393,7 +13393,7 @@
       <Text>Forest and Jungle tiles yield +1 Culture. Gain 25 Culture immediately.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G19_NAME">
-      <Text>Border Bounties</Text>
+      <Text>Bounty Hunter</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G19_HELP">
       <Text>Gain your strongest trainable resource-free melee or gunpowder land unit. Whenever that unit kills a military unit, earn Gold equal to 50% of the victim’s base combat strength. The granted unit starts with 30 XP.</Text>
@@ -13411,16 +13411,16 @@
       <Text>Top Donor</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_EARLY">
-      <Text>Gain 50 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_MID">
-      <Text>Gain 50 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_LATE">
-      <Text>Gain 50 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_NAME">
       <Text>Just One More City</Text>
@@ -13483,7 +13483,7 @@
       <Text>Your next 3 newly trained land ranged, mounted ranged or siege units gain +100% ranged attack strength and take 50% more combat damage. The effects survive upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_NAME">
-      <Text>Hill of Beans</Text>
+      <Text>Hillside Feast</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_HELP">
       <Text>Hills with an unpillaged improvement yield +1 Food. Empire-wide Happiness increases by 1.</Text>
@@ -13543,19 +13543,19 @@
       <Text>Forests yield +1 Production. Plant 3 Forest tiles near your capital. Gain 25 Gold per tile that cannot be planted.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_NAME">
-      <Text>Fleet Refit</Text>
+      <Text>Free Refit</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_EARLY">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_MID">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_LATE">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_NAME">
       <Text>Science Fair</Text>
@@ -13636,16 +13636,16 @@
       <Text>Wonders Are for Winners</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_EARLY">
-      <Text>Gain a Great Engineer. Your capital gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_MID">
-      <Text>Gain a Great Engineer. Your capital gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_LATE">
-      <Text>Gain a Great Engineer. Your capital gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_NAME">
       <Text>Mad Scientist</Text>
@@ -13693,7 +13693,7 @@
       <Text>Copy up to 4 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_NAME">
-      <Text>Pilgrim Kings</Text>
+      <Text>A Sign from Above</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP">
       <Text>Gain a Great Prophet and 65 / 130 / 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
@@ -13708,7 +13708,7 @@
       <Text>Gain a Great Prophet and 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_NAME">
-      <Text>Twin Harvest</Text>
+      <Text>Many Hands</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_HELP">
       <Text>Your capital gains 2 Population and 15 / 30 / 60 Food. Every natural population gain there pays 12 / 24 / 48 Science and the same amount of Gold.</Text>
@@ -13783,7 +13783,7 @@
       <Text>Your next 6 non-nuclear land military units killed in combat return next turn at full HP near your city closest to their defeat. They retain XP and promotions. If deployment is blocked, the unit waits for space.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_NAME">
-      <Text>Strategic Reserve</Text>
+      <Text>Hextech Gates</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_HELP">
       <Text>Gain 1 Warrior (your civilization’s replacement). Twice per turn, transfer a land military unit between your cities. It keeps its remaining Movement. The destination must have a free tile with no adjacent enemy.</Text>
@@ -13903,7 +13903,7 @@
       <Text>Gain Rome’s Glory of Rome: other cities gain +25% Production toward buildings your capital owns. Once, choose one ordinary building in your capital. Every eligible other city immediately receives a free, maintenance-free copy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P23_NAME">
-      <Text>Renaissance Fair</Text>
+      <Text>Sleeping Dragon, Young Phoenix</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P23_HELP">
       <Text>Gain one free Great Scientist and one free Great Engineer at your capital.</Text>
@@ -14277,14 +14277,14 @@
     <Row Tag="TXT_KEY_CHM_S15_DETAIL_LATE">
       <Text>Give one of your military units 20 XP. Your nearest other military unit within 2 tiles gains 10 XP. The first unit gets full XP even if alone.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_EARLY">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_EARLY">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_MID">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_MID">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_LATE">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_LATE">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S17_DETAIL_EARLY">
       <Text>Your next 3 Gold purchases of units or buildings each refund 15% of the price, with no cap.</Text>
@@ -14332,13 +14332,13 @@
       <Text>Gain 50 Gold every 7 turns after choosing this augment, up to four times (200 Gold total).</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_EARLY">
-      <Text>Bank 100 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 80 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_MID">
-      <Text>Bank 200 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 160 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_LATE">
-      <Text>Bank 400 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 320 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S23_DETAIL_EARLY">
       <Text>Your two largest cities each bank 8 Production for ordinary buildings. Your only city gets both shares. If you have no city yet, your first city receives both.</Text>
@@ -14413,13 +14413,13 @@
       <Text>Gain Faith equal to the Science your empire produced last turn, with a minimum of 80 and a maximum of 190.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_EARLY">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_MID">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_LATE">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G02_DETAIL_EARLY">
       <Text>Gain 2 Scouts (Pathfinders for the Shoshone) with the Pathfinder’s promotion that lets them choose their Ancient Ruins rewards.</Text>
@@ -14602,13 +14602,13 @@
       <Text>Gain your strongest trainable resource-free melee or gunpowder land unit. Whenever that unit kills a military unit, earn Gold equal to 50% of the victim’s base combat strength. The granted unit starts with 30 XP.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_EARLY">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_MID">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_LATE">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_DETAIL_EARLY">
       <Text>Gain a free Settler. The next city you found starts with a Granary.</Text>
@@ -14683,13 +14683,13 @@
       <Text>Forests yield +1 Production. Plant 3 Forest tiles near your capital. Gain 25 Gold per tile that cannot be planted. Yield bonuses apply to your tiles outside city centers. Uses the nearest legal empty tiles you own within 3 tiles. Existing features, resources, improvements, routes, units and unfinished jobs are left alone. If you have no capital yet, planting waits for it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_EARLY">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_MID">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_LATE">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_EARLY">
       <Text>Gain one turn of empire Science immediately, minimum 12. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
@@ -14746,13 +14746,13 @@
       <Text>Non-Flood-Plains Desert yields +1 Food and +1 Production, including city centers. You can no longer build Petra. Any Production already invested in Petra is refunded as Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_EARLY">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_MID">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_LATE">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_EARLY">
       <Text>Gain a Great Scientist. If this particular Scientist discovers a technology, it is replaced once by another Great Scientist. Your Academies yield +5 Science.</Text>
@@ -15287,7 +15287,7 @@
       <Text>Gain 50 Faith. Your capital also gives +1 Faith per turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S08_NAME">
-      <Text>Measure Twice</Text>
+      <Text>Sharpen the Axe</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S08_HELP">
       <Text>Your next 2 legal Worker jobs that build an improvement or clear Forest or Jungle finish in 1 turn. Normal technology requirements apply.</Text>
@@ -15302,7 +15302,7 @@
       <Text>Your next 2 legal Worker jobs that build an improvement or clear Forest or Jungle finish in 1 turn. Normal technology requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S09_NAME">
-      <Text>Open House</Text>
+      <Text>Housewarming Envelope</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S09_HELP">
       <Text>Gain 23 / 60 / 120 Gold and +2 permanent empire Happiness.</Text>
@@ -15347,7 +15347,7 @@
       <Text>Gain 210 Gold now.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S12_NAME">
-      <Text>Fresh Pages</Text>
+      <Text>Big Brain</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S12_HELP">
       <Text>Gain 20 / 48 / 115 Science toward your current research. Excess carries over.</Text>
@@ -15406,20 +15406,20 @@
     <Row Tag="TXT_KEY_CHM_S15_HELP_LATE">
       <Text>One military unit gains 20 XP. Your nearest other military unit within 2 tiles gains 10 XP.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_NAME">
+    <Row Tag="TXT_KEY_CHM_G135_NAME">
       <Text>Honest Work</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_EARLY">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_EARLY">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_MID">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_MID">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_LATE">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_LATE">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S17_NAME">
       <Text>Cashback</Text>
@@ -15497,19 +15497,19 @@
       <Text>Gain 50 Gold every 7 turns after choosing this augment, up to four times (200 Gold total).</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_NAME">
-      <Text>Spare Parts</Text>
+      <Text>Trade-In</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP">
-      <Text>Bank 100 / 200 / 400 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 80 / 160 / 320 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_EARLY">
-      <Text>Bank 100 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 80 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_MID">
-      <Text>Bank 200 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 160 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_LATE">
-      <Text>Bank 400 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 320 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S23_NAME">
       <Text>Foreman’s Chalk</Text>
@@ -15617,7 +15617,7 @@
       <Text>Place a beacon on any unowned tile to see within 3 tiles. It remains active on neutral or your own land. If another civilization or city-state claims it, the beacon is permanently lost.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_NAME">
-      <Text>Exchange Desk</Text>
+      <Text>Equivalent Exchange</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_HELP">
       <Text>Gain Faith equal to the Science your empire produced last turn. The reward is 20–45 / 45–100 / 80–190 Faith, depending on when you pick this augment.</Text>
@@ -15632,19 +15632,19 @@
       <Text>Gain last turn’s Science as Faith, between 80 and 190.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_NAME">
-      <Text>Early Shift</Text>
+      <Text>Work Boots</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_EARLY">
-      <Text>Gain a Worker in your capital with +1 permanent Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_MID">
-      <Text>Gain a Worker in your capital with +1 permanent Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_LATE">
-      <Text>Gain a Worker in your capital with +1 permanent Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G02_NAME">
       <Text>Double Scout Opener</Text>
@@ -15902,7 +15902,7 @@
       <Text>Forest and Jungle tiles yield +1 Culture. Gain 25 Culture immediately.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G19_NAME">
-      <Text>Border Bounties</Text>
+      <Text>Bounty Hunter</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G19_HELP">
       <Text>Gain your strongest trainable resource-free melee or gunpowder land unit. Whenever that unit kills a military unit, earn Gold equal to 50% of the victim’s base combat strength. The granted unit starts with 30 XP.</Text>
@@ -15920,16 +15920,16 @@
       <Text>Top Donor</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_EARLY">
-      <Text>Gain 50 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_MID">
-      <Text>Gain 50 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_LATE">
-      <Text>Gain 50 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_NAME">
       <Text>Just One More City</Text>
@@ -15992,7 +15992,7 @@
       <Text>Your next 3 newly trained land ranged, mounted ranged or siege units gain +100% ranged attack strength and take 50% more combat damage. The effects survive upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_NAME">
-      <Text>Hill of Beans</Text>
+      <Text>Hillside Feast</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_HELP">
       <Text>Hills with an unpillaged improvement yield +1 Food. Empire-wide Happiness increases by 1.</Text>
@@ -16052,19 +16052,19 @@
       <Text>Forests yield +1 Production. Plant 3 Forest tiles near your capital. Gain 25 Gold per tile that cannot be planted.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_NAME">
-      <Text>Fleet Refit</Text>
+      <Text>Free Refit</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_EARLY">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_MID">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_LATE">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_NAME">
       <Text>Science Fair</Text>
@@ -16145,16 +16145,16 @@
       <Text>Wonders Are for Winners</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_EARLY">
-      <Text>Gain a Great Engineer. Your capital gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_MID">
-      <Text>Gain a Great Engineer. Your capital gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_LATE">
-      <Text>Gain a Great Engineer. Your capital gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_NAME">
       <Text>Mad Scientist</Text>
@@ -16202,7 +16202,7 @@
       <Text>Copy up to 4 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_NAME">
-      <Text>Pilgrim Kings</Text>
+      <Text>A Sign from Above</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP">
       <Text>Gain a Great Prophet and 65 / 130 / 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
@@ -16217,7 +16217,7 @@
       <Text>Gain a Great Prophet and 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_NAME">
-      <Text>Twin Harvest</Text>
+      <Text>Many Hands</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_HELP">
       <Text>Your capital gains 2 Population and 15 / 30 / 60 Food. Every natural population gain there pays 12 / 24 / 48 Science and the same amount of Gold.</Text>
@@ -16292,7 +16292,7 @@
       <Text>Your next 6 non-nuclear land military units killed in combat return next turn at full HP near your city closest to their defeat. They retain XP and promotions. If deployment is blocked, the unit waits for space.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_NAME">
-      <Text>Strategic Reserve</Text>
+      <Text>Hextech Gates</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_HELP">
       <Text>Gain 1 Warrior (your civilization’s replacement). Twice per turn, transfer a land military unit between your cities. It keeps its remaining Movement. The destination must have a free tile with no adjacent enemy.</Text>
@@ -16412,7 +16412,7 @@
       <Text>Gain Rome’s Glory of Rome: other cities gain +25% Production toward buildings your capital owns. Once, choose one ordinary building in your capital. Every eligible other city immediately receives a free, maintenance-free copy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P23_NAME">
-      <Text>Renaissance Fair</Text>
+      <Text>Sleeping Dragon, Young Phoenix</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P23_HELP">
       <Text>Gain one free Great Scientist and one free Great Engineer at your capital.</Text>
@@ -16786,14 +16786,14 @@
     <Row Tag="TXT_KEY_CHM_S15_DETAIL_LATE">
       <Text>Give one of your military units 20 XP. Your nearest other military unit within 2 tiles gains 10 XP. The first unit gets full XP even if alone.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_EARLY">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_EARLY">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_MID">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_MID">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_LATE">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_LATE">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S17_DETAIL_EARLY">
       <Text>Your next 3 Gold purchases of units or buildings each refund 15% of the price, with no cap.</Text>
@@ -16841,13 +16841,13 @@
       <Text>Gain 50 Gold every 7 turns after choosing this augment, up to four times (200 Gold total).</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_EARLY">
-      <Text>Bank 100 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 80 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_MID">
-      <Text>Bank 200 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 160 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_LATE">
-      <Text>Bank 400 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 320 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S23_DETAIL_EARLY">
       <Text>Your two largest cities each bank 8 Production for ordinary buildings. Your only city gets both shares. If you have no city yet, your first city receives both.</Text>
@@ -16922,13 +16922,13 @@
       <Text>Gain Faith equal to the Science your empire produced last turn, with a minimum of 80 and a maximum of 190.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_EARLY">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_MID">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_LATE">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G02_DETAIL_EARLY">
       <Text>Gain 2 Scouts (Pathfinders for the Shoshone) with the Pathfinder’s promotion that lets them choose their Ancient Ruins rewards.</Text>
@@ -17111,13 +17111,13 @@
       <Text>Gain your strongest trainable resource-free melee or gunpowder land unit. Whenever that unit kills a military unit, earn Gold equal to 50% of the victim’s base combat strength. The granted unit starts with 30 XP.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_EARLY">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_MID">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_LATE">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_DETAIL_EARLY">
       <Text>Gain a free Settler. The next city you found starts with a Granary.</Text>
@@ -17192,13 +17192,13 @@
       <Text>Forests yield +1 Production. Plant 3 Forest tiles near your capital. Gain 25 Gold per tile that cannot be planted. Yield bonuses apply to your tiles outside city centers. Uses the nearest legal empty tiles you own within 3 tiles. Existing features, resources, improvements, routes, units and unfinished jobs are left alone. If you have no capital yet, planting waits for it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_EARLY">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_MID">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_LATE">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_EARLY">
       <Text>Gain one turn of empire Science immediately, minimum 12. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
@@ -17255,13 +17255,13 @@
       <Text>Non-Flood-Plains Desert yields +1 Food and +1 Production, including city centers. You can no longer build Petra. Any Production already invested in Petra is refunded as Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_EARLY">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_MID">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_LATE">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_EARLY">
       <Text>Gain a Great Scientist. If this particular Scientist discovers a technology, it is replaced once by another Great Scientist. Your Academies yield +5 Science.</Text>
@@ -17796,7 +17796,7 @@
       <Text>Gain 50 Faith. Your capital also gives +1 Faith per turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S08_NAME">
-      <Text>Measure Twice</Text>
+      <Text>Sharpen the Axe</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S08_HELP">
       <Text>Your next 2 legal Worker jobs that build an improvement or clear Forest or Jungle finish in 1 turn. Normal technology requirements apply.</Text>
@@ -17811,7 +17811,7 @@
       <Text>Your next 2 legal Worker jobs that build an improvement or clear Forest or Jungle finish in 1 turn. Normal technology requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S09_NAME">
-      <Text>Open House</Text>
+      <Text>Housewarming Envelope</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S09_HELP">
       <Text>Gain 23 / 60 / 120 Gold and +2 permanent empire Happiness.</Text>
@@ -17856,7 +17856,7 @@
       <Text>Gain 210 Gold now.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S12_NAME">
-      <Text>Fresh Pages</Text>
+      <Text>Big Brain</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S12_HELP">
       <Text>Gain 20 / 48 / 115 Science toward your current research. Excess carries over.</Text>
@@ -17915,20 +17915,20 @@
     <Row Tag="TXT_KEY_CHM_S15_HELP_LATE">
       <Text>One military unit gains 20 XP. Your nearest other military unit within 2 tiles gains 10 XP.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_NAME">
+    <Row Tag="TXT_KEY_CHM_G135_NAME">
       <Text>Honest Work</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_EARLY">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_EARLY">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_MID">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_MID">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_LATE">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_LATE">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S17_NAME">
       <Text>Cashback</Text>
@@ -18006,19 +18006,19 @@
       <Text>Gain 50 Gold every 7 turns after choosing this augment, up to four times (200 Gold total).</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_NAME">
-      <Text>Spare Parts</Text>
+      <Text>Trade-In</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP">
-      <Text>Bank 100 / 200 / 400 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 80 / 160 / 320 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_EARLY">
-      <Text>Bank 100 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 80 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_MID">
-      <Text>Bank 200 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 160 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_LATE">
-      <Text>Bank 400 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 320 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S23_NAME">
       <Text>Foreman’s Chalk</Text>
@@ -18126,7 +18126,7 @@
       <Text>Place a beacon on any unowned tile to see within 3 tiles. It remains active on neutral or your own land. If another civilization or city-state claims it, the beacon is permanently lost.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_NAME">
-      <Text>Exchange Desk</Text>
+      <Text>Equivalent Exchange</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_HELP">
       <Text>Gain Faith equal to the Science your empire produced last turn. The reward is 20–45 / 45–100 / 80–190 Faith, depending on when you pick this augment.</Text>
@@ -18141,19 +18141,19 @@
       <Text>Gain last turn’s Science as Faith, between 80 and 190.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_NAME">
-      <Text>Early Shift</Text>
+      <Text>Work Boots</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_EARLY">
-      <Text>Gain a Worker in your capital with +1 permanent Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_MID">
-      <Text>Gain a Worker in your capital with +1 permanent Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_LATE">
-      <Text>Gain a Worker in your capital with +1 permanent Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G02_NAME">
       <Text>Double Scout Opener</Text>
@@ -18411,7 +18411,7 @@
       <Text>Forest and Jungle tiles yield +1 Culture. Gain 25 Culture immediately.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G19_NAME">
-      <Text>Border Bounties</Text>
+      <Text>Bounty Hunter</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G19_HELP">
       <Text>Gain your strongest trainable resource-free melee or gunpowder land unit. Whenever that unit kills a military unit, earn Gold equal to 50% of the victim’s base combat strength. The granted unit starts with 30 XP.</Text>
@@ -18429,16 +18429,16 @@
       <Text>Top Donor</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_EARLY">
-      <Text>Gain 50 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_MID">
-      <Text>Gain 50 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_LATE">
-      <Text>Gain 50 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_NAME">
       <Text>Just One More City</Text>
@@ -18501,7 +18501,7 @@
       <Text>Your next 3 newly trained land ranged, mounted ranged or siege units gain +100% ranged attack strength and take 50% more combat damage. The effects survive upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_NAME">
-      <Text>Hill of Beans</Text>
+      <Text>Hillside Feast</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_HELP">
       <Text>Hills with an unpillaged improvement yield +1 Food. Empire-wide Happiness increases by 1.</Text>
@@ -18561,19 +18561,19 @@
       <Text>Forests yield +1 Production. Plant 3 Forest tiles near your capital. Gain 25 Gold per tile that cannot be planted.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_NAME">
-      <Text>Fleet Refit</Text>
+      <Text>Free Refit</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_EARLY">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_MID">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_LATE">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_NAME">
       <Text>Science Fair</Text>
@@ -18654,16 +18654,16 @@
       <Text>Wonders Are for Winners</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_EARLY">
-      <Text>Gain a Great Engineer. Your capital gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_MID">
-      <Text>Gain a Great Engineer. Your capital gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_LATE">
-      <Text>Gain a Great Engineer. Your capital gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_NAME">
       <Text>Mad Scientist</Text>
@@ -18711,7 +18711,7 @@
       <Text>Copy up to 4 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_NAME">
-      <Text>Pilgrim Kings</Text>
+      <Text>A Sign from Above</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP">
       <Text>Gain a Great Prophet and 65 / 130 / 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
@@ -18726,7 +18726,7 @@
       <Text>Gain a Great Prophet and 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_NAME">
-      <Text>Twin Harvest</Text>
+      <Text>Many Hands</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_HELP">
       <Text>Your capital gains 2 Population and 15 / 30 / 60 Food. Every natural population gain there pays 12 / 24 / 48 Science and the same amount of Gold.</Text>
@@ -18801,7 +18801,7 @@
       <Text>Your next 6 non-nuclear land military units killed in combat return next turn at full HP near your city closest to their defeat. They retain XP and promotions. If deployment is blocked, the unit waits for space.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_NAME">
-      <Text>Strategic Reserve</Text>
+      <Text>Hextech Gates</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_HELP">
       <Text>Gain 1 Warrior (your civilization’s replacement). Twice per turn, transfer a land military unit between your cities. It keeps its remaining Movement. The destination must have a free tile with no adjacent enemy.</Text>
@@ -18921,7 +18921,7 @@
       <Text>Gain Rome’s Glory of Rome: other cities gain +25% Production toward buildings your capital owns. Once, choose one ordinary building in your capital. Every eligible other city immediately receives a free, maintenance-free copy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P23_NAME">
-      <Text>Renaissance Fair</Text>
+      <Text>Sleeping Dragon, Young Phoenix</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P23_HELP">
       <Text>Gain one free Great Scientist and one free Great Engineer at your capital.</Text>
@@ -19295,14 +19295,14 @@
     <Row Tag="TXT_KEY_CHM_S15_DETAIL_LATE">
       <Text>Give one of your military units 20 XP. Your nearest other military unit within 2 tiles gains 10 XP. The first unit gets full XP even if alone.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_EARLY">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_EARLY">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_MID">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_MID">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_LATE">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_LATE">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S17_DETAIL_EARLY">
       <Text>Your next 3 Gold purchases of units or buildings each refund 15% of the price, with no cap.</Text>
@@ -19350,13 +19350,13 @@
       <Text>Gain 50 Gold every 7 turns after choosing this augment, up to four times (200 Gold total).</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_EARLY">
-      <Text>Bank 100 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 80 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_MID">
-      <Text>Bank 200 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 160 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_LATE">
-      <Text>Bank 400 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 320 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S23_DETAIL_EARLY">
       <Text>Your two largest cities each bank 8 Production for ordinary buildings. Your only city gets both shares. If you have no city yet, your first city receives both.</Text>
@@ -19431,13 +19431,13 @@
       <Text>Gain Faith equal to the Science your empire produced last turn, with a minimum of 80 and a maximum of 190.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_EARLY">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_MID">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_LATE">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G02_DETAIL_EARLY">
       <Text>Gain 2 Scouts (Pathfinders for the Shoshone) with the Pathfinder’s promotion that lets them choose their Ancient Ruins rewards.</Text>
@@ -19620,13 +19620,13 @@
       <Text>Gain your strongest trainable resource-free melee or gunpowder land unit. Whenever that unit kills a military unit, earn Gold equal to 50% of the victim’s base combat strength. The granted unit starts with 30 XP.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_EARLY">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_MID">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_LATE">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_DETAIL_EARLY">
       <Text>Gain a free Settler. The next city you found starts with a Granary.</Text>
@@ -19701,13 +19701,13 @@
       <Text>Forests yield +1 Production. Plant 3 Forest tiles near your capital. Gain 25 Gold per tile that cannot be planted. Yield bonuses apply to your tiles outside city centers. Uses the nearest legal empty tiles you own within 3 tiles. Existing features, resources, improvements, routes, units and unfinished jobs are left alone. If you have no capital yet, planting waits for it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_EARLY">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_MID">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_LATE">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_EARLY">
       <Text>Gain one turn of empire Science immediately, minimum 12. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
@@ -19764,13 +19764,13 @@
       <Text>Non-Flood-Plains Desert yields +1 Food and +1 Production, including city centers. You can no longer build Petra. Any Production already invested in Petra is refunded as Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_EARLY">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_MID">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_LATE">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_EARLY">
       <Text>Gain a Great Scientist. If this particular Scientist discovers a technology, it is replaced once by another Great Scientist. Your Academies yield +5 Science.</Text>
@@ -20305,7 +20305,7 @@
       <Text>Gain 50 Faith. Your capital also gives +1 Faith per turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S08_NAME">
-      <Text>Measure Twice</Text>
+      <Text>Sharpen the Axe</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S08_HELP">
       <Text>Your next 2 legal Worker jobs that build an improvement or clear Forest or Jungle finish in 1 turn. Normal technology requirements apply.</Text>
@@ -20320,7 +20320,7 @@
       <Text>Your next 2 legal Worker jobs that build an improvement or clear Forest or Jungle finish in 1 turn. Normal technology requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S09_NAME">
-      <Text>Open House</Text>
+      <Text>Housewarming Envelope</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S09_HELP">
       <Text>Gain 23 / 60 / 120 Gold and +2 permanent empire Happiness.</Text>
@@ -20365,7 +20365,7 @@
       <Text>Gain 210 Gold now.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S12_NAME">
-      <Text>Fresh Pages</Text>
+      <Text>Big Brain</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S12_HELP">
       <Text>Gain 20 / 48 / 115 Science toward your current research. Excess carries over.</Text>
@@ -20424,20 +20424,20 @@
     <Row Tag="TXT_KEY_CHM_S15_HELP_LATE">
       <Text>One military unit gains 20 XP. Your nearest other military unit within 2 tiles gains 10 XP.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_NAME">
+    <Row Tag="TXT_KEY_CHM_G135_NAME">
       <Text>Honest Work</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_EARLY">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_EARLY">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_MID">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_MID">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_LATE">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_LATE">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S17_NAME">
       <Text>Cashback</Text>
@@ -20515,19 +20515,19 @@
       <Text>Gain 50 Gold every 7 turns after choosing this augment, up to four times (200 Gold total).</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_NAME">
-      <Text>Spare Parts</Text>
+      <Text>Trade-In</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP">
-      <Text>Bank 100 / 200 / 400 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 80 / 160 / 320 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_EARLY">
-      <Text>Bank 100 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 80 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_MID">
-      <Text>Bank 200 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 160 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_LATE">
-      <Text>Bank 400 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 320 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S23_NAME">
       <Text>Foreman’s Chalk</Text>
@@ -20635,7 +20635,7 @@
       <Text>Place a beacon on any unowned tile to see within 3 tiles. It remains active on neutral or your own land. If another civilization or city-state claims it, the beacon is permanently lost.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_NAME">
-      <Text>Exchange Desk</Text>
+      <Text>Equivalent Exchange</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_HELP">
       <Text>Gain Faith equal to the Science your empire produced last turn. The reward is 20–45 / 45–100 / 80–190 Faith, depending on when you pick this augment.</Text>
@@ -20650,19 +20650,19 @@
       <Text>Gain last turn’s Science as Faith, between 80 and 190.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_NAME">
-      <Text>Early Shift</Text>
+      <Text>Work Boots</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_EARLY">
-      <Text>Gain a Worker in your capital with +1 permanent Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_MID">
-      <Text>Gain a Worker in your capital with +1 permanent Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_LATE">
-      <Text>Gain a Worker in your capital with +1 permanent Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G02_NAME">
       <Text>Double Scout Opener</Text>
@@ -20920,7 +20920,7 @@
       <Text>Forest and Jungle tiles yield +1 Culture. Gain 25 Culture immediately.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G19_NAME">
-      <Text>Border Bounties</Text>
+      <Text>Bounty Hunter</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G19_HELP">
       <Text>Gain your strongest trainable resource-free melee or gunpowder land unit. Whenever that unit kills a military unit, earn Gold equal to 50% of the victim’s base combat strength. The granted unit starts with 30 XP.</Text>
@@ -20938,16 +20938,16 @@
       <Text>Top Donor</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_EARLY">
-      <Text>Gain 50 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_MID">
-      <Text>Gain 50 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_LATE">
-      <Text>Gain 50 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a known city-state. Your Gold gifts to any city-state earn 35% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_NAME">
       <Text>Just One More City</Text>
@@ -21010,7 +21010,7 @@
       <Text>Your next 3 newly trained land ranged, mounted ranged or siege units gain +100% ranged attack strength and take 50% more combat damage. The effects survive upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_NAME">
-      <Text>Hill of Beans</Text>
+      <Text>Hillside Feast</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_HELP">
       <Text>Hills with an unpillaged improvement yield +1 Food. Empire-wide Happiness increases by 1.</Text>
@@ -21070,19 +21070,19 @@
       <Text>Forests yield +1 Production. Plant 3 Forest tiles near your capital. Gain 25 Gold per tile that cannot be planted.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_NAME">
-      <Text>Fleet Refit</Text>
+      <Text>Free Refit</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_EARLY">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_MID">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_LATE">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_NAME">
       <Text>Science Fair</Text>
@@ -21163,16 +21163,16 @@
       <Text>Wonders Are for Winners</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_EARLY">
-      <Text>Gain a Great Engineer. Your capital gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_MID">
-      <Text>Gain a Great Engineer. Your capital gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_LATE">
-      <Text>Gain a Great Engineer. Your capital gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_NAME">
       <Text>Mad Scientist</Text>
@@ -21220,7 +21220,7 @@
       <Text>Copy up to 4 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_NAME">
-      <Text>Pilgrim Kings</Text>
+      <Text>A Sign from Above</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_HELP">
       <Text>Gain a Great Prophet and 65 / 130 / 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
@@ -21235,7 +21235,7 @@
       <Text>Gain a Great Prophet and 260 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_NAME">
-      <Text>Twin Harvest</Text>
+      <Text>Many Hands</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P10_HELP">
       <Text>Your capital gains 2 Population and 15 / 30 / 60 Food. Every natural population gain there pays 12 / 24 / 48 Science and the same amount of Gold.</Text>
@@ -21310,7 +21310,7 @@
       <Text>Your next 6 non-nuclear land military units killed in combat return next turn at full HP near your city closest to their defeat. They retain XP and promotions. If deployment is blocked, the unit waits for space.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_NAME">
-      <Text>Strategic Reserve</Text>
+      <Text>Hextech Gates</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_HELP">
       <Text>Gain 1 Warrior (your civilization’s replacement). Twice per turn, transfer a land military unit between your cities. It keeps its remaining Movement. The destination must have a free tile with no adjacent enemy.</Text>
@@ -21430,7 +21430,7 @@
       <Text>Gain Rome’s Glory of Rome: other cities gain +25% Production toward buildings your capital owns. Once, choose one ordinary building in your capital. Every eligible other city immediately receives a free, maintenance-free copy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P23_NAME">
-      <Text>Renaissance Fair</Text>
+      <Text>Sleeping Dragon, Young Phoenix</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P23_HELP">
       <Text>Gain one free Great Scientist and one free Great Engineer at your capital.</Text>
@@ -21804,14 +21804,14 @@
     <Row Tag="TXT_KEY_CHM_S15_DETAIL_LATE">
       <Text>Give one of your military units 20 XP. Your nearest other military unit within 2 tiles gains 10 XP. The first unit gets full XP even if alone.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_EARLY">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_EARLY">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_MID">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_MID">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_LATE">
-      <Text>Intact Pastures and Camps yield +1 Production.</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_LATE">
+      <Text>Intact Pastures and Camps yield +1 Production and +1 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S17_DETAIL_EARLY">
       <Text>Your next 3 Gold purchases of units or buildings each refund 15% of the price, with no cap.</Text>
@@ -21859,13 +21859,13 @@
       <Text>Gain 50 Gold every 7 turns after choosing this augment, up to four times (200 Gold total).</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_EARLY">
-      <Text>Bank 100 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 80 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_MID">
-      <Text>Bank 200 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 160 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_LATE">
-      <Text>Bank 400 Gold toward unit upgrades. Any unused discount carries over.</Text>
+      <Text>Bank 320 Gold toward unit upgrades. Any unused discount carries over.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S23_DETAIL_EARLY">
       <Text>Your two largest cities each bank 8 Production for ordinary buildings. Your only city gets both shares. If you have no city yet, your first city receives both.</Text>
@@ -21940,13 +21940,13 @@
       <Text>Gain Faith equal to the Science your empire produced last turn, with a minimum of 80 and a maximum of 190.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_EARLY">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_MID">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_LATE">
-      <Text>Gain a Worker at your capital. That Worker permanently gains +1 Movement.</Text>
+      <Text>Gain two Workers at your capital. Both permanently gain +1 Movement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G02_DETAIL_EARLY">
       <Text>Gain 2 Scouts (Pathfinders for the Shoshone) with the Pathfinder’s promotion that lets them choose their Ancient Ruins rewards.</Text>
@@ -22129,13 +22129,13 @@
       <Text>Gain your strongest trainable resource-free melee or gunpowder land unit. Whenever that unit kills a military unit, earn Gold equal to 50% of the victim’s base combat strength. The granted unit starts with 30 XP.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_EARLY">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_MID">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_LATE">
-      <Text>Gain 50 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
+      <Text>Gain 90 Influence with one city-state you’ve met. Your future Gold gifts to city-states give +35% Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_DETAIL_EARLY">
       <Text>Gain a free Settler. The next city you found starts with a Granary.</Text>
@@ -22210,13 +22210,13 @@
       <Text>Forests yield +1 Production. Plant 3 Forest tiles near your capital. Gain 25 Gold per tile that cannot be planted. Yield bonuses apply to your tiles outside city centers. Uses the nearest legal empty tiles you own within 3 tiles. Existing features, resources, improvements, routes, units and unfinished jobs are left alone. If you have no capital yet, planting waits for it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_EARLY">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_MID">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_LATE">
-      <Text>Your next 3 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
+      <Text>Your next 5 military unit upgrades cost no Gold. Normal technology and resource requirements apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_EARLY">
       <Text>Gain one turn of empire Science immediately, minimum 12. Whenever you finish researching a technology, gain Culture equal to 8% of its Science cost.</Text>
@@ -22273,13 +22273,13 @@
       <Text>Non-Flood-Plains Desert yields +1 Food and +1 Production, including city centers. You can no longer build Petra. Any Production already invested in Petra is refunded as Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_EARLY">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_MID">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_LATE">
-      <Text>Gain a Great Engineer. Your capital permanently gains +25% Production toward World Wonders.</Text>
+      <Text>Gain a Great Engineer. Your cities permanently gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_EARLY">
       <Text>Gain a Great Scientist. If this particular Scientist discovers a technology, it is replaced once by another Great Scientist. Your Academies yield +5 Science.</Text>
@@ -22933,20 +22933,20 @@
     <Row Tag="TXT_KEY_CHM_S15_HELP_LATE">
       <Text>指定一支己方軍事單位，給予 20 點經驗。兩格內最近的另一支己方軍事單位自動獲得 10 點。</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_NAME">
+    <Row Tag="TXT_KEY_CHM_G135_NAME">
       <Text>牛馬打工人</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP">
-      <Text>完好的牧場與營地 +1 生產力。</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP">
+      <Text>完好的牧場與營地 +1 生產力、+1 金幣。</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_EARLY">
-      <Text>完好的牧場與營地 +1 生產力。</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_EARLY">
+      <Text>完好的牧場與營地 +1 生產力、+1 金幣。</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_MID">
-      <Text>完好的牧場與營地 +1 生產力。</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_MID">
+      <Text>完好的牧場與營地 +1 生產力、+1 金幣。</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_HELP_LATE">
-      <Text>完好的牧場與營地 +1 生產力。</Text>
+    <Row Tag="TXT_KEY_CHM_G135_HELP_LATE">
+      <Text>完好的牧場與營地 +1 生產力、+1 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S17_NAME">
       <Text>買到就是賺到</Text>
@@ -23027,16 +23027,16 @@
       <Text>以舊換新</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP">
-      <Text>儲備 100 / 200 / 400 金幣的單位升級折扣。未用完的額度可留待下次升級。</Text>
+      <Text>儲備 80 / 160 / 320 金幣的單位升級折扣。未用完的額度可留待下次升級。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_EARLY">
-      <Text>儲備 100 金幣的單位升級折扣。未用完的額度可留待下次升級。</Text>
+      <Text>儲備 80 金幣的單位升級折扣。未用完的額度可留待下次升級。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_MID">
-      <Text>儲備 200 金幣的單位升級折扣。未用完的額度可留待下次升級。</Text>
+      <Text>儲備 160 金幣的單位升級折扣。未用完的額度可留待下次升級。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_HELP_LATE">
-      <Text>儲備 400 金幣的單位升級折扣。未用完的額度可留待下次升級。</Text>
+      <Text>儲備 320 金幣的單位升級折扣。未用完的額度可留待下次升級。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S23_NAME">
       <Text>土木雙開</Text>
@@ -23162,16 +23162,16 @@
       <Text>打工人的疾行靴</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP">
-      <Text>在首都獲得一名工人。這名工人的移動力永久增加 1 點。</Text>
+      <Text>在首都獲得兩名工人。這兩名工人的移動力永久增加 1 點。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_EARLY">
-      <Text>首都獲得一名工人，這名工人永久多 1 點移動力。</Text>
+      <Text>在首都獲得兩名工人。這兩名工人的移動力永久增加 1 點。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_MID">
-      <Text>首都獲得一名工人，這名工人永久多 1 點移動力。</Text>
+      <Text>在首都獲得兩名工人。這兩名工人的移動力永久增加 1 點。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_HELP_LATE">
-      <Text>首都獲得一名工人，這名工人永久多 1 點移動力。</Text>
+      <Text>在首都獲得兩名工人。這兩名工人的移動力永久增加 1 點。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G02_NAME">
       <Text>起手雙猴</Text>
@@ -23447,16 +23447,16 @@
       <Text>榜一大哥</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP">
-      <Text>選擇一個已接觸的城邦，對該城邦的影響力增加 50 點。此後贈送金幣給任何城邦時，獲得的影響力提高 35%。</Text>
+      <Text>選擇一個已接觸的城邦，對該城邦的影響力增加 90 點。此後贈送金幣給任何城邦時，獲得的影響力提高 35%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_EARLY">
-      <Text>對一個已接觸的城邦增加 50 影響力。此後送金幣給任何城邦時，所得影響力 +35%。</Text>
+      <Text>對一個已接觸的城邦增加 90 影響力。此後送金幣給任何城邦時，所得影響力 +35%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_MID">
-      <Text>對一個已接觸的城邦增加 50 影響力。此後送金幣給任何城邦時，所得影響力 +35%。</Text>
+      <Text>對一個已接觸的城邦增加 90 影響力。此後送金幣給任何城邦時，所得影響力 +35%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_LATE">
-      <Text>對一個已接觸的城邦增加 50 影響力。此後送金幣給任何城邦時，所得影響力 +35%。</Text>
+      <Text>對一個已接觸的城邦增加 90 影響力。此後送金幣給任何城邦時，所得影響力 +35%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_NAME">
       <Text>鋪城一時爽</Text>
@@ -23582,16 +23582,16 @@
       <Text>裝備全靠升</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP">
-      <Text>接下來 3 次軍事單位升級免付金幣，仍須符合原有科技與資源條件。</Text>
+      <Text>接下來 5 次軍事單位升級免付金幣，仍須符合原有科技與資源條件。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_EARLY">
-      <Text>接下來 3 次軍事單位升級免付金幣，仍須符合原有科技與資源條件。</Text>
+      <Text>接下來 5 次軍事單位升級免付金幣，仍須符合原有科技與資源條件。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_MID">
-      <Text>接下來 3 次軍事單位升級免付金幣，仍須符合原有科技與資源條件。</Text>
+      <Text>接下來 5 次軍事單位升級免付金幣，仍須符合原有科技與資源條件。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_HELP_LATE">
-      <Text>接下來 3 次軍事單位升級免付金幣，仍須符合原有科技與資源條件。</Text>
+      <Text>接下來 5 次軍事單位升級免付金幣，仍須符合原有科技與資源條件。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_NAME">
       <Text>百家爭鳴</Text>
@@ -23672,16 +23672,16 @@
       <Text>搶到的奇觀才叫奇觀</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP">
-      <Text>獲得一名大工程師。首都建造世界奇觀時，生產力永久提高 25%。</Text>
+      <Text>獲得一名大工程師。己方城市建造世界奇觀時，生產力永久提高 25%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_EARLY">
-      <Text>獲得一名大工程師。首都建造世界奇觀時生產力 +25%。</Text>
+      <Text>獲得一名大工程師。己方城市建造世界奇觀時，生產力永久提高 25%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_MID">
-      <Text>獲得一名大工程師。首都建造世界奇觀時生產力 +25%。</Text>
+      <Text>獲得一名大工程師。己方城市建造世界奇觀時，生產力永久提高 25%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_HELP_LATE">
-      <Text>獲得一名大工程師。首都建造世界奇觀時生產力 +25%。</Text>
+      <Text>獲得一名大工程師。己方城市建造世界奇觀時，生產力永久提高 25%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_NAME">
       <Text>瘋狂科學家</Text>
@@ -24313,14 +24313,14 @@
     <Row Tag="TXT_KEY_CHM_S15_DETAIL_LATE">
       <Text>指定一支己方軍事單位，給予 20 點經驗。兩格內最近的另一支己方軍事單位自動獲得 10 點。即使沒有友軍在旁，指定單位仍可獲得全額經驗。</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_EARLY">
-      <Text>完好的牧場與營地 +1 生產力。</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_EARLY">
+      <Text>完好的牧場與營地 +1 生產力、+1 金幣。</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_MID">
-      <Text>完好的牧場與營地 +1 生產力。</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_MID">
+      <Text>完好的牧場與營地 +1 生產力、+1 金幣。</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_S16_DETAIL_LATE">
-      <Text>完好的牧場與營地 +1 生產力。</Text>
+    <Row Tag="TXT_KEY_CHM_G135_DETAIL_LATE">
+      <Text>完好的牧場與營地 +1 生產力、+1 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S17_DETAIL_EARLY">
       <Text>接下來 3 次以金幣購買單位或建築時，各返還價款的 15%，無金額上限。</Text>
@@ -24368,13 +24368,13 @@
       <Text>自選取日起，每過 7 回合獲得 50 金幣，最多 4 次，合計 200 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_EARLY">
-      <Text>儲備 100 金幣的單位升級折扣。未用完的額度可留待下次升級。</Text>
+      <Text>儲備 80 金幣的單位升級折扣。未用完的額度可留待下次升級。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_MID">
-      <Text>儲備 200 金幣的單位升級折扣。未用完的額度可留待下次升級。</Text>
+      <Text>儲備 160 金幣的單位升級折扣。未用完的額度可留待下次升級。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S22_DETAIL_LATE">
-      <Text>儲備 400 金幣的單位升級折扣。未用完的額度可留待下次升級。</Text>
+      <Text>儲備 320 金幣的單位升級折扣。未用完的額度可留待下次升級。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S23_DETAIL_EARLY">
       <Text>人口最多的兩座城市各儲存 8 點生產力，專供建造一般建築。只有一座城市時，兩份都歸該城。尚未建城時，兩份都留給首都。</Text>
@@ -24449,13 +24449,13 @@
       <Text>立即獲得與帝國上一回合常規科技產出等量的信仰值，最低 80 點、最高 190 點。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_EARLY">
-      <Text>在首都獲得一名工人。這名工人的移動力永久增加 1 點。</Text>
+      <Text>在首都獲得兩名工人。這兩名工人的移動力永久增加 1 點。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_MID">
-      <Text>在首都獲得一名工人。這名工人的移動力永久增加 1 點。</Text>
+      <Text>在首都獲得兩名工人。這兩名工人的移動力永久增加 1 點。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G01_DETAIL_LATE">
-      <Text>在首都獲得一名工人。這名工人的移動力永久增加 1 點。</Text>
+      <Text>在首都獲得兩名工人。這兩名工人的移動力永久增加 1 點。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G02_DETAIL_EARLY">
       <Text>獲得 2 名斥候（休休尼獲得探路者）。兩者均獲得探路者的「土語精通」晉升，可自行選擇古代遺跡獎勵。</Text>
@@ -24638,13 +24638,13 @@
       <Text>免費獲得目前能訓練、不需戰略資源且基礎戰鬥力最高的近戰或火器陸軍。該單位每消滅一支軍事單位，便獲得相當於對方基礎戰鬥力 50% 的金幣。贈送的部隊以 30 經驗值登場。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_EARLY">
-      <Text>選擇一個已接觸的城邦，對該城邦的影響力增加 50 點。此後贈送金幣給任何城邦時，獲得的影響力提高 35%。</Text>
+      <Text>選擇一個已接觸的城邦，對該城邦的影響力增加 90 點。此後贈送金幣給任何城邦時，獲得的影響力提高 35%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_MID">
-      <Text>選擇一個已接觸的城邦，對該城邦的影響力增加 50 點。此後贈送金幣給任何城邦時，獲得的影響力提高 35%。</Text>
+      <Text>選擇一個已接觸的城邦，對該城邦的影響力增加 90 點。此後贈送金幣給任何城邦時，獲得的影響力提高 35%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_LATE">
-      <Text>選擇一個已接觸的城邦，對該城邦的影響力增加 50 點。此後贈送金幣給任何城邦時，獲得的影響力提高 35%。</Text>
+      <Text>選擇一個已接觸的城邦，對該城邦的影響力增加 90 點。此後贈送金幣給任何城邦時，獲得的影響力提高 35%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_DETAIL_EARLY">
       <Text>獲得一名開拓者。下一座由你建立的城市免費獲得一座穀倉。</Text>
@@ -24719,13 +24719,13 @@
       <Text>森林地塊 +1 生產力。自動在首都附近種植 3 格森林，每少種一格獲得 25 金幣。地塊加成只限己方領土，城市中心除外。優先在距首都 3 格內最近的己方空地種植，略過有地貌、資源、改良、道路、單位或未完工程的地塊。尚無首都時，取得首都後種植。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_EARLY">
-      <Text>接下來 3 次軍事單位升級免付金幣，仍須符合原有科技與資源條件。</Text>
+      <Text>接下來 5 次軍事單位升級免付金幣，仍須符合原有科技與資源條件。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_MID">
-      <Text>接下來 3 次軍事單位升級免付金幣，仍須符合原有科技與資源條件。</Text>
+      <Text>接下來 5 次軍事單位升級免付金幣，仍須符合原有科技與資源條件。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G29_DETAIL_LATE">
-      <Text>接下來 3 次軍事單位升級免付金幣，仍須符合原有科技與資源條件。</Text>
+      <Text>接下來 5 次軍事單位升級免付金幣，仍須符合原有科技與資源條件。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G30_DETAIL_EARLY">
       <Text>立即獲得相當於帝國一回合產量的科技值，至少 12 點。此後每自行研發一項科技，獲得相當於其研究成本 8% 的文化值。</Text>
@@ -24782,13 +24782,13 @@
       <Text>泛濫平原以外的沙漠（含城市中心）+1 糧食、+1 生產力。你無法再建造佩特拉；已投入佩特拉的生產力等額退為金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_EARLY">
-      <Text>獲得一名大工程師。首都建造世界奇觀時，生產力永久提高 25%。</Text>
+      <Text>獲得一名大工程師。己方城市建造世界奇觀時，生產力永久提高 25%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_MID">
-      <Text>獲得一名大工程師。首都建造世界奇觀時，生產力永久提高 25%。</Text>
+      <Text>獲得一名大工程師。己方城市建造世界奇觀時，生產力永久提高 25%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P05_DETAIL_LATE">
-      <Text>獲得一名大工程師。首都建造世界奇觀時，生產力永久提高 25%。</Text>
+      <Text>獲得一名大工程師。己方城市建造世界奇觀時，生產力永久提高 25%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_EARLY">
       <Text>獲得一位大科學家。若用這位科學家推進科技，立即再獲得一位大科學家；此效果只觸發一次。境內學院地塊 +5 科技值。</Text>

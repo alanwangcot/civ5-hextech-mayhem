@@ -3,6 +3,7 @@
 #include "CvGameCoreDLLPCH.h"
 #include "../../native/expansion/ChmSilverGold.h"
 #include "../../native/prismatic/CHMPrismatic.h"
+#include "../../native/atlantis/Atlantis.h"
 
 int mealNotifications=0, mealNotifiedGold=0;
 void ChmEffects::ReportReward(const CvPlayer&,int card,RewardKind kind,int amount,int) {
@@ -12,7 +13,11 @@ void ChmEffects::ReportReward(const CvPlayer&,int card,RewardKind kind,int amoun
     }
 }
 
+// Moving units between walking and embarked uses the production BNW SDK.
+void ChmAtlantis::Refresh(CvPlayer&) {}
+
 namespace ChmSilverGold {
+    bool FreePromotion(const CvUnit&,bool) {return false;}
     int PlotYield(const CvPlot&,int,int,int,int) { return 0; }
     bool Implemented(int) { return false; }
     int ForestSight(const CvUnit&) {return 0;}

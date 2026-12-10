@@ -36,10 +36,15 @@ namespace ChmSilverGold {
         }
         case Archers:ChmEffects::QueueType(p,ChmEffects::CivilizationUnit(p,"UNITCLASS_ARCHER"),NO_PROMOTION,c.aux);break;
         case CoastGuard: {
-            CvUnit* u=deploy(p,ChmEffects::CivilizationUnit(p,"UNITCLASS_TRIREME"),firstCity(p,true));
-            if(!u) return;
-            c.target=u->GetID();
-            ChmEffects::ReportReward(p,c.card,ChmEffects::RewardUnit,1,u->getUnitType());
+            // Two Triremes, each with one free promotion of the player's choice.
+            const int trireme=ChmEffects::CivilizationUnit(p,"UNITCLASS_TRIREME");
+            for(int i=0;i<2;++i) {
+                CvUnit* u=deploy(p,trireme,firstCity(p,true));
+                if(!u) break;
+                c.usedTargets.push_back(u->GetID());u->testPromotionReady();
+            }
+            if(c.usedTargets.empty()) return;
+            ChmEffects::ReportReward(p,c.card,ChmEffects::RewardUnit,(int)c.usedTargets.size(),trireme);
             break;
         }
         case Legion:
@@ -69,6 +74,17 @@ namespace ChmSilverGold {
         }
         c.charges=0;
     }
+    bool FreePromotion(const CvUnit& u,bool spend) {
+        Owned* c=held(u.getOwner(),CoastGuard);if(!c) return false;
+        std::vector<int>::iterator it=std::find(c->usedTargets.begin(),c->usedTargets.end(),u.GetID());
+        if(it==c->usedTargets.end()) return false;
+        if(spend) c->usedTargets.erase(it);
+        return true;
+    }
+    // G34 trains Minutemen in place of the ordinary Musketman. A civilization's own Musketman replacement stays.
+    int ReplaceUnit(const CvPlayer& p,int unit) {
+        return unit==type("UNIT_MUSKETMAN") && held(p.GetID(),America) ? type("UNIT_AMERICAN_MINUTEMAN") : unit;
+    }
     bool CrossMountains(const CvPlayer& p) {
         Owned* c=held(p.GetID(),Alps);return c && (c->aux || p.getGreatGeneralsCreated()>0);
     }
@@ -77,10 +93,6 @@ namespace ChmSilverGold {
     }
     int Defense(const CvUnit& u,const CvPlot* pl) {
         if(!pl) pl=u.plot();if(!pl) return 0;
-        if(u.getDomainType()==DOMAIN_SEA) {
-            Owned* c=held(u.getOwner(),CoastGuard);
-            return c && c->target==u.GetID() && pl->isWater() && pl->getOwner()==u.getOwner()?15:0;
-        }
         if(!landArmy(u)) return 0;
         int n=held(u.getOwner(),HillGuard) && pl->isHills()?10:0;
         if(held(u.getOwner(),Iron) && pl->getOwner()==u.getOwner() && u.getUnitInfo().GetResourceQuantityRequirement((ResourceTypes)type("RESOURCE_IRON"))>0) n+=10;

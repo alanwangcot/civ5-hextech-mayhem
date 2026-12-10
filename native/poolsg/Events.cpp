@@ -7,7 +7,7 @@ namespace ChmPoolSG
         CvPlayer& p=GET_PLAYER(c.getOwner());int id=p.GetID();
         CvBuildingEntry* info=GC.getBuildingInfo((BuildingTypes)b);
         if(isWorldWonderClass(info->GetBuildingClassInfo()))for(int i=0;i<MAX_MAJOR_CIVS;++i){
-            CvPlayer& o=GET_PLAYER((PlayerTypes)i);if(o.isAlive() && Has(i,News))o.changeJONSCulture(amount(25));}
+            CvPlayer& o=GET_PLAYER((PlayerTypes)i);Owned* news=held(i,News);if(o.isAlive() && news && news->aux<6){++news->aux;o.changeJONSCulture(amount(25));}}
         Owned* s=held(id,Archive);if(s && s->charges && isNationalWonderClass(info->GetBuildingClassInfo())){s->charges=0;science(p,amount(30));}
         s=held(id,Library);if(s && info->GetBuildingClassType()==type("BUILDINGCLASS_LIBRARY") && cityFirst(*s,c))science(p,amount(20));
         if(!organic(c,b))return;
@@ -20,7 +20,8 @@ namespace ChmPoolSG
         if(Has(id,Lunch) && u->getUnitClassType()==type("UNITCLASS_SETTLER"))c.changeFood(amount(15));
         if(!isMilitary(*u))return;
         Owned* s=held(id,Collection);if(s && first(*s,u->getUnitClassType()))p.changeJONSCulture(amount(8));
-        s=held(id,FirstPromote);if(s && cityFirst(*s,c)){s->usedTargets.push_back(u->GetID());u->testPromotionReady();}
+        // P139: every military unit trained after the pick may take one free promotion.
+        s=held(id,FirstPromote);if(s){s->usedTargets.push_back(u->GetID());u->testPromotionReady();}
         if(!landArmy(*u))return;
         s=held(id,Medic);if(s && s->charges && c.isCapital()){--s->charges;u->setHasPromotion((PromotionTypes)type("PROMOTION_MEDIC"),true);u->changeExperience(10);}
         CvUnit* g=c.GetGarrisonedUnit();if(g && g!=u && Has(id,Mentor)){u->changeExperience(6);g->changeExperience(2);}
@@ -54,7 +55,7 @@ namespace ChmPoolSG
     }
     void Growth(CvCity& c) {
         CvPlayer& p=GET_PLAYER(c.getOwner());
-        if(Has(p.GetID(),Child) && smallest(p,false)==&c){c.changeFood(amount(10));c.ChangeJONSCultureStored(amount(10));p.changeJONSCulture(amount(10));}
+        if(Has(p.GetID(),Child) && smallest(p,false)==&c){c.changeFood(amount(10));c.ChangeJONSCultureStored(amount(5));p.changeJONSCulture(amount(5));}
     }
     void Pillaged(CvUnit& u,CvPlot& pl) {
         if(pl.getOwner()==NO_PLAYER || !GET_TEAM(u.getTeam()).isAtWar(pl.getTeam()) || pl.getImprovementType()==NO_IMPROVEMENT || pl.IsImprovementPillaged())return;
@@ -65,9 +66,7 @@ namespace ChmPoolSG
     void Improved(CvUnit& u,CvPlot& pl) {
         CvPlayer& p=GET_PLAYER(u.getOwner());Owned* s=held(p.GetID(),Worker);
         if(!s || u.getUnitClassType()!=type("UNITCLASS_WORKER") || !first(*s,pl.GetPlotIndex()))return;
-        science(p,amount(6));CvCity* c=pl.getWorkingCity();
-        if(!c || c->getOwner()!=p.GetID() || !c->GetCityCitizens()->IsWorkingPlot(&pl))c=ChmSilverGold::nearest(p,pl,NULL);
-        if(c)c->changeFood(amount(6));else s->aux+=amount(6);
+        science(p,amount(3));p.changeJONSCulture(amount(3));
     }
     // G134 pays 150% of BNW's Forest chop at this plot to the city that receives
     // the chop Production, provided that city belongs to the builder.
@@ -154,12 +153,11 @@ namespace ChmPoolSG
             }
         }
     }
-    void Moved(CvUnit& u) {
-        Owned* s=held(u.getOwner(),CityHeal);if(!s || !landArmy(u) || !u.plot() || !u.plot()->isCity() ||
-                u.plot()->getOwner()!=u.getOwner() || !u.getDamage())return;
-        int plot=u.plot()->GetPlotIndex(),founded=u.plot()->getPlotCity()->getGameTurnFounded();
-        for(size_t i=0;i+2<s->usedTargets.size();i+=3)if(s->usedTargets[i]==u.GetID() && s->usedTargets[i+1]==plot && s->usedTargets[i+2]==founded)return;
-        s->usedTargets.push_back(u.GetID());s->usedTargets.push_back(plot);s->usedTargets.push_back(founded);u.changeDamage(-35);
+    void Moved(CvUnit& u,const CvPlot& from) {
+        Owned* s=held(u.getOwner(),CityHeal);if(!s || !landArmy(u) || !u.plot() || u.plot()->getOwner()!=u.getOwner() ||
+                from.getOwner()==u.getOwner() || !u.getDamage())return;
+        int& healed=s->cityCredits[u.GetID()];if(healed==now()+1)return;
+        healed=now()+1;u.changeDamage(-35);
     }
     void Scrap(CvUnit& u) {
         Owned* s=held(u.getOwner(),Swords);
@@ -169,13 +167,21 @@ namespace ChmPoolSG
     }
     void SpawnGreat(CvCity& c,int specialist) {
         if(Has(c.getOwner(),Office)){c.ChangeJONSCultureStored(amount(30));GET_PLAYER(c.getOwner()).changeJONSCulture(amount(30));}
-        if(!Has(c.getOwner(),Joint))return;
+    }
+    // G123: every Great Scientist, Engineer or Merchant you gain, natural or free, feeds the other two types
+    // in the city where it appears, or in your capital when it appears outside a city of yours.
+    void JointGreat(CvUnit& u) {
+        if(!Has(u.getOwner(),Joint) || !u.plot())return;
+        const int classes[]={type("UNITCLASS_SCIENTIST"),type("UNITCLASS_ENGINEER"),type("UNITCLASS_MERCHANT")};
         const int specs[]={type("SPECIALIST_SCIENTIST"),type("SPECIALIST_ENGINEER"),type("SPECIALIST_MERCHANT")};
-        if(specialist!=specs[0] && specialist!=specs[1] && specialist!=specs[2])return;
-        for(int i=0;i<3;++i)if(specs[i]!=specialist)c.GetCityCitizens()->ChangeSpecialistGreatPersonProgressTimes100((SpecialistTypes)specs[i],100*amount(30));
+        int kind=-1;for(int i=0;i<3;++i)if(u.getUnitClassType()==classes[i])kind=i;
+        if(kind<0)return;
+        CvCity* c=u.plot()->getPlotCity();
+        if(!c || c->getOwner()!=u.getOwner())c=GET_PLAYER(u.getOwner()).getCapitalCity();
+        if(!c)return;
+        for(int i=0;i<3;++i)if(i!=kind)c->GetCityCitizens()->ChangeSpecialistGreatPersonProgressTimes100((SpecialistTypes)specs[i],100*amount(30));
     }
     void Tech(CvPlayer& p,int tech) {
-        Owned* focus=held(p.GetID(),PalaceFocus);if(focus)focus->charges=1;
         if(!Has(p.GetID(),Footnote))return;
         CvTeamTechs* tt=GET_TEAM(p.getTeam()).GetTeamTechs();
         int add=8*p.GetPlayerTechs()->GetResearchCost((TechTypes)tech)/100;
@@ -186,24 +192,15 @@ namespace ChmPoolSG
             for(int j=0;j<GC.getNUM_OR_TECH_PREREQS();++j){int k=e->GetPrereqOrTechs(j);if(k==tech)ourOr=true;else if(k!=NO_TECH && tt->HasTech((TechTypes)k))otherOr=true;}
             if(required || (ourOr && !otherOr)){int q=std::min(add,p.GetPlayerTechs()->GetResearchCost(t)-tt->GetResearchProgress(t)-1);if(q>0)tt->ChangeResearchProgress(t,q,p.GetID());}}
     }
-    void Adopted(CvPlayer& p){Owned* s=held(p.GetID(),PalaceFocus);if(s)s->charges=1;}
     void Spent(CvPlayer& p){Owned* s=held(p.GetID(),SaveGold);if(s)s->lastTurn=now();}
-    // S123 Fox Apostles. The unit is a Longswordsman with a Missionary's FaithCost, charges and
-    // strength, so BNW prices it and fills its religion like a Missionary bought in that city.
+    // S123 Fox Apostles. The unit is a Longswordsman with its own FaithCost and a Missionary's charges
+    // and strength, so BNW prices it and fills its religion like a Missionary bought in that city.
     bool Apostle(int unit) {return unit!=NO_UNIT && unit==type("UNIT_CHM_FOX_APOSTLE");}
     static int sword(const CvPlayer& p) {return p.getCivilizationInfo().getCivilizationUnits(type("UNITCLASS_LONGSWORDSMAN"));}
-    int ApostleGold(CvCity& c) {
-        const int unit=sword(GET_PLAYER(c.getOwner())),step=GC.getGOLD_PURCHASE_VISIBLE_DIVISOR();
-        return unit==NO_UNIT ? -1 : c.GetPurchaseCost((UnitTypes)unit)/2/step*step;
+    bool CanBuyApostle(CvCity& c,int yield,bool testTrainable) {
+        return yield==YIELD_FAITH && Has(c.getOwner(),Apostles) &&
+            c.canTrain((UnitTypes)type("UNIT_CHM_FOX_APOSTLE"),false,!testTrainable,true,true);
     }
-    bool CanBuyApostle(CvCity& c,int yield,bool testCost,bool testTrainable) {
-        CvPlayer& p=GET_PLAYER(c.getOwner());
-        if(yield!=YIELD_FAITH || !Has(p.GetID(),Apostles) ||
-           !c.canTrain((UnitTypes)type("UNIT_CHM_FOX_APOSTLE"),false,!testTrainable,true,true)) return false;
-        const int gold=ApostleGold(c);
-        return gold>0 && (!testCost || p.GetTreasury()->GetGold()>=gold);
-    }
-    void PayApostle(CvCity& c) {CvPlayer& p=GET_PLAYER(c.getOwner());p.GetTreasury()->ChangeGold(-ApostleGold(c));Spent(p);}
     // Upgrades cost what a Longswordsman's would.
     int UpgradeFrom(const CvPlayer& p,int unit) {return Apostle(unit) ? sword(p) : unit;}
     // A Fox Apostle outlives its preaching: after its last spread, or when rival territory wears
@@ -233,10 +230,10 @@ namespace ChmPoolSG
     }
     void EndTurn(CvPlayer& p) {
         Owned* s=held(p.GetID(),SaveGold);CvCity* cap=p.getCapitalCity();
-        if(s && cap && s->lastTurn!=now() && s->aux!=now()+1){s->aux=now()+1;ChmCities::GrantProduction(*cap,std::min(15,3*p.getNumCities()));}
+        if(s && cap && s->lastTurn!=now() && s->aux!=now()+1){s->aux=now()+1;ChmCities::GrantProduction(*cap,std::min(10,2*p.getNumCities()));}
         s=held(p.GetID(),Masters);if(cap && s && s->target>=1 && s->target<=3){
             int jobs[]={type("SPECIALIST_SCIENTIST"),type("SPECIALIST_ENGINEER"),type("SPECIALIST_MERCHANT")};
-            cap->GetCityCitizens()->ChangeSpecialistGreatPersonProgressTimes100((SpecialistTypes)jobs[s->target-1],200);}
+            cap->GetCityCitizens()->ChangeSpecialistGreatPersonProgressTimes100((SpecialistTypes)jobs[s->target-1],300);}
     }
     void TileSight(CvPlot& pl,int owner,bool add) {
         if(owner==NO_PLAYER || !Has(owner,Watch))return;
@@ -250,13 +247,18 @@ namespace ChmPoolSG
         if(c)c->ChangeJONSCultureStored(n);
         else source.cityCredits[-1-(int)p.GetID()]+=n;
     }
+    // G111 pays per meeting 7/(rivals) of its amounts, so meeting everyone pays as in an 8-civilization game.
+    static int contactAmount(int quick) {
+        const int rivals=std::max(1,GC.getGame().countMajorCivsEverAlive()-1);
+        return (amount(quick)*7+rivals/2)/rivals;
+    }
     void updateContacts(CvPlayer& p) {
         Owned* e=held(p.GetID(),Postcards);Owned* m=held(p.GetID(),Meet);
         if(!e && !m)return;
         for(int i=0;i<MAX_MAJOR_CIVS;++i){CvPlayer& o=GET_PLAYER((PlayerTypes)i);if(!o.isAlive() || o.getTeam()==p.getTeam())continue;
             if(e && GET_TEAM(p.getTeam()).HasEmbassyAtTeam(o.getTeam()) && first(*e,i))science(p,amount(18));
             if(m && GET_TEAM(p.getTeam()).isHasMet(o.getTeam()) && first(*m,i)){
-                cash(p,amount(20));cash(o,amount(20));contactCulture(p,amount(15),*m);contactCulture(o,amount(15),*m);}
+                cash(p,contactAmount(20));contactCulture(p,contactAmount(15),*m);science(p,contactAmount(15));}
         }
     }
     void Embassy(int t) {for(int i=0;i<MAX_MAJOR_CIVS;++i){CvPlayer& p=GET_PLAYER((PlayerTypes)i);if(p.isAlive() && p.getTeam()==t)updateContacts(p);}}
@@ -269,7 +271,8 @@ namespace ChmPoolSG
             contactCulture(p,amount(40),*s);}
     }
     void DraftLocked(int player,int round,int slots) {
-        Owned* s=held(player,DraftGold);if(!s || !first(*s,round))return;
+        // G96 pays for the hand it was taken from and the next two drafts.
+        Owned* s=held(player,DraftGold);if(!s || s->usedTargets.size()>=3 || !first(*s,round))return;
         const int scheduled=GC.getGame().GetChmEngine().draft().turnOf(round);
         cash(GET_PLAYER((PlayerTypes)player),slots*(amount(30)+scheduled/2));
     }

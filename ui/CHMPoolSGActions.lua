@@ -6,7 +6,6 @@ local A=CHMPoolSGActions
 local prompts={
  [482]={L("Withdraw unit","撤回部隊"),L("Choose a land military unit at 30 HP or less to pay for its withdrawal to the nearest friendly city.","點選生命值不高於 30 的己方陸軍，支付金幣撤至最近的己方城市。")},
  [486]={L("Mark a tile","標記地格"),L("Choose up to three owned land tiles outside city centers. At a new era, your first new mark replaces the previous list.","最多可標記 3 格市民能工作的己方陸地，市中心除外。進入新時代後，新標記會取代上一輪的名單。")},
- [495]={L("Set Palace yield","指定宮殿產出"),L("Choose Science or Culture. You may switch again after researching a technology or adopting a policy.","選擇科研或文化。完成科技或採納政策後可再改選。")},
  [498]={L("Move the Palace","遷都"),L("Choose the city that will receive the Palace and its yields. Your original capital still counts for Domination Victory.","點選新的宮殿所在城市。征服勝利仍按原始首都判定。")},
  [506]={L("Buy a fourth-ring tile","購買第四環地格"),L("Choose an unowned tile four hexes from a city and adjoining that city’s territory. The usual Gold price applies.","點選距己方城市 4 格、與該城領土相鄰的無主地格，支付正常購地價。")},
  [510]={L("Choose a Great Person","指定偉人"),L("Choose the type of Great Person points the capital generates. You may switch in a new era.","選擇首都累積的偉人點數種類。進入新時代可改選。")},
@@ -57,8 +56,6 @@ function A.Draw(card,actor,addTarget,use,mapPick)
     row(index,0,item.city:GetName().." ("..item.x..", "..item.y..")",{compare="[ICON_GOLD] "..item.price})
    end
   end
- elseif card==495 then
-  row(-1,1,L("Science","科研"));row(-1,2,L("Culture","文化"))
  elseif card==498 then
   for c in p:Cities() do row(c:GetID(),0,c:GetName()) end
  elseif card==510 then

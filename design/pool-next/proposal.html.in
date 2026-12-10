@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>海克斯扩池提案 · 快速 PVP</title>
+<style>
+:root{color-scheme:dark;font-family:"Microsoft YaHei UI","Microsoft JhengHei","Segoe UI",sans-serif;background:#11181d;color:#f1efe6;--muted:#bac9c7;--line:#38464a}*{box-sizing:border-box}body{max-width:1180px;margin:auto;padding:36px clamp(16px,4vw,56px) 64px}h1{font-size:clamp(1.7rem,4vw,3rem);line-height:1.16;letter-spacing:.02em;margin:.5em 0}h2{font-size:1.35rem;margin:1.8em 0 .65em}h3{margin:.4em 0;color:#fff}p,li{line-height:1.65}p{margin:.5em 0}.sub,small,.muted{color:var(--muted)}a{color:#8cdbcf}button,select,input,textarea{font:inherit;color:inherit;background:#19252a;border:1px solid #5d706f;border-radius:5px;padding:.44rem .6rem}button,select,summary{cursor:pointer}button:hover,button:focus,summary:focus{border-color:#94dbc4}textarea{width:100%;resize:vertical}.controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:14px 0}.controls label{display:flex;align-items:center;gap:5px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:7px;text-align:center;border-bottom:1px solid var(--line)}th{color:#d4e6df}td b{color:#fff}details{margin:.6rem 0}summary{color:#b4dbc9}article{border:1px solid var(--line);border-left:4px solid var(--accent);padding:15px 17px;border-radius:6px;background:#182126;overflow-wrap:anywhere}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:12px}.grade{font-size:.84rem;font-weight:650;color:var(--accent)}.S{--accent:#c0ced7}.G{--accent:#f0c66d}.P{--accent:#d7aaf4}.en{color:#bfcdcf;font-size:.92rem}.box{padding:.7rem 1rem;background:#1a252a;border-radius:6px}.caption{font-size:.87rem}footer{padding-top:28px}input[type=search]{width:min(16rem,100%)}@media(max-width:600px){body{padding-top:15px}td,th{font-size:.84rem;padding:5px}.controls{gap:6px}}
+</style>
+<main><header><div class="sub">Hextech Mayhem / BNW · 快速速度</div><h1>海克斯扩池提案</h1><p id="lead"></p><p>目标对局是每人独立队伍、常按地图两侧结盟交战的快速 PVP。卡片列出繁中和英文游戏文案。回合用实际发牌点表示，此核算表以快速为基准。切换游戏速度、查看换算后的卡文或留下正式评语，请进入<a href="Hextech%20Mayhem%20-%20Augment%20Review.html">卡片评审页</a>。</p></header>
+<h2>每一轮能抽到多少张？</h2>
+<p>下表按最不利文明处理：所有专属牌和可能因原文明冲突而排除的牌一律不计。再去掉依赖城邦、野蛮人、核武、海岸、宗教开关、特定奇观或地图资格的牌；T0 可在建城后兑现的通用牌可以计入。原池按 Alpha 22 实际轮次资格计算。</p>
+<div class="scroll"><table><thead><tr><th rowspan="2">发牌回合</th><th colspan="3">白銀</th><th colspan="3">黃金</th><th colspan="3">棱彩</th></tr><tr id="keys"></tr></thead><tbody id="audit"></tbody></table></div>
+<p class="caption">「原池」是保守计数；「扩后」是原池加上提案中合格通用牌；「余量」另扣本局以前同档每轮最多 6 张已见牌，以及后续每轮 1 张预留。举例：全棱彩局 T130 前七轮最多看过 42 张棱彩。质变、魔盒或开发面板额外授予的牌须再扣除。单人改种子读档只按当前存档保留的已见记录计算。</p>
+<details><summary>查看核算范围与尚待验证的玩法</summary>
+<p>表中数量按可供抽取的不同牌计数；每次初始发牌仍为三张。原池扣除了所有带 NativeCiv、城邦、野蛮人、核武标记的条目，还额外扣除了 <span id="omitted"></span>。这些扣减刻意偏保守，例如已满足条件的玩家实战可能多出几张。新提案的单人限定牌、15 张文明专属、仅宗教/城邦/核武/特定文明可用的通用点子，以及标为「需原型验证」的附件机制也不计入。常规同档抽取每轮三张且每槽最多刷新一次。最初三轮至少一轮棱彩，因此 T130 前白银和黄金各最多出现六轮。</p>
+<p>「扩后」按资格而非战术价值计数。某张永久效果可能要建成城市、训练单位、采用政策或开战后才第一次触发。如换牌或额外授予实际消耗数超过了正常抽取模型，实局应读取该玩家的已见记录重算余量。</p>
+</details>
+<h2>文明专属怎么发？</h2>
+<p>建议每张通用牌权重 1，本文明专属牌权重 3。先沿用全场的本轮品级，再在该席合格、未见的牌中按权重无放回抽取。刷新也用相同规则。其他文明的专属牌权重为 0，永远不进入该席牌池。只提高对应文明看到自己强化的机会，全场各轮的品级概率照旧。现役规则的 NativeCiv 字段用于排除原文明；实现这些新专属时另设仅限指定文明的资格。</p>
+<p>例如，本轮有 50 张合格通用牌和 1 张本文明专属，三张初始候选中看到这张专属的机会约为 16.3%；等权时是 5.9%。每张专属仍然每局最多出现一次。若去重或为后轮预留改变了可抽集合，以实际余池为准。</p>
+<details><summary>实现与试玩时要守住的边界</summary>
+<ul><li>原版赠兵和特色替换沿用受赠文明的兵种表；点名的外国特色兵按卡面发。尚无城市时，需要城市落地的奖励等到首城。奖励不抬高正常获得伟人、政策和黄金时代的门槛。</li>
+<li>质变的随机奖励、魔盒替换都遵守持有者文明、当前回合、局内开关与已见名单。随机发放排除质变三牌、魔盒、掀桌及同手另外两张候选，避免递归与强制替玩家作高风险决定。先算齐可发目标才进池。奖励直接结算且公开，其他候选仍私有。质变本身作为已消耗的牌记入历史，随机奖励单列持有；魔盒只按实际生效的奖牌计数，不把已经消耗的质变外壳再换一次。</li>
+<li>魔盒和掀桌需要按卡记录“移除后停止什么”。已结算的金币、兵种、伟人、地图改造和已完成建筑留在世界上。可撤销的晋升、持续加成和未使用次数要按来源处理，两个来源授予同一能力时保留另一来源。魔盒锁左视为开盒时已经支付的代价。掀桌的预览要显示这次究竟能取消什么。</li>
+<li>铁幕按受保护单位拦截伤害，单挑按伤害来源裁决，要覆盖城轰、反伤、溅射、空战、核爆及进城判定。给铁幕一次多选确认，单挑一次选择对手；这几张主动牌需要给 AI 明确的使用规则。现版 AI 在回合结束时从左向右领取首张可选牌。直接奖励和被动效果走共用逻辑；需要指定目标的新牌另配 AI 目标选择。</li>
+<li>拔线托管只在神级持续加成、外交决策和三回合后交还席位都能在联机读档重现后启用。首都白雾必须按观察者处理；奇观进度通知只发给持卡人。信息显示可以对玩家隐藏，客户端本地缓存并不能向有意查看同步数据的人保密。</li>
+<li>暹罗按上一回合首都产出取快照；白银信仰转换、棱彩科研转文化按同一回合的固定顺序各算一次，避免循环。自爆人启用期间抑制经常性四类入账，不能靠转换绕开。德国永久 +2 移动、奥地利每位在职专家 +10 科研、暹罗多份宣友和单挑的单向保护，均保留原提议强度，列为首批对局观察项。</li>
+</ul><p>参考了 Riot 对潘朵拉魔盒的官方说明。本提案的强制锁左、可见历史与随机奖池是五代对局规则。<a href="https://www.leagueoflegends.com/en-gb/news/game-updates/patch-25-24-notes/">Riot 25.24 补丁说明</a></p>
+</details>
+<h2>候选卡册</h2>
+<div class="controls"><label>品级 <select id="tier"><option value="">全部</option><option value="S">白銀</option><option value="G">黃金</option><option value="P">棱彩</option></select></label><label>来源 <select id="origin"><option value="">全部</option><option>文明专属</option><option>附件通用</option><option>原创通用</option></select></label><label>回合 <select id="turn"><option value="">全部</option></select></label><label>查找 <input id="q" type="search" placeholder="卡号、文明、名字或效果"></label><button id="export">导出本页评语</button></div><p id="status" class="sub" aria-live="polite"></p><div class="cards" id="cards"></div>
+<footer class="sub">评语自动保存在当前浏览器中；导出可保留一份独立 JSON。本页是新卡设计稿，现役图鉴和游戏内卡池使用各自的版本。</footer></main>
+<script id="data" type="application/json">__PROPOSAL__</script>
+<script>
+const D=JSON.parse(document.querySelector('#data').textContent),$=id=>document.getElementById(id),tier={S:'白銀',G:'黃金',P:'棱彩'},key='chm-pvp-pool-proposal-v1';
+const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n};
+const civNames={'奧地利':'奥地利 Austria','亞述':'亚述 Assyria','巴西':'Brazil','法國':'法国 France','德國':'德国 Germany','易洛魁':'Iroquois','日本':'Japan','摩洛哥':'Morocco','荷蘭':'荷兰 Netherlands Dutch','鄂圖曼':'奥斯曼 奥斯曼土耳其 Ottoman','葡萄牙':'Portugal','暹羅':'暹罗 Siam','桑海':'Songhai','瑞典':'Sweden','威尼斯':'Venice'};
+const es=D.cards,live=Object.values(D.counts).reduce((s,a)=>s+a[0],0),tot=es.length+live; let notes={};try{notes=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+$('lead').textContent='现役 '+live+' 张，加上本次 '+es.length+' 张候选，合计 '+tot+' 张。'+Object.keys(tier).map(t=>tier[t]+' '+D.counts[t][0]+' → '+(D.counts[t][0]+D.counts[t][1])).join('　');
+$('omitted').textContent=D.omit.join('、');for(let j=0;j<3;j++)for(const k of ['原池','扩后','余量'])$('keys').append(el('th',k));
+D.turns.forEach((turn,i)=>{const opt=el('option','T'+turn);opt.value=i;$('turn').append(opt);const tr=el('tr');tr.append(el('th','T'+turn));D.audit[i].forEach(v=>{for(const k of [0,2,3])tr.append(el('td',v[k]))});$('audit').append(tr)});
+function render(){const tag=$('tier').value,o=$('origin').value,turn=$('turn').value,term=$('q').value.trim().toLowerCase();const cards=es.filter(c=>(!tag||c.t===tag)&&(!o||c.origin===o)&&(turn===''||c.mask&(1<<Number(turn)))&&[c.code,c.en,c.zh,c.ent,c.zht,c.civ,civNames[c.civ],c.note].join(' ').toLowerCase().includes(term));
+$('status').textContent='显示 '+cards.length+' / '+es.length+' 张';const list=$('cards');list.replaceChildren();
+for(const c of cards){const a=el('article',undefined,c.t),head=el('div',c.code+' · '+tier[c.t]+' · '+(c.civ||c.origin),'grade');a.append(head,el('h3',c.zh),el('div',c.en,'en'),el('p',c.zht),el('p',c.ent,'en'));
+const turns=c.mask===255?'全部八轮':D.turns.filter((_,i)=>c.mask&(1<<i)).map(t=>'T'+t).join(' / ');a.append(el('small',turns+(c.gate&&c.gate!=='通用'?' · '+c.gate:'')));
+if(c.note){const d=el('details');d.append(el('summary','设计口径'),el('p',c.note,'caption'));a.append(d)}
+const d=el('details');d.open=!!notes[c.code];d.append(el('summary','评语'));const inp=el('textarea');inp.rows=2;inp.setAttribute('aria-label',c.code+' 评语');inp.placeholder='改动、加强、削弱或删除意见';inp.value=notes[c.code]||'';inp.oninput=()=>{if(inp.value)notes[c.code]=inp.value;else delete notes[c.code];try{localStorage.setItem(key,JSON.stringify(notes))}catch(e){$('status').textContent='浏览器未保存评语，请导出备份。'}};d.append(inp);a.append(d);list.append(a)}}
+for(const id of ['tier','origin','turn','q'])$(id).addEventListener('input',render);
+$('export').onclick=()=>{const data=es.filter(c=>notes[c.code]).map(c=>({code:c.code,name:c.zh,comment:notes[c.code]}));const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=el('a');a.href=u;a.download='CHM-扩池提案评语.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};render();
+</script></html>

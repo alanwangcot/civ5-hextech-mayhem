@@ -13,6 +13,7 @@
 #include "CvTechClasses.h"
 #include "CvDiplomacyAI.h"
 #include "CvTreasury.h"
+#include "CvBarbarians.h"
 
 namespace ChmSpecials
 {
@@ -28,7 +29,42 @@ namespace ChmSpecials
     }
     bool Implemented(int card)
     {
-        return card==Pyramid || card==Gift || card==Longbow || card==Terrace || card==Airlift;
+        return card==Pyramid || card==Gift || card==Longbow || card==Terrace || card==Airlift || card==BarbarianCamp;
+    }
+
+    int CampCooldown(const Owned& c)
+    {
+        return c.lastTurn<0 ? 0 : std::max(0, c.lastTurn+15-GC.getGame().getGameTurn());
+    }
+
+    static bool canPlaceCamp(const CvPlayer& player, int target)
+    {
+        CvGame& game=GC.getGame();
+        if(game.isOption(GAMEOPTION_NO_BARBARIANS) || game.GetBarbarianCampImprovementType()==NO_IMPROVEMENT ||
+           target<0 || target>=GC.getMap().numPlots()) return false;
+        const CvPlot& plot=*GC.getMap().plotByIndex(target);
+        if(!plot.isRevealed(player.getTeam()) || plot.isWater() || plot.isMountain() || plot.isImpassable() ||
+           plot.isCity() || plot.getOwner()!=NO_PLAYER || plot.getNumUnits()!=0 ||
+           plot.getResourceType()!=NO_RESOURCE || plot.getImprovementType()!=NO_IMPROVEMENT) return false;
+        return plot.getFeatureType()==NO_FEATURE || !GC.getFeatureInfo(plot.getFeatureType())->isNoImprovement();
+    }
+
+    static bool placeCamp(CvPlot& plot)
+    {
+        static const char* const defenders[]={
+            "UNITCLASS_WARRIOR", "UNITCLASS_SWORDSMAN", "UNITCLASS_PIKEMAN", "UNITCLASS_MUSKETMAN",
+            "UNITCLASS_RIFLEMAN", "UNITCLASS_INFANTRY", "UNITCLASS_MARINE", "UNITCLASS_XCOM_SQUAD"
+        };
+        CvPlayer& barbarians=GET_PLAYER(BARBARIAN_PLAYER);
+        const int era=GC.getGame().getCurrentEra();
+        if(era<0 || era>=int(sizeof(defenders)/sizeof(defenders[0]))) return false;
+        const UnitTypes unit=(UnitTypes)ChmEffects::CivilizationUnit(barbarians,defenders[era]);
+        if(unit==NO_UNIT) return false;
+        CvUnit* defender=barbarians.initUnit(unit,plot.getX(),plot.getY(),UNITAI_DEFENSE,NO_DIRECTION,true);
+        if(!defender) return false;
+        defender->finishMoves();
+        CvBarbarians::PlaceCamp(&plot);
+        return true;
     }
 
     bool CanBorrowUnit(const CvPlayer& p,int unit)
@@ -215,6 +251,7 @@ namespace ChmSpecials
         if(card==SupplyBox && field==0) return std::abs(c->aux);
         if(card==82 && field==0) return c->aux-1;
         if(card==Gift && field==0) return c->aux-1;
+        if(card==BarbarianCamp && field==0) return CampCooldown(*c);
         if(card==Airlift)
         {
             if(field==0) return c->target;
@@ -354,6 +391,7 @@ namespace ChmSpecials
             break;
         case Gift: c.charges=val(c,"Grants"); break;
         case Airlift: c.charges=val(c,"Charges"); break;
+        case BarbarianCamp: c.charges=1; break;
         }
     }
     bool CanUse(CvPlayer& p,const Owned& c,int target,int option)
@@ -361,6 +399,7 @@ namespace ChmSpecials
         if(c.charges<=0) return false;
         switch(c.card)
         {
+        case BarbarianCamp: return option==0 && CampCooldown(c)==0 && canPlaceCamp(p,target);
         case Gift:
         {
             if(option==-2) return c.aux!=0;
@@ -392,6 +431,10 @@ namespace ChmSpecials
         if(!CanUse(p,c,target,option)) return false;
         switch(c.card)
         {
+        case BarbarianCamp:
+            if(!placeCamp(*GC.getMap().plotByIndex(target))) return false;
+            c.lastTurn=GC.getGame().getGameTurn();
+            return true;
         case Gift:
             if(option==-2) { c.aux=0; return true; }
             if(option>=0) { c.aux=option+1; return true; }

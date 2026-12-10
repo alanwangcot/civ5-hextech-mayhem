@@ -1,8 +1,10 @@
 using System;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
 
 namespace ChmLauncher
 {
@@ -16,14 +18,45 @@ namespace ChmLauncher
         private static readonly string[] CategoryNames = {
             "全部效果分类", "经济与生产", "城市与地块", "科研与文化", "军事与机动", "外交与探索", "其他"
         };
+        // BNW research and training percentages, which are equal at every speed.
+        public static readonly string[] SpeedNames = { "快速速度", "标准速度", "史诗速度", "马拉松速度" };
+        public static readonly int[] SpeedPercents = { 67, 100, 150, 300 };
+        private static readonly Regex SpeedToken = new Regex(@"\{(?:q(\d+)x(\d+)|faith(\d+)|duelTurns|nuclearTurn)\}");
         public string buildId { get; set; }
         public int iconSize { get; set; }
+        public int[] roundTurns { get; set; }
         public Card[] cards { get; set; }
         internal Image Icons { get; private set; }
+        // Catalogs with round turns also carry the speed tokens. Earlier ones hold Quick-speed text only.
+        internal bool HasSpeeds { get { return roundTurns != null && roundTurns.Length > 0; } }
         internal bool HasEnglish { get { return cards.All(card => card.effects.All(effect =>
             !String.IsNullOrEmpty(effect.english))); } }
         internal enum Rules { Any, Unrestricted, Barbarians, CityStates, Nukes }
         internal enum Category { Any, Economy, Cities, Science, Military, Diplomacy, Other }
+
+        // The same rounding as the game core and the in-game card text.
+        internal static int AtSpeed(int quick, int percent)
+        {
+            return (quick * percent + 33) / 67;
+        }
+
+        internal static string ResolveSpeed(string text, int percent)
+        {
+            return SpeedToken.Replace(text, match => {
+                if (match.Groups[1].Success)
+                    return (AtSpeed(Number(match.Groups[1]), percent) * Number(match.Groups[2])).ToString(CultureInfo.InvariantCulture);
+                if (match.Groups[3].Success)
+                    return (Number(match.Groups[3]) * percent / 1000 * 10).ToString(CultureInfo.InvariantCulture);
+                if (match.Value == "{duelTurns}")
+                    return percent <= 67 ? "15" : percent <= 100 ? "20" : percent <= 150 ? "25" : "30";
+                return AtSpeed(110, percent).ToString(CultureInfo.InvariantCulture); // Round 7, the nuclear round.
+            });
+        }
+
+        private static int Number(Group group)
+        {
+            return Int32.Parse(group.Value, CultureInfo.InvariantCulture);
+        }
 
         internal static string CategoryLabel(Category category)
         {
@@ -181,6 +214,7 @@ namespace ChmLauncher
             public bool barbarians { get; set; }
             public bool cityStates { get; set; }
             public bool nukes { get; set; }
+            public Limit[] limits { get; set; }
             public Effect[] effects { get; set; }
             internal string SearchName { get; private set; }
             internal string SearchText { get; private set; }
@@ -194,13 +228,17 @@ namespace ChmLauncher
                 if (tier < 0 || tier >= Tiers.Length || String.IsNullOrEmpty(code) || String.IsNullOrEmpty(name) ||
                     english == null || effects == null || effects.Length == 0 ||
                     effects.Any(effect => effect == null || effect.rounds == null || effect.rounds.Length == 0 ||
-                        effect.text == null))
+                        effect.text == null) ||
+                    (limits != null && limits.Any(limit => limit == null || String.IsNullOrEmpty(limit.text))))
                     throw new InvalidDataException(Locale.Text("海克斯卡文条目不完整。"));
+                if (limits == null)
+                    limits = new Limit[0]; // Catalogs before the draw conditions list only game rules.
                 SearchName = Locale.SearchForm(name);
                 EffectCategory = CategoryOf(family);
                 EligibleRounds = effects.SelectMany(effect => effect.rounds).OrderBy(round => round).ToArray();
                 SearchText = Locale.SearchForm(String.Join("\n", new[] { code, name, english, Tiers[tier], family,
                     englishFamily, CategoryNames[(int)EffectCategory], CategoryLabel(EffectCategory) }
+                    .Concat(limits.SelectMany(limit => new[] { limit.text, limit.english }))
                     .Concat(effects.SelectMany(effect => new[] { effect.text, effect.english }))));
             }
 
@@ -208,7 +246,7 @@ namespace ChmLauncher
             {
                 switch (filter)
                 {
-                    case Rules.Unrestricted: return !barbarians && !cityStates && !nukes;
+                    case Rules.Unrestricted: return !barbarians && !cityStates && !nukes && limits.Length == 0;
                     case Rules.Barbarians: return barbarians;
                     case Rules.CityStates: return cityStates;
                     case Rules.Nukes: return nukes;
@@ -219,12 +257,25 @@ namespace ChmLauncher
             public override string ToString() { return code + " " + NameLabel + " " + TierLabel; }
         }
 
+        internal sealed class Limit
+        {
+            public string text { get; set; }
+            public string english { get; set; }
+            internal string DisplayText { get { return Locale.CardText(text, english); } }
+        }
+
         internal sealed class Effect
         {
             public int[] rounds { get; set; }
             public string text { get; set; }
             public string english { get; set; }
-            internal string DisplayText { get { return Locale.CardText(text, english); } }
+            public string template { get; set; }
+            public string englishTemplate { get; set; }
+
+            internal string Display(int percent)
+            {
+                return ResolveSpeed(Locale.CardText(template ?? text, englishTemplate ?? english), percent);
+            }
         }
     }
 }

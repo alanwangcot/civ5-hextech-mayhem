@@ -39,10 +39,11 @@ def main():
         scratch = Path(directory)
         signatures = ("static int type(", "static Owned* held(", "bool Has(", "static bool power(",
                       "int ProductionModifier(", "static bool palaceAvailable(", "static bool mayClaimPalace(", "static void grantPalace(",
-                      "bool CanUse(", "bool Use(", "int SecondBelief(", "bool Stops(")
+                      "bool CanUse(", "bool Use(", "int SecondBelief(", "bool Stops(", "void Killed(")
         code = [function(core, sig) for sig in signatures]
         code += [function(yields, sig) for sig in ("static Owned* owned(", "static int id(", "static bool adjacent(",
-                 "int CenterYield(", "void UpdateSeaConnections(", "int Happiness(", "static void influence(", "void FaithPurchase(")]
+                 "int CenterYield(", "void UpdateSeaConnections(", "int Happiness(", "static void influence(", "void FaithPurchase(",
+                 "static int turtleYield(")]
         (scratch / "PrismaticRules.inc").write_text("\n".join(code))
         masterwork = ["static bool calculatingMasterwork = false;", "static bool refreshingMasterwork = false;"]
         masterwork += [function(yields, sig) for sig in ("bool MasterworkDoubles(", "void RefreshMasterwork(")]

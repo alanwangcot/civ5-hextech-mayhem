@@ -41,7 +41,7 @@ namespace ChmPoolSG
                 if(GC.getResourceInfo((ResourceTypes)i)->getResourceUsage()==RESOURCEUSAGE_LUXURY && p.getResourceExport((ResourceTypes)i)>0)++count;n+=std::min(4,count);}
             if(y==YIELD_GOLD && Has(id,Issues) && hasBuilding(c,"BUILDINGCLASS_MONUMENT"))n+=std::min(4,branches(p));
             if(Has(id,Relocate))n+=y==YIELD_PRODUCTION?3:y==YIELD_CULTURE?2:0;
-            Owned* s=held(id,PalaceFocus);if(s && ((s->target==1 && y==YIELD_SCIENCE)||(s->target==2 && y==YIELD_CULTURE)))n+=4;
+            if(Has(id,PalaceFocus) && (y==YIELD_SCIENCE || y==YIELD_CULTURE))n+=4;
             if(y==YIELD_PRODUCTION && Has(id,PalaceScientist)){
                 int b=type("BUILDING_CHM_PALACE_SCIENCE");if(b>=0)n+=2*c.GetCityCitizens()->GetNumSpecialistsInBuilding((BuildingTypes)b);
             }
@@ -49,7 +49,7 @@ namespace ChmPoolSG
         if(Has(id,Jobs) && (y==YIELD_FOOD || y==YIELD_GOLD))n+=c.GetCityCitizens()->GetNumDefaultSpecialists();
         if((y==YIELD_GOLD && Has(id,Shop))||(y==YIELD_PRODUCTION && Has(id,Roads))){
             int count=0;for(int d=0;d<6;++d){CvPlot* pl=plotDirection(c.getX(),c.getY(),(DirectionTypes)d);
-                if(pl && pl->getOwner()==id && (y==YIELD_GOLD?(pl->getImprovementType()!=NO_IMPROVEMENT && !pl->IsImprovementPillaged()):(pl->getRouteType()!=NO_ROUTE && !pl->IsRoutePillaged())))++count;}n+=std::min(3,count);
+                if(pl && pl->getOwner()==id && (y==YIELD_GOLD?(pl->getImprovementType()!=NO_IMPROVEMENT && !pl->IsImprovementPillaged()):(pl->getRouteType()!=NO_ROUTE && !pl->IsRoutePillaged())))++count;}n+=std::min(2,count);
         }
         if((y==YIELD_FOOD || y==YIELD_CULTURE) && Has(id,Quiet)){
             bool alone=true;
@@ -66,16 +66,15 @@ namespace ChmPoolSG
         if(Has(id,Home)){bool war=false;for(int i=0;i<MAX_MAJOR_CIVS;++i){CvPlayer& o=GET_PLAYER((PlayerTypes)i);if(o.isAlive() && GET_TEAM(p.getTeam()).isAtWar(o.getTeam())){war=true;break;}}
             if(war)n+=c.isCapital()?(y==YIELD_PRODUCTION?2:0):(y==YIELD_FOOD?1:0);else if(c.isCapital() && y==YIELD_CULTURE)n+=2;}
         if(Has(id,Studies) && (y==YIELD_PRODUCTION || y==YIELD_SCIENCE) && CountSpecialists(c,true)>=2)n+=2;
-        if(y==YIELD_PRODUCTION && Has(id,UniqueOrder) && singleOrder(c,c.getProductionUnit(),c.getProductionBuilding()))n+=3;
+        if(y==YIELD_PRODUCTION && Has(id,UniqueOrder) && singleOrder(c,c.getProductionUnit(),c.getProductionBuilding()))n+=1;
         if((y==YIELD_PRODUCTION || y==YIELD_SCIENCE) && Has(id,Library)){
             bool library=hasBuilding(c,"BUILDINGCLASS_LIBRARY");if(y==(library?YIELD_PRODUCTION:YIELD_SCIENCE))n+=2;}
-        if(y==YIELD_FOOD && Has(id,LocalDelivery) && adjacentWorked(c)<2)n+=2;
         if((y==YIELD_SCIENCE || y==YIELD_PRODUCTION) && Has(id,Spy)){CvPlayerEspionage* e=p.GetEspionage();
             for(uint i=0;i<e->m_aSpyList.size();++i){const CvEspionageSpy& s=e->m_aSpyList[i];if(s.m_eSpyState==SPY_STATE_COUNTER_INTEL &&
                 s.m_iCityX==c.getX() && s.m_iCityY==c.getY())n+=3;}}
         if((y==YIELD_SCIENCE || y==YIELD_CULTURE) && Has(id,Writings)){int w=c.GetCityBuildings()->GetNumGreatWorks(CvTypes::getGREAT_WORK_SLOT_LITERATURE());
             if(y==YIELD_SCIENCE)n+=3*w;else if(!w && hasBuilding(c,"BUILDINGCLASS_UNIVERSITY"))n+=2;}
-        if((y==YIELD_SCIENCE || y==YIELD_PRODUCTION) && Has(id,Seats) && hasBuilding(c,"BUILDINGCLASS_WORKSHOP")) {
+        if((y==YIELD_SCIENCE || y==YIELD_PRODUCTION) && Has(id,Seats)) {
             for(int i=0;i<GC.getNumBuildingInfos();++i){CvBuildingEntry* e=GC.getBuildingInfo((BuildingTypes)i);
                 if(!e || e->GetSpecialistType()!=type("SPECIALIST_ENGINEER") || !c.GetCityBuildings()->GetNumBuilding((BuildingTypes)i))continue;
                 int work=c.GetCityCitizens()->GetNumSpecialistsInBuilding((BuildingTypes)i),slots=c.GetCityCitizens()->GetNumSpecialistsAllowedByBuilding(*e);
@@ -83,7 +82,7 @@ namespace ChmPoolSG
         }
         if(y==YIELD_SCIENCE && Has(id,Office) && CountSpecialists(c,false)>0)n+=2;
         if(y==YIELD_PRODUCTION && Has(id,Avoid) && c.GetCityCitizens()->IsForcedAvoidGrowth() && !c.isFoodProduction()){
-            int spare=c.foodDifferenceTimes100(false);n+=std::min(6,std::max(0,spare)/200);}
+            int spare=c.foodDifferenceTimes100(false);n+=std::min(12,std::max(0,spare)/100);}
         return n;
     }
     int PlotYield(const CvPlot& pl,int id,int imp,int y) {
@@ -100,7 +99,7 @@ namespace ChmPoolSG
     int CityStrength(const CvCity& c,int base,bool ranged) {
         if(Has(c.getOwner(),Shelter))base+=100*std::min(25,c.getPopulation()/2);
         if(Has(c.getOwner(),Defense))base+=100*std::min(12,3*adjacentWorked(c));
-        if(!ranged && Has(c.getOwner(),Empty) && !c.GetGarrisonedUnit())base=base*115/100;
+        if(!ranged && Has(c.getOwner(),Empty) && !c.GetGarrisonedUnit())base*=2;
         return base;
     }
     int FoodDifference(const CvCity& c,int base) {
@@ -114,9 +113,14 @@ namespace ChmPoolSG
         int n=0;
         if(Has(c.getOwner(),UniqueOrder) && singleOrder(c,u,b))n+=15;
         if(b!=NO_BUILDING && Has(c.getOwner(),National) && c.isCapital() && isNationalWonderClass(GC.getBuildingInfo((BuildingTypes)b)->GetBuildingClassInfo()))n+=25;
-        if(u!=NO_UNIT && Has(c.getOwner(),LocalDelivery)&&adjacentWorked(c)>=2){
+        if(u!=NO_UNIT && Has(c.getOwner(),LocalDelivery)){
             int k=GC.getUnitInfo((UnitTypes)u)->GetUnitClassType();
-            if(k==type("UNITCLASS_WORKER")||k==type("UNITCLASS_SETTLER")||k==type("UNITCLASS_CARAVAN"))n+=15;}
+            if(k==type("UNITCLASS_WORKER")||k==type("UNITCLASS_SETTLER")||k==type("UNITCLASS_CARAVAN")||k==type("UNITCLASS_CARGO_SHIP"))n+=30;}
+        // P139: non-nuclear military units.
+        if(u!=NO_UNIT && Has(c.getOwner(),FirstPromote)){CvUnitEntry* e=GC.getUnitInfo((UnitTypes)u);
+            if((e->GetCombat()>0 || e->GetRangedCombat()>0) && e->GetNukeDamageLevel()<0)n+=15;}
+        // S69 Wonder Race.
+        if(b!=NO_BUILDING && Has(c.getOwner(),269) && isWorldWonderClass(GC.getBuildingInfo((BuildingTypes)b)->GetBuildingClassInfo()))n+=10;
         return n;
     }
     int BuyPrice(const CvCity& c,int u,int b,int cost) {

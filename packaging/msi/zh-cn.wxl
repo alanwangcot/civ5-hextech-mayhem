@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<WixLocalization Culture="zh-CN" Codepage="936" xmlns="http://schemas.microsoft.com/wix/2006/localization">
+  <String Id="GameMissing">此目录中找不到《文明 5：美丽新世界》。请选择包含 CivilizationV.exe 或 CivilizationV_DX11.exe 以及 Assets 的游戏根目录。</String>
+  <String Id="InvalidDirDlgText">所选目录中找不到《文明 5：美丽新世界》。请返回并选择包含游戏程序和 Assets 的根目录。</String>
+  <String Id="InstallDirDlgTitle">游戏安装位置</String>
+  <String Id="InstallDirDlgDescription">确认《文明 5：美丽新世界》的游戏目录。</String>
+  <String Id="InstallDirDlgFolderLabel">请确认下方路径。如需更改，请浏览到《文明 5》游戏根目录。模组将安装到其 Assets\DLC\HextechMayhem 子目录。</String>
+</WixLocalization>

@@ -64,6 +64,12 @@ def read_card_catalog(include_pool=True):
                 art=by_code[refs[code]]
                 c.update(playtest=code in checks,family=families.get(code,art["family"]),sheet=art["sheet"],cell=art["cell"])
                 cards.append(c)
+    # Resolve replacements after shared art so changing one card never changes
+    # another card that originally borrowed the same illustration.
+    replacements = json.loads((ROOT / "gameplay/CHM_IconArt.json").read_text(encoding="utf-8"))
+    for card in cards:
+        if card["Code"] in replacements:
+            card["sheet"], card["cell"] = replacements[card["Code"]]
     return cards
 
 
@@ -80,16 +86,19 @@ def write_ui_strings(directory):
             "local dates = Game.ChmGetRoundTurns and Game.ChmGetRoundTurns()",
             "local nuclearTurn = dates and dates[#dates == 6 and 6 or 7] or math.floor((110*percent+33)/67)",
             "local duelTurns = percent <= 67 and 15 or percent <= 100 and 20 or percent <= 150 and 25 or 30",
+            "local train = GameInfo.GameSpeeds[Game.GetGameSpeedType()].TrainPercent",
             "local function rewardText(s)",
             "    return (s:gsub('{nuclearTurn}', tostring(nuclearTurn)):gsub('{duelTurns}', tostring(duelTurns)):gsub('{q(%d+)x(%d+)}', function(q,n)",
             "        return tostring(math.floor((tonumber(q)*percent+33)/67)*tonumber(n))",
+            "    end):gsub('{faith(%d+)}', function(n)",
+            "        return tostring(math.floor(tonumber(n)*train/1000)*10)",
             "    end))",
             "end",
             "CHMStrings = {",
         ]
         for tag, value in sorted(strings.items()):
             literal=json.dumps(value, ensure_ascii=False)
-            if "{q" in value or "{nuclearTurn}" in value or "{duelTurns}" in value:
+            if "{q" in value or "{nuclearTurn}" in value or "{duelTurns}" in value or "{faith" in value:
                 literal=f"rewardText({literal})"
             lines.append(f"    {tag} = {literal},")
         other = "en_US" if language == "ZH_HANT_HK" else "ZH_HANT_HK"

@@ -15,7 +15,7 @@ enum { DOMAIN_SEA=1, NO_OWNER=-1,NO_PLAYER=-1,NO_TEAM=-1,NO_FEATURE=-1,NO_RESOUR
 using DirectionTypes=int;using PolicyTypes=int;using SpecialistTypes=int;using ReligionTypes=int;using BuildingTypes=int;
 const int GAMEOPTION_NO_BARBARIANS=9;
 const int NUM_CITY_PLOTS=37;
-struct CvTypes {static int getGREAT_WORK_SLOT_LITERATURE(){return 1;}};
+struct CvTypes {static int getGREAT_WORK_SLOT_LITERATURE(){return 1;}static int getGREAT_WORK_SLOT_MUSIC(){return 2;}};
 struct Religion {int majority=2,followers=0,religions=1;int GetReligiousMajority()const{return majority;}int GetNumFollowers(int)const{return followers;}int GetNumReligionsWithFollowers()const{return religions;}};
 struct Citizens {
     std::map<int,int> guild, jobs;std::set<const CvPlot*> worked;
@@ -23,7 +23,7 @@ struct Citizens {
     int GetSpecialistCount(int b)const{auto i=jobs.find(b);return i==jobs.end()?0:i->second;}
     bool IsWorkingPlot(const CvPlot* p)const{return worked.count(p)!=0;}
 };
-struct Buildings {int literature=0;std::set<int> present;int GetNumBuilding(int b)const{return present.count(b);}int GetNumGreatWorks(int)const{return literature;}};
+struct Buildings {int literature=0,music=0;std::set<int> present;int GetNumBuilding(int b)const{return present.count(b);}int GetNumGreatWorks(int slot)const{return slot==2?music:literature;}};
 struct Policies {std::set<int> policies;bool HasPolicy(int n)const{return policies.count(n)!=0;}};
 struct Diplomacy {std::set<int> friends;bool IsDoFAccepted(int n)const{return friends.count(n)!=0;}};
 struct CvCity {
@@ -115,7 +115,7 @@ int main() {
     pl.hill=true;assert(TundraCenter(pl,0,YIELD_PRODUCTION)==1 && !TundraCenter(pl,0,YIELD_FOOD));
     pl.feat=type("FEATURE_FOREST");assert(!TundraCenter(pl,0,YIELD_PRODUCTION));
     pick(0,Lighthouse);pl={};pl.terrain=type("TERRAIN_COAST");pl.water=true;pl.working=&home;home.light=true;
-    assert(PlotYield(pl,0,-1,-1,YIELD_SCIENCE)==2);pl.working=&foreign;assert(!PlotYield(pl,0,-1,-1,YIELD_SCIENCE));
+    assert(PlotYield(pl,0,-1,-1,YIELD_SCIENCE)==1);pl.working=&foreign;assert(!PlotYield(pl,0,-1,-1,YIELD_SCIENCE));
     pl.working=&home;pl.lake=true;assert(!PlotYield(pl,0,-1,-1,YIELD_SCIENCE));
     pl={};pl.feat=type("FEATURE_JUNGLE");assert(eligibleSite(p,pl,Banana));pl.owner=-1;assert(!eligibleSite(p,pl,Banana));
     pl.owner=0;pl.res=type("RESOURCE_URANIUM");assert(!eligibleSite(p,pl,Banana));pl.res=-1;pl.imp=4;assert(!eligibleSite(p,pl,Banana));
@@ -135,6 +135,13 @@ int main() {
     pick(0,Exams);CvCity a{9,0,1,4},b{5,0,2,2},c{4,0,3,4};
     p.cities={&a,&b,&c};Policy(p);assert(b.food==15 && c.production==15 && !a.food);
     p.cities={&a};Policy(p);assert(a.food==15 && a.production==15);
+    // S47 gives each of its Triremes one free promotion. G34 replaces only the ordinary Musketman.
+    pick(0,CoastGuard);held(0,CoastGuard)->usedTargets={1,2};CvUnit boat;boat.id=2;
+    assert(FreePromotion(boat,false) && FreePromotion(boat,true) && !FreePromotion(boat,false));
+    boat.id=1;assert(FreePromotion(boat,false));boat.owner=1;assert(!FreePromotion(boat,false));
+    const int musket=type("UNIT_MUSKETMAN"),musketeer=type("UNIT_FRENCH_MUSKETEER");
+    assert(ReplaceUnit(p,musket)==musket);pick(0,America);
+    assert(ReplaceUnit(p,musket)==type("UNIT_AMERICAN_MINUTEMAN") && ReplaceUnit(p,musketeer)==musketeer);
     cityAndTradeCases();
     std::cout<<"Passed: production terrain eligibility and stacking, tundra city floor, coast assignment, shields, per-unit movement, directed domestic pressure and population tie-breaking.\n";
 }

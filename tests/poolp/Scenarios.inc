@@ -66,11 +66,8 @@ static void poolEconomyAndArmy() {
     // Infinite City Sprawl halves each additional city's increase; with Home Rule, one sixth.
     givePool(players[1],ChmPoolP::Sprawl);
     assert(ChmPoolP::researchCost(1,10000,5,5)==10500 && ChmPoolP::researchCost(1,10000,5,20)==11250);
-    assert(ChmPoolP::sprawlCities(p,5)==5);
     givePool(p,ChmPoolP::Sprawl);
     assert(ChmPoolP::researchCost(0,10000,5,20)==10750);
-    // National wonders count at most 3 cities.
-    assert(ChmPoolP::sprawlCities(p,2)==2 && ChmPoolP::sprawlCities(p,5)==3);
 
     givePool(p,ChmPoolP::Freight);givePool(p,ChmPoolP::Mileage).cityCredits[3]=1;
     TradeConnection route={0,0,0,15,0};route.m_eConnectionType=TRADE_CONNECTION_INTERNATIONAL;
@@ -88,8 +85,9 @@ static void poolEconomyAndArmy() {
     left.dmg=33;right.dmg=80;
     ChmPoolP::experience(middle,5);
     assert(left.xp==3 && right.xp==3 && secondGuard.xp==0);
+    // Each healthy unit covers every wounded neighbour, and cover from several neighbours adds up.
     ChmPoolP::endTurn(p);
-    assert(right.dmg==60 && left.dmg==33 && middle.dmg==0 && secondGuard.dmg==0);
+    assert(right.dmg==40 && left.dmg==13 && middle.dmg==0 && secondGuard.dmg==0);
     givePool(p,ChmPoolP::Living);
     capital.plot()->terrain=GC.getInfoTypeForString("TERRAIN_GRASS");
     assert(ChmPoolP::centerYield(*capital.plot(),0,YIELD_PRODUCTION)==4);

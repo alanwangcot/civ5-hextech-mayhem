@@ -70,10 +70,10 @@ def write_unit_hooks(sdk, scratch):
     pool.extend(extract(combat,sig) for sig in ("static bool land(", "static bool melee(", "static bool major(", "static bool beside(", "bool noRetaliation(", "int cityDamage(", "void endTurn(", "void experience("))
     events=(ROOT/"native/poolp/PoolPEvents.cpp").read_text()
     pool.extend(extract(events,sig) for sig in ("static bool claimCity(", "int trade("))
-    pool.extend(extract(economy,sig) for sig in ("void placeWork(", "void builtWonder(", "void razed(", "int sprawlCities("))
+    pool.extend(extract(economy,sig) for sig in ("void placeWork(", "void builtWonder(", "void razed("))
     yields=(ROOT/"native/poolp/PoolPYields.cpp").read_text()
     pool.extend(extract(yields,sig) for sig in ("static int sinceMoved(", "static int wonderYields(", "int centerYield(",
-                                               "static int zoningYield(", "int plotYield("))
+                                               "static int zoningYield(", "static bool baseYield(", "int plotYield("))
     (scratch/"PoolCombatRules.inc").write_text("\n".join(pool))
 
     travel = ["inline " + method("CvUnit.cpp", sig) for sig in (
@@ -121,7 +121,13 @@ def write_unit_hooks(sdk, scratch):
     terrain = next(line for line in calc.splitlines() if "ChmTerrain::PlotYield(" in line)
     terrain = terrain.replace("bDisplay ? getRevealedOwner(GC.getGame().getActiveTeam()) : getOwner()", "getOwner()")
     center = next(line for line in calc.splitlines() if "ChmTerrain::CityCenterYield(" in line)
+    water = "iYield += ChmAtlantis::WaterYield(*this,getOwner(),getWorkingCity(),eYield);"
     build = method("CvPlot.cpp", "int CvPlot::getYieldWithBuild(")
+    for calculation in (calc, build):
+        center_start = calculation.index("if(bCity)\n\t{\n\t\tiYield = std::max(iYield, kYield.getMinCity());")
+        water_start = calculation.index("ChmAtlantis::WaterYield(")
+        assert "ChmTerrain::CityCenterYield(" in calculation[center_start:water_start]
+        assert calculation.rfind("\n\t}",center_start,water_start)>calculation.index("ChmTerrain::CityCenterYield(",center_start)
     # Run the game's proposed feature, improvement and route selection through
     # the same augment calculation used for collection and map display.
     proposed = [build[build.index("bool bIgnoreFeature"):build.index("// Nature yield")],
@@ -132,5 +138,20 @@ def write_unit_hooks(sdk, scratch):
     plot_code.append("inline int CvPlot::calculateYield(int eYield) {\n"
                      "int ePlayer=getOwner(),eImprovement=getImprovementType(),iYield=0,m_iX=getX(),m_iY=getY();\n"
                      + "int eRoute=getRouteType();\n" + terrain + "\n" + calc[start:end] + "\n}\n" + extra
-                     + "\nif(isCity()) {"+center+"}\nreturn iYield;\n}")
+                     + "\nif(isCity()) {"+center+"}\n" + water + "\nreturn iYield;\n}")
+    potential = method("CvPlot.cpp", "bool CvPlot::isPotentialCityWork() const")
+    plot_code.append("inline " + potential.replace("{", "{\nconst bool m_bPotentialCityWork = !blocked && !openOcean;",1))
     (scratch / "StagedPlotHooks.inc").write_text("\n".join(plot_code), encoding="utf-8")
+
+    terrain = "using CvTerrainInfo = Globals::TerrainInfo;\n"
+    site = "struct CvCitySiteEvaluator { bool CanFound(CvPlot*,const CvPlayer*,bool) const; };\n"
+    port = "struct AtlantisPort { const CvPlot* tile; const CvPlot* plot() const {return tile;} bool isCoastal(int=-1) const; };\n"
+    coast = method("CvCity.cpp", "bool CvCity::isCoastal(").replace("CvCity::", "AtlantisPort::")
+    trade = method("CvTradeClasses.cpp", "bool CvGameTrade::IsValidTradeRoutePath (")
+    assert "pOriginCity->isCoastal(0) && pDestCity->isCoastal(0)" in trade
+    (scratch / "StagedAtlantis.inc").write_text(
+        terrain + site + port + "inline int hexDistance(int dx,int) {return std::abs(dx);}\n"
+        "#define CvAssert(test) assert(test)\n#define VALIDATE_OBJECT\n"
+        + "inline " + method("CvSiteEvaluationClasses.cpp", "bool CvCitySiteEvaluator::CanFound(")
+        + "inline " + coast + "#undef VALIDATE_OBJECT\n#undef CvAssert\n",
+        encoding="utf-8")

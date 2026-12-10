@@ -9,8 +9,8 @@
   [
     "The Only Game in Town",
     "錯峰施工",
-    "A city gains +3 Production and a +15% Production modifier while it is your only city producing that unit type or ordinary building. A lone city qualifies.",
-    "全帝國只有一座城市在訓練某一兵種或建造某一一般建築時，該城每回合 +3 生產力，該項目的生產力再提高 15%。只有一座城市時也適用。",
+    "A city gains +1 Production and a +15% Production modifier while it is your only city producing that unit type or ordinary building. A lone city qualifies.",
+    "全帝國只有一座城市在訓練某一兵種或建造某一一般建築時，該城每回合 +1 生產力，該項目的生產力再提高 15%。只有一座城市時也適用。",
     255
   ],
   [
@@ -18,7 +18,7 @@
     "買一格，送一格",
     "The first time you buy a tile in each city after taking this augment, that city also claims the next tile its Culture would acquire, for free.",
     "選取後，每座城市第一次用金幣購地時，再免費取得一格原本會靠文化擴張取得的地塊。",
-    255
+    31
   ],
   [
     "Tactical Withdrawal",
@@ -37,9 +37,9 @@
   [
     "Field School",
     "知識從土裡長出來",
-    "The first time one of your Workers completes an improvement on a tile, gain 6 Science. The city working that tile, or your nearest city if none is working it, gains 6 Food. Each tile pays once.",
-    "己方工人首次在一格地塊建成改良設施時，獲得 6 科技值；工作該格的城市獲得 6 糧食，無人工作則給最近的己方城市。每格限一次。",
-    255
+    "The first time one of your Workers completes an improvement on a tile, gain 3 Science and 3 Culture. Each tile pays once.",
+    "己方工人首次在一格地塊建成改良設施時，獲得 3 科技值、3 文化值。每格限一次。",
+    31
   ],
   [
     "Follow the Footnotes",
@@ -93,8 +93,8 @@
   [
     "Home Cooking",
     "回家吃飯",
-    "The first time a damaged land military unit enters each of your cities, it heals 35 HP immediately. A unit can receive this heal once in each city.",
-    "受傷的己方陸軍首次進入一座己方城市時，立刻恢復 35 點生命值。每支部隊在每座城市各可領一次。",
+    "When a damaged land military unit of yours moves into your territory from outside it, the unit heals 35 HP immediately. Each unit can receive this heal once per turn.",
+    "受傷的己方陸軍從境外進入己方領土時，立刻恢復 35 點生命值。每支部隊每回合限一次。",
     255
   ],
   [
@@ -107,30 +107,30 @@
   [
     "Roads Before Wheels",
     "路是人鋪出來的",
-    "Workers can build Roads without researching The Wheel. Gold maintenance for Roads you maintain is reduced by 50%.",
-    "工人無須研究「輪子」即可鋪設道路。由己方負擔的道路維護費降低 50%。",
+    "Workers can build Roads without researching The Wheel. You pay no Gold maintenance for Roads or Railroads.",
+    "工人無須研究「輪子」即可鋪設道路。己方負擔的道路與鐵路一律免維護費。",
     255
   ],
   [
     "Double Entry",
     "收支兩條線",
-    "Choose Science or Culture for your Palace. It grants +4 of the chosen yield per turn. Each time you finish a tech or adopt a policy, you may switch the Palace to the other yield.",
-    "替宮殿選擇科技或文化，每回合獲得該項產出 +4。每當研發完成科技或採納政策，可將宮殿改為另一項產出。",
-    255
+    "Your Palace yields +4 Science and +4 Culture.",
+    "宮殿每回合 +4 科技值、+4 文化值。",
+    28
   ],
   [
     "Hold That Thought",
     "這把先不洗",
-    "Each time you lock in a draft, gain Gold for each slot you did not reroll: 30, plus 1 for every 2 turns of that round’s scheduled turn. The hand you take this from counts.",
-    "每次鎖定海克斯時，每個未重抽的牌槽給你 30 金幣，該輪原定回合數每滿 2 再多給 1 金幣。選取本牌的這手也算。",
-    255
+    "When you lock in the hand you take this from and your next 2 drafts, gain Gold for each slot you did not reroll: 30, plus 1 for every 2 turns of that round’s scheduled turn.",
+    "鎖定選取本牌的這手及之後 2 次海克斯時，每個未重抽的牌槽給你 30 金幣，該輪原定回合數每滿 2 再多給 1 金幣。",
+    63
   ],
   [
     "Capital Contribution",
     "首都出一半",
     "When you found a new city after taking this augment, it receives 15 Production and Food equal to half your capital’s stored Food. Your capital keeps its Food. When founding the capital itself, gain the 15 Production only.",
     "選取後新建城市時，新城獲得 15 生產力，另獲等同首都現有存糧一半的糧食。首都存糧照常保留。若建立的是首都本身，只獲得 15 生產力。",
-    255
+    31
   ],
   [
     "Relocation Package",
@@ -144,13 +144,13 @@
     "國立就是大家的",
     "For National Wonders, only your capital needs the prerequisite building. Your capital builds National Wonders 25% faster.",
     "建造國家奇觀時，僅首都需要備妥原本要求全帝國興建的前置建築。首都建造國家奇觀的生產力 +25%。",
-    255
+    248
   ],
   [
     "Central Planning",
     "就近入學",
-    "Your Palace gains 1 Scientist specialist slot, even before Writing. A Scientist working in that slot also yields +2 Production.",
-    "宮殿額外獲得 1 個科學家專家席位，毋須先研究文字。在此席位工作的科學家另 +2 生產力。",
+    "Your Palace gains 2 Scientist specialist slots, even before Writing. Each Scientist working in them also yields +2 Production.",
+    "宮殿額外獲得 2 個科學家專家席位，毋須先研究文字。在這些席位工作的科學家各另 +2 生產力。",
     255
   ],
   [
@@ -158,20 +158,20 @@
     "一人成團",
     "In each city, its lone citizen working a tile yields an extra +2 Food and +2 Production as long as no other citizen there is working a tile. Specialists do not break the bonus.",
     "每座城市若僅有一名市民在地塊工作，該格額外 +2 糧食、+2 生產力。城內專家不影響此加成。",
-    255
+    15
   ],
   [
     "Growth Spurt",
     "孩子們，我回來了",
-    "Whenever your smallest city grows naturally, it also gains 10 Food and 10 Culture. Ties go to the oldest city; check its size before it grows.",
-    "人口最少的城市自然增加人口時，再獲得 10 糧食、10 文化值。以成長前人口判定，同人口時取最早建立的城市。",
-    255
+    "Whenever your smallest city grows naturally, it also gains 10 Food and 5 Culture. Ties go to the oldest city; check its size before it grows.",
+    "人口最少的城市自然增加人口時，再獲得 10 糧食、5 文化值。以成長前人口判定，同人口時取最早建立的城市。",
+    31
   ],
   [
     "Front Desk",
     "先登記，再出發",
-    "The first military unit to finish training in each city gains a free promotion of your choice from its normal promotion list. Applies to the first unit trained there after you take this augment.",
-    "選取後，每座城市訓練完成的第一支軍事單位，可立即從該單位的正常晉升清單免費選一項晉升。",
+    "Your cities gain +15% Production toward military units, except nuclear weapons. Every military unit that finishes training in your cities gains a free promotion of your choice from its normal promotion list.",
+    "己方城市生產核武以外的軍事單位時生產力 +15%。選取後，己方城市訓練完成的每支軍事單位，皆可立即從該單位的正常晉升清單免費選一項晉升。",
     255
   ],
   [
@@ -203,11 +203,11 @@
     255
   ],
   [
-    "The Price Is Right",
+    "Window Shopping",
     "不買立省百分百",
-    "Finish a turn without spending Gold on purchases, unit upgrades, tiles or lump-sum diplomatic deals to bank 3 Production in your capital per city you own, up to 15 per turn. Ongoing payments and upkeep are allowed.",
-    "回合內若未花金幣購買單位、建築或地塊，也未付費升級或支付外交現金，回合結束時每座己方城市給首都 3 生產力，最多 15。固定維護費與每回合外交付款均不影響。",
-    255
+    "Finish a turn without spending Gold on purchases, unit upgrades, tiles or lump-sum diplomatic deals to bank 2 Production in your capital per city you own, up to 10 per turn. Ongoing payments and upkeep are allowed.",
+    "回合內若未花金幣購買單位、建築或地塊，也未付費升級或支付外交現金，回合結束時每座己方城市給首都 2 生產力，最多 10。固定維護費與每回合外交付款均不影響。",
+    63
   ],
   [
     "Border Watch",
@@ -219,16 +219,16 @@
   [
     "Crash Course",
     "師傅領進門",
-    "Choose Great Scientist, Great Engineer or Great Merchant. Your capital generates 2 Great Person points of that type per turn, even without a specialist. You may change the type when you enter a new era.",
-    "選大科學家、大工程師或大商人。首都即使沒指派專家，每回合也會累積 2 點該類偉人點數。進入新時代時可改選類別。",
-    255
+    "Choose Great Scientist, Great Engineer or Great Merchant. Your capital generates 3 Great Person points of that type per turn, even without a specialist. You may change the type when you enter a new era.",
+    "選大科學家、大工程師或大商人。首都即使沒指派專家，每回合也會累積 3 點該類偉人點數。進入新時代時可改選類別。",
+    12
   ],
   [
     "First Contact",
     "見面禮請收下",
-    "When you meet another major civilization, each of you gains 20 Gold, and each capital gains 15 Culture. Settle once per civilization you know, including those you already met.",
-    "與每個主要文明初次相遇時，雙方各獲得 20 金幣，兩國首都各獲得 15 文化值。選取時，已相遇的主要文明也各補發一次。",
-    255
+    "When you meet another major civilization, gain 20 Gold, 15 Culture and 15 Science, times 7 ÷ the number of other major civilizations in the game, so meeting everyone pays the same in any size of game. Settle once per civilization you know, including those you already met.",
+    "與每個主要文明初次相遇時，獲得 20 金幣、15 文化值、15 科技值，再乘以 7 ÷ 本局其他主要文明數；因此無論本局有幾個文明，見遍所有文明的總獎勵相同。選取時，已相遇的主要文明也各補發一次。",
+    15
   ],
   [
     "Way of the Empty Hand",
@@ -247,9 +247,9 @@
   [
     "Short Supply Chain",
     "市中心直送",
-    "A city working at least two tiles next to its center gains +15% Production toward Workers, Settlers and Caravans. With fewer than two, it gains +2 Food instead.",
-    "城市若有至少兩名市民工作於市中心相鄰地塊，生產工人、開拓者及商隊時生產力 +15%；不足兩名時，改為每回合 +2 糧食。",
-    255
+    "Your cities gain +30% Production toward Workers, Settlers, Caravans and Cargo Ships.",
+    "己方城市生產工人、開拓者、商隊及貨船時生產力 +30%。",
+    31
   ],
   [
     "Change of Plans",
@@ -263,7 +263,7 @@
     "專人為您服務",
     "Promote your lowest-ranked Spy by one rank, or promote your first Spy on arrival if you have none. Each Spy on counterintelligence in your own cities gives that city +3 Science and +3 Production per turn.",
     "將階級最低的一名間諜提升一階。若尚無間諜，改在首名間諜報到時升階。在己方城市執行反間諜任務的間諜，使該城每回合 +3 科技值、+3 生產力。",
-    240
+    224
   ],
   [
     "Roll the Presses",
@@ -282,19 +282,19 @@
   [
     "Ready on Arrival",
     "落地就上班",
-    "Aircraft capable of interception immediately enter Intercept mode when rebasing to one of your cities. Before your next turn, the first successful interception at the new base deals 20 additional damage.",
-    "具備攔截能力的飛機轉場至己方城市後，立即進入攔截狀態。下個己方回合開始前，該飛機在新基地首次成功攔截時額外造成 20 點傷害。",
+    "Aircraft capable of interception immediately enter Intercept mode when rebasing to one of your cities. Before your next turn, the first successful interception at the new base deals 20 additional damage. Bombers rebasing to one of your cities can still attack that turn, but cannot rebase again until your next turn.",
+    "具備攔截能力的飛機轉場至己方城市後，立即進入攔截狀態。下個己方回合開始前，該飛機在新基地首次成功攔截時額外造成 20 點傷害。轟炸機轉場至己方城市後，當回合仍可攻擊，但須等到下個己方回合才能再次轉場。",
     128
   ],
   [
     "No Time to Heal",
     "謝絕回血",
-    "Enemy military units damaged by your siege units cannot heal during their next turn. A city damaged by one of your siege units skips its next normal turn of city healing.",
-    "被己方攻城單位打傷的敵軍，在其下個回合無法恢復生命值。被己方攻城單位擊中的敵城，跳過下一次城市自然恢復。",
+    "Enemy military units damaged by your ranged or siege units cannot heal during their next turn. A city damaged by one of these units skips its next normal turn of city healing.",
+    "被己方遠程或攻城單位打傷的敵軍，在其下個回合無法恢復生命值。被這些單位擊中的敵城，跳過下一次城市自然恢復。",
     248
   ],
   [
-    "Single Combat Analyst",
+    "Pick Off Stragglers",
     "找落單的打",
     "Your ranged land units deal 50% more damage to isolated military units. A target is isolated if it has no military unit of its own civilization on an adjacent tile. Civilian units do not count as support.",
     "己方遠程陸軍攻擊落單的敵軍時，傷害 +50%。若目標相鄰地塊沒有同文明的其他軍事單位，就算落單。平民單位不算支援。",
@@ -303,29 +303,29 @@
   [
     "Salvage Rights",
     "物盡其用",
-    "The first time you capture each enemy city, rebuild the most expensive ordinary building destroyed in the capture for free in your nearest other city that could build it. If none qualifies, gain 40 Gold.",
-    "首次攻下每座敵城時，從攻城損毀的一般建築中，挑選可在其他己方城市建造且成本最高的一座，免費在最近的合格城市重建。無合格建築則獲得 40 金幣。",
+    "Your units gain +10% Combat Strength when attacking cities. The first time you capture each enemy city, rebuild the most expensive ordinary building destroyed in the capture for free in your nearest other city that could build it. If none qualifies, gain 40 Gold.",
+    "己方單位攻擊城市時戰鬥力 +10%。首次攻下每座敵城時，從攻城損毀的一般建築中，挑選可在其他己方城市建造且成本最高的一座，免費在最近的合格城市重建。無合格建築則獲得 40 金幣。",
     248
   ],
   [
     "Joint Publication",
     "共同第一作者",
-    "Whenever one of your cities produces a Great Scientist, Engineer or Merchant naturally, it also gains 30 points toward each of the other two types. Free Great People do not trigger this.",
-    "城市自然產出大科學家、大工程師或大商人時，該城另外兩類各累積 30 點偉人點數。免費獲得的偉人不觸發。",
+    "Whenever you gain a Great Scientist, Engineer or Merchant, including a free one, the city where it appears gains 30 points toward each of the other two types. If it appears outside your cities, your capital gains them.",
+    "獲得大科學家、大工程師或大商人時（含免費獲得），其出現的城市另外兩類各累積 30 點偉人點數；若不在己方城市出現，改由首都累積。",
     240
   ],
   [
-    "Waste Not, Want Not",
+    "Clean Plate Campaign",
     "光碟行動",
-    "A city set to Avoid Growth may spend up to 12 surplus Food per turn as Production at a rate of 2 Food for 1 Production. This conversion pauses while training a Settler.",
-    "城市啟用「避免成長」時，每回合可將最多 12 點剩餘糧食用於生產，每 2 糧食換 1 生產力。訓練開拓者時暫停轉換。",
+    "A city set to Avoid Growth may spend up to 12 surplus Food per turn as Production, 1 Production for each Food. This conversion pauses while training a Settler.",
+    "城市啟用「避免成長」時，每回合可將最多 12 點剩餘糧食用於生產，每 1 糧食換 1 生產力。訓練開拓者時暫停轉換。",
     248
   ],
   [
     "The Empty Chair",
     "虛位以待",
-    "In a city with a Workshop, an unworked Engineer slot grants +2 Production, and a worked Engineer slot grants +2 Science. Apply this to each Engineer slot in the city.",
-    "在有工坊的城市，每個閒置工程師席位 +2 生產力；每個有人工作的工程師席位改為 +2 科技值。計入該城所有工程師席位。",
+    "In each of your cities, every unworked Engineer slot grants +2 Production, and every worked Engineer slot grants +2 Science.",
+    "己方城市中，每個閒置工程師席位 +2 生產力；每個有人工作的工程師席位改為 +2 科技值。",
     248
   ],
   [

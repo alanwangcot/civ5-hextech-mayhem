@@ -42,7 +42,7 @@ namespace ChmPrismatic
             int r=t.getResourceType();if(r==id("RESOURCE_PEARLS") || r==id("RESOURCE_CRAB") || r==id("RESOURCE_WHALE")) n+=2;
         }
         if((y==YIELD_FOOD || y==YIELD_PRODUCTION || y==YIELD_SCIENCE || y==YIELD_GOLD) && Has(owner,Ice) &&
-           t.isWater() && feature==id("FEATURE_ICE")) n+=10;
+           t.isWater() && feature==id("FEATURE_ICE")) n+=5;
         if(y==YIELD_CULTURE && Has(owner,Caravan) && t.getTerrainType()==id("TERRAIN_DESERT")) n+=2;
         if(y==YIELD_PRODUCTION && Has(owner,Canal) && !t.isCity() && improvement==id("IMPROVEMENT_FARM")) {
             CvCity* c=t.getWorkingCity();
@@ -129,6 +129,13 @@ namespace ChmPrismatic
            t->getPlotCity() && t->getPlotCity()->isCapital()) base*=2;
         return base;
     }
+    // P55: +2 Production, Science and Culture for each Turtle Ship kill credited to this city.
+    static int turtleYield(const CvCity& c,int y) {
+        if(y!=YIELD_PRODUCTION && y!=YIELD_SCIENCE && y!=YIELD_CULTURE) return 0;
+        Owned* turtle=owned(c.getOwner(),Turtle);if(!turtle) return 0;
+        std::map<int,int>::const_iterator kills=turtle->cityCredits.find(c.GetID());
+        return kills==turtle->cityCredits.end() ? 0 : 2*kills->second;
+    }
     int CityYield(const CvCity& c,int y) {
         int p=c.getOwner();if(p<0 || p>=MAX_MAJOR_CIVS) return 0;
         int n=0;
@@ -142,6 +149,7 @@ namespace ChmPrismatic
             if(c.isCapital() && Has(p,Parade) && GET_TEAM(c.getTeam()).getAtWarCount(false)==0)
                 n+=2*c.GetCityBuildings()->GetNumGreatWorks(CvTypes::getGREAT_WORK_SLOT_ART_ARTIFACT());
         }
+        n+=turtleYield(c,y);
         if(y==YIELD_FOOD && Has(p,Circus)) {
             n+=buildings(c,"BUILDING_CIRCUS");
             BuildingTypes colosseum=(BuildingTypes)GET_PLAYER((PlayerTypes)p).getCivilizationInfo().getCivilizationBuildings(id("BUILDINGCLASS_COLOSSEUM"));

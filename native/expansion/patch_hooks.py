@@ -17,6 +17,11 @@ def apply(edit):
     edit("CvPlot.cpp",a,a+'\n\t\tiYield += ChmSilverGold::TundraCenter(*this,getOwner(),eYield);',2)
     a='return m_aiBaseYieldRateFromMisc[eIndex]'
     edit("CvCity.cpp",a,a+' + ChmSilverGold::CityYield(*this,eIndex)')
+    # G34: Minutemen replace an ordinary Musketman in training and upgrades.
+    a='UnitTypes eThisPlayersUnitType = (UnitTypes) getCivilizationInfo().getCivilizationUnits(eUnitClass);'
+    place("CvPlayer.cpp",a,'eThisPlayersUnitType=(UnitTypes)ChmSilverGold::ReplaceUnit(*this,eThisPlayersUnitType);')
+    a='eUpgradeUnitType = (UnitTypes) kCiv.getCivilizationUnits(iI);'
+    edit("CvUnit.cpp",a,'eUpgradeUnitType = (UnitTypes) ChmSilverGold::ReplaceUnit(GET_PLAYER(getOwner()),kCiv.getCivilizationUnits(iI));')
     a='iCulturePerTurn += GetJONSCulturePerTurnFromBuildings() + ChmCities::CityYield(*this,YIELD_CULTURE);'
     place("CvCity.cpp",a,'iCulturePerTurn += ChmSilverGold::CityYield(*this,YIELD_CULTURE);',True)
     a='int iFaith = GetFaithPerTurnFromBuildings() + ChmCities::CityYield(*this,YIELD_FAITH);'
@@ -57,6 +62,25 @@ def apply(edit):
     add("CvCity.cpp","void CvCity::processBuilding(",a,"ChmSilverGold::BuildingChanged(*this,eBuilding);")
     a='void CvBarbarians::DoBarbCampCleared(CvPlot* pPlot, PlayerTypes ePlayer)\n{'
     place("CvBarbarians.cpp",a,"if(ePlayer!=NO_PLAYER) ChmSilverGold::ClearCamp(GET_PLAYER(ePlayer));")
+    a="\tstatic void DoCamps();"
+    edit("CvBarbarians.h",a,a+"\n\tstatic void PlaceCamp(CvPlot* pPlot);")
+    a="void CvBarbarians::DoCamps()"
+    edit("CvBarbarians.cpp",a,"""void CvBarbarians::PlaceCamp(CvPlot* pPlot)
+{
+    const ImprovementTypes camp = GC.getGame().GetBarbarianCampImprovementType();
+    pPlot->setImprovementType(camp);
+    m_aiPlotBarbCampNumUnitsSpawned[pPlot->GetPlotIndex()] = -1;
+    DoCampActivationNotice(pPlot);
+
+    for (int id = 0; id < MAX_MAJOR_CIVS; ++id)
+    {
+        const CvPlayer& player = GET_PLAYER((PlayerTypes)id);
+        if (player.isAlive() && player.IsAlwaysSeeBarbCamps() && pPlot->isRevealed(player.getTeam()))
+            pPlot->setRevealedImprovementType(player.getTeam(), camp);
+    }
+}
+
+"""+a)
     add("CvUnit.cpp","bool CvUnit::blastTourism(", "kUnitOwner.GetCulture()->ChangeInfluenceOn(eOwner, iTourismBlast);",
         "ChmSilverGold::SpecialistConcert(*this);")
     add("CvUnit.cpp","bool CvUnit::DoSpreadReligion(", "GetReligionData()->SetSpreadsLeft(GetReligionData()->GetSpreadsLeft() - 1);","ChmSilverGold::Spread(*this);")

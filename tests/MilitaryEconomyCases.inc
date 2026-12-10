@@ -76,12 +76,12 @@ static void economicModifiers() {
     assert(unit->xp == 15);
     pick(p, 22, 1);
     pick(p, 59, 1);
-    assert(ChmEconomy::UpgradePrice(*unit, 200, false) == 0 && Remaining(p, 59) == 3);
-    ChmEconomy::UpgradePrice(*unit, 200, true);
-    ChmEconomy::UpgradePrice(*unit, 200, true);
+    assert(ChmEconomy::UpgradePrice(*unit, 200, false) == 0 && Remaining(p, 59) == 5);
+    for (int i = 0; i < 4; ++i)
+        ChmEconomy::UpgradePrice(*unit, 200, true);
     assert(ChmEconomy::UpgradePrice(*unit,200,true)==0);
-    assert(ChmEconomy::UpgradePrice(*unit, 200, false) == 0 && Remaining(p, 22) == 200);
-    assert(ChmEconomy::UpgradePrice(*unit, 200, true) == 0 && ChmEconomy::UpgradePrice(*unit, 200, true) == 100);
+    assert(ChmEconomy::UpgradePrice(*unit, 200, false) == 0 && Remaining(p, 22) == 160);
+    assert(ChmEconomy::UpgradePrice(*unit, 200, true) == 0 && ChmEconomy::UpgradePrice(*unit, 200, true) == 140);
     pick(p, 17, 1);
     pick(p, 86, 1);
     assert(p.treasury.gold == 600);
@@ -115,7 +115,7 @@ static void diplomacyAndProduction() {
     teams[0].met.insert(5);
     assert(Use(p, 20, 4, 0) && p.treasury.gold == 0 && players[4].minor.friendship[0] == 35);
     pick(p, 50, 2);
-    assert(Use(p, 50, 4, 0) && ChmEconomy::GiftInfluence(0, 40) == 54 && players[4].minor.friendship[0] == 85);
+    assert(Use(p, 50, 4, 0) && ChmEconomy::GiftInfluence(0, 40) == 54 && players[4].minor.friendship[0] == 125);
     pick(p, 80, 1);
     assert(Use(p, 80, 4, 0) && !Use(p, 80, 4, 0) && Use(p, 80, 5, 0));
     players[4].minor.ally = 0;

@@ -29,8 +29,8 @@ int Results::GetInt(int n) const {
 const char* Results::GetText(int n) const {assert(amounts && n==1);return values[index-1].name;}
 }
 
-// Only these fixture cards enter the draw. Test G23's owner/recipient routing
-// across saves independently of city and diplomacy rules in the gameplay tests.
+// Model accepted card uses to exercise synchronized routing independently of
+// the combat, city and diplomacy rules.
 namespace ChmEffects {
 void MigrateEightRoundBonuses() { ++GC.getGame().eightRoundCount; }
 bool Implemented(int card) {
@@ -52,16 +52,24 @@ int Remaining(CvPlayer& p,int card) {
     return item ? item->charges : 0;
 }
 bool CanUse(CvPlayer& p,int card,int target,int option) {
-    if(card==88) {
-        Owned* c=GC.getGame().GetChmEffects().Find(p.id,88);
-        return c && c->charges && c->target<0 && option==-1 && target==10;
+    Owned* own=GC.getGame().GetChmEffects().Find(p.id,card);
+    if(card!=53) {
+        if(!own || !own->charges) return false;
+        switch(card) {
+        case 88: return own->target<0 && option==-1 && target==10;
+        case ChmSpecials::BarbarianCamp: return target==13 && option==0;
+        case 664: return option==0 ? target==7 && own->cityCredits.empty()
+                                   : option==1 && target==-1 && !own->cityCredits.empty();
+        case 477: return target==1-p.id && option==0;
+        case 670: return target==1-p.id && GC.getGame().chm.draft().owns(target,option);
+        case 268: return target==MAX_MAJOR_CIVS && option==0;
+        default: return false;
+        }
     }
-    if (card!=53) return false;
     if (option>=100 && option<102) {
         Owned* giver=GC.getGame().GetChmEffects().Find(option-100,card);
         return giver && giver->aux==p.id+1 && target==7 && giver->charges>0;
     }
-    Owned* own=GC.getGame().GetChmEffects().Find(p.id,card);
     return own && !own->aux && own->charges>0 && target==-1 && option==1-p.id;
 }
 bool Use(CvPlayer& p,int card,int target,int option) {
@@ -70,6 +78,12 @@ bool Use(CvPlayer& p,int card,int target,int option) {
         Owned* c=GC.getGame().GetChmEffects().Find(p.id,88);
         c->target=target;c->lastTurn=GC.getGame().getGameTurn()+Value(88,"WarningTurns",c->stage);
         return true; // Production assignment and landing legality run in EffectsTest::airlift.
+    }
+    if(card!=53) {
+        Owned* own=GC.getGame().GetChmEffects().Find(p.id,card);
+        if(card==664 && option==0) {own->cityCredits[target]=1;return true;}
+        own->charges=0;
+        return card!=670 || GC.getGame().chm.removeCard(GET_PLAYER(target),option,own->stage+1);
     }
     if (option>=100) {
         Owned* giver=GC.getGame().GetChmEffects().Find(option-100,card);
@@ -111,6 +125,7 @@ void Revoke(CvPlayer&,int) {}
 }
 namespace ChmPrismatic { bool Eligible(const CvPlayer&,int){return true;} }
 namespace ChmSilverGold { bool Eligible(const CvPlayer&,int){return true;} }
+namespace ChmAtlantis { void Refresh(CvPlayer&) {} }
 namespace ChmUnits {
 int GateTroop(CvPlayer&,int) {return GC.getGame().infantry;}
 int Infantry(CvPlayer&) {return GC.getGame().infantry;}
@@ -396,6 +411,7 @@ static CvGame* coldPeer(CvGame& host) {
     host.jonRand.write(vanilla);
     CvGame* peer=new CvGame();
     peer->regular=host.regular;peer->smallPrismPool=host.smallPrismPool;peer->banNukes=host.banNukes;
+    peer->minorCivs=host.minorCivs;
     peer->active=1;peer->turn=host.turn;peer->infantry=host.infantry;
     for(int i=0;i<2;++i)peer->players[i]=host.players[i];
     GC.current=peer;
@@ -575,6 +591,9 @@ static void publicAirliftOrder() {
         const Message mark=submit(host,ChmLua::submitUse,88,10,-1,0);
         replay(host,*guest,mark);
         expectLast(*guest,chm::DropWarning,0,88,10);
+        const int notice[]={0,88,10};
+        check(host.activationNotices.size()==1 && host.activationNotices[0]==std::vector<int>(notice,notice+3) &&
+              host.activationNotices==guest->activationNotices,"both peers receive the same airdrop notice with its target");
         int target=-1,turn=-1;
         check(readDetail(*guest,0,88,0,&target) && target==10 &&
               readDetail(*guest,0,88,1,&turn) && turn==2,"both peers see the confirmed marker and landing turn");
@@ -583,11 +602,49 @@ static void publicAirliftOrder() {
         replay(host,*guest,mark);
         replay(host,*guest,submit(host,ChmLua::submitUse,88,10,-1,1));
         replay(host,*guest,submit(host,ChmLua::submitUse,88,-1,-3,1));
+        check(host.activationNotices.size()==1 && guest->activationNotices.empty(),
+              "loading and rejected uses do not announce the airdrop again");
         check(save(host).words==issued.words && host.chm.useRevision(0)==1,
               "marker cannot be repeated, replaced or manually triggered after rejoin");
         return;
     }
     check(false,"P28 needed for public marker regression");
+}
+
+static void publicAugmentActivations() {
+    CvGame host;start(host,0);
+    host.minorCivs=1;
+    const int camp=ChmSpecials::BarbarianCamp;
+    const int cards[]={664,477,268,670,camp};
+    const int owners[]={0,1,0,1,0};
+    for(size_t i=0;i<sizeof(cards)/sizeof(cards[0]);++i) {
+        host.onlyCard=cards[i];
+        check(host.chm.bonus(host.players[owners[i]],chm::tierOf(cards[i]),4),"grant an announced augment");
+    }
+    std::auto_ptr<CvGame> guest(coldPeer(host));
+    replay(host,*guest,submit(host,ChmLua::submitUse,664,-1,1,0));
+    check(!host.receipts.back().back(),"Iron Curtain requires a marked unit");
+    replay(host,*guest,submit(host,ChmLua::submitUse,664,7,0,0));
+    check(host.receipts.back().back() && host.activationNotices.empty() && guest->activationNotices.empty(),
+          "marking an Iron Curtain unit does not announce activation");
+
+    const Message shield=submit(host,ChmLua::submitUse,664,-1,1,1);
+    const Message duel=submit(*guest,ChmLua::submitUse,477,0,0,0);
+    replay(host,*guest,duel);
+    replay(host,*guest,shield);
+    replay(host,*guest,shield);
+    replay(host,*guest,submit(host,ChmLua::submitUse,268,MAX_MAJOR_CIVS,0,2));
+    replay(host,*guest,submit(*guest,ChmLua::submitUse,670,0,268,1));
+    replay(host,*guest,submit(host,ChmLua::submitUse,camp,12,0,3));
+    replay(host,*guest,submit(host,ChmLua::submitUse,camp,13,0,3));
+
+    const int expected[][3]={{1,477,-1},{0,664,-1},{0,268,-1},{1,670,-1},{0,camp,13}};
+    check(host.activationNotices==guest->activationNotices && host.activationNotices.size()==5,
+          "both peers see one public notice per confirmed activation");
+    for(size_t i=0;i<host.activationNotices.size();++i)
+        check(host.activationNotices[i]==std::vector<int>(expected[i],expected[i]+3),
+              "each notice identifies the caster and augment, and a camp notice has its target");
+    std::puts("Passed: public augment activations on both peers, private Iron Curtain selections, and rejected replay.");
 }
 
 static void scarceOffers(bool lateNuclearBan) {
@@ -1137,7 +1194,8 @@ int main(int argc,char** argv) {
     check(hasAutoReason(ai,0,"ai"),"AI-controlled pick reason survives rejoin");
     verifyRulesHeader(west);verifyDraftView(west);verifyDraftView(east);
     east.active=-1;verifyDraftView(east); // Observer sees public outcomes only.
-    futureDeals();appendedGoldOnTwoPeers();privateSupplyBox();publicAirliftOrder();expiredHumanTurn();scarceOffers(false);scarceOffers(true);terrainMigrationAfterLoad();
+    futureDeals();appendedGoldOnTwoPeers();privateSupplyBox();publicAirliftOrder();publicAugmentActivations();
+    expiredHumanTurn();scarceOffers(false);scarceOffers(true);terrainMigrationAfterLoad();
     lua_close(L);
     std::puts("Passed: Lua -> stock response, two peers, S21, reroll/replay, save/rejoin, end turn, G23 reply, vanilla Great Works");
 }

@@ -1,6 +1,12 @@
 <?xml version='1.0' encoding='utf-8'?>
 <GameData>
   <Language_en_US>
+    <Row Tag="TXT_KEY_CHM_UI_CAMP_PLACED"><Text>{1_Civ} activated “{2_Augment}” and established a Barbarian Camp at ({3_X}, {4_Y}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CAMP_COOLDOWN"><Text>Ready in {1_Count} turns</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CAMP_COOLDOWN_ONE"><Text>Ready in {1_Count} turn</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_AUGMENT_ACTIVATED">
+      <Text>{1_Civ} activated “{2_Augment}”.</Text>
+    </Row>
     <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
       <Text>After founding a city</Text>
     </Row>
@@ -4303,6 +4309,12 @@
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
   </Language_KO_KR>
   <Language_ZH_HANT_HK>
+    <Row Tag="TXT_KEY_CHM_UI_CAMP_PLACED"><Text>「{1_Civ}」發動「{2_Augment}」，在（{3_X}, {4_Y}）建立了野蠻人營地。</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CAMP_COOLDOWN"><Text>還需冷卻 {1_Count} 回合</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CAMP_COOLDOWN_ONE"><Text>還需冷卻 {1_Count} 回合</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_AUGMENT_ACTIVATED">
+      <Text>「{1_Civ}」的技能「{2_Augment}」已發動。</Text>
+    </Row>
     <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
       <Text>建城後可用</Text>
     </Row>

@@ -171,6 +171,7 @@ namespace ChmPoolCiv {
     }
     int RiverProduction(const CvCity& c) { return Has(c.getOwner(),Rivers) && c.plot()->isRiver() ? 10:0; }
     int FriendshipModifier(const CvPlayer& p,int percent) { return Has(p.GetID(),Nobel) ? 2*percent:percent; }
+    int FriendshipCount(const CvPlayer& p,int friends) { return Has(p.GetID(),Nobel) ? std::min(4,friends):friends; }
     void AfterRevoke(CvPlayer& p,int card) {
         if(!Implemented(card)) return;
         if(card==Feitoria) p.UpdateResourcesSiphoned();

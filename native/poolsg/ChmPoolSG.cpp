@@ -21,20 +21,21 @@ namespace ChmPoolSG
         return cap && (cap->GetCityBuildings()->GetNumBuilding((BuildingTypes)prerequisite)>0 || CapitalPrerequisite(*cap,prerequisite));
     }
     static bool civilianSight(const CvUnit& u){return u.getUnitClassType()==type("UNITCLASS_WORKER") || u.getUnitClassType()==type("UNITCLASS_SETTLER");}
-    void Spawned(CvUnit& u){if(Has(u.getOwner(),Eyes) && civilianSight(u))u.changeExtraVisibilityRange(1);}
+    void Spawned(CvUnit& u){if(Has(u.getOwner(),Eyes) && civilianSight(u))u.changeExtraVisibilityRange(1);JointGreat(u);}
     void WorkersChanged(CvCity& c){
         if(!Has(c.getOwner(),OneTile) && !Has(c.getOwner(),Swap))return;
         for(int i=1;i<NUM_CITY_PLOTS;++i){CvPlot* pl=c.GetCityCitizens()->GetCityPlotFromIndex(i);if(pl)pl->updateYield();}
     }
     int RoadCost100(const CvPlayer& p,int base) {
         if(!Has(p.GetID(),RoadBuild))return 100*base;
-        const RouteTypes road=(RouteTypes)type("ROUTE_ROAD");int total=0;
+        // G94 waives the upkeep of every Road and Railroad you pay for. Other improvement upkeep remains.
+        int total=0;
         for(int i=0;i<GC.getMap().numPlots();++i){const CvPlot* pl=GC.getMap().plotByIndexUnchecked(i);
-            if(pl->getRouteType()!=road || pl->isCity() || !pl->MustPayMaintenanceHere(p.GetID()))continue;
+            if(pl->getRouteType()==NO_ROUTE || pl->isCity() || !pl->MustPayMaintenanceHere(p.GetID()))continue;
             if(pl->getOwner()!=p.GetID() && (pl->isOwned() || pl->GetPlayerResponsibleForRoute()!=p.GetID()))continue;
-            total+=ChmPrismatic::HillMaintenance(*pl,p.GetID(),GC.getRouteInfo(road)->GetGoldMaintenance());
+            total+=ChmPrismatic::HillMaintenance(*pl,p.GetID(),GC.getRouteInfo(pl->getRouteType())->GetGoldMaintenance());
         }
-        const int rebate=total*50*(100+p.GetRouteGoldMaintenanceMod())/100*p.getHandicapInfo().getRouteCostPercent()/100;
+        const int rebate=total*100*(100+p.GetRouteGoldMaintenanceMod())/100*p.getHandicapInfo().getRouteCostPercent()/100;
         return std::max(0,100*base-rebate);
     }
     void SpyArrived(CvPlayer& p){
@@ -83,7 +84,7 @@ namespace ChmPoolSG
         case Siege:case Lumber:case Empty:case Roads:s.charges=1;break;
         case Payroll:gold=20;p.changeBaseFreeUnits(2);break;
         case Stamps:case Supply:gold=15;break;
-        case Salvage:gold=18;break;
+        case Salvage:gold=50;break;
         case Eyes:
             for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it))
                 if(u->getUnitClassType()==type("UNITCLASS_WORKER") || u->getUnitClassType()==type("UNITCLASS_SETTLER"))u->changeExtraVisibilityRange(1);
@@ -102,7 +103,7 @@ namespace ChmPoolSG
         case Export:case Upgrade:culture=20;break;
         case Lessons:research=12;break;
         case Parade:p.ChangeGoldenAgeProgressMeter(amount(15));break;
-        case Sale:case Insurance:gold=25;break;
+        case Sale:case Insurance:gold=50;break;
         case Inventory:{
             int food=0;
             for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it))food+=c->getFood();
@@ -120,7 +121,7 @@ namespace ChmPoolSG
             science(p,std::max(amount(25),std::min(amount(100),n*amount(18))));s.charges=1;break;}
         case Studies:research=15;break;
         case Brief:research=30;break;
-        case PalaceFocus:case Masters:case Spy:s.charges=1;break;
+        case Masters:case Spy:s.charges=1;break;
         case Swap:s.charges=3;break;
         case Meet:updateContacts(p);break;
         case PeaceTreaty:culture=30;break;
@@ -141,7 +142,6 @@ namespace ChmPoolSG
         for(int i=0;i<6;++i){Owned* s=held(p.GetID(),production[i]);if(s && s->charges){s->charges=0;ChmCities::GrantProduction(*cap,amount(values[i]));}}
         Owned* s=held(p.GetID(),SmallCity);if(s && s->charges){s->charges=0;smallest(p,true)->changePopulation(1);}
         s=held(p.GetID(),Boundary);if(s && s->charges){s->charges=0;cap->ChangeJONSCultureStored(amount(10));}
-        s=held(p.GetID(),Worker);if(s && s->aux){cap->changeFood(s->aux);s->aux=0;}
         for(int i=0;i<MAX_MAJOR_CIVS;++i)for(int j=0;j<2;++j){
             Owned* d=held(i,j?PeaceTreaty:Meet);if(!d)continue;
             std::map<int,int>::iterator credit=d->cityCredits.find(-1-(int)p.GetID());
@@ -170,14 +170,15 @@ namespace ChmPoolSG
             if(Has(id,Parade))p.ChangeGoldenAgeProgressMeter(std::min(6,g*2));
         }
         if(Has(id,Aid)){
-            std::vector<CvUnit*> heal;
+            // Count wounded neighbours before anyone heals, so the order of units does not matter.
+            std::vector<std::pair<CvUnit*,int> > heal;
             for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it)) if(landArmy(*u) && u->getDamage()>0) {
-                bool buddy=false;
-                for(int d=0;d<6 && !buddy;++d){CvPlot* pl=plotDirection(u->getX(),u->getY(),(DirectionTypes)d);if(!pl)continue;
-                    for(int n=0;n<pl->getNumUnits();++n){CvUnit* v=pl->getUnitByIndex(n);if(v->getOwner()==p.GetID() && landArmy(*v) && v->getDamage()>0)buddy=true;}}
-                if(buddy)heal.push_back(u);
+                int buddies=0;
+                for(int d=0;d<6;++d){CvPlot* pl=plotDirection(u->getX(),u->getY(),(DirectionTypes)d);if(!pl)continue;
+                    for(int n=0;n<pl->getNumUnits();++n){CvUnit* v=pl->getUnitByIndex(n);if(v->getOwner()==p.GetID() && landArmy(*v) && v->getDamage()>0)++buddies;}}
+                if(buddies)heal.push_back(std::make_pair(u,buddies));
             }
-            for(size_t i=0;i<heal.size();++i)heal[i]->changeDamage(-5);
+            for(size_t i=0;i<heal.size();++i)heal[i].first->changeDamage(-5*heal[i].second);
         }
         Owned* s;
         for(int i=0;i<2;++i){s=held(id,i?Masters:Swap);if(s && s->lastTurn!=(int)p.GetCurrentEra()){

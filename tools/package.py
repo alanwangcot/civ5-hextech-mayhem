@@ -27,11 +27,7 @@ def write_audio(game, dest):
     replace BNW's lists, so they carry BNW's entries and ours. Our entries name each WAV by its
     path under Sounds/Interface (tools/make_chm_sounds.py).
     """
-    interface = dest / "Sounds/Interface"
-    interface.mkdir(parents=True)
-    for filename in ("CHM_Pick.wav", "CHM_Reroll.wav"):
-        shutil.copyfile(ROOT / "sounds/Interface" / filename, interface / filename)
-    runpy.run_path(str(ROOT / "tools/make_chm_sounds.py"))["write_reveals"](game, interface)
+    shutil.copytree(ROOT / "sounds/Interface", dest / "Sounds/Interface")
     (dest / "Sounds/XML").mkdir()
     stock = game / "Assets/DLC/Expansion2/Sounds/XML"
     for name, ours, entries in [("AudioDefinesExpansion2.xml", "CHM_AudioDefines.xml", "SoundDatas"),
@@ -123,6 +119,8 @@ def make_package(args):
         shutil.copy2(folder / "build-id.txt", dest)
         shutil.copy2(ROOT / "LICENSE", dest)
         shutil.copy2(ROOT / "packaging/PLAYTEST.md", dest)
+        if flavor == "dev":
+            shutil.copy2(ROOT / "packaging/DEVELOPER.md", dest)
         make_gameplay_sql(dest / "CHM_Gameplay.sql", args.game, version)
 
         ui = ROOT / "ui"

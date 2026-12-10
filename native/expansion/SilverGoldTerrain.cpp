@@ -68,13 +68,13 @@ namespace ChmSilverGold {
         if(y==YIELD_GOLD && held(owner,Banana) && pl.getResourceType(p.getTeam())==type("RESOURCE_BANANA")) ++result;
         if(y==YIELD_GOLD && held(owner,Spice) && imp==type("IMPROVEMENT_PLANTATION")) ++result;
         if(y==YIELD_SCIENCE && held(owner,Lighthouse) && pl.isWater() && !pl.isLake() && pl.getTerrainType()==type("TERRAIN_COAST")) {
-            CvCity* city=pl.getWorkingCity();if(city && city->getOwner()==owner && hasBuilding(*city,"BUILDINGCLASS_LIGHTHOUSE")) result+=2;
+            CvCity* city=pl.getWorkingCity();if(city && city->getOwner()==owner && hasBuilding(*city,"BUILDINGCLASS_LIGHTHOUSE")) ++result;
         }
         if(held(owner,Tundra) && !pl.isMountain() && !pl.isCity() && feat!=type("FEATURE_FOREST") && pl.getTerrainType()==type("TERRAIN_TUNDRA"))
             if(y==(pl.isHills()?YIELD_PRODUCTION:YIELD_FOOD)) ++result;
         if((y==YIELD_FOOD || y==YIELD_GOLD || y==YIELD_PRODUCTION || y==YIELD_CULTURE) && held(owner,Oasis) && feat==type("FEATURE_OASIS")) ++result;
         if((y==YIELD_FOOD || y==YIELD_PRODUCTION || y==YIELD_GOLD) && held(owner,Merchant) &&
-           imp==type("IMPROVEMENT_CUSTOMS_HOUSE") && pl.isCoastalLand()) result+=4;
+           imp==type("IMPROVEMENT_CUSTOMS_HOUSE") && pl.isCoastalLand()) result+=2;
         return result;
     }
     void Improved(CvPlot& pl) {

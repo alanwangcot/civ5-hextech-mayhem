@@ -6,6 +6,8 @@ class CvPlot;
 
 namespace ChmSpecials
 {
+    enum { BarbarianCamp = 322 };
+    int CampCooldown(const ChmEffects::Owned& item);
     bool Implemented(int card);
     void Pick(CvPlayer& player, ChmEffects::Owned& item);
     bool CanUse(CvPlayer& player, const ChmEffects::Owned& item, int target, int option);

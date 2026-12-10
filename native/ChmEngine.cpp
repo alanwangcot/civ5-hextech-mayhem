@@ -9,6 +9,7 @@
 #include "terrain/CHMTerrain.h"
 #include "prismatic/CHMPrismatic.h"
 #include "expansion/ChmSilverGold.h"
+#include "atlantis/Atlantis.h"
 #include "CvTreasury.h"
 #include "CvInfos.h"
 #include "CvVotingClasses.h"
@@ -33,6 +34,18 @@ namespace
     void dirtyUI()
     {
         GC.GetEngineUserInterface()->setDirty(GameData_DIRTY_BIT, true);
+    }
+
+    void announceActivation(int player, int card, int plot = -1)
+    {
+        if(ICvEngineScriptSystem1* scripts=gDLL->GetScriptSystem()) {
+            CvLuaArgsHandle args;
+            args->Push(player);
+            args->Push(card);
+            args->Push(plot);
+            bool handled=false;
+            LuaSupport::CallHook(scripts,"ChmAugmentActivated",args.get(),handled);
+        }
     }
 
     void logEvent(const std::string& message)
@@ -331,6 +344,7 @@ bool ChmEngine::removeCard(CvPlayer& owner,int card,int round)
     ChmPoolCiv::AfterRevoke(owner,card);
     ChmPoolP::AfterRevoke(owner,card);
     if(card==474 && owner.getCapitalCity())owner.getCapitalCity()->plot()->updateFog();
+    if(card==ChmAtlantis::Card) ChmAtlantis::Refresh(owner);
     owner.updateYield();owner.DoUpdateHappiness();owner.DoUpdateNextPolicyCost();
     return true;
 }
@@ -418,8 +432,14 @@ bool ChmEngine::applyCommand(int player, int command, int a, int b, int c, int d
             if (accepted) {
                 ++used_[player];
                 const int turn=GC.getGame().getElapsedGameTurns();
-                if(a==88 && c==-1)
-                    draft_.recordPublicEvent(chm::DropWarning,player,a,b,turn);
+                if(a==88 && c==-1) {
+                    if(draft_.recordPublicEvent(chm::DropWarning,player,a,b,turn)) announceActivation(player,a,b);
+                } else if(a==ChmSpecials::BarbarianCamp) {
+                    announceActivation(player,a,b);
+                } else if((a==664 && c==1) || a==477 || a==670 || a==268) {
+                    // Iron Curtain's unit selections precede the actual activation.
+                    announceActivation(player,a);
+                }
                 if(a==53) {
                     if(c>=0 && c<MAX_MAJOR_CIVS) draft_.recordPublicEvent(chm::GiftSent,player,a,c,turn);
                     else if(c>=100 && c<100+MAX_MAJOR_CIVS) draft_.recordPublicEvent(chm::GiftAccepted,c-100,a,player,turn);

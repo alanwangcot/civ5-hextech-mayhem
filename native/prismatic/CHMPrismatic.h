@@ -40,7 +40,6 @@ namespace ChmPrismatic
     void RailTurn(CvUnit& unit);
     int RailWork(const CvUnit& unit,int build,int rate);
     void Killed(CvUnit* winner,CvUnit* loser);
-    void Upgraded(const CvUnit& from,const CvUnit& to);
     int HillMaintenance(const CvPlot& plot,int payer,int cost);
     int TradeYield(int player,int domain,int kind,int yield,bool origin,int originX,int originY,int base);
 }

@@ -37,7 +37,7 @@ def apply(edit):
     w("CvCity","int CvCity::getStrengthValue(","return m_iStrengthValue;","return ChmPoolSG::CityStrength(*this,m_iStrengthValue,false);")
     w("CvCity","int CvCity::foodDifferenceTimes100(","return iDifference;","return ChmPoolSG::FoodDifference(*this,iDifference);")
     a="int iDiff = foodDifferenceTimes100();"
-    append("CvCity",a,"if(ChmPoolSG::Has(getOwner(),524) && GetCityCitizens()->IsForcedAvoidGrowth() && !isFoodProduction() && iDiff>0) iDiff-=200*std::min(6,iDiff/200);")
+    append("CvCity",a,"if(ChmPoolSG::Has(getOwner(),524) && GetCityCitizens()->IsForcedAvoidGrowth() && !isFoodProduction() && iDiff>0) iDiff-=100*std::min(12,iDiff/100);")
     before("CvCity","void CvCity::doGrowth(","changePopulation(1);","ChmPoolSG::Growth(*this);")
     append("CvCity","if (bResult) ChmEconomy::BuildingFinished(*this,eConstructBuilding);","if(bResult) ChmPoolSG::Building(*this,eConstructBuilding);")
     append("CvCity","if(iResult!=FFreeList::INVALID_INDEX) ChmSilverGold::Trained(kOwner.getUnit(iResult));","if(iResult!=FFreeList::INVALID_INDEX) ChmPoolSG::Trained(*this,kOwner.getUnit(iResult));")
@@ -62,13 +62,12 @@ def apply(edit):
     a="if(pLoopUnit->isAlwaysHeal())"
     w("CvPlayer","void CvPlayer::DoUnitReset(",a,"if(pLoopUnit->isAlwaysHeal() || ChmPoolSG::CanHealMoved(*pLoopUnit))")
     a="pLoopUnit->setMoves(pLoopUnit->maxMoves());"
-    after("CvPlayer","void CvPlayer::DoUnitReset(",a,"if(pLoopUnit->getDomainType()==DOMAIN_LAND && (pLoopUnit->IsCombatUnit() || pLoopUnit->IsCanAttackRanged())) { int moves=0; if(ChmPoolSG::Has(GetID(),280) && pLoopUnit->plot()->isCity() && pLoopUnit->plot()->getOwner()==GetID()) ++moves; if(ChmPoolSG::Has(GetID(),282) && pLoopUnit->GetCurrHitPoints()<=30) ++moves; pLoopUnit->changeMoves(moves*GC.getMOVE_DENOMINATOR()); }")
+    after("CvPlayer","void CvPlayer::DoUnitReset(",a,"if(pLoopUnit->getDomainType()==DOMAIN_LAND && (pLoopUnit->IsCombatUnit() || pLoopUnit->IsCanAttackRanged())) { int moves=0; if(ChmPoolSG::Has(GetID(),280) && pLoopUnit->plot()->isCity() && pLoopUnit->plot()->getOwner()==GetID()) ++moves; if(ChmPoolSG::Has(GetID(),282) && pLoopUnit->GetCurrHitPoints()<=30) moves+=2; pLoopUnit->changeMoves(moves*GC.getMOVE_DENOMINATOR()); }")
     append("CvPlayer","DoUnitReset();","ChmPoolSG::FinishedHealing(*this,false);")
     append("CvPlayer","if(!bNewValue && bDoTurn) ChmSilverGold::EndTurn(*this);","if(!bNewValue && bDoTurn) ChmPoolSG::EndTurn(*this);")
     after("CvCityCitizens","void CvCityCitizens::DoSpecialists(","DoSpawnGreatPerson(eUnit, true, false);","ChmPoolSG::SpawnGreat(*GetCity(),eSpecialist);")
     a="m_pTeam->setHasTech(eIndex, true, ePlayer, true, true);"
     append("CvTechClasses",a,"if(ePlayer!=NO_PLAYER) ChmPoolSG::Tech(GET_PLAYER(ePlayer),eIndex);")
-    append("CvPlayer","ChmSilverGold::Policy(*this);","ChmPoolSG::Adopted(*this);")
     after("CvTeam","void CvTeam::meet(","GET_TEAM(eTeam).makeHasMet(GetID(), bSuppressMessages);","ChmPoolSG::Met(GetID(),eTeam);")
     after("CvTeam","void CvTeam::SetHasEmbassyAtTeam(","m_abEmbassy[eIndex] = bNewValue;","if(bNewValue) ChmPoolSG::Embassy(GetID());")
     after("CvTeam","void CvTeam::DoMakePeace(","GET_TEAM(eTeam).setAtWar(GetID(), false);","ChmPoolSG::Peace(GetID(),eTeam);")
@@ -78,14 +77,12 @@ def apply(edit):
     w("CvUnit","bool CvUnit::build(",a,a+"\n\t\tif(pkBuildInfo->getImprovement()!=NO_IMPROVEMENT) ChmPoolSG::Improved(*this,*pPlot);")
     # G134: bonus-resource removal, clearing yields and the Jungle clearing time.
     before("CvPlot","bool CvPlot::canBuild(","bValid = false;","if(ChmPoolSG::ResourceBuild(eBuild)) return ChmPoolSG::CanRemoveResource(*this,ePlayer);")
-    # S123 Fox Apostles: bought only with Faith, only by holders, with the Gold part paid alongside.
-    # GetPurchaseCost reports that Gold part. Preaching ends, not the unit, when charges or strength run out.
+    # S123 Fox Apostles: bought only with Faith and only by holders, so they have no Gold price.
+    # Preaching ends, not the unit, when charges or strength run out.
     before("CvCity","bool CvCity::IsCanPurchase(",'CvAssertMsg(eUnitType >= 0 || eBuildingType >= 0 || eProjectType >= 0, "No valid passed in");',
-           "if(ChmPoolSG::Apostle(eUnitType) && !ChmPoolSG::CanBuyApostle(*this,ePurchaseYield,bTestPurchaseCost,bTestTrainable)) return false;")
+           "if(ChmPoolSG::Apostle(eUnitType) && !ChmPoolSG::CanBuyApostle(*this,ePurchaseYield,bTestTrainable)) return false;")
     before("CvCity","int CvCity::GetPurchaseCost(UnitTypes","int iModifier = pkUnitInfo->GetHurryCostModifier();",
-           "if(ChmPoolSG::Apostle(eUnit)) return ChmPoolSG::ApostleGold(*this);")
-    before("CvCity","void CvCity::Purchase(","// Prophets are always of the religion the player founded",
-           "if(ChmPoolSG::Apostle(eUnitType)) ChmPoolSG::PayApostle(*this);")
+           "if(ChmPoolSG::Apostle(eUnit)) return -1;")
     a="kPlayer.getProductionNeeded(getUnitType())"
     w("CvUnit","int CvUnit::upgradePriceBeforeCHM(",a,"kPlayer.getProductionNeeded((UnitTypes)ChmPoolSG::UpgradeFrom(kPlayer,getUnitType()))")
     a="if(GetReligionData()->GetSpreadsLeft() <= 0)"
@@ -109,14 +106,19 @@ def apply(edit):
     after("CvUnit","void CvUnit::promote(",a,"ChmPoolSG::Promotion(*this,false);")
     a="if(pkPromotionInfo->IsInstaHeal())"
     before("CvUnit","void CvUnit::promote(",a,"if(pkPromotionInfo->IsInstaHeal()) ChmPoolSG::Promotion(*this,true);")
+    # P139 and S47 add their own free promotions to the extra module's check.
     a="ChmEconomy::FreePromotion(*this,false)"
-    edit("CvUnit.cpp",a,"("+a+" || ChmPoolSG::FreePromotion(*this,false))")
+    edit("CvUnit.cpp",a,"("+a+" || ChmPoolSG::FreePromotion(*this,false) || ChmSilverGold::FreePromotion(*this,false))")
     a="!ChmEconomy::FreePromotion(*this,true)"
-    edit("CvUnit.cpp",a,"("+a+" && !ChmPoolSG::FreePromotion(*this,true))")
+    edit("CvUnit.cpp",a,"("+a+" && !ChmPoolSG::FreePromotion(*this,true) && !ChmSilverGold::FreePromotion(*this,true))")
     append("CvUnit","ChmEconomy::UpgradePrice(*this,upgradePriceBeforeCHM(eUnitType),true);","ChmPoolSG::Upgraded(*this);")
     before("CvUnit","void CvUnit::scrap(","kill(true);","ChmPoolSG::Scrap(*this);")
-    before("CvUnit","void CvUnit::setXY(","CvCity* pkNewGarrisonCity = GetGarrisonedCity();","if(pOldPlot && pNewPlot && pNewPlot!=pOldPlot) ChmPoolSG::Moved(*this);")
+    before("CvUnit","void CvUnit::setXY(","CvCity* pkNewGarrisonCity = GetGarrisonedCity();","if(pOldPlot && pNewPlot && pNewPlot!=pOldPlot) ChmPoolSG::Moved(*this,*pOldPlot);")
     before("CvUnit","bool CvUnit::rebase(","return true;","ChmPoolSG::Rebased(*this);")
+    # G119 bombers may attack after rebasing, but not rebase twice in a turn.
+    before("CvUnit","bool CvUnit::canRebase(","return true;","if(!ChmPoolSG::CanRebaseAgain(*this)) return false;")
+    # G122: melee and ranged attacks on cities, including the combat preview.
+    w("CvUnit","int CvUnit::cityAttackModifier(","return (getExtraCityAttackPercent());","return getExtraCityAttackPercent()+ChmPoolSG::CityAttack(*this);")
     before("CvUnit","void CvUnit::doHeal(","changeDamage(","if(ChmPoolSG::BlocksHeal(*this))return;")
     after("CvUnit","int CvUnit::setDamage(","iOldValue = getDamage();","if(iNewValue<iOldValue && ChmPoolSG::BlocksHeal(*this))return 0;")
     before("CvCity","void CvCity::doTurn(","changeDamage(-iHitsHealed);","if(!ChmPoolSG::BlocksHeal(*this))")

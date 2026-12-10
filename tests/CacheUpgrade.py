@@ -42,14 +42,24 @@ def main():
             assert [col[1] for col in db.execute("PRAGMA table_info(CHM_RoundValues)")]==old_columns
             db.executescript(sql)
             assert db.execute("SELECT BuildID FROM CHM_PackageVersion").fetchone()==("test-eight",)
-            assert db.execute("SELECT count(*) FROM CHM_Augments").fetchone()==(384,)
+            assert db.execute("SELECT count(*) FROM CHM_Augments").fetchone()==(386,)
             assert db.execute("SELECT count(*) FROM CHM_Augments WHERE RoundMask != 0").fetchone()==(374,)
+            assert db.execute("SELECT Domain,PrereqTech FROM Units WHERE Type='UNIT_CHM_ATLANTIS_WORKBOAT'").fetchone()==("DOMAIN_SEA",None)
+            platform="IMPROVEMENT_CHM_ATLANTIS_PLATFORM"
+            assert db.execute("SELECT Yield FROM Improvement_Yields WHERE ImprovementType=? AND YieldType='YIELD_PRODUCTION'",(platform,)).fetchone()==(1,)
+            school=db.execute("SELECT PrereqTech FROM Buildings WHERE Type='BUILDING_PUBLIC_SCHOOL'").fetchone()[0]
+            assert sorted(db.execute("SELECT TechType,YieldType,Yield FROM Improvement_TechYieldChanges WHERE ImprovementType=?",(platform,)))==[
+                (school,"YIELD_FOOD",1),(school,"YIELD_PRODUCTION",1)]
+            assert db.execute("SELECT Kill,Time FROM Builds WHERE Type='BUILD_CHM_ATLANTIS_PLATFORM'").fetchone()==(
+                0,db.execute("SELECT Time FROM Builds WHERE Type='BUILD_FARM'").fetchone()[0])
+            assert db.execute("SELECT count(*) FROM Unit_Builds WHERE UnitType='UNIT_WORKER' AND BuildType='BUILD_CHM_ATLANTIS_PLATFORM'").fetchone()==(1,)
             assert db.execute("SELECT R8,SpeedScaled FROM CHM_RoundValues WHERE CardID=71 AND Name='Gold'").fetchone()==(450,1)
             assert db.execute("SELECT R8,SpeedScaled FROM CHM_RoundValues WHERE CardID=42 AND Name='Gold'").fetchone()==(2,0)
             assert all(promotions()[key]==value for key,value in before.items())
             after=promotions()
             db.executescript(sql)
             assert after==promotions()
+            assert db.execute("SELECT count(*) FROM Unit_Builds WHERE UnitType='UNIT_CHM_ATLANTIS_WORKBOAT'").fetchone()==(1,)
     print("Real BNW cache: rollback, upgrade, all original promotion IDs and a second import passed.")
 
 

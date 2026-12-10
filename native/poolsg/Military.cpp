@@ -33,15 +33,20 @@ namespace ChmPoolSG
         Owned* s=held(def->getOwner(),Shield);if(s && landArmy(*def) && !seen(s->usedTargets,def->GetID()))n=std::max(1,n-10);
         return n;
     }
-    void Hit(CvUnit* att,CvUnit* def,CvCity* city) {
-        if(def){Owned* s=held(def->getOwner(),Shield);if(s && landArmy(*def))first(*s,def->GetID());}
-        if(!att || !landArmy(*att))return;
+    static void assistHit(CvUnit* att,CvUnit* def) {
+        if(!landArmy(*att))return;
         Owned* a=held(att->getOwner(),Assist);
         if(a && def && isMilitary(*def)){
             int i=targetIndex(*a,def->getOwner(),def->GetID(),true);
             int& v=a->usedTargets[i+2];if(v==-1)v=att->GetID();else if(v>=0 && v!=att->GetID())v=-2;
         }
-        if(att->getUnitInfo().GetUnitCombatType()!=type("UNITCOMBAT_SIEGE"))return;
+    }
+    void Hit(CvUnit* att,CvUnit* def,CvCity* city) {
+        if(def){Owned* s=held(def->getOwner(),Shield);if(s && landArmy(*def))first(*s,def->GetID());}
+        if(!att)return;
+        assistHit(att,def);
+        // P140: any of your ranged or siege units, on land, at sea or in the air.
+        if(!att->IsCanAttackRanged())return;
         Owned* s=held(att->getOwner(),SiegeLock);
         if(s && (def || city)){int key=def?def->GetID():-1-city->plot()->GetPlotIndex();
             int i=targetIndex(*s,def?def->getOwner():city->getOwner(),key,true);
@@ -72,10 +77,22 @@ namespace ChmPoolSG
         for(int d=0;d<6;++d){CvPlot* pl=plotDirection(u.getX(),u.getY(),(DirectionTypes)d);if(pl && pl->isCity() && pl->getOwner()==u.getOwner())return true;}
         return false;
     }
+    static bool bomber(const CvUnit& u) {
+        return u.getUnitCombatType()==type("UNITCOMBAT_BOMBER") && u.getUnitInfo().GetNukeDamageLevel()<0;
+    }
+    // Bombers keep one attack after rebasing. The negative key records the turn, so they cannot rebase again.
     void Rebased(CvUnit& u) {
-        Owned* s=held(u.getOwner(),Rebase);if(!s || !u.plot() || !u.plot()->isCity() || u.plot()->getOwner()!=u.getOwner() || !u.canAirDefend())return;
+        Owned* s=held(u.getOwner(),Rebase);if(!s || !u.plot() || !u.plot()->isCity() || u.plot()->getOwner()!=u.getOwner())return;
+        if(bomber(u)){s->cityCredits[-1-u.GetID()]=now()+1;u.setMoves(u.maxMoves());}
+        if(!u.canAirDefend())return;
         u.SetActivityType(ACTIVITY_INTERCEPT);s->cityCredits[u.GetID()]=u.plot()->GetPlotIndex()+1;
     }
+    bool CanRebaseAgain(const CvUnit& u) {
+        const Owned* s=held(u.getOwner(),Rebase);if(!s)return true;
+        const std::map<int,int>::const_iterator spent=s->cityCredits.find(-1-u.GetID());
+        return spent==s->cityCredits.end() || spent->second!=now()+1;
+    }
+    int CityAttack(const CvUnit& u){return Has(u.getOwner(),Rebuild)?10:0;}
     bool CanInterceptAfterRebase(const CvUnit& unit) {
         const Owned* card=held(unit.getOwner(),Rebase);
         const CvPlot* base=unit.plot();

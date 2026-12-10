@@ -43,7 +43,9 @@ struct CvCity {
     bool CanBuyPlot(int,int,bool)const{return canBuy;}int GetBuyPlotCost(int,int)const{return price;}
     const CvCity* GetCityBuildings()const{return this;}int building=-1;int GetNumBuilding(int b)const{return building==b;}
     int featureProduction=0;int getX()const{return at.x;}int getY()const{return at.y;}void changeFeatureProduction(int n){featureProduction+=n;}
+    std::map<int,int> greatPeople;CvCity* GetCityCitizens(){return this;}void ChangeSpecialistGreatPersonProgressTimes100(int s,int n){greatPeople[s]+=n;}
 };
+typedef int SpecialistTypes;
 struct CvPlayer {int id=0,culture=0,gold=0,sc=0,faith=0;bool alive=true;std::vector<CvCity*> cities;
     int GetID()const{return id;}void changeJONSCulture(int n){culture+=n;}void ChangeFaith(int n){faith+=n;}bool isAlive()const{return alive;}
     int getTeam()const{return id;}int GetAllFeatureProduction()const{return 0;}int getFeatureProductionModifier()const{return 0;}
@@ -59,20 +61,25 @@ const int NO_UNIT=-1,NO_TEAM=-1,NO_RELIGION=-1,RELIGION_PANTHEON=0,FOX_APOSTLE=6
 struct CvUnitReligion {int religion=NO_RELIGION,strength=0,spreads=0;
     int GetReligion()const{return religion;}int GetReligiousStrength()const{return strength;}
     void SetReligion(int r){religion=r;}void SetReligiousStrength(int n){strength=n;}void SetSpreadsLeft(int n){spreads=n;}};
-struct CvUnit {int owner=0,id=0,damage=0,activity=0,unitType=0;bool land=true,mil=true,siege=false,isolated=false,canIntercept=true;
+struct CvUnit {int owner=0,id=0,damage=0,activity=0,unitType=0,moves=0,unitClass=-1;bool land=true,mil=true,siege=false,ranged=false,bomber=false,isolated=false,canIntercept=true;
     mutable CvUnitReligion faith;int getUnitType()const{return unitType;}CvUnitReligion* GetReligionData()const{return &faith;}
     int GetReligiousStrength()const{return 1000;}int getTeam()const{return owner;}
     CvPlot* tile=nullptr;CvPlot* plot()const{return tile;}int getDamage()const{return damage;}
     void changeDamage(int n){damage=std::max(0,damage+n);}void SetActivityType(int a){activity=a;}bool canAirDefend()const{return canIntercept;}
     int getOwner()const{return owner;}int GetID()const{return id;}const CvUnit& getUnitInfo()const{return *this;}
-    int GetUnitCombatType()const{return siege?9:-1;}};
+    int GetUnitCombatType()const{return siege?9:-1;}int getUnitCombatType()const{return bomber?7:GetUnitCombatType();}
+    int GetNukeDamageLevel()const{return -1;}bool IsCanAttackRanged()const{return ranged || siege;}
+    void setMoves(int n){moves=n;}int maxMoves()const{return 60;}int getUnitClassType()const{return unitClass;}};
+int elapsed=0;int now(){return elapsed;}
 bool landArmy(const CvUnit& u){return u.land && u.mil;}bool isMilitary(const CvUnit& u){return u.mil;}
 bool solo(const CvUnit& u){return u.isolated;}int adjacentWorked(const CvCity& c){return c.worked;}
 bool organic(const CvCity&,int b){return b<10;}
 int type(const char* t){
     static const std::map<std::string,int> chop={{"FEATURE_FOREST",FOREST},{"FEATURE_JUNGLE",JUNGLE},{"FEATURE_MARSH",MARSH},
         {"BUILD_REMOVE_FOREST",REMOVE_FOREST},{"BUILD_CHM_REMOVE_RESOURCE",REMOVE_RESOURCE},
-        {"RESOURCE_SHEEP",SHEEP},{"RESOURCE_WHEAT",WHEAT},{"RESOURCE_BANANA",BANANA},{"UNIT_CHM_FOX_APOSTLE",FOX_APOSTLE}};
+        {"RESOURCE_SHEEP",SHEEP},{"RESOURCE_WHEAT",WHEAT},{"RESOURCE_BANANA",BANANA},{"UNIT_CHM_FOX_APOSTLE",FOX_APOSTLE},
+        {"UNITCLASS_SCIENTIST",40},{"UNITCLASS_ENGINEER",41},{"UNITCLASS_MERCHANT",42},
+        {"SPECIALIST_SCIENTIST",50},{"SPECIALIST_ENGINEER",51},{"SPECIALIST_MERCHANT",52}};
     auto it=chop.find(t);return it!=chop.end()?it->second:std::string(t)=="UNITCOMBAT_SIEGE"?9:7;
 }
 bool isWorldWonderClass(int cls){return cls==11;}bool isNationalWonderClass(int cls){return cls==10;}
@@ -118,16 +125,27 @@ void run(){
     a.building=7;assert(CapitalAllowsLocal(b,10,7));
     assert(!CapitalAllowsLocal(b,10,8) && !CapitalAllowsLocal(b,9,7));
     a.building=3;assert(CapitalAllowsLocal(b,10,7));
-    cards[{0,CityHeal}];CvUnit visitor;visitor.tile=&a.at;visitor.damage=0;Moved(visitor);
-    visitor.damage=60;Moved(visitor);assert(visitor.damage==25);Moved(visitor);assert(visitor.damage==25);
-    visitor.tile=&b.at;Moved(visitor);assert(!visitor.damage);
-    CvCity rebuilt;rebuilt.turn=40;rebuilt.at.index=a.at.index;rebuilt.at.city=&rebuilt;
-    visitor.tile=&rebuilt.at;visitor.damage=39;Moved(visitor);assert(visitor.damage==4);
+    // G92 heals a unit that enters your territory from outside it, once per unit each turn.
+    cards[{0,CityHeal}];CvPlot outside;outside.owner=1;CvUnit visitor;visitor.tile=&a.at;visitor.damage=0;Moved(visitor,outside);
+    visitor.damage=60;Moved(visitor,b.at);assert(visitor.damage==60);
+    Moved(visitor,outside);assert(visitor.damage==25);Moved(visitor,outside);assert(visitor.damage==25);
+    visitor.tile=&outside;Moved(visitor,a.at);assert(visitor.damage==25);
+    elapsed=1;visitor.tile=&b.at;Moved(visitor,outside);assert(!visitor.damage);elapsed=0;
+    // G123 counts natural and free Great People; outside your cities the capital gains the points.
+    cards[{0,Joint}];CvUnit engineer;engineer.unitClass=41;engineer.tile=&b.at;JointGreat(engineer);
+    assert(b.greatPeople[50]==3000 && b.greatPeople[52]==3000 && !b.greatPeople[51] && a.greatPeople.empty());
+    engineer.tile=&outside;JointGreat(engineer);assert(a.greatPeople[50]==3000 && a.greatPeople[52]==3000);
+    engineer.unitClass=7;JointGreat(engineer);assert(a.greatPeople[50]==3000);
     cards[{0,Rebase}];visitor.tile=&a.at;Rebased(visitor);assert(visitor.activity==ACTIVITY_INTERCEPT && CanInterceptAfterRebase(visitor));
     visitor.tile=&b.at;assert(Intercept(visitor,25,false)==25 && !CanInterceptAfterRebase(visitor));visitor.tile=&a.at;
     assert(Intercept(visitor,0,true)==0 && Intercept(visitor,12,false)==32 && Intercept(visitor,12,true)==32 && Intercept(visitor,12,true)==12);
     assert(CanInterceptAfterRebase(visitor));
     cards[{0,Rebase}].cityCredits.clear();assert(!CanInterceptAfterRebase(visitor));
+    // G119 bombers can attack after rebasing to a city, but cannot rebase again that turn.
+    CvUnit bomber;bomber.id=8;bomber.bomber=true;bomber.canIntercept=false;bomber.tile=&a.at;
+    assert(CanRebaseAgain(bomber));Rebased(bomber);assert(bomber.moves==60 && !CanRebaseAgain(bomber) && bomber.activity!=ACTIVITY_INTERCEPT);
+    elapsed=1;assert(CanRebaseAgain(bomber));elapsed=0;
+    CvUnit fighter;fighter.id=9;fighter.tile=&a.at;Rebased(fighter);assert(!fighter.moves && CanRebaseAgain(fighter));
     a.at.x=4;b.at.x=-4;b.price=45;assert(buyer(players[0],0)==&b);
     b.price=50;assert(buyer(players[0],0)==&a);a.at.x=3;assert(buyer(players[0],0)==&b);
     b.canBuy=false;assert(!buyer(players[0],0)&&!buyer(players[0],-1));
@@ -143,17 +161,22 @@ void run(){
     assert(players[0].gold==39 && players[0].culture==24 && a.food==18 && b.food==18 && players[0].sc==40);
     cards[{1,News}];Building(a,10);Building(b,10);Building(a,11);
     assert(players[0].sc==70 && players[1].culture==25 && a.food==18);
+    for(int i=0;i<6;++i)Building(b,11); // S94 pays for six wonders in total.
+    assert(players[1].culture==25*6);
+    players[1].culture=25;
     CvCity replacement;replacement.at.index=a.at.index;replacement.turn=50;Building(replacement,7);
     assert(players[0].culture==36 && players[0].sc==90 && replacement.food==18);
-    cards[{0,Child}];Growth(b);assert(b.food==18);Growth(a);assert(a.food==28 && a.culture==10);
+    cards[{0,Child}];Growth(b);assert(b.food==18);Growth(a);assert(a.food==28 && a.culture==5);
     cards[{0,NewCity}];a.food=20;Founded(b);assert(a.food==20 && b.food==28 && b.production==15);
     Founded(a);assert(a.food==20 && a.production==15);
     cards[{0,Shelter}];cards[{0,Defense}];cards[{0,Empty}];a.pop=50;a.worked=5;
-    assert(CityStrength(a,1000,false)==5405 && CityStrength(a,1000,true)==4700);
+    assert(CityStrength(a,1000,false)==9400 && CityStrength(a,1000,true)==4700);
     a.garrison=true;assert(CityStrength(a,1000,false)==4700);
     cards[{0,Pantry}];assert(FoodDifference(a,-300)==-100 && FoodDifference(a,-70)==0 && FoodDifference(a,200)==200);
     cards[{0,DraftGold}];int gold=players[0].gold;DraftLocked(0,2,2);DraftLocked(0,2,2);
     assert(players[0].gold==gold+2*(30+10/2));
+    DraftLocked(0,3,1);DraftLocked(0,4,2);DraftLocked(0,5,2); // three payouts in total
+    assert(players[0].gold==gold+2*(30+10/2)+(30+130/2)+2*(30+130/2)); // the mock schedules later rounds on turn 130
     cards[{0,Assist}];cards[{0,Isolate}];cards[{1,Shield}];cards[{0,SiegeLock}];
     CvUnit one,two,enemy;one.id=4;two.id=5;enemy.id=4;enemy.owner=1;enemy.isolated=true;
     assert(FinalDamage(&one,&enemy,20,true)==20);Hit(&one,&enemy,NULL);
@@ -164,6 +187,10 @@ void run(){
     assert(BlocksHeal(enemy));FinishedHealing(players[0],false);assert(BlocksHeal(enemy));
     FinishedHealing(players[1],false);assert(!BlocksHeal(enemy)&&BlocksHeal(a));
     FinishedHealing(players[1],true);assert(!BlocksHeal(a));
+    // P140: any ranged unit marks its target, even a ship; melee hits do not.
+    CvUnit ship,sword,target,other;ship.id=6;ship.land=false;ship.ranged=true;sword.id=7;target.id=8;other.id=9;target.owner=other.owner=1;
+    Hit(&ship,&target,NULL);Hit(&sword,&other,NULL);BeginHealing(players[1]);assert(BlocksHeal(target) && !BlocksHeal(other));
+    FinishedHealing(players[1],false);assert(!BlocksHeal(target));
     // G134 at Quick: BNW's Forest chop here is 20*67% = 13 Production, so a clearing is worth 19.
     CvCity home,rival;rival.owner=1;
     Plot wood;wood.x=2;wood.feature=FOREST;wood.working=&home;

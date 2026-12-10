@@ -10,8 +10,7 @@ a real Civilization V recording read from the game's own SoundData.fpk: the "ver
 Silver, the second wonder-completed take under Gold and the full wonder-completed swell under
 Prismatic. All three recordings sit in G major, so the crystal agrees with them.
 Each WAV is 44.1 kHz, 16-bit stereo PCM, the format of BNW's own turn-start cue. Needs NumPy and
-the game install (read only). Pick and Reroll are checked in. The packager builds the three reveals
-from the local game installation as part of producing a DLC package.
+the game install (read only). The WAVs are checked in, so this only runs again to change a sound.
 """
 import argparse
 import struct
@@ -316,7 +315,7 @@ def chord(octaves):
     return [n + str(o) for o in octaves for n in G_MAJOR]
 
 
-def pick():
+def pick(civ):
     # Locking the choice in: a strike with real weight and one bright crystal glint.
     s = Score(2.0, 11)
     s.strike(0, .8, body=2.2)
@@ -327,7 +326,7 @@ def pick():
     return s
 
 
-def reroll():
+def reroll(civ):
     # The offer turns over: a riffle of cards one way and back, ticks, and a fresh sparkle.
     s = Score(1.8, 23)
     s.swish(0, .28, .9, rising=True)
@@ -406,21 +405,15 @@ def write_definitions():
     (xml / "CHM_Audio2DScripts.xml").write_text("\n".join(scripts + ["  </Script2DSounds>", "</Script2DFile>", ""]), encoding="utf-8")
 
 
-def write_reveals(game, folder):
-    civ = Library(game)
-    for (_, _, filename, _), build in zip(CUES[2:], (silver, gold, prismatic)):
-        build(civ).write(folder / f"{filename}.wav")
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--game", type=Path, required=True, help="Civilization V install folder (read only)")
     args = parser.parse_args()
+    civ = Library(args.game)
     folder = OUT / "Interface"
     folder.mkdir(parents=True, exist_ok=True)
-    for (_, _, filename, _), build in zip(CUES[:2], (pick, reroll)):
-        build().write(folder / f"{filename}.wav")
-    write_reveals(args.game, folder)
+    for (_, _, filename, _), build in zip(CUES, (pick, reroll, silver, gold, prismatic)):
+        build(civ).write(folder / f"{filename}.wav")
     write_definitions()
 
 

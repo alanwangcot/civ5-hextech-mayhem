@@ -23,6 +23,7 @@ int rewardClass(const char* name);
 #include "ChmDraft.h"
 #include "CHMUnits.h"
 #include "CHMTerrain.h"
+#include "../../native/atlantis/Atlantis.h"
 
 typedef int BuildingTypes, UnitTypes, PromotionTypes, ImprovementTypes, TechTypes, ReligionTypes, BuildTypes,
     PlayerTypes, TeamTypes;
@@ -53,10 +54,12 @@ enum {NO_FEATURE=-1,NO_ROUTE=-1,NO_TERRAIN=-1,NO_CIVILIZATION=-1,YIELD_GOLD=3};
 enum {NO_AUTOMATE=-1,ACTIVITY_AWAKE=0};
 typedef int DomainTypes, UnitCombatTypes;
 enum {DOMAIN_SEA=10, NO_DOMAIN=-1, POLICYMOD_EMBARKED_EXTRA_MOVES=1};
-enum {UNITAI_TRADE_UNIT=50};
+enum {UNITAI_TRADE_UNIT=50, UNITAI_DEFENSE=51};
 typedef int TradeConnectionType;
 enum { NUM_YIELD_TYPES = 8 };
-enum { MAX_CIV_PLAYERS = 8, NO_RESOURCE = -1, RESOURCEUSAGE_STRATEGIC = 1, RESOURCEUSAGE_LUXURY = 2 };
+enum { MAX_CIV_PLAYERS = 8, BARBARIAN_PLAYER = MAX_CIV_PLAYERS-1, NO_RESOURCE = -1,
+       RESOURCEUSAGE_STRATEGIC = 1, RESOURCEUSAGE_LUXURY = 2 };
+enum { GAMEOPTION_NO_BARBARIANS, GAMEOPTION_ONE_CITY_CHALLENGE };
 struct OrderData {
     int eOrderType, iData1;
 };
@@ -134,6 +137,13 @@ struct CvPlot {
     void SetResourceLinkedCityActive(bool v) { linked = v; }
     void DoFindCityToLinkResourceTo() { linked = true; }
     bool water = false, blocked = false, mountain = false, revealed = true;
+    bool coastal = false, openOcean = false;
+    int cityRadius = 0, landmass = 0;
+    int getCityRadiusCount() const {return cityRadius;}
+    int getLandmass() const {return landmass;}
+    bool isOwned() const {return owner!=NO_PLAYER;}
+    bool isCoastalLand(int=-1) const {return coastal && !water;}
+    bool isFreshWater() const {return lake || river;}
     CvCity *city = nullptr;
     std::vector<CvUnit *> units;
     int getX() const { return index; }
@@ -163,7 +173,7 @@ struct CvPlot {
     const FixturePlotArea* area() const {static FixturePlotArea a;return &a;}
     int getLatitude() const {return 40;}
     bool isRiverSide() const {return river;}
-    bool isPotentialCityWork() const {return !blocked;}
+    bool isPotentialCityWork() const;
     bool isAdjacentToLand() const {return true;}
     int getYield(int y) const { return m_aiYield[y]; }
     CvCity *getWorkingCity() const { return working; }
@@ -172,7 +182,9 @@ struct CvPlot {
     void updateYield();
     int calculateYield(int y);
     int projectedTerrainBonus(int build,int yield) const;
-    int calculateNatureYield(int, int) const { return 0; }
+    // The tile's own yield before improvements. Tests set it where a card depends on it.
+    int nature[NUM_YIELD_TYPES] = {};
+    int calculateNatureYield(int y, int) const { return nature[y]; }
     int calculateImprovementYieldChange(int improvement, int y, int player) const;
 #else
     void updateYield() {}
@@ -530,6 +542,7 @@ struct CvPlayer {
     int getGoldenAgeLength() const { return 8*(100+gaModifier)/100; }
 #endif
     bool alive = false;
+    bool isHuman() const {return true;}
     Minor minor;
     bool minorCiv = false;
     std::map<int, int> resources, making;
@@ -668,6 +681,14 @@ struct Game {
     Leagues leagues;
     Leagues *GetGameLeagues() { return &leagues; }
     bool noNukes = false;
+    bool noBarbarians = false;
+    int campImprovement = 123;
+    bool oneCity = false;
+    bool isFinalInitialized() const {return true;}
+    bool isOption(int option) const {
+        return (option==GAMEOPTION_NO_BARBARIANS && noBarbarians) || (option==GAMEOPTION_ONE_CITY_CHALLENGE && oneCity);
+    }
+    int GetBarbarianCampImprovementType() const { return campImprovement; }
     bool isNoNukes() const { return noNukes; }
     Engine &GetChmEngine() { return engine; }
     int roll = 0;
@@ -746,6 +767,23 @@ struct CvResourceInfo {
     int getTechReveal() const {return tech;}
 };
 struct Globals {
+    struct FeatureInfo {
+        bool noImprovement = false;
+        bool noCity = false;
+        bool isNoImprovement() const {return noImprovement;}
+        bool isNoCity() const {return noCity;}
+    };
+    struct TerrainInfo {
+        bool found = false;
+        bool isFound() const {return found;}
+        bool isFoundCoast() const {return false;}
+        bool isFoundFreshWater() const {return false;}
+    };
+    std::map<int,FeatureInfo> features;
+    std::map<int,TerrainInfo> terrains;
+    FeatureInfo* getFeatureInfo(int id) {return &features[id];}
+    TerrainInfo* getTerrainInfo(int id) {return &terrains[id];}
+    int getMIN_CITY_RANGE() const {return 3;}
     std::map<int,EraTech> techInfo;
     EraTech* getTechInfo(int tech){return &techInfo[tech];}
     Game game;
@@ -762,6 +800,7 @@ struct Globals {
     std::map<int, CvResourceInfo> resInfo;
     CvResourceInfo *getResourceInfo(int r) { return &resInfo[r]; }
     int getSHALLOW_WATER_TERRAIN() {return getInfoTypeForString("TERRAIN_COAST");}
+    int getDEEP_WATER_TERRAIN() {return getInfoTypeForString("TERRAIN_OCEAN");}
     int getNumResourceInfos() const { return 256; }
     int getNumPromotionInfos() const { return 256; }
     int getNumUnitInfos() const { return 256; }
@@ -792,6 +831,9 @@ struct Globals {
     BuildingInfo *getBuildingInfo(int id) { return id == missingBuilding ? nullptr : &buildings[id]; }
 };
 extern Globals GC;
+struct CvBarbarians {
+    static void PlaceCamp(CvPlot* plot) {plot->improvement=GC.game.GetBarbarianCampImprovementType();}
+};
 inline bool CvPlayer::Trade::CreateTradeRoute(CvCity* origin,CvCity* dest,DomainTypes domain,TradeConnectionType connection) {
     if(!CanCreateTradeRoute(origin,dest,domain,connection,false)) return false;
     GC.game.trade.m_aTradeConnections.push_back({origin->getOwner(),origin->getX(),origin->getY(),dest->getX(),dest->getY()});
@@ -851,6 +893,9 @@ inline CvPlot *plotDirection(int x, int, int direction) {
 inline CvPlot *plotXYWithRangeCheck(int x,int,int dx,int dy,int radius) {
     return dy==0 && std::abs(dx)<=radius ? GC.map.plotByIndex(x+dx) : nullptr;
 }
+#if __has_include("StagedAtlantis.inc")
+#include "StagedAtlantis.inc"
+#endif
 inline bool CvPlot::isAdjacentPlayer(int p) const {
     for (int d = 0; d < 2; ++d) {
         auto n = plotDirection(index, 0, d);

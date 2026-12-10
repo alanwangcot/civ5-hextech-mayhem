@@ -52,7 +52,7 @@ void appendedGold() {
     public:
         GoldPool(bool high):TestRules(0),highRoll(high),index(0){}
         bool highRoll;int index;
-        bool eligible(int,int card)const{return card==34 || card==35 || card==36 || card==91;}
+        bool eligible(int,int card)const{return card==35 || card==36 || card==37 || card==91;}
         int randomBelow(int limit) {
             if(limit==100) {const int rolls[]={0,50,99,0,0,0,99,0,99};return rolls[index++];}
             return highRoll ? limit-1 : 0;
@@ -156,7 +156,8 @@ void movedPantheon() {
         PantheonOnly(bool gold):TestRules(1),gold_(gold),index_(0) {}
         bool eligible(int,int card) const {return card==165;}
         int randomBelow(int limit) {
-            const int mixed[]={0,50,99,0,0,0,99,0,99};
+            // R1 prismatic, R2 gold: P45 is dealt from R2.
+            const int mixed[]={0,99,50,0,0,0,99,0,99};
             return limit==100 ? (gold_ ? mixed[index_++] : 88) : 0;
         }
     private:
@@ -166,9 +167,11 @@ void movedPantheon() {
     PantheonOnly gold(true),prism(false);
     chm::Draft d;
     const std::vector<int> player(1,0);
-    d.openTurn(0,player,prism);
+    d.openTurn(0,player,prism);d.openTurn(10,player,prism);
     assert(!d.seat(0));
     d.reset();d.openTurn(0,player,gold);
+    assert(!d.seat(0));
+    d.openTurn(10,player,gold);
     assert(d.seat(0) && d.seat(0)->tier==1 && d.seat(0)->slots[0].card==165);
 
     const int old[]={4,1,0,8,2,2,2,2,2,2,2,2,0,
@@ -180,6 +183,31 @@ void movedPantheon() {
     assert(d.owns(1,165) && d.pick(0,1,1,1));
     std::vector<int> saved;
     d.encode(saved);assert(d.decode(saved) && d.owns(0,165) && d.history().back().tier==2);
+}
+// P54, P56 and P57 moved to gold. Hands and picks saved while they were prismatic still load.
+void movedToGold() {
+    const int moved[]={173,175,176};
+    for(int i=0;i<3;++i) {
+        assert(chm::tierOf(moved[i])==1);
+        const int old[]={4,1,0,8,2,2,2,2,2,2,2,2,0,
+            0,1,0,2,chm::Deal,1,moved[i],0,0,1,
+            0,1,0,2,chm::Pick,1,moved[i],0,0,2};
+        chm::Draft d;
+        assert(d.decode(std::vector<int>(old,old+sizeof(old)/sizeof(*old))) && d.owns(0,moved[i]));
+        std::vector<int> saved;
+        d.encode(saved);assert(d.decode(saved) && d.owns(0,moved[i]) && d.history().back().tier==2);
+    }
+}
+// G86 became silver S125. Gold hands and picks that dealt card 486 still load.
+void movedToSilver() {
+    assert(chm::tierOf(486)==0);
+    const int old[]={4,1,0,8,1,1,1,1,1,1,1,1,0,
+        0,1,0,1,chm::Deal,1,486,0,0,1,
+        0,1,0,1,chm::Pick,1,486,0,0,2};
+    chm::Draft d;
+    assert(d.decode(std::vector<int>(old,old+sizeof(old)/sizeof(*old))) && d.owns(0,486));
+    std::vector<int> saved;
+    d.encode(saved);assert(d.decode(saved) && d.owns(0,486) && d.history().back().tier==1);
 }
 void speedCalendars() {
     const int percent[]={67,100,150,300};
@@ -560,6 +588,8 @@ int main() {
     appendedGold();
     promotedCard();
     movedPantheon();
+    movedToGold();
+    movedToSilver();
     speedCalendars();
     fixture();
     distinctInitialHands();

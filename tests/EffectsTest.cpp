@@ -97,7 +97,7 @@ struct Offers : chm::Rules {
     bool eligible(int, int c) const {
         if (c == card)
             return true;
-        // Stable IDs no longer imply a tier (S16 moved to gold, G31 is ID 91).
+        // Stable IDs no longer imply a tier (G135 is ID 16, G31 is ID 91).
         static const int fillers[][3]={{14,17,19},{45,46,47},{75,76,77}};
         const int tier=chm::tierOf(c);
         int offered=0;
@@ -146,15 +146,15 @@ static void grantsAndStocks() {
     pick(p, 31, 0);
     pick(p, 65, 1);
     pick(p, 69, 2);
-    assert(GC.game.effects.grants.size() == 3 && p.units.empty() && p.faith == 260);
+    assert(GC.game.effects.grants.size() == 4 && p.units.empty() && p.faith == 260);
     std::map<int,int> waiting=GC.game.effects.PendingGrants(0,0,GC.game.engine.units());
-    assert(waiting.size()==3 && waiting[type("UNITCLASS_WORKER")]==1 && waiting[type("UNITCLASS_ENGINEER")]==1 &&
+    assert(waiting.size()==3 && waiting[type("UNITCLASS_WORKER")]==2 && waiting[type("UNITCLASS_ENGINEER")]==1 &&
            waiting[type("UNITCLASS_PROPHET")]==1 && GC.game.effects.PendingGrants(1,0,GC.game.engine.units()).empty());
     reload();
     p.religion.id = 2;
     CvCity &capital = found(p, 7, 5);
-    assert(p.units.size() == 1 && GC.game.effects.grants.size() == 2);
-    assert(GC.game.effects.PendingGrants(0,0,GC.game.engine.units()).size()==2);
+    assert(p.units.size() == 1 && GC.game.effects.grants.size() == 3);
+    assert(GC.game.effects.PendingGrants(0,0,GC.game.engine.units()).size()==3);
     assert(p.units.at(1).isHasPromotion(type("PROMOTION_CHM_AGILE_WORKER")));
     assert(p.units.at(1).maxMoves()==180);
     p.units.at(1).setEmbarked(true);
@@ -163,10 +163,13 @@ static void grantsAndStocks() {
     assert(p.units.at(1).moves == 0 && p.units.at(1).loc->index == 5);
     GC.map.plots[4].owner = p.id;
     GC.map.plots[6].owner = p.id;
+    GC.map.plots[3].owner = p.id;
     OnTurnStart(p);
-    assert(p.units.at(2).loc->index == 4 && p.units.at(3).loc->index == 6);
-    assert(p.units.at(3).religion.religion == 2 && p.units.at(3).religion.spreads == 4);
-    assert(GC.game.effects.grants.empty() && CapitalWorldWonderProduction(capital) == 25);
+    // G01's second Worker, the Great Engineer and the Great Prophet fill the free owned plots in order.
+    assert(p.units.at(2).loc->index == 4 && p.units.at(3).loc->index == 6 && p.units.at(4).loc->index == 3);
+    assert(p.units.at(2).isHasPromotion(type("PROMOTION_CHM_AGILE_WORKER")));
+    assert(p.units.at(4).religion.religion == 2 && p.units.at(4).religion.spreads == 4);
+    assert(GC.game.effects.grants.empty() && WorldWonderProduction(capital) == 25);
     assert(GC.game.effects.PendingGrants(0,0,GC.game.engine.units()).empty());
     assert(p.improvements[std::make_pair(type("IMPROVEMENT_HOLY_SITE"), YIELD_PRODUCTION)] == 3);
     pick(p, 6, 1);
@@ -181,15 +184,15 @@ static void grantsAndStocks() {
     assert(p.improvements[std::make_pair(type("IMPROVEMENT_MINE"), YIELD_GOLD)] == 2);
     OnPicked(p, 69, 2, 0);
     OnCapitalReady(p);
-    assert(p.units.size() == 3 && p.faith == 260);
+    assert(p.units.size() == 4 && p.faith == 260);
     pick(p, 83, 0);
     assert(!Use(p,83,2,4) && Remaining(p,83)==0);
     assert(GC.game.effects.grants.size() == 2);
     GC.map.plots[8].owner = p.id;
     GC.map.plots[9].owner = p.id;
     OnCapitalReady(p);
-    assert(p.units.size() == 5 && p.units.at(4).type == type("UNITCLASS_SCIENTIST") &&
-           p.units.at(5).type == type("UNITCLASS_ENGINEER"));
+    assert(p.units.size() == 6 && p.units.at(5).type == type("UNITCLASS_SCIENTIST") &&
+           p.units.at(6).type == type("UNITCLASS_ENGINEER"));
 }
 static void trailblazerMovementAndSight() {
     for (int embarked = 0; embarked <= 1; ++embarked) {
@@ -274,6 +277,127 @@ static void gift() {
     for(int i=0;i<GC.map.numPlots();++i) if(GC.map.plots[i].resource!=NO_RESOURCE) deposits.insert(GC.map.plots[i].resource);
     assert(deposits==std::set<int>({spice,salt}));
 }
+static void atlantis() {
+    reset();
+    CvPlayer& owner=players[0];
+    CvPlayer& rival=players[1];
+    CvPlot& ocean=GC.map.plots[10];
+    CvPlot& coast=GC.map.plots[11];
+    CvPlot& lake=GC.map.plots[12];
+    ocean.water=coast.water=lake.water=true;
+    ocean.terrain=GC.getDEEP_WATER_TERRAIN();
+    coast.terrain=lake.terrain=GC.getSHALLOW_WATER_TERRAIN();
+    lake.lake=true;
+    assert(!ChmAtlantis::CanFound(ocean,&owner));
+    pick(owner,ChmAtlantis::Card,0);
+    assert(ChmAtlantis::CanFound(ocean,&owner) && ChmAtlantis::CanFound(coast,&owner));
+    assert(!ChmAtlantis::CanFound(lake,&owner) && !ChmAtlantis::CanFound(ocean,&rival));
+
+    // Only the holder's own land units walk on the holder's water, lakes included.
+    CvPlot& shore=GC.map.plots[13];
+    for(CvPlot* tile:{&ocean,&lake,&shore}) tile->owner=owner.id;
+    assert(ChmAtlantis::Walks(ocean,owner.id) && ChmAtlantis::Walks(lake,owner.id));
+    assert(!ChmAtlantis::Walks(ocean,rival.id) && !ChmAtlantis::Walks(coast,owner.id) && !ChmAtlantis::Walks(shore,owner.id));
+    assert(!ChmAtlantis::Walks(coast,NO_PLAYER));
+    ocean.owner=rival.id;
+    assert(!ChmAtlantis::Walks(ocean,owner.id) && !ChmAtlantis::Walks(ocean,rival.id));
+    for(CvPlot* tile:{&ocean,&lake,&shore}) tile->owner=NO_PLAYER;
+
+    assert(ChmAtlantis::CanBuildPlatform(ocean,owner) && ChmAtlantis::CanBuildPlatform(coast,owner));
+    assert(!ChmAtlantis::CanBuildPlatform(lake,owner) && !ChmAtlantis::CanBuildPlatform(ocean,rival));
+    coast.resource=8;
+    assert(!ChmAtlantis::CanBuildPlatform(coast,owner));
+    coast.resource=NO_RESOURCE;
+    coast.improvement=9;
+    assert(!ChmAtlantis::CanBuildPlatform(coast,owner));
+
+#if __has_include("StagedAtlantis.inc")
+    CvCitySiteEvaluator site;
+    assert(site.CanFound(&ocean,&owner,false) && site.CanFound(&coast,&owner,false));
+    assert(!site.CanFound(&lake,&owner,false) && !site.CanFound(&ocean,&rival,false));
+    ocean.owner=rival.id;
+    assert(!site.CanFound(&ocean,&owner,false));
+    ocean.owner=NO_PLAYER;
+    ocean.blocked=true;
+    assert(!site.CanFound(&ocean,&owner,false));
+    ocean.blocked=false;
+    ocean.openOcean=true;
+    assert(!ocean.isPotentialCityWork());
+#endif
+
+    CvCity& port=found(owner,2,10);
+    assert(!ChmAtlantis::CanFound(ocean,&owner));
+    for(CvPlot* tile:{&ocean,&coast,&lake}) {
+        tile->owner=owner.id;
+        assert(ChmAtlantis::WaterYield(*tile,owner.id,&port,YIELD_FOOD)==1);
+        assert(ChmAtlantis::WaterYield(*tile,owner.id,&port,YIELD_PRODUCTION)==1);
+        assert(!ChmAtlantis::WaterYield(*tile,owner.id,&port,YIELD_GOLD));
+        assert(ChmAtlantis::WaterYield(*tile,rival.id,&port,YIELD_FOOD)==0);
+        assert(ChmAtlantis::WaterYield(*tile,rival.id,&port,YIELD_PRODUCTION)==0);
+    }
+    port.buildings.SetNumRealBuilding(type("BUILDING_LIGHTHOUSE"),1);
+    assert(ChmAtlantis::WaterYield(ocean,owner.id,&port,YIELD_PRODUCTION)==2);
+    assert(ChmAtlantis::WaterYield(coast,owner.id,&port,YIELD_PRODUCTION)==1);
+    assert(ChmAtlantis::WaterYield(lake,owner.id,&port,YIELD_PRODUCTION)==1);
+    reload();
+    assert(ChmAtlantis::Has(owner) && ChmAtlantis::WaterYield(ocean,owner.id,&port,YIELD_PRODUCTION)==2);
+#if __has_include("StagedAtlantis.inc")
+    assert(AtlantisPort{&ocean}.isCoastal(0));
+    assert(!AtlantisPort{&lake}.isCoastal(0));
+    assert(!site.CanFound(&ocean,&owner,false) && !site.CanFound(&coast,&owner,false));
+    ocean.cityRadius=1;
+    ocean.working=&port;
+    assert(ocean.isPotentialCityWork() && ocean.calculateYield(YIELD_FOOD)==1 && ocean.calculateYield(YIELD_PRODUCTION)==2);
+#endif
+    GC.game.effects.Remove(owner.id,ChmAtlantis::Card);
+    assert(ChmAtlantis::WaterYield(ocean,owner.id,&port,YIELD_FOOD)==0);
+}
+
+static void barbarianCamp() {
+    reset();
+    const int card=ChmSpecials::BarbarianCamp;
+    CvPlayer& owner=players[0];
+    CvPlayer& rival=players[1];
+    const CvPlayer& barbarians=players[BARBARIAN_PLAYER];
+    pick(owner,card,0);
+    pick(rival,card,2);
+    assert(owner.getNumCities()==0 && Remaining(owner,card)==1);
+    assert(!Use(owner,card,-1,0) && !Use(owner,card,GC.map.numPlots(),0) && !Use(owner,card,0,1));
+    GC.map.plots[8].water=true;
+    GC.map.plots[9].owner=1;
+    GC.map.plots[10].revealed=false;
+    GC.map.plots[11].resource=1;
+    GC.map.plots[12].improvement=1;
+    GC.map.plots[13].mountain=true;
+    GC.map.plots[14].feature=2;
+    GC.features[2].noImprovement=true;
+    rival.initUnit(1000,15,0,0,0,true);
+    GC.map.plots[16].blocked=true;
+    for(int plot=8;plot<=16;++plot) assert(!Use(owner,card,plot,0));
+    GC.game.noBarbarians=true;
+    assert(!Use(owner,card,0,0));
+    GC.game.noBarbarians=false;
+
+    const char* expected[]={"UNITCLASS_WARRIOR","UNITCLASS_SWORDSMAN","UNITCLASS_PIKEMAN","UNITCLASS_MUSKETMAN",
+                            "UNITCLASS_RIFLEMAN","UNITCLASS_INFANTRY","UNITCLASS_MARINE","UNITCLASS_XCOM_SQUAD"};
+    for(int era=0;era<8;++era) {
+        GC.game.worldEra=era;
+        assert(Use(owner,card,era,0));
+        const CvPlot& camp=GC.map.plots[era];
+        assert(camp.improvement==GC.game.GetBarbarianCampImprovementType() && camp.getNumUnits()==1);
+        const CvUnit& defender=*camp.units[0];
+        assert(defender.owner==barbarians.id && defender.type==GC.getInfoTypeForString(expected[era]));
+        assert(defender.ai==UNITAI_DEFENSE && defender.moves==0);
+        assert(Remaining(owner,card)==0 && ChmSpecials::Detail(0,card,0)==15);
+        assert(!Use(rival,card,era,0) && Remaining(rival,card)==1);
+        reload();
+        GC.game.turn+=14;
+        assert(!Use(owner,card,17,0) && ChmSpecials::Detail(0,card,0)==1);
+        ++GC.game.turn;
+        assert(Remaining(owner,card)==1 && ChmSpecials::Detail(0,card,0)==0);
+    }
+}
+
 static void airlift() {
     reset();
     CvPlayer& p=players[0];
@@ -557,6 +681,8 @@ int main() {
     saltPlacements();
     goldReviewPersistence();
     gift();
+    barbarianCamp();
+    atlantis();
     airlift();
     borrowedUniques();
     cityOpening();

@@ -28,6 +28,7 @@ namespace ChmPoolCiv
     int WorkRate(const CvUnit& unit,int build,int rate);
     int CaptureChance(const CvUnit& unit,int chance);
     int RiverProduction(const CvCity& city);
+    int FriendshipCount(const CvPlayer& player,int friends);
     int FriendshipModifier(const CvPlayer& p,int percent);
     void Snapshot();
     void ReadSnapshots(ChmEffects::State& state,FDataStream& stream);

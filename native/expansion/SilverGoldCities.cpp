@@ -95,18 +95,22 @@ namespace ChmSilverGold {
     int CityYield(const CvCity& c,int y) {
         int id=c.getOwner(),out=tradeYield(c,y,false);
         CvPlayer& p=GET_PLAYER(c.getOwner());
-        if(held(id,Shrine) && y==YIELD_GOLD && hasBuilding(c,"BUILDINGCLASS_SHRINE")) ++out;
-        if(held(id,Granary) && (y==YIELD_FAITH || y==YIELD_FOOD) && hasBuilding(c,"BUILDINGCLASS_GRANARY") && c.GetCityReligions()->GetReligiousMajority()>RELIGION_PANTHEON) out+=2;
+        if(held(id,Shrine) && y==YIELD_GOLD && hasBuilding(c,"BUILDINGCLASS_SHRINE")) out+=2;
+        if(held(id,Granary) && (y==YIELD_FAITH || y==YIELD_FOOD) && hasBuilding(c,"BUILDINGCLASS_GRANARY") && c.GetCityReligions()->GetReligiousMajority()>RELIGION_PANTHEON) ++out;
         if(held(id,Arena) && y==YIELD_CULTURE && c.isCapital() && p.GetExcessHappiness()>0) ++out;
-        if(held(id,Writing) && y==YIELD_GOLD) out+=2*c.GetCityBuildings()->GetNumGreatWorks(CvTypes::getGREAT_WORK_SLOT_LITERATURE());
+        if(held(id,Writing) && y==YIELD_GOLD) out+=5*c.GetCityBuildings()->GetNumGreatWorks(CvTypes::getGREAT_WORK_SLOT_LITERATURE());
         Owned* first=held(id,Theater);
         if(first && y==YIELD_CULTURE && first->target==c.GetID() && hasBuilding(c,"BUILDINGCLASS_AMPHITHEATER")) out+=3;
         if(held(id,Notes) && (y==YIELD_SCIENCE || (c.isCapital() && y==YIELD_CULTURE)) && hasBuilding(c,"BUILDINGCLASS_MONUMENT")) ++out;
-        if(held(id,Concerts) && y==YIELD_CULTURE && hasBuilding(c,"BUILDINGCLASS_MUSICIANS_GUILD")) out+=2;
+        if(held(id,Concerts) && y==YIELD_CULTURE) {
+            if(hasBuilding(c,"BUILDINGCLASS_MUSICIANS_GUILD")) out+=2;
+            out+=2*(c.GetCityBuildings()->GetNumGreatWorks(CvTypes::getGREAT_WORK_SLOT_MUSIC())+
+                    c.GetCityCitizens()->GetSpecialistCount((SpecialistTypes)type("SPECIALIST_MUSICIAN")));
+        }
         if(held(id,Markets) && (y==YIELD_FOOD || y==YIELD_GOLD) && c.isCoastal(GC.getMIN_WATER_SIZE_FOR_OCEAN()) && hasBuilding(c,"BUILDINGCLASS_MARKET")) ++out;
         if(c.isCapital() && y==YIELD_GOLD) for(int i=0;i<MAX_MAJOR_CIVS;++i) {
             if(i!=id && GET_PLAYER((PlayerTypes)i).isAlive() && (held(id,Neighbors) || held(i,Neighbors)) &&
-               p.GetDiplomacyAI()->IsDoFAccepted((PlayerTypes)i)) out+=2;
+               p.GetDiplomacyAI()->IsDoFAccepted((PlayerTypes)i)) out+=3;
         }
         if(held(id,Seats) && y==YIELD_SCIENCE && hasBuilding(c,"BUILDINGCLASS_LIBRARY")) {
             for(int i=0;i<GC.getNumSpecialistInfos();++i) if(c.GetCityCitizens()->GetSpecialistCount((SpecialistTypes)i)>0) {out+=2;break;}

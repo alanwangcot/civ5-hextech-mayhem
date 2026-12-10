@@ -1,5 +1,5 @@
 # Slice the original illustrations into pixel-aligned BGRA textures for the BNW UI.
-param([switch]$LandscapesOnly)
+param([switch]$LandscapesOnly,[switch]$ReviewIconsOnly)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $root = Split-Path -Parent $PSScriptRoot
@@ -47,6 +47,12 @@ function Export-Sheet($source, $columns, $rows, $cellWidth, $cellHeight, $outWid
         Write-Dds $bitmap (Join-Path $ui $target)
     } finally { $graphics.Dispose(); $bitmap.Dispose(); $image.Dispose() }
 }
+if (!$LandscapesOnly) {
+    foreach ($source in Get-ChildItem -LiteralPath $art -File -Filter 'CHM_Icon*.png') {
+        Export-Sheet $source.Name 5 3 128 128 1024 512 "$($source.BaseName).dds"
+    }
+}
+if ($ReviewIconsOnly) { return }
 Export-Sheet 'CHM_Landscapes.png' 5 2 128 128 1024 256 'CHM_Landscapes.dds'
 if ($LandscapesOnly) { return }
 Export-Sheet 'CHM_Categories.png' 4 4 128 128 512 512 'CHM_Categories.dds'

@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <cassert>
+#include <climits>
 #include <cstdio>
 #include <cstdlib>
 #include <map>
@@ -10,7 +11,8 @@
 
 using ChmEffects::Owned;
 typedef int BuildingClassTypes,BuildingTypes,PlayerTypes,BeliefTypes,ReligionTypes;
-const int RELIGION_PANTHEON=0,DOMAIN_LAND=0,MAX_MAJOR_CIVS=2,NUM_DIRECTION_TYPES=6,YIELD_PRODUCTION=1,NO_ROUTE=-1;
+const int RELIGION_PANTHEON=0,DOMAIN_LAND=0,DOMAIN_SEA=1,MAX_MAJOR_CIVS=2,NUM_DIRECTION_TYPES=6,NO_ROUTE=-1;
+const int YIELD_PRODUCTION=1,YIELD_GOLD=2,YIELD_SCIENCE=3,YIELD_CULTURE=4;
 typedef int DirectionTypes;
 typedef unsigned int uint;
 struct CvPlot {
@@ -27,10 +29,13 @@ struct CvPlot {
 static CvPlot* neighbors[6]={NULL,NULL,NULL,NULL,NULL,NULL};
 static CvPlot* plotDirection(int,int,int d) {return neighbors[d];}
 struct CvUnit {
-    int owner,id;
+    int owner,id,domain=DOMAIN_LAND,unitType=-1,x=0;
     int getOwner() const {return owner;}
     int getTeam() const {return owner;}
-    int getDomainType() const {return DOMAIN_LAND;}
+    int getDomainType() const {return domain;}
+    int getUnitType() const {return unitType;}
+    int getX() const {return x;}
+    int getY() const {return 0;}
     int GetID() const {return id;}
 };
 struct Team {
@@ -142,7 +147,7 @@ struct World {
     int getInfoTypeForString(const std::string& key) {
         static const std::map<std::string,int> types={{"BUILDING_HYDRO_PLANT",11},{"BUILDING_SOLAR_PLANT",12},
             {"BUILDING_NUCLEAR_PLANT",13},{"BUILDING_FORBIDDEN_PALACE",14},{"BUILDINGCLASS_FORBIDDEN_PALACE",15},{"FEATURE_OASIS",16},
-            {"PROCESS_CHM_ENTERTAINMENT",17}};
+            {"PROCESS_CHM_ENTERTAINMENT",17},{"UNIT_KOREAN_TURTLE_SHIP",18}};
         return types.at(key);
     }
     bool isBuildingClassMaxedOut(int id) const {assert(id==15);return palace;}
@@ -232,5 +237,16 @@ int main() {
     west.process=middle.process=17;west.perTurnHundredths=1199;middle.perTurnHundredths=4650;
     east.perTurnHundredths=4100;assert(Happiness(players[0])==12);
     middle.process=-1;west.perTurnHundredths=1200;assert(Happiness(players[0])==3);
-    std::puts("P32 borders, P34 sea supply, P41 city center, P42 wonder, P43 happiness, P44/P46 faith, P45 pantheon and P60 power passed.");
+    // P55: each sinking by a Turtle Ship credits the holder's nearest city; ties go to the lower city ID.
+    Owned& turtle=give(0,Turtle);
+    CvUnit ship{0,50,DOMAIN_SEA,18,3},galley{1,60,DOMAIN_SEA},frigate{0,51,DOMAIN_SEA,19,3},embarked{1,61};
+    Killed(&ship,&galley);Killed(&frigate,&galley);Killed(&ship,&embarked);
+    assert(turtle.cityCredits==(std::map<int,int>{{10,1}}));
+    ship.x=12;Killed(&ship,&galley);ship.x=3;Killed(&ship,&galley);
+    CvUnit foreignShip{1,62,DOMAIN_SEA,18,4};Killed(&foreignShip,&galley);
+    assert(turtle.cityCredits==(std::map<int,int>{{6,1},{10,2}}));
+    assert(turtleYield(middle,YIELD_PRODUCTION)==4 && turtleYield(middle,YIELD_SCIENCE)==4 && turtleYield(middle,YIELD_CULTURE)==4);
+    assert(turtleYield(distant,YIELD_SCIENCE)==2 && !turtleYield(middle,YIELD_GOLD) && !turtleYield(east,YIELD_CULTURE));
+    assert(!turtleYield(foreign,YIELD_PRODUCTION));
+    std::puts("P32 borders, P34 sea supply, P41 city center, P42 wonder, P43 happiness, P44/P46 faith, P45 pantheon, P55 turtle kills and P60 power passed.");
 }

@@ -41,13 +41,13 @@
       <Text>Small Offerings</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S37_HELP">
-      <Text>Shrines yield +1 Gold. Your first existing or new Shrine grants 12 Gold once.</Text>
+      <Text>Shrines yield +2 Gold. Your first existing or new Shrine grants 12 Gold once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S38_NAME">
       <Text>Soup Kitchen</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S38_HELP">
-      <Text>Granaries in cities with a majority religion yield +2 Food and +2 Faith.</Text>
+      <Text>Granaries in cities with a majority religion yield +1 Food and +1 Faith.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S39_NAME">
       <Text>The More the Merrier</Text>
@@ -59,7 +59,7 @@
       <Text>Paperback Writer</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S40_HELP">
-      <Text>Each Great Work of Writing gives its city +2 Gold. Gain 20 Culture now.</Text>
+      <Text>Each Great Work of Writing gives its city +5 Gold. Gain 20 Culture now.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S41_NAME">
       <Text>Full House</Text>
@@ -101,13 +101,13 @@
       <Text>Coast Guard</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S47_HELP">
-      <Text>Requires a coastal city. Gain a Trireme there with +15% defensive strength inside your waters.</Text>
+      <Text>Requires a coastal city. Gain two Triremes there. Each may take one free promotion.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S48_NAME">
       <Text>Encore</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S48_HELP">
-      <Text>Your Musicians’ Guild yields +2 Culture. Each Concert Tour grants another 40 Culture.</Text>
+      <Text>Your Musicians’ Guild yields +2 Culture. Each Great Work of Music and each Musician specialist in your cities yields +2 Culture. Each Concert Tour grants another 40 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S49_NAME">
       <Text>Spice Cabinet</Text>
@@ -119,7 +119,7 @@
       <Text>Lighthouse Laboratory</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S50_HELP">
-      <Text>Requires a coastal city. Shallow sea tiles assigned to your Lighthouse cities yield +2 Science. Excludes lakes and deep ocean.</Text>
+      <Text>Requires a coastal city. Shallow sea tiles assigned to your Lighthouse cities yield +1 Science. Excludes lakes and deep ocean.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S51_NAME">
       <Text>Night Market</Text>
@@ -137,7 +137,7 @@
       <Text>Good Neighbors</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S53_HELP">
-      <Text>Each active Declaration of Friendship gives both capitals +2 Gold.</Text>
+      <Text>Each active Declaration of Friendship gives both capitals +3 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S54_NAME">
       <Text>Frequent Visitor</Text>
@@ -203,7 +203,7 @@
       <Text>Manifest Destiny</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G34_HELP">
-      <Text>All current and future land military units gain +1 sight, as with America’s sight ability.</Text>
+      <Text>All current and future land military units gain +1 sight, as with America’s sight ability. You train Minutemen in place of Musketmen, unless your civilization already has its own Musketman replacement.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G35_NAME">
       <Text>Plenty of Fish</Text>
@@ -236,7 +236,7 @@
       <Text>Gain the Aztec Floating Gardens in place of Water Mills. Existing eligible Water Mills convert for free.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G41_NAME">
-      <Text>Caravanserai</Text>
+      <Text>The Grand Bazaar</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G41_HELP">
       <Text>Gain the Arabian Bazaar in place of the Market. Existing Markets convert. Each Bazaar provides the usual extra copies of local improved luxuries.</Text>
@@ -284,7 +284,7 @@
       <Text>Each working specialist in the Artists’, Writers’ or Musicians’ Guild yields +2 Food, +2 Culture and +1 local Happiness.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G50_NAME">
-      <Text>Shore Leave</Text>
+      <Text>Soldiers’ Day Off</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G50_HELP">
       <Text>Garrisoned cities gain +2 local Happiness and the garrison costs no maintenance. With Oligarchy or Military Caste, each also yields +5 Culture, once even with both policies.</Text>
@@ -314,7 +314,7 @@
       <Text>Requires Education and Jungle inside one of your cities’ borders. Plant up to two Jungles near the capital. University cities gain +1 Food and +1 Production for every two worked Jungle tiles.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G55_NAME">
-      <Text>Civil Service Exam</Text>
+      <Text>New in Office</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G55_HELP">
       <Text>Your two smallest cities each receive 15 Production and 15 Food now and whenever you adopt a policy. A lone city receives one share.</Text>
@@ -353,7 +353,7 @@
       <Text>Merchant Marine</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G61_HELP">
-      <Text>Requires a coastal city. Gain a Great Merchant. Customs Houses on coastal land yield +4 Food, +4 Production and +4 Gold.</Text>
+      <Text>Requires a coastal city. Gain a Great Merchant. Customs Houses on coastal land yield +2 Food, +2 Production and +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P31_NAME">
       <Text>Wayfinding</Text>
@@ -368,7 +368,7 @@
       <Text>Each enemy major civilization’s land unit loses its remaining moves the first time each turn it enters your territory. You cannot build the Great Wall. Refund stored Great Wall Production as Gold one for one. Gain a Composite Bowman with double attack in the Ancient or Classical era, otherwise a Chu-Ko-Nu. Unavailable if you own the Great Wall.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P33_NAME">
-      <Text>Alpine Express</Text>
+      <Text>Sure-Footed</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P33_HELP">
       <Text>Land units ignore the extra hill movement cost. Hill roads and railroads you maintain are free. Workshops in cities next to mountains yield +3 Production.</Text>
@@ -389,13 +389,13 @@
       <Text>Maritime Silk Road</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P36_HELP">
-      <Text>Requires a coastal city. International sea routes supply the origin with Production equal to half their base Gold income, up to 10 per route.</Text>
+      <Text>Requires a coastal city. Gain 2 trade route slots and a Cargo Ship. International sea routes supply the origin with Production equal to half their base Gold income, up to 10 per route.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P37_NAME">
       <Text>Miracle on Ice</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P37_HELP">
-      <Text>Requires a coastal city. Citizens can work sea ice. Your sea ice tiles yield +10 Food, +10 Production, +10 Science and +10 Gold.</Text>
+      <Text>Requires a coastal city. Citizens can work sea ice. Your sea ice tiles yield +5 Food, +5 Production, +5 Science and +5 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P38_NAME">
       <Text>Desert Caravan</Text>
@@ -422,7 +422,7 @@
       <Text>Your cities next to a lake or Oasis gain +1 Production on their center tile and assigned intact Farms. The first qualifying city also gains two population.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P42_NAME">
-      <Text>Mandate of Heaven</Text>
+      <Text>Atop the Forbidden City</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P42_HELP">
       <Text>Requires a capital and an available Forbidden Palace. Your capital gains the wonder immediately. Per two positive empire Happiness, the capital yields +1 Production and +1 Culture, up to +12 each.</Text>
@@ -458,10 +458,10 @@
       <Text>Gain three Great Musicians. Concert Tours produce 50% more Tourism in the target civilization. Musical Great Works in the capital yield +2 Tourism each.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P48_NAME">
-      <Text>Grand Exhibition</Text>
+      <Text>On Permanent Loan</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P48_HELP">
-      <Text>Your active theming bonuses are multiplied by ten. Gain a Great Artist.</Text>
+      <Text>Your active theming bonuses are multiplied by six. Gain a Great Artist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P49_NAME">
       <Text>Bestseller</Text>
@@ -497,7 +497,7 @@
       <Text>Turtle Squadron</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P55_HELP">
-      <Text>Requires a coastal city. After Astronomy gain two Korean Turtle Ships with Boarding Party I and II and deep-ocean access. Each ship’s first naval kill gives the nearest friendly coastal city 40 Production.</Text>
+      <Text>Requires a coastal city. After Astronomy gain two Korean Turtle Ships with Boarding Party I and II and deep-ocean access. Each time one of your Turtle Ships sinks an enemy ship, your city nearest to it permanently gains +2 Production, +2 Science and +2 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P56_NAME">
       <Text>Rain of Bolts</Text>
@@ -515,7 +515,7 @@
       <Text>Peer Review</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P58_HELP">
-      <Text>Your own cost to sign a Research Agreement is halved. Each active agreement gives both capitals +4 Science. Completion gives you an additional 50% of its normal Science.</Text>
+      <Text>You pay only 25% of the usual Gold to sign a Research Agreement; the other civilization still pays in full. Each active agreement gives both capitals +4 Science. Completion gives you an additional 50% of its normal Science.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P59_NAME">
       <Text>The Victory Parade</Text>
@@ -571,13 +571,13 @@
       <Text>神龕有香火</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S37_HELP">
-      <Text>每座神龕 +1 金幣。第一座已有或新建神龕的城市再一次獲得 12 金幣。</Text>
+      <Text>每座神龕 +2 金幣。第一座已有或新建神龕的城市再一次獲得 12 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S38_NAME">
       <Text>食堂開飯</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S38_HELP">
-      <Text>城市信奉多數宗教時，該城的糧倉額外 +2 糧食、+2 信仰值。</Text>
+      <Text>城市信奉多數宗教時，該城的糧倉額外 +1 糧食、+1 信仰值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S39_NAME">
       <Text>眾樂樂</Text>
@@ -589,7 +589,7 @@
       <Text>活字生意</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S40_HELP">
-      <Text>每件文學巨作讓所在城市 +2 金幣。選取時一次獲得 20 文化值。</Text>
+      <Text>每件文學巨作讓所在城市 +5 金幣。選取時一次獲得 20 文化值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S41_NAME">
       <Text>滿堂彩</Text>
@@ -631,13 +631,13 @@
       <Text>海岸警衛隊</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S47_HELP">
-      <Text>須已有沿海城市。首座沿海城市獲得 1 艘三列槳戰船。該船在己方領海防守時戰鬥力 +15%。</Text>
+      <Text>須已有沿海城市。首座沿海城市獲得 2 艘三列槳戰船，每艘可免費選取 1 項晉升。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S48_NAME">
       <Text>保留節目</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S48_HELP">
-      <Text>音樂家公會 +2 文化值。每完成一次大音樂家的巡迴演出，首都再獲得 40 文化值。</Text>
+      <Text>音樂家公會 +2 文化值。己方城市每件音樂巨作、每名音樂家專家各 +2 文化值。每完成一次大音樂家的巡迴演出，首都再獲得 40 文化值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S49_NAME">
       <Text>香料共和國</Text>
@@ -649,7 +649,7 @@
       <Text>燈塔實驗室</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S50_HELP">
-      <Text>須已有沿海城市。有燈塔的己方城市，其管轄的淺海地塊 +2 科技值。湖泊與深海不適用。</Text>
+      <Text>須已有沿海城市。有燈塔的己方城市，其管轄的淺海地塊 +1 科技值。湖泊與深海不適用。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S51_NAME">
       <Text>港口夜市</Text>
@@ -667,7 +667,7 @@
       <Text>出門靠朋友</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S53_HELP">
-      <Text>與主要文明共同維持友好宣言時，雙方首都各 +2 金幣；每個有效夥伴分開計算。</Text>
+      <Text>與主要文明共同維持友好宣言時，雙方首都各 +3 金幣；每個有效夥伴分開計算。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S54_NAME">
       <Text>常來坐坐</Text>
@@ -733,7 +733,7 @@
       <Text>全圖眼位</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G34_HELP">
-      <Text>借用美國的視野能力。所有現有及未來的己方陸上軍事單位視野 +1。</Text>
+      <Text>借用美國的視野能力。所有現有及未來的己方陸上軍事單位視野 +1。己方改為訓練獨立軍民兵以取代火槍兵；若己方文明已有專屬火槍兵，則維持不變。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G35_NAME">
       <Text>魚多到滿出來</Text>
@@ -883,7 +883,7 @@
       <Text>下海經商</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G61_HELP">
-      <Text>須已有沿海城市。獲得 1 名大商人。沿海陸地上的海關地塊額外 +4 糧食、+4 生產力、+4 金幣。</Text>
+      <Text>須已有沿海城市。獲得 1 名大商人。沿海陸地上的海關地塊額外 +2 糧食、+2 生產力、+2 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P31_NAME">
       <Text>把海當高速公路</Text>
@@ -898,7 +898,7 @@
       <Text>敵對主要文明的陸軍每回合首次進入你的領土時耗盡剩餘移動力。選取後不可建造長城；已擁有長城時不出現。己方在建長城的已投入生產力以 1:1 退為金幣。首都另獲 1 支守軍：遠古或古典時代給自帶雙擊的複合弓兵，中古及以後給諸葛弩。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P33_NAME">
-      <Text>此山是我開</Text>
+      <Text>如履平地</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P33_HELP">
       <Text>己方陸軍進入丘陵不額外消耗移動力。由你負擔維護費的丘陵道路和鐵路免維護費。山旁城市的工坊額外 +3 生產力。</Text>
@@ -919,13 +919,13 @@
       <Text>海上絲綢之路</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P36_HELP">
-      <Text>須已有沿海城市。國際海上商路的起點城市每回合獲得等同該路線己方基礎金幣收益一半的生產力，每條最多 10。</Text>
+      <Text>須已有沿海城市。商路上限 +2，並獲得 1 艘貨船。國際海上商路的起點城市每回合獲得等同該路線己方基礎金幣收益一半的生產力，每條最多 10。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P37_NAME">
       <Text>冰上奇蹟</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P37_HELP">
-      <Text>須已有沿海城市。己方城市可派市民工作帶有冰層的海面。己方有冰層的海面地塊 +10 糧食、+10 生產力、+10 科技值、+10 金幣。</Text>
+      <Text>須已有沿海城市。己方城市可派市民工作帶有冰層的海面。己方有冰層的海面地塊 +5 糧食、+5 生產力、+5 科技值、+5 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P38_NAME">
       <Text>沙海淘金</Text>
@@ -991,7 +991,7 @@
       <Text>借展不還</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P48_HELP">
-      <Text>所有己方主題加成變為原本的 10 倍，並免費獲得 1 名大藝術家。只放大已滿足主題條件的加成。</Text>
+      <Text>所有己方主題加成變為原本的 6 倍，並免費獲得 1 名大藝術家。只放大已滿足主題條件的加成。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P49_NAME">
       <Text>洛陽紙貴</Text>
@@ -1027,7 +1027,7 @@
       <Text>龜船不龜</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P55_HELP">
-      <Text>須已有沿海城市。研發天文學後，首座沿海城市獲得 2 艘朝鮮龜船。兩艘皆具備一、二級對艦晉升，可進入深海。每艘首次擊沉敵艦時，最近的己方沿海城市獲得 40 生產力。</Text>
+      <Text>須已有沿海城市。研發天文學後，首座沿海城市獲得 2 艘朝鮮龜船。兩艘皆具備一、二級對艦晉升，可進入深海。己方任一艘龜船每擊沉 1 艘敵艦，距其最近的己方城市永久 +2 生產力、+2 科技值、+2 文化值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P56_NAME">
       <Text>萬箭齊發</Text>
@@ -1045,7 +1045,7 @@
       <Text>學術圈互引</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P58_HELP">
-      <Text>你簽署研究協定時支付的金幣減半。每份有效協定讓雙方首都各 +4 科技值；協定完成時，你額外獲得原版科技收益的 50%。</Text>
+      <Text>你簽署研究協定時只需支付原價 25% 的金幣，對方仍付全額。每份有效協定讓雙方首都各 +4 科技值；協定完成時，你額外獲得原版科技收益的 50%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P59_NAME">
       <Text>以戰養展</Text>

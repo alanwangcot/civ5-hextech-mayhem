@@ -16,6 +16,8 @@ def apply(edit):
     # First city, population, queue and policy events. popOrder's completion
     # branches are intentionally distinct from purchases and free grants.
     add("CvPlayer.cpp","ChmEffects::OnTurnStart(*this);","ChmPoolP::turn(*this);")
+    # P78: Forts are built 50% faster. Poolciv already scales the same work rate.
+    add("CvUnit.cpp","iRate=ChmPoolCiv::WorkRate(","iRate=ChmPoolP::workRate(*this,eBuild==NO_BUILD ? getBuildType() : eBuild,iRate);",before=True,within="int CvUnit::workRate(")
     add("CvPlayer.cpp","ChmCities::OnFounded(*pCity);","ChmPoolP::found(*pCity);")
     add("CvCity.cpp","PreKill();","ChmPoolP::razed(*this);",before=True,within="void CvCity::kill()")
     add("CvPlayer.cpp","if(!bDeferChmRewards) ChmEffects::OnCityReady(*this);",
@@ -37,8 +39,9 @@ def apply(edit):
         within="void CvCityBuildings::SetNumRealBuildingTimed(")
     add("CvBuildingClasses.cpp","void CvCityBuildings::SetBuildingGreatWork(BuildingClassTypes eBuildingClass, int iSlot, int iGreatWorkIndex)\n{",
         "ChmPoolP::placeWork(*m_pCity,GetBuildingGreatWork(eBuildingClass,iSlot));\n\tChmPoolP::placeWork(*m_pCity,iGreatWorkIndex);")
-    add("CvUnit.cpp","kPlayer.changeJONSCulture(iCultureBonus);","ChmPoolP::greatWriter(kPlayer,iCultureBonus);",
-        within="bool CvUnit::givePolicies(")
+    add("CvUnit.cpp","// Free policies","ChmPoolP::greatWriter(*this);",before=True,within="bool CvUnit::givePolicies(")
+    add("CvUnit.cpp","pCity->GetCityBuildings()->SetBuildingGreatWork(eBuildingClass, iSlot, iGWindex);","ChmPoolP::wroteWork(*this,eClass);",
+        within="bool CvUnit::createGreatWork(")
     add("CvPlayer.cpp","IDInfo* pUnitNode;","if(bConquest) ChmPoolP::capture(*this,*pOldCity);",
         before=True,within="void CvPlayer::acquireCity(")
     edit.within("CvPlayer.cpp","void CvPlayer::acquireCity(","if(!bRecapture && bConquest)",
@@ -111,11 +114,10 @@ def apply(edit):
     edit("CvPlayer.cpp","iProductionNeeded *= 100 + getUnitClassCount(eUnitClass) * pkUnitClassInfo->getInstanceCostModifier();",
          "iProductionNeeded *= 100 + getUnitClassCount(eUnitClass) * pkUnitClassInfo->getInstanceCostModifier() + ChmPoolP::settlerCost(*this,eUnit);")
     add("CvCity.cpp","addProductionExperience(pUnit);","ChmPoolP::cityUnit(*pUnit);",within="int CvCity::CreateUnit(")
-    # P141: national wonders ("in all cities" prerequisites) count at most 3 cities.
-    edit.within("CvPlayer.cpp","int CvPlayer::getBuildingClassPrereqBuilding(","return iNonPuppetCities;",
-                "return ChmPoolP::sprawlCities(*this,iNonPuppetCities);")
-    edit("CvPlayer.cpp","iProductionNeeded += (pkBuildingInfo->GetNumCityCostMod() * getNumCities());",
-         "iProductionNeeded += (pkBuildingInfo->GetNumCityCostMod() * ChmPoolP::sprawlCities(*this,getNumCities()));")
+    # P141: other civilizations cannot gift the holder Settlers, as city-states already refuse them.
+    add("CvUnit.cpp","// No for religious units",
+        "if((isFound() || IsFoundAbroad()) && ChmPoolP::has(pPlot->getOwner(),ChmPoolP::Sprawl))\n\t\treturn false;",
+        before=True,within="bool CvUnit::canGift(")
     # P142: +15% Faith, and Faith buys what Gold buys for half the Gold price. Gold eligibility and
     # the Gold price come from the Gold path itself; the outer checks cover resistance and placement.
     add("CvPlayer.cpp","iFaithPerTurn += GetFaithPerTurnFromReligion();",
@@ -151,7 +153,8 @@ def apply(edit):
         add("CvUnit.cpp","return iAttackerDamage;",
             "if(pDefender && pDefender->getDomainType()==DOMAIN_LAND && pDefender->getFortifyTurns()>=GC.getMAX_FORTIFY_TURNS() && ChmPoolP::has(pDefender->getOwner(),ChmPoolP::Fortify)) iAttackerDamage=std::max(1,iAttackerDamage/2);",
             before=True,within=sig)
-    add("CvUnit.cpp","return iAttackerDamage;","if(pCity) iAttackerDamage=ChmPoolP::cityDamage(*this,*pCity,iAttackerDamage);",before=True,within="int CvUnit::GetRangeCombatDamage(")
+    for sig in ("int CvUnit::GetRangeCombatDamage(","int CvUnit::GetAirCombatDamage("):
+        add("CvUnit.cpp","return iAttackerDamage;","if(pCity) iAttackerDamage=ChmPoolP::cityDamage(*this,*pCity,iAttackerDamage);",before=True,within=sig)
     add("CvUnitCombat.cpp","int iAttackerTotalDamageInflicted = iAttackerDamageInflicted + pkCity->getDamage();",
         "iAttackerDamageInflicted=ChmPoolP::cityDamage(kAttacker,*pkCity,iAttackerDamageInflicted);",before=True)
     add("CvUnitCombat.cpp","int iAttackerTotalDamageInflicted = iAttackerDamageInflicted + pkDefender->getDamage();",

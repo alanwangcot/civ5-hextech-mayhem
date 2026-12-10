@@ -31,7 +31,7 @@ def locate(base, files):
         path = base / path
         if path.exists():
             return path
-    raise SystemExit(f"Missing {files[0]} under {base}. See README.md.")
+    raise SystemExit(f"Missing {files[0]} under {base}. See packaging/BUILD.md.")
 
 
 def sdk_dirs(prop, source):

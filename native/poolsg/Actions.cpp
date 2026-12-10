@@ -17,7 +17,7 @@ namespace ChmPoolSG
         switch(k){
         case Withdraw:return s->lastTurn!=now();
         case Swap:return s->charges>0? s->charges:0;
-        case PalaceFocus:case Masters:return s->charges;
+        case Masters:return s->charges;
         case Relocate:return s->lastTurn<0 || now()-s->lastTurn>=amount(15);
         case Exchange:return s->lastTurn!=(int)p.GetCurrentEra();
         case FourthRing:return p.getNumCities()>0;
@@ -45,7 +45,7 @@ namespace ChmPoolSG
             if(t==-1 && o==1)return !s->usedTargets.empty() && s->charges==3;
             return markable(p,t) && !seen(s->usedTargets,t) && (s->usedTargets.size()<3 || s->charges==3);
         }
-        if(k==PalaceFocus || k==Masters)return o>=1 && o<=(k==Masters?3:2) && s->target!=o;
+        if(k==Masters)return o>=1 && o<=3 && s->target!=o;
         if(k==FourthRing)return buyer(p,t)!=NULL;
         CvCity* c=p.getCity(t);if(!c)return false;
         if(k==Relocate)return !c->isCapital();
@@ -63,7 +63,7 @@ namespace ChmPoolSG
                 for(size_t i=0;i<old.size();++i)GC.getMap().plotByIndexUnchecked(old[i])->updateYield();}
             if(t>=0){s->usedTargets.push_back(t);--s->charges;GC.getMap().plotByIndexUnchecked(t)->updateYield();}
         }
-        else if(k==PalaceFocus || k==Masters){s->target=o;s->charges=0;p.updateYield();}
+        else if(k==Masters){s->target=o;s->charges=0;p.updateYield();}
         else if(k==FourthRing){CvCity* c=buyer(p,t);CvPlot* pl=GC.getMap().plotByIndexUnchecked(t);c->BuyPlot(pl->getX(),pl->getY());}
         else if(k==Relocate){CvCity* old=p.getCapitalCity();CvCity* dest=p.getCity(t);
             BuildingTypes palace=(BuildingTypes)p.getCivilizationInfo().getCivilizationBuildings(GC.getCAPITAL_BUILDINGCLASS());
@@ -80,11 +80,10 @@ namespace ChmPoolSG
         Owned* s=held(id,k);if(!s)return -1;
         if(k==Swap)return field<0 || field>=(int)s->usedTargets.size()?-1:s->usedTargets[field];
         if(k==Relocate)return s->lastTurn<0?0:std::max(0,s->lastTurn+amount(15)-now());
-        if(k==PalaceFocus || k==Masters)return s->target;
+        if(k==Masters)return s->target;
         return -1;
     }
     void AutoUse(CvPlayer& p) {
-        if(CanUse(p,PalaceFocus,-1,1))Use(p,PalaceFocus,-1,1);
         if(CanUse(p,Masters,-1,1))Use(p,Masters,-1,1);
         if(Remaining(p,Withdraw)){int it;for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it))
             if(u->GetCurrHitPoints()<=20 && CanUse(p,Withdraw,u->GetID(),0)){Use(p,Withdraw,u->GetID(),0);break;}}

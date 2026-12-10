@@ -17,7 +17,8 @@ namespace ChmLauncher
         private readonly ComboBox tier = Filter("品级");
         private readonly ComboBox category = Filter("效果分类");
         private readonly ComboBox round = Filter("抽取轮次");
-        private readonly ComboBox rules = Filter("局规要求");
+        private readonly ComboBox rules = Filter("抽取条件");
+        private readonly ComboBox speed = Filter("游戏速度");
         private EncyclopediaCatalog.Category[] categories;
         private readonly ListBox results = new ListBox { DrawMode = DrawMode.OwnerDrawFixed, IntegralHeight = false };
         private readonly Label count = Brand.Caption("", 9.5F, Brand.Muted);
@@ -26,6 +27,7 @@ namespace ChmLauncher
         private readonly Label english = Brand.Caption("", 11, Brand.Muted);
         private readonly Label availability = Brand.Caption("", 10, Brand.Muted);
         private readonly Label effectHeading = Brand.Caption("", 10, Brand.Gold, true);
+        private TableLayoutPanel details;
         private readonly Panel art = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty };
         private readonly RichTextBox effect = new RichTextBox {
             ReadOnly = true, BorderStyle = BorderStyle.None, DetectUrls = false
@@ -83,6 +85,10 @@ namespace ChmLauncher
             query.TextChanged += delegate { UpdateResults(); };
             foreach (var filter in new[] { tier, category, round, rules })
                 filter.SelectedIndexChanged += delegate { UpdateResults(); };
+            speed.SelectedIndexChanged += delegate {
+                LabelRounds();
+                ShowCard((EncyclopediaCatalog.Card)results.SelectedItem);
+            };
             UpdateResults();
             Shown += delegate { query.Focus(); };
         }
@@ -138,7 +144,7 @@ namespace ChmLauncher
 
         private Control Filters()
         {
-            var filters = Table(4, 1);
+            var filters = Table(5, 1);
             tier.Items.Add(Locale.Text("全部品级"));
             tier.Items.AddRange(EncyclopediaCatalog.Tiers.Select(name => Locale.Text(name)).ToArray());
             categories = new[] { EncyclopediaCatalog.Category.Any }.Concat(catalog.cards
@@ -147,23 +153,42 @@ namespace ChmLauncher
             round.Items.Add(Locale.Text("全部抽取轮次"));
             int lastRound = catalog.cards.Max(card => card.EligibleRounds.Last());
             for (int number = 1; number <= lastRound; number++)
-                round.Items.Add(Locale.Text("第 {0} 轮", number));
+                round.Items.Add(String.Empty);
+            speed.Items.AddRange(EncyclopediaCatalog.SpeedNames.Select(name => Locale.Text(name)).ToArray());
+            speed.Enabled = catalog.HasSpeeds;
             rules.Items.AddRange(new[] {
-                Locale.Text("不限局规"), Locale.Text("无局规要求"), Locale.Text("须启用蛮族"), Locale.Text("须启用城邦"), Locale.Text("须允许核武器")
+                Locale.Text("不限抽取条件"), Locale.Text("无其他抽取条件"), Locale.Text("须启用蛮族"), Locale.Text("须启用城邦"), Locale.Text("须允许核武器")
             });
-            var controls = new[] { tier, category, round, rules };
+            var controls = new[] { tier, category, round, rules, speed };
             for (int index = 0; index < controls.Length; index++)
             {
                 controls[index].SelectedIndex = 0;
                 filters.Controls.Add(controls[index], index, 0);
             }
-            rules.Margin = Padding.Empty;
+            speed.Margin = Padding.Empty;
+            LabelRounds();
             return filters;
+        }
+
+        private int SpeedPercent { get { return EncyclopediaCatalog.SpeedPercents[Math.Max(0, speed.SelectedIndex)]; } }
+
+        // Each round names the turn it opens on at the chosen speed.
+        private void LabelRounds()
+        {
+            for (int number = 1; number < round.Items.Count; number++)
+            {
+                string label = catalog.HasSpeeds && number <= catalog.roundTurns.Length
+                    ? Locale.Text("第 {0} 轮 · 第 {1} 回合", number,
+                        EncyclopediaCatalog.AtSpeed(catalog.roundTurns[number - 1], SpeedPercent))
+                    : Locale.Text("第 {0} 轮", number);
+                if (!label.Equals(round.Items[number]))
+                    round.Items[number] = label;
+            }
         }
 
         private Control Details()
         {
-            var panel = Table(1, 4);
+            var panel = details = Table(1, 4);
             panel.BackColor = Brand.Panel;
             panel.Padding = new Padding(22, 15, 22, 17);
             foreach (int height in new[] { 106, 50, 30 })
@@ -190,6 +215,7 @@ namespace ChmLauncher
             };
             header.Controls.Add(art, 1, 0);
             panel.Controls.Add(header, 0, 0);
+            availability.SizeChanged += delegate { FitAvailability(); };
             panel.Controls.Add(availability, 0, 1);
             panel.Controls.Add(effectHeading, 0, 2);
             effect.Dock = DockStyle.Fill;
@@ -274,11 +300,28 @@ namespace ChmLauncher
             if (card.barbarians) requirements.Add(Locale.Text("须启用蛮族"));
             if (card.cityStates) requirements.Add(Locale.Text("须启用城邦"));
             if (card.nukes) requirements.Add(Locale.Text("须允许核武器"));
+            requirements.AddRange(card.limits.Select(limit => limit.DisplayText));
             availability.Text = Locale.Text("{0}可能抽取", RoundLabel(card.EligibleRounds)) +
-                (requirements.Count > 0 ? "\r\n" + String.Join(" · ", requirements) : "");
-            effectHeading.Text = Locale.Text("卡牌效果 · 快速速度");
-            effect.Text = String.Join("\r\n\r\n", card.effects.Select(group => card.effects.Length == 1
-                ? group.DisplayText : RoundLabel(group.rounds) + "\r\n" + group.DisplayText));
+                String.Concat(requirements.Select(requirement => "\r\n" + requirement));
+            FitAvailability();
+            // A chosen draft round shows only the values dealt in that round.
+            var shown = round.SelectedIndex > 0 ?
+                card.effects.Where(group => group.rounds.Contains(round.SelectedIndex)).ToArray() : card.effects;
+            string speedName = Locale.Text(EncyclopediaCatalog.SpeedNames[Math.Max(0, speed.SelectedIndex)]);
+            effectHeading.Text = Locale.Text("卡牌效果 · {0}", round.SelectedIndex > 0
+                ? Locale.Text("第 {0} 轮", round.SelectedIndex) + " · " + speedName : speedName);
+            effect.Text = String.Join("\r\n\r\n", shown.Select(group => shown.Length == 1
+                ? group.Display(SpeedPercent) : RoundLabel(group.rounds) + "\r\n" + group.Display(SpeedPercent)));
+        }
+
+        private void FitAvailability()
+        {
+            // Long civilization and city conditions wrap, so the row grows with them.
+            if (details == null || availability.Width <= 8)
+                return;
+            int height = TextRenderer.MeasureText(availability.Text, availability.Font,
+                new Size(availability.Width - 8, Int32.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height;
+            details.RowStyles[1].Height = Math.Max(50, height + 8);
         }
 
         private static string RoundLabel(IEnumerable<int> rounds)

@@ -28,6 +28,8 @@ namespace ChmSilverGold
     int MovementCost(const CvUnit& unit,const CvPlot& from,const CvPlot& to,int base);
     void Moved(CvUnit& unit,const CvPlot* from,const CvPlot& to);
     int Defense(const CvUnit& unit,const CvPlot* plot);
+    bool FreePromotion(const CvUnit& unit,bool spend);
+    int ReplaceUnit(const CvPlayer& player,int unit);
     int AttackCamp(const CvPlot* target,const CvUnit& attacker);
     int RangedDamage(const CvUnit* defender,int damage);
     int ForestSight(const CvUnit& unit);

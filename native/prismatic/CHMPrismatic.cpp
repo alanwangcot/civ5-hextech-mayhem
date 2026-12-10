@@ -97,9 +97,11 @@ namespace ChmPrismatic
             return mayClaimPalace(p);
         case Leap: case FaithTour: return !GC.getGame().isOption(GAMEOPTION_NO_RELIGION);
         case Pantheon: {
+            // Only while this player could still found a Pantheon, regardless of current Faith.
             CvGameReligions* religions=GC.getGame().GetGameReligions();
             return !GC.getGame().isOption(GAMEOPTION_NO_RELIGION) &&
-                religions->GetAvailablePantheonBeliefs().size()>=(religions->HasCreatedPantheon(p.GetID())?1u:2u);
+                religions->CanCreatePantheon(p.GetID(),false)==CvGameReligions::FOUNDING_OK &&
+                religions->GetAvailablePantheonBeliefs().size()>=2u;
         }
         case Bread: {
             if(!p.getCapitalCity()) return true;
@@ -238,6 +240,7 @@ namespace ChmPrismatic
         case Music: for(int i=0;i<3;++i) ChmEffects::QueueClass(p,"UNITCLASS_MUSICIAN");break;
         case Theme: ChmEffects::QueueClass(p,"UNITCLASS_ARTIST");break;
         case Writer: ChmEffects::QueueClass(p,"UNITCLASS_WRITER");break;
+        case Silk: ChmEffects::QueueClass(p,"UNITCLASS_CARGO_SHIP");break;
         case Siam: grantSiam(p,c);break;
         case Turtle: c.aux=2;break;
         }
@@ -299,7 +302,7 @@ namespace ChmPrismatic
             const UnitTypes turtle=(UnitTypes)type("UNIT_KOREAN_TURTLE_SHIP");
             while(c->aux>0) {
                 CvUnit* ship=NULL;if(!spawnAt(p,*port,turtle,ship)) break;
-                --c->aux;c->usedTargets.push_back(ship->GetID());
+                --c->aux;
                 ship->setHasPromotion((PromotionTypes)type("PROMOTION_TARGETING_1"),true);
                 ship->setHasPromotion((PromotionTypes)type("PROMOTION_TARGETING_2"),true);
                 ship->setHasPromotion((PromotionTypes)type("PROMOTION_OCEAN_IMPASSABLE"),false);
@@ -355,21 +358,17 @@ namespace ChmPrismatic
         return build>=0 && Has(u.getOwner(),Rail) && u.getUnitClassType()==type("UNITCLASS_WORKER") &&
                GC.getBuildInfo((BuildTypes)build)->getRoute()==type("ROUTE_RAILROAD") ? rate*2 : rate;
     }
+    // P55: every naval kill by one of your Turtle Ships counts for your city nearest the ship.
+    // CityYield gives each such city +2 Production, Science and Culture per kill.
     void Killed(CvUnit* winner,CvUnit* loser) {
-        if(!winner || !loser || loser->getDomainType()!=DOMAIN_SEA) return;
+        if(!winner || !loser || loser->getDomainType()!=DOMAIN_SEA || winner->getUnitType()!=type("UNIT_KOREAN_TURTLE_SHIP")) return;
         Owned* c=held(winner->getOwner(),Turtle);if(!c) return;
-        std::vector<int>::iterator id=std::find(c->usedTargets.begin(),c->usedTargets.end(),winner->GetID());
-        if(id==c->usedTargets.end()) return;
         CvPlayer& p=GET_PLAYER(winner->getOwner());CvCity* best=NULL;int distance=INT_MAX,it;
-        for(CvCity* city=p.firstCity(&it);city;city=p.nextCity(&it)) if(coast(*city)) {
+        for(CvCity* city=p.firstCity(&it);city;city=p.nextCity(&it)) {
             int d=plotDistance(winner->getX(),winner->getY(),city->getX(),city->getY());
             if(d<distance || (d==distance && city->GetID()<best->GetID())) {best=city;distance=d;}
         }
-        if(best) {c->usedTargets.erase(id);ChmCities::GrantProduction(*best,ChmEffects::SpeedAmount(40));}
-    }
-    void Upgraded(const CvUnit& from,const CvUnit& to) {
-        Owned* c=held(from.getOwner(),Turtle);if(!c) return;
-        std::replace(c->usedTargets.begin(),c->usedTargets.end(),from.GetID(),to.GetID());
+        if(best) ++c->cityCredits[best->GetID()];
     }
     int ProductionModifier(const CvCity& c) {
         if(!Has(c.getOwner(),Grid)) return 0;

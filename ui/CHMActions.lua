@@ -2,6 +2,7 @@
 local traditional=string.upper(Locale.GetCurrentLanguage().Type)=="ZH_HANT_HK"
 local function L(en,zh) return traditional and zh or en end
 local actions={
+ [322]={L("Establish camp","建立營地"),L("Choose explored, unowned land clear of units, resources and improvements.","點選已探索、沒有部隊、資源及改良設施的無主陸地。")},
  [165]={L("Pick a pantheon belief","選擇萬神殿信條"),L("Choose an available second pantheon belief.","點選仍可選擇的第二條萬神殿信條。"),L("Choose your first pantheon belief through the normal religion screen first.","請先在原版宗教介面選定第一條萬神殿信條。")},
  [4]={L("Equip boots","裝備戰靴"),L("Click a land military unit to give it +1 Movement and +1 Sight immediately.","點選一支陸上軍事單位，立刻獲得 +1 移動力與 +1 視野。"),L("Train a land military unit to wear the boots. Settlers and Workers cannot wear them.","訓練一支陸上軍事單位就能裝備戰靴。開拓者和工人無法穿戴。")},
  [268]={L("Hire army","徵召部隊"),L("Choose an allied city-state. The listed Gold price covers its entire army.","點選同盟城邦，支付所列金額徵召其軍隊。")},
@@ -72,6 +73,7 @@ function CHMActions.CurrentStep(card,actor)
 end
 function CHMActions.MapHint(card)
     if CHMPoolSGActions and CHMPoolSGActions.Has(card) then return CHMPoolSGActions.Hint(card) end
+    if card==322 then return CHMActions.Hint(card) end
     local text
     if card==5 then text=L("Click unowned land beside your border, within 3 tiles of your capital, to claim it.","點選與國境相鄰且距首都三格內的無主陸地，即可取得。")
     elseif card==29 then text=L("Click any unowned tile to place the beacon.","點選任一無主地塊設立烽火臺。")

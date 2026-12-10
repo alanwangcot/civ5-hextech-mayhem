@@ -1,6 +1,8 @@
 #include "CvGameCoreDLLPCH.h"
 #include "PoolPInternal.h"
 #include "../effects/CHMCities.h"
+#include "../prismatic/CHMPrismatic.h"
+#include "CvCultureClasses.h"
 #include "CvPolicyClasses.h"
 #include "CvTradeClasses.h"
 #include "CvImprovementClasses.h"
@@ -164,14 +166,13 @@ int researchCost(int player,int cost,int oneCity,int allCities) {
     const int share=(has(player,HomeRule)?3:1)*(has(player,Sprawl)?2:1);
     return (int)((long long)cost*(share*(100+oneCity)+allCities-oneCity)/(share*100));
 }
-// P141: each Settler trained or bought since the pick adds 15% to the base cost of the next.
+// P141: the first three Settlers trained or bought since the pick keep the base cost. From the fourth on,
+// each adds another 50% of the base cost: the fourth costs +50%, the fifth +100%.
 int settlerCost(const CvPlayer& p,int unit) {
     const Owned* s=held(p.GetID(),Sprawl);
     const CvUnitEntry* info=s ? GC.getUnitInfo((UnitTypes)unit) : NULL;
-    return info && info->IsFound() ? 15*s->aux : 0;
+    return info && info->IsFound() ? 50*std::max(0,s->aux-2) : 0;
 }
-// P141: national wonders count at most 3 cities, both for the buildings they need and their cost.
-int sprawlCities(const CvPlayer& p,int cities) {return has(p.GetID(),Sprawl) ? std::min(cities,3) : cities;}
 void cityUnit(CvUnit& u) {
     Owned* s=held(u.getOwner(),Sprawl);
     if(s && u.isFound()) ++s->aux;
@@ -221,9 +222,26 @@ void policy(CvPlayer& p) {
        (c->getGameTurnAcquired()==best->getGameTurnAcquired() && c->GetID()>best->GetID())))) best=c;
     if(best) {best->changePopulation(1);v->cityCredits[key(*best)]=1;}
 }
-void greatWriter(CvPlayer& p,int culture) {
-    if(!has(p.GetID(),Treatise)) return;
-    int n=culture*30/100;science(p,n);if(p.getCapitalCity()) ChmCities::GrantProduction(*p.getCapitalCity(),n);
+// P129: a Political Treatise also writes the Writer's Great Work into the nearest free Writing slot.
+void greatWriter(CvUnit& writer) {
+    CvPlayer& p=GET_PLAYER(writer.getOwner());
+    const GreatWorkType work=writer.GetGreatWork();
+    if(!has(p.GetID(),Treatise) || work==NO_GREAT_WORK) return;
+    const GreatWorkClass workClass=CultureHelpers::GetGreatWorkClass(work);
+    if(workClass!=type("GREAT_WORK_LITERATURE")) return;
+    BuildingClassTypes building=NO_BUILDINGCLASS;
+    int slot=-1;
+    CvCity* city=p.GetCulture()->GetClosestAvailableGreatWorkSlot(writer.getX(),writer.getY(),CultureHelpers::GetGreatWorkSlot(work),&building,&slot);
+    if(!city) return;
+    const int index=GC.getGame().GetGameCulture()->CreateGreatWork(work,workClass,p.GetID(),p.GetCurrentEra(),writer.getName());
+    ChmPrismatic::Writing(p);
+    city->GetCityBuildings()->SetBuildingGreatWork(building,slot,index);
+}
+// P129: a Great Work of Writing also grants the Culture of the Writer's Political Treatise.
+void wroteWork(CvUnit& writer,int workClass) {
+    if(!has(writer.getOwner(),Treatise) || workClass!=type("GREAT_WORK_LITERATURE")) return;
+    const int culture=writer.getGivePoliciesCulture();
+    if(culture>0) GET_PLAYER(writer.getOwner()).changeJONSCulture(culture);
 }
 void built(CvCity& c,int b) {
     CvPlayer& p=GET_PLAYER(c.getOwner());Owned* v;

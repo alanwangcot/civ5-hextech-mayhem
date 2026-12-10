@@ -233,7 +233,7 @@ static void migratedSilverAwards() {
     GC.map.plots[12].owner=0;
     GC.map.plots[12].sight=1;
     ChmCities::MigrateSilverReviews();
-    assert(state.Find(0,1)->charges==3 && state.Find(0,8)->charges==1 && state.Find(0,22)->charges==160);
+    assert(state.Find(0,1)->charges==3 && state.Find(0,8)->charges==1 && state.Find(0,22)->charges==120);
     assert(!state.Find(0,18)->charges && state.Find(0,29)->target==12 && GC.map.plots[12].sight==1);
     ChmCities::BeaconOwnerChanged(GC.map.plots[12],1);
     assert(!GC.map.plots[12].sight && state.Find(0,29)->target==-1);

@@ -111,7 +111,8 @@ bool allowedForAI(int card) {
 }
 
 int tierOf(int card) {
-    if(card==16 || card==91 || card==165) return 1; // S16, G31 and P45 keep their permanent IDs.
+    // G135 (ID 16), G31 (ID 91), P45, P54, P56 and P57 keep their permanent IDs.
+    if(card==16 || card==91 || card==165 || card==173 || card==175 || card==176) return 1;
     if(card>179) { const ChmPoolCatalog::Card* c=ChmPoolCatalog::find(card);return c ? c->tier : -1; }
     if(card>=92 && card<=179) return card<=122 ? 0 : card<=150 ? 1 : 2;
     return card>=1 && card<=90 ? (card-1)/30 : -1;
@@ -130,18 +131,22 @@ bool developerBuild() {
 }
 int Rules::roundMask(int card) const {
     if (tierOf(card) < 0) return 0;
-    static const int extraMasks[] = {255, 255, 255, 31, 30, 254, 255, 248, 252, 240, 248, 255, 255, 255, 255, 7, 30, 224, 255, 252, 254, 255, 255, 254, 31, 252, 254, 254, 252, 255, 224, 255, 252, 255, 254, 255, 255, 255, 254, 252, 192, 48, 224, 252, 252, 248, 240, 255, 240, 255, 252, 240, 254, 252, 254, 252, 255, 255, 248, 30, 124, 255, 252, 252, 248, 240, 252, 254, 248, 252, 224, 252, 252, 255, 252, 224, 224, 240, 192, 248, 252, 128, 96, 112, 192, 224, 248, 255};
+    static const int extraMasks[] = {255, 255, 255, 31, 30, 254, 255, 248, 252, 240, 248, 255, 255, 255, 255, 7, 30, 224, 255, 252, 254, 255, 255, 254, 31, 252, 254, 254, 252, 255, 224, 255, 252, 255, 254, 255, 255, 255, 254, 252, 192, 48, 224, 252, 252, 248, 240, 255, 240, 255, 252, 240, 254, 252, 254, 252, 255, 255, 248, 30, 124, 255, 252, 252, 248, 240, 252, 254, 248, 252, 224, 252, 252, 14, 252, 224, 224, 240, 192, 248, 252, 128, 96, 112, 192, 224, 248, 192};
     if(card>179) return ChmPoolCatalog::find(card)->mask;
     if(card>=92) return extraMasks[card-92];
     if (card == nuclearGandhi) return 64;
     switch(card) {
     case 5:case 11:case 15:case 23:case 28:case 40:case 43:case 58:case 68:case 79: return 0;
     case 1:case 2:case 3:case 31:case 32:case 33:case 61:case 62:case 70: return 3;
-    case 7:case 18:case 19: return 7;
+    case 7:case 19: return 7;
+    case 18: return 14;
+    case 38: return 15;
+    case 8: return 31;
     case 51: return 12;
+    case 29: return 62;
     case 21: return 63;
-    case 41: return 254;
-    case 69:case 83: return 252;
+    case 41:case 34: return 254;
+    case 69:case 83:case 84: return 252;
     default: return 255;
     }
 }
@@ -515,7 +520,8 @@ bool Draft::decode(const std::vector<int>& in) {
         Event e = {in[i],in[i+1],in[i+2],in[i+3],in[i+4],in[i+5],in[i+6],in[i+7],in[i+8],in[i+9]};
         // A hand or public award already recorded before rules 10 retains its
         // original grade, including a later confirmation of that saved hand.
-        const bool historicalTier=e.tier==tierOf(e.card) || (e.card==16 && e.tier==0) || (e.card==165 && e.tier==2);
+        const bool historicalTier=e.tier==tierOf(e.card) || (e.card==16 && e.tier==0) || (e.card==486 && e.tier==1) ||
+            ((e.card==165 || e.card==173 || e.card==175 || e.card==176) && e.tier==2);
         if(e.action==DevGrant) {
             if(!devFormat || e.player<0 || stageOfRound(e.round)<0 || tierOf(e.card)<0 ||
                !historicalTier || restored.owns(e.player,e.card)) return false;

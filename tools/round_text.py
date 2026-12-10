@@ -100,10 +100,12 @@ def quick_strings(language):
 FIXED_REWARDS = {
     "S33": (15,), "S35": (12,), "S37": (12,), "S40": (20,), "S48": (40,),
     "S55": (20,), "G45": (25,), "G55": (15,), "G60": (30,), "P50": (60,250),
-    "P52": (50,), "P55": (40,), "P59": (150,300,500),
+    "P52": (50,), "P59": (150,300,500),
 }
 ROUND_KEY = re.compile(r"TXT_KEY_CHM_([SGP]\d+)_(.+)_R1$")
 SPEED_MARK = re.compile(r"\{q(\d+)x(\d+)\}")
+# BNW's Faith price for a unit FaithCost: train speed, rounded down to tens.
+FAITH_MARK = re.compile(r"\{faith(\d+)\}")
 CARD_EFFECT = re.compile(r"TXT_KEY_CHM_[SGP]\d+_(?:HELP|DETAIL|PREVIEW)(?:_\w+)?$")
 TEXT_TOKEN = re.compile(r"(\{[^{}]+\}|\[[A-Z][^\[\]]*\])")
 
@@ -193,13 +195,14 @@ def speed_templates(language):
     design=ROOT/"design/pool-next"
     speed_rules=runpy.run_path(str(design/"speed.py"))
     for card in runpy.run_path(str(design/"build.py"))["read_proposals"]():
-        if not card["mask"]:continue
+        if not (card["mask"] or card["withdrawn"]):continue
         prefix="TXT_KEY_CHM_"+card["code"]+"_"
         zh=language=="ZH_HANT_HK"
         templates[prefix+"NAME"]=card["zh" if zh else "en"]
         scaled=speed_rules["VARIABLE"].get(card["code"],())
         effect=speed_rules["NUMBER"].sub(lambda m: "{q"+m[0]+"x1}" if int(m[0]) in scaled else m[0],card["zht" if zh else "ent"])
         if card["code"]=="G77": effect=effect.replace("15","{duelTurns}",1)
+        if card["code"]=="S123": effect=effect.replace("200","{faith300}",1)
         templates[prefix+"HELP"]=effect
         for i in range(1,9):
             for kind in ("HELP","DETAIL"):
@@ -222,5 +225,6 @@ def dictionaries(language,speed_percent=67):
     duel=runpy.run_path(str(ROOT/"design/pool-next/speed.py"))["duel_turns"](speed_percent)
     def resolve(text):
         text=text.replace("{nuclearTurn}",str(at_game_speed(110,speed_percent))).replace("{duelTurns}",str(duel))
+        text=FAITH_MARK.sub(lambda m:str(int(m[1])*speed_percent//100//10*10),text)
         return SPEED_MARK.sub(lambda m:str(int(m[2])*at_game_speed(int(m[1]),speed_percent)),text)
     return {key:resolve(text) for key,text in speed_templates(language).items()}

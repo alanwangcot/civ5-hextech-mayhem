@@ -43,7 +43,7 @@ def apply(edit):
     anchor = "iTempMod = GetWonderProductionModifier();"
     edit("CvCity.cpp", anchor, anchor +
          "\n\t\tif (::isWorldWonderClass(kBuildingClassInfo))"
-         "\n\t\t\tiTempMod += ChmEffects::CapitalWorldWonderProduction(*this);")
+         "\n\t\t\tiTempMod += ChmEffects::WorldWonderProduction(*this);")
 
     anchor = "iProductionNeeded = getProductionNeeded(eTrainUnit) * 100;"
     edit("CvCity.cpp", anchor,

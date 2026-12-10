@@ -33,14 +33,15 @@ def check(stock):
     assert english.keys()==traditional.keys()
     # New cards append to the saved numerical IDs even when their tier differs.
     expected_codes = [f"{group}{number:02d}" for group in "SGP" for number in range(1, 31)] + ["G31"]
+    expected_codes[15] = "G135"  # ID 16 was drawn as gold while still shown as S16
     expected_codes += [f"S{i}" for i in range(31,61)]+["G48"]
     expected_codes += [f"G{i}" for i in range(32,62) if i not in (39,48)]
     expected_codes += [f"P{i}" for i in range(31,61) if i!=51]
     design = ROOT / "design/pool-next"
-    proposals = [c for c in runpy.run_path(str(design/"build.py"))["read_proposals"]() if c["mask"]]
+    proposals = [c for c in runpy.run_path(str(design/"build.py"))["read_proposals"]() if c["mask"] or c["withdrawn"]]
     scaled_text = runpy.run_path(str(design/"speed.py"))["scaled_text"]
     pool = {c["id"]:c for c in proposals}
-    assert len(pool)==205 and len(cards)==len(expected_codes)+len(pool)
+    assert len(pool)==207 and len(cards)==len(expected_codes)+len(pool)
     library = {c["CardID"]: c for c in runpy.run_path(str(ROOT/"tools/ui_strings.py"))["read_card_catalog"]()}
     assert set(library)=={c[0] for c in cards} and sum(bool(c[3]) for c in cards)==374
     localized = {(lang,speed):dictionary(lang,speed) for lang in ("en_US","ZH_HANT_HK") for speed in (67,100,150,300)}
@@ -50,11 +51,12 @@ def check(stock):
     natives = {"G09": "MAYA", "G27": "ENGLAND", "P07": "POLAND",
                "P12": "PERSIA", "P13": "INCA", "P22": "ROME"}
     retired = {"S05","S11","S15","S23","S28","G10","G13","G28","P08","P19"}
-    masks = {"S07":7,"S18":7,"S19":7,"G21":12,"S21":63,"G11":254,"P03":255,"P09":252,"P10":3,"P23":252,"P27":64}
+    masks = {"S07":7,"S08":31,"S18":14,"S19":7,"S29":62,"G04":254,"G08":15,"G21":12,"S21":63,"G11":254,"P03":255,"P09":252,"P10":3,"P23":252,"P24":252,"P27":64}
     for index, (card_id, code, tier, mask, civ, barb, minor, nuke, effect) in enumerate(cards):
         if card_id in pool:
             proposal=pool[card_id]
             assert code==proposal["code"] and tier=={"S":"SILVER","G":"GOLD","P":"PRISMATIC"}[proposal["t"]] and mask==proposal["mask"]
+            if code=="S124": assert (mask,barb)==(254,1)
             assert library[card_id]["Code"]==code and (ROOT/"ui"/("CHM_"+library[card_id]["sheet"]+".dds")).is_file(), code
             for (lang,speed),table in localized.items():
                 title,text=(proposal["en"],proposal["ent"]) if lang=="en_US" else (proposal["zh"],proposal["zht"])
@@ -65,7 +67,7 @@ def check(stock):
                         assert table[f"TXT_KEY_CHM_{code}_{kind}_R{rnd}"]==actual,(code,lang,speed,rnd)
             continue
         assert card_id == index + 1 and code == expected_codes[index]
-        expected_tier={"S16":"GOLD","P45":"GOLD","G48":"SILVER"}.get(code,{"S":"SILVER","G":"GOLD","P":"PRISMATIC"}[code[0]])
+        expected_tier={"P45":"GOLD","P54":"GOLD","P56":"GOLD","P57":"GOLD","G48":"SILVER"}.get(code,{"S":"SILVER","G":"GOLD","P":"PRISMATIC"}[code[0]])
         assert tier == expected_tier
         if card_id<=91:
             assert mask == (0 if code in retired else masks.get(code,3 if int(code[1:])<=3 else 255)), (code,mask)
