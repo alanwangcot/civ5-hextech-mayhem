@@ -70,7 +70,8 @@ public:
     const Seat* seat(int player) const;
     const std::vector<Event>& history() const { return events_; }
     void encode(std::vector<int>& out, int newGamePercent = 67) const;
-    bool decode(const std::vector<int>& in);
+    // Formats with test grants load only where tests may apply; the engine says where that is.
+    bool decode(const std::vector<int>& in, bool tests=developerBuild());
 private:
     void rollSchedule(Rules& rules);
     void apply(const Event& event);

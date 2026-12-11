@@ -402,15 +402,14 @@ local function ownedEvents(player)
             byCard[e.card]=list[#list]
         end
     end
-    if developer then
-        for _,g in ipairs(Game.ChmGetDevGrants(player)) do
-            local e=byCard[g.card]
-            if not e then
-                e={card=g.card}
-                list[#list+1]=e
-            end
-            e.round,e.prize,e.unit,e.test=g.round,g.prize,g.unit,true
+    -- Test grants count on every package: a game with test tools on can mix developer and regular ones.
+    for _,g in ipairs(Game.ChmGetDevGrants(player)) do
+        local e=byCard[g.card]
+        if not e then
+            e={card=g.card}
+            list[#list+1]=e
         end
+        e.round,e.prize,e.unit,e.test=g.round,g.prize,g.unit,true
     end
     return list
 end
@@ -575,9 +574,7 @@ local function drawOffers(draft)
         Controls.Status:SetText(ui("CARRIED_PICK"))
     end
     local tested={}
-    if developer then
-        for _,grant in ipairs(Game.ChmGetDevGrants()) do tested[grant.card]=true end
-    end
+    for _,grant in ipairs(Game.ChmGetDevGrants()) do tested[grant.card]=true end
     for slot,entry in ipairs(draft.slots) do
         local index=slot
         local view=cards:GetInstance()
@@ -657,7 +654,7 @@ local function drawLedger()
     end
     local function renderPlayer(id)
         local list=picks[id]
-        local grants=developer and Game.ChmGetDevGrants(id) or {}
+        local grants=Game.ChmGetDevGrants(id)
         if not list and not Players[id]:IsAlive() and #grants==0 then return end
         local header=headers:GetInstance()
         local civ=GameInfo.Civilizations[Players[id]:GetCivilizationType()]
@@ -871,7 +868,7 @@ local function drawTargets(card)
             if e.player~=actor then choice(playerLabel(e.player).."  ·  "..name(e.card),e.player,e.card,{help=detailed(e.card,e.powerRound or e.round)}) end
         end
         for _,e in ipairs(Game.ChmGetHistory()) do if e.action=="pick" or e.action=="auto" or e.action=="bonus" then target(e) end end
-        if developer then for id=0,GameDefines.MAX_MAJOR_CIVS-1 do for _,e in ipairs(Game.ChmGetDevGrants(id)) do target(e) end end end
+        for id=0,GameDefines.MAX_MAJOR_CIVS-1 do for _,e in ipairs(Game.ChmGetDevGrants(id)) do target(e) end end
     elseif card==165 then
         for belief in GameInfo.Beliefs() do
             choice(tr(belief.ShortDescription),belief.ID,0,{compare=tr(belief.Description)})
@@ -980,11 +977,11 @@ local function sendTest(command,card,round,seat)
     draw()
     local sent=command==DEV_GRANT and Game.ChmDevGrant(card,round,seat) or
         command==DEV_REVOKE and Game.ChmDevRevoke(card,seat)
-    if not sent then pending=nil;notice=ui("REJECTED");draw() end
+    if not sent then pending=nil;notice=ui(Game.ChmTestToolsOn() and "REJECTED" or "DEV_OFF");draw() end
 end
 local function drawDeveloper()
     Controls.Header:SetText(ui("DEV_PANEL"))
-    Controls.Subhead:SetText(ui("DEV_INTRO"))
+    Controls.Subhead:SetText(ui(Game.ChmTestToolsOn() and "DEV_INTRO" or "DEV_OFF"))
     local turns,powers=Game.ChmGetRoundTurns()
     local round,currentTurn=powerRound(turns,powers)
     local auto=ui("DEV_AUTO")
@@ -1159,6 +1156,14 @@ local function unitMoved(player,id)
 end
 Events.LocalMachineUnitPositionChanged.Add(function(player,id) unitMoved(player,id) end)
 Events.SerialEventUnitTeleportedToHex.Add(function(x,y,player,id) unitMoved(player,id) end)
+-- Each test grant or removal reaches every player, whichever package they run.
+GameEvents.ChmTestChange.Add(function(tester,seat,card,round,removed)
+    local recipient=Game.GetActivePlayer()
+    if recipient<0 then return end
+    local message=removed and ui("TEST_REMOVED",playerLabel(tester),name(card),playerLabel(seat))
+        or ui("TEST_GRANTED",playerLabel(tester),name(card),stageLabel(round,Game.ChmGetRoundTurns()),playerLabel(seat))
+    notifyPlayer(recipient,message,message)
+end)
 GameEvents.ChmCommandResult.Add(function(player,command,a,b,c,d,accepted)
     local sent=pending
     if not sent or sent.player~=player or sent.command~=command or sent.a~=a or sent.b~=b or sent.c~=c or sent.d~=d then return end

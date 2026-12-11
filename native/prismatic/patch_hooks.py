@@ -163,9 +163,14 @@ def apply(edit):
                 "iFaithPerTurn += GetFaithPerTurnFromReligion();\n\tif(ChmPrismatic::Has(GetID(),ChmPrismatic::Leap)) iFaithPerTurn=iFaithPerTurn*115/100;")
     edit.within("CvCultureClasses.cpp","int CvPlayerCulture::GetTourismModifierWith(","\treturn iMultiplier;",
                 "\tif(ChmPrismatic::Has(m_pPlayer->GetID(),ChmPrismatic::Music)) iMultiplier+=25;\n\treturn iMultiplier;")
+    # CHM text is not in the game's localization database, so this line carries its own English and Chinese.
+    tour_zh="".join("\\x%02X" % b for b in "舞臺是全世界，+%d%%旅遊業績[NEWLINE]".encode("utf-8"))
     edit.within("CvCultureClasses.cpp","CvString CvPlayerCulture::GetTourismModifierWithTooltip(","\t// NEUTRAL MODIFIERS",
-                "\tif(ChmPrismatic::Has(m_pPlayer->GetID(),ChmPrismatic::Music))\n\t\tszRtnValue += \"[COLOR_POSITIVE_TEXT]\" + "
-                "GetLocalizedText(\"TXT_KEY_CHM_UI_TOURISM_WORLD_TOUR\", 25) + \"[ENDCOLOR]\";\n\n\t// NEUTRAL MODIFIERS")
+                "\tif(ChmPrismatic::Has(m_pPlayer->GetID(),ChmPrismatic::Music)) {\n"
+                "\t\tconst char* chmLanguage=Localization::GetCurrentLanguage().GetType();\n"
+                "\t\tCvString chmTour;\n"
+                "\t\tchmTour.Format(chmLanguage && _stricmp(chmLanguage,\"zh_Hant_HK\")==0 ? \"" + tour_zh + "\" : \"+%d%% Bonus from World Tour[NEWLINE]\", 25);\n"
+                "\t\tszRtnValue += \"[COLOR_POSITIVE_TEXT]\" + chmTour + \"[ENDCOLOR]\";\n\t}\n\n\t// NEUTRAL MODIFIERS")
     edit.within("CvGame.cpp","int CvGame::GetResearchAgreementCost(", "return iCost;",
                 "return ChmPrismatic::Has(ePlayer1,ChmPrismatic::Review) ? iCost/4 : iCost;")
     after("CvDealClasses.cpp","iBeakersBonus = (iBeakersBonus * toPlayer.GetMedianTechPercentage()) / 100;",

@@ -215,10 +215,12 @@ Game.ChmGetIronCurtain=function(id) return curtainLists[id] or {marked={},shield
 local devMode=os.getenv("CHM_UI_TEST_DEV")=="1"
 local grantsByPlayer={[0]={},[1]={}}
 local grantSent,revokeSent
+local testTools=true
 Game.ChmIsDeveloper=function() return devMode end
+Game.ChmTestToolsOn=function() return testTools end
 Game.ChmGetDevGrants=function(id) return grantsByPlayer[id or Game.GetActivePlayer()] end
 Game.ChmDevGrant=function(card,round,seat)
-    grantSent={card,round,seat};return true
+    grantSent={card,round,seat};return testTools
 end
 Game.ChmDevRevoke=function(card,seat)
     revokeSent={card,seat};return true
@@ -309,6 +311,18 @@ do
     assert(camp[3]==tile:GetX() and camp[4]==tile:GetY())
 end
 Locale.LookupLanguage=lookup
+-- Every package tells its player about each test grant and removal, including ones for other players.
+GameEvents.ChmTestChange(1,0,21,6,false)
+GameEvents.ChmTestChange(0,1,21,6,true)
+do
+    local granted,removed=notifications[9],notifications[10]
+    assert(#notifications==10 and granted[1]==granted[2] and removed[1]==removed[2] and granted[1]~=removed[1])
+    for _,notice in ipairs({granted[1],removed[1]}) do
+        assert(hasText(notice,CHMStrings.TXT_KEY_CHM_S21_NAME) and hasText(notice,"P0") and hasText(notice,"P1"))
+        assert(not notice:find("{",1,true) and not notice:find("TXT_KEY",1,true))
+    end
+    assert(hasText(granted[1],"T127"))
+end
 assert(CHMStrings.TXT_KEY_CHM_S21_HELP_R1:find("75",1,true)
        and CHMStrings.TXT_KEY_CHM_S21_HELP_R1:find("10",1,true)
        and CHMStrings.TXT_KEY_CHM_S21_HELP_R1:find("300",1,true))
@@ -908,6 +922,12 @@ for _,committed in ipairs({true,false}) do
     Controls.DevSearch.click("",Controls.DevSearch,committed)
     assert(Controls.DevSearch.text=="g4" and firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_G04_NAME)
 end
+-- A multiplayer game without the host's test tools refuses changes, and the panel says why.
+testTools=false
+firstDevCard().Row.click()
+assert(Controls.Subhead.text==CHMStrings.TXT_KEY_CHM_UI_DEV_OFF and Controls.Status.text==CHMStrings.TXT_KEY_CHM_UI_DEV_OFF)
+assert(not firstDevCard().Row.disabled)
+testTools=true
 local afterGrant=#grantsByPlayer[0]+1
 cueCount=#sounds
 firstDevCard().Row.click()

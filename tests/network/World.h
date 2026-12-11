@@ -134,7 +134,7 @@ struct GameSpeed {
 class CvGame {
 public:
     CvGame():active(0),turn(0),roll(0),regular(false),smallPrismPool(false),onlyCard(0),banNukes(false),infantry(NO_UNIT),turnCompleteSent(false),
-        networkGame(true),hotseat(false),newSeed(false),timerEnabled(false),controlAllowed(true),finalReady(true),migrationCount(0),reviewCount(0),eightRoundCount(0),auditCount(0),pickPrompts(0),stockControls(0),s_unitMoveTurnSlice(0),m_fCurrentTurnTimerPauseDelta(0),minorCivs(0) {
+        networkGame(true),hotseat(false),newSeed(false),testTools(false),timerEnabled(false),controlAllowed(true),finalReady(true),migrationCount(0),reviewCount(0),eightRoundCount(0),auditCount(0),pickPrompts(0),stockControls(0),s_unitMoveTurnSlice(0),m_fCurrentTurnTimerPauseDelta(0),minorCivs(0) {
         for(int i=0;i<MAX_MAJOR_CIVS;++i) {players[i].id=i;players[i].alive=i<2;}
         chm.reset();
     }
@@ -162,7 +162,7 @@ public:
     int getMaxTurnLen() const {return 70;}
     int getNumSequentialHumans(int = NO_PLAYER) const {return 0;}
     int countSeqHumanTurnsUntilPlayerTurn(int) const {return 0;}
-    bool networkGame,hotseat,newSeed;
+    bool networkGame,hotseat,newSeed,testTools;
     bool isNetworkMultiPlayer() const {return networkGame;}
     bool isGameMultiPlayer() const {return networkGame || hotseat;}
     CvRandom jonRand;
@@ -174,7 +174,7 @@ public:
         jonRand.init(seed);
     }
     std::vector<std::vector<int> > receipts;
-    std::vector<std::vector<int> > activationNotices;
+    std::vector<std::vector<int> > activationNotices,testNotices;
     std::vector<std::vector<int> > chosenUnits;
     int getGameTurn() const {return turn;}
     int getTurnSlice() const {return 0;}
@@ -187,6 +187,7 @@ public:
     int getElapsedGameTurns() const {return turn;}
     bool isOption(int id) const {return (id==GAMEOPTION_END_TURN_TIMER_ENABLED && timerEnabled) ||
                                        (id==GAMEOPTION_NEW_RANDOM_SEED && newSeed);}
+    bool isOption(const char* name) const {return testTools && !std::strcmp(name,"GAMEOPTION_CHM_TEST_TOOLS");}
     int minorCivs;
     int GetNumMinorCivsEver() const {return minorCivs;}
     bool isNoNukes() const {return banNukes;}
@@ -226,6 +227,10 @@ namespace LuaSupport {
 inline void CallHook(ICvEngineScriptSystem1*,const char* name,CvLuaArgsHandle* args,bool&) {
     if(!std::strcmp(name,"ChmPickRequired")) ++GC.getGame().pickPrompts;
     if(!std::strcmp(name,"ChmAugmentActivated")) GC.getGame().activationNotices.push_back(args->fields);
+    if(!std::strcmp(name,"ChmTestChange")) {
+        assert(args->finalBoolean);
+        GC.getGame().testNotices.push_back(args->fields);
+    }
     if(!std::strcmp(name,"ChmCommandResult")) {
         assert(args->finalBoolean);
         GC.getGame().receipts.push_back(args->fields);

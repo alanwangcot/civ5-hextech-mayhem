@@ -1075,28 +1075,55 @@ static void devProtocol(const char* saveFile) {
     lua_settop(L,0);lua_pushcfunction(L,ChmLua::isDeveloper);
     check(!lua_pcall(L,0,1,0) && (lua_toboolean(L,-1)!=0)==chm::developerBuild(),"Lua reports compiled build mode");
     const FDataStream initial=save(host);
+    // A network game takes test changes only when its host turned on the test tools, whatever the package.
+    check(!requestDevGrant(host,21,6) && !requestDevGrant(host,21,6,1) && !requestDevRevoke(host,21) && !devList(host),
+          "with test tools off the interface never sends or exposes a grant or removal");
+    const Message raw={0,21,6,0,0,0,1174};
+    replay(host,guest,raw);
+    check(!host.receipts.back().back() && save(host).words==initial.words && host.culture.moves.empty(),
+          "with test tools off a receiver consumes the grant opcode without granting or touching vanilla");
+    const Message revoke={0,21,0,0,0,0,1175};
+    replay(host,guest,revoke);
+    check(!host.receipts.back().back() && save(host).words==initial.words && host.culture.moves.empty() &&
+          host.testNotices.empty() && guest.testNotices.empty(),
+          "with test tools off a receiver consumes the removal opcode without removing a picked card");
     if(!chm::developerBuild()) {
-        check(!requestDevGrant(host,21,6) && !requestDevGrant(host,21,6,1) && !requestDevRevoke(host,21) && !devList(host),
-              "disabled interface never sends or exposes a grant or removal");
-        Message raw={0,21,6,0,0,0,1174};
-        replay(host,guest,raw);
-        check(!host.receipts.back().back() && save(host).words==initial.words && host.culture.moves.empty(),
-              "disabled receiver consumes developer opcode without granting or touching vanilla");
-        const Message revoke={0,21,0,0,0,0,1175};
-        replay(host,guest,revoke);
-        check(!host.receipts.back().back() && save(host).words==initial.words && host.culture.moves.empty(),
-              "disabled receiver consumes the removal opcode without removing a picked card");
         std::ifstream f(saveFile,std::ios::binary);
         FDataStream dev;int word;
         while(f.read((char*)&word,4))dev.words.push_back(word);
         check(!dev.words.empty(),"saved developer fixture exists");
         bool rejected=false;
-        try {host.chm.read(dev);}
+        try {FDataStream copy=dev;host.chm.read(copy);}
         catch(const std::runtime_error& error) {rejected=std::string(error.what()).find("developer panel")!=std::string::npos;}
-        check(rejected,"ordinary and fixed-draft packages refuse saves containing test grants");
-        std::puts("Passed: disabled developer Lua, disabled raw command, foreign developer save rejected.");
+        check(rejected,"without test tools ordinary and fixed-draft packages refuse saves containing test grants");
+        // With the host's test tools on, a regular package applies, announces and saves test changes like a developer one.
+        host.testTools=guest.testTools=true;
+        replay(host,guest,raw);
+        const int granted[]={0,0,21,6,0};
+        check(lastAccepted(host) && devList(host,0)==1 && devList(guest,0)==1 && host.testNotices.size()==1 &&
+              host.testNotices==guest.testNotices && host.testNotices[0]==std::vector<int>(granted,granted+5),
+              "regular receivers apply and announce a test grant alike");
+        replay(host,guest,revoke);
+        const int removed[]={0,0,21,6,1};
+        check(lastAccepted(host) && !devList(host,0) && !devList(guest,0) && guest.testNotices.size()==2 &&
+              guest.testNotices==host.testNotices && guest.testNotices[1]==std::vector<int>(removed,removed+5),
+              "regular receivers apply and announce a test removal alike");
+        replay(host,guest,submitDev(guest,21,6,1));
+        check(lastAccepted(host) && devList(host,1)==1,"a regular package sends test grants while the tools are on");
+        const FDataStream tested=save(host);
+        rejoin(guest,tested);
+        CvGame closed;closed.init(2);start(closed,0);
+        GC.current=&closed;closed.chm.reset();rejected=false;
+        try {FDataStream copy=tested;closed.chm.read(copy);}
+        catch(const std::runtime_error& error) {rejected=std::string(error.what()).find("developer panel")!=std::string::npos;}
+        check(rejected,"a save with test grants loads only where the test tools are on");
+        CvGame reader;reader.init(2);reader.testTools=true;start(reader,0);
+        GC.current=&reader;reader.chm.reset();reader.chm.read(dev);
+        check(devList(reader,0)>0,"with test tools on the developer package's save loads with its test grants");
+        std::puts("Passed: test tools off refuse every change; on, regular packages apply, announce, send and load test grants.");
         return;
     }
+    host.testTools=guest.testTools=true;
     FDataStream original=initial, regular;
     std::string originating;int rules;
     original >> originating >> rules;
@@ -1128,6 +1155,9 @@ static void devProtocol(const char* saveFile) {
     check(!host.players[0].treasury.gold && !devList(host),"no payout before synchronized response");
     replay(host,guest,cash);
     check(lastAccepted(host),"a test grant applies after its sender ended the turn");
+    const int cashNotice[]={0,0,21,6,0};
+    check(host.testNotices.back()==std::vector<int>(cashNotice,cashNotice+5) && guest.testNotices==host.testNotices,
+          "both peers announce the test grant");
     host.players[0].turnActive=guest.players[0].turnActive=true;
     host.players[0].ended=guest.players[0].ended=host.turnCompleteSent=false;
     FDataStream converted=save(host);

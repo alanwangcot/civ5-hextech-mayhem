@@ -217,7 +217,7 @@ bool Draft::removeCard(int player,int card,int round,int elapsed) {
     return true;
 }
 bool Draft::devGrant(int player,int card,int round,int elapsed,Rules& rules) {
-    if (!developerBuild() || player<0 || tierOf(card)<0 || !rules.roundMask(card) || stageOfRound(round)<0 || owns(player,card))
+    if (player<0 || tierOf(card)<0 || !rules.roundMask(card) || stageOfRound(round)<0 || owns(player,card))
         return false;
     Event grant={player,round,elapsed,tierOf(card),DevGrant,0,card,0,prizeFor(card,player,rules),0};
     devOwned_[player].insert(card);
@@ -488,11 +488,11 @@ void Draft::encode(std::vector<int>& out,int newGamePercent) const {
         out.insert(out.end(),values,values+10);
     }
 }
-bool Draft::decode(const std::vector<int>& in) {
+bool Draft::decode(const std::vector<int>& in,bool tests) {
     if(in.size()<9 || in[0]<1 || in[0]>7) return false;
     const int format=in[0];
     const bool devFormat=format==3 || format==5 || format==7;
-    if(devFormat && !developerBuild()) return false;
+    if(devFormat && !tests) return false;
     Draft restored;
     restored.rounds_=format>=4 ? in[3] : 6;
     if(restored.rounds_!=6 && restored.rounds_!=RoundCount) return false;
