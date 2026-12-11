@@ -169,12 +169,11 @@ int researchCost(int player,int cost,int oneCity,int allCities) {
     const int share=(has(player,HomeRule)?3:1)*(has(player,Sprawl)?2:1);
     return (int)((long long)cost*(share*(100+oneCity)+allCities-oneCity)/(share*100));
 }
-// P141: Settlers cost 50% of the base cost more for each city beyond 3, or for each Settler beyond 3
-// trained or bought since the pick, whichever is higher.
+// P141: each Settler trained or bought since the pick adds 50% of the base cost to later Settlers.
 int settlerCost(const CvPlayer& p,int unit) {
     const Owned* s=held(p.GetID(),Sprawl);
     const CvUnitEntry* info=s ? GC.getUnitInfo((UnitTypes)unit) : NULL;
-    return info && info->IsFound() ? 50*std::max(0,std::max(p.getNumCities(),s->aux)-3) : 0;
+    return info && info->IsFound() ? 50*s->aux : 0;
 }
 // Every unit a city trains or buys.
 void cityUnit(CvCity& c,CvUnit& u) {
