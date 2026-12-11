@@ -15,8 +15,8 @@
   "Required Reading",
   "開卷有益",
   255,
-  "Each Royal Library you own or build gets a free Great Work of Writing if its slot is empty. A full library skips the gift.",
-  "每座現有或新建的皇家圖書館，若有空槽便免費獲得 1 件文學巨作。槽位已滿則略過該館。",
+  "Each Royal Library you have or build fills its empty slot with a free Great Work of Writing.",
+  "現有及新建的皇家圖書館，若有空欄位便免費獲得 1 件文學巨作。",
   "每城只检查一次；腾出槽位或重建不会补发。"
  ],
  [
@@ -65,8 +65,8 @@
   "The Anglers’ Club",
   "海釣部招新",
   255,
-  "Work Boats cost 50% less Production to train. Your intact Fishing Boat improvements yield +1 Culture.",
-  "生產工作船所需的生產力減半。己方完好的漁船改良設施 +1 文化值。",
+  "Work Boats cost 50% less Production. Fishing Boats yield +1 Culture.",
+  "工作船的生產力成本減半。漁船 +1 文化值。",
   "须已有沿海城市。减工作船的造价，与五代一次消耗工作船建改良的机制对应。"
  ],
  [
@@ -75,8 +75,8 @@
   "The Kasbah Exchange",
   "堡裡有個大市集",
   252,
-  "Each working Merchant yields +2 Food, +2 Gold and +2 Culture. Desert Farms gain +1 Food. Civil Service unlocks Kasbahs. They gain +1 each of Food, Production, Gold and Culture, then +2 Gold at Economics and +1 Food at Fertilizer.",
-  "每位在職商人 +2 糧食、+2 金幣、+2 文化值。沙漠農場 +1 糧食。行政事務解鎖北非古堡；堡壘的糧食、生產力、金幣、文化各 +1。研發經濟學再 +2 金幣，研發化肥再 +1 糧食。",
+  "Each working Merchant yields +2 Food, +2 Gold and +2 Culture. Desert Farms yield +1 Food. Civil Service unlocks Kasbahs, which yield +1 Food, +1 Production, +1 Gold and +1 Culture, plus +2 Gold after Economics and +1 Food after Fertilizer.",
+  "每位在職商人 +2 糧食、+2 金幣、+2 文化值。沙漠農場 +1 糧食。研發行政事務解鎖北非古堡：糧食、生產力、金幣、文化值各 +1，研發經濟學再 +2 金幣，研發化肥再 +1 糧食。",
   "每项均为原版之上的增量。荒漠平地、丘陵仍按原版合法地形建造堡垒。"
  ],
  [
@@ -105,8 +105,8 @@
   "The Luxuries Must Flow",
   "奢侈必須流通",
   248,
-  "Compass unlocks Feitorias. Build one on a luxury in any territory, even an enemy’s. Use a Worker on land or a Work Boat at sea. Each one supplies Portugal one copy of the luxury until pillaged or replaced.",
-  "研發羅盤即可建商站。任何領土的奢侈資源上都可建，敵境也行。陸地用工人，海上消耗工作船。每座這樣的商站供應你 1 份該資源；遭劫掠或改成其他改良設施即失效。",
+  "Compass unlocks Feitorias. Workers on land, or Work Boats at sea, can build one on a luxury in any territory, even an enemy’s. Each supplies you one copy of that luxury until it is pillaged or replaced.",
+  "研發羅盤後可建商站：陸上由工人、海上消耗工作船，在任何領土（含敵境）的奢侈資源上修建。每座商站供應你 1 份該資源，遭劫掠或被替換即失效。",
   "保留原版城邦商站。新增用法覆盖可改良的陆上及海上奢侈资源，不限海岸。海上商站需要额外建造指令和表现；工人和工作船仍需合法进入目标格。同格同种福利只计一次。掠夺中止，修复恢复，归属按建造者记录。"
  ],
  [
@@ -115,8 +115,8 @@
   "Letters from a Friend",
   "四海之內皆兄弟",
   248,
-  "For each active Declaration of Friendship, your capital gains 15% of that friend’s capital output in Food, Production, Faith and Science each turn. At most 3 friends count: for each yield, the 3 largest capitals are used.",
-  "每有一份有效的友好宣言，你的首都每回合獲得該友邦首都糧食、生產力、信仰、科技值各 15% 的對應產出。最多計入 3 個友邦：每項產出取首都產量最高的 3 個。",
+  "For each active Declaration of Friendship, your capital gains 15% of that friend’s capital’s Food, Production, Faith and Science. Up to 3 friends count, using the highest for each yield.",
+  "每份有效的友好宣言，使你的首都獲得該友邦首都 15% 的糧食、生產力、信仰值與科技值。最多計 3 個友邦，各項產出分別取最高的 3 個。",
   "按上一完整回合首都毛产出，剔除本卡转入值，防双暹罗互相放大。续约只计一份；友邦换都后按新都。每项产出最多取三个友邦首都中的最高值。只有本方首都获得转入。"
  ],
  [
@@ -125,8 +125,8 @@
   "Cross That Bridge",
   "逢水搭橋",
   255,
-  "Your riverside tiles yield +1 Food and +1 Gold. River cities gain +10% Production. Connected roads can cross rivers without losing their movement bonus immediately.",
-  "己方的沿河地塊 +1 糧食、+1 金幣。沿河城市 +10% 生產力。道路立即可跨河保留道路移動加成。",
+  "Your riverside tiles yield +1 Food and +1 Gold. River cities gain +10% Production. Roads cross rivers without losing their movement bonus, even before Engineering.",
+  "沿河地塊 +1 糧食、+1 金幣。沿河城市 +10% 生產力。道路跨河時保留移動加成，毋須工程學。",
   "只提前桥梁通行能力，不赠科技。五代原版桥梁在工程学解锁。"
  ],
  [
@@ -135,8 +135,8 @@
   "The Nobel Network",
   "諾獎朋友圈",
   255,
-  "Each active Declaration of Friendship gives Sweden +20% Great Person generation in its cities, up from +10%. At most 4 friendships count, for +80%.",
-  "瑞典每有一份有效的友好宣言，城市偉人產生速度由 +10% 提高至 +20%，最多計 4 份友好宣言（+80%）。",
+  "Each active Declaration of Friendship gives your cities +20% Great Person generation instead of +10%, counting up to 4 friendships (+80%).",
+  "每份有效的友好宣言使城市偉人點數 +20%（原為 +10%），最多計 4 份（+80%）。",
   "20% 是每份宣友的总额。友邦收到的原版加成不提高。只影响原版伟人进度，不影响将军战斗点数和先知信仰门槛。"
  ],
  [
@@ -145,8 +145,8 @@
   "The Serene Republic Expands",
   "總督另開分店",
   252,
-  "A Merchant of Venice can be consumed on a legal city site to found a puppet. New puppets take the name of an absent city-state. Gold purchases in all your puppet cities cost 50% less.",
-  "威尼斯商人可在合法城址消耗自身，建立傀儡城市。新城採用本局未登場的城邦名。你在所有傀儡城市的金幣購買費用減半。",
+  "Merchants of Venice can found puppet cities, named after city-states not in this game. Gold purchases in your puppet cities cost 50% less.",
+  "威尼斯商人可建立傀儡城市，以本局未登場的城邦命名。傀儡城市的金幣購買費用減半。",
   "复用原版建城条件与傀儡标记；名字不用已用过的，名单耗尽用威尼斯城市名。折扣适用于单位和建筑，不含买地。"
  ]
 ]

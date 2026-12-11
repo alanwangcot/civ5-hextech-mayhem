@@ -2,57 +2,57 @@
   [
     "Buy the Dip",
     "先上車，後補票",
-    "When buying a unit or ordinary building already in production in that city, subtract 2 Gold per Production invested. Pay at least one quarter of the normal Gold price.",
+    "Buying a unit or ordinary building already in production costs 2 less Gold per Production invested, down to a quarter of the price.",
     "以金幣購買本城正在生產的單位或一般建築時，每已投入 1 點生產力便少付 2 金幣，最低付原價的四分之一。",
     255
   ],
   [
     "The Only Game in Town",
     "錯峰施工",
-    "A city gains +1 Production and a +15% Production modifier while it is your only city producing that unit type or ordinary building. A lone city qualifies.",
-    "全帝國只有一座城市在訓練某一兵種或建造某一一般建築時，該城每回合 +1 生產力，該項目的生產力再提高 15%。只有一座城市時也適用。",
+    "A city gains +1 Production and +15% Production while no other city of yours is producing the same unit or ordinary building.",
+    "沒有其他己方城市在生產相同的單位或一般建築時，該城 +1 生產力，該項目的生產力再 +15%。",
     255
   ],
   [
     "Buy One Block, Get One Block",
     "買一格，送一格",
-    "The first time you buy a tile in each city after taking this augment, that city also claims the next tile its Culture would acquire, for free.",
-    "選取後，每座城市第一次用金幣購地時，再免費取得一格原本會靠文化擴張取得的地塊。",
+    "The next time each city buys a tile, it also gets the next tile its borders would grow into, for free.",
+    "每座城市下次用金幣購地時，另免費取得下一格文化擴張會取得的地塊。",
     31
   ],
   [
     "Tactical Withdrawal",
     "風緊，扯呼！",
-    "Once per turn, pay 25 Gold to withdraw one of your non-nuclear land military units at or below 30 HP to your nearest city. If occupied, it deploys on the nearest legal tile beside that city. It keeps its current HP and has no Movement left this turn.",
-    "每回合可支付 25 金幣一次，將一支生命值不高於 30 的非核陸軍撤至離它最近的己方城市。市內無空位時，改部署於該城旁最近的合法地塊。保留現有生命值，當回合移動力歸零。",
+    "Once per turn, pay 25 Gold to pull a land military unit with 30 HP or less back to your nearest city, or beside it if the city is occupied. It has no Movement left that turn.",
+    "每回合一次，可花 25 金幣將一支生命值不高於 30 的陸軍撤回最近的己方城市（城內已有部隊時改至城旁）。當回合移動力歸零。",
     255
   ],
   [
     "Home Stretch",
     "歸心似箭",
-    "Land military units ending your turn in your territory or on land adjacent to one of your cities receive normal healing, even if they moved or attacked that turn.",
-    "己方陸軍若在己方領土內，或在與己方城市相鄰的陸地結束回合，即使該回合已移動或攻擊，仍可照常恢復生命。",
+    "Land military units that end your turn in your territory or next to one of your cities heal normally, even if they moved or attacked.",
+    "陸軍若在己方領土內，或在己方城市旁結束回合，即使該回合已移動或攻擊，仍可照常恢復生命。",
     255
   ],
   [
     "Field School",
     "知識從土裡長出來",
-    "The first time one of your Workers completes an improvement on a tile, gain 3 Science and 3 Culture. Each tile pays once.",
-    "己方工人首次在一格地塊建成改良設施時，獲得 3 科技值、3 文化值。每格限一次。",
+    "The first time your Workers improve each tile, gain 3 Science and 3 Culture.",
+    "工人在每格地塊首次建成改良設施時，獲得 3 科技值、3 文化值。",
     31
   ],
   [
     "Follow the Footnotes",
     "舉一反三",
-    "When you finish researching a technology, put 8% of its research cost into every technology that just became available because of it. Stop 1 Science short of finishing each.",
-    "自行研發完成一項科技時，將其成本的 8% 分別投入每項因此解鎖的科技，每項最多補到距完成尚差 1 科技值。",
+    "When you research a technology, each technology it unlocks receives 8% of its cost as progress, without completing it.",
+    "自行研發完成一項科技時，因此解鎖的每項科技各獲得其成本 8% 的研究進度，但不會因此直接完成。",
     255
   ],
   [
     "Crop Rotation",
     "乾坤大挪移",
-    "Swap Food and Production yields on up to 3 of your workable land tiles outside city centers. You may keep your choices or mark new tiles when you enter a new era.",
-    "選擇最多 3 格己方城市可工作的陸地（市中心除外），交換各格的糧食與生產力產出。進入新時代時可維持原選擇或改選。",
+    "Swap the Food and Production yields of up to 3 land tiles your cities can work, other than city centers. You can pick new tiles in each new era.",
+    "選擇最多 3 格城市可工作的陸地（市中心除外），互換其糧食與生產力產出。每進入新時代可重新選擇。",
     255
   ],
   [
@@ -65,22 +65,22 @@
   [
     "Read the Room",
     "看人下菜",
-    "Your land military units gain +25% Combat Strength when attacking a military unit whose base Combat Strength is higher than theirs. Compare the printed melee strengths.",
-    "己方陸軍攻擊面板近戰戰鬥力高於自己的軍事單位時，攻擊戰鬥力 +25%。比較雙方未加成的近戰數值。",
+    "Land military units gain +25% Combat Strength when attacking a military unit with higher base Combat Strength.",
+    "陸軍攻擊基礎戰鬥力高於自己的軍事單位時，戰鬥力 +25%。",
     255
   ],
   [
     "Tag Team",
     "接力開團",
-    "After one of your land units damages an enemy military unit, the first attack by a different one of your land units against that target in the same turn deals +30% damage. Once per target per turn.",
-    "己方陸軍對敵軍造成傷害後，若另一支己方陸軍在同一回合接著攻擊該敵軍，該次傷害 +30%。每個目標每回合限觸發一次。",
+    "After one of your land units damages an enemy military unit, the next attack on it that turn by another of your land units deals +30% damage.",
+    "己方陸軍對敵軍造成傷害後，同一回合另一支己方陸軍接著攻擊該敵軍時，傷害 +30%。",
     255
   ],
   [
     "The First One Is Free",
     "有盾，問題不大",
-    "The first enemy attack on each of your land military units deals 10 less damage, to a minimum of 1. This protection starts immediately and refreshes at the start of each of your turns. Unused protection does not stack.",
-    "每支己方陸軍首次遭敵人攻擊時少受 10 點傷害，仍至少受到 1 點。護盾立即生效，並於每個己方回合開始時刷新。未用掉的護盾不會疊加。",
+    "Each turn, the first enemy attack on each of your land military units deals 10 less damage.",
+    "每回合，每支陸軍首次遭敵人攻擊時少受 10 點傷害。",
     255
   ],
   [
@@ -93,22 +93,22 @@
   [
     "Home Cooking",
     "回家吃飯",
-    "When a damaged land military unit of yours moves into your territory from outside it, the unit heals 35 HP immediately. Each unit can receive this heal once per turn.",
-    "受傷的己方陸軍從境外進入己方領土時，立刻恢復 35 點生命值。每支部隊每回合限一次。",
+    "A wounded land military unit that moves into your territory from outside it heals 35 HP, once per turn.",
+    "受傷的陸軍從境外進入己方領土時，立刻恢復 35 點生命，每回合限一次。",
     255
   ],
   [
     "Beat Swords into Plowshares",
     "鑄劍為犁",
-    "Disband a land military unit in one of your cities to add half its base Production cost to that city’s current order. Each city can do this once per turn.",
-    "在己方城市解散陸軍時，將其基礎生產力成本的一半投入該城當前項目。每城每回合限一次。",
+    "Disband a land military unit in one of your cities to add half its Production cost to that city’s current build, once per city per turn.",
+    "在己方城市解散陸軍時，將其生產力成本的一半投入該城當前項目。每城每回合限一次。",
     255
   ],
   [
     "Roads Before Wheels",
     "路是人鋪出來的",
-    "Workers can build Roads without researching The Wheel. You pay no Gold maintenance for Roads or Railroads.",
-    "工人無須研究「輪子」即可鋪設道路。己方負擔的道路與鐵路一律免維護費。",
+    "Workers can build Roads without The Wheel. Roads and Railroads cost no Gold maintenance.",
+    "工人無須研究「輪子」即可鋪設道路。道路與鐵路免維護費。",
     255
   ],
   [
@@ -121,64 +121,64 @@
   [
     "Hold That Thought",
     "這把先不洗",
-    "When you lock in the hand you take this from and your next 2 drafts, gain Gold for each slot you did not reroll: 30, plus 1 for every 2 turns of that round’s scheduled turn.",
-    "鎖定選取本牌的這手及之後 2 次海克斯時，每個未重抽的牌槽給你 30 金幣，該輪原定回合數每滿 2 再多給 1 金幣。",
+    "When you lock in this hand and each of your next 2, gain Gold for every slot you didn’t reroll: 30 plus half the round’s scheduled turn.",
+    "鎖定這一手及之後 2 手牌時，每個未重抽的牌槽給你 30 金幣，外加該輪原定回合數的一半。",
     63
   ],
   [
     "Capital Contribution",
     "首都出一半",
-    "When you found a new city after taking this augment, it receives 15 Production and Food equal to half your capital’s stored Food. Your capital keeps its Food. When founding the capital itself, gain the 15 Production only.",
-    "選取後新建城市時，新城獲得 15 生產力，另獲等同首都現有存糧一半的糧食。首都存糧照常保留。若建立的是首都本身，只獲得 15 生產力。",
+    "Each city you found starts with 15 Production and Food equal to half your capital’s stored Food, which the capital keeps. Your capital itself gets only the 15 Production.",
+    "新建城市獲得 15 生產力，以及等同首都存糧一半的糧食（首都存糧不減）。若新建的是首都本身，只獲得 15 生產力。",
     31
   ],
   [
     "Relocation Package",
     "另起爐灶",
-    "You may move your Palace to another city you own once every 15 turns. The city with the Palace gains +3 Production and +2 Culture per turn. Your original capital still counts for Domination Victory.",
-    "可將宮殿遷至另一座己方城市，每次使用後須等 15 回合才能再遷。宮殿所在城市每回合 +3 生產力、+2 文化值。征服勝利認定的原始首都維持不變。",
+    "Once every 15 turns, you may move your Palace to another of your cities. The city with the Palace yields +3 Production and +2 Culture.",
+    "每 15 回合可將宮殿遷至另一座己方城市一次。宮殿所在城市每回合 +3 生產力、+2 文化值。",
     255
   ],
   [
     "The People's College",
     "國立就是大家的",
-    "For National Wonders, only your capital needs the prerequisite building. Your capital builds National Wonders 25% faster.",
-    "建造國家奇觀時，僅首都需要備妥原本要求全帝國興建的前置建築。首都建造國家奇觀的生產力 +25%。",
+    "Only your capital needs the buildings a National Wonder requires. Your capital builds National Wonders 25% faster.",
+    "建造國家奇觀時，只有首都需要具備前置建築。首都建造國家奇觀的生產力 +25%。",
     248
   ],
   [
     "Central Planning",
     "就近入學",
-    "Your Palace gains 2 Scientist specialist slots, even before Writing. Each Scientist working in them also yields +2 Production.",
-    "宮殿額外獲得 2 個科學家專家席位，毋須先研究文字。在這些席位工作的科學家各另 +2 生產力。",
+    "Your Palace gains 2 Scientist slots, even before Writing. Each Scientist working in them also yields +2 Production.",
+    "宮殿額外獲得 2 個科學家席位，毋須先研究書寫。在這些席位工作的科學家各另 +2 生產力。",
     255
   ],
   [
     "Party of One",
     "一人成團",
-    "In each city, its lone citizen working a tile yields an extra +2 Food and +2 Production as long as no other citizen there is working a tile. Specialists do not break the bonus.",
-    "每座城市若僅有一名市民在地塊工作，該格額外 +2 糧食、+2 生產力。城內專家不影響此加成。",
+    "In a city where only one citizen works a tile, that tile yields +2 Food and +2 Production. Specialists don’t count.",
+    "城市若僅有一名市民在地塊工作，該格 +2 糧食、+2 生產力。專家不計入。",
     15
   ],
   [
     "Growth Spurt",
     "孩子們，我回來了",
-    "Whenever your smallest city grows naturally, it also gains 10 Food and 5 Culture. Ties go to the oldest city; check its size before it grows.",
-    "人口最少的城市自然增加人口時，再獲得 10 糧食、5 文化值。以成長前人口判定，同人口時取最早建立的城市。",
+    "Whenever your smallest city grows, it also gains 10 Food and 5 Culture. The oldest city wins ties.",
+    "人口最少的城市成長時，再獲得 10 糧食、5 文化值。同人口時取最早建立的城市。",
     31
   ],
   [
     "Front Desk",
     "先登記，再出發",
-    "Your cities gain +15% Production toward military units, except nuclear weapons. Every military unit that finishes training in your cities gains a free promotion of your choice from its normal promotion list.",
-    "己方城市生產核武以外的軍事單位時生產力 +15%。選取後，己方城市訓練完成的每支軍事單位，皆可立即從該單位的正常晉升清單免費選一項晉升。",
+    "Your cities gain +15% Production toward military units other than nuclear weapons. Every military unit trained in your cities gets a free promotion of your choice.",
+    "生產核武以外的軍事單位時生產力 +15%。城市訓練完成的每支軍事單位，可免費選一項晉升。",
     255
   ],
   [
     "Civil Defense",
     "寓兵於農",
-    "Each citizen working a tile adjacent to a city center gives that city +3 city Combat Strength, up to +12. The city-center tile itself does not count.",
-    "每名在市中心相鄰地塊工作的市民，使該城的城市戰鬥力 +3，最多 +12。市中心本身不計入。",
+    "Each citizen working a tile next to the city center gives the city +3 Combat Strength, up to +12.",
+    "每名在市中心相鄰地塊工作的市民，使該城的城市戰鬥力 +3，最多 +12。",
     255
   ],
   [
@@ -191,8 +191,8 @@
   [
     "Move the Goalposts",
     "目標管理大師",
-    "Each of your cities may buy tiles up to four tiles from its center if they touch that city’s territory. Land beyond the usual third ring can hold resources and improvements but cannot be worked by citizens.",
-    "己方城市可購買市中心 4 格內、且與該城領土相連的地塊。第 4 環可取得資源、建造改良設施，市民仍只能工作前三環。",
+    "Your cities can buy tiles up to 4 tiles away, next to their borders. Fourth-ring tiles provide resources and can be improved, but can’t be worked.",
+    "城市可購買市中心 4 格內、與其領土相連的地塊。第 4 環可取得資源、建造改良設施，但市民不能在此工作。",
     255
   ],
   [
@@ -205,8 +205,8 @@
   [
     "Window Shopping",
     "不買立省百分百",
-    "Finish a turn without spending Gold on purchases, unit upgrades, tiles or lump-sum diplomatic deals to bank 2 Production in your capital per city you own, up to 10 per turn. Ongoing payments and upkeep are allowed.",
-    "回合內若未花金幣購買單位、建築或地塊，也未付費升級或支付外交現金，回合結束時每座己方城市給首都 2 生產力，最多 10。固定維護費與每回合外交付款均不影響。",
+    "Each turn you spend no Gold on purchases, upgrades, tiles or lump-sum deals, your capital banks 2 Production per city you own, up to 10.",
+    "回合內若沒有花金幣購買、升級、購地或一次性外交付款，首都依你的城市數，每城儲備 2 生產力，最多 10。",
     63
   ],
   [
@@ -219,29 +219,29 @@
   [
     "Crash Course",
     "師傅領進門",
-    "Choose Great Scientist, Great Engineer or Great Merchant. Your capital generates 3 Great Person points of that type per turn, even without a specialist. You may change the type when you enter a new era.",
-    "選大科學家、大工程師或大商人。首都即使沒指派專家，每回合也會累積 3 點該類偉人點數。進入新時代時可改選類別。",
+    "Choose Great Scientist, Great Engineer or Great Merchant. Your capital generates 3 Great Person points of that type per turn, even without specialists. You can change the type in each new era.",
+    "選大科學家、大工程師或大商人。首都即使沒有專家，每回合也累積 3 點該類偉人點數。每進入新時代可改選類別。",
     12
   ],
   [
     "First Contact",
     "見面禮請收下",
-    "When you meet another major civilization, gain 20 Gold, 15 Culture and 15 Science, times 7 ÷ the number of other major civilizations in the game, so meeting everyone pays the same in any size of game. Settle once per civilization you know, including those you already met.",
-    "與每個主要文明初次相遇時，獲得 20 金幣、15 文化值、15 科技值，再乘以 7 ÷ 本局其他主要文明數；因此無論本局有幾個文明，見遍所有文明的總獎勵相同。選取時，已相遇的主要文明也各補發一次。",
+    "For each major civilization you have met or meet later, gain 20 Gold, 15 Culture and 15 Science, multiplied by 7 ÷ the number of other major civilizations in the game.",
+    "每個已相遇或日後相遇的主要文明，各給你 20 金幣、15 文化值、15 科技值，再乘以 7 ÷ 本局其他主要文明數。",
     15
   ],
   [
     "Way of the Empty Hand",
     "空手套科技",
-    "When your empire owns no strategic resources, your cities gain +10% Science. When it owns any, its units that require none instead gain +10% Combat Strength.",
-    "帝國沒有任何戰略資源時，各城科技 +10%；有戰略資源時，改為無須戰略資源的己方單位戰鬥力 +10%。",
+    "While you own no strategic resources, your cities gain +10% Science. While you own any, your units that need none gain +10% Combat Strength instead.",
+    "沒有任何戰略資源時，城市科技值 +10%；擁有戰略資源時，改為無須戰略資源的單位戰鬥力 +10%。",
     255
   ],
   [
     "Open Enrollment",
     "旁聽也算學分",
-    "Cities without a Library gain +2 Science per turn. Cities with a Library gain +2 Production instead. Each city also gains 20 Science the first time it completes a Library after you choose this augment.",
-    "未建圖書館的城市每回合 +2 科技值；有圖書館則改為 +2 生產力。選取後，每座城市首次建成圖書館還可獲得 20 科技值。",
+    "Cities without a Library yield +2 Science; cities with one yield +2 Production instead. The first Library each city builds grants 20 Science.",
+    "未建圖書館的城市每回合 +2 科技值；有圖書館則改為 +2 生產力。每座城市首次建成圖書館時，獲得 20 科技值。",
     255
   ],
   [
@@ -261,15 +261,15 @@
   [
     "Your Call Is Important to Us",
     "專人為您服務",
-    "Promote your lowest-ranked Spy by one rank, or promote your first Spy on arrival if you have none. Each Spy on counterintelligence in your own cities gives that city +3 Science and +3 Production per turn.",
-    "將階級最低的一名間諜提升一階。若尚無間諜，改在首名間諜報到時升階。在己方城市執行反間諜任務的間諜，使該城每回合 +3 科技值、+3 生產力。",
+    "Promote your lowest-ranked Spy, or your first Spy when it arrives. Each Spy doing counterintelligence in your cities gives that city +3 Science and +3 Production.",
+    "將階級最低的間諜提升一階；若尚無間諜，改在首名間諜報到時升階。在己方城市執行反間諜任務的間諜，使該城 +3 科技值、+3 生產力。",
     224
   ],
   [
     "Roll the Presses",
     "活字印刷術",
-    "Each Great Work of Writing yields +3 Science in addition to its normal yields. Each of your cities with a University and no Great Work of Writing yields +2 Culture instead.",
-    "每部文學著作額外 +3 科技值。有大學但未收藏文學著作的己方城市，改為每回合 +2 文化值。",
+    "Each Great Work of Writing yields +3 Science. Your cities with a University but no Great Work of Writing yield +2 Culture instead.",
+    "每件文學巨作 +3 科技值。有大學但沒有文學巨作的城市，改為 +2 文化值。",
     240
   ],
   [
@@ -282,8 +282,8 @@
   [
     "Ready on Arrival",
     "落地就上班",
-    "Aircraft capable of interception immediately enter Intercept mode when rebasing to one of your cities. Before your next turn, the first successful interception at the new base deals 20 additional damage. Bombers rebasing to one of your cities can still attack that turn, but cannot rebase again until your next turn.",
-    "具備攔截能力的飛機轉場至己方城市後，立即進入攔截狀態。下個己方回合開始前，該飛機在新基地首次成功攔截時額外造成 20 點傷害。轟炸機轉場至己方城市後，當回合仍可攻擊，但須等到下個己方回合才能再次轉場。",
+    "Fighters that rebase to one of your cities can intercept right away, and their first interception before your next turn deals 20 extra damage. Bombers that rebase to one of your cities can still attack that turn but can’t rebase again until your next turn.",
+    "能攔截的飛機轉場至己方城市後立即進入攔截狀態，下個己方回合前首次成功攔截時額外造成 20 點傷害。轟炸機轉場至己方城市後當回合仍可攻擊，但須等到下個己方回合才能再轉場。",
     128
   ],
   [
@@ -296,15 +296,15 @@
   [
     "Pick Off Stragglers",
     "找落單的打",
-    "Your ranged land units deal 50% more damage to isolated military units. A target is isolated if it has no military unit of its own civilization on an adjacent tile. Civilian units do not count as support.",
-    "己方遠程陸軍攻擊落單的敵軍時，傷害 +50%。若目標相鄰地塊沒有同文明的其他軍事單位，就算落單。平民單位不算支援。",
+    "Your ranged land units deal 50% more damage to military units with no friendly military unit next to them.",
+    "己方遠程陸軍攻擊落單的敵軍時傷害 +50%；相鄰沒有同文明軍事單位的目標即為落單。",
     255
   ],
   [
     "Salvage Rights",
     "物盡其用",
-    "Your units gain +10% Combat Strength when attacking cities. The first time you capture each enemy city, rebuild the most expensive ordinary building destroyed in the capture for free in your nearest other city that could build it. If none qualifies, gain 40 Gold.",
-    "己方單位攻擊城市時戰鬥力 +10%。首次攻下每座敵城時，從攻城損毀的一般建築中，挑選可在其他己方城市建造且成本最高的一座，免費在最近的合格城市重建。無合格建築則獲得 40 金幣。",
+    "Your units gain +10% Combat Strength when attacking cities. The first time you capture each enemy city, the most expensive ordinary building destroyed in the capture is rebuilt for free in your nearest other city that can build it, or you gain 40 Gold if none can.",
+    "己方單位攻擊城市時戰鬥力 +10%。首次攻下每座敵城時，攻城損毀的一般建築中最貴的一座，會在最近一座可建造它的己方城市免費重建；若無城市可建，改為獲得 40 金幣。",
     248
   ],
   [
@@ -338,8 +338,8 @@
   [
     "A Farewell to Arms",
     "鑼鼓喧天迎太平",
-    "The first time you make peace with each major civilization after taking this augment, your cities each heal 50 HP and your capital gains 40 Culture. Gain 30 Culture on selection.",
-    "選取時獲得 30 文化值。此後首次與每個主要文明締和時，所有己方城市各恢復 50 點生命值，首都另獲得 40 文化值。",
+    "Gain 30 Culture. The first time you make peace with each major civilization, your cities heal 50 HP and your capital gains 40 Culture.",
+    "獲得 30 文化值。此後首次與每個主要文明締和時，所有己方城市各恢復 50 點生命值，首都另獲得 40 文化值。",
     248
   ]
 ]

@@ -67,31 +67,27 @@ def quick_strings(language):
         n = (1,1,1,2,2,1,1,1)[i]
         if not zh and n>1: horse="Horsemen"
         steeds=platoon(n,horse,(0,15,30,0,15,0,15,0)[i])
-        card("G05",f"Gain 2 Horses permanently and {steeds} at your capital. Use your civilization’s replacement.",f"永久獲得 2 匹馬，並在首都獲得{steeds}。適用本文明的替代兵種。")
+        card("G05",f"Gain 2 Horses permanently. Your capital gets {steeds}, or your civilization’s unique replacement.",f"永久獲得 2 匹馬。首都獲得{steeds}，本文明有特色兵種時改發特色兵種。")
         n=(1,1,1,1,2,2,2,3)[i]
         troop=(("勇士","槍兵","長槍兵","火槍兵") if zh else ("Warrior","Spearman","Pikemen","Musketmen"))[0 if i<2 else 1 if i<5 else 2 if i==5 else 3]
         if not zh and n==2 and troop=="Spearman": troop="Spearmen"
         force=platoon(n,troop,(0,15,0,15,0,0,0,0)[i])
-        def gates(unit):
-            return (f"Gain {unit} (your civilization’s replacement). Twice per turn, transfer a land military unit between your cities. It keeps its remaining Movement. The destination must have a free tile with no adjacent enemy.",
-                    f"獲得{unit}，適用本文明替代兵種。每回合可將陸軍在己方城市間轉移兩次，保留剩餘移動力；目的地須有空位，且相鄰格沒有敵軍。")
-        card("P15",*gates(force),preview=gates(platoon(n,"{1_Unit}",(0,15,0,15,0,0,0,0)[i])))
+        def gates(unit,replacement=True):
+            return (f"Gain {unit}"+(", or your civilization’s unique replacement" if replacement else "")+". Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.",
+                    f"獲得{unit}"+("，本文明有特色兵種時改發特色兵種" if replacement else "")+"。每回合可兩次將一支陸軍轉移到另一座己方城市，保留剩餘移動力；目的地須有空位，且相鄰沒有敵軍。")
+        card("P15",*gates(force),preview=gates(platoon(n,"{1_Unit}",(0,15,0,15,0,0,0,0)[i]),False))
         xp=min(TURNS[i],25)
-        card("S46", f"Gain an Archer or its civilization replacement with {xp} XP.",
-             f"獲得 1 支弓箭手或本文明替代兵種，初始經驗值為 {xp}。")
-        card("S18","Your capital gains +1 Science and +1 Culture per turn. A Library adds +1 Science and an Amphitheater adds +1 Culture.","首都每回合 +1 科技、+1 文化。圖書館再 +1 科技，圓形劇場再 +1 文化。")
-        card("S21","Gain 50 Gold every 7 turns after choosing this augment, up to four times (200 Gold total).","自選取日起，每過 7 回合獲得 50 金幣，最多 4 次，合計 200 金幣。")
-        card("G12","Your intact Mines yield +2 Gold.","己方完好的礦場 +2 金幣。")
-        for key in ("HELP","DETAIL","PREVIEW"):
-            tag=f"TXT_KEY_CHM_G19_{key}_R{i+1}"
-            suffix=" 贈送的部隊以 30 經驗值登場。" if zh else " The granted unit starts with 30 XP."
-            if tag in strings and suffix.strip() not in strings[tag]: strings[tag]+=suffix
-        card("G25","Hills with an unpillaged improvement yield +1 Food. Empire-wide Happiness increases by 1.","有完好改良設施的丘陵地塊產出 +1 糧食。帝國幸福度 +1。")
-        card("P04","Non-Flood-Plains Desert yields +1 Food and +1 Production, including city centers. You can no longer build Petra. Any Production already invested in Petra is refunded as Gold.","泛濫平原以外的沙漠（含城市中心）+1 糧食、+1 生產力。你無法再建造佩特拉；已投入佩特拉的生產力等額退為金幣。")
+        card("S46", f"Gain an Archer, or your civilization’s unique replacement"+(f", with {xp} XP." if xp else "."),
+             "獲得 1 支"+(f"帶 {xp} 經驗值的" if xp else "")+"弓箭手，本文明有特色兵種時改發特色兵種。")
+        card("S18","Your capital yields +1 Science and +1 Culture, plus another +1 Science with a Library and +1 Culture with an Amphitheater.","首都 +1 科技值、+1 文化值；首都有圖書館再 +1 科技值，有圓形劇場再 +1 文化值。")
+        card("S21","Gain 50 Gold every 7 turns, four times (200 Gold in total).","每 7 回合獲得 50 金幣，共 4 次，合計 200 金幣。")
+        card("G12","Mines yield +2 Gold.","礦場 +2 金幣。")
+        card("G25","Improved Hills yield +1 Food, and you gain +1 Happiness.","已改良的丘陵 +1 糧食。幸福度 +1。")
+        card("P04","Desert other than Flood Plains yields +1 Food and +1 Production, including city centers. You can no longer build Petra; Production already spent on it is refunded as Gold.","泛濫平原以外的沙漠（含市中心）+1 糧食、+1 生產力。你不能再建造佩特拉；已投入的生產力退為等額金幣。")
         gold=(100,130,170,210,250,310,380,450)[i]
-        card("P11",f"Gain {gold} Gold. Once per era, finish a World Wonder already in production for 2 Gold per remaining Production.",f"獲得 {gold} 金幣。每時代一次，以每點剩餘生產力 2 金幣的價格，完成正在建造的世界奇觀。")
-        card("P13","Gain a Worker. After researching Construction, your Workers can build Incan Terrace Farms on eligible Hills.","獲得 1 名工人。研究「建築學」後，工人可依原版規則在合適的丘陵建造印加梯田。")
-        card("P14","Your next 6 non-nuclear land military units killed in combat return next turn at full HP near your city closest to their defeat. They retain XP and promotions. If deployment is blocked, the unit waits for space.","接下來 6 支在戰鬥中陣亡的非核陸軍，於下個己方回合在距陣亡處最近的己方城市附近滿血歸隊，保留經驗與晉升。沒有合法空位時會等待部署。")
+        card("P11",f"Gain {gold} Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.",f"獲得 {gold} 金幣。每個時代一次，可按每點剩餘生產力 2 金幣，直接完成正在建造的世界奇觀。")
+        card("P13","Gain a Worker. After Construction, Workers can build Incan Terrace Farms on Hills.","獲得 1 名工人。研究「建築學」後，工人可在丘陵建造印加梯田。")
+        card("P14","Your next 6 land military units killed in combat return at full HP next turn, near your city closest to where they fell, keeping their XP and promotions.","接下來 6 支在戰鬥中陣亡的陸軍，於下回合在距陣亡處最近的己方城市附近滿血歸隊，保留經驗與晉升。")
     return strings
 # Fixed payouts in the expansion modules do not vary by draft round. The SQL table
 # supplies the other eight-value sequences. A number is marked only if it matches
@@ -117,7 +113,7 @@ def format_card_effect(text, traditional_chinese):
             ("快樂度", "幸福度"), ("科研", "科技值"), ("產能", "生產力"),
             ("地格", "地塊"), ("普通建築", "一般建築"), ("無償獲得", "免費獲得"),
             ("選牌後", "選取後"), ("領牌後", "選取後"), ("選牌時", "選取時"), ("符文", "海克斯"),
-            ("滿血歸隊", "以完整生命值歸隊"), ("同額賞金", "等額金幣"),
+            ("同額賞金", "等額金幣"),
             ("守家", "防守己方領土"), ("造兵生產力", "軍事單位生產力"), ("食物", "糧食"),
         )
         # Keep count, bonus sign and percentage together. Leave markup and
@@ -142,7 +138,6 @@ def format_card_effect(text, traditional_chinese):
         ("payout", "reward"), ("hit points", "HP"), ("Hit Points", "HP"),
         ("trade-route slot", "trade route slot"), ("per-turn income", "income per turn"),
         (" gets +", " gains +"), (" get +", " gain +"),
-        ("Use your civilization’s replacement.", "Receive your civilization’s unique replacement, if applicable."),
     ):
         text = text.replace(before, after)
     return text
