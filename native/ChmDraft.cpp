@@ -489,11 +489,10 @@ void Draft::encode(std::vector<int>& out,int newGamePercent) const {
         out.insert(out.end(),values,values+10);
     }
 }
-bool Draft::decode(const std::vector<int>& in,bool tests) {
+bool Draft::decode(const std::vector<int>& in) {
     if(in.size()<9 || in[0]<1 || in[0]>7) return false;
     const int format=in[0];
     const bool devFormat=format==3 || format==5 || format==7;
-    if(devFormat && !tests) return false;
     Draft restored;
     restored.rounds_=format>=4 ? in[3] : 6;
     if(restored.rounds_!=6 && restored.rounds_!=RoundCount) return false;

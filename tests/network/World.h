@@ -134,7 +134,7 @@ struct GameSpeed {
 class CvGame {
 public:
     CvGame():active(0),turn(0),roll(0),regular(false),smallPrismPool(false),onlyCard(0),banNukes(false),infantry(NO_UNIT),turnCompleteSent(false),
-        networkGame(true),hotseat(false),newSeed(false),testTools(false),timerEnabled(false),controlAllowed(true),finalReady(true),migrationCount(0),reviewCount(0),eightRoundCount(0),auditCount(0),pickPrompts(0),stockControls(0),s_unitMoveTurnSlice(0),m_fCurrentTurnTimerPauseDelta(0),minorCivs(0) {
+        networkGame(true),hotseat(false),newSeed(false),timerEnabled(false),controlAllowed(true),finalReady(true),migrationCount(0),reviewCount(0),eightRoundCount(0),auditCount(0),pickPrompts(0),stockControls(0),s_unitMoveTurnSlice(0),m_fCurrentTurnTimerPauseDelta(0),minorCivs(0) {
         for(int i=0;i<MAX_MAJOR_CIVS;++i) {players[i].id=i;players[i].alive=i<2;}
         chm.reset();
     }
@@ -162,7 +162,7 @@ public:
     int getMaxTurnLen() const {return 70;}
     int getNumSequentialHumans(int = NO_PLAYER) const {return 0;}
     int countSeqHumanTurnsUntilPlayerTurn(int) const {return 0;}
-    bool networkGame,hotseat,newSeed,testTools;
+    bool networkGame,hotseat,newSeed;
     bool isNetworkMultiPlayer() const {return networkGame;}
     bool isGameMultiPlayer() const {return networkGame || hotseat;}
     CvRandom jonRand;
@@ -187,7 +187,6 @@ public:
     int getElapsedGameTurns() const {return turn;}
     bool isOption(int id) const {return (id==GAMEOPTION_END_TURN_TIMER_ENABLED && timerEnabled) ||
                                        (id==GAMEOPTION_NEW_RANDOM_SEED && newSeed);}
-    bool isOption(const char* name) const {return testTools && !std::strcmp(name,"GAMEOPTION_CHM_TEST_TOOLS");}
     int minorCivs;
     int GetNumMinorCivsEver() const {return minorCivs;}
     bool isNoNukes() const {return banNukes;}

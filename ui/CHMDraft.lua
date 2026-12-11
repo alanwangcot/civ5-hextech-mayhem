@@ -402,7 +402,7 @@ local function ownedEvents(player)
             byCard[e.card]=list[#list]
         end
     end
-    -- Test grants count on every package: a game with test tools on can mix developer and regular ones.
+    -- Test grants count on every package: developer and regular players can share a game.
     for _,g in ipairs(Game.ChmGetDevGrants(player)) do
         local e=byCard[g.card]
         if not e then
@@ -977,11 +977,11 @@ local function sendTest(command,card,round,seat)
     draw()
     local sent=command==DEV_GRANT and Game.ChmDevGrant(card,round,seat) or
         command==DEV_REVOKE and Game.ChmDevRevoke(card,seat)
-    if not sent then pending=nil;notice=ui(Game.ChmTestToolsOn() and "REJECTED" or "DEV_OFF");draw() end
+    if not sent then pending=nil;notice=ui("REJECTED");draw() end
 end
 local function drawDeveloper()
     Controls.Header:SetText(ui("DEV_PANEL"))
-    Controls.Subhead:SetText(ui(Game.ChmTestToolsOn() and "DEV_INTRO" or "DEV_OFF"))
+    Controls.Subhead:SetText(ui("DEV_INTRO"))
     local turns,powers=Game.ChmGetRoundTurns()
     local round,currentTurn=powerRound(turns,powers)
     local auto=ui("DEV_AUTO")

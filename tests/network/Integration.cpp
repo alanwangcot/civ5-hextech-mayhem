@@ -1075,55 +1075,32 @@ static void devProtocol(const char* saveFile) {
     lua_settop(L,0);lua_pushcfunction(L,ChmLua::isDeveloper);
     check(!lua_pcall(L,0,1,0) && (lua_toboolean(L,-1)!=0)==chm::developerBuild(),"Lua reports compiled build mode");
     const FDataStream initial=save(host);
-    // A network game takes test changes only when its host turned on the test tools, whatever the package.
-    check(!requestDevGrant(host,21,6) && !requestDevGrant(host,21,6,1) && !requestDevRevoke(host,21) && !devList(host),
-          "with test tools off the interface never sends or exposes a grant or removal");
-    const Message raw={0,21,6,0,0,0,1174};
-    replay(host,guest,raw);
-    check(!host.receipts.back().back() && save(host).words==initial.words && host.culture.moves.empty(),
-          "with test tools off a receiver consumes the grant opcode without granting or touching vanilla");
-    const Message revoke={0,21,0,0,0,0,1175};
-    replay(host,guest,revoke);
-    check(!host.receipts.back().back() && save(host).words==initial.words && host.culture.moves.empty() &&
-          host.testNotices.empty() && guest.testNotices.empty(),
-          "with test tools off a receiver consumes the removal opcode without removing a picked card");
     if(!chm::developerBuild()) {
-        std::ifstream f(saveFile,std::ios::binary);
-        FDataStream dev;int word;
-        while(f.read((char*)&word,4))dev.words.push_back(word);
-        check(!dev.words.empty(),"saved developer fixture exists");
-        bool rejected=false;
-        try {FDataStream copy=dev;host.chm.read(copy);}
-        catch(const std::runtime_error& error) {rejected=std::string(error.what()).find("developer panel")!=std::string::npos;}
-        check(rejected,"without test tools ordinary and fixed-draft packages refuse saves containing test grants");
-        // With the host's test tools on, a regular package applies, announces and saves test changes like a developer one.
-        host.testTools=guest.testTools=true;
+        // Regular and fixed-draft packages never send test changes, but apply, announce and load a developer peer's.
+        check(!requestDevGrant(host,21,6) && !requestDevGrant(host,21,6,1) && !requestDevRevoke(host,21) && !devList(host),
+              "a regular package never sends a grant or removal");
+        const Message raw={0,21,6,0,0,0,1174};
         replay(host,guest,raw);
         const int granted[]={0,0,21,6,0};
         check(lastAccepted(host) && devList(host,0)==1 && devList(guest,0)==1 && host.testNotices.size()==1 &&
               host.testNotices==guest.testNotices && host.testNotices[0]==std::vector<int>(granted,granted+5),
-              "regular receivers apply and announce a test grant alike");
+              "regular receivers apply and announce a developer peer's grant alike");
+        const Message revoke={0,21,0,0,0,0,1175};
         replay(host,guest,revoke);
         const int removed[]={0,0,21,6,1};
         check(lastAccepted(host) && !devList(host,0) && !devList(guest,0) && guest.testNotices.size()==2 &&
               guest.testNotices==host.testNotices && guest.testNotices[1]==std::vector<int>(removed,removed+5),
               "regular receivers apply and announce a test removal alike");
-        replay(host,guest,submitDev(guest,21,6,1));
-        check(lastAccepted(host) && devList(host,1)==1,"a regular package sends test grants while the tools are on");
-        const FDataStream tested=save(host);
-        rejoin(guest,tested);
-        CvGame closed;closed.init(2);start(closed,0);
-        GC.current=&closed;closed.chm.reset();rejected=false;
-        try {FDataStream copy=tested;closed.chm.read(copy);}
-        catch(const std::runtime_error& error) {rejected=std::string(error.what()).find("developer panel")!=std::string::npos;}
-        check(rejected,"a save with test grants loads only where the test tools are on");
-        CvGame reader;reader.init(2);reader.testTools=true;start(reader,0);
+        std::ifstream f(saveFile,std::ios::binary);
+        FDataStream dev;int word;
+        while(f.read((char*)&word,4))dev.words.push_back(word);
+        check(!dev.words.empty(),"saved developer fixture exists");
+        CvGame reader;reader.init(2);start(reader,0);
         GC.current=&reader;reader.chm.reset();reader.chm.read(dev);
-        check(devList(reader,0)>0,"with test tools on the developer package's save loads with its test grants");
-        std::puts("Passed: test tools off refuse every change; on, regular packages apply, announce, send and load test grants.");
+        check(devList(reader,0)>0,"regular and fixed-draft packages load a developer save with its test grants");
+        std::puts("Passed: regular packages never send test changes but apply, announce and load a developer peer's.");
         return;
     }
-    host.testTools=guest.testTools=true;
     FDataStream original=initial, regular;
     std::string originating;int rules;
     original >> originating >> rules;

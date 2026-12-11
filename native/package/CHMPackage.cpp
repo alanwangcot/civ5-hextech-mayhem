@@ -93,12 +93,7 @@ namespace ChmPackage
         const char* missionText = chinese ?
             "UPDATE Missions SET Help=(SELECT ChineseHelp FROM CHM_MissionText WHERE Type=Missions.Type) WHERE Type IN (SELECT Type FROM CHM_MissionText)" :
             "UPDATE Missions SET Help=(SELECT EnglishHelp FROM CHM_MissionText WHERE Type=Missions.Type) WHERE Type IN (SELECT Type FROM CHM_MissionText)";
-        const char* optionText = chinese ?
-            "UPDATE GameOptions SET Description=(SELECT ChineseName FROM CHM_GameOptionText WHERE Type=GameOptions.Type),"
-            "Help=(SELECT ChineseHelp FROM CHM_GameOptionText WHERE Type=GameOptions.Type) WHERE Type IN (SELECT Type FROM CHM_GameOptionText)" :
-            "UPDATE GameOptions SET Description=(SELECT EnglishName FROM CHM_GameOptionText WHERE Type=GameOptions.Type),"
-            "Help=(SELECT EnglishHelp FROM CHM_GameOptionText WHERE Type=GameOptions.Type) WHERE Type IN (SELECT Type FROM CHM_GameOptionText)";
         return db.Execute(update) && db.Execute(processText) && db.Execute(buildText) && db.Execute(unitText) &&
-            db.Execute(unitClassText) && db.Execute(improvementText) && db.Execute(missionText) && db.Execute(optionText);
+            db.Execute(unitClassText) && db.Execute(improvementText) && db.Execute(missionText);
     }
 }

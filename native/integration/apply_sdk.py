@@ -92,7 +92,7 @@ def apply(source_root, stage_root):
 """ + normal)
 
     bindings = {
-        "ChmIsDeveloper": "isDeveloper", "ChmTestToolsOn": "testTools", "ChmDevGrant": "devGrant", "ChmDevRevoke": "devRevoke", "ChmGetDevGrants": "getDevGrants",
+        "ChmIsDeveloper": "isDeveloper", "ChmDevGrant": "devGrant", "ChmDevRevoke": "devRevoke", "ChmGetDevGrants": "getDevGrants",
         "ChmGetBuildID": "getBuildID", "ChmGetPlayerLabel": "getPlayerLabel", "ChmGetRoundTurns": "getRoundTurns",
         "ChmGetDraft": "getDraft", "ChmGetHistory": "getHistory",
         "ChmGetUseRevision": "getUseRevision", "ChmGetRemaining": "getRemaining", "ChmGetInfantry": "getInfantry",

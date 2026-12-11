@@ -79,7 +79,6 @@ namespace ChmLua
     int getBuildID(lua_State* L);
     int getRoundTurns(lua_State* L);
     int isDeveloper(lua_State* L);
-    int testTools(lua_State* L);
     int devGrant(lua_State* L);
     int devRevoke(lua_State* L);
     int getDevGrants(lua_State* L);

@@ -385,7 +385,6 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from the selected civilization.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>Granted {1_Card} ({2_Stage}) to {3_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_OFF"><Text>Test tools are off in this multiplayer game, so grants and removals are refused. The host turns them on with the “Hextech Mayhem: test tools” option when setting up the game.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester} gave {4_Civ} {2_Augment} ({3_Stage}) with the test tools.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_REMOVED"><Text>{1_Tester} removed {2_Augment} from {3_Civ} with the test tools.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
@@ -851,7 +850,6 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from the selected civilization.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>Granted {1_Card} ({2_Stage}) to {3_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_OFF"><Text>Test tools are off in this multiplayer game, so grants and removals are refused. The host turns them on with the “Hextech Mayhem: test tools” option when setting up the game.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester} gave {4_Civ} {2_Augment} ({3_Stage}) with the test tools.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_REMOVED"><Text>{1_Tester} removed {2_Augment} from {3_Civ} with the test tools.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
@@ -1317,7 +1315,6 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from the selected civilization.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>Granted {1_Card} ({2_Stage}) to {3_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_OFF"><Text>Test tools are off in this multiplayer game, so grants and removals are refused. The host turns them on with the “Hextech Mayhem: test tools” option when setting up the game.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester} gave {4_Civ} {2_Augment} ({3_Stage}) with the test tools.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_REMOVED"><Text>{1_Tester} removed {2_Augment} from {3_Civ} with the test tools.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
@@ -1783,7 +1780,6 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from the selected civilization.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>Granted {1_Card} ({2_Stage}) to {3_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_OFF"><Text>Test tools are off in this multiplayer game, so grants and removals are refused. The host turns them on with the “Hextech Mayhem: test tools” option when setting up the game.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester} gave {4_Civ} {2_Augment} ({3_Stage}) with the test tools.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_REMOVED"><Text>{1_Tester} removed {2_Augment} from {3_Civ} with the test tools.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
@@ -2249,7 +2245,6 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from the selected civilization.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>Granted {1_Card} ({2_Stage}) to {3_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_OFF"><Text>Test tools are off in this multiplayer game, so grants and removals are refused. The host turns them on with the “Hextech Mayhem: test tools” option when setting up the game.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester} gave {4_Civ} {2_Augment} ({3_Stage}) with the test tools.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_REMOVED"><Text>{1_Tester} removed {2_Augment} from {3_Civ} with the test tools.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
@@ -2715,7 +2710,6 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from the selected civilization.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>Granted {1_Card} ({2_Stage}) to {3_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_OFF"><Text>Test tools are off in this multiplayer game, so grants and removals are refused. The host turns them on with the “Hextech Mayhem: test tools” option when setting up the game.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester} gave {4_Civ} {2_Augment} ({3_Stage}) with the test tools.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_REMOVED"><Text>{1_Tester} removed {2_Augment} from {3_Civ} with the test tools.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
@@ -3181,7 +3175,6 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from the selected civilization.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>Granted {1_Card} ({2_Stage}) to {3_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_OFF"><Text>Test tools are off in this multiplayer game, so grants and removals are refused. The host turns them on with the “Hextech Mayhem: test tools” option when setting up the game.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester} gave {4_Civ} {2_Augment} ({3_Stage}) with the test tools.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_REMOVED"><Text>{1_Tester} removed {2_Augment} from {3_Civ} with the test tools.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
@@ -3647,7 +3640,6 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from the selected civilization.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>Granted {1_Card} ({2_Stage}) to {3_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_OFF"><Text>Test tools are off in this multiplayer game, so grants and removals are refused. The host turns them on with the “Hextech Mayhem: test tools” option when setting up the game.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester} gave {4_Civ} {2_Augment} ({3_Stage}) with the test tools.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_REMOVED"><Text>{1_Tester} removed {2_Augment} from {3_Civ} with the test tools.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
@@ -4113,7 +4105,6 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from the selected civilization.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>Granted {1_Card} ({2_Stage}) to {3_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_OFF"><Text>Test tools are off in this multiplayer game, so grants and removals are refused. The host turns them on with the “Hextech Mayhem: test tools” option when setting up the game.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester} gave {4_Civ} {2_Augment} ({3_Stage}) with the test tools.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_REMOVED"><Text>{1_Tester} removed {2_Augment} from {3_Civ} with the test tools.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
@@ -4585,7 +4576,6 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>按右鍵即可從所選文明移除此符文。</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>已將「{1_Card}」（{2_Stage}）授予{3_Civ}。</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>已移除{2_Civ}的「{1_Card}」。</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_OFF"><Text>本場多人遊戲未開啟測試工具，無法授予或移除符文。須由房主在設定遊戲時勾選「文明海斗：測試工具」。</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester}以測試工具授予{4_Civ}「{2_Augment}」（{3_Stage}）。</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_REMOVED"><Text>{1_Tester}以測試工具移除了{3_Civ}的「{2_Augment}」。</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>測試時已取得。選下此牌會記錄本輪選擇，效果只會生效一次。</Text></Row>

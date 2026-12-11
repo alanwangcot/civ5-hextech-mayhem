@@ -95,15 +95,6 @@ namespace
         return true;
     }
 
-    // Test changes apply alike on every peer, so the rule reads only shared game state: a network
-    // game takes them when its host turned on the test tools. A game on one machine also takes
-    // them from a developer package.
-    bool testToolsOn()
-    {
-        CvGame& game = GC.getGame();
-        return game.isOption("GAMEOPTION_CHM_TEST_TOOLS") || (chm::developerBuild() && !game.isNetworkMultiPlayer());
-    }
-
     // Every player is told of each test grant and removal.
     void announceTest(int tester, int seat, int card, int round, bool removed)
     {
@@ -119,13 +110,14 @@ namespace
         }
     }
 
-    // Test changes reach any major seat's augments once the game has started,
-    // including during other turns and after the sender ends a turn.
+    // Developer packages send test changes to any major seat's augments once the game has started,
+    // including during other turns and after the sender ends a turn. Every package applies them,
+    // so developer and regular players can share a game.
     bool sendTestCommand(int command, int card, int round, int seat)
     {
         CvGame& game = GC.getGame();
         const PlayerTypes player = game.getActivePlayer();
-        if (!testToolsOn() || !game.isFinalInitialized() || !isMajor(player) || !isMajor(seat) ||
+        if (!chm::developerBuild() || !game.isFinalInitialized() || !isMajor(player) || !isMajor(seat) ||
             !GET_PLAYER((PlayerTypes)seat).isAlive())
             return false;
         gDLL->sendMoveGreatWorks(player, card, round, seat, 0, 0, command);
@@ -505,7 +497,7 @@ bool ChmEngine::applyCommand(int player, int command, int a, int b, int c, int d
     if(command==GrantCard || command==RevokeCard)
     {
         // A tester changes card a on seat c at any time; a grant uses power round b.
-        if(!testToolsOn() || !GC.getGame().isFinalInitialized() || !isMajor(player) || !isMajor(c) ||
+        if(!GC.getGame().isFinalInitialized() || !isMajor(player) || !isMajor(c) ||
            !GET_PLAYER((PlayerTypes)c).isAlive() || d || !loadDefinitions()) return false;
         CvPlayer& seat=GET_PLAYER((PlayerTypes)c);
         int round=b;
@@ -639,11 +631,9 @@ void ChmEngine::read(FDataStream& stream, unsigned gameVersion)
     }
     std::vector<int> words(count);
     for (int i = 0; i < count; ++i) stream >> words[i];
-    if (!draft_.decode(words,testToolsOn()))
+    if (!draft_.decode(words))
     {
-        const bool developerSave=!words.empty() && (words[0]==3 || words[0]==5 || words[0]==7) && !testToolsOn();
-        std::runtime_error error(developerSave ? "This Hextech Mayhem save has test grants: load it with the developer panel package, or in a multiplayer game with the test tools on."
-                                              : "Incompatible Hextech Mayhem draft save.");
+        std::runtime_error error("Incompatible Hextech Mayhem draft save.");
         stream.RaiseException(error);
         return;
     }
@@ -767,12 +757,6 @@ int getRoundTurns(lua_State* L)
 int isDeveloper(lua_State* L)
 {
     lua_pushboolean(L,chm::developerBuild());
-    return 1;
-}
-
-int testTools(lua_State* L)
-{
-    lua_pushboolean(L,testToolsOn());
     return 1;
 }
 
