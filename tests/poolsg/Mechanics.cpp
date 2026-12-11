@@ -192,7 +192,7 @@ void run(){
     a.at.x=4;b.at.x=-4;b.price=45;assert(buyer(players[0],0)==&b);
     b.price=50;assert(buyer(players[0],0)==&a);a.at.x=3;assert(buyer(players[0],0)==&b);
     b.canBuy=false;assert(!buyer(players[0],0)&&!buyer(players[0],-1));
-    assert(smallest(players[0],true)==&b && smallest(players[0],false)==&a);
+    assert(newest(players[0])==&b);
     CvPlot marked;marked.index=7;
     assert(!SwapsFoodProduction(marked));
     cards[{0,Swap}].usedTargets.push_back(marked.index);
@@ -209,7 +209,7 @@ void run(){
     players[1].culture=15;
     CvCity replacement;replacement.at.index=a.at.index;replacement.turn=50;Building(replacement,7);
     assert(players[0].culture==36 && players[0].sc==90 && replacement.food==18);
-    cards[{0,Child}];Growth(b);assert(b.food==18);Growth(a);assert(a.food==28 && a.culture==5);
+    cards[{0,Child}];Growth(a);assert(a.food==18 && !a.culture);Growth(b);assert(b.food==28 && b.culture==5);b.food=18; // G102: newest city
     cards[{0,NewCity}];a.food=20;Founded(b);assert(a.food==20 && b.food==28 && b.production==15);
     Founded(a);assert(a.food==20 && a.production==15);
     cards[{0,Shelter}];cards[{0,Defense}];cards[{0,Empty}];a.pop=50;a.worked=5;
@@ -224,7 +224,7 @@ void run(){
     CvUnit one,two,enemy;one.id=4;two.id=5;enemy.id=4;enemy.owner=1;enemy.isolated=true;
     assert(FinalDamage(&one,&enemy,20,true)==20);Hit(&one,&enemy,NULL);
     assert(FinalDamage(&one,&enemy,20,true)==30 && FinalDamage(&two,&enemy,20,true)==39);
-    Hit(&two,&enemy,NULL);assert(FinalDamage(&one,&enemy,20,true)==30);
+    Hit(&two,&enemy,NULL);assert(FinalDamage(&one,&enemy,20,true)==30 && FinalDamage(&two,&enemy,20,true)==39); // G89: every later attack
     one.siege=true;Hit(&one,&enemy,NULL);a.owner=1;Hit(&one,NULL,&a);
     assert(!BlocksHeal(enemy)&&BlocksHeal(a));FinishedHealing(players[1],false);BeginHealing(players[1]);
     assert(BlocksHeal(enemy));FinishedHealing(players[0],false);assert(BlocksHeal(enemy));
@@ -355,7 +355,7 @@ void run(){
     next.water=true;assert(!RiverRoad(rower,bank,next));next.water=false;
     rower.land=false;assert(!RiverRoad(rower,bank,next));
 
-    // G138: the levy pays 30 Production plus 5 for each Population the city had, then takes one.
+    // S131: the levy pays 30 Production plus 5 for each Population the city had, then takes one.
     CvCity town;town.pop=3;assert(!levyable(town));town.pop=4;town.razing=true;assert(!levyable(town));
     town.razing=false;assert(levyable(town));levy(town);assert(town.production==50 && town.pop==3 && !levyable(town));
 
@@ -378,11 +378,11 @@ void run(){
     road[2].owner=road[3].owner=road[4].owner=2;assert(tolls(players[0])==2 && tolls(players[2])==6); // both routes cross it
     GC.trade.m_aTradeConnections.clear();GC.map.clear();
 
-    // S128: double Gold; the holder's military unit on the tile heals 30 HP and gains 10 XP.
+    // S128: 150% Gold; the holder's military unit on the tile heals 30 HP and gains 10 XP.
     Plot raid;CvUnit escort,corsair,foe;escort.mil=false;escort.damage=corsair.damage=50;foe.owner=2;foe.damage=50;
     raid.units={&foe,&escort,&corsair};
     assert(Plundered(players[0],raid,150)==150 && corsair.damage==50);
-    cards[{0,Privateer}];assert(Plundered(players[0],raid,150)==300);
+    cards[{0,Privateer}];assert(Plundered(players[0],raid,150)==225);
     assert(corsair.damage==20 && corsair.xp==10 && escort.damage==50 && escort.xp==0 && foe.damage==50);
     corsair.damage=10;Plundered(players[0],raid,150);assert(corsair.damage==0 && corsair.xp==20);
 

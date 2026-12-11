@@ -59,8 +59,9 @@ namespace ChmCities
             if(c.card==Beacon && c.target>=0) {
                 CvPlot* tile=GC.getMap().plotByIndex(c.target);
                 if(tile && tile->getOwner()==c.player) {
-                    tile->changeAdjacentSight(GET_PLAYER((PlayerTypes)c.player).getTeam(),2,false,NO_INVISIBLE,NO_DIRECTION,false);
-                    BeaconSight(*tile,c.player,true);
+                    const TeamTypes team=GET_PLAYER((PlayerTypes)c.player).getTeam();
+                    tile->changeAdjacentSight(team,2,false,NO_INVISIBLE,NO_DIRECTION,false);
+                    tile->changeAdjacentSight(team,val(c,"Radius"),true,NO_INVISIBLE,NO_DIRECTION,false);
                 } else c.target=-1;
             }
         }
@@ -202,6 +203,7 @@ namespace ChmCities
         {
             c->aux=1;
             giveBuilding(city,building(p,"BUILDINGCLASS_GRANARY"));
+            giveBuilding(city,building(p,"BUILDINGCLASS_MONUMENT"));
         }
     }
 
@@ -268,15 +270,19 @@ namespace ChmCities
 
     void OnTurn(CvPlayer& p)
     {
-        int assignments[]={Reassign,Arsenal};
-        for(int i=0;i<2;++i)
-        {
-            Owned* item=get(p,assignments[i]);
-            if(!item || item->lastTurn==turn()) continue;
+        Owned* item=get(p,Reassign);
+        if(item && item->lastTurn!=turn()) {
             std::map<int,int>::iterator next=item->cityCredits.find(-1);
-            if(next==item->cityCredits.end()) continue;
-            if(p.getCity(next->second)) item->target=next->second;
-            item->cityCredits.erase(next);
+            if(next!=item->cityCredits.end()) {
+                if(p.getCity(next->second)) item->target=next->second;
+                item->cityCredits.erase(next);
+            }
+        }
+        Owned* sci=get(p,Scientist);
+        if(sci && !sci->aux && sci->target>=0 && turn()>=sci->target) {
+            sci->aux=1;
+            sci->target=-1;
+            ChmEffects::QueueReward(p,Scientist,"UNITCLASS_SCIENTIST");
         }
         Owned* meal=get(p,Meal);
         if(meal && meal->charges>0 && turn()>=meal->lastTurn+ChmEffects::SpeedAmount(7)) {
@@ -435,14 +441,14 @@ namespace ChmCities
         c=get(p,Reassign);
         if(c && c->target==city.GetID() && y==YIELD_PRODUCTION) result+=val(*c,"Production");
         c=get(p,Arsenal);
-        if(c && c->target==city.GetID() && y==YIELD_PRODUCTION)
+        if(c && y==YIELD_PRODUCTION)
         {
             UnitTypes u=city.getProductionUnit();
             if(u!=NO_UNIT)
             {
                 const CvUnitEntry* info=GC.getUnitInfo(u);
                 if(info->GetNukeDamageLevel()<0 && (info->GetCombat()>0 || info->GetRangedCombat()>0))
-                    result+=LastYield(p.GetID(),YIELD_CULTURE)*val(*c,"CulturePercent")/100;
+                    result+=city.getJONSCulturePerTurn()*val(*c,"CulturePercent")/100;
             }
         }
         return result;
@@ -483,11 +489,16 @@ namespace ChmCities
         return c ? val(*c,"StrengthPercent") : 0;
     }
 
+    int Cooldown(const Owned& c)
+    {
+        return c.lastTurn<0 ? 0 : std::max(0,c.lastTurn+val(c,"Cooldown")-turn());
+    }
+
     void BeaconSight(CvPlot& plot,int owner,bool add)
     {
         if(owner==NO_PLAYER) return;
         Owned* c=state().Find(owner,Beacon);
-        if(c && c->target==plot.GetPlotIndex())
+        if(c && seen(c->usedTargets,plot.GetPlotIndex()))
             plot.changeAdjacentSight(GET_PLAYER((PlayerTypes)owner).getTeam(),val(*c,"Radius"),add,NO_INVISIBLE,NO_DIRECTION,false);
     }
 
@@ -497,9 +508,9 @@ namespace ChmCities
         std::vector<Owned>& cards=state().owned;
         for(size_t i=0;i<cards.size();++i) {
             Owned& c=cards[i];
-            if(c.card!=Beacon || c.target!=plot.GetPlotIndex() || c.player==newOwner) continue;
+            if(c.card!=Beacon || c.player==newOwner || !seen(c.usedTargets,plot.GetPlotIndex())) continue;
             BeaconSight(plot,c.player,false);
-            c.target=-1;
+            c.usedTargets.erase(std::find(c.usedTargets.begin(),c.usedTargets.end(),plot.GetPlotIndex()));
         }
     }
     void OnPlotRevealed(int team)
@@ -524,17 +535,15 @@ namespace ChmCities
         return c ? val(*c,"AcademyScience") : 0;
     }
 
-    void ScientistDiscovered(CvUnit& unit)
+    // P06: using the gifted Great Scientist for a technology or an Academy schedules the next one.
+    // aux marks the second Scientist as delivered; target is the turn it is due.
+    static void scientistUsed(const CvUnit& unit)
     {
         if(!unit.isHasPromotion((PromotionTypes)GC.getInfoTypeForString("PROMOTION_CHM_SCIENTIST"))) return;
-        CvPlayer& p=GET_PLAYER(unit.getOwner());
-        Owned* c=get(p,Scientist);
-        if(c && !c->aux) {
-            c->aux=1;
-            ChmEffects::QueueClass(p,"UNITCLASS_SCIENTIST");
-            ChmEffects::OnCapitalReady(p);
-        }
+        Owned* c=state().Find(unit.getOwner(),Scientist);
+        if(c && !c->aux && c->target<0) c->target=turn()+val(*c,"Delay");
     }
+    void ScientistDiscovered(CvUnit& unit) { scientistUsed(unit); }
 
     bool FastBuild(CvUnit& unit,int build)
     {
@@ -549,6 +558,7 @@ namespace ChmCities
     void OnBuildFinished(CvUnit& unit,int build,bool fast)
     {
         CvPlayer& p=GET_PLAYER(unit.getOwner());
+        if(GC.getBuildInfo((BuildTypes)build)->getImprovement()==GC.getInfoTypeForString("IMPROVEMENT_ACADEMY")) scientistUsed(unit);
         if(fast)
         {
             Owned* c=get(p,FastMines);
@@ -668,6 +678,23 @@ namespace ChmCities
         }
     }
 
+    // P22: Swordsmen already owned become Legions, keeping experience and promotions.
+    static void legions(CvPlayer& p)
+    {
+        const UnitTypes legion=(UnitTypes)GC.getInfoTypeForString("UNIT_ROMAN_LEGION");
+        const int sword=GC.getInfoTypeForString("UNITCLASS_SWORDSMAN");
+        std::vector<CvUnit*> old;
+        int iter;
+        for(CvUnit* u=p.firstUnit(&iter);u;u=p.nextUnit(&iter))
+            if(u->getUnitClassType()==sword && u->getUnitType()!=legion && !u->isDelayedDeath()) old.push_back(u);
+        for(size_t i=0;i<old.size();++i) {
+            CvUnit* replacement=p.initUnit(legion,old[i]->getX(),old[i]->getY(),NO_UNITAI,NO_DIRECTION,false);
+            if(!replacement) continue;
+            replacement->convert(old[i],true);
+            old[i]->kill(true);
+        }
+    }
+
     void Pick(CvPlayer& p,Owned& c,int prize)
     {
         switch(c.card)
@@ -679,14 +706,14 @@ namespace ChmCities
         case FastMines: c.charges=val(c,"Builds"); break;
         case SplitCredit: c.charges=val(c,"Cities"); break;
         case Barracks: case Basics: c.charges=1; break;
-        case Rome: c.charges=val(c,"Selections"); break;
-        case Arsenal: c.charges=1; p.ChangeNumFreePolicies(val(c,"FreePolicies")); break;
+        case Rome: c.charges=val(c,"Selections"); legions(p); break;
+        case Arsenal: p.ChangeNumFreePolicies(val(c,"FreePolicies")); break;
         case Pandora: c.aux=prize; c.charges=1; break;
         case Scientist:
             ChmEffects::QueueClass(p,"UNITCLASS_SCIENTIST","PROMOTION_CHM_SCIENTIST");
             GC.getMap().updateYield();
             break;
-        case Beacon: c.charges=1; break;
+        case Beacon: c.charges=val(c,"Beacons"); break;
         case Meal: c.charges=4; c.lastTurn=turn(); break;
         case Interest: c.lastTurn=turn(); break;
         case ScoutMap: case Clinic: case Exchange:
@@ -726,21 +753,21 @@ namespace ChmCities
         case Beacon:
         {
             CvPlot* tile=GC.getMap().plotByIndex(target);
-            return tile && tile->getOwner()==NO_PLAYER;
+            return tile && tile->getOwner()==NO_PLAYER && !seen(c.usedTargets,target) && Cooldown(c)==0;
         }
         case ScoutMap:
         {
             CvUnit* u=target>=0 ? p.getUnit(target):NULL;
             return u && u->getDomainType()==DOMAIN_LAND;
         }
-        case Reassign: case Arsenal:
+        case Reassign:
         {
             if(target<0 || !p.getCity(target)) return false;
             std::map<int,int>::const_iterator next=c.cityCredits.find(-1);
             return target!=(next==c.cityCredits.end() ? c.target : next->second);
         }
         case Barracks: return target>=0 && p.getCity(target);
-        case Basics: return target>=0 && p.getCity(target) && !hasQueuedWonder(*p.getCity(target));
+        case Basics: return target>=0 && target!=c.target && p.getCity(target) && !hasQueuedWonder(*p.getCity(target)) && Cooldown(c)==0;
         case Rome:
         {
             CvCity* cap=p.getCapitalCity();
@@ -773,7 +800,8 @@ namespace ChmCities
         case Beacon:
         {
             CvPlot* tile=GC.getMap().plotByIndex(target);
-            c.target=target;
+            c.usedTargets.push_back(target);
+            c.lastTurn=turn();
             BeaconSight(*tile,p.GetID(),true);
             break;
         }
@@ -792,12 +820,12 @@ namespace ChmCities
             c.aux=val(c,"MaxGold")-gold;
             break;
         }
-        case Reassign: case Arsenal:
+        case Reassign:
             if(c.target<0) c.target=target;
             else if(c.target==target) c.cityCredits.erase(-1);
             else { c.cityCredits[-1]=target; c.lastTurn=turn(); }
             return true;
-        case Basics: c.target=target; break;
+        case Basics: c.target=target; c.lastTurn=turn(); return true; // Moving the bonus frees the previous city for World Wonders.
         case Barracks:
             c.target=target;
             c.aux=val(c,"Turns");

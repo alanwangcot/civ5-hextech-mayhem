@@ -22,7 +22,6 @@ namespace ChmPrismatic
     int CityYield(const CvCity& city,int yield);
     int ProductionModifier(const CvCity& city);
     int Tourism(const CvCity& city);
-    int Happiness(CvPlayer& player);
     int SiamBonus(int player);
     int SiamCityFood100(const CvCity& city);
     void FaithPurchase(CvCity& city,int cost);
@@ -37,9 +36,8 @@ namespace ChmPrismatic
     bool LocalResourceWaived(const CvCity& city,int building);
     bool IceWork(const CvCity& city,const CvPlot& plot);
     void Trained(CvUnit* unit);
-    bool Stops(const CvUnit& unit,const CvPlot& from,const CvPlot& to,bool commit);
     void RailTurn(CvUnit& unit);
-    int RailWork(const CvUnit& unit,int build,int rate);
+    int WorkRate(const CvUnit& unit,int build,int rate);
     void Killed(CvUnit* winner,CvUnit* loser);
     int HillMaintenance(const CvPlot& plot,int payer,int cost);
     int TradeYield(int player,int domain,int kind,int yield,bool origin,int originX,int originY,int base);

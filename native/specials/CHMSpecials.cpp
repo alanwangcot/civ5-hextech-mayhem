@@ -11,14 +11,13 @@
 #include "CvGameQueries.h"
 #include "CvBuildingClasses.h"
 #include "CvTechClasses.h"
-#include "CvDiplomacyAI.h"
 #include "CvTreasury.h"
 #include "CvBarbarians.h"
 
 namespace ChmSpecials
 {
     using ChmEffects::Owned;
-    enum { Pyramid=39, Gift=53, Longbow=57, Terrace=73, Airlift=88, SupplyBox=56 };
+    enum { Pyramid=39, Trove=53, Longbow=57, Terrace=73, Airlift=88, SupplyBox=56 };
     static ChmEffects::State& state() { return GC.getGame().GetChmEffects(); }
     static int type(const char* name) { return GC.getInfoTypeForString(name); }
     static Owned* held(const CvPlayer& p,int card) { return state().Find(p.GetID(),card); }
@@ -29,7 +28,7 @@ namespace ChmSpecials
     }
     bool Implemented(int card)
     {
-        return card==Pyramid || card==Gift || card==Longbow || card==Terrace || card==Airlift || card==BarbarianCamp;
+        return card==Pyramid || card==Trove || card==Longbow || card==Terrace || card==Airlift || card==BarbarianCamp;
     }
 
     int CampCooldown(const Owned& c)
@@ -40,7 +39,8 @@ namespace ChmSpecials
     static bool canPlaceCamp(const CvPlayer& player, int target)
     {
         CvGame& game=GC.getGame();
-        if(game.isOption(GAMEOPTION_NO_BARBARIANS) || game.GetBarbarianCampImprovementType()==NO_IMPROVEMENT ||
+        // S124 also works with barbarians off: the camp and its defender are placed directly.
+        if(game.GetBarbarianCampImprovementType()==NO_IMPROVEMENT ||
            target<0 || target>=GC.getMap().numPlots()) return false;
         const CvPlot& plot=*GC.getMap().plotByIndex(target);
         if(!plot.isRevealed(player.getTeam()) || plot.isWater() || plot.isMountain() || plot.isImpassable() ||
@@ -67,10 +67,15 @@ namespace ChmSpecials
         return true;
     }
 
-    bool CanBorrowUnit(const CvPlayer& p,int unit)
+    // G27 and P22: English Longbowmen replace Crossbowmen and Roman Legions replace Swordsmen,
+    // in training and upgrades.
+    int ReplaceUnit(const CvPlayer& p,int unit)
     {
-        Owned* c=held(p,Longbow);
-        return c && c->target==0 && unit==type("UNIT_ENGLISH_LONGBOWMAN");
+        if(unit==NO_UNIT) return unit;
+        const int cls=GC.getUnitInfo((UnitTypes)unit)->GetUnitClassType();
+        if(cls==type("UNITCLASS_CROSSBOW") && held(p,Longbow)) return type("UNIT_ENGLISH_LONGBOWMAN");
+        if(cls==type("UNITCLASS_SWORDSMAN") && held(p,82)) return type("UNIT_ROMAN_LEGION");
+        return unit;
     }
     bool CanBorrowBuilding(const CvPlayer& p,int b)
     {
@@ -148,7 +153,7 @@ namespace ChmSpecials
     }
     static void unlockLongbow(CvPlayer& p,Owned& c)
     {
-        if(c.target==0 && c.aux==0 && hasTech(p,"TECH_MACHINERY"))
+        if(c.aux==0 && hasTech(p,"TECH_MACHINERY"))
         {
             c.aux=1;
             ChmEffects::QueueType(p,type("UNIT_ENGLISH_LONGBOWMAN"));
@@ -163,7 +168,7 @@ namespace ChmSpecials
             Owned* c=held(p,Pyramid);
             if(c) unlockPyramids(p,*c);
             c=held(p,Longbow);
-            if(c && !c->aux && c->target==0)
+            if(c && !c->aux)
             {
                 unlockLongbow(p,*c);
                 ChmEffects::OnCapitalReady(p);
@@ -173,65 +178,25 @@ namespace ChmSpecials
     void OnCapital(CvPlayer& p)
     {
         Owned* c=held(p,Pyramid); if(c && c->charges>0) unlockPyramids(p,*c);
+        c=held(p,Trove); // Picked before founding: the luxuries wait for the capital.
+        if(c && c->aux>0 && p.getCapitalCity()) { ChmTerrain::PlaceLuxuries(p,c->aux,c->target); c->aux=0; }
     }
 
-    static bool friends(const CvPlayer& a,int b)
-    {
-        if(b<0 || b>=MAX_MAJOR_CIVS || b==a.GetID()) return false;
-        CvPlayer& other=GET_PLAYER((PlayerTypes)b);
-        return other.isAlive() && other.getTeam()!=a.getTeam() &&
-               !GET_TEAM(a.getTeam()).isAtWar(other.getTeam()) &&
-               a.GetDiplomacyAI()->IsDoFAccepted((PlayerTypes)b);
-    }
     static void deliverAirlift(CvPlayer& p,Owned& c);
     void OnTurn(CvPlayer& p)
     {
-        Owned* c=held(p,Gift);
-        if(c && c->aux && !friends(p,c->aux-1)) c->aux=0;
-        c=held(p,Airlift);
+        Owned* c=held(p,Airlift);
         if(c && c->charges>0 && c->target>=0 && c->lastTurn<=GC.getGame().getGameTurn())
             deliverAirlift(p,*c);
     }
-    bool IsGiftReply(int option)
-    {
-        return (option>=100 && option<100+MAX_MAJOR_CIVS) || (option>=200 && option<200+MAX_MAJOR_CIVS);
-    }
-    bool CanReply(CvPlayer& recipient,int target,int option)
-    {
-        if(!IsGiftReply(option)) return false;
-        int sender=(option>=200 ? option-200 : option-100);
-        CvPlayer& p=GET_PLAYER((PlayerTypes)sender);
-        Owned* c=held(p,Gift);
-        if(!c || c->aux!=recipient.GetID()+1 || c->charges<=0) return false;
-        if(option>=200) return true;
-        CvCity* city=target>=0 ? recipient.getCity(target) : NULL;
-        int ignored=-1;
-        return p.isAlive() && friends(p,recipient.GetID()) && city &&
-               ChmTerrain::CityLuxury(*city,c->target,val(*c,"Radius"),false,ignored);
-    }
-    bool Reply(CvPlayer& recipient,int target,int option)
-    {
-        if(!CanReply(recipient,target,option)) return false;
-        int sender=(option>=200 ? option-200 : option-100);
-        Owned& c=*state().Find(sender,Gift);
-        if(option<200)
-        {
-            if(!ChmTerrain::CityLuxury(*recipient.getCity(target),c.target,val(c,"Radius"),true,c.target)) return false;
-            --c.charges;
-            c.usedTargets.push_back(recipient.GetID());
-            c.usedTargets.push_back(target);
-        }
-        c.aux=0;
-        return true;
-    }
-
     int Detail(int player,int card,int field)
     {
         Owned* c=state().Find(player,card);
         if(!c) return -1;
         if(card==27 && field==3) return c->target>=0 && GET_PLAYER((PlayerTypes)player).getCity(c->target) ? c->aux : 0;
-        if((card==43 || card==90) && (field==0 || field==1)) return ChmCities::Assignment(player,card,field);
+        if(card==43 && (field==0 || field==1)) return ChmCities::Assignment(player,card,field);
         if(card==47 && field==0) return c->target;
+        if((card==29 || card==34 || card==77) && field==3) return ChmCities::Cooldown(*c);
         if((card==18 || card==26 || card==27 || card==34) && field==0)
             return ChmCities::Assignment(player,card,0);
         
@@ -250,7 +215,6 @@ namespace ChmSpecials
         }
         if(card==SupplyBox && field==0) return std::abs(c->aux);
         if(card==82 && field==0) return c->aux-1;
-        if(card==Gift && field==0) return c->aux-1;
         if(card==BarbarianCamp && field==0) return CampCooldown(*c);
         if(card==Airlift)
         {
@@ -382,14 +346,13 @@ namespace ChmSpecials
         {
         case Pyramid: c.charges=1; unlockPyramids(p,c); break;
         case Longbow:
-            c.target=hasTech(p,"TECH_INDUSTRIALIZATION") ? 1 : 0;
             c.charges=0;
             unlockLongbow(p,c);
             break;
         case Terrace:
             ChmEffects::QueueClass(p,"UNITCLASS_WORKER");
             break;
-        case Gift: c.charges=val(c,"Grants"); break;
+        case Trove: c.aux=val(c,"Luxuries"); break;
         case Airlift: c.charges=val(c,"Charges"); break;
         case BarbarianCamp: c.charges=1; break;
         }
@@ -400,23 +363,6 @@ namespace ChmSpecials
         switch(c.card)
         {
         case BarbarianCamp: return option==0 && CampCooldown(c)==0 && canPlaceCamp(p,target);
-        case Gift:
-        {
-            if(option==-2) return c.aux!=0;
-            if(option==-1)
-            {
-                if(target<0 || !p.getCity(target) || (c.aux && c.charges<=1)) return false;
-                if(p.getNumCities()>1)
-                    for(size_t j=0;j+1<c.usedTargets.size();j+=2)
-                        if(c.usedTargets[j]==p.GetID() && c.usedTargets[j+1]==target) return false;
-                int ignored=-1;
-                return ChmTerrain::CityLuxury(*p.getCity(target),c.target,val(c,"Radius"),false,ignored);
-            }
-            if(c.aux || !friends(p,option) || target!=-1) return false;
-            for(size_t j=0;j+1<c.usedTargets.size();j+=2)
-                if(c.usedTargets[j]!=p.GetID()) return false;
-            return true;
-        }
         case Airlift:
         {
             if(option!=-1 || c.target>=0 || target<0 || target>=GC.getMap().numPlots()) return false;
@@ -435,13 +381,6 @@ namespace ChmSpecials
             if(!placeCamp(*GC.getMap().plotByIndex(target))) return false;
             c.lastTurn=GC.getGame().getGameTurn();
             return true;
-        case Gift:
-            if(option==-2) { c.aux=0; return true; }
-            if(option>=0) { c.aux=option+1; return true; }
-            if(!ChmTerrain::CityLuxury(*p.getCity(target),c.target,val(c,"Radius"),true,c.target)) return false;
-            c.usedTargets.push_back(p.GetID());
-            c.usedTargets.push_back(target);
-            break;
         case Airlift:
             c.target=target;
             c.lastTurn=GC.getGame().getGameTurn()+val(c,"WarningTurns");

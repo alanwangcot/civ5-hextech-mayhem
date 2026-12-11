@@ -52,7 +52,8 @@ namespace ChmPoolSG
     }
     int branches(const CvPlayer& p);
     bool strategic(const CvPlayer& p);
-    CvCity* smallest(CvPlayer& p,bool newest);
+    bool newer(const CvCity* c,const CvCity* other);
+    CvCity* newest(CvPlayer& p);
     void updateContacts(CvPlayer& p);
     void AutoUse(CvPlayer& p);
     bool wonderSite(const CvPlayer& p);

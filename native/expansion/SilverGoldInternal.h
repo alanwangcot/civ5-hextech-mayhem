@@ -25,7 +25,7 @@ namespace ChmSilverGold {
     CvCity* firstCity(const CvPlayer& p,bool coastal=false);
     CvCity* nearest(const CvPlayer& p,const CvPlot& at,const CvCity* except=NULL);
     bool hasBuilding(const CvCity& c,const char* buildingClass);
-    int adjacent(const CvCity& c,int terrain,int feature,bool lake=false);
+    int adjacent(const CvCity& c,int terrain,int feature,bool lake=false,bool unimproved=false);
     void grantProduction(CvCity& c,int amount);
     bool hasBananaSite(const CvPlayer& p);
     bool hasOasisSite(const CvPlayer& p);

@@ -49,6 +49,8 @@ namespace ChmUnits
     void OnCapitalReady(CvPlayer& player);
     void OnTurn(CvPlayer& player);
     int ExtraMoves(const CvUnit& unit);
+    // Melee and gunpowder land units.
+    bool LandInfantry(const CvUnit& unit);
     int ExtraHealing(const CvUnit& unit);
     void OnBattleKill(CvUnit* winner, CvUnit* loser);
     void OnUpgrade(const CvUnit& oldUnit, const CvUnit& newUnit);

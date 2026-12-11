@@ -86,12 +86,8 @@ void Trained(CvUnit* unit) {
     if(glass && glass->charges>0 && unit->getUnitInfo().GetRangedCombat()>0 && unit->getUnitInfo().GetNukeDamageLevel()<0) {
         glass->usedTargets.push_back(unit->GetID());
         --glass->charges;
+        unit->setHasPromotion((PromotionTypes)GC.getInfoTypeForString("PROMOTION_CHM_GLASS_CANNON"),true);
     }
-    Owned* longbow=owned(unit->getOwner(),57);
-    int cls=unit->getUnitClassType();
-    if(longbow && longbow->target==1 && (cls==GC.getInfoTypeForString("UNITCLASS_GATLINGGUN") ||
-       cls==GC.getInfoTypeForString("UNITCLASS_MACHINE_GUN") || cls==GC.getInfoTypeForString("UNITCLASS_BAZOOKA")))
-        unit->setHasPromotion((PromotionTypes)GC.getInfoTypeForString("PROMOTION_RANGE"),true);
     Owned* item=owned(unit->getOwner(),44);
     if(item) unit->changeExperience(value(*item,"Experience"));
 }
@@ -99,7 +95,7 @@ void GoldPurchase(CvCity& city,int price) {
     if(price<=0) return;
     Owned* rebate=owned(city.getOwner(),17);
     if(rebate && rebate->charges>0) {
-        GET_PLAYER(city.getOwner()).GetTreasury()->ChangeGold(price*value(*rebate,"RefundPercent")/100);
+        GET_PLAYER(city.getOwner()).GetTreasury()->ChangeGold(std::min(value(*rebate,"MaxRefund"),price*value(*rebate,"RefundPercent")/100));
         --rebate->charges;
     }
     Owned* stimulus=owned(city.getOwner(),86);
@@ -128,7 +124,6 @@ void ResolveHunters(CvPlayer& player) {
             if(!recruit) break;
             recruit->finishMoves();
             if(card==49) {
-                recruit->setHasPromotion((PromotionTypes)GC.getInfoTypeForString("PROMOTION_CHM_BOUNTY"),true);
                 recruit->changeExperience(value(*item,"Experience"));
                 recruit->testPromotionReady();
             }
@@ -144,7 +139,7 @@ void ResolveHunters(CvPlayer& player) {
 void OnKill(CvUnit& winner,CvUnit& loser) {
     if(!(loser.IsCombatUnit() || loser.IsCanAttackRanged())) return;
     Owned* bounty=owned(winner.getOwner(),49);
-    if(bounty && winner.isHasPromotion((PromotionTypes)GC.getInfoTypeForString("PROMOTION_CHM_BOUNTY"))) {
+    if(bounty && ChmUnits::LandInfantry(winner)) {
         int strength=loser.getUnitInfo().GetCombat();
         if(!strength) strength=loser.getUnitInfo().GetRangedCombat();
         GET_PLAYER(winner.getOwner()).GetTreasury()->ChangeGold(strength*value(*bounty,"GoldPercent")/100);
@@ -281,6 +276,11 @@ int GoldQuote(CvPlayer& player,const Owned& item,int target,int option) {
     return -1;
 }
 bool CanUse(CvPlayer& player,const Owned& item,int target,int option) {
+    if(item.card==77) {
+        if(target<0 || !player.getCity(target)) return false;
+        if(item.usedTargets.size()==2) return ChmCities::Cooldown(item)==0; // Link two new cities.
+        return std::find(item.usedTargets.begin(),item.usedTargets.end(),target)==item.usedTargets.end();
+    }
     if(item.charges<=0) return false;
     if(item.card==20 || item.card==50 || item.card==80) {
         if(target<MAX_MAJOR_CIVS || target>=MAX_CIV_PLAYERS) return false;
@@ -297,8 +297,6 @@ bool CanUse(CvPlayer& player,const Owned& item,int target,int option) {
         const int price=GoldQuote(player,item,target,option);
         return price>=0 && player.GetTreasury()->GetGold()>=price;
     }
-    if(item.card==77)
-        return std::find(item.usedTargets.begin(),item.usedTargets.end(),target)==item.usedTargets.end();
     return false;
 }
 bool Use(CvPlayer& player,Owned& item,int target,int option) {
@@ -308,12 +306,13 @@ bool Use(CvPlayer& player,Owned& item,int target,int option) {
         item.usedTargets.push_back(target);
         --item.charges;
     } else if(item.card==77) {
-        if(item.usedTargets.size()==1 && !player.getCity(item.usedTargets[0])) {
-            // The first city was lost before the partnership could start.
+        // A new pair replaces the old one. The first city may also have been lost before the link was made.
+        if(item.usedTargets.size()==2 || (item.usedTargets.size()==1 && !player.getCity(item.usedTargets[0]))) {
             item.usedTargets.clear();
             item.charges=value(item,"Cities");
         }
         item.usedTargets.push_back(target);--item.charges;
+        if(item.usedTargets.size()==2) item.lastTurn=GC.getGame().getGameTurn();
     } else if(item.card==71) {
         CvCity& city=*player.getCity(target);
         player.GetTreasury()->ChangeGold(-GoldQuote(player,item,target,option));

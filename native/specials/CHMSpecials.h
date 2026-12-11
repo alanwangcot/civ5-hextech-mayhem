@@ -12,11 +12,8 @@ namespace ChmSpecials
     void Pick(CvPlayer& player, ChmEffects::Owned& item);
     bool CanUse(CvPlayer& player, const ChmEffects::Owned& item, int target, int option);
     bool Use(CvPlayer& player, ChmEffects::Owned& item, int target, int option);
-    bool IsGiftReply(int option);
-    bool CanReply(CvPlayer& recipient, int target, int option);
-    bool Reply(CvPlayer& recipient, int target, int option);
     int Detail(int player, int card, int field);
-    bool CanBorrowUnit(const CvPlayer& player, int type);
+    int ReplaceUnit(const CvPlayer& player, int unit);
     bool CanBorrowBuilding(const CvPlayer& player, int type);
     bool MayConstruct(const CvCity& city, int type,bool continuing=false);
     int CompletedBuildingType(const CvCity& city,int type);

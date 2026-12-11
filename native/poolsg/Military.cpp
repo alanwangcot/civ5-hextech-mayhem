@@ -11,10 +11,17 @@ namespace ChmPoolSG
         int out=0;
         if(Has(u.getOwner(),Unarmed) && strategic(GET_PLAYER(u.getOwner()))){
             bool free=true;for(int i=0;i<GC.getNumResourceInfos();++i)if(u.getUnitInfo().GetResourceQuantityRequirement(i)>0){free=false;break;}
-            if(free)out+=10;}
+            if(free)out+=15;}
         if(!target || !landArmy(u) || !isMilitary(*target))return out;
-        if(Has(u.getOwner(),Underdog) && target->getUnitInfo().GetCombat()>u.getUnitInfo().GetCombat())out+=25;
-        if(ranged && Has(u.getOwner(),Aim) && target->getDamage()>0)out+=10;
+        if(Has(u.getOwner(),Underdog) && target->getUnitInfo().GetCombat()<u.getUnitInfo().GetCombat())out+=33;
+        if(ranged && Has(u.getOwner(),Aim) && target->getDamage()>0)out+=15;
+        return out;
+    }
+    int Defend(const CvUnit& u,const CvUnit* attacker) {
+        int out=Attack(u,NULL,false);
+        // G88: -15% when a military unit with higher base Combat Strength attacks.
+        if(attacker && Has(u.getOwner(),Underdog) && landArmy(u) && isMilitary(*attacker) &&
+           attacker->getUnitInfo().GetCombat()>u.getUnitInfo().GetCombat())out-=15;
         return out;
     }
     static int targetIndex(Owned& s,int owner,int unit,bool add) {
@@ -38,7 +45,7 @@ namespace ChmPoolSG
         Owned* a=held(att->getOwner(),Assist);
         if(a && def && isMilitary(*def)){
             int i=targetIndex(*a,def->getOwner(),def->GetID(),true);
-            int& v=a->usedTargets[i+2];if(v==-1)v=att->GetID();else if(v>=0 && v!=att->GetID())v=-2;
+            int& v=a->usedTargets[i+2];if(v==-1)v=att->GetID();
         }
     }
     void Hit(CvUnit* att,CvUnit* def,CvCity* city) {
@@ -136,7 +143,7 @@ namespace ChmPoolSG
         if(!Has(p.GetID(),Privateer))return gold;
         for(int i=0;i<plot.getNumUnits();++i){CvUnit* u=plot.getUnitByIndex(i);
             if(u->getOwner()==p.GetID() && isMilitary(*u)){u->changeDamage(-30);u->changeExperience(10);break;}}
-        return 2*gold;
+        return gold*3/2;
     }
     // G143 Lend-Lease: a unit gifted to another player pays 25% of its Production cost. The gift keeps the
     // mark, so passing a unit back and forth pays only once.

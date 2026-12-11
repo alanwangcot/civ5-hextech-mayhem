@@ -26,11 +26,10 @@ namespace ChmSilverGold
     int TundraCenter(const CvPlot& plot,int owner,int yield);
     void ScoutFeatureSight(CvPlot& plot,bool add);
     int MovementCost(const CvUnit& unit,const CvPlot& from,const CvPlot& to,int base);
-    void Moved(CvUnit& unit,const CvPlot* from,const CvPlot& to);
     int Defense(const CvUnit& unit,const CvPlot* plot);
     bool FreePromotion(const CvUnit& unit,bool spend);
     int ReplaceUnit(const CvPlayer& player,int unit);
-    int AttackCamp(const CvPlot* target,const CvUnit& attacker);
+    int Attack(const CvPlot* target,const CvUnit& attacker);
     int RangedDamage(const CvUnit* defender,int damage);
     int ForestSight(const CvUnit& unit);
     void Spawned(CvUnit& unit);
@@ -48,6 +47,7 @@ namespace ChmSilverGold
     bool IsBorrowed(const CvPlayer& player,int building);
     bool IsPolder(const CvPlayer& player,int improvement);
     bool CanConstruct(const CvCity& city,int building,bool continuing);
+    bool IgnoresFreshWater(const CvCity& city,int building);
     int ReplacedBuilding(const CvCity& city,int building);
     bool BuildingPrerequisite(const CvCity& city,int building);
     int WorkshopSlots(const CvCity& city,int building);

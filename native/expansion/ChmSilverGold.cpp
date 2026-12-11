@@ -35,11 +35,11 @@ namespace ChmSilverGold {
         else if(cls==type("BUILDINGCLASS_WATERMILL")) borrowed="BUILDING_FLOATING_GARDENS";
         return borrowed && c.GetCityBuildings()->GetNumBuilding((BuildingTypes)type(borrowed))>0;
     }
-    int adjacent(const CvCity& c,int terrain,int feature,bool lake) {
+    int adjacent(const CvCity& c,int terrain,int feature,bool lake,bool unimproved) {
         int n=0;
         for(int d=0;d<NUM_DIRECTION_TYPES;++d) {
             CvPlot* pl=plotDirection(c.getX(),c.getY(),(DirectionTypes)d);
-            if(pl && ((terrain!=NO_TERRAIN && pl->getTerrainType()==terrain) ||
+            if(pl && (!unimproved || pl->getImprovementType()==NO_IMPROVEMENT) && ((terrain!=NO_TERRAIN && pl->getTerrainType()==terrain) ||
                        (feature!=NO_FEATURE && pl->getFeatureType()==feature) || (lake && pl->isLake()))) ++n;
         }
         return n;

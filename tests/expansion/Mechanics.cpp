@@ -30,7 +30,7 @@ struct CvCity {
     int id,owner,position,pop=3,production=0,food=0;
     Religion religion;bool light=false,capital=false,coastal=false;
     CvPlot* center=nullptr;CvUnit* garrison=nullptr;std::set<std::string> buildings;Buildings data;Citizens citizens;
-    std::map<int,int> adjacency;bool lakeNeighbor=false;int relMajority=0;
+    std::map<int,int> adjacency,unimproved;bool lakeNeighbor=false;int relMajority=0;
     const Buildings* GetCityBuildings()const{return &data;}const Citizens* GetCityCitizens()const{return &citizens;}
     bool isCapital()const{return capital;}bool isCoastal(int)const{return coastal;}CvPlot* plot()const{return center;}
     CvUnit* GetGarrisonedUnit()const{return garrison;}
@@ -98,7 +98,8 @@ namespace ChmSilverGold {
     bool hasOasisSite(const CvPlayer& p){return p.oasis;}
     CvCity* firstCity(const CvPlayer& p,bool coast){for(auto c:p.cities) if(!coast || c->coastal)return c;return nullptr;}
     bool connected(CvPlayer& p,const CvCity& c){return !c.capital && p.roads.count(c.id)!=0;}
-    int adjacent(const CvCity& c,int terrain,int feat,bool=false){auto i=c.adjacency.find(terrain==-1?feat:terrain);return i==c.adjacency.end()?0:i->second;}
+    int adjacent(const CvCity& c,int terrain,int feat,bool=false,bool bare=false){
+        const std::map<int,int>& m=bare?c.unimproved:c.adjacency;auto i=m.find(terrain==-1?feat:terrain);return i==m.end()?0:i->second;}
     CvPlot* plotCity(int,int,int i){return i<GC.map.numPlots()?GC.map.tile[i]:nullptr;}
     bool hasBuilding(const CvCity& c,const char* name){return (std::string(name)=="BUILDINGCLASS_LIGHTHOUSE" && c.light) || c.buildings.count(name);}
     void grantProduction(CvCity& c,int n){c.production+=n;}
@@ -108,28 +109,32 @@ namespace ChmSilverGold {
 int main() {
     using namespace ChmSilverGold;
     CvPlot pl;CvPlayer& p=players[0];CvCity home{7,0,1},foreign{8,1,2};
-    pick(0,Reed);pick(0,Polder);pl.feat=type("FEATURE_MARSH");
-    assert(PlotYield(pl,0,pl.feat,-1,YIELD_FOOD)==2 && PlotYield(pl,0,pl.feat,-1,YIELD_GOLD)==2);
-    assert(!PlotYield(pl,1,pl.feat,-1,YIELD_FOOD));
+    // G36 adds to Polders and S99 to Marshes, so a Polder on Marsh gets both.
+    pick(0,Reed);pick(0,Polder);pl.feat=type("FEATURE_MARSH");const int polder=type("IMPROVEMENT_POLDER");
+    assert(PlotYield(pl,0,pl.feat,-1,YIELD_FOOD)==1 && PlotYield(pl,0,pl.feat,-1,YIELD_GOLD)==1);
+    assert(PlotYield(pl,0,pl.feat,polder,YIELD_FOOD)==2 && PlotYield(pl,0,pl.feat,polder,YIELD_GOLD)==2);
+    assert(!PlotYield(pl,1,pl.feat,polder,YIELD_FOOD));
     pick(0,Tundra);pl.feat=-1;pl.terrain=type("TERRAIN_TUNDRA");pl.city=true;
     assert(!PlotYield(pl,0,pl.feat,-1,YIELD_FOOD) && TundraCenter(pl,0,YIELD_FOOD)==1);
     pl.hill=true;assert(TundraCenter(pl,0,YIELD_PRODUCTION)==1 && !TundraCenter(pl,0,YIELD_FOOD));
     pl.feat=type("FEATURE_FOREST");assert(!TundraCenter(pl,0,YIELD_PRODUCTION));
-    pick(0,Lighthouse);pl={};pl.terrain=type("TERRAIN_COAST");pl.water=true;pl.working=&home;home.light=true;
-    assert(PlotYield(pl,0,-1,-1,YIELD_SCIENCE)==1);pl.working=&foreign;assert(!PlotYield(pl,0,-1,-1,YIELD_SCIENCE));
-    pl.working=&home;pl.lake=true;assert(!PlotYield(pl,0,-1,-1,YIELD_SCIENCE));
+    // S50: water tiles improved by Work Boats, whoever works them.
+    pick(0,Lighthouse);pl={};pl.terrain=type("TERRAIN_COAST");pl.water=true;pl.working=&foreign;
+    assert(!PlotYield(pl,0,-1,-1,YIELD_SCIENCE) && PlotYield(pl,0,-1,type("IMPROVEMENT_FISHING_BOATS"),YIELD_SCIENCE)==1);
+    assert(!PlotYield(pl,1,-1,type("IMPROVEMENT_FISHING_BOATS"),YIELD_SCIENCE));
+    pl.water=false;assert(!PlotYield(pl,0,-1,type("IMPROVEMENT_FARM"),YIELD_SCIENCE));
     pl={};pl.feat=type("FEATURE_JUNGLE");assert(eligibleSite(p,pl,Banana));pl.owner=-1;assert(!eligibleSite(p,pl,Banana));
     pl.owner=0;pl.res=type("RESOURCE_URANIUM");assert(!eligibleSite(p,pl,Banana));pl.res=-1;pl.imp=4;assert(!eligibleSite(p,pl,Banana));
     pl.imp=-1;pl.resourceLegal=false;assert(!eligibleSite(p,pl,Banana));
     pl={};pl.terrain=type("TERRAIN_DESERT");assert(eligibleSite(p,pl,Oasis));pl.hill=true;assert(!eligibleSite(p,pl,Oasis));
     pl.hill=false;pl.featureLegal=false;assert(!eligibleSite(p,pl,Oasis));
     pl={};pl.terrain=type("TERRAIN_GRASS");pl.owner=1;assert(!eligibleSite(p,pl,Hills));pl.owner=0;assert(eligibleSite(p,pl,Hills));
+    pl.imp=4;assert(eligibleSite(p,pl,Polder) && !eligibleSite(p,pl,Hills));pl.imp=-1; // G36 replaces an improvement.
     pl.featureLegal=false;assert(!eligibleSite(p,pl,Polder));pl.city=true;assert(!eligibleSite(p,pl,Hills));
     pick(0,Shields);CvPlot adjacent;CvUnit unit,ally;unit.location=&pl;ally.location=&adjacent;ring[2]=&adjacent;adjacent.units.push_back(&ally);
-    assert(RangedDamage(&unit,41)==36);ally.owner=1;assert(RangedDamage(&unit,41)==41);ally.owner=0;ally.info.ranged=5;assert(RangedDamage(&unit,41)==41);
+    assert(RangedDamage(&unit,41)==34);ally.owner=1;assert(RangedDamage(&unit,41)==41);ally.owner=0;ally.info.ranged=5;assert(RangedDamage(&unit,41)==41);
     pick(0,Mile);pl.id=2;pl.route=1;adjacent.id=3;adjacent.owner=1;
     assert(MovementCost(unit,pl,adjacent,120)==30 && MovementCost(unit,pl,adjacent,120)==30);
-    Moved(unit,&pl,adjacent);assert(MovementCost(unit,pl,adjacent,120)==120);
     ++GC.game.turn;pl.owner=1;assert(MovementCost(unit,pl,adjacent,120)==30);pl.pillaged=true;assert(MovementCost(unit,pl,adjacent,120)==120);
     pick(0,Pilgrims);CvCity to{2,0,3};
     GC.game.trade.m_aTradeConnections.push_back({0,0,home.position,0,to.position,0});

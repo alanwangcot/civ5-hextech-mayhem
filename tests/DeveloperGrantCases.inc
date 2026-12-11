@@ -42,13 +42,13 @@ static void allDeveloperGrants() {
         assert(draft.owns(p.id,34) && !directGrant(p,34,1,rules));
         CvCity& capital=found(p,8192,10);
         assert(Remaining(p,34)==1 && Use(p,34,capital.GetID(),0));
-        assert(Use(p,90,capital.GetID(),0) && !Use(p,34,capital.GetID(),0));
+        assert(Use(p,77,capital.GetID(),0) && !Use(p,34,capital.GetID(),0));
         int combatType=type("UNIT_DEV_TEST_INFANTRY");
         GC.unitInfo[combatType].combat=10;
         CvUnit* soldier=p.initUnit(combatType,11,0,0,0,true);
         assert(Use(p,4,soldier->GetID(),0) && Use(p,10,soldier->GetID(),0));
         assert(!Use(p,4,soldier->GetID(),0) && !Use(p,10,soldier->GetID(),0));
-        assert(Remaining(p,34)==0 && ChmSpecials::Detail(0,90,0)==capital.GetID());
+        assert(Remaining(p,34)==0 && ChmSpecials::Detail(0,77,0)==capital.GetID());
         assert(!ChmSpecials::Detail(0,56,2));
         assert(Remaining(p,56)==0 && !GC.game.effects.Find(1,56));
     }

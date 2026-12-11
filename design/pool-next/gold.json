@@ -9,22 +9,22 @@
   [
     "The Only Game in Town",
     "錯峰施工",
-    "A city gains +1 Production and +15% Production while no other city of yours is producing the same unit or ordinary building.",
-    "沒有其他己方城市在生產相同的單位或一般建築時，該城 +1 生產力，該項目的生產力再 +15%。",
+    "A city gains +3 Production and +15% Production while no other city of yours is producing the same unit or ordinary building.",
+    "沒有其他己方城市在生產相同的單位或一般建築時，該城 +3 生產力，該項目的生產力再 +15%。",
     255
   ],
   [
     "Buy One Block, Get One Block",
     "買一格，送一格",
-    "The next time each city buys a tile, it also gets the next tile its borders would grow into, for free.",
-    "每座城市下次用金幣購地時，另免費取得下一格文化擴張會取得的地塊。",
+    "Each turn, the first tile each city buys also brings it the next tile its borders would grow into, for free.",
+    "每座城市每回合第一次用金幣購地時，另免費取得下一格文化擴張會取得的地塊。",
     31
   ],
   [
     "Tactical Withdrawal",
     "風緊，扯呼！",
-    "Once per turn, pay 25 Gold to pull a land military unit with 30 HP or less back to your nearest city, or beside it if the city is occupied. It has no Movement left that turn.",
-    "每回合一次，可花 25 金幣將一支生命值不高於 30 的陸軍撤回最近的己方城市（城內已有部隊時改至城旁）。當回合移動力歸零。",
+    "Up to 3 times per turn, pull a land military unit with 30 HP or less back to your nearest city, or beside it if the city is occupied, even if it has already moved. Each costs Gold equal to 15% of the unit’s base Combat Strength. The unit has no Movement left that turn.",
+    "每回合最多 3 次，可將一支生命值不高於 30 的陸軍撤回最近的己方城市（城內已有部隊時改至城旁），已行動過的部隊也可撤回。每次花費相當於該部隊基礎戰鬥力 15% 的金幣。當回合移動力歸零。",
     255
   ],
   [
@@ -65,22 +65,22 @@
   [
     "Read the Room",
     "看人下菜",
-    "Land military units gain +25% Combat Strength when attacking a military unit with higher base Combat Strength.",
-    "陸軍攻擊基礎戰鬥力高於自己的軍事單位時，戰鬥力 +25%。",
+    "Land military units gain +33% Combat Strength when attacking a military unit with lower base Combat Strength, but have -15% Combat Strength when attacked by a military unit with higher base Combat Strength.",
+    "陸軍攻擊基礎戰鬥力低於自己的軍事單位時，戰鬥力 +33%；遭基礎戰鬥力高於自己的軍事單位攻擊時，戰鬥力 -15%。",
     255
   ],
   [
     "Tag Team",
     "接力開團",
-    "After one of your land units damages an enemy military unit, the next attack on it that turn by another of your land units deals +30% damage.",
-    "己方陸軍對敵軍造成傷害後，同一回合另一支己方陸軍接著攻擊該敵軍時，傷害 +30%。",
+    "After one of your land units damages an enemy military unit, your other land units deal +30% damage to it for the rest of that turn.",
+    "己方陸軍對敵軍造成傷害後，同一回合其餘己方陸軍攻擊該敵軍時，傷害皆 +30%。",
     255
   ],
   [
     "The First One Is Free",
     "有盾，問題不大",
-    "Each turn, the first enemy attack on each of your land military units deals 10 less damage.",
-    "每回合，每支陸軍首次遭敵人攻擊時少受 10 點傷害。",
+    "Each turn, the first enemy attack on each of your land military units deals 10 less damage, but always at least 1.",
+    "每回合，每支陸軍首次遭敵人攻擊時少受 10 點傷害，但至少仍受 1 點。",
     255
   ],
   [
@@ -114,8 +114,8 @@
   [
     "Double Entry",
     "收支兩條線",
-    "Your Palace yields +4 Science and +4 Culture.",
-    "宮殿每回合 +4 科技值、+4 文化值。",
+    "Your Palace yields +4 Science and +4 Culture, plus 1 more of each for every era you enter after picking this.",
+    "宮殿每回合 +4 科技值、+4 文化值；選取後每進入一個新時代，兩者再各 +1。",
     28
   ],
   [
@@ -135,8 +135,8 @@
   [
     "Relocation Package",
     "另起爐灶",
-    "Once every 15 turns, you may move your Palace to another of your cities. The city with the Palace yields +3 Production and +2 Culture.",
-    "每 15 回合可將宮殿遷至另一座己方城市一次。宮殿所在城市每回合 +3 生產力、+2 文化值。",
+    "Once every 15 turns, you may move your capital to another of your cities, taking the Palace with it. Your capital also yields +2 Production and +2 Culture.",
+    "每 15 回合可遷都一次，將宮殿移至另一座己方城市。首都另外 +2 生產力、+2 文化值。",
     255
   ],
   [
@@ -163,8 +163,8 @@
   [
     "Growth Spurt",
     "孩子們，我回來了",
-    "Whenever your smallest city grows, it also gains 10 Food and 5 Culture. The oldest city wins ties.",
-    "人口最少的城市成長時，再獲得 10 糧食、5 文化值。同人口時取最早建立的城市。",
+    "Whenever your newest city grows, it also gains 10 Food and 5 Culture.",
+    "最新取得的城市成長時，再獲得 10 糧食、5 文化值。",
     31
   ],
   [
@@ -233,8 +233,8 @@
   [
     "Way of the Empty Hand",
     "空手套科技",
-    "While you own no strategic resources, your cities gain +10% Science. While you own any, your units that need none gain +10% Combat Strength instead.",
-    "沒有任何戰略資源時，城市科技值 +10%；擁有戰略資源時，改為無須戰略資源的單位戰鬥力 +10%。",
+    "While you own no strategic resources, your cities gain +15% Science. While you own any, your units that need none gain +15% Combat Strength instead.",
+    "沒有任何戰略資源時，城市科技值 +15%；擁有戰略資源時，改為無須戰略資源的單位戰鬥力 +15%。",
     255
   ],
   [
@@ -261,8 +261,8 @@
   [
     "Your Call Is Important to Us",
     "專人為您服務",
-    "Promote your lowest-ranked Spy, or your first Spy when it arrives. Each Spy doing counterintelligence in your cities gives that city +3 Science and +3 Production.",
-    "將階級最低的間諜提升一階；若尚無間諜，改在首名間諜報到時升階。在己方城市執行反間諜任務的間諜，使該城 +3 科技值、+3 生產力。",
+    "Promote your lowest-ranked Spy, or your first Spy when it arrives. Each Spy doing counterintelligence in your cities gives that city +6 Science and +6 Culture.",
+    "將階級最低的間諜提升一階；若尚無間諜，改在首名間諜報到時升階。在己方城市執行反間諜任務的間諜，使該城 +6 科技值、+6 文化值。",
     224
   ],
   [

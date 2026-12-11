@@ -1,5 +1,5 @@
--- Only P43 unlocks this city production order. Native happiness is computed from
--- the actual city production, so the process has no Process_ProductionYields row.
+-- P43 no longer unlocks this process, and no city can choose it. The row stays so saves made
+-- while a city ran it still load; the city drops the order at its next turn.
 INSERT INTO Processes (Type,Description,Help,Strategy,PortraitIndex,IconAtlas)
 SELECT 'PROCESS_CHM_ENTERTAINMENT','Entertainment',
 'Convert 25% of this city''s production to empire happiness, up to 10 per city.',

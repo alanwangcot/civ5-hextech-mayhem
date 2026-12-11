@@ -24,10 +24,11 @@ def apply(edit):
         "if(!bDeferChmRewards) ChmPoolP::capital(*this);")
     add("CvPlayer.cpp","if(pNewCity) ChmEffects::OnCityReady(*this);","if(pNewCity) ChmPoolP::capital(*this);")
     add("CvPlayer.cpp","m_iCapitalCityID = FFreeList::INVALID_INDEX;\n\t\t}",
-        "\tif(ChmPoolP::has(GetID(),ChmPoolP::Breadwinner)) updateYield();",within="void CvPlayer::setCapitalCity(")
+        "\tif(ChmPoolP::has(GetID(),ChmPoolP::Breadwinner) || GC.getGame().GetChmEffects().Find(GetID(),24)) updateYield();",within="void CvPlayer::setCapitalCity(")
     add("CvPlayer.cpp","m_bTurnActive = bNewValue;","if(!bNewValue && bDoTurn) ChmPoolP::endTurn(*this);",
         before=True,within="void CvPlayer::setTurnActive(")
     add("CvCity.cpp","ChmCities::OnGrowth(*this);","ChmPoolP::growth(*this);")
+    add("CvPlayer.cpp","return iCulturePerTurn;","iCulturePerTurn+=ChmPoolP::policyCulture(*this);",before=True,within="int CvPlayer::GetTotalJONSCulturePerTurn(")
     add("CvPlayer.cpp","changeJONSCulture(-getNextPolicyCost());","ChmPoolP::policy(*this);",within="void CvPlayer::doAdoptPolicy(")
     add("CvCity.cpp","int iResult = CreateUnit(eTrainUnit, eTrainAIUnit);",
         "if(iResult!=FFreeList::INVALID_INDEX) ChmPoolP::trained(*this,*kOwner.getUnit(iResult));")
@@ -113,15 +114,16 @@ def apply(edit):
         within="int CvPlayer::GetUnhappinessFromCityCount(")
     edit("CvPlayer.cpp","iProductionNeeded *= 100 + getUnitClassCount(eUnitClass) * pkUnitClassInfo->getInstanceCostModifier();",
          "iProductionNeeded *= 100 + getUnitClassCount(eUnitClass) * pkUnitClassInfo->getInstanceCostModifier() + ChmPoolP::settlerCost(*this,eUnit);")
-    add("CvCity.cpp","addProductionExperience(pUnit);","ChmPoolP::cityUnit(*pUnit);",within="int CvCity::CreateUnit(")
+    add("CvCity.cpp","addProductionExperience(pUnit);","ChmPoolP::cityUnit(*this,*pUnit);",within="int CvCity::CreateUnit(")
+    add("CvMinorCivAI.cpp","if (pNewUnit->jumpToNearestValidPlot())\n\t\t\t{","ChmPoolP::freeUnit(*pNewUnit);",within="void CvMinorCivAI::DoSpawnUnit(")
     # P141: other civilizations cannot gift the holder Settlers, as city-states already refuse them.
     add("CvUnit.cpp","// No for religious units",
         "if((isFound() || IsFoundAbroad()) && ChmPoolP::has(pPlot->getOwner(),ChmPoolP::Sprawl))\n\t\treturn false;",
         before=True,within="bool CvUnit::canGift(")
-    # P142: +15% Faith, and Faith buys what Gold buys for half the Gold price. Gold eligibility and
+    # P142: +30% Faith, and Faith buys what Gold buys for half the Gold price. Gold eligibility and
     # the Gold price come from the Gold path itself; the outer checks cover resistance and placement.
     add("CvPlayer.cpp","iFaithPerTurn += GetFaithPerTurnFromReligion();",
-        "if(ChmPoolP::has(GetID(),ChmPoolP::Tithe)) iFaithPerTurn=iFaithPerTurn*115/100;",within="int CvPlayer::GetTotalFaithPerTurn()")
+        "if(ChmPoolP::has(GetID(),ChmPoolP::Tithe)) iFaithPerTurn=iFaithPerTurn*130/100;",within="int CvPlayer::GetTotalFaithPerTurn()")
     add("CvCity.cpp","// Does this city have a majority religion?",
         "if(ChmPoolP::goldForFaith(*this,eUnitType,eBuildingType)) {\n"
         "\t\tconst int price=eUnitType!=NO_UNIT ? GetFaithPurchaseCost(eUnitType,true) : GetFaithPurchaseCost(eBuildingType);\n"
@@ -137,7 +139,7 @@ def apply(edit):
     add("CvCityCitizens.cpp","return kBuilding.GetSpecialistCount()+ChmSilverGold::WorkshopSlots(*GetCity(),kBuilding.GetID());",
         'if(kBuilding.IsCapital() && ChmPoolP::has(GetCity()->getOwner(),ChmPoolP::Specialize)) return 1;\n\tif(kBuilding.GetBuildingClassType()==GC.getInfoTypeForString("BUILDINGCLASS_NATIONAL_COLLEGE") && ChmPoolP::has(GetCity()->getOwner(),ChmPoolP::Curriculum)) return 2;',before=True)
     add("CvCityCitizens.cpp","iGPPChange = pkSpecialistInfo->getGreatPeopleRateChange() * iCount * 100;",
-        "if(iCount>=2 && ChmPoolP::has(GetCity()->getOwner(),ChmPoolP::Specialize)) iGPPChange=iGPPChange*160/100;")
+        "if(iCount>=2 && ChmPoolP::has(GetCity()->getOwner(),ChmPoolP::Specialize)) iGPPChange=iGPPChange*150/100;")
     # Combat modifiers are shared by predictions and both human/AI attacks.
     add("CvUnit.cpp","int iModifier = GetGenericMaxStrengthModifier(pDefender, pToPlot, /*bIgnoreFlanking*/ false);",
         "iModifier+=ChmPoolP::combatBonus(*this,pFromPlot,false);")
@@ -151,7 +153,7 @@ def apply(edit):
         "if(iNewValue>0 && getDomainType()==DOMAIN_LAND && IsCombatUnit() && ChmPoolP::has(getOwner(),ChmPoolP::Fortify)) iNewValue=GC.getMAX_FORTIFY_TURNS();")
     for sig in ("int CvUnit::GetRangeCombatDamage(", "int CvUnit::GetAirCombatDamage("):
         add("CvUnit.cpp","return iAttackerDamage;",
-            "if(pDefender && pDefender->getDomainType()==DOMAIN_LAND && pDefender->getFortifyTurns()>=GC.getMAX_FORTIFY_TURNS() && ChmPoolP::has(pDefender->getOwner(),ChmPoolP::Fortify)) iAttackerDamage=std::max(1,iAttackerDamage/2);",
+            "if(pDefender && pDefender->getDomainType()==DOMAIN_LAND && pDefender->getFortifyTurns()>=GC.getMAX_FORTIFY_TURNS() && ChmPoolP::has(pDefender->getOwner(),ChmPoolP::Fortify)) iAttackerDamage=std::max(1,iAttackerDamage*34/100);",
             before=True,within=sig)
     for sig in ("int CvUnit::GetRangeCombatDamage(","int CvUnit::GetAirCombatDamage("):
         add("CvUnit.cpp","return iAttackerDamage;","if(pCity) iAttackerDamage=ChmPoolP::cityDamage(*this,*pCity,iAttackerDamage);",before=True,within=sig)

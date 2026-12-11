@@ -77,13 +77,13 @@
       <Text>Take the High Ground</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S43_HELP">
-      <Text>Land military units defend hills with +10% combat strength.</Text>
+      <Text>Land military units defend hills with +15% combat strength.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S44_NAME">
       <Text>Shield Wall</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S44_HELP">
-      <Text>Melee land units adjacent to another friendly melee land unit take 10% less ranged damage.</Text>
+      <Text>Melee land units adjacent to another friendly melee land unit take 15% less ranged damage.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S45_NAME">
       <Text>Night Shift</Text>
@@ -119,7 +119,7 @@
       <Text>Lighthouse Laboratory</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S50_HELP">
-      <Text>Requires a coastal city. Coast tiles of cities with a Lighthouse yield +1 Science.</Text>
+      <Text>Requires a coastal city. Tiles improved by Work Boats yield +1 Science. Lighthouses yield +1 Science.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S51_NAME">
       <Text>Night Market</Text>
@@ -131,7 +131,7 @@
       <Text>Field Repairs</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S52_HELP">
-      <Text>Workers repair pillaged improvements and roads in 1 turn. Not offered if you have the Pyramids or Citizenship.</Text>
+      <Text>Workers repair pillaged improvements and roads in 1 turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S53_NAME">
       <Text>Good Neighbors</Text>
@@ -161,7 +161,7 @@
       <Text>Iron Rations</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S57_HELP">
-      <Text>Each Iron source you have provides 1 extra Iron. Land units that use Iron gain +10% Combat Strength when defending in your territory.</Text>
+      <Text>Each Iron source you have provides 1 extra Iron. Land units that use Iron gain +10% Combat Strength.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S58_NAME">
       <Text>Waystations</Text>
@@ -179,7 +179,7 @@
       <Text>Forest Ranger</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S60_HELP">
-      <Text>Recon units in Forest gain +1 Sight. Cities next to at least 2 Forest tiles yield +2 Production.</Text>
+      <Text>Recon units in Forest gain +1 Sight. Cities next to at least 2 unimproved Forest tiles yield +2 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G48_NAME">
       <Text>Night at the Museum</Text>
@@ -215,7 +215,7 @@
       <Text>Polder Express</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G36_HELP">
-      <Text>Workers can build Dutch Polders. Up to 2 flat Grassland tiles near your first city become Marsh. Marshes yield +1 Food and +1 Gold.</Text>
+      <Text>Workers can build Dutch Polders. Up to 2 flat Grassland tiles near your first city become Marsh with a Polder, replacing any improvement there. Polders yield +1 Food and +1 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G37_NAME">
       <Text>Raise the Stakes</Text>
@@ -233,13 +233,13 @@
       <Text>Floating Gardens</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G40_HELP">
-      <Text>Aztec Floating Gardens replace your Water Mills and can be built in river or lake cities. Existing Water Mills convert.</Text>
+      <Text>Aztec Floating Gardens replace your Water Mills and can be built in any city. Existing Water Mills convert.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G41_NAME">
       <Text>The Grand Bazaar</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G41_HELP">
-      <Text>Arabian Bazaars replace your Markets, and existing Markets convert. Each Bazaar gives an extra copy of its city’s improved luxuries.</Text>
+      <Text>Arabian Bazaars replace your Markets, and existing Markets convert.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G42_NAME">
       <Text>Foreign Legion</Text>
@@ -251,13 +251,13 @@
       <Text>Hold the Line</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G43_HELP">
-      <Text>After Civil Service, gain 2 Zulu Impis with the Buffalo Horns promotion.</Text>
+      <Text>After Civil Service, gain 3 Zulu Impis with the Buffalo Horns promotion.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G44_NAME">
       <Text>Broadside</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G44_HELP">
-      <Text>Requires a coastal city. After Navigation gain a Ship of the Line, a Privateer, and one Iron.</Text>
+      <Text>Requires a coastal city. After Navigation gain a Ship of the Line and a Privateer, each with 15 XP, and one Iron.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G45_NAME">
       <Text>Mission Market</Text>
@@ -275,7 +275,7 @@
       <Text>A Book in Every Home</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G47_HELP">
-      <Text>Temples yield +1 Science per 3 followers of the city’s majority religion, up to +5.</Text>
+      <Text>Temples yield +1 Science per 2 followers of the city’s majority religion, up to +10.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G49_NAME">
       <Text>Artists in Residence</Text>
@@ -299,7 +299,7 @@
       <Text>The Last Mile</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G52_HELP">
-      <Text>Once per turn, each unit can move from a Road or Railroad into an adjacent enemy tile for half a movement point.</Text>
+      <Text>Each unit can move from a Road or Railroad into an adjacent enemy tile for half a movement point.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G53_NAME">
       <Text>Prize Crew</Text>
@@ -329,7 +329,7 @@
       <Text>Drydock</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G57_HELP">
-      <Text>Requires a coastal city. Naval units that end a turn inside anyone’s borders heal 30 HP.</Text>
+      <Text>Requires a coastal city. Naval units that end a turn inside anyone’s borders heal 30 HP. In enemy territory, only those that did not move that turn heal.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G58_NAME">
       <Text>Open for Business</Text>
@@ -362,10 +362,10 @@
       <Text>Requires a coastal city. Land units can embark and embarked units can cross deep ocean. Gain a Settler in your first coastal city. Newly trained land units gain Amphibious for free.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P32_NAME">
-      <Text>Border Control</Text>
+      <Text>The Great Wall Never Falls</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P32_HELP">
-      <Text>Enemy civilizations’ land units lose their remaining Movement the first time each turn they enter your territory. You can no longer build the Great Wall; Production spent on it is refunded as Gold. Gain a Composite Bowman that can attack twice, or a Chu-Ko-Nu after the Classical Era. Not offered if you own the Great Wall.</Text>
+      <Text>Other players’ land units spend 1 extra Movement for each tile they enter in your territory unless you gave them Open Borders. Dynamite does not end this. Your capital gets free Walls. You can no longer build the Great Wall; Production spent on it is refunded as Gold. Gain a Composite Bowman that can attack twice, or a Chu-Ko-Nu after the Classical Era. Not offered if you own the Great Wall.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P33_NAME">
       <Text>Sure-Footed</Text>
@@ -383,7 +383,7 @@
       <Text>Pearl Divers</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P35_HELP">
-      <Text>Requires a coastal city. Place up to 4 Pearls with Fishing Boats near your cities. Improved Pearls, Crabs and Whales yield +2 Food, +2 Production, +2 Gold and +2 Culture.</Text>
+      <Text>Requires a coastal city. Place up to 4 Pearls with Fishing Boats near your cities. Improved Pearls, Crabs and Whales yield +2 Food, +2 Production and +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P36_NAME">
       <Text>Maritime Silk Road</Text>
@@ -419,7 +419,7 @@
       <Text>Canal Works</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P41_HELP">
-      <Text>Cities next to a lake or Oasis gain +1 Production on their center and their Farms. The first such city also gains 2 Population.</Text>
+      <Text>Cities on a river or next to a lake or Oasis gain +1 Production on their center and their Farms. The first such city also gains 2 Population.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P42_NAME">
       <Text>Atop the Forbidden City</Text>
@@ -431,13 +431,13 @@
       <Text>Bread and Circuses</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P43_HELP">
-      <Text>Your cities can build Circuses without Horses or Ivory. Circuses yield +1 Food. The Entertainment process converts 25% of a city’s Production to Happiness, up to 10 per city.</Text>
+      <Text>Your cities can build Circuses without Horses or Ivory. Circuses yield +2 Food.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P44_NAME">
       <Text>Leap of Faith</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P44_HELP">
-      <Text>Buying units or buildings with Faith gives the city Production equal to 25% of the price, up to 60 per turn across your empire.</Text>
+      <Text>+15% Faith per turn. Buying units or buildings with Faith gives the city Production equal to 25% of the price, up to 60 per turn across your empire.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P45_NAME">
       <Text>Pantheon Echo</Text>
@@ -455,7 +455,7 @@
       <Text>World Tour</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P47_HELP">
-      <Text>Gain three Great Musicians. Concert Tours produce 50% more Tourism in the target civilization. Musical Great Works in the capital yield +2 Tourism each.</Text>
+      <Text>Gain three Great Musicians. +25% Tourism with every other civilization. Concert Tours produce 50% more Tourism in the target civilization. Musical Great Works in the capital yield +2 Tourism each.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P48_NAME">
       <Text>On Permanent Loan</Text>
@@ -473,25 +473,25 @@
       <Text>Dig It!</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P50_HELP">
-      <Text>After Archaeology, gain 2 Archaeologists. Each completed dig grants 60 Culture and 250 Tourism with each known major civilization. Landmarks yield +10 Tourism.</Text>
+      <Text>After Archaeology, gain 2 Archaeologists. Archaeologists dig 50% faster. Each completed dig grants 60 Culture and 250 Tourism with each known major civilization. Landmarks yield +10 Tourism.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P52_NAME">
       <Text>Babylonian Academy</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P52_HELP">
-      <Text>+50% Great Scientist points. Each Academy you build gives its city 50 Production.</Text>
+      <Text>Gain a Great Scientist. +50% Great Scientist points. Each Academy you build gives its city 50 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P53_NAME">
       <Text>Siamese Embassy</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P53_HELP">
-      <Text>Friendly and allied city-states give 50% more Food, Culture and Faith. Gain 40 Influence with the city-state you have the least Influence with.</Text>
+      <Text>Friendly and allied city-states give 50% more Food, Culture and Faith. Once, gain 40 Influence with a city-state you have met, of your choice.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P54_NAME">
       <Text>Panzer Division</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P54_HELP">
-      <Text>After Combined Arms gain three German Panzers with 15 XP each and two Oil.</Text>
+      <Text>After Combined Arms gain three German Panzers with 15 XP each and five Oil.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P55_NAME">
       <Text>Turtle Squadron</Text>
@@ -607,13 +607,13 @@
       <Text>站高一點</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S43_HELP">
-      <Text>己方陸上軍事單位在丘陵防守時，戰鬥力 +10%。</Text>
+      <Text>己方陸上軍事單位在丘陵防守時，戰鬥力 +15%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S44_NAME">
       <Text>盾牌開團</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S44_HELP">
-      <Text>己方近戰陸軍與另一支己方近戰陸軍相鄰時，受到的遠程攻擊傷害降低 10%。</Text>
+      <Text>己方近戰陸軍與另一支己方近戰陸軍相鄰時，受到的遠程攻擊傷害降低 15%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S45_NAME">
       <Text>夜班急診</Text>
@@ -649,7 +649,7 @@
       <Text>燈塔實驗室</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S50_HELP">
-      <Text>須已有沿海城市。有燈塔的城市，其近海地塊 +1 科技值。</Text>
+      <Text>須已有沿海城市。工作船改良的地塊 +1 科技值。燈塔 +1 科技值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S51_NAME">
       <Text>港口夜市</Text>
@@ -661,7 +661,7 @@
       <Text>路見不平</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S52_HELP">
-      <Text>工人 1 回合即可修復被劫掠的改良設施或道路。擁有大金字塔或已採用「公民權」時不會出現。</Text>
+      <Text>工人 1 回合即可修復被劫掠的改良設施或道路。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S53_NAME">
       <Text>出門靠朋友</Text>
@@ -691,7 +691,7 @@
       <Text>打鐵還需自身硬</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S57_HELP">
-      <Text>已連接的每處鐵礦額外提供 1 鐵。使用鐵的陸軍在本國領土防守時戰鬥力 +10%。</Text>
+      <Text>已連接的每處鐵礦額外提供 1 鐵。使用鐵的陸軍戰鬥力 +10%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S58_NAME">
       <Text>長亭外</Text>
@@ -709,7 +709,7 @@
       <Text>護林員</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S60_HELP">
-      <Text>斥候類單位在森林中視野 +1。鄰接至少 2 格森林的城市 +2 生產力。</Text>
+      <Text>斥候類單位在森林中視野 +1。鄰接至少 2 格未改良森林的城市 +2 生產力。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G48_NAME">
       <Text>博物館奇妙夜</Text>
@@ -730,7 +730,7 @@
       <Text>出現首位大將軍後，陸軍可翻越山脈；在山上結束回合會受到 50 點傷害（迦太基 25 點）。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G34_NAME">
-      <Text>全圖眼位</Text>
+      <Text>昭昭天命</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G34_HELP">
       <Text>陸上軍事單位視野 +1。以獨立軍民兵取代火槍兵；本文明已有特色火槍兵時不變。</Text>
@@ -745,7 +745,7 @@
       <Text>荷塘月色</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G36_HELP">
-      <Text>工人可修築荷蘭圩田。首城附近最多 2 格平坦草原變成沼澤。境內沼澤 +1 糧食、+1 金幣。</Text>
+      <Text>工人可修築荷蘭圩田。首城附近最多 2 格平坦草原變成沼澤並建好圩田，原有改良設施會被取代。圩田 +1 糧食、+1 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G37_NAME">
       <Text>山外有山</Text>
@@ -763,13 +763,13 @@
       <Text>向海借糧</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G40_HELP">
-      <Text>以阿茲特克水上庭園取代水磨坊，沿河或鄰湖城市皆可建造。現有水磨坊一併轉換。</Text>
+      <Text>以阿茲特克水上庭園取代水磨坊，任何城市皆可建造。現有水磨坊一併轉換。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G41_NAME">
       <Text>過路費拿來</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G41_HELP">
-      <Text>以阿拉伯市集取代市場，現有市場一併轉換。每座市集使該城已改良的奢侈資源多一份。</Text>
+      <Text>以阿拉伯市集取代市場，現有市場一併轉換。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G42_NAME">
       <Text>先組個隊</Text>
@@ -781,13 +781,13 @@
       <Text>前排請就位</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G43_HELP">
-      <Text>研發行政事務後，獲得 2 支帶「野牛之角」晉升的祖魯戰士。</Text>
+      <Text>研發行政事務後，獲得 3 支帶「野牛之角」晉升的祖魯戰士。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G44_NAME">
       <Text>大人，時代變了</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G44_HELP">
-      <Text>須已有沿海城市。研發導航術後，在己方沿海城市獲得 1 艘英格蘭主力艦和 1 艘私掠艦，並獲得 1 鐵。</Text>
+      <Text>須已有沿海城市。研發導航術後，在己方沿海城市獲得 1 艘英格蘭主力艦和 1 艘私掠艦，各帶 15 點經驗值，並獲得 1 鐵。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G45_NAME">
       <Text>傳教帶貨</Text>
@@ -805,7 +805,7 @@
       <Text>家家有本經</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G47_HELP">
-      <Text>有寺廟的城市，每 3 名多數宗教信徒 +1 科技值，每城最多 +5。</Text>
+      <Text>有寺廟的城市，每 2 名多數宗教信徒 +1 科技值，每城最多 +10。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G49_NAME">
       <Text>採風去</Text>
@@ -829,7 +829,7 @@
       <Text>兵貴神速</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G52_HELP">
-      <Text>每支單位每回合首次從道路或鐵路進入相鄰的敵方地塊，只消耗半點移動力。</Text>
+      <Text>單位從道路或鐵路進入相鄰的敵方地塊，只消耗半點移動力。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G53_NAME">
       <Text>順手牽羊</Text>
@@ -859,7 +859,7 @@
       <Text>靠岸就修</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G57_HELP">
-      <Text>須已有沿海城市。海軍在任何文明或城邦的領土內結束回合時，恢復 30 點生命。</Text>
+      <Text>須已有沿海城市。海軍在任何文明或城邦的領土內結束回合時，恢復 30 點生命。在敵方領土內須該回合未移動才會恢復。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G58_NAME">
       <Text>通商寬衣</Text>
@@ -895,7 +895,7 @@
       <Text>萬里長城永不倒</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P32_HELP">
-      <Text>敵對主要文明的陸軍每回合首次進入你的領土時，失去剩餘移動力。你不能再建造長城，已投入的生產力退為等額金幣。首都獲得一支可攻擊兩次的複合弓兵（中古時代起改為諸葛弩）。擁有長城時不會出現。</Text>
+      <Text>其他玩家的陸軍在你的領土內每進入一格多消耗 1 點移動力（你已開放邊界者除外），研發炸藥後仍然有效。首都獲得免費城牆。你不能再建造長城，已投入的生產力退為等額金幣。首都獲得一支可攻擊兩次的複合弓兵（中古時代起改為諸葛弩）。擁有長城時不會出現。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P33_NAME">
       <Text>如履平地</Text>
@@ -913,7 +913,7 @@
       <Text>來一打牡蠣</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P35_HELP">
-      <Text>須已有沿海城市。在城市 3 格內放置最多 4 處珍珠並建好漁船。已改良的珍珠、螃蟹與鯨魚 +2 糧食、+2 生產力、+2 金幣、+2 文化值。</Text>
+      <Text>須已有沿海城市。在城市 3 格內放置最多 4 處珍珠並建好漁船。已改良的珍珠、螃蟹與鯨魚 +2 糧食、+2 生產力、+2 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P36_NAME">
       <Text>海上絲綢之路</Text>
@@ -949,7 +949,7 @@
       <Text>水往高處流</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P41_HELP">
-      <Text>鄰接湖泊或綠洲的城市，其市中心與管轄的農場各 +1 生產力。首座符合條件的城市另外獲得 2 人口。</Text>
+      <Text>沿河或鄰接湖泊、綠洲的城市，其市中心與管轄的農場各 +1 生產力。首座符合條件的城市另外獲得 2 人口。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P42_NAME">
       <Text>紫禁之巔</Text>
@@ -961,13 +961,13 @@
       <Text>麵包與馬戲</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P43_HELP">
-      <Text>建造馬戲團時無須附近有馬匹或象牙。馬戲團 +1 糧食。可使用「娛樂」項目：當回合生產力的 25% 轉為幸福度，每城最多 +10。</Text>
+      <Text>建造馬戲團時無須附近有馬匹或象牙。馬戲團 +2 糧食。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P44_NAME">
       <Text>信仰之躍</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P44_HELP">
-      <Text>以信仰值購買單位或建築時，購買城市獲得實付信仰值 25% 的生產力，每回合全國最多 60。</Text>
+      <Text>每回合信仰值 +15%。以信仰值購買單位或建築時，購買城市獲得實付信仰值 25% 的生產力，每回合全國最多 60。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P45_NAME">
       <Text>萬神殿的回音</Text>
@@ -985,7 +985,7 @@
       <Text>舞臺是全世界</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P47_HELP">
-      <Text>獲得 3 名大音樂家。己方巡迴演出對目標文明的旅遊業績 +50%，首都每件音樂巨作另 +2 旅遊業績。</Text>
+      <Text>獲得 3 名大音樂家。對其他所有文明的旅遊業績 +25%。己方巡迴演出對目標文明的旅遊業績 +50%，首都每件音樂巨作另 +2 旅遊業績。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P48_NAME">
       <Text>借展不還</Text>
@@ -1003,25 +1003,25 @@
       <Text>考古盲盒</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P50_HELP">
-      <Text>研發考古學後獲得 2 名考古學家。每完成一次發掘，獲得 60 文化值，並向每個已接觸的主要文明施加 250 旅遊業績。地標另 +10 旅遊業績。</Text>
+      <Text>研發考古學後獲得 2 名考古學家。考古學家發掘速度 +50%。每完成一次發掘，獲得 60 文化值，並向每個已接觸的主要文明施加 250 旅遊業績。地標另 +10 旅遊業績。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P52_NAME">
       <Text>巴比倫有高人</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P52_HELP">
-      <Text>大科學家點數 +50%。每建成一座學院，所在城市獲得 50 生產力。</Text>
+      <Text>獲得 1 名大科學家。大科學家點數 +50%。每建成一座學院，所在城市獲得 50 生產力。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P53_NAME">
       <Text>微笑之國</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P53_HELP">
-      <Text>友好及結盟城邦提供的糧食、文化值與信仰值 +50%。對已接觸城邦中影響力最低的一個 +40 影響力。</Text>
+      <Text>友好及結盟城邦提供的糧食、文化值與信仰值 +50%。可選擇一個已接觸的城邦，一次性 +40 影響力。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P54_NAME">
       <Text>披甲上班</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P54_HELP">
-      <Text>研發聯合兵種後，獲得 3 支德國裝甲師和 2 石油，每支各有 15 經驗值。</Text>
+      <Text>研發聯合兵種後，獲得 3 支德國裝甲師和 5 石油，每支各有 15 經驗值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P55_NAME">
       <Text>龜船不龜</Text>

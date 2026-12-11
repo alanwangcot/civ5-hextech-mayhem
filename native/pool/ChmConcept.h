@@ -19,6 +19,8 @@ namespace ChmConcept {
     bool WarProduction(int player);
     bool Shield(const CvUnit&);
     bool Duel(int player,int attacker);
+    int DuelCooldown(const ChmEffects::Owned&);
+    int Detail(int player,int card,int field);
     bool Fog(const CvPlot&,int team);
     bool BlocksSpy(const CvCity&,int player);
     bool FaithBuy(const CvCity&,int unit,int building);

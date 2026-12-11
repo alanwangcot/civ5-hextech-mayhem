@@ -187,24 +187,6 @@
     <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
       <Text>{1_Player} marked {2_Tile} for airdrop. Click to locate.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_GIFT">
-      <Text>{1_Sender} offered a gift to {2_Recipient}.</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_ACCEPT">
-      <Text>{2_Recipient} accepted a gift from {1_Sender}.</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_DECLINE">
-      <Text>{2_Recipient} declined a gift from {1_Sender}.</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_INVITATION">
-      <Text>Luxury invitation</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_ACCEPT_IN">
-      <Text>Place the luxury from {1_Player} near {2_City}</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_DECLINE_FROM">
-      <Text>Decline the gift from {1_Player}</Text>
-    </Row>
     <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
       <Text>Reserve {1_Building} for future cities</Text>
     </Row>
@@ -213,9 +195,6 @@
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_WITHDRAW">
       <Text>Withdraw pending invitation</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_GIFT_TO">
-      <Text>Send a gift to {1_Player}</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
       <Text>Mark a tile for next turn’s airdrop</Text>
@@ -487,6 +466,7 @@
     <Row Tag="TXT_KEY_CHM_UI_IN_CITY"><Text>in {1_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM"><Text>{1_Count} tiles from {2_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TOURISM_WORLD_TOUR"><Text>+{1_Num}% Bonus from World Tour[NEWLINE]</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
   </Language_en_US>
@@ -671,24 +651,6 @@
     <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
       <Text>{1_Player} marked {2_Tile} for airdrop. Click to locate.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_GIFT">
-      <Text>{1_Sender} offered a gift to {2_Recipient}.</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_ACCEPT">
-      <Text>{2_Recipient} accepted a gift from {1_Sender}.</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_DECLINE">
-      <Text>{2_Recipient} declined a gift from {1_Sender}.</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_INVITATION">
-      <Text>Luxury invitation</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_ACCEPT_IN">
-      <Text>Place the luxury from {1_Player} near {2_City}</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_DECLINE_FROM">
-      <Text>Decline the gift from {1_Player}</Text>
-    </Row>
     <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
       <Text>Reserve {1_Building} for future cities</Text>
     </Row>
@@ -697,9 +659,6 @@
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_WITHDRAW">
       <Text>Withdraw pending invitation</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_GIFT_TO">
-      <Text>Send a gift to {1_Player}</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
       <Text>Mark a tile for next turn’s airdrop</Text>
@@ -971,6 +930,7 @@
     <Row Tag="TXT_KEY_CHM_UI_IN_CITY"><Text>in {1_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM"><Text>{1_Count} tiles from {2_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TOURISM_WORLD_TOUR"><Text>+{1_Num}% Bonus from World Tour[NEWLINE]</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
   </Language_DE_DE>
@@ -1155,24 +1115,6 @@
     <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
       <Text>{1_Player} marked {2_Tile} for airdrop. Click to locate.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_GIFT">
-      <Text>{1_Sender} offered a gift to {2_Recipient}.</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_ACCEPT">
-      <Text>{2_Recipient} accepted a gift from {1_Sender}.</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_DECLINE">
-      <Text>{2_Recipient} declined a gift from {1_Sender}.</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_INVITATION">
-      <Text>Luxury invitation</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_ACCEPT_IN">
-      <Text>Place the luxury from {1_Player} near {2_City}</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_DECLINE_FROM">
-      <Text>Decline the gift from {1_Player}</Text>
-    </Row>
     <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
       <Text>Reserve {1_Building} for future cities</Text>
     </Row>
@@ -1181,9 +1123,6 @@
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_WITHDRAW">
       <Text>Withdraw pending invitation</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_GIFT_TO">
-      <Text>Send a gift to {1_Player}</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
       <Text>Mark a tile for next turn’s airdrop</Text>
@@ -1455,6 +1394,7 @@
     <Row Tag="TXT_KEY_CHM_UI_IN_CITY"><Text>in {1_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM"><Text>{1_Count} tiles from {2_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TOURISM_WORLD_TOUR"><Text>+{1_Num}% Bonus from World Tour[NEWLINE]</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
   </Language_ES_ES>
@@ -1639,24 +1579,6 @@
     <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
       <Text>{1_Player} marked {2_Tile} for airdrop. Click to locate.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_GIFT">
-      <Text>{1_Sender} offered a gift to {2_Recipient}.</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_ACCEPT">
-      <Text>{2_Recipient} accepted a gift from {1_Sender}.</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_DECLINE">
-      <Text>{2_Recipient} declined a gift from {1_Sender}.</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_INVITATION">
-      <Text>Luxury invitation</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_ACCEPT_IN">
-      <Text>Place the luxury from {1_Player} near {2_City}</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_DECLINE_FROM">
-      <Text>Decline the gift from {1_Player}</Text>
-    </Row>
     <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
       <Text>Reserve {1_Building} for future cities</Text>
     </Row>
@@ -1665,9 +1587,6 @@
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_WITHDRAW">
       <Text>Withdraw pending invitation</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_GIFT_TO">
-      <Text>Send a gift to {1_Player}</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
       <Text>Mark a tile for next turn’s airdrop</Text>
@@ -1939,6 +1858,7 @@
     <Row Tag="TXT_KEY_CHM_UI_IN_CITY"><Text>in {1_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM"><Text>{1_Count} tiles from {2_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TOURISM_WORLD_TOUR"><Text>+{1_Num}% Bonus from World Tour[NEWLINE]</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
   </Language_FR_FR>
@@ -2123,24 +2043,6 @@
     <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
       <Text>{1_Player} marked {2_Tile} for airdrop. Click to locate.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_GIFT">
-      <Text>{1_Sender} offered a gift to {2_Recipient}.</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_ACCEPT">
-      <Text>{2_Recipient} accepted a gift from {1_Sender}.</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_DECLINE">
-      <Text>{2_Recipient} declined a gift from {1_Sender}.</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_INVITATION">
-      <Text>Luxury invitation</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_ACCEPT_IN">
-      <Text>Place the luxury from {1_Player} near {2_City}</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_DECLINE_FROM">
-      <Text>Decline the gift from {1_Player}</Text>
-    </Row>
     <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
       <Text>Reserve {1_Building} for future cities</Text>
     </Row>
@@ -2149,9 +2051,6 @@
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_WITHDRAW">
       <Text>Withdraw pending invitation</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_GIFT_TO">
-      <Text>Send a gift to {1_Player}</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
       <Text>Mark a tile for next turn’s airdrop</Text>
@@ -2423,6 +2322,7 @@
     <Row Tag="TXT_KEY_CHM_UI_IN_CITY"><Text>in {1_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM"><Text>{1_Count} tiles from {2_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TOURISM_WORLD_TOUR"><Text>+{1_Num}% Bonus from World Tour[NEWLINE]</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
   </Language_IT_IT>
@@ -2607,24 +2507,6 @@
     <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
       <Text>{1_Player} marked {2_Tile} for airdrop. Click to locate.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_GIFT">
-      <Text>{1_Sender} offered a gift to {2_Recipient}.</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_ACCEPT">
-      <Text>{2_Recipient} accepted a gift from {1_Sender}.</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_DECLINE">
-      <Text>{2_Recipient} declined a gift from {1_Sender}.</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_INVITATION">
-      <Text>Luxury invitation</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_ACCEPT_IN">
-      <Text>Place the luxury from {1_Player} near {2_City}</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_DECLINE_FROM">
-      <Text>Decline the gift from {1_Player}</Text>
-    </Row>
     <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
       <Text>Reserve {1_Building} for future cities</Text>
     </Row>
@@ -2633,9 +2515,6 @@
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_WITHDRAW">
       <Text>Withdraw pending invitation</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_GIFT_TO">
-      <Text>Send a gift to {1_Player}</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
       <Text>Mark a tile for next turn’s airdrop</Text>
@@ -2907,6 +2786,7 @@
     <Row Tag="TXT_KEY_CHM_UI_IN_CITY"><Text>in {1_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM"><Text>{1_Count} tiles from {2_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TOURISM_WORLD_TOUR"><Text>+{1_Num}% Bonus from World Tour[NEWLINE]</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
   </Language_JA_JP>
@@ -3091,24 +2971,6 @@
     <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
       <Text>{1_Player} marked {2_Tile} for airdrop. Click to locate.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_GIFT">
-      <Text>{1_Sender} offered a gift to {2_Recipient}.</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_ACCEPT">
-      <Text>{2_Recipient} accepted a gift from {1_Sender}.</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_DECLINE">
-      <Text>{2_Recipient} declined a gift from {1_Sender}.</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_INVITATION">
-      <Text>Luxury invitation</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_ACCEPT_IN">
-      <Text>Place the luxury from {1_Player} near {2_City}</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_DECLINE_FROM">
-      <Text>Decline the gift from {1_Player}</Text>
-    </Row>
     <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
       <Text>Reserve {1_Building} for future cities</Text>
     </Row>
@@ -3117,9 +2979,6 @@
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_WITHDRAW">
       <Text>Withdraw pending invitation</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_GIFT_TO">
-      <Text>Send a gift to {1_Player}</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
       <Text>Mark a tile for next turn’s airdrop</Text>
@@ -3391,6 +3250,7 @@
     <Row Tag="TXT_KEY_CHM_UI_IN_CITY"><Text>in {1_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM"><Text>{1_Count} tiles from {2_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TOURISM_WORLD_TOUR"><Text>+{1_Num}% Bonus from World Tour[NEWLINE]</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
   </Language_RU_RU>
@@ -3575,24 +3435,6 @@
     <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
       <Text>{1_Player} marked {2_Tile} for airdrop. Click to locate.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_GIFT">
-      <Text>{1_Sender} offered a gift to {2_Recipient}.</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_ACCEPT">
-      <Text>{2_Recipient} accepted a gift from {1_Sender}.</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_DECLINE">
-      <Text>{2_Recipient} declined a gift from {1_Sender}.</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_INVITATION">
-      <Text>Luxury invitation</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_ACCEPT_IN">
-      <Text>Place the luxury from {1_Player} near {2_City}</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_DECLINE_FROM">
-      <Text>Decline the gift from {1_Player}</Text>
-    </Row>
     <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
       <Text>Reserve {1_Building} for future cities</Text>
     </Row>
@@ -3601,9 +3443,6 @@
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_WITHDRAW">
       <Text>Withdraw pending invitation</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_GIFT_TO">
-      <Text>Send a gift to {1_Player}</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
       <Text>Mark a tile for next turn’s airdrop</Text>
@@ -3875,6 +3714,7 @@
     <Row Tag="TXT_KEY_CHM_UI_IN_CITY"><Text>in {1_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM"><Text>{1_Count} tiles from {2_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TOURISM_WORLD_TOUR"><Text>+{1_Num}% Bonus from World Tour[NEWLINE]</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
   </Language_PL_PL>
@@ -4059,24 +3899,6 @@
     <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
       <Text>{1_Player} marked {2_Tile} for airdrop. Click to locate.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_GIFT">
-      <Text>{1_Sender} offered a gift to {2_Recipient}.</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_ACCEPT">
-      <Text>{2_Recipient} accepted a gift from {1_Sender}.</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_DECLINE">
-      <Text>{2_Recipient} declined a gift from {1_Sender}.</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_INVITATION">
-      <Text>Luxury invitation</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_ACCEPT_IN">
-      <Text>Place the luxury from {1_Player} near {2_City}</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_DECLINE_FROM">
-      <Text>Decline the gift from {1_Player}</Text>
-    </Row>
     <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
       <Text>Reserve {1_Building} for future cities</Text>
     </Row>
@@ -4085,9 +3907,6 @@
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_WITHDRAW">
       <Text>Withdraw pending invitation</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_GIFT_TO">
-      <Text>Send a gift to {1_Player}</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
       <Text>Mark a tile for next turn’s airdrop</Text>
@@ -4359,6 +4178,7 @@
     <Row Tag="TXT_KEY_CHM_UI_IN_CITY"><Text>in {1_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM"><Text>{1_Count} tiles from {2_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TOURISM_WORLD_TOUR"><Text>+{1_Num}% Bonus from World Tour[NEWLINE]</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
   </Language_KO_KR>
@@ -4549,24 +4369,6 @@
     <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
       <Text>{1_Player} 在{2_Tile}發出空投預告。點選可查看位置。</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_GIFT">
-      <Text>{1_Sender} 向{2_Recipient}送出奢侈資源贈禮邀請。</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_ACCEPT">
-      <Text>{2_Recipient} 接受了{1_Sender}的贈禮。</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_EVENT_DECLINE">
-      <Text>{2_Recipient} 婉拒了{1_Sender}的贈禮。</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_INVITATION">
-      <Text>奢侈資源贈禮邀請</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_ACCEPT_IN">
-      <Text>在{2_City}附近放置{1_Player}贈送的奢侈資源</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_DECLINE_FROM">
-      <Text>婉拒{1_Player}的贈禮</Text>
-    </Row>
     <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
       <Text>指定{1_Building}，稍後選擇城市</Text>
     </Row>
@@ -4575,9 +4377,6 @@
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_WITHDRAW">
       <Text>收回尚未回覆的邀請</Text>
-    </Row>
-    <Row Tag="TXT_KEY_CHM_UI_GIFT_TO">
-      <Text>贈送給{1_Player}</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
       <Text>標記下一回合的空投地點</Text>
@@ -4849,6 +4648,7 @@
     <Row Tag="TXT_KEY_CHM_UI_IN_CITY"><Text>位於{1_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM"><Text>距{2_City} {1_Count} 格</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>距{2_City} {1_Count} 格</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_TOURISM_WORLD_TOUR"><Text>舞臺是全世界，+{1_Num}%旅遊業績[NEWLINE]</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>地圖上目前選取的單位</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>返回我的符文（Esc）</Text></Row>
   </Language_ZH_HANT_HK>

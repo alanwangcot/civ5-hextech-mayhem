@@ -36,11 +36,9 @@ def apply(edit):
     a='\n\treturn iPressure;\n}'
     edit.within("CvReligionClasses.cpp","int CvGameReligions::GetAdjacentCityReligiousPressure",a,
                 '\n\treturn ChmSilverGold::DomesticPressure(pFromCity,pToCity,eReligion,iNumTradeRoutesInfluencing,iPressure);\n}')
-    # Amount paid for a half-move is previewed by pathfinding and consumed only when the unit moves.
+    # G52: pathfinding and the actual move both see the half-move cost.
     a="return CvUnitMovement::MovementCost(pUnit, pFromPlot, this, pUnit->baseMoves(isWater()?DOMAIN_SEA:NO_DOMAIN), pUnit->maxMoves(), iMovesRemaining);"
     edit("CvPlot.cpp",a,"int cost="+a[7:]+'\n\treturn ChmSilverGold::MovementCost(*pUnit,*pFromPlot,*this,cost);')
-    add("CvUnit.cpp","void CvUnit::move(", "setXY(targetPlot.getX(), targetPlot.getY(), true, true, bShow && targetPlot.isVisibleToWatchingHuman(), bShow);",
-        "ChmSilverGold::Moved(*this,pOldPlot,targetPlot);")
     add("CvPlayer.cpp","void CvPlayer::setTurnActive(", "m_bTurnActive = bNewValue;",
         "if(!bNewValue && bDoTurn) ChmSilverGold::EndTurn(*this);",True)
     add("CvPlayer.cpp","void CvPlayer::doAdoptPolicy(", "setHasPolicy(ePolicy, true);","ChmSilverGold::Policy(*this);")
@@ -52,6 +50,9 @@ def apply(edit):
                 "if(pkEntry->IsSpecificCivRequired() && !ChmSilverGold::IsPolder(*this,eImprovement))")
     place("CvCity.cpp","if(m_pCityBuildings->GetNumBuilding(eBuilding) >= GC.getCITY_MAX_NUM_BUILDINGS())",
           "if(!ChmSilverGold::CanConstruct(*this,eBuilding,bContinue)) return false;",True)
+    # G40: Floating Gardens can be built away from fresh water.
+    edit.within("CvCity.cpp","bool CvCity::isValidBuildingLocation(","if(pkBuildingInfo->IsFreshWater())",
+                "if(pkBuildingInfo->IsFreshWater() && !ChmSilverGold::IgnoresFreshWater(*this,eBuilding))")
     a='bool CvCity::CreateBuilding(BuildingTypes eBuildingType)\n{'
     place("CvCity.cpp",a,"eBuildingType=(BuildingTypes)ChmSilverGold::ReplacedBuilding(*this,eBuildingType);")
     for anchor in ("if(GetCityBuildings()->GetNumBuilding(ePrereqBuilding) == 0)",
@@ -97,9 +98,9 @@ def apply(edit):
     a="int iModifier = GetGenericMaxStrengthModifier(pAttacker, pInPlot, /*bIgnoreUnitAdjacency*/ bFromRangedAttack);"
     place("CvUnit.cpp",a,"iModifier+=ChmSilverGold::Defense(*this,pInPlot);")
     a="int iModifier = GetGenericMaxStrengthModifier(pDefender, pToPlot, /*bIgnoreFlanking*/ false);"
-    place("CvUnit.cpp",a,"iModifier+=ChmSilverGold::AttackCamp(pToPlot,*this);")
+    place("CvUnit.cpp",a,"iModifier+=ChmSilverGold::Attack(pToPlot,*this);")
     add("CvUnit.cpp","int CvUnit::GetMaxRangedCombatStrength(", "iModifier = getExtraCombatPercent();",
-        "if(bAttacking && pOtherUnit) iModifier+=ChmSilverGold::AttackCamp(pOtherUnit->plot(),*this); else if(!bAttacking) iModifier+=ChmSilverGold::Defense(*this,plot());")
+        "if(bAttacking) iModifier+=ChmSilverGold::Attack(pOtherUnit ? pOtherUnit->plot() : pCity ? pCity->plot() : NULL,*this); else iModifier+=ChmSilverGold::Defense(*this,plot());")
     for f,sig in (("CvUnit.cpp","int CvUnit::GetRangeCombatDamage("),("CvUnit.cpp","int CvUnit::GetAirCombatDamage("),("CvCity.cpp","int CvCity::rangeCombatDamage(")):
         add(f,sig,"return iAttackerDamage;","iAttackerDamage=ChmSilverGold::RangedDamage(pDefender,iAttackerDamage);",True)
     a="void CvUnitCombat::ApplyPostCombatTraitEffects(CvUnit* pkWinner, CvUnit* pkLoser)\n{"

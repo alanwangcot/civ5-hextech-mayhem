@@ -42,6 +42,8 @@ namespace ChmCities
     void OnBuildFinished(CvUnit& unit, int build, bool fast);
     void ScientistDiscovered(CvUnit& unit);
     int ImprovementYield(const CvPlot& plot, int improvement, int yield);
+    // S29, G04 and P17 turns left before the ability can be used again.
+    int Cooldown(const ChmEffects::Owned& item);
     void BeaconSight(CvPlot& plot, int owner, bool add);
     void BeaconOwnerChanged(CvPlot& plot, int newOwner);
     int BuildingProductionModifier(const CvCity& city, int building);

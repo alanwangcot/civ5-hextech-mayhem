@@ -70,7 +70,6 @@ void Pick(CvPlayer& p,Owned& v) {
     int it,k=v.card;
     if(k==Rent || k==Standard || k==Loot) p.GetTreasury()->ChangeGold(k==Loot ? speed(120) :
         k==Rent ? speed(60)+p.GetCurrentEra()*speed(10) : speed(100)+p.GetCurrentEra()*speed(25));
-    if(k==Finish) p.changeJONSCulture(p.GetPlayerPolicies()->GetNextPolicyCost()*30/100);
     if(k==Blueprint) for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it)) if(military(u->getUnitType())) v.cityCredits[u->getUnitType()]=1;
     if(k==Skirmish) for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it)) upgradeUnitPromos(*u);
     if(k==Forts || k==Zoning || k==Placement) {
@@ -160,22 +159,37 @@ void razed(CvCity& c) {
     history.wonderEras.erase(history.wonderEras.lower_bound(std::make_pair(site,INT_MIN)),
                              history.wonderEras.upper_bound(std::make_pair(site,INT_MAX)));
 }
+// P90: Culture each turn equal to 15% of the next Social Policy's cost.
+int policyCulture(const CvPlayer& p) {
+    return has(p.GetID(),Finish) ? p.GetPlayerPolicies()->GetNextPolicyCost()*15/100 : 0;
+}
 int researchCost(int player,int cost,int oneCity,int allCities) {
     // Preserve the capital's normal modifier. Additional cities pay one third with
     // Home Rule and half with Infinite City Sprawl; together, one sixth.
     const int share=(has(player,HomeRule)?3:1)*(has(player,Sprawl)?2:1);
     return (int)((long long)cost*(share*(100+oneCity)+allCities-oneCity)/(share*100));
 }
-// P141: the first three Settlers trained or bought since the pick keep the base cost. From the fourth on,
-// each adds another 50% of the base cost: the fourth costs +50%, the fifth +100%.
+// P141: Settlers cost 50% of the base cost more for each city beyond 3, or for each Settler beyond 3
+// trained or bought since the pick, whichever is higher.
 int settlerCost(const CvPlayer& p,int unit) {
     const Owned* s=held(p.GetID(),Sprawl);
     const CvUnitEntry* info=s ? GC.getUnitInfo((UnitTypes)unit) : NULL;
-    return info && info->IsFound() ? 50*std::max(0,s->aux-2) : 0;
+    return info && info->IsFound() ? 50*std::max(0,std::max(p.getNumCities(),s->aux)-3) : 0;
 }
-void cityUnit(CvUnit& u) {
+// Every unit a city trains or buys.
+void cityUnit(CvCity& c,CvUnit& u) {
     Owned* s=held(u.getOwner(),Sprawl);
     if(s && u.isFound()) ++s->aux;
+    Owned* v=held(u.getOwner(),Waste);
+    if(v && military(u.getUnitType())) v->cityCredits[key(c)]+=c.getProductionNeeded(u.getUnitType())/4;
+}
+// P115 also banks for military units granted by augments or gifted by city-states, in the city nearest to where they arrive.
+void freeUnit(CvUnit& u) {
+    Owned* v=held(u.getOwner(),Waste);
+    if(!v || !military(u.getUnitType()) || !u.plot()) return;
+    CvPlayer& p=GET_PLAYER(u.getOwner());CvCity* best=NULL;int it,closest=INT_MAX;
+    for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it)) {int d=distance(*c->plot(),*u.plot());if(d<closest){closest=d;best=c;}}
+    if(best) v->cityCredits[key(*best)]+=best->getProductionNeeded(u.getUnitType())/4;
 }
 // P142: whatever a city could buy with Gold it can buy with Faith for half the Gold price, near
 // what Holy Warriors and Jesuit Education charge. BNW's own Faith purchases (beliefs, Great
@@ -205,14 +219,8 @@ void growth(CvCity& c) {
     CvPlayer& p=GET_PLAYER(c.getOwner());
     if(has(p.GetID(),Citizen) && c.getPopulation()%2==0) ChmCities::GrantProduction(c,c.getPopulation()*speed(4));
     if(!has(p.GetID(),Migration)) return;
-    CvCity* nearest[2]={NULL,NULL};int ds[2]={INT_MAX,INT_MAX},it;
-    for(CvCity* x=p.firstCity(&it);x;x=p.nextCity(&it)) if(x!=&c) {
-        int d=distance(*x->plot(),*c.plot());
-        for(int j=0;j<2;++j) if(!nearest[j] || d<ds[j] || (d==ds[j] && x->GetID()<nearest[j]->GetID())) {
-            if(!j){nearest[1]=nearest[0];ds[1]=ds[0];}nearest[j]=x;ds[j]=d;break;
-        }
-    }
-    for(int j=0;j<2;++j) if(nearest[j]) nearest[j]->changeFood(std::min(20,c.getPopulation()));
+    int it;
+    for(CvCity* x=p.firstCity(&it);x;x=p.nextCity(&it)) if(x!=&c) x->changeFood(std::min(20,c.getPopulation()));
 }
 void policy(CvPlayer& p) {
     Owned* v=held(p.GetID(),Seat);if(!v) return;
@@ -255,7 +263,7 @@ void built(CvCity& c,int b) {
         v=held(p.GetID(),Waste);if(v) v->cityCredits[key(c)]+=c.getProductionNeeded((BuildingTypes)b)/4;
     }
     if(national(b) && (v=held(p.GetID(),History))!=NULL) ++v->cityCredits[key(c)];
-    if(!worldWonder(b) || !has(p.GetID(),Builders)) return;
+    if(!(worldWonder(b) || national(b)) || !has(p.GetID(),Builders)) return;
     int best=-1,cost=INT_MAX;
     for(int i=0;i<GC.getNumBuildingInfos();++i) if(ordinary(i) && c.canConstruct((BuildingTypes)i)) {
         int n=c.getProductionNeeded((BuildingTypes)i);if(n<cost){best=i;cost=n;}
@@ -265,7 +273,6 @@ void built(CvCity& c,int b) {
 void trained(CvCity& c,CvUnit& u) {
     if(!military(u.getUnitType())) return;
     Owned* v=held(c.getOwner(),Blueprint);if(v) v->cityCredits[u.getUnitType()]=1;
-    v=held(c.getOwner(),Waste);if(v) v->cityCredits[key(c)]+=c.getProductionNeeded(u.getUnitType())/4;
     if(has(c.getOwner(),Command) && nearbyGeneral(c)) u.changeExperience(15);
 }
 void credits(CvCity& c) {

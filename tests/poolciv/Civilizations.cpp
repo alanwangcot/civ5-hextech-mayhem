@@ -28,6 +28,8 @@ public:
 namespace ChmEffects {
     Owned* State::Find(int p,int c) {for(auto& x:owned) if(x.player==p && x.card==c)return &x;return nullptr;}
     int SpeedAmount(int n){return n;}
+    std::vector<std::string> queued;
+    void QueueClass(CvPlayer&,const char* unitClass,const char*){queued.push_back(unitClass);}
 }
 namespace ChmPoolCiv {int FriendshipYield100(const CvCity&,int);}
 struct CvPlot {
@@ -106,9 +108,11 @@ int main() {
     assert(!Implemented(777));
     CvPlot tile;tile.river=true;tile.terrain=key("TERRAIN_DESERT");
     auto plot=[&](const char* feature,const char* improvement,int yield){return PlotYield(tile,0,feature?key(feature):-1,improvement?key(improvement):-1,yield);};
-    give(0,Woods);assert(plot("FEATURE_FOREST",nullptr,YIELD_PRODUCTION)==1 && plot("FEATURE_JUNGLE",nullptr,YIELD_PRODUCTION)==1 &&
-           plot("FEATURE_FOREST",nullptr,YIELD_GOLD)==1 && plot("FEATURE_JUNGLE",nullptr,YIELD_FOOD)==0);
-    give(0,Brazilwood);assert(plot(nullptr,"IMPROVEMENT_BRAZILWOOD_CAMP",YIELD_CULTURE)==2 && plot(nullptr,"IMPROVEMENT_BRAZILWOOD_CAMP",YIELD_PRODUCTION)==1);
+    give(0,Woods);assert(!plot("FEATURE_FOREST",nullptr,YIELD_PRODUCTION) && !plot("FEATURE_JUNGLE",nullptr,YIELD_GOLD)); // G66: improved tiles only
+    assert(plot("FEATURE_FOREST","IMPROVEMENT_LUMBERMILL",YIELD_PRODUCTION)==1 && plot("FEATURE_JUNGLE","IMPROVEMENT_TRADING_POST",YIELD_PRODUCTION)==1 &&
+           plot("FEATURE_FOREST","IMPROVEMENT_LUMBERMILL",YIELD_GOLD)==1 && plot("FEATURE_JUNGLE","IMPROVEMENT_TRADING_POST",YIELD_FOOD)==0);
+    give(0,Brazilwood);assert(plot(nullptr,"IMPROVEMENT_BRAZILWOOD_CAMP",YIELD_CULTURE)==1 && plot(nullptr,"IMPROVEMENT_BRAZILWOOD_CAMP",YIELD_PRODUCTION)==0 &&
+           plot(nullptr,"IMPROVEMENT_BRAZILWOOD_CAMP",YIELD_FOOD)==1);
     give(0,Chateau);give(0,Kasbah);assert(!EarlierBuild(p,key("BUILD_CHATEAU")));
     teams[0].tech.insert(key("TECH_CIVIL_SERVICE"));assert(EarlierBuild(p,key("BUILD_CHATEAU")) && EarlierBuild(p,key("BUILD_KASBAH")));
     assert(plot(nullptr,"IMPROVEMENT_CHATEAU",YIELD_GOLD)==2 && plot(nullptr,"IMPROVEMENT_CHATEAU",YIELD_CULTURE)==0);
@@ -119,7 +123,8 @@ int main() {
     home.jobs.merchants=2;assert(CityYield(home,YIELD_FOOD)==4 && CityYield(home,YIELD_GOLD)==4 && CityYield(home,YIELD_CULTURE)==4);
     home.jobs.merchants=0;give(0,Vienna);home.jobs.jobs=3;assert(CityYield(home,YIELD_SCIENCE)==0);
     home.buildings.built.insert(key("BUILDING_COFFEE_HOUSE"));assert(CityYield(home,YIELD_SCIENCE)==6 && CityYield(home,YIELD_CULTURE)==3);
-    give(0,Anglers);assert(TrainingCost(home,key("UNIT_WORKBOAT"),41)==21 && TrainingCost(home,key("UNIT_WORKER"),41)==41);
+    Pick(p,give(0,Anglers));assert(ChmEffects::queued.size()==1 && ChmEffects::queued[0]=="UNITCLASS_WORKBOAT"); // S62
+    assert(TrainingCost(home,key("UNIT_WORKBOAT"),41)==21 && TrainingCost(home,key("UNIT_WORKER"),41)==41);
     assert(plot(nullptr,"IMPROVEMENT_FISHING_BOATS",YIELD_CULTURE)==1);
     CvUnit u;assert(!Purchase(u));give(0,Delivery);assert(Purchase(u) && u.fast && u.moves==4);
     give(0,Polder);assert(EarlierBuild(p,key("BUILD_POLDER")) && WorkRate(u,key("BUILD_POLDER"),100)==150 && WorkRate(u,key("BUILD_FARM"),100)==100);
@@ -130,10 +135,12 @@ int main() {
     give(0,Nobel);assert(FriendshipModifier(p,10)==20 && FriendshipModifier(players[1],10)==10);
     assert(FriendshipCount(p,6)==4 && FriendshipCount(p,3)==3 && FriendshipCount(players[1],6)==6);
     give(0,Library);int lib=key("BUILDING_ROYAL_LIBRARY");home.buildings.built.insert(lib);
-    Building(home,lib);assert(home.buildings.slot==0 && GC.game.culture.works[0]==key("GREAT_WORK_GILGAMESH"));
+    Building(home,lib);assert(home.buildings.slot==0 && GC.game.culture.works[0]==key("GREAT_WORK_GILGAMESH") && give(0,Library).aux==1);
     home.buildings.slot=-1;Building(home,lib);assert(home.buildings.slot==-1);
     CvCity other;other.tile.index=21;other.buildings.built.insert(lib);other.buildings.slot=7;
     Building(other,lib);other.buildings.slot=-1;Building(other,lib);assert(other.buildings.slot==-1 && GC.game.culture.works.size()==1);
+    give(0,Library).aux=4;CvCity fifth;fifth.tile.index=22;fifth.buildings.built.insert(lib); // S61: at most 4 manuscripts
+    Building(fifth,lib);assert(fifth.buildings.slot==-1 && GC.game.culture.works.size()==1);
     give(0,Republic);u.type=key("UNIT_VENETIAN_MERCHANT");assert(MerchantFounder(u) && PuppetPrice(home,81)==81);
     GC.minors={{"ACTIVE"},{"ABSENT1"},{"ABSENT2"}};players[6].ever=players[6].minor=true;players[6].minorType.id=0;
     Puppet(p,other);assert(other.puppet && other.name=="ABSENT1" && PuppetPrice(other,81)==41);CvCity next;Puppet(p,next);assert(next.name=="ABSENT2");

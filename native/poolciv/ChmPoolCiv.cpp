@@ -46,12 +46,11 @@ namespace ChmPoolCiv {
     int PlotYield(const CvPlot& plot,int player,int feature,int improvement,int yield) {
         if(player<0) return 0;
         int n=0;
-        if(Has(player,Woods) && (yield==YIELD_PRODUCTION || yield==YIELD_GOLD) && (feature==type("FEATURE_FOREST") || feature==type("FEATURE_JUNGLE"))) ++n;
+        if(Has(player,Woods) && improvement!=NO_IMPROVEMENT && (yield==YIELD_PRODUCTION || yield==YIELD_GOLD) && (feature==type("FEATURE_FOREST") || feature==type("FEATURE_JUNGLE"))) ++n;
         if(Has(player,Rivers) && plot.isRiver() && (yield==YIELD_FOOD || yield==YIELD_GOLD)) ++n;
         if(improvement==NO_IMPROVEMENT) return n;
         if(Has(player,Brazilwood) && improvement==type("IMPROVEMENT_BRAZILWOOD_CAMP")) {
-            if(yield==YIELD_CULTURE) n+=2;
-            if(yield==YIELD_FOOD || yield==YIELD_PRODUCTION || yield==YIELD_GOLD) ++n;
+            if(yield==YIELD_CULTURE || yield==YIELD_FOOD || yield==YIELD_GOLD) ++n;
         }
         if(Has(player,Chateau) && improvement==type("IMPROVEMENT_CHATEAU")) {
             if(yield==YIELD_FOOD || yield==YIELD_PRODUCTION) ++n;
@@ -82,7 +81,7 @@ namespace ChmPoolCiv {
     }
     static void stockLibrary(CvCity& city,ChmEffects::Owned& item) {
         BuildingTypes library=(BuildingTypes)type("BUILDING_ROYAL_LIBRARY");
-        if(!city.GetCityBuildings()->GetNumBuilding(library)) return;
+        if(!city.GetCityBuildings()->GetNumBuilding(library) || item.aux>=4) return;
         int key=city.plot()->GetPlotIndex(), stamp=city.getGameTurnFounded()+1;
         if(item.cityCredits[key]==stamp) return;
         item.cityCredits[key]=stamp;
@@ -104,6 +103,7 @@ namespace ChmPoolCiv {
         int index=culture->CreateGreatWork(work,CultureHelpers::GetGreatWorkClass(work),city.getOwner(),
             GET_PLAYER(city.getOwner()).GetCurrentEra(),CvString());
         city.GetCityBuildings()->SetBuildingGreatWork(cls,0,index);
+        ++item.aux;
         city.updateYield();
     }
     void Building(CvCity& city,int building) {
@@ -180,6 +180,7 @@ namespace ChmPoolCiv {
     }
     void Pick(CvPlayer& p,ChmEffects::Owned& item) {
         if(item.card==Nobel) p.recomputeGreatPeopleModifiers();
+        if(item.card==Anglers) ChmEffects::QueueClass(p,"UNITCLASS_WORKBOAT");
         if(item.card==Library) {
             int i;for(CvCity* c=p.firstCity(&i);c;c=p.nextCity(&i)) stockLibrary(*c,item);
         }

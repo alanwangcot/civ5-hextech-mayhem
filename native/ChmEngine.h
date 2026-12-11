@@ -53,7 +53,7 @@ private:
     ChmPoolP::World poolPWorld_;
     std::vector<Definition> cards_;
     int humanSeats_; // BNW's 22 major slots. Retain human ownership during AI takeover.
-    bool pendingTerrainRefresh_, pendingReviewRefresh_, pendingEightRoundRefresh_;
+    bool pendingTerrainRefresh_, pendingReviewRefresh_, pendingEightRoundRefresh_, pendingAuditRefresh_;
     bool pendingLoadRedraw_;
     std::map<int, int> used_;
     std::map<int, int> historyUnits_;

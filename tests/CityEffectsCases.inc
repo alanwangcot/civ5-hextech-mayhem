@@ -1,7 +1,7 @@
 // Included by the native effect fixture to reuse its real draft, SDK objects and SQL.
 static void pickBeforeFounding() {
     const int firstCityID=8192; // First class ID returned by Firaxis' FFreeListTrashArray.
-    const std::set<int> cityDesignations={26,27,34,43,77,90};
+    const std::set<int> cityDesignations={26,27,34,43,77}; // P30 no longer designates a city.
     for(int card=1;card<=91;++card) {
         reset();
         CvPlayer& p=players[0];
@@ -103,6 +103,10 @@ static void lostCitiesWhileAssigning() {
     assert(Use(p,77,2,0) && Remaining(p,77)==1 && ChmSpecials::Detail(0,77,0)==2);
     found(p,3,22,false);
     assert(Use(p,77,3,0) && Remaining(p,77)==0 && ChmSpecials::Detail(0,77,1)==3);
+    const int linkWait=ChmSpecials::Detail(0,77,3);
+    assert(linkWait>0 && !Use(p,77,2,0)); // P17 can link two new cities after the cooldown.
+    GC.game.turn+=linkWait;
+    assert(Remaining(p,77)==2 && Use(p,77,3,0) && ChmSpecials::Detail(0,77,0)==3 && ChmSpecials::Detail(0,77,1)==-1 && Remaining(p,77)==1);
 }
 static void cityOpening() {
     reset();
@@ -149,7 +153,7 @@ static void cityOpening() {
     pick(p, 51, 1);
     assert(!Use(p,51,5,1) && third.population==1 && p.units.at(p.nextID-1).type==type("UNITCLASS_SETTLER"));
     auto &fourth = found(p, 7, 22, false);
-    assert(fourth.buildings.free[type("BUILDINGCLASS_GRANARY")] == 1);
+    assert(fourth.buildings.free[type("BUILDINGCLASS_GRANARY")] == 1 && fourth.buildings.free[type("BUILDINGCLASS_MONUMENT")] == 1);
     const int aqueduct=type("BUILDINGCLASS_AQUEDUCT"),lab=type("BUILDINGCLASS_MEDICAL_LAB");
     cap.buildings.real[aqueduct]=1;
     third.population=5;
@@ -167,11 +171,15 @@ static void tileAndWorkerOrders() {
     int mine=type("IMPROVEMENT_MINE");
     pick(p, 29, 1);
     assert(!Use(p,29,10,0) && Use(p,29,12,0) && GC.map.plots[12].sight==1);
+    const int beaconWait=ChmSpecials::Detail(0,29,3);
+    assert(beaconWait>0 && !Remaining(p,29) && !Use(p,29,13,0)); // S29: beacons are placed some turns apart.
+    GC.game.turn+=beaconWait;
+    assert(Remaining(p,29)==2 && !Use(p,29,12,0) && Use(p,29,13,0) && GC.map.plots[13].sight==1);
     ChmCities::BeaconOwnerChanged(GC.map.plots[12],0);
     assert(GC.map.plots[12].sight==1);
     ChmCities::BeaconOwnerChanged(GC.map.plots[12],1);
     ChmCities::BeaconOwnerChanged(GC.map.plots[12],0);
-    assert(!GC.map.plots[12].sight && GC.game.effects.Find(0,29)->target==-1);
+    assert(!GC.map.plots[12].sight && GC.map.plots[13].sight==1 && GC.game.effects.Find(0,29)->usedTargets==std::vector<int>{13});
     pick(p, 10, 1);
     CvUnit *scout = p.initUnit(1000, 8, 0, 0, 0, true);
     GC.map.plots[5].revealed = false;
@@ -194,11 +202,13 @@ static void tileAndWorkerOrders() {
     worker->moves = 2;
     assert(ChmCities::FastBuild(*worker, build));
     ChmCities::OnBuildFinished(*worker, build, true);
-    assert(Remaining(p, 8) == 1);
+    assert(Remaining(p, 8) == 4);
     GC.buildInfo[build].imp=NO_IMPROVEMENT;
     GC.buildInfo[build].removedFeature=worker->plot()->feature=type("FEATURE_JUNGLE");
     assert(ChmCities::FastBuild(*worker,build));
     ChmCities::OnBuildFinished(*worker,build,true);
+    assert(Remaining(p, 8) == 3);
+    GC.game.effects.Find(0,8)->charges=0;
     assert(!ChmCities::FastBuild(*worker,build));
     pick(p, 66, 1);
     GC.map.plots[7].owner = 0;
@@ -209,14 +219,29 @@ static void tileAndWorkerOrders() {
             scientist = &v.second;
     assert(scientist);
     scientist->dying=true; // kill(true) marks the spent scientist before its replacement is delivered.
-    const int scientists=static_cast<int>(p.units.size());
+    const int scientists=static_cast<int>(p.units.size()),usedOn=GC.game.turn;
     ChmCities::ScientistDiscovered(*scientist);
     ChmCities::ScientistDiscovered(*scientist);
-    assert(static_cast<int>(p.units.size())==scientists+1 && GC.game.effects.grants.empty());
+    // P06: the next Great Scientist arrives some turns later, with a notification.
+    extern int scientistNotifications;
+    auto* gift=GC.game.effects.Find(0,66);
+    const int due=gift->target,notified=scientistNotifications;
+    assert(due>GC.game.turn && static_cast<int>(p.units.size())==scientists);
+    GC.game.turn=due-1;OnTurnStart(p);
+    assert(static_cast<int>(p.units.size())==scientists && scientistNotifications==notified);
+    GC.game.turn=due;OnTurnStart(p);
+    assert(static_cast<int>(p.units.size())==scientists+1 && GC.game.effects.grants.empty() && scientistNotifications==notified+1);
+    ++GC.game.turn;OnTurnStart(p);
+    assert(static_cast<int>(p.units.size())==scientists+1 && gift->aux==1);
     int academy=type("IMPROVEMENT_ACADEMY");
+    const int buildAcademy=type("BUILD_ACADEMY");
+    GC.buildInfo[buildAcademy].imp=academy;
+    gift->aux=0;
+    ChmCities::OnBuildFinished(*scientist,buildAcademy,false); // An Academy also counts.
+    assert(gift->target==GC.game.turn+(due-usedOn));
     auto tile=scientist->loc;
     tile->owner=0;
-    assert(ChmCities::ImprovementYield(*tile,academy,YIELD_SCIENCE)==5);
+    assert(ChmCities::ImprovementYield(*tile,academy,YIELD_SCIENCE)==3);
     tile->owner=1;
     assert(!ChmCities::ImprovementYield(*tile,academy,YIELD_SCIENCE));
 }
@@ -230,13 +255,16 @@ static void migratedSilverAwards() {
     state.Find(0,22)->charges=25; // 40 of the old 65 upgrade Gold used
     state.Find(0,18)->charges=1;
     state.Find(0,29)->target=12;
+    state.Find(0,29)->charges=0; // Its one beacon was placed.
     GC.map.plots[12].owner=0;
     GC.map.plots[12].sight=1;
     ChmCities::MigrateSilverReviews();
     assert(state.Find(0,1)->charges==3 && state.Find(0,8)->charges==1 && state.Find(0,22)->charges==120);
     assert(!state.Find(0,18)->charges && state.Find(0,29)->target==12 && GC.map.plots[12].sight==1);
+    ChmEffects::MigrateAuditRetunes(); // Rules 15 keeps the beacon in S29's list.
+    assert(state.Find(0,29)->target==-1 && state.Find(0,29)->usedTargets==std::vector<int>{12} && Remaining(p,29)==2);
     ChmCities::BeaconOwnerChanged(GC.map.plots[12],1);
-    assert(!GC.map.plots[12].sight && state.Find(0,29)->target==-1);
+    assert(!GC.map.plots[12].sight && state.Find(0,29)->usedTargets.empty());
 }
 static void cityTargetsAndYields() {
     reset();
@@ -278,10 +306,10 @@ static void cityTargetsAndYields() {
     pick(p, 33, 0);
     assert(ChmCities::CityYield(cap, YIELD_FOOD) == 2);
     ChmCities::OnGrowth(cap);
-    assert(Remaining(p, 33) == 2);
+    assert(Remaining(p, 33) == 5);
     cap.building = 7;
     ChmCities::OnGrowth(cap);
-    assert(Remaining(p, 33) == 1 && cap.production == 1000);
+    assert(Remaining(p, 33) == 4 && cap.production == 1000);
     const int library=type("BUILDINGCLASS_LIBRARY"),paper=type("BUILDING_PAPER_MAKER");
     GC.buildings[library].cls=GC.buildings[paper].cls=library;
     const int openingGold=p.treasury.gold;
@@ -326,29 +354,23 @@ static void cityTargetsAndYields() {
            ChmSpecials::Detail(0, 43, 1) == -1);
     const int cultureBeforeForest=p.culture;
     pick(p, 48, 1);
-    assert(p.culture==cultureBeforeForest+25 && !Use(p,48,2,0));
+    assert(p.culture==cultureBeforeForest && !Use(p,48,2,0));
     other.citizens.count = 3;
     assert(ChmCities::CityYield(other, YIELD_CULTURE) == 1);
     pick(p, 55, 0);
-    assert(!Use(p, 55, 2, 0) && Happiness(0) == 1);
+    assert(!Use(p, 55, 2, 0) && Happiness(0) == 2);
     for (int i = 0; i < 6; i++)
         ChmCities::OnGrowth(other);
     assert(ChmCities::CityYield(other, YIELD_FOOD) == 1);
     p.historyCulture = 40;
     pick(p, 90, 2);
-    assert(Use(p, 90, 2, 0) && p.GetNumFreePolicies() == 1);
+    assert(!Use(p, 90, 2, 0) && !Remaining(p, 90) && p.GetNumFreePolicies() == 1); // P30 has no city to choose.
     other.unit = 20;
+    other.culturePerTurn = 30;
     GC.unitInfo[20].combat = 30;
-    assert(ChmCities::CityYield(other, YIELD_PRODUCTION) == 21);
+    assert(ChmCities::CityYield(other, YIELD_PRODUCTION) == 1 + 30*33/100); // Every city, from its own Culture.
     GC.unitInfo[20].nuke = 1;
     assert(ChmCities::CityYield(other, YIELD_PRODUCTION) == 1);
-    assert(Use(p, 90, 1, 0) && Use(p, 90, 2, 0) && ChmSpecials::Detail(0, 90, 1) == -1);
-    found(p, 7, 15, false);
-    assert(Use(p, 90, 1, 0) && Use(p, 90, 7, 0));
-    p.cities.erase(7);
-    ++GC.game.turn;
-    OnTurnStart(p);
-    assert(ChmSpecials::Detail(0, 90, 0) == 2 && ChmSpecials::Detail(0, 90, 1) == -1);
 }
 static void constructionAndSupply() {
     reset();
@@ -376,10 +398,10 @@ static void constructionAndSupply() {
     assert(other.orders.empty() && ChmCities::MilitaryDrill(other));
     GC.unitInfo[20].ranged = 15;
     assert(ChmCities::MayProduce(other,ORDER_TRAIN,20) && !ChmCities::MayProduce(other,ORDER_TRAIN,21));
-    assert(!ChmCities::MayProduce(other,ORDER_CONSTRUCT,market) && ChmCities::DrillModifier(other,20)==100);
+    assert(!ChmCities::MayProduce(other,ORDER_CONSTRUCT,market) && ChmCities::DrillModifier(other,20)==50);
     for(int i=0;i<10;++i) {
         ++GC.game.turn;
-        assert(ChmCities::DrillModifier(other,20)==100);
+        assert(ChmCities::DrillModifier(other,20)==50);
         ChmCities::FinishDrillTurn(other);
         ChmCities::FinishDrillTurn(other);
     }
@@ -390,11 +412,24 @@ static void constructionAndSupply() {
     other.orders.clear();
     assert(Use(p, 34, 2, 0) && !ChmCities::MayConstruct(other, wonder));
     assert(ChmCities::BuildingProductionModifier(other, market) == 30 && ChmCities::MayConstruct(cap, wonder));
+    const int moveWait=ChmSpecials::Detail(0,34,3);
+    assert(moveWait>0 && !Remaining(p,34) && !Use(p,34,cap.GetID(),0)); // G04 moves to another city after the cooldown.
+    GC.game.turn+=moveWait;
+    assert(Remaining(p,34)==1 && !Use(p,34,2,0) && Use(p,34,cap.GetID(),0));
+    assert(ChmCities::MayConstruct(other,wonder) && !ChmCities::MayConstruct(cap,wonder) && !ChmCities::BuildingProductionModifier(other,market));
+    GC.game.turn+=moveWait;
+    assert(Use(p,34,2,0));
     pick(p, 52, 1);
     assert(ChmCities::BuildingProductionModifier(cap, wonder) == 15);
     ChmCities::OnWonderLost(cap, wonder, 35);
     assert(p.culture == 17);
+    const int swordClass=type("UNITCLASS_SWORDSMAN"),legion=type("UNIT_ROMAN_LEGION"),swordsman=type("UNIT_SWORDSMAN");
+    GC.unitInfo[swordsman].cls=swordClass;
+    CvUnit* sword=p.initUnit(swordClass,9,0,0,0,true);sword->xp=12;
     pick(p, 82, 1);
+    CvUnit& converted=p.units.at(p.nextID-1);
+    assert(sword->isDelayedDeath() && converted.type==legion && converted.xp==12);
+    assert(ChmSpecials::ReplaceUnit(p,swordsman)==legion && ChmSpecials::ReplaceUnit(players[1],swordsman)==swordsman);
     cap.buildings.real[market] = 1;
     assert(Use(p, 82, -1, market) && !Use(p, 82, -1, market));
     assert(ChmSpecials::Detail(0, 82, 0) == market && ChmCities::BuildingProductionModifier(other, market) == 55);

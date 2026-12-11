@@ -81,7 +81,9 @@ namespace ChmPoolP {
     int imports(const CvPlayer&,int resource);
     int researchCost(int player,int cost,int oneCity,int allCities);
     int settlerCost(const CvPlayer&,int unit);
-    void cityUnit(CvUnit&);
+    void cityUnit(CvCity&,CvUnit&);
+    void freeUnit(CvUnit&);
+    int policyCulture(const CvPlayer&);
     bool goldForFaith(CvCity&,int unit,int building);
     int faithPrice(CvCity&,int unit,int building,int cost);
     bool passage(const CvUnit&,int team);

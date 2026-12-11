@@ -66,6 +66,7 @@ namespace ChmPoolSG
     void Embassy(int team);
     void Met(int team1,int team2);
     void Peace(int team1,int team2);
+    int Defend(const CvUnit& u,const CvUnit* attacker);
     int Attack(const CvUnit& u,const CvUnit* opponent,bool ranged);
     int FinalDamage(const CvUnit* attacker,const CvUnit* defender,int damage,bool ranged);
     void Hit(CvUnit* u,CvUnit* defender,CvCity* city);

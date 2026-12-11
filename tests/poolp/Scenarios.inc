@@ -34,7 +34,7 @@ static void poolEconomyAndArmy() {
     givePool(p,ChmPoolP::Migration);givePool(p,ChmPoolP::Citizen);
     capital.population=24;capital.unit=warrior;capital.production=0;
     ChmPoolP::growth(capital);
-    assert(nearOld.food==20 && nearNew.food==20 && !distant.food);
+    assert(nearOld.food==20 && nearNew.food==20 && distant.food==20);
     nearOld.population=nearNew.population=3;nearNew.founded=7;distant.population=9;
     givePool(p,ChmPoolP::Seat);
     ChmPoolP::policy(p);
@@ -61,6 +61,8 @@ static void poolEconomyAndArmy() {
     assert(ChmPoolP::imports(p,3)==3);
     p.resources[3]=p.exports[3]=1;
     assert(!ChmPoolP::imports(p,3));
+    CvPlot mine;mine.owner=0;mine.resource=3;GC.impInfo[5].trade=true;
+    assert(ChmPoolP::plotYield(mine,0,5,YIELD_PRODUCTION)==2 && ChmPoolP::plotYield(mine,0,5,YIELD_GOLD)==2 && !ChmPoolP::plotYield(mine,0,NO_IMPROVEMENT,YIELD_GOLD));
     givePool(p,ChmPoolP::HomeRule);
     assert(ChmPoolP::researchCost(0,10000,5,5)==10500);
     assert(ChmPoolP::researchCost(0,10000,5,20)==11000);

@@ -75,20 +75,22 @@ namespace ChmPoolSG
             p.GetPlayerPolicies()->IsPolicyBranchUnlocked((PolicyBranchTypes)i)) ++n;
         return n;
     }
-    CvCity* smallest(CvPlayer& p,bool newest) {
+    // The city acquired last is the newest. On the same turn the later city has the higher ID.
+    bool newer(const CvCity* c,const CvCity* other) {
+        return c->getGameTurnAcquired()>other->getGameTurnAcquired() ||
+               (c->getGameTurnAcquired()==other->getGameTurnAcquired() && c->GetID()>other->GetID());
+    }
+    CvCity* newest(CvPlayer& p) {
         CvCity* best=NULL;int it;
-        for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it)) {
-            const int tie=newest?-c->getGameTurnAcquired():c->getGameTurnFounded();
-            const int old=best?(newest?-best->getGameTurnAcquired():best->getGameTurnFounded()):0;
-            if(!best || c->getPopulation()<best->getPopulation() || (c->getPopulation()==best->getPopulation() && (tie<old || (tie==old && c->GetID()<best->GetID()))))best=c;
-        }
+        for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it))if(!best || newer(c,best))best=c;
         return best;
     }
     void Pick(CvPlayer& p,Owned& s,int) {
         int gold=0,culture=0,research=0,it;
         switch(s.card) {
-        case Lunch:case SmallCity:case Flat:case Pantry:case Bags:case Quiet:case Fallow:case Boundary:
-        case Siege:case Lumber:case Empty:case Roads:s.charges=1;break;
+        case Lunch:case SmallCity:case Pantry:case Quiet:case Fallow:case Boundary:
+        case Siege:case Empty:case Roads:s.charges=1;break;
+        case PalaceFocus:s.aux=p.GetCurrentEra()+1;break;
         case Payroll:gold=20;p.changeBaseFreeUnits(2);break;
         case Stamps:case Supply:gold=15;break;
         case Salvage:gold=50;break;
@@ -114,7 +116,7 @@ namespace ChmPoolSG
         case Inventory:{
             int food=0;
             for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it))food+=c->getFood();
-            cash(p,std::min(amount(120),std::max(amount(30),food/2)));break;}
+            cash(p,std::min(amount(120),std::max(amount(50),food/2)));break;}
         case Issues:p.changeJONSCulture(std::max(amount(24),branches(p)*amount(12)));break;
         case Shelter:for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it))c->changeDamage(-10);break;
         case Medals:{
@@ -145,11 +147,18 @@ namespace ChmPoolSG
     }
     void OnCapital(CvPlayer& p) {
         CvCity* cap=p.getCapitalCity();if(!cap)return;
-        const int food[]={Lunch,Pantry,Quiet,Fallow};const int foods[]={15,12,12,10};
+        const int food[]={Lunch,Pantry,Quiet,Fallow};const int foods[]={15,20,12,10};
         for(int i=0;i<4;++i){Owned* s=held(p.GetID(),food[i]);if(s && s->charges){s->charges=0;cap->changeFood(amount(foods[i]));}}
-        const int production[]={Flat,Bags,Siege,Lumber,Empty,Roads};const int values[]={12,15,18,15,15,10};
-        for(int i=0;i<6;++i){Owned* s=held(p.GetID(),production[i]);if(s && s->charges){s->charges=0;ChmCities::GrantProduction(*cap,amount(values[i]));}}
-        Owned* s=held(p.GetID(),SmallCity);if(s && s->charges){s->charges=0;smallest(p,true)->changePopulation(1);}
+        const int production[]={Siege,Empty,Roads};const int values[]={18,15,10};
+        for(int i=0;i<3;++i){Owned* s=held(p.GetID(),production[i]);if(s && s->charges){s->charges=0;ChmCities::GrantProduction(*cap,amount(values[i]));}}
+        // S75: up to 3 cities below 3 Population each gain 1, smallest first, then newest.
+        Owned* s=held(p.GetID(),SmallCity);if(s && s->charges){s->charges=0;std::vector<CvCity*> grown;
+            for(int n=0;n<3;++n){CvCity* best=NULL;int it;
+                for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it)){
+                    if(c->getPopulation()>=3 || std::find(grown.begin(),grown.end(),c)!=grown.end())continue;
+                    if(!best || c->getPopulation()<best->getPopulation() || (c->getPopulation()==best->getPopulation() && newer(c,best)))best=c;}
+                if(!best)break;grown.push_back(best);}
+            for(size_t i=0;i<grown.size();++i)grown[i]->changePopulation(1);}
         s=held(p.GetID(),Boundary);if(s && s->charges){s->charges=0;cap->ChangeJONSCultureStored(amount(10));}
         for(int i=0;i<MAX_MAJOR_CIVS;++i)for(int j=0;j<2;++j){
             Owned* d=held(i,j?PeaceTreaty:Meet);if(!d)continue;

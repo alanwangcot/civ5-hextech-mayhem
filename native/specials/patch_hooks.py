@@ -1,12 +1,15 @@
 """Player-scoped BNW unique permissions and normal building-class prerequisites."""
 
 def apply(edit):
-    for f in ("CvPlayer.cpp", "CvCity.cpp"):
+    for f in ("CvPlayer.cpp", "CvCity.cpp", "CvUnit.cpp"):
         line = '#include "CvGameCoreDLLPCH.h"'
         edit(f, line, line + '\n#include "specials/CHMSpecials.h"')
 
-    old = "if(eThisPlayersUnitType != eUnit)"
-    edit("CvPlayer.cpp", old, "if(eThisPlayersUnitType != eUnit && !ChmSpecials::CanBorrowUnit(*this,eUnit))")
+    # After G34's replacement from the expansion hooks.
+    old = "eThisPlayersUnitType=(UnitTypes)ChmSilverGold::ReplaceUnit(*this,eThisPlayersUnitType);"
+    edit("CvPlayer.cpp", old, old + "\n\teThisPlayersUnitType=(UnitTypes)ChmSpecials::ReplaceUnit(*this,eThisPlayersUnitType);")
+    old = "eUpgradeUnitType = (UnitTypes) ChmSilverGold::ReplaceUnit(GET_PLAYER(getOwner()),kCiv.getCivilizationUnits(iI));"
+    edit("CvUnit.cpp", old, old + "\n\t\teUpgradeUnitType = (UnitTypes) ChmSpecials::ReplaceUnit(GET_PLAYER(getOwner()),eUpgradeUnitType);")
     old = "if(getCivilizationInfo().getCivilizationBuildings(eBuildingClass) != eBuilding)"
     edit("CvPlayer.cpp", old, "if(getCivilizationInfo().getCivilizationBuildings(eBuildingClass) != eBuilding && "
          "!ChmSpecials::CanBorrowBuilding(*this,eBuilding))")

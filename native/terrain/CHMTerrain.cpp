@@ -30,7 +30,7 @@ namespace ChmTerrain
     void Pick(CvPlayer& player,Owned& item)
     {
         switch(item.card) {
-        case Poetry: player.changeJONSCulture(value(item,"Culture")); break;
+        case Poetry: break;
         case Hills: player.DoUpdateHappiness(); break;
         case Petra: ChmEffects::BanWonder(player,"BUILDING_PETRA"); break;
         case Forestry: item.aux=value(item,"Forests"); break;
@@ -43,38 +43,49 @@ namespace ChmTerrain
         player.updateYield();
     }
 
-    static void resourceSites(const CvCity& city,int radius,ResourceTypes type,bool landOnly,std::set<int>& plots)
+    static void luxurySites(const std::vector<int>& area,ResourceTypes type,std::vector<int>& sites)
     {
-        for(int dx=-radius;dx<=radius;++dx)
-            for(int dy=-radius;dy<=radius;++dy) {
-                CvPlot* plot=plotXYWithRangeCheck(city.getX(),city.getY(),dx,dy,radius);
-                if(plot && !plot->isCity() && (!landOnly || !plot->isWater()) && !plot->isImpassable() &&
-                   (plot->getOwner()==NO_PLAYER || plot->getOwner()==city.getOwner()) &&
-                   plot->getImprovementType()==NO_IMPROVEMENT && plot->canHaveResource(type))
-                    plots.insert(plot->GetPlotIndex());
-            }
+        sites.clear();
+        for(size_t i=0;i<area.size();++i) {
+            const CvPlot* plot=GC.getMap().plotByIndexUnchecked(area[i]);
+            if(!plot->isCity() && !plot->isImpassable() && plot->getImprovementType()==NO_IMPROVEMENT &&
+               plot->canHaveResource(type))
+                sites.push_back(area[i]);
+        }
     }
 
-    bool CityLuxury(const CvCity& city,int exclude,int radius,bool place,int& resource)
+    void PlaceLuxuries(CvPlayer& player,int count,int exclude)
     {
-        std::vector<int> types;
-        for(int i=0;i<GC.getNumResourceInfos();++i) {
-            ResourceTypes type=(ResourceTypes)i;
-            if(i==exclude || GC.getResourceInfo(type)->getResourceUsage()!=RESOURCEUSAGE_LUXURY) continue;
-            std::set<int> sites;
-            resourceSites(city,radius,type,false,sites);
-            if(sites.empty()) continue;
-            if(!place) return true;
-            types.push_back(i);
+        // The player's own tiles come first; unclaimed tiles 4 from one of their cities are the fallback.
+        std::vector<int> own,ring;
+        for(int i=0;i<GC.getMap().numPlots();++i) {
+            CvPlot* plot=GC.getMap().plotByIndexUnchecked(i);
+            if(plot->getOwner()==player.GetID()) { own.push_back(i); continue; }
+            if(plot->getOwner()!=NO_PLAYER) continue;
+            int iter;
+            for(CvCity* city=player.firstCity(&iter);city;city=player.nextCity(&iter))
+                if(plotDistance(city->getX(),city->getY(),plot->getX(),plot->getY())==4) { ring.push_back(i); break; }
         }
-        if(types.empty()) return false;
-        resource=types[ChmEffects::Random(city.getOwner(),(int)types.size(),"CHM diplomatic luxury")];
-        std::set<int> sites;
-        resourceSites(city,radius,(ResourceTypes)resource,false,sites);
-        std::set<int>::iterator chosen=sites.begin();
-        std::advance(chosen,ChmEffects::Random(city.getOwner(),(int)sites.size(),"CHM diplomatic luxury site"));
-        GC.getMap().plotByIndexUnchecked(*chosen)->setResourceType((ResourceTypes)resource,1);
-        return true;
+        std::vector<int> placed(1,exclude),types,sites;
+        for(int n=0;n<count;++n) {
+            const std::vector<int>* area=&own;
+            types.clear();
+            for(int pass=0;pass<2 && types.empty();++pass) {
+                area=pass ? &ring : &own;
+                for(int r=0;r<GC.getNumResourceInfos();++r) {
+                    if(GC.getResourceInfo((ResourceTypes)r)->getResourceUsage()!=RESOURCEUSAGE_LUXURY ||
+                       std::find(placed.begin(),placed.end(),r)!=placed.end()) continue;
+                    luxurySites(*area,(ResourceTypes)r,sites);
+                    if(!sites.empty()) types.push_back(r);
+                }
+            }
+            if(types.empty()) return;
+            const int type=types[ChmEffects::Random(player.GetID(),(int)types.size(),"CHM Treasure Trove")];
+            luxurySites(*area,(ResourceTypes)type,sites);
+            GC.getMap().plotByIndexUnchecked(sites[ChmEffects::Random(player.GetID(),(int)sites.size(),"CHM Treasure Trove site")])
+                ->setResourceType((ResourceTypes)type,1);
+            placed.push_back(type);
+        }
     }
 
     static void scatterSalt(CvPlayer& player)
@@ -150,6 +161,13 @@ namespace ChmTerrain
                improvement!=GC.getInfoTypeForString("IMPROVEMENT_BARBARIAN_CAMP");
     }
 
+    // S24 pays on tiles the capital claimed, including its own center.
+    static bool capitalTile(const CvPlot& plot,int owner)
+    {
+        const CvCity* capital=GET_PLAYER((PlayerTypes)owner).getCapitalCity();
+        return capital && const_cast<CvPlot&>(plot).GetCityPurchaseID()==capital->GetID();
+    }
+
     static int petraBonus(const Owned& item,const CvPlot& plot,int feature,int yield)
     {
         if(plot.getTerrainType()==GC.getInfoTypeForString("TERRAIN_DESERT") &&
@@ -160,15 +178,14 @@ namespace ChmTerrain
 
     static bool waterway(const CvPlot& plot)
     {
-        return (!plot.isWater() && plot.isRiver()) || plot.isLake() ||
-               plot.getTerrainType()==GC.getInfoTypeForString("TERRAIN_COAST");
+        return !plot.isWater() && plot.isRiver();
     }
 
     int CityCenterYield(const CvPlot& plot,int owner,int yield)
     {
         const Owned* petra=GC.getGame().GetChmEffects().Find(owner,Petra);
         int result=petra ? petraBonus(*petra,plot,plot.getFeatureType(),yield) : 0;
-        if(yield==YIELD_GOLD && plot.getRouteType()!=NO_ROUTE && !plot.IsRoutePillaged()) {
+        if(yield==YIELD_GOLD && plot.getRouteType()!=NO_ROUTE && !plot.IsRoutePillaged() && capitalTile(plot,owner)) {
             const Owned* roads=GC.getGame().GetChmEffects().Find(owner,Roads);
             if(roads) result+=value(*roads,"PlotYield");
         }
@@ -203,6 +220,7 @@ namespace ChmTerrain
             switch(item.card) {
             case Forage: case Poetry: case Forestry:
                 if(yield!=(item.card==Forage ? YIELD_GOLD : item.card==Poetry ? YIELD_CULTURE : YIELD_PRODUCTION)) break;
+                if(item.card==Forage && developedImprovement(improvement)) break;
                 if(feature==GC.getInfoTypeForString("FEATURE_FOREST") ||
                    (item.card!=Forestry && feature==GC.getInfoTypeForString("FEATURE_JUNGLE"))) result+=value(item,"PlotYield");
                 break;
@@ -213,7 +231,7 @@ namespace ChmTerrain
                         const CvPlot* adjacent=plotDirection(plot.getX(),plot.getY(),(DirectionTypes)d);
                         if(adjacent && adjacent->getImprovementType()==improvement && !adjacent->IsImprovementPillaged()) ++farms;
                     }
-                    result+=farms*value(item,"PlotYield");
+                    result+=farms/2*value(item,"PlotYield");
                 }
                 break;
             case Pastures:
@@ -221,17 +239,17 @@ namespace ChmTerrain
                    improvement==GC.getInfoTypeForString("IMPROVEMENT_CAMP"))) result+=value(item,yield==YIELD_GOLD ? "PlotGold" : "PlotYield");
                 break;
             case Roads:
-                if(yield==YIELD_GOLD && route!=NO_ROUTE) result+=value(item,"PlotYield");
+                if(yield==YIELD_GOLD && route!=NO_ROUTE && capitalTile(plot,owner)) result+=value(item,"PlotYield");
                 break;
             case Hills:
-                if(yield==YIELD_FOOD && plot.isHills() && developedImprovement(improvement)) result+=value(item,"PlotYield");
+                if(yield==YIELD_FOOD && plot.isHills() && improvement==GC.getInfoTypeForString("IMPROVEMENT_FARM")) result+=value(item,"PlotYield");
                 break;
             case Petra:
                 result+=petraBonus(item,plot,feature,yield);
                 break;
             case Workers:
-                if(yield==YIELD_PRODUCTION && (improvement==GC.getInfoTypeForString("IMPROVEMENT_FARM") ||
-                   improvement==GC.getInfoTypeForString("IMPROVEMENT_MINE") || improvement==GC.getInfoTypeForString("IMPROVEMENT_QUARRY")))
+                if(yield==YIELD_PRODUCTION && (improvement==GC.getInfoTypeForString("IMPROVEMENT_MINE") ||
+                   improvement==GC.getInfoTypeForString("IMPROVEMENT_QUARRY")))
                     result+=value(item,"PlotYield");
                 break;
             case Waterways:
@@ -257,7 +275,7 @@ namespace ChmTerrain
             item.cityCredits.clear();
             changed=true;
         }
-        // Old S14 plot bonuses could belong to a different player by now.
+        // Old G144 (ID 14) plot bonuses could belong to a different player by now.
         if(changed) GC.getMap().updateYield();
     }
 }

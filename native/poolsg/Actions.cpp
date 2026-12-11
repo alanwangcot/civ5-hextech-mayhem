@@ -12,13 +12,15 @@ namespace ChmPoolSG
             if(clear){best=pl;closest=d;if(!d)break;}}
         return best;
     }
-    // G138 Corvée: a city of at least 4 Population gives one up for Production.
+    // G82: up to 3 withdrawals a turn, each costing 15% of the unit's base Combat Strength in Gold.
+    static int withdrawCost(const CvUnit& u) {return std::max(1,u.getUnitInfo().GetCombat()*15/100);}
+    // S131 Corvée: a city of at least 4 Population gives one up for Production.
     static bool levyable(const CvCity& c) {return c.getPopulation()>=4 && !c.IsRazing();}
     static void levy(CvCity& c) {ChmCities::GrantProduction(c,amount(30)+amount(5)*c.getPopulation());c.changePopulation(-1,true);}
     int Remaining(CvPlayer& p,int k) {
         Owned* s=held(p.GetID(),k);if(!s)return 0;
         switch(k){
-        case Withdraw:return s->lastTurn!=now();
+        case Withdraw:return s->lastTurn!=now()?3:std::max(0,3-s->charges);
         case Swap:return s->charges>0? s->charges:0;
         case Masters:return s->charges;
         case Relocate:return s->lastTurn<0 || now()-s->lastTurn>=amount(15);
@@ -44,7 +46,7 @@ namespace ChmPoolSG
     bool CanUse(CvPlayer& p,int k,int t,int o) {
         Owned* s=held(p.GetID(),k);if(!s || Remaining(p,k)<=0)return false;
         if(k==Withdraw){CvUnit* u=p.getUnit(t);return u && landArmy(*u) && u->getUnitInfo().GetNukeDamageLevel()<0 &&
-            u->GetCurrHitPoints()<=30 && p.GetTreasury()->GetGold()>=amount(25) && retreat(p,*u)!=NULL;}
+            u->GetCurrHitPoints()<=30 && p.GetTreasury()->GetGold()>=withdrawCost(*u) && retreat(p,*u)!=NULL;}
         if(k==Swap){
             if(t==-1 && o==1)return !s->usedTargets.empty() && s->charges==3;
             return markable(p,t) && !seen(s->usedTargets,t) && (s->usedTargets.size()<3 || s->charges==3);
@@ -61,7 +63,8 @@ namespace ChmPoolSG
     bool Use(CvPlayer& p,int k,int t,int o) {
         if(!CanUse(p,k,t,o))return false;
         Owned* s=held(p.GetID(),k);
-        if(k==Withdraw){CvUnit* u=p.getUnit(t);CvPlot* dest=retreat(p,*u);cash(p,-amount(25));s->lastTurn=now();
+        if(k==Withdraw){CvUnit* u=p.getUnit(t);CvPlot* dest=retreat(p,*u);cash(p,-withdrawCost(*u));
+            if(s->lastTurn!=now()){s->lastTurn=now();s->charges=0;}++s->charges;
             u->ClearMissionQueue();u->SetActivityType(ACTIVITY_AWAKE);u->setXY(dest->getX(),dest->getY(),false,true,false);u->finishMoves();}
         else if(k==Swap){
             if(s->charges==3){std::vector<int> old=s->usedTargets;s->usedTargets.clear();
@@ -93,7 +96,7 @@ namespace ChmPoolSG
     void AutoUse(CvPlayer& p) {
         if(CanUse(p,Masters,-1,1))Use(p,Masters,-1,1);
         if(Remaining(p,Withdraw)){int it;for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it))
-            if(u->GetCurrHitPoints()<=20 && CanUse(p,Withdraw,u->GetID(),0)){Use(p,Withdraw,u->GetID(),0);break;}}
+            if(u->GetCurrHitPoints()<=20 && CanUse(p,Withdraw,u->GetID(),0))Use(p,Withdraw,u->GetID(),0);}
         if(Remaining(p,Swap)){
             int it;for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it))for(int i=1;i<NUM_CITY_PLOTS;++i){CvPlot* pl=c->GetCityCitizens()->GetCityPlotFromIndex(i);
                 if(pl && c->GetCityCitizens()->IsWorkingPlot(pl) && pl->getYield(YIELD_FOOD)>=pl->getYield(YIELD_PRODUCTION)+3 &&

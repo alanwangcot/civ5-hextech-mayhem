@@ -88,7 +88,7 @@ int cityYield(const CvCity& c,int y) {
         if(!cap && gold && p.IsCapitalConnectedToCity(const_cast<CvCity*>(&c))) n+=c.getPopulation();
     }
     if(cult && has(owner,Numbers) && inTopThree(c)) n+=c.getPopulation()/3;
-    if(cap && (sci || prod) && has(owner,Finish)) n+=(sci?6:4)*p.GetPlayerPolicies()->GetNumPolicyBranchesFinished();
+    if((sci || prod || cult) && has(owner,Finish)) n+=2*p.GetPlayerPolicies()->GetNumPolicyBranchesFinished();
     if(has(owner,Franchise)) {
         const char* cls=gold?"BUILDINGCLASS_MARKET":"BUILDINGCLASS_BANK";
         if((gold || prod) && hasClass(c,cls)) n+=(gold?2:1)*std::min(5,countBuilding(p,cls));
@@ -170,6 +170,11 @@ int plotYield(const CvPlot& t,int owner,int improvement,int y) {
     }
     if((y==YIELD_SCIENCE || y==YIELD_PRODUCTION) && has(owner,OuterRing)) {
         CvCity* c=t.getWorkingCity();if(c && c->getOwner()==owner && distance(t,*c->plot())==3) ++n;
+    }
+    if((y==YIELD_PRODUCTION || y==YIELD_GOLD) && improvement!=NO_IMPROVEMENT && has(owner,Imports)) {
+        const int r=t.getResourceType(GET_PLAYER((PlayerTypes)owner).getTeam());
+        if(r!=NO_RESOURCE && GC.getResourceInfo((ResourceTypes)r)->getResourceUsage()==RESOURCEUSAGE_STRATEGIC &&
+           GC.getImprovementInfo((ImprovementTypes)improvement)->IsImprovementResourceTrade(r)) n+=2;
     }
     if(y==YIELD_FOOD && has(owner,Breadwinner)) {
         CvCity* capital=t.getWorkingCity();

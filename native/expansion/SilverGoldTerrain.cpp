@@ -5,12 +5,12 @@
 #include <set>
 
 namespace ChmSilverGold {
-    static bool openPlot(const CvPlayer& p,const CvPlot& pl) {
+    static bool openPlot(const CvPlayer& p,const CvPlot& pl,bool replaceImprovement) {
         return !pl.isCity() && !pl.isImpassable() && !pl.isMountain() && (pl.getOwner()==p.GetID() || pl.getOwner()==NO_PLAYER) &&
-            pl.getResourceType(NO_TEAM)==NO_RESOURCE && pl.getImprovementType()==NO_IMPROVEMENT;
+            pl.getResourceType(NO_TEAM)==NO_RESOURCE && (replaceImprovement || pl.getImprovementType()==NO_IMPROVEMENT);
     }
     static bool eligibleSite(const CvPlayer& p,const CvPlot& pl,int card) {
-        if(!openPlot(p,pl)) return false;
+        if(!openPlot(p,pl,card==Polder)) return false;
         const FeatureTypes feat=pl.getFeatureType();
         if(card==Banana) return pl.getOwner()==p.GetID() && feat==type("FEATURE_JUNGLE") && pl.canHaveResource((ResourceTypes)type("RESOURCE_BANANA"));
         if(card==Fish) return pl.isWater() && !pl.isLake() && pl.canHaveResource((ResourceTypes)type("RESOURCE_FISH"));
@@ -59,22 +59,23 @@ namespace ChmSilverGold {
             } else if(card==Hills) {
                 pl->setPlotType(PLOT_HILLS);
                 pl->setImprovementType((ImprovementTypes)type("IMPROVEMENT_MINE"),p.GetID());
-            } else pl->setFeatureType((FeatureTypes)type(card==Jungle ? "FEATURE_JUNGLE" : card==Oasis ? "FEATURE_OASIS" : "FEATURE_MARSH"));
+            } else {
+                pl->setFeatureType((FeatureTypes)type(card==Jungle ? "FEATURE_JUNGLE" : card==Oasis ? "FEATURE_OASIS" : "FEATURE_MARSH"));
+                if(card==Polder) pl->setImprovementType((ImprovementTypes)type("IMPROVEMENT_POLDER"),p.GetID());
+            }
         }
     }
     int PlotYield(const CvPlot& pl,int owner,int feat,int imp,int y) {
         if(owner<0 || owner>=MAX_MAJOR_CIVS) return 0;
         int result=0;CvPlayer& p=GET_PLAYER((PlayerTypes)owner);
         // Check ownership before the type-name lookups: this runs for every plot yield.
-        if((y==YIELD_FOOD || y==YIELD_GOLD) && (held(owner,Reed) || held(owner,Polder)) && feat==type("FEATURE_MARSH"))
-            result+=(held(owner,Reed)?1:0)+(held(owner,Polder)?1:0);
+        if((y==YIELD_FOOD || y==YIELD_GOLD) && held(owner,Reed) && feat==type("FEATURE_MARSH")) ++result;
+        if((y==YIELD_FOOD || y==YIELD_GOLD) && held(owner,Polder) && imp==type("IMPROVEMENT_POLDER")) ++result;
         if(y==YIELD_FOOD && held(owner,Lake) && pl.isLake()) result+=tech(p,"TECH_CIVIL_SERVICE")?2:1;
         if(y==YIELD_CULTURE && held(owner,Quarry) && imp==type("IMPROVEMENT_QUARRY")) ++result;
         if(y==YIELD_GOLD && held(owner,Banana) && pl.getResourceType(p.getTeam())==type("RESOURCE_BANANA")) ++result;
         if(y==YIELD_GOLD && held(owner,Spice) && imp==type("IMPROVEMENT_PLANTATION")) ++result;
-        if(y==YIELD_SCIENCE && held(owner,Lighthouse) && pl.isWater() && !pl.isLake() && pl.getTerrainType()==type("TERRAIN_COAST")) {
-            CvCity* city=pl.getWorkingCity();if(city && city->getOwner()==owner && hasBuilding(*city,"BUILDINGCLASS_LIGHTHOUSE")) ++result;
-        }
+        if(y==YIELD_SCIENCE && held(owner,Lighthouse) && pl.isWater() && imp!=NO_IMPROVEMENT) ++result; // Built by Work Boats.
         if(held(owner,Tundra) && !pl.isMountain() && !pl.isCity() && feat!=type("FEATURE_FOREST") && pl.getTerrainType()==type("TERRAIN_TUNDRA"))
             if(y==(pl.isHills()?YIELD_PRODUCTION:YIELD_FOOD)) ++result;
         if((y==YIELD_FOOD || y==YIELD_GOLD || y==YIELD_PRODUCTION || y==YIELD_CULTURE) && held(owner,Oasis) && feat==type("FEATURE_OASIS")) ++result;

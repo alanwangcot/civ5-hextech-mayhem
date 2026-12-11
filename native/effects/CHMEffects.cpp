@@ -112,6 +112,12 @@ namespace ChmEffects
         return player.getCivilizationInfo().getCivilizationUnits(GC.getInfoTypeForString(unitClass));
     }
 
+    void QueueReward(CvPlayer& player, int card, const char* unitClass)
+    {
+        GrantScope grant(card);
+        QueueClass(player,unitClass);
+    }
+
     void QueueClass(CvPlayer& player, const char* unitClass, const char* promotion)
     {
         QueueType(player, CivilizationUnit(player,unitClass),
@@ -131,6 +137,55 @@ namespace ChmEffects
             }
             if(item.card==73) owner.changeImprovementYieldChange((ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_TERRACE_FARM"),YIELD_PRODUCTION,-1);
             if(item.card==64) BanWonder(owner,"BUILDING_PETRA");
+        }
+        GC.getMap().updateYield();
+    }
+
+    void MigrateAuditRetunes()
+    {
+        // Rules 15: G12 changed from +2 Gold on Mines to +1 Gold on Mines and Quarries.
+        // G95 (card 495) counts eras from the load for holders that picked it earlier.
+        // G77 (card 477) holders that used it once may use it again after its cooldown.
+        // G24 and P16 units carry the promotions those cards now grant. S29 and G04 become repeatable; P30 loses its city choice.
+        // G23 places its luxuries without invitations. P32 holders gain the Great Wall's border obstacle and Walls.
+        std::vector<Owned>& cards=GameState().owned;
+        for(size_t i=0;i<cards.size();++i) {
+            if(cards[i].card==495 && !cards[i].aux) cards[i].aux=GET_PLAYER((PlayerTypes)cards[i].player).GetCurrentEra()+1;
+            if(cards[i].card==477) cards[i].charges=1; // G77 is now a repeatable ability.
+            if(cards[i].card==29) {
+                // S29 now keeps up to 3 beacons: the old one moves into the list.
+                if(cards[i].target>=0) cards[i].usedTargets.push_back(cards[i].target);
+                cards[i].target=-1;
+                cards[i].charges+=Value(29,"Beacons",cards[i].stage)-1;
+            }
+            if(cards[i].card==34) cards[i].charges=1; // G04 can move its city after the cooldown.
+            if(cards[i].card==152) {
+                GET_PLAYER((PlayerTypes)cards[i].player).changeBorderObstacleCount(1);
+                cards[i].aux=1; // Walls in the capital at the next turn start.
+                cards[i].usedTargets.clear();
+            }
+            if(cards[i].card==90) cards[i].charges=0; // P30 no longer has a city to choose.
+            if(cards[i].card==53) {
+                // G23 now places 3 luxuries by itself: old holders receive the ones they never placed at their next turn.
+                cards[i].charges=0;
+                cards[i].aux=std::max(0,Value(53,"Luxuries",cards[i].stage)-(int)cards[i].usedTargets.size()/2);
+            }
+            if(cards[i].card==54 || cards[i].card==76) {
+                // G24 marks its units with a promotion. P16 grants Logistics instead of an unnamed second attack.
+                const PromotionTypes second=(PromotionTypes)GC.getInfoTypeForString("PROMOTION_SECOND_ATTACK");
+                const PromotionTypes logistics=(PromotionTypes)GC.getInfoTypeForString("PROMOTION_LOGISTICS");
+                CvPlayer& owner=GET_PLAYER((PlayerTypes)cards[i].player);
+                for(size_t n=0;n<cards[i].usedTargets.size();++n) {
+                    CvUnit* unit=owner.getUnit(cards[i].usedTargets[n]);
+                    if(!unit) continue;
+                    if(cards[i].card==54) unit->setHasPromotion((PromotionTypes)GC.getInfoTypeForString("PROMOTION_CHM_GLASS_CANNON"),true);
+                    else if(!unit->isHasPromotion(logistics)) {unit->setHasPromotion(second,false);unit->setHasPromotion(logistics,true);}
+                }
+            }
+            if(cards[i].card!=Mines) continue;
+            CvPlayer& owner=GET_PLAYER((PlayerTypes)cards[i].player);
+            owner.changeImprovementYieldChange((ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_MINE"),YIELD_GOLD,-1);
+            owner.changeImprovementYieldChange((ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_QUARRY"),YIELD_GOLD,1);
         }
         GC.getMap().updateYield();
     }
@@ -216,6 +271,7 @@ namespace ChmEffects
         CvUnit* unit = player.initUnit(type, plot->getX(), plot->getY(), trade ? UNITAI_TRADE_UNIT : NO_UNITAI,
                                        NO_DIRECTION, !trade);
         if (!unit) return false;
+        ChmPoolP::freeUnit(*unit);
         if(grant.experience) { unit->changeExperience(grant.experience); unit->testPromotionReady(); }
         if (grant.promotion != NO_PROMOTION)
             unit->setHasPromotion((PromotionTypes)grant.promotion, true);
@@ -308,6 +364,8 @@ namespace ChmEffects
         case Mines:
             player.changeImprovementYieldChange((ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_MINE"),
                                                 YIELD_GOLD, Value(card, "Gold", stage));
+            player.changeImprovementYieldChange((ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_QUARRY"),
+                                                YIELD_GOLD, Value(card, "Gold", stage));
             break;
         case Engineer: QueueClass(player, "UNITCLASS_ENGINEER"); break;
         case ChmAtlantis::Card: player.updateYield(); ChmAtlantis::Refresh(player); break;
@@ -343,14 +401,15 @@ namespace ChmEffects
         if(ChmPoolSG::Implemented(card)) return ChmPoolSG::Remaining(player,card);
         if(ChmTerrain::Implemented(card)) return 0;
         if(card==ChmSpecials::BarbarianCamp && item) return ChmSpecials::CampCooldown(*item)==0 ? item->charges : 0;
-        if(card==77 && item && item->usedTargets.size()==1 && !player.getCity(item->usedTargets[0]))
-            return Value(card,"Cities",item->stage);
+        if(card==477 && item) return ChmConcept::DuelCooldown(*item)==0 ? item->charges : 0;
+        if((card==29 || card==34) && item) return ChmCities::Cooldown(*item)==0 ? item->charges : 0;
+        if(card==77 && item && (item->usedTargets.size()==2 || (item->usedTargets.size()==1 && !player.getCity(item->usedTargets[0]))))
+            return item->usedTargets.size()==2 && ChmCities::Cooldown(*item)>0 ? 0 : Value(card,"Cities",item->stage);
         return item ? item->charges : 0;
     }
 
     bool CanUse(CvPlayer& player, int card, int target, int option)
     {
-        if (card==53 && ChmSpecials::IsGiftReply(option)) return ChmSpecials::CanReply(player,target,option);
         Owned* item = GameState().Find(player.GetID(), card);
         if (!item || ChmTerrain::Implemented(card))
             return false;
@@ -394,7 +453,6 @@ namespace ChmEffects
 
     bool Use(CvPlayer& player, int card, int target, int option)
     {
-        if (card==53 && ChmSpecials::IsGiftReply(option)) return ChmSpecials::Reply(player,target,option);
         if (!CanUse(player, card, target, option)) return false;
         Owned& item = *GameState().Find(player.GetID(), card);
         if(ChmPoolSG::Implemented(card)) return ChmPoolSG::Use(player,card,target,option);

@@ -85,18 +85,6 @@ static void goldReviewPersistence() {
     assert(GC.game.effects.Find(0,34)->cityCredits.empty() && !Remaining(p,49) && Remaining(p,54)==2);
     assert(ChmEconomy::PlotPrice(p.id,100,&city)==80);
 
-    reset();
-    const int salt=type("RESOURCE_SALT"),spice=type("RESOURCE_SPICES"),iron=type("RESOURCE_IRON");
-    const int plain=type("TERRAIN_PLAINS");
-    for(int res:{salt,spice}) {GC.resInfo[res].usage=RESOURCEUSAGE_LUXURY;GC.resInfo[res].terrains.insert(plain);}
-    found(p,81,10);pick(p,53,0);
-    GC.map.plots[8].terrain=plain;GC.map.plots[8].resource=iron;
-    assert(!CanUse(p,53,81,-1) && !Use(p,53,81,-1) && Remaining(p,53)==2);
-    GC.map.plots[9].terrain=plain;GC.map.plots[11].terrain=plain;
-    assert(Use(p,53,81,-1) && Remaining(p,53)==1);
-    reload();assert(Use(p,53,81,-1) && !Remaining(p,53));
-    assert(GC.map.plots[8].resource==iron && GC.map.plots[9].resource!=GC.map.plots[11].resource);
-
     reset();found(p,82,12);
     int ranged=type("UNITCLASS_ARCHER");GC.unitInfo[ranged].ranged=8;
     pick(p,54,0);

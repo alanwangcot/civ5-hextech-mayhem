@@ -11,14 +11,15 @@
 
 using ChmEffects::Owned;
 typedef int BuildingClassTypes,BuildingTypes,PlayerTypes,BeliefTypes,ReligionTypes;
-const int RELIGION_PANTHEON=0,DOMAIN_LAND=0,DOMAIN_SEA=1,MAX_MAJOR_CIVS=2,NUM_DIRECTION_TYPES=6,NO_ROUTE=-1;
+const int RELIGION_PANTHEON=0,DOMAIN_LAND=0,DOMAIN_SEA=1,MAX_MAJOR_CIVS=2,MAX_CIV_PLAYERS=3,NUM_DIRECTION_TYPES=6,NO_ROUTE=-1;
 const int YIELD_PRODUCTION=1,YIELD_GOLD=2,YIELD_SCIENCE=3,YIELD_CULTURE=4;
 typedef int DirectionTypes;
 typedef unsigned int uint;
 struct CvPlot {
     int owner;
     CvCity* city=NULL;
-    bool lake=false;
+    bool lake=false,river=false;
+    bool isRiver() const {return river;}
     int getOwner() const {return owner;}
     int getTeam() const {return owner;}
     CvCity* getPlotCity() const {return city;}
@@ -43,7 +44,7 @@ struct Team {
     bool isAtWar(int) const {return war;}
     bool isHasMet(int) const {return met;}
 };
-static Team teams[2];
+static Team teams[3];
 static Team& GET_TEAM(int id) {return teams[id];}
 struct Buildings {
     std::set<int> founded;
@@ -54,19 +55,17 @@ struct Majority {
     int GetReligiousMajority() const {return religion;}
 };
 struct CvCity {
-    int index,x,owner=0,refresh=0,production=0,process=-1,perTurnHundredths=0;
+    int index,x,owner=0,refresh=0,production=0;
     bool connected=false;
     Buildings buildings;
     Majority majority;
+    CvPlot site{0};
+    CvPlot* plot() const {return const_cast<CvPlot*>(&site);}
     int GetID() const {return index;}
     int getX() const {return x;}
     int getY() const {return 0;}
     int getOwner() const {return owner;}
     bool IsRouteToCapitalConnected() const {return connected;}
-    int getProductionProcess() const {return process;}
-    int getCurrentProductionDifferenceTimes100(bool ignoreFood,bool countOverflow) const {
-        assert(ignoreFood && !countOverflow);return perTurnHundredths;
-    }
     const Buildings* GetCityBuildings() const {return &buildings;}
     Majority* GetCityReligions() {return &majority;}
     void UpdateReligion(int) {++refresh;}
@@ -112,7 +111,10 @@ struct CvPlayer {
     int id,refresh=0;
     std::vector<CvCity*> cities;
     std::map<int,int> influence;
-    bool alive=true;
+    bool alive=true,minor=false;int friendship=0;
+    bool isMinorCiv() const {return minor;}
+    CvPlayer* GetMinorCivAI() {return this;}
+    void ChangeFriendshipWithMajor(int,int n) {friendship+=n;}
     CvCityConnections connections;
     std::set<int> connectedByRoad;
     int getTeam() const {return id;}
@@ -130,7 +132,7 @@ struct CvPlayer {
     CvCity* nextCity(int* it) {return ++*it<(int)cities.size() ? cities[*it]:NULL;}
     void UpdateReligion() {++refresh;}
 };
-static CvPlayer players[2]={{0},{1}};
+static CvPlayer players[3]={{0},{1},{2}};
 static CvPlayer& GET_PLAYER(int p) {return players[p];}
 static int plotDistance(int x,int,int a,int) {return std::abs(x-a);}
 struct World {
@@ -206,13 +208,13 @@ int main() {
     assert(inherited.m_Beliefs.choices==std::vector<int>({1,2,11}));
     assert(inheritPantheon(1,3,12).m_Beliefs.choices==std::vector<int>({3,12}));
 
-    give(0,Border);teams[1].war=true;
-    CvPlot neutral{-1},inside{0};CvUnit firstUnit{1,7},secondUnit{1,8};
-    assert(Stops(firstUnit,neutral,inside,false) && Stops(firstUnit,neutral,inside,false));
-    assert(Stops(firstUnit,neutral,inside,true) && !Stops(firstUnit,neutral,inside,true));
-    assert(!Stops(secondUnit,inside,inside,true) && Stops(secondUnit,neutral,inside,true));
-    ++GC.elapsed;assert(Stops(firstUnit,neutral,inside,true));
-    teams[1].war=false;assert(!Stops(secondUnit,neutral,inside,true));
+    // P53 spends its Influence on any met city-state, once.
+    Owned& siam=give(0,Siam);siam.charges=1;players[2].minor=true;teams[0].met=false;
+    assert(!CanUse(players[0],siam,2,0));teams[0].met=true;
+    assert(!CanUse(players[0],siam,1,0) && !CanUse(players[0],siam,2,1) && CanUse(players[0],siam,2,0));
+    players[2].alive=false;assert(!CanUse(players[0],siam,2,0));players[2].alive=true;
+    assert(Use(players[0],siam,2,0) && players[2].friendship==40 && !siam.charges && !CanUse(players[0],siam,2,0));
+    teams[0].met=false;
 
     give(0,Leap);give(0,FaithTour);
     FaithPurchase(west,100);assert(west.production==25 && players[0].influence[1]==0);
@@ -227,6 +229,7 @@ int main() {
     assert(!CenterYield(center,0,YIELD_PRODUCTION));
     neighbors[2]=&lake;
     assert(CenterYield(center,0,YIELD_PRODUCTION)==1 && !CenterYield(center,0,7) && !CenterYield(center,1,YIELD_PRODUCTION));
+    neighbors[2]=NULL;west.site.river=true;assert(CenterYield(center,0,YIELD_PRODUCTION)==1);west.site.river=false;
     Owned& sea=give(0,Harbor);
     players[0].cities={&west,&middle,&east,&distant};
     players[0].connections.routes[{20,10}].m_cRouteState=CvCityConnections::HAS_WATER_ROUTE;
@@ -237,9 +240,7 @@ int main() {
     assert(!LocalResourceWaived(west,circus));
     give(0,Circus);
     assert(LocalResourceWaived(west,circus) && !LocalResourceWaived(west,colosseum));
-    west.process=middle.process=17;west.perTurnHundredths=1199;middle.perTurnHundredths=4650;
-    east.perTurnHundredths=4100;assert(Happiness(players[0])==12);
-    middle.process=-1;west.perTurnHundredths=1200;assert(Happiness(players[0])==3);
+    assert(!CanMaintain(west,GC.getInfoTypeForString("PROCESS_CHM_ENTERTAINMENT")) && CanMaintain(west,3)); // P43 no longer offers it.
     // P55: each sinking by a Turtle Ship credits the holder's nearest city; ties go to the lower city ID.
     Owned& turtle=give(0,Turtle);
     CvUnit ship{0,50,DOMAIN_SEA,18,3},galley{1,60,DOMAIN_SEA},frigate{0,51,DOMAIN_SEA,19,3},embarked{1,61};
@@ -251,5 +252,5 @@ int main() {
     assert(turtleYield(middle,YIELD_PRODUCTION)==4 && turtleYield(middle,YIELD_SCIENCE)==4 && turtleYield(middle,YIELD_CULTURE)==4);
     assert(turtleYield(distant,YIELD_SCIENCE)==2 && !turtleYield(middle,YIELD_GOLD) && !turtleYield(east,YIELD_CULTURE));
     assert(!turtleYield(foreign,YIELD_PRODUCTION));
-    std::puts("P32 borders, P34 sea supply, P41 city center, P42 wonder, P43 happiness, P44/P46 faith, P45 pantheon, P55 turtle kills and P60 power passed.");
+    std::puts("P34 sea supply, P41 city center, P42 wonder, P43 process, P53 influence, P44/P46 faith, P45 pantheon, P55 turtle kills and P60 power passed.");
 }

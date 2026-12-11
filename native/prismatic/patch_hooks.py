@@ -13,15 +13,11 @@ def apply(edit):
     def before(file, line, extra):
         edit(file, line, extra + "\n\t" + line)
 
-    # Travel and border costs, both when BNW previews a step and when it executes it.
+    # Travel costs, both when BNW previews a step and when it executes it.
     after("CvCity.cpp", "int iResult = CreateUnit(eTrainUnit, eTrainAIUnit);",
           "if(iResult!=FFreeList::INVALID_INDEX) ChmPrismatic::Trained(kOwner.getUnit(iResult));")
     edit("CvUnit.cpp", "if(kPlayer.GetPlayerTraits()->IsEmbarkedAllWater())", "if(kPlayer.GetPlayerTraits()->IsEmbarkedAllWater() || "
          "(getDomainType()==DOMAIN_LAND && ChmPrismatic::Has(getOwner(),ChmPrismatic::Wayfinding)))")
-    after("CvUnitMovement.cpp", "bool CvUnitMovement::ConsumesAllMoves(const CvUnit* pUnit, const CvPlot* pFromPlot, const CvPlot* pToPlot)\n{",
-          "if(ChmPrismatic::Stops(*pUnit,*pFromPlot,*pToPlot,false)) return true;")
-    before("CvUnit.cpp", "setXY(targetPlot.getX(), targetPlot.getY(), true, true, bShow && targetPlot.isVisibleToWatchingHuman(), bShow);",
-           "if(pOldPlot && ChmPrismatic::Stops(*this,*pOldPlot,targetPlot,true)) finishMoves();")
     edit("CvUnitMovement.cpp", "iRegularCost += GC.getHILLS_EXTRA_MOVEMENT();",
          "if(pUnit->getDomainType()!=DOMAIN_LAND || !ChmPrismatic::Has(pUnit->getOwner(),ChmPrismatic::Alpine)) "
          "iRegularCost += GC.getHILLS_EXTRA_MOVEMENT();")
@@ -80,14 +76,10 @@ def apply(edit):
                 "return m_iGreatPeopleRateModifier + (ChmPrismatic::Has(GetID(),ChmPrismatic::Masterwork) ? 25 : 0);")
     edit.within("CvPlayer.cpp","int CvPlayer::getGreatScientistRateModifier()","return m_iGreatScientistRateModifier;",
                 "return m_iGreatScientistRateModifier + (ChmPrismatic::Has(GetID(),ChmPrismatic::Academy) ? 50 : 0);")
-    after("CvPlayer.cpp","m_iHappiness += GetHappinessFromTradeRoutes();","m_iHappiness += ChmPrismatic::Happiness(*this);")
     edit.within("CvCity.cpp","bool CvCity::canMaintain(", "VALIDATE_OBJECT", "VALIDATE_OBJECT\n\tif(!ChmPrismatic::CanMaintain(*this,eProcess)) return false;")
     # canConstruct and the Lua production list both ask this before building a Circus.
     edit.within("CvCity.cpp","bool CvCity::IsBuildingLocalResourceValid(", "VALIDATE_OBJECT",
                 "VALIDATE_OBJECT\n\tif(ChmPrismatic::LocalResourceWaived(*this,eBuilding)) return true;")
-    # popOrder has removed the preceding head before startHeadOrder (including an empty one).
-    after("CvCity.cpp","void CvCity::startHeadOrder()\n{",
-          "if(ChmPrismatic::Has(getOwner(),ChmPrismatic::Circus)) GET_PLAYER(getOwner()).DoUpdateHappiness();")
 
     anchor = "kPlayer.ChangeFaith(-iFaithCost);\n\n\t\t\tUnitClassTypes eUnitClass"
     edit("CvCity.cpp",anchor,anchor.replace("\n\n","\n\t\t\tChmPrismatic::FaithPurchase(*this,iFaithCost);\n\n"))
@@ -165,7 +157,15 @@ def apply(edit):
     after("CvPlayer.cpp","pLoopUnit->SetIgnoreDangerWakeup(false);","ChmPrismatic::RailTurn(*pLoopUnit);")
     edit("CvUnit.cpp","int CvUnit::workRate(bool bMax, BuildTypes /*eBuild*/) const","int CvUnit::workRate(bool bMax, BuildTypes eBuild) const")
     edit.within("CvUnit.cpp","int CvUnit::workRate(", "return iRate;",
-                "return ChmPrismatic::RailWork(*this,eBuild==NO_BUILD ? getBuildType() : eBuild,iRate);")
+                "return ChmPrismatic::WorkRate(*this,eBuild==NO_BUILD ? getBuildType() : eBuild,iRate);")
+    # P44: +15% Faith per turn. P47: +25% Tourism with every other civilization, listed in the tooltip.
+    edit.within("CvPlayer.cpp","int CvPlayer::GetTotalFaithPerTurn()","iFaithPerTurn += GetFaithPerTurnFromReligion();",
+                "iFaithPerTurn += GetFaithPerTurnFromReligion();\n\tif(ChmPrismatic::Has(GetID(),ChmPrismatic::Leap)) iFaithPerTurn=iFaithPerTurn*115/100;")
+    edit.within("CvCultureClasses.cpp","int CvPlayerCulture::GetTourismModifierWith(","\treturn iMultiplier;",
+                "\tif(ChmPrismatic::Has(m_pPlayer->GetID(),ChmPrismatic::Music)) iMultiplier+=25;\n\treturn iMultiplier;")
+    edit.within("CvCultureClasses.cpp","CvString CvPlayerCulture::GetTourismModifierWithTooltip(","\t// NEUTRAL MODIFIERS",
+                "\tif(ChmPrismatic::Has(m_pPlayer->GetID(),ChmPrismatic::Music))\n\t\tszRtnValue += \"[COLOR_POSITIVE_TEXT]\" + "
+                "GetLocalizedText(\"TXT_KEY_CHM_UI_TOURISM_WORLD_TOUR\", 25) + \"[ENDCOLOR]\";\n\n\t// NEUTRAL MODIFIERS")
     edit.within("CvGame.cpp","int CvGame::GetResearchAgreementCost(", "return iCost;",
                 "return ChmPrismatic::Has(ePlayer1,ChmPrismatic::Review) ? iCost/4 : iCost;")
     after("CvDealClasses.cpp","iBeakersBonus = (iBeakersBonus * toPlayer.GetMedianTechPercentage()) / 100;",

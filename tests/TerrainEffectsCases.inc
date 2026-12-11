@@ -8,15 +8,16 @@ static int tileBonus(const CvPlot& plot,int yield) {
 static void automaticPlotYields() {
     reset();
     CvPlayer& p=players[0];
-    CvCity& city=found(p,1,8);
+    CvCity& city=found(p,1,7);
     CvPlot& tile=GC.map.plots[9];
     tile.owner=p.id;
+    tile.purchase=city.GetID();
     tile.feature=type("FEATURE_FOREST");
     tile.hills=true;
     tile.river=true;
     tile.route=type("ROUTE_ROAD");
     tile.improvement=type("IMPROVEMENT_FARM");
-    GC.map.plots[10].improvement=type("IMPROVEMENT_FARM");
+    GC.map.plots[8].improvement=GC.map.plots[10].improvement=type("IMPROVEMENT_FARM"); // G144: +1 Food per 2 adjacent Farms
 #if __has_include("StagedPlotHooks.inc")
     tile.working=&city;
     tile.worked=true;
@@ -26,9 +27,15 @@ static void automaticPlotYields() {
         pick(p,id,1);
         assert(Remaining(p,id)==0 && !Use(p,id,9,0));
     }
-    assert(p.treasury.gold==10+12+30 && p.culture==25 && Happiness(0)==1);
-    assert(tileBonus(tile,YIELD_GOLD)==3 && tileBonus(tile,YIELD_FOOD)==2 &&
-           tileBonus(tile,YIELD_PRODUCTION)==2 && tileBonus(tile,YIELD_CULTURE)==1);
+    assert(p.treasury.gold==10+12+30 && p.culture==0 && Happiness(0)==2);
+    // The Farm stops S13's Forest Gold and earns no P21 Production.
+    assert(tileBonus(tile,YIELD_GOLD)==2 && tileBonus(tile,YIELD_FOOD)==2 &&
+           tileBonus(tile,YIELD_PRODUCTION)==1 && tileBonus(tile,YIELD_CULTURE)==1);
+    tile.purchase=-1;assert(tileBonus(tile,YIELD_GOLD)==1);tile.purchase=city.GetID(); // S24: capital tiles only
+    tile.improvement=NO_IMPROVEMENT;assert(tileBonus(tile,YIELD_GOLD)==3 && tileBonus(tile,YIELD_FOOD)==0);
+    tile.improvement=type("IMPROVEMENT_FARM");
+    GC.map.plots[8].improvement=NO_IMPROVEMENT;assert(tileBonus(tile,YIELD_FOOD)==1); // one Farm is not enough
+    GC.map.plots[8].improvement=type("IMPROVEMENT_FARM");
 #if __has_include("StagedPlotHooks.inc")
     assert(tile.getYield(YIELD_FOOD)==2 && city.workedYields[YIELD_FOOD]==2 && tile.symbols>0);
     assert(tile.getYield(YIELD_CULTURE)==1 && city.workedYields[YIELD_CULTURE]==1);
@@ -36,14 +43,14 @@ static void automaticPlotYields() {
     GC.buildInfo[quarry].imp=type("IMPROVEMENT_QUARRY");
     GC.buildInfo[quarry].removedFeature=tile.feature;
     GC.buildInfo[remove].removesRoute=true;
-    assert(tile.projectedTerrainBonus(quarry,YIELD_CULTURE)==0 && tile.projectedTerrainBonus(quarry,YIELD_FOOD)==1);
-    assert(tile.projectedTerrainBonus(remove,YIELD_GOLD)==2 && tile.getYield(YIELD_GOLD)==3);
+    assert(tile.projectedTerrainBonus(quarry,YIELD_CULTURE)==0 && tile.projectedTerrainBonus(quarry,YIELD_FOOD)==0);
+    assert(tile.projectedTerrainBonus(remove,YIELD_GOLD)==1 && tile.getYield(YIELD_GOLD)==2);
     tile.pillaged=true;tile.routePillaged=true;tile.updateYield();
     assert(tile.getYield(YIELD_FOOD)==0 && city.workedYields[YIELD_FOOD]==0 && tile.getYield(YIELD_GOLD)==2);
     GC.buildInfo[repair].repair=true;
-    assert(tile.projectedTerrainBonus(repair,YIELD_FOOD)==2 && tile.projectedTerrainBonus(repair,YIELD_GOLD)==3);
+    assert(tile.projectedTerrainBonus(repair,YIELD_FOOD)==2 && tile.projectedTerrainBonus(repair,YIELD_GOLD)==2);
     tile.pillaged=false;tile.routePillaged=false;tile.updateYield();
-    assert(tile.getYield(YIELD_FOOD)==2 && tile.getYield(YIELD_GOLD)==3);
+    assert(tile.getYield(YIELD_FOOD)==2 && tile.getYield(YIELD_GOLD)==2);
     GC.map.plots[10].pillaged=true;
     ChmTerrain::RefreshAdjacentFarms(GC.map.plots[10]);
     assert(tile.getYield(YIELD_FOOD)==1);
@@ -61,10 +68,10 @@ static void automaticPlotYields() {
     tile.city=&city;assert(tileBonus(tile,YIELD_FOOD)==1 && tileBonus(tile,YIELD_PRODUCTION)==1);tile.city=NULL;
     tile.feature=type("FEATURE_FLOOD_PLAINS");tile.hills=false;
     assert(tileBonus(tile,YIELD_FOOD)==0 && tileBonus(tile,YIELD_PRODUCTION)==0);
-    tile.water=true;tile.terrain=type("TERRAIN_COAST");
-    assert(tileBonus(tile,YIELD_GOLD)==1 && tileBonus(tile,YIELD_PRODUCTION)==1);
+    tile.water=true;tile.terrain=type("TERRAIN_COAST"); // P29 pays only on riverside land.
+    assert(!tileBonus(tile,YIELD_GOLD) && !tileBonus(tile,YIELD_PRODUCTION));
     tile.terrain=type("TERRAIN_OCEAN");
-    assert(!tileBonus(tile,YIELD_GOLD));tile.lake=true;assert(tileBonus(tile,YIELD_GOLD)==1);
+    assert(!tileBonus(tile,YIELD_GOLD));tile.lake=true;assert(!tileBonus(tile,YIELD_GOLD));
     tile.owner=1;tile.updateYield();assert(tileBonus(tile,YIELD_GOLD)==0);
     tile.owner=NO_PLAYER;assert(tileBonus(tile,YIELD_GOLD)==0);
     tile.owner=0;tile.city=&city;tile.water=false;tile.lake=false;tile.river=true;
@@ -90,13 +97,15 @@ static void reviewedHillYields() {
         hill.improvement=type(site);
         assert(!tileBonus(hill,YIELD_FOOD) && !tileBonus(hill,YIELD_GOLD));
     }
-    const int mine=type("IMPROVEMENT_MINE");
+    const int mine=type("IMPROVEMENT_MINE"),farm=type("IMPROVEMENT_FARM");
 #if __has_include("StagedPlotHooks.inc")
-    const int buildMine=type("BUILD_MINE");
-    GC.buildInfo[buildMine].imp=mine;
-    assert(hill.projectedTerrainBonus(buildMine,YIELD_FOOD)==1 && hill.projectedTerrainBonus(buildMine,YIELD_GOLD)==0);
+    const int buildMine=type("BUILD_MINE"),buildFarm=type("BUILD_FARM");
+    GC.buildInfo[buildMine].imp=mine;GC.buildInfo[buildFarm].imp=farm;
+    assert(hill.projectedTerrainBonus(buildMine,YIELD_FOOD)==0 && hill.projectedTerrainBonus(buildFarm,YIELD_FOOD)==1 &&
+           hill.projectedTerrainBonus(buildFarm,YIELD_GOLD)==0);
 #endif
-    hill.improvement=mine;
+    hill.improvement=mine;assert(!tileBonus(hill,YIELD_FOOD)); // G25 counts only Farms.
+    hill.improvement=farm;
     assert(tileBonus(hill,YIELD_FOOD)==1 && tileBonus(hill,YIELD_GOLD)==0 && !tileBonus(hill,YIELD_PRODUCTION));
     hill.resource=type("RESOURCE_IRON");
     hill.resourceHiddenForTeam=p.getTeam();
@@ -109,7 +118,7 @@ static void reviewedHillYields() {
     hill.resource=type("RESOURCE_IRON");
     assert(!tileBonus(hill,YIELD_GOLD));
     hill.city=NULL;hill.resource=NO_RESOURCE;
-    hill.terrain=type("TERRAIN_DESERT");hill.improvement=mine;
+    hill.terrain=type("TERRAIN_DESERT");hill.improvement=farm;
     assert(tileBonus(hill,YIELD_FOOD)==2 && tileBonus(hill,YIELD_PRODUCTION)==1 && !tileBonus(hill,YIELD_GOLD));
     hill.pillaged=true;
     assert(tileBonus(hill,YIELD_FOOD)==1 && tileBonus(hill,YIELD_PRODUCTION)==1 && !tileBonus(hill,YIELD_GOLD));
@@ -117,7 +126,7 @@ static void reviewedHillYields() {
     assert(tileBonus(hill,YIELD_FOOD)==1 && tileBonus(hill,YIELD_PRODUCTION)==1);
     hill.feature=type("FEATURE_FLOOD_PLAINS");
     assert(!tileBonus(hill,YIELD_FOOD) && !tileBonus(hill,YIELD_PRODUCTION) && !tileBonus(hill,YIELD_GOLD));
-    assert(p.treasury.gold==0 && Happiness(p.id)==1);
+    assert(p.treasury.gold==0 && Happiness(p.id)==2);
 }
 
 static void plantingAndMigration() {

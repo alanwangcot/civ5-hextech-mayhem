@@ -86,7 +86,7 @@ INSERT INTO CHM_Triggers VALUES (7, 'CityYield');
 
 -- S08  FastFarmsAndMines
 INSERT INTO CHM_Augments VALUES (8, 'S08', 'SILVER', 31, NULL, 0, 0, 0, 'FastFarmsAndMines');
-INSERT INTO CHM_Values VALUES (8, 'Builds', 2, 2, 2);
+INSERT INTO CHM_Values VALUES (8, 'Builds', 5, 5, 5);
 INSERT INTO CHM_Values VALUES (8, 'WorkerTurns', 1, 1, 1);
 INSERT INTO CHM_Triggers VALUES (8, 'WorkerBuild');
 INSERT INTO CHM_References VALUES (8, 'IMPROVEMENT_FARM');
@@ -127,8 +127,8 @@ INSERT INTO CHM_Triggers VALUES (13, 'PlotYield');
 INSERT INTO CHM_References VALUES (13, 'FEATURE_FOREST');
 INSERT INTO CHM_References VALUES (13, 'FEATURE_JUNGLE');
 
--- S14  RiverFarms
-INSERT INTO CHM_Augments VALUES (14, 'S14', 'SILVER', 255, NULL, 0, 0, 0, 'RiverFarms');
+-- G144 RiverFarms (ID 14, shown as S14 until the 2026-12-11 audit)
+INSERT INTO CHM_Augments VALUES (14, 'G144', 'GOLD', 255, NULL, 0, 0, 0, 'RiverFarms');
 INSERT INTO CHM_Values VALUES (14, 'PlotYield', 1, 1, 1);
 INSERT INTO CHM_Values VALUES (14, 'Gold', 0, 0, 0);
 INSERT INTO CHM_Triggers VALUES (14, 'Picked');
@@ -155,7 +155,8 @@ INSERT INTO CHM_References VALUES (16, 'IMPROVEMENT_CAMP');
 -- S17  PurchaseRefund
 INSERT INTO CHM_Augments VALUES (17, 'S17', 'SILVER', 255, NULL, 0, 0, 0, 'PurchaseRefund');
 INSERT INTO CHM_Values VALUES (17, 'Purchases', 3, 3, 3);
-INSERT INTO CHM_Values VALUES (17, 'RefundPercent', 15, 15, 15);
+INSERT INTO CHM_Values VALUES (17, 'RefundPercent', 30, 30, 30);
+INSERT INTO CHM_Values VALUES (17, 'MaxRefund', 100, 100, 100);
 INSERT INTO CHM_Triggers VALUES (17, 'Purchased');
 
 -- S18  ScholarCity
@@ -212,7 +213,7 @@ INSERT INTO CHM_Values VALUES (25, 'BaseCulture', 15, 15, 15);
 INSERT INTO CHM_Triggers VALUES (25, 'Picked');
 
 -- S26  RestoreAndFortifyCity
-INSERT INTO CHM_Augments VALUES (26, 'S26', 'SILVER', 255, NULL, 0, 0, 0, 'RestoreAndFortifyCity');
+INSERT INTO CHM_Augments VALUES (26, 'S26', 'SILVER', 248, NULL, 0, 0, 0, 'RestoreAndFortifyCity');
 INSERT INTO CHM_Values VALUES (26, 'Food', 1, 1, 1);
 INSERT INTO CHM_Values VALUES (26, 'Production', 1, 1, 1);
 INSERT INTO CHM_Values VALUES (26, 'Culture', 1, 1, 1);
@@ -222,7 +223,7 @@ INSERT INTO CHM_Triggers VALUES (26, 'CityYield');
 -- S27  MilitaryProductionCredit
 INSERT INTO CHM_Augments VALUES (27, 'S27', 'SILVER', 255, NULL, 0, 0, 0, 'MilitaryProductionCredit');
 INSERT INTO CHM_Values VALUES (27, 'Turns', 10, 10, 10);
-INSERT INTO CHM_Values VALUES (27, 'ProductionPercent', 100, 100, 100);
+INSERT INTO CHM_Values VALUES (27, 'ProductionPercent', 50, 50, 50);
 INSERT INTO CHM_Triggers VALUES (27, 'Use');
 INSERT INTO CHM_Triggers VALUES (27, 'ProductionOrder');
 
@@ -239,6 +240,8 @@ INSERT INTO CHM_Triggers VALUES (28, 'UnitUpgraded');
 -- S29  OwnedBeacon
 INSERT INTO CHM_Augments VALUES (29, 'S29', 'SILVER', 62, NULL, 0, 0, 0, 'OwnedBeacon');
 INSERT INTO CHM_Values VALUES (29, 'Radius', 3, 3, 3);
+INSERT INTO CHM_Values VALUES (29, 'Beacons', 3, 3, 3);
+INSERT INTO CHM_Values VALUES (29, 'Cooldown', 10, 10, 10);
 INSERT INTO CHM_Triggers VALUES (29, 'Use');
 INSERT INTO CHM_Triggers VALUES (29, 'PlotOwnershipChanged');
 
@@ -263,13 +266,13 @@ INSERT INTO CHM_Augments VALUES (32, 'G02', 'GOLD', 3, NULL, 0, 0, 0, 'ScoutPair
 INSERT INTO CHM_Values VALUES (32, 'Scouts', 2, 2, 2);
 INSERT INTO CHM_Triggers VALUES (32, 'Picked');
 INSERT INTO CHM_Triggers VALUES (32, 'CapitalReady');
-INSERT INTO CHM_References VALUES (32, 'UNITCLASS_SCOUT');
+INSERT INTO CHM_References VALUES (32, 'UNIT_SCOUT');
 INSERT INTO CHM_References VALUES (32, 'PROMOTION_GOODY_HUT_PICKER');
 
 -- G03  CapitalGrowthProduction
 INSERT INTO CHM_Augments VALUES (33, 'G03', 'GOLD', 3, NULL, 0, 0, 0, 'CapitalGrowthProduction');
 INSERT INTO CHM_Values VALUES (33, 'Food', 2, 2, 2);
-INSERT INTO CHM_Values VALUES (33, 'Growths', 2, 2, 2);
+INSERT INTO CHM_Values VALUES (33, 'Growths', 5, 5, 5);
 INSERT INTO CHM_Values VALUES (33, 'Production', 10, 10, 10);
 INSERT INTO CHM_Triggers VALUES (33, 'Picked');
 INSERT INTO CHM_Triggers VALUES (33, 'PopulationGrew');
@@ -279,6 +282,7 @@ INSERT INTO CHM_Triggers VALUES (33, 'CityYield');
 INSERT INTO CHM_Augments VALUES (34, 'G04', 'GOLD', 254, NULL, 0, 0, 0, 'OrdinaryBuildingCity');
 INSERT INTO CHM_Values VALUES (34, 'BuildingPercent', 30, 30, 30);
 INSERT INTO CHM_Values VALUES (34, 'CityProduction', 5, 5, 5);
+INSERT INTO CHM_Values VALUES (34, 'Cooldown', 15, 15, 15);
 INSERT INTO CHM_Triggers VALUES (34, 'Use');
 INSERT INTO CHM_Triggers VALUES (34, 'BuildingAllowed');
 INSERT INTO CHM_Triggers VALUES (34, 'ProductionApplied');
@@ -293,7 +297,7 @@ INSERT INTO CHM_References VALUES (35, 'RESOURCE_HORSE');
 INSERT INTO CHM_References VALUES (35, 'UNITCLASS_HORSEMAN');
 
 -- G06  CapitalLibraryBounty
-INSERT INTO CHM_Augments VALUES (36, 'G06', 'GOLD', 255, NULL, 0, 0, 0, 'CapitalLibraryBounty');
+INSERT INTO CHM_Augments VALUES (36, 'G06', 'GOLD', 255, 'CIVILIZATION_ASSYRIA', 0, 0, 0, 'CapitalLibraryBounty');
 INSERT INTO CHM_Values VALUES (36, 'Gold', 30, 30, 30);
 INSERT INTO CHM_Triggers VALUES (36, 'Picked');
 INSERT INTO CHM_Triggers VALUES (36, 'BuildingConstructed');
@@ -347,10 +351,11 @@ INSERT INTO CHM_Triggers VALUES (41, 'TurnStarted');
 
 -- G12  MineFood
 INSERT INTO CHM_Augments VALUES (42, 'G12', 'GOLD', 255, NULL, 0, 0, 0, 'MineFood');
-INSERT INTO CHM_Values VALUES (42, 'Gold', 2, 2, 2);
+INSERT INTO CHM_Values VALUES (42, 'Gold', 1, 1, 1);
 INSERT INTO CHM_Triggers VALUES (42, 'Picked');
 INSERT INTO CHM_Triggers VALUES (42, 'PlotYield');
 INSERT INTO CHM_References VALUES (42, 'IMPROVEMENT_MINE');
+INSERT INTO CHM_References VALUES (42, 'IMPROVEMENT_QUARRY');
 
 -- G13  ReassignCityProduction
 INSERT INTO CHM_Augments VALUES (43, 'G13', 'GOLD', 0, NULL, 0, 0, 0, 'ReassignCityProduction');
@@ -398,7 +403,6 @@ INSERT INTO CHM_Triggers VALUES (47, 'EraEntered');
 -- G18  WoodlandPoetry
 INSERT INTO CHM_Augments VALUES (48, 'G18', 'GOLD', 255, NULL, 0, 0, 0, 'WoodlandPoetry');
 INSERT INTO CHM_Values VALUES (48, 'PlotYield', 1, 1, 1);
-INSERT INTO CHM_Values VALUES (48, 'Culture', 25, 25, 25);
 INSERT INTO CHM_Triggers VALUES (48, 'Picked');
 INSERT INTO CHM_Triggers VALUES (48, 'PlotYield');
 INSERT INTO CHM_References VALUES (48, 'FEATURE_FOREST');
@@ -406,11 +410,10 @@ INSERT INTO CHM_References VALUES (48, 'FEATURE_JUNGLE');
 
 -- G19  HuntWithInfantry
 INSERT INTO CHM_Augments VALUES (49, 'G19', 'GOLD', 255, NULL, 0, 0, 0, 'HuntWithInfantry');
-INSERT INTO CHM_Values VALUES (49, 'GoldPercent', 50, 50, 50);
+INSERT INTO CHM_Values VALUES (49, 'GoldPercent', 30, 30, 30);
 INSERT INTO CHM_Values VALUES (49, 'Units', 1, 1, 1);
 INSERT INTO CHM_Triggers VALUES (49, 'Picked');
 INSERT INTO CHM_Triggers VALUES (49, 'UnitKilled');
-INSERT INTO CHM_References VALUES (49, 'PROMOTION_CHM_BOUNTY');
 
 -- G20  CityStatePatron
 INSERT INTO CHM_Augments VALUES (50, 'G20', 'GOLD', 255, NULL, 0, 1, 0, 'CityStatePatron');
@@ -428,6 +431,7 @@ INSERT INTO CHM_Triggers VALUES (51, 'CapitalReady');
 INSERT INTO CHM_Triggers VALUES (51, 'CityFounded');
 INSERT INTO CHM_References VALUES (51, 'UNITCLASS_SETTLER');
 INSERT INTO CHM_References VALUES (51, 'BUILDINGCLASS_GRANARY');
+INSERT INTO CHM_References VALUES (51, 'BUILDINGCLASS_MONUMENT');
 
 -- G22  WonderConsolation
 INSERT INTO CHM_Augments VALUES (52, 'G22', 'GOLD', 255, NULL, 0, 0, 0, 'WonderConsolation');
@@ -436,19 +440,18 @@ INSERT INTO CHM_Values VALUES (52, 'RefundCulturePercent', 50, 50, 50);
 INSERT INTO CHM_Triggers VALUES (52, 'ProductionApplied');
 INSERT INTO CHM_Triggers VALUES (52, 'WonderLost');
 
--- G23  TwinCityGrants
-INSERT INTO CHM_Augments VALUES (53, 'G23', 'GOLD', 255, NULL, 0, 0, 0, 'TwinCityGrants');
-INSERT INTO CHM_Values VALUES (53, 'Grants', 2, 2, 2);
-INSERT INTO CHM_Values VALUES (53, 'Radius', 3, 3, 3);
-INSERT INTO CHM_Triggers VALUES (53, 'Use');
-INSERT INTO CHM_Triggers VALUES (53, 'GiftReply');
-INSERT INTO CHM_Triggers VALUES (53, 'ResourcePlaced');
+-- G23  ScatterLuxuries
+INSERT INTO CHM_Augments VALUES (53, 'G23', 'GOLD', 255, NULL, 0, 0, 0, 'ScatterLuxuries');
+INSERT INTO CHM_Values VALUES (53, 'Luxuries', 3, 3, 3);
+INSERT INTO CHM_Triggers VALUES (53, 'Picked');
+INSERT INTO CHM_Triggers VALUES (53, 'CapitalReady');
 
 -- G24  GlassCannon
 INSERT INTO CHM_Augments VALUES (54, 'G24', 'GOLD', 255, NULL, 0, 0, 0, 'GlassCannon');
 INSERT INTO CHM_Values VALUES (54, 'Units', 3, 3, 3);
 INSERT INTO CHM_Values VALUES (54, 'AttackPercent', 100, 100, 100);
 INSERT INTO CHM_Values VALUES (54, 'DamageTakenPercent', 50, 50, 50);
+INSERT INTO CHM_References VALUES (54, 'PROMOTION_CHM_GLASS_CANNON');
 INSERT INTO CHM_Triggers VALUES (54, 'CombatStrength');
 INSERT INTO CHM_Triggers VALUES (54, 'DamageTaken');
 INSERT INTO CHM_Triggers VALUES (54, 'UnitUpgraded');
@@ -457,7 +460,7 @@ INSERT INTO CHM_Triggers VALUES (54, 'UnitTrained');
 -- G25  HillsideHarvest
 INSERT INTO CHM_Augments VALUES (55, 'G25', 'GOLD', 255, NULL, 0, 0, 0, 'HillsideHarvest');
 INSERT INTO CHM_Values VALUES (55, 'PlotYield', 1, 1, 1);
-INSERT INTO CHM_Values VALUES (55, 'Happiness', 1, 1, 1);
+INSERT INTO CHM_Values VALUES (55, 'Happiness', 2, 2, 2);
 INSERT INTO CHM_Triggers VALUES (55, 'Picked');
 INSERT INTO CHM_Triggers VALUES (55, 'PlotYield');
 
@@ -482,9 +485,8 @@ INSERT INTO CHM_Triggers VALUES (57, 'TechnologyAcquired');
 INSERT INTO CHM_Triggers VALUES (57, 'UnitAllowed');
 INSERT INTO CHM_Triggers VALUES (57, 'UnitTrained');
 INSERT INTO CHM_References VALUES (57, 'TECH_MACHINERY');
-INSERT INTO CHM_References VALUES (57, 'TECH_INDUSTRIALIZATION');
 INSERT INTO CHM_References VALUES (57, 'UNIT_ENGLISH_LONGBOWMAN');
-INSERT INTO CHM_References VALUES (57, 'PROMOTION_RANGE');
+INSERT INTO CHM_References VALUES (57, 'UNITCLASS_CROSSBOW');
 
 -- G28  PlantCapitalForests
 INSERT INTO CHM_Augments VALUES (58, 'G28', 'GOLD', 0, NULL, 0, 0, 0, 'PlantCapitalForests');
@@ -565,7 +567,8 @@ INSERT INTO CHM_References VALUES (65, 'UNITCLASS_ENGINEER');
 INSERT INTO CHM_Augments VALUES (66, 'P06', 'PRISMATIC', 255, NULL, 0, 0, 0, 'GiftScientist');
 INSERT INTO CHM_Values VALUES (66, 'Scientists', 1, 1, 1);
 INSERT INTO CHM_Values VALUES (66, 'ReplacementScientists', 1, 1, 1);
-INSERT INTO CHM_Values VALUES (66, 'AcademyScience', 5, 5, 5);
+INSERT INTO CHM_Values VALUES (66, 'AcademyScience', 3, 3, 3);
+INSERT INTO CHM_Values VALUES (66, 'Delay', 5, 5, 5);
 INSERT INTO CHM_Triggers VALUES (66, 'Picked');
 INSERT INTO CHM_Triggers VALUES (66, 'GreatPersonUsed');
 INSERT INTO CHM_Triggers VALUES (66, 'PlotYield');
@@ -655,7 +658,7 @@ INSERT INTO CHM_Triggers VALUES (75, 'Use');
 INSERT INTO CHM_Augments VALUES (76, 'P16', 'PRISMATIC', 255, NULL, 0, 0, 0, 'SecondShot');
 INSERT INTO CHM_Values VALUES (76, 'Units', 5, 5, 5);
 INSERT INTO CHM_Values VALUES (76, 'Moves', 1, 1, 1);
-INSERT INTO CHM_References VALUES (76, 'PROMOTION_SECOND_ATTACK');
+INSERT INTO CHM_References VALUES (76, 'PROMOTION_LOGISTICS');
 INSERT INTO CHM_Triggers VALUES (76, 'UnitTrained');
 INSERT INTO CHM_Triggers VALUES (76, 'UnitUpgraded');
 
@@ -663,6 +666,7 @@ INSERT INTO CHM_Triggers VALUES (76, 'UnitUpgraded');
 INSERT INTO CHM_Augments VALUES (77, 'P17', 'PRISMATIC', 255, NULL, 0, 0, 0, 'TwinBuildings');
 INSERT INTO CHM_Values VALUES (77, 'Cities', 2, 2, 2);
 INSERT INTO CHM_Values VALUES (77, 'Production', 5, 5, 5);
+INSERT INTO CHM_Values VALUES (77, 'Cooldown', 15, 15, 15);
 INSERT INTO CHM_Triggers VALUES (77, 'Use');
 INSERT INTO CHM_Triggers VALUES (77, 'BuildingConstructed');
 
@@ -694,11 +698,10 @@ INSERT INTO CHM_Triggers VALUES (80, 'CityYield');
 -- P21  IndustrialImprovements
 INSERT INTO CHM_Augments VALUES (81, 'P21', 'PRISMATIC', 255, NULL, 0, 0, 0, 'IndustrialImprovements');
 INSERT INTO CHM_Values VALUES (81, 'PlotYield', 1, 1, 1);
-INSERT INTO CHM_Values VALUES (81, 'Workers', 2, 2, 2);
+INSERT INTO CHM_Values VALUES (81, 'Workers', 1, 1, 1);
 INSERT INTO CHM_Triggers VALUES (81, 'Picked');
 INSERT INTO CHM_Triggers VALUES (81, 'PlotYield');
 INSERT INTO CHM_References VALUES (81, 'UNITCLASS_WORKER');
-INSERT INTO CHM_References VALUES (81, 'IMPROVEMENT_FARM');
 INSERT INTO CHM_References VALUES (81, 'IMPROVEMENT_MINE');
 INSERT INTO CHM_References VALUES (81, 'IMPROVEMENT_QUARRY');
 
@@ -706,6 +709,7 @@ INSERT INTO CHM_References VALUES (81, 'IMPROVEMENT_QUARRY');
 INSERT INTO CHM_Augments VALUES (82, 'P22', 'PRISMATIC', 255, 'CIVILIZATION_ROME', 0, 0, 0, 'BorrowRomanConstruction');
 INSERT INTO CHM_Values VALUES (82, 'ProductionPercent', 25, 25, 25);
 INSERT INTO CHM_Values VALUES (82, 'Selections', 1, 1, 1);
+INSERT INTO CHM_References VALUES (82, 'UNIT_ROMAN_LEGION');
 INSERT INTO CHM_Triggers VALUES (82, 'Use');
 INSERT INTO CHM_Triggers VALUES (82, 'ProductionApplied');
 
@@ -732,7 +736,7 @@ INSERT INTO CHM_Triggers VALUES (84, 'UnitUpgraded');
 INSERT INTO CHM_References VALUES (84, 'UNIT_MONGOLIAN_KHAN');
 
 -- P25  EmpirePopulationGrant
-INSERT INTO CHM_Augments VALUES (85, 'P25', 'PRISMATIC', 255, NULL, 0, 0, 0, 'EmpirePopulationGrant');
+INSERT INTO CHM_Augments VALUES (85, 'P25', 'PRISMATIC', 252, NULL, 0, 0, 0, 'EmpirePopulationGrant');
 INSERT INTO CHM_Values VALUES (85, 'Population', 1, 1, 1);
 INSERT INTO CHM_Values VALUES (85, 'LargestCities', 2, 2, 2);
 INSERT INTO CHM_Values VALUES (85, 'ExtraPopulation', 1, 1, 1);
@@ -784,14 +788,13 @@ INSERT INTO CHM_Values VALUES (89, 'PlotYield', 1, 1, 1);
 INSERT INTO CHM_Values VALUES (89, 'Gold', 30, 30, 30);
 INSERT INTO CHM_Triggers VALUES (89, 'Picked');
 INSERT INTO CHM_Triggers VALUES (89, 'PlotYield');
-INSERT INTO CHM_References VALUES (89, 'TERRAIN_COAST');
+INSERT INTO CHM_References VALUES (89, 'FEATURE_RIVER');
 
 -- P30  CultureArsenal
 INSERT INTO CHM_Augments VALUES (90, 'P30', 'PRISMATIC', 255, NULL, 0, 0, 0, 'CultureArsenal');
 INSERT INTO CHM_Values VALUES (90, 'FreePolicies', 1, 1, 1);
-INSERT INTO CHM_Values VALUES (90, 'CulturePercent', 50, 50, 50);
+INSERT INTO CHM_Values VALUES (90, 'CulturePercent', 33, 33, 33);
 INSERT INTO CHM_Triggers VALUES (90, 'Picked');
-INSERT INTO CHM_Triggers VALUES (90, 'Use');
 INSERT INTO CHM_Triggers VALUES (90, 'TurnYieldRecorded');
 INSERT INTO CHM_Triggers VALUES (90, 'ProductionApplied');
 
@@ -884,7 +887,7 @@ INSERT INTO CHM_Augments VALUES (168, 'P48', 'PRISMATIC', 224, NULL, 0, 0, 0, 'E
 INSERT INTO CHM_Augments VALUES (169, 'P49', 'PRISMATIC', 240, NULL, 0, 0, 0, 'Expansion_P49');
 INSERT INTO CHM_Augments VALUES (170, 'P50', 'PRISMATIC', 192, NULL, 0, 0, 0, 'Expansion_P50');
 INSERT INTO CHM_Augments VALUES (171, 'P52', 'PRISMATIC', 248, 'CIVILIZATION_BABYLON', 0, 0, 0, 'Expansion_P52');
-INSERT INTO CHM_Augments VALUES (172, 'P53', 'PRISMATIC', 252, 'CIVILIZATION_SIAM', 0, 1, 0, 'Expansion_P53');
+INSERT INTO CHM_Augments VALUES (172, 'P53', 'PRISMATIC', 252, 'CIVILIZATION_SIAM', 0, 0, 0, 'Expansion_P53');
 INSERT INTO CHM_Augments VALUES (173, 'P54', 'GOLD', 128, NULL, 0, 0, 0, 'Expansion_P54');
 INSERT INTO CHM_Augments VALUES (174, 'P55', 'PRISMATIC', 96, NULL, 0, 0, 0, 'Expansion_P55');
 INSERT INTO CHM_Augments VALUES (175, 'P56', 'GOLD', 112, NULL, 0, 0, 0, 'Expansion_P56');

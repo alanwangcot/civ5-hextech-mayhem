@@ -85,20 +85,20 @@ static void economicModifiers() {
     pick(p, 17, 1);
     pick(p, 86, 1);
     assert(p.treasury.gold == 600);
-    ChmEconomy::GoldPurchase(cap, 400);
-    assert(cap.overflowProd == 6000 && p.treasury.gold == 660);
+    ChmEconomy::GoldPurchase(cap, 400);  // 30% is 120, capped at 100.
+    assert(cap.overflowProd == 6000 && p.treasury.gold == 700);
     ChmEconomy::GoldPurchase(cap, 20);
-    assert(cap.overflowProd == 6000 && p.treasury.gold == 663 && Remaining(p, 17) == 1);
+    assert(cap.overflowProd == 6000 && p.treasury.gold == 706 && Remaining(p, 17) == 1);
     cap.building = 1;
     ++GC.game.turn;
     ChmEconomy::GoldPurchase(cap, 100);
-    assert(cap.production == 1500 && p.treasury.gold == 678);
+    assert(cap.production == 1500 && p.treasury.gold == 736);
     pick(p, 19, 1);
-    assert(p.treasury.gold == 713);
+    assert(p.treasury.gold == 771);
     ChmEconomy::BarbarianKilled(0);
     ChmEconomy::BarbarianKilled(0);
     ChmEconomy::BarbarianKilled(0);
-    assert(p.treasury.gold == 783 && Remaining(p, 19) == 0);
+    assert(p.treasury.gold == 841 && Remaining(p, 19) == 0);
 }
 static void diplomacyAndProduction() {
     reset();
@@ -244,8 +244,8 @@ static void civilizationUnitGifts() {
     p.civ.unitTypes[type("UNITCLASS_SCOUT")]=pathfinder;
     found(p,1,5);pick(p,32,0);
     assert(p.units.size()==2);
-    for(const auto& entry:p.units)
-        assert(entry.second.type==pathfinder && entry.second.isHasPromotion(type("PROMOTION_GOODY_HUT_PICKER")));
+    for(const auto& entry:p.units) // G02 gives the Shoshone Scouts too.
+        assert(entry.second.type==type("UNIT_SCOUT") && entry.second.isHasPromotion(type("PROMOTION_GOODY_HUT_PICKER")));
 }
 
 static void reviewedPrismaticUnits() {
@@ -267,7 +267,7 @@ static void reviewedPrismaticUnits() {
     assert(waiting[advanced]==1 && waiting[type("UNIT_SHOSHONE_PATHFINDER")]==1);
     found(p,1,5);
     pick(p,76,1);
-    const int archer=type("UNITCLASS_ARCHER"),promotion=type("PROMOTION_SECOND_ATTACK");
+    const int archer=type("UNITCLASS_ARCHER"),promotion=type("PROMOTION_LOGISTICS");
     CvUnit* bought=p.initUnit(archer,12,0,0,0,true);
     assert(!bought->isHasPromotion(promotion));
     CvUnit* first=nullptr;
@@ -281,7 +281,7 @@ static void reviewedPrismaticUnits() {
     auto melee=p.initUnit(basic,22,0,0,0,true);
     ChmUnits::OnUpgrade(*first,*melee);
     reload();
-    assert(ChmUnits::ExtraMoves(*melee)==2 && ChmUnits::ExtraMoves(*bought)==1);
+    assert(ChmUnits::ExtraMoves(*melee)==2 && ChmUnits::ExtraMoves(*bought)==0); // P03 moves only melee and gunpowder units.
     for(int stage=0;stage<3;++stage) {
         reset();stockArmy(p);
         pick(p,84,stage);
@@ -347,15 +347,15 @@ static void recruitsAndCombat() {
     assert(!p.treasury.gold && !Remaining(p,49));
     barb->barbarian=false;
     ChmEconomy::OnKill(p.units.at(1),*barb);
-    assert(p.treasury.gold==barb->getUnitInfo().GetCombat()/2 && p.units.at(1).xp==30);
+    assert(p.treasury.gold==barb->getUnitInfo().GetCombat()*30/100 && p.units.at(1).xp==30);
+    ChmEconomy::OnKill(*hunter,*barb); // Every melee or gunpowder land unit earns the bounty.
     const int ordinaryGold=p.treasury.gold;
-    ChmEconomy::OnKill(*hunter,*barb);
-    assert(p.treasury.gold==ordinaryGold); // The other infantry has no bounty promotion.
+    assert(ordinaryGold==2*(barb->getUnitInfo().GetCombat()*30/100));
     const int air=type("UNIT_TEST_FIGHTER");
     GC.unitInfo[air].ranged=23;
     CvUnit* plane=q.initUnit(air,24,0,0,0,true);
     ChmEconomy::OnKill(p.units.at(1),*plane);
-    assert(p.treasury.gold==ordinaryGold+11);
+    assert(p.treasury.gold==ordinaryGold+23*30/100);
     barb->barbarian=true;
     ChmUnits::OnBattleKill(hunter, barb);
     assert(ChmEconomy::FreePromotion(*hunter, false) && Remaining(p, 79) == 2);
@@ -404,12 +404,16 @@ static void recruitsAndCombat() {
     ChmUnits::AfterAttack(0, converted->id, true, true);
     assert(converted->dmg == 24);
     CvUnit *ranged = p.initUnit(archer, 16, 0, 0, 0, true);
+    const int beforeArcher=p.treasury.gold;
+    ChmEconomy::OnKill(*ranged,*barb);
+    assert(p.treasury.gold==beforeArcher); // Ranged units earn no G19 bounty.
     pick(p, 54, 1);
     pick(p, 76, 1);
     ChmEconomy::Trained(ranged);
     assert(!Use(p, 54, hunter->id, 0) && !Use(p, 54, ranged->id, 0) && !Use(p, 76, ranged->id, 0) && Remaining(p,76)==4);
     assert(ChmUnits::AttackBonus(*ranged, barb, true) == 100 && ChmUnits::IncomingDamage(ranged, 40) == 60);
-    assert(ranged->isHasPromotion(type("PROMOTION_SECOND_ATTACK")) && ChmUnits::ExtraMoves(*ranged) == 1);
+    assert(ranged->isHasPromotion(type("PROMOTION_LOGISTICS")) && ranged->isHasPromotion(type("PROMOTION_CHM_GLASS_CANNON")) &&
+           ChmUnits::ExtraMoves(*ranged) == 1);
     pick(p, 74, 1);
     ranged->xp = 55;
     ranged->level = 4;

@@ -5,8 +5,9 @@
 #include "../../native/prismatic/CHMPrismatic.h"
 #include "../../native/atlantis/Atlantis.h"
 
-int mealNotifications=0, mealNotifiedGold=0;
+int mealNotifications=0, mealNotifiedGold=0, scientistNotifications=0;
 void ChmEffects::ReportReward(const CvPlayer&,int card,RewardKind kind,int amount,int) {
+    if (card==66 && kind==RewardUnit) scientistNotifications+=amount;
     if (card==21 && kind==RewardGold) {
         ++mealNotifications;
         mealNotifiedGold+=amount;
@@ -49,6 +50,7 @@ namespace ChmPoolCiv {
 namespace ChmPoolP {
     bool Implemented(int) {return false;}
     void Pick(CvPlayer&,ChmEffects::Owned&) {assert(false);}
+    void freeUnit(CvUnit&) {}
 #if !__has_include("PoolCombatRules.inc")
     int plotYield(const CvPlot&,int,int,int) {return 0;}
 #endif
@@ -74,4 +76,5 @@ namespace ChmConcept {
     int Quote(CvPlayer&,int) {return 0;}
     bool Use(CvPlayer&,ChmEffects::Owned&,int,int) {return false;}
     bool CanUse(CvPlayer&,const ChmEffects::Owned&,int,int) {return false;}
+    int DuelCooldown(const ChmEffects::Owned&) {return 0;}
 }

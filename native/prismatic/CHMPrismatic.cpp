@@ -48,6 +48,7 @@ namespace ChmPrismatic
                (a.getGameTurnAcquired()==b.getGameTurnAcquired() && a.GetID()<b.GetID());
     }
     static bool besideWater(const CvCity& city) {
+        if(city.plot()->isRiver()) return true;
         for(int d=0;d<NUM_DIRECTION_TYPES;++d) {
             CvPlot* plot=plotDirection(city.getX(),city.getY(),(DirectionTypes)d);
             if(plot && (plot->isLake() || plot->getFeatureType()==type("FEATURE_OASIS"))) return true;
@@ -107,11 +108,6 @@ namespace ChmPrismatic
             if(!p.getCapitalCity()) return true;
             std::set<int> sites;resourceSites(*p.getCapitalCity(),true,sites);return !sites.empty();
         }
-        case Siam:
-            for(i=MAX_MAJOR_CIVS;i<MAX_CIV_PLAYERS;++i)
-                if(GET_PLAYER((PlayerTypes)i).isAlive() && GET_PLAYER((PlayerTypes)i).isMinorCiv() &&
-                   GET_TEAM(p.getTeam()).isHasMet(GET_PLAYER((PlayerTypes)i).getTeam())) return true;
-            return false;
         case Review:
             if(GC.getGame().isOption(GAMEOPTION_NO_SCIENCE)) return false;
             for(i=0;i<MAX_MAJOR_CIVS;++i) {
@@ -179,14 +175,7 @@ namespace ChmPrismatic
         int c0,o0,c1,o1;sumSiam(p,c0,o0);c.aux=1;sumSiam(p,c1,o1);
         p.ChangeCapitalYieldChange(YIELD_FOOD,c1-c0-(o1-o0));
         p.ChangeCityYieldChange(YIELD_FOOD,o1-o0);
-        CvMinorCivAI* best=NULL;
-        for(int i=MAX_MAJOR_CIVS;i<MAX_CIV_PLAYERS;++i) {
-            CvPlayer& m=GET_PLAYER((PlayerTypes)i);
-            if(!m.isAlive() || !m.isMinorCiv() || !GET_TEAM(p.getTeam()).isHasMet(m.getTeam())) continue;
-            CvMinorCivAI* ai=m.GetMinorCivAI();
-            if(!best || ai->GetEffectiveFriendshipWithMajorTimes100(p.GetID())<best->GetEffectiveFriendshipWithMajorTimes100(p.GetID())) best=ai;
-        }
-        if(best) best->ChangeFriendshipWithMajor(p.GetID(),40);
+        c.charges=1;
     }
     bool MayBuild(const CvCity& c,int building) {
         return !Has(c.getOwner(),Border) || building!=type("BUILDING_GREAT_WALL");
@@ -214,6 +203,7 @@ namespace ChmPrismatic
             GET_TEAM(p.getTeam()).changeEmbarkedAllWaterPassage(-1);
         }
         if(c.card==Alpine) updateHillUpkeep(p,1);
+        if(c.card==Border) p.changeBorderObstacleCount(-1);
         if(c.card==Siam && c.aux) {
             int oldCap,oldOther,cap,other;sumSiam(p,oldCap,oldOther);c.aux=0;sumSiam(p,cap,other);
             p.ChangeCapitalYieldChange(YIELD_FOOD,cap-oldCap-(other-oldOther));
@@ -233,6 +223,7 @@ namespace ChmPrismatic
             c.aux=1;break;
         }
         case Border:
+            p.changeBorderObstacleCount(1);c.aux=1; // Walls once there is a capital.
             ChmEffects::BanWonder(p,"BUILDING_GREAT_WALL");
             ChmEffects::QueueType(p,type(p.GetCurrentEra()<=type("ERA_CLASSICAL") ? "UNIT_COMPOSITE_BOWMAN" : "UNIT_CHINESE_CHUKONU"),
                 p.GetCurrentEra()<=type("ERA_CLASSICAL") ? type("PROMOTION_SECOND_ATTACK") : -1);
@@ -241,6 +232,7 @@ namespace ChmPrismatic
         case Pearls: case Bread: case Canal: case Palace: case Dig: case Panzer: case Bolts: c.aux=1;break;
         case Pantheon: c.charges=1;break;
         case Music: for(int i=0;i<3;++i) ChmEffects::QueueClass(p,"UNITCLASS_MUSICIAN");break;
+        case Academy: ChmEffects::QueueClass(p,"UNITCLASS_SCIENTIST");break;
         case Theme: ChmEffects::QueueClass(p,"UNITCLASS_ARTIST");break;
         case Writer: ChmEffects::QueueClass(p,"UNITCLASS_WRITER");break;
         case Silk: ChmEffects::QueueClass(p,"UNITCLASS_CARGO_SHIP");break;
@@ -249,7 +241,6 @@ namespace ChmPrismatic
         }
         Refresh(p);p.updateYield();
         if(c.card==Caravan || c.card==Silk || c.card==Bread) p.GetTrade()->UpdateTradeConnectionValues();
-        if(c.card==Circus) p.DoUpdateHappiness();
     }
     static bool spawnAt(CvPlayer& p,CvCity& c,UnitTypes type,CvUnit*& unit) {
         CvPlot* where=ChmEffects::FindGrantPlot(p,type,&c);
@@ -282,6 +273,7 @@ namespace ChmPrismatic
                 ChmEffects::ReportReward(p,Wayfinding,ChmEffects::RewardUnit,1,unit->getUnitType());
             }
         }
+        c=held(p.GetID(),Border);if(c && c->aux) {c->aux=0;freeBuilding(*cap,"BUILDING_WALLS");}
         c=held(p.GetID(),Pearls);if(c && c->aux && port) {c->aux=0;scatter(p,false);}
         c=held(p.GetID(),Bread);if(c && c->aux) {c->aux=0;scatter(p,true);}
         c=held(p.GetID(),Canal);if(c && c->aux && wet) {c->aux=0;wet->changePopulation(2);}
@@ -291,7 +283,7 @@ namespace ChmPrismatic
         if(c && c->aux && tech(p,"TECH_ARCHAEOLOGY")) {c->aux=0;for(int i=0;i<2;++i) ChmEffects::QueueClass(p,"UNITCLASS_ARCHAEOLOGIST");}
         c=held(p.GetID(),Panzer);
         if(c && c->aux && tech(p,"TECH_COMBINED_ARMS")) {
-            c->aux=0;p.changeNumResourceTotal((ResourceTypes)type("RESOURCE_OIL"),2);
+            c->aux=0;p.changeNumResourceTotal((ResourceTypes)type("RESOURCE_OIL"),5);
             for(int i=0;i<3;++i) ChmEffects::QueueType(p,type("UNIT_GERMAN_PANZER"),-1,15);
         }
         c=held(p.GetID(),Bolts);
@@ -314,6 +306,11 @@ namespace ChmPrismatic
         }
     }
     bool CanUse(CvPlayer& p,const Owned& c,int target,int option) {
+        if(c.card==Siam) {
+            if(!c.charges || option!=0 || target<MAX_MAJOR_CIVS || target>=MAX_CIV_PLAYERS) return false;
+            CvPlayer& minor=GET_PLAYER((PlayerTypes)target);
+            return minor.isAlive() && minor.isMinorCiv() && GET_TEAM(p.getTeam()).isHasMet(minor.getTeam());
+        }
         if(c.card!=Pantheon || !c.charges || option!=0 || target<0 ||
            !GC.getGame().GetGameReligions()->HasCreatedPantheon(p.GetID())) return false;
         std::vector<BeliefTypes> beliefs=GC.getGame().GetGameReligions()->GetAvailablePantheonBeliefs();
@@ -322,6 +319,7 @@ namespace ChmPrismatic
     bool Use(CvPlayer& p,Owned& c,int target,int option) {
         if(!CanUse(p,c,target,option)) return false;
         c.charges=0;c.target=target;
+        if(c.card==Siam) {GET_PLAYER((PlayerTypes)target).GetMinorCivAI()->ChangeFriendshipWithMajor(p.GetID(),40);return true;}
         GC.getGame().GetGameReligions()->AddChmPantheon(p.GetID(),(BeliefTypes)target);
         return true;
     }
@@ -329,22 +327,6 @@ namespace ChmPrismatic
     void Trained(CvUnit* unit) {
         if(unit && unit->getDomainType()==DOMAIN_LAND && (unit->IsCombatUnit() || unit->IsCanAttackRanged()) && Has(unit->getOwner(),Wayfinding))
             unit->setHasPromotion((PromotionTypes)type("PROMOTION_AMPHIBIOUS"),true);
-    }
-    bool Stops(const CvUnit& u,const CvPlot& from,const CvPlot& to,bool commit) {
-        int owner=to.getOwner();
-        if(owner<0 || owner>=MAX_MAJOR_CIVS || u.getOwner()>=MAX_MAJOR_CIVS || u.getDomainType()!=DOMAIN_LAND ||
-           from.getOwner()==owner || !GET_TEAM(u.getTeam()).isAtWar(to.getTeam())) return false;
-        Owned* c=held(owner,Border);if(!c) return false;
-        int turn=GC.getGame().getElapsedGameTurns();
-        if(c->lastTurn==turn) {
-            for(size_t n=0;n+1<c->usedTargets.size();n+=2)
-                if(c->usedTargets[n]==u.getOwner() && c->usedTargets[n+1]==u.GetID()) return false;
-        }
-        if(commit) {
-            if(c->lastTurn!=turn) {c->lastTurn=turn;c->usedTargets.clear();}
-            c->usedTargets.push_back(u.getOwner());c->usedTargets.push_back(u.GetID());
-        }
-        return true;
     }
     void RailTurn(CvUnit& u) {
         if(!Has(u.getOwner(),Rail) || !u.plot() || u.plot()->isWater() || u.getDomainType()!=DOMAIN_LAND ||
@@ -356,8 +338,10 @@ namespace ChmPrismatic
             }
         }
     }
-    int RailWork(const CvUnit& u,int build,int rate) {
-        return build>=0 && Has(u.getOwner(),Rail) && u.getUnitClassType()==type("UNITCLASS_WORKER") &&
+    int WorkRate(const CvUnit& u,int build,int rate) {
+        if(build<0) return rate;
+        if(Has(u.getOwner(),Dig) && build==type("BUILD_ARCHAEOLOGY_DIG")) return rate*3/2;
+        return Has(u.getOwner(),Rail) && u.getUnitClassType()==type("UNITCLASS_WORKER") &&
                GC.getBuildInfo((BuildTypes)build)->getRoute()==type("ROUTE_RAILROAD") ? rate*2 : rate;
     }
     // P55: every naval kill by one of your Turtle Ships counts for your city nearest the ship.

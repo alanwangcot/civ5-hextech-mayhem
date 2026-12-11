@@ -34,6 +34,7 @@ def check(stock):
     # New cards append to the saved numerical IDs even when their tier differs.
     expected_codes = [f"{group}{number:02d}" for group in "SGP" for number in range(1, 31)] + ["G31"]
     expected_codes[15] = "G135"  # ID 16 was drawn as gold while still shown as S16
+    expected_codes[13] = "G144"  # ID 14 moved from silver to gold
     expected_codes += [f"S{i}" for i in range(31,61)]+["G48"]
     expected_codes += [f"G{i}" for i in range(32,62) if i not in (39,48)]
     expected_codes += [f"P{i}" for i in range(31,61) if i!=51]
@@ -43,20 +44,20 @@ def check(stock):
     pool = {c["id"]:c for c in proposals}
     assert len(pool)==220 and len(cards)==len(expected_codes)+len(pool)
     library = {c["CardID"]: c for c in runpy.run_path(str(ROOT/"tools/ui_strings.py"))["read_card_catalog"]()}
-    assert set(library)=={c[0] for c in cards} and sum(bool(c[3]) for c in cards)==387
+    assert set(library)=={c[0] for c in cards} and sum(bool(c[3]) for c in cards)==386
     localized = {(lang,speed):dictionary(lang,speed) for lang in ("en_US","ZH_HANT_HK") for speed in (67,100,150,300)}
     # Eligibility limits from the augment design.
     barbs = {"S19", "P19"}
     minors = {"S20", "G20", "P20"}
-    natives = {"G09": "MAYA", "G27": "ENGLAND", "P07": "POLAND",
+    natives = {"G06": "ASSYRIA", "G09": "MAYA", "G27": "ENGLAND", "P07": "POLAND",
                "P12": "PERSIA", "P13": "INCA", "P22": "ROME"}
     retired = {"S05","S11","S15","S23","S28","G10","G13","G28","P08","P19"}
-    masks = {"S07":7,"S08":31,"S18":14,"S19":7,"S29":62,"G04":254,"G08":15,"G21":12,"S21":63,"G11":254,"P03":255,"P09":252,"P10":3,"P23":252,"P24":252,"P27":64}
+    masks = {"S07":7,"S08":31,"S18":14,"S19":7,"S29":62,"G04":254,"G08":15,"G21":12,"S21":63,"G11":254,"P03":255,"P09":252,"P10":3,"P23":252,"P24":252,"P27":64,"S26":248,"P25":252}
     for index, (card_id, code, tier, mask, civ, barb, minor, nuke, effect) in enumerate(cards):
         if card_id in pool:
             proposal=pool[card_id]
             assert code==proposal["code"] and tier=={"S":"SILVER","G":"GOLD","P":"PRISMATIC"}[proposal["t"]] and mask==proposal["mask"]
-            if code=="S124": assert (mask,barb)==(254,1)
+            if code=="S124": assert (mask,barb)==(254,0)
             assert library[card_id]["Code"]==code and (ROOT/"ui"/("CHM_"+library[card_id]["sheet"]+".dds")).is_file(), code
             for (lang,speed),table in localized.items():
                 title,text=(proposal["en"],proposal["ent"]) if lang=="en_US" else (proposal["zh"],proposal["zht"])
@@ -113,7 +114,7 @@ def check(stock):
         terrace = conn.execute("SELECT PrereqTech FROM Builds JOIN Unit_Builds ON BuildType=Type "
                                "WHERE Type='BUILD_TERRACE_FARM' AND UnitType='UNIT_WORKER'").fetchone()
         assert terrace == ("TECH_CONSTRUCTION",), "P13 must use the stock Worker build and Construction"
-    print(f"387 active cards and {len(cards)} saved card IDs: English and Traditional Chinese, 4 game speeds, 8 rounds, and {db.execute('SELECT count(*) FROM CHM_Values').fetchone()[0]} effect parameters verified")
+    print(f"386 active cards and {len(cards)} saved card IDs: English and Traditional Chinese, 4 game speeds, 8 rounds, and {db.execute('SELECT count(*) FROM CHM_Values').fetchone()[0]} effect parameters verified")
 
 
 if __name__ == "__main__":

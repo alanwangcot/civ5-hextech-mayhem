@@ -31,7 +31,7 @@ def main():
             ("SilverGoldTerrain.cpp","int PlotYield("),("SilverGoldTerrain.cpp","int TundraCenter("),
             ("SilverGoldMilitary.cpp","static bool meleeLand("),("SilverGoldMilitary.cpp","int RangedDamage("),
             ("SilverGoldMilitary.cpp","static bool discountedMove("),("SilverGoldMilitary.cpp","int MovementCost("),
-            ("SilverGoldMilitary.cpp","void Moved("),("SilverGoldMilitary.cpp","bool FreePromotion("),("SilverGoldMilitary.cpp","int ReplaceUnit("),("SilverGoldCities.cpp","int DomesticPressure("),
+            ("SilverGoldMilitary.cpp","bool FreePromotion("),("SilverGoldMilitary.cpp","int ReplaceUnit("),("SilverGoldCities.cpp","int DomesticPressure("),
             ("SilverGoldCities.cpp","static void examination("),("SilverGoldCities.cpp","void Policy("),
         ]
         (work/"Rules.inc").write_text("\n".join(body(*spec) for spec in functions),encoding="utf8")

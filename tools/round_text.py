@@ -81,8 +81,8 @@ def quick_strings(language):
              "獲得 1 支"+(f"帶 {xp} 經驗值的" if xp else "")+"弓箭手，本文明有特色兵種時改發特色兵種。")
         card("S18","Your capital yields +1 Science and +1 Culture, plus another +1 Science with a Library and +1 Culture with an Amphitheater.","首都 +1 科技值、+1 文化值；首都有圖書館再 +1 科技值，有圓形劇場再 +1 文化值。")
         card("S21","Gain 50 Gold every 7 turns, four times (200 Gold in total).","每 7 回合獲得 50 金幣，共 4 次，合計 200 金幣。")
-        card("G12","Mines yield +2 Gold.","礦場 +2 金幣。")
-        card("G25","Improved Hills yield +1 Food, and you gain +1 Happiness.","已改良的丘陵 +1 糧食。幸福度 +1。")
+        card("G12","Mines and Quarries yield +1 Gold.","礦場與採石場 +1 金幣。")
+        card("G25","Farms on Hills yield +1 Food, and you gain +2 Happiness.","丘陵上的農場 +1 糧食。幸福度 +2。")
         card("P04","Desert other than Flood Plains yields +1 Food and +1 Production, including city centers. You can no longer build Petra; Production already spent on it is refunded as Gold.","泛濫平原以外的沙漠（含市中心）+1 糧食、+1 生產力。你不能再建造佩特拉；已投入的生產力退為等額金幣。")
         gold=(100,130,170,210,250,310,380,450)[i]
         card("P11",f"Gain {gold} Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.",f"獲得 {gold} 金幣。每個時代一次，可按每點剩餘生產力 2 金幣，直接完成正在建造的世界奇觀。")
@@ -196,7 +196,6 @@ def speed_templates(language):
         templates[prefix+"NAME"]=card["zh" if zh else "en"]
         scaled=speed_rules["VARIABLE"].get(card["code"],())
         effect=speed_rules["NUMBER"].sub(lambda m: "{q"+m[0]+"x1}" if int(m[0]) in scaled else m[0],card["zht" if zh else "ent"])
-        if card["code"]=="G77": effect=effect.replace("15","{duelTurns}",1)
         if card["code"]=="S123": effect=effect.replace("200","{faith300}",1)
         templates[prefix+"HELP"]=effect
         for i in range(1,9):
@@ -217,9 +216,8 @@ def at_game_speed(quick,percent):
 
 def dictionaries(language,speed_percent=67):
     """Resolved card text in a new BNW game at this ResearchPercent (Quick by default)."""
-    duel=runpy.run_path(str(ROOT/"design/pool-next/speed.py"))["duel_turns"](speed_percent)
     def resolve(text):
-        text=text.replace("{nuclearTurn}",str(at_game_speed(110,speed_percent))).replace("{duelTurns}",str(duel))
+        text=text.replace("{nuclearTurn}",str(at_game_speed(110,speed_percent)))
         text=FAITH_MARK.sub(lambda m:str(int(m[1])*speed_percent//100//10*10),text)
         return SPEED_MARK.sub(lambda m:str(int(m[2])*at_game_speed(int(m[1]),speed_percent)),text)
     return {key:resolve(text) for key,text in speed_templates(language).items()}

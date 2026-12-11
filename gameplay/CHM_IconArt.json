@@ -50,6 +50,7 @@
   "S122": ["IconWar", 3],
   "S123": ["IconActions", 4],
   "S124": ["IconSea", 10],
+  "G23": ["IconSea", 12],
   "G32": ["IconTerrain", 0],
   "G33": ["IconTerrain", 1],
   "G34": ["S1", 9],

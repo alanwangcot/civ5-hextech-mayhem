@@ -12,21 +12,16 @@ def apply(edit):
     e='CvEspionageClasses.cpp'
     edit(e,inc,inc+'\n#include "pool/ChmConcept.h"')
     before(e,'bool CvPlayerEspionage::CanEverMoveSpyTo(','CvPlot* pPlot = pCity->plot();','if(ChmConcept::BlocksSpy(*pCity,m_pPlayer->GetID())) return false;')
-    # S63 turns all generated Faith into Science, so no Faith accrues and the UI shows +0.
     w(p,'int CvPlayer::GetTotalFaithPerTurn()', 'return iFaithPerTurn;',
-      'if(ChmConcept::Window(GetID(),473) || ChmConcept::Has(GetID(),263)) return 0;\n\treturn iFaithPerTurn;')
+      'if(ChmConcept::Window(GetID(),473)) return 0;\n\treturn iFaithPerTurn;')
+    # S63 adds Science equal to 15% of Faith per turn (hundredths); Faith is unchanged.
     before(p,'int CvPlayer::GetScienceTimes100()', 'return max(iValue, 0);','if(ChmConcept::Window(GetID(),473)) return 0;\n\t'
-           'if(ChmConcept::Has(GetID(),263)) iValue+=115*(GetFaithPerTurnFromCities()+GetFaithPerTurnFromMinorCivs()+GetFaithPerTurnFromReligion());')
-    # The faith tooltip lists these sources. Show them as converted rather than earned.
-    edit('Lua/CvLuaPlayer.cpp','#include "../CvDealAI.h"','#include "../CvDealAI.h"\n#include "../pool/ChmConcept.h"')
-    for source in ('Cities','MinorCivs','Religion'):
-        method='return BasicLuaMethod(L, &CvPlayerAI::GetFaithPerTurnFrom'+source+');'
-        edit('Lua/CvLuaPlayer.cpp',method,'if(ChmConcept::Has(GetInstance(L)->GetID(),263)) {lua_pushinteger(L,0);return 1;}\n\t'+method)
+           'if(ChmConcept::Has(GetID(),263)) iValue+=15*GetTotalFaithPerTurn();')
     before(p,'int CvPlayer::GetTotalJONSCulturePerTurn()', 'return iCulturePerTurn;','if(ChmConcept::Window(GetID(),473)) return 0;\n\tif(ChmConcept::Has(GetID(),665)) iCulturePerTurn+=GetScienceTimes100()*15/10000;')
     before(p,'int CvPlayer::calculateGoldRateTimes100()', 'return iRate;','if(iRate>0 && ChmConcept::Window(GetID(),473)) return 0;')
     a='return m_aiBaseYieldRateFromMisc[eIndex]'
     edit(c,a,a+' + (eIndex==YIELD_PRODUCTION && ChmConcept::WarProduction(getOwner()) && getProductionUnit()!=NO_UNIT && (GC.getUnitInfo(getProductionUnit())->GetCombat() || GC.getUnitInfo(getProductionUnit())->GetRangedCombat()) ? 3 : 0)')
-    after(c,'int CvCity::getProductionModifier(UnitTypes','iMultiplier += thisPlayer.getProductionModifier(eUnit, toolTipSink);','if(ChmConcept::WarProduction(getOwner()) && (pkUnitInfo->GetCombat() || pkUnitInfo->GetRangedCombat())) iMultiplier+=ChmConcept::Window(getOwner(),473) ? 100 : 50;')
+    after(c,'int CvCity::getProductionModifier(UnitTypes','iMultiplier += thisPlayer.getProductionModifier(eUnit, toolTipSink);','if(ChmConcept::WarProduction(getOwner()) && (pkUnitInfo->GetCombat() || pkUnitInfo->GetRangedCombat())) iMultiplier+=ChmConcept::Window(getOwner(),473) ? 50 : 25;')
     after(c,'int CvCity::getProductionModifier(BuildingTypes','iMultiplier += GET_PLAYER(getOwner()).getProductionModifier(eBuilding, toolTipSink);',
           'if(ChmConcept::Has(getOwner(),668) && GC.getBuildingInfo(eBuilding)->GetBuildingClassType()==GC.getInfoTypeForString("BUILDINGCLASS_FACTORY")) iMultiplier+=50;')
     after(c,'int CvCity::getBaseYieldRateModifier(','int iModifier = 0;','if(eIndex==YIELD_PRODUCTION) iModifier+=ChmConcept::Factory(*this);')

@@ -38,18 +38,25 @@ bool DeityBonus(int p) {
     Owned* item=held(p,266);
     return item && Window(p,266,item->aux);
 }
-// G73: the Production bonuses outlast the income penalty by 10 Quick turns, at +50% instead of +100%.
+// G73: the Production bonuses outlast the income penalty by 10 Quick turns, at +25% instead of +50%.
 bool WarProduction(int p) {return Window(p,473,ChmEffects::SpeedAmount(10));}
 bool Shield(const CvUnit& u) {
     Owned* item=held(u.getOwner(),664);
     return item && item->lastTurn>=0 && turn()<item->lastTurn+3 && contains(item->usedTargets,u.GetID());
 }
+// G77: the protection lasts 5 Quick turns. The ability is ready again 20 Quick turns after it ends.
+static int duelTurns() {return ChmEffects::SpeedAmount(5);}
+int DuelCooldown(const Owned& item) {
+    return item.lastTurn<0 ? 0 : std::max(0,item.lastTurn+duelTurns()+ChmEffects::SpeedAmount(20)-turn());
+}
 bool Duel(int p,int attacker) {
     Owned* item=held(p,477);
-    // Quick 15, Standard 20, Epic 25 and Marathon 30 turns, as in the card text.
-    const int percent=GC.getGame().getGameSpeedInfo().getResearchPercent();
-    const int turns=percent<=67 ? 15 : percent<=100 ? 20 : percent<=150 ? 25 : 30;
-    return item && item->target>=0 && item->target!=attacker && turn()<item->lastTurn+turns && GET_PLAYER((PlayerTypes)item->target).isAlive();
+    return item && item->target>=0 && item->lastTurn>=0 && item->target!=attacker && turn()<item->lastTurn+duelTurns() &&
+           GET_PLAYER((PlayerTypes)item->target).isAlive();
+}
+int Detail(int player,int card,int field) {
+    Owned* item=held(player,card);
+    return item && card==477 && field==0 ? DuelCooldown(*item) : -1;
 }
 bool Fog(const CvPlot& plot,int team) {
     if(!plot.isCity() || team<0 || plot.getTeam()==team || !Has(plot.getOwner(),474)) return false;
@@ -81,7 +88,7 @@ static BuildingTypes building(const CvCity& c,const char* name) {
 int Factory(const CvCity& c) {
     if(!Has(c.getOwner(),668)) return 0;
     BuildingTypes b=building(c,"BUILDINGCLASS_FACTORY");
-    return b!=NO_BUILDING && c.GetCityBuildings()->GetNumBuilding(b) ? 10 : 0;
+    return b!=NO_BUILDING && c.GetCityBuildings()->GetNumBuilding(b) ? 15 : 0;
 }
 bool FaithBuy(const CvCity& c,int unit,int b) {
     if(unit>=0 && Has(c.getOwner(),264)) {
@@ -163,6 +170,7 @@ void Pick(CvPlayer& p,Owned& item) {
     case 266:case 473:item.lastTurn=turn();item.aux=ChmEffects::SpeedAmount(c==266 ? 3 : 15);break;
     case 268:case 477:case 670:case 664:item.charges=1;break;
     case 669:p.DoUpdateNextPolicyCost();break;
+    case 668:item.aux=3;p.changeNumResourceTotal((ResourceTypes)type("RESOURCE_COAL"),item.aux);break;
     case 671:horseArchers(p);for(int n=0;n<2;++n) ChmEffects::QueueType(p,type("UNIT_HUN_HORSE_ARCHER"));break;
     case 474:if(p.getCapitalCity()) p.getCapitalCity()->plot()->updateFog();expelSpies(p);break;
     }
@@ -172,38 +180,22 @@ static void freeBuilding(CvCity& city,BuildingTypes b) {
     if(buildings->GetNumRealBuilding(b)) buildings->SetNumRealBuilding(b,0);
     if(!buildings->GetNumFreeBuilding(b)) buildings->SetNumFreeBuilding(b,1);
 }
-static bool acquiredEarlier(const CvCity* a,const CvCity* b) {
-    if(a->getGameTurnAcquired()!=b->getGameTurnAcquired()) return a->getGameTurnAcquired()<b->getGameTurnAcquired();
-    return a->GetID()<b->GetID();
-}
 void OnCapital(CvPlayer& p) {
-    Owned* factories=held(p.GetID(),668);
-    bool defenses=Has(p.GetID(),478);
-    if(!factories && !defenses) return;
+    if(!Has(p.GetID(),478)) return;
     const char* defense[]={"BUILDINGCLASS_WALLS","BUILDINGCLASS_CASTLE","BUILDINGCLASS_ARSENAL","BUILDINGCLASS_MILITARY_BASE"};
-    bool industrial=factories && GET_TEAM(p.getTeam()).GetTeamTechs()->HasTech((TechTypes)type("TECH_INDUSTRIALIZATION"));
-    std::vector<CvCity*> pendingFactories;
     int it;
-    for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it)) {
-        if(industrial && factories->usedTargets.size()<3 && !contains(factories->usedTargets,c->plot()->GetPlotIndex())) pendingFactories.push_back(c);
-        if(defenses) for(int i=0;i<4;++i) {
+    for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it))
+        for(int i=0;i<4;++i) {
             BuildingTypes b=building(*c,defense[i]);
             if(b!=NO_BUILDING && !c->GetCityBuildings()->GetNumBuilding(b) && c->canConstruct(b)) freeBuilding(*c,b);
         }
-    }
-    std::sort(pendingFactories.begin(),pendingFactories.end(),acquiredEarlier);
-    for(size_t i=0;i<pendingFactories.size() && factories->usedTargets.size()<3;++i) {
-        CvCity* c=pendingFactories[i];
-        factories->usedTargets.push_back(c->plot()->GetPlotIndex());
-        freeBuilding(*c,building(*c,"BUILDINGCLASS_FACTORY"));
-    }
 }
 bool CanUse(CvPlayer& p,const Owned& item,int target,int option) {
     if(item.charges<=0) return false;
     switch(item.card) {
     case 664:return option==1 ? target==-1 && !item.cityCredits.empty() : option==0 && target>=0 && p.getUnit(target) && !p.getUnit(target)->isDelayedDeath() && item.cityCredits.size()<3 && !item.cityCredits.count(target);
     case 268:{int quote=Quote(p,target);return quote>0 && p.GetTreasury()->GetGold()>=quote;}
-    case 477:return target>=0 && target<MAX_MAJOR_CIVS && GET_PLAYER((PlayerTypes)target).isAlive() && GET_TEAM(p.getTeam()).isAtWar(GET_PLAYER((PlayerTypes)target).getTeam());
+    case 477:return DuelCooldown(item)==0 && target>=0 && target<MAX_MAJOR_CIVS && GET_PLAYER((PlayerTypes)target).isAlive() && GET_TEAM(p.getTeam()).isAtWar(GET_PLAYER((PlayerTypes)target).getTeam());
     case 670:return target>=0 && target<MAX_MAJOR_CIVS && target!=p.GetID() && GET_PLAYER((PlayerTypes)target).isAlive() && GC.getGame().GetChmEngine().draft().owns(target,option);
     }
     return false;
@@ -212,7 +204,8 @@ bool Use(CvPlayer& p,Owned& item,int target,int option) {
     const int c=item.card;
     if(!CanUse(p,item,target,option)) return false;
     if(c==664 && option==0) {item.cityCredits[target]=1;return true;}
-    item.charges=0;item.target=target;item.lastTurn=turn();
+    if(c!=477) item.charges=0;
+    item.target=target;item.lastTurn=turn();
     if(c==664) {
         item.usedTargets.clear();
         for(std::map<int,int>::const_iterator it=item.cityCredits.begin();it!=item.cityCredits.end();++it) item.usedTargets.push_back(it->first);
@@ -252,10 +245,14 @@ void Revoke(CvPlayer& p,int c) {
     if(ChmPrismatic::Implemented(c))ChmPrismatic::Revoke(p,*item);
     if(c==ChmSilverGold::Iron && item->aux)p.changeNumResourceTotal((ResourceTypes)type("RESOURCE_IRON"),-item->aux);
     if(c==ChmSilverGold::Scouts || c==ChmSilverGold::America)ChmSilverGold::updateSight(p,c,false);
-    if(c==29 && item->target>=0)ChmCities::BeaconSight(*GC.getMap().plotByIndexUnchecked(item->target),p.GetID(),false);
+    if(c==29) {std::vector<int> beacons=item->usedTargets;for(size_t i=0;i<beacons.size();++i)ChmCities::BeaconSight(*GC.getMap().plotByIndexUnchecked(beacons[i]),p.GetID(),false);}
     if(c==72)p.changeGoldenAgeModifier(-ChmEffects::Value(c,"LengthPercent",item->stage));
     if(c==268)returnArmy(p,*item);
-    if(c==42)p.changeImprovementYieldChange((ImprovementTypes)type("IMPROVEMENT_MINE"),YIELD_GOLD,-ChmEffects::Value(c,"Gold",item->stage));
+    if(c==668 && item->aux)p.changeNumResourceTotal((ResourceTypes)type("RESOURCE_COAL"),-item->aux);
+    if(c==42) {
+        p.changeImprovementYieldChange((ImprovementTypes)type("IMPROVEMENT_MINE"),YIELD_GOLD,-ChmEffects::Value(c,"Gold",item->stage));
+        p.changeImprovementYieldChange((ImprovementTypes)type("IMPROVEMENT_QUARRY"),YIELD_GOLD,-ChmEffects::Value(c,"Gold",item->stage));
+    }
     if(c==69) {
         ImprovementTypes holy=(ImprovementTypes)type("IMPROVEMENT_HOLY_SITE");
         p.changeImprovementYieldChange(holy,YIELD_FOOD,-ChmEffects::Value(c,"Food",item->stage));

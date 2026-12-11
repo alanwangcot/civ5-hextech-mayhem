@@ -209,6 +209,22 @@ void movedToSilver() {
     std::vector<int> saved;
     d.encode(saved);assert(d.decode(saved) && d.owns(0,486) && d.history().back().tier==1);
 }
+// After the 2026-12-11 audit, S14 (ID 14) became gold G144 and G138 (ID 532) became silver S131.
+// Hands that dealt them at their old tiers still load.
+void auditTierMoves() {
+    assert(chm::tierOf(14)==1 && chm::tierOf(532)==0);
+    const int moved[]={14,532}, oldTier[]={0,1};
+    for(int i=0;i<2;++i) {
+        const int t=oldTier[i];
+        const int old[]={4,1,0,8,t,t,t,t,t,t,t,t,0,
+            0,1,0,t,chm::Deal,1,moved[i],0,0,1,
+            0,1,0,t,chm::Pick,1,moved[i],0,0,2};
+        chm::Draft d;
+        assert(d.decode(std::vector<int>(old,old+sizeof(old)/sizeof(*old))) && d.owns(0,moved[i]));
+        std::vector<int> saved;
+        d.encode(saved);assert(d.decode(saved) && d.owns(0,moved[i]) && d.history().back().tier==t);
+    }
+}
 void speedCalendars() {
     const int percent[]={67,100,150,300};
     const int expected[][8]={
@@ -463,6 +479,22 @@ void unavailableWorldWonder() {
     chm::Draft copy;assert(copy.decode(bytes) && copy.seat(0)->locked==-1);
 }
 
+void venicePrismaticHand() {
+    // P63 joins Venice's first prismatic hand even when the draw passes it by.
+    class VeniceRules : public TestRules {
+    public:
+        VeniceRules():TestRules(91) {}
+        int randomBelow(int,int limit) {return limit==100 ? 88 : limit-1;}
+        int roundMask(int c) const {return c==663 ? 7 : 255;}
+        bool eligible(int,int c) const {return c==663 || (c>=672 && c<=691);}
+    } rules;
+    chm::Draft d;
+    d.openTurn(0,std::vector<int>(1,0),rules);
+    const chm::Seat* hand=d.seat(0);
+    assert(hand->round==1 && hand->slots[2].card==663);
+    assert(hand->slots[0].card!=663 && hand->slots[1].card!=663);
+}
+
 void importOldSeenCards() {
     // The old first round returned discarded S04 on another slot. S04 also
     // appeared in its second round. Preserve those actual offers on import.
@@ -590,6 +622,7 @@ int main() {
     movedPantheon();
     movedToGold();
     movedToSilver();
+    auditTierMoves();
     speedCalendars();
     fixture();
     distinctInitialHands();
@@ -597,6 +630,7 @@ int main() {
     overdueHands();
     importOldSeenCards();
     unavailableWorldWonder();
+    venicePrismaticHand();
     for(unsigned i=1;i<=1200;++i) fullGame(i);
     std::cout << "Draft fixture and 1,200 complete two-seat schedules passed.\n";
 }

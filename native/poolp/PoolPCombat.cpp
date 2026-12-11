@@ -55,10 +55,10 @@ void unitCreated(CvUnit& u) {upgradeUnitPromos(u);}
 int combatBonus(const CvUnit& u,const CvPlot* site,bool defense) {
     if(!land(u)) return 0;
     int n=0,p=u.getOwner();Owned* v=held(p,Honours);if(v) n+=3*(int)v->usedTargets.size();
-    if(has(p,LastStand) && u.GetCurrHitPoints()*2<u.GetMaxHitPoints()) n+=100;
+    if(has(p,LastStand) && u.GetCurrHitPoints()*2<u.GetMaxHitPoints()) n+=50;
     if(!site) site=u.plot();if(!site) return n;
     if(has(p,HomeField) && site->getOwner()==p) {
-        n+=25;if(defense && site->getRouteType()!=NO_ROUTE && !site->IsRoutePillaged()) n+=10;
+        n+=33;if(defense && site->getRouteType()!=NO_ROUTE && !site->IsRoutePillaged()) n+=10;
     }
     if(has(p,Formation) && (u.getUnitCombatType()==type("UNITCOMBAT_MELEE") || u.getUnitCombatType()==type("UNITCOMBAT_GUN"))) {
         int adjacent=0;
@@ -135,7 +135,7 @@ void killed(CvUnit* winner,CvUnit* loser) {
     if(!winner || !loser) return;
     int w=winner->getOwner(),l=loser->getOwner();
     Owned* v=held(w,LastStand);
-    if(v && v->target==winner->GetID()) {winner->changeDamage(-25);v->target=-1;}
+    if(v && v->target==winner->GetID()) {winner->changeDamage(-15);v->target=-1;}
     loss(*loser,w);
     if(!major(l) || !loser->IsCombatUnit() || !land(*winner)) return;
     // P131 honours the first five classes to win, and every winning unit for P136's promotion Food.
@@ -178,7 +178,7 @@ void experience(CvUnit& u,int amount) {
     if(amount<=0 || !has(u.getOwner(),Manual) || !land(u)) return;
     for(int d=0;d<6;++d) {CvPlot* t=plotDirection(u.getX(),u.getY(),(DirectionTypes)d);if(!t) continue;
         for(int i=0;i<t->getNumUnits();++i) {CvUnit* x=t->getUnitByIndex(i);
-            if(x && x->getOwner()==u.getOwner() && land(*x) && !x->isDelayedDeath()) x->changeExperience((amount+1)/2);}}
+            if(x && x->getOwner()==u.getOwner() && land(*x) && !x->isDelayedDeath()) x->changeExperience(amount);}}
 }
 bool passage(const CvUnit& u,int team) {
     if(team==NO_TEAM) return false;

@@ -42,6 +42,13 @@ namespace ChmUnits
                (unit->getUnitInfo().GetCombat() > 0 || unit->getUnitInfo().GetRangedCombat() > 0);
     }
 
+    bool LandInfantry(const CvUnit& unit)
+    {
+        const int combat=unit.getUnitCombatType();
+        return unit.getDomainType()==DOMAIN_LAND &&
+               (combat==GC.getInfoTypeForString("UNITCOMBAT_MELEE") || combat==GC.getInfoTypeForString("UNITCOMBAT_GUN"));
+    }
+
     static bool isLandRanged(const CvUnit& unit)
     {
         return unit.getDomainType()==DOMAIN_LAND && unit.getUnitInfo().GetRangedCombat()>0 &&
@@ -187,7 +194,8 @@ namespace ChmUnits
         case Copy: item.charges=value(item,"Copies"); break;
         case Gate: item.charges=value(item,"UsesPerTurn"); break;
         case Scouts: {
-            for(int i=0;i<value(item,"Scouts");++i) ChmEffects::QueueClass(player,"UNITCLASS_SCOUT","PROMOTION_GOODY_HUT_PICKER");
+            for(int i=0;i<value(item,"Scouts");++i)
+                ChmEffects::QueueType(player,GC.getInfoTypeForString("UNIT_SCOUT"),GC.getInfoTypeForString("PROMOTION_GOODY_HUT_PICKER"));
             break;
         }
         case Cavalry:
@@ -200,7 +208,7 @@ namespace ChmUnits
         case Fleet: {
             int iter=0;
             for(CvUnit* u=player.firstUnit(&iter);u;u=player.nextUnit(&iter))
-                if(u->getDomainType()==DOMAIN_LAND) u->changeMoves(value(item,"Moves")*GC.getMOVE_DENOMINATOR());
+                if(LandInfantry(*u)) u->changeMoves(value(item,"Moves")*GC.getMOVE_DENOMINATOR());
             ChmEffects::QueueType(player,GC.getInfoTypeForString("UNIT_SHOSHONE_PATHFINDER"));
             break;
         }
@@ -211,7 +219,7 @@ namespace ChmUnits
     int ExtraMoves(const CvUnit& unit)
     {
         if(unit.getDomainType()!=DOMAIN_LAND) return 0;
-        ChmEffects::Owned* item=owned(unit.getOwner(),Fleet);
+        ChmEffects::Owned* item=LandInfantry(unit) ? owned(unit.getOwner(),Fleet) : NULL;
         const ChmEffects::Owned* extra=marked(unit,Double);
         return (item ? value(*item,"Moves") : 0)+(extra ? value(*extra,"Moves") : 0);
     }
@@ -222,7 +230,7 @@ namespace ChmUnits
         if(!item || item->charges<=0 || !isLandRanged(unit) || used(*item,unit.GetID())) return;
         item->usedTargets.push_back(unit.GetID());
         --item->charges;
-        unit.setHasPromotion((PromotionTypes)GC.getInfoTypeForString("PROMOTION_SECOND_ATTACK"),true);
+        unit.setHasPromotion((PromotionTypes)GC.getInfoTypeForString("PROMOTION_LOGISTICS"),true);
         unit.changeMoves(value(*item,"Moves")*GC.getMOVE_DENOMINATOR());
     }
 

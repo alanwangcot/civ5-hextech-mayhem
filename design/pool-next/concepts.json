@@ -16,8 +16,8 @@
   "神蹟要過審",
   255,
   "信仰",
-  "Your Faith per turn rises by 15% and is converted to Science 1:1. Faith you already have, and one-time Faith rewards, stay as Faith.",
-  "每回合信仰值產出 +15%，並以 1:1 全數轉為科技值。已有的信仰值和一次性獎勵的信仰值不受影響。",
+  "Gain Science each turn equal to 15% of your Faith per turn. Your Faith is unchanged.",
+  "每回合獲得相當於每回合信仰值 15% 的科技值，信仰值不受影響。",
   "宗教",
   "先合并帝国产出再转换，防拆城舍入；当回合不再入账为信仰。"
  ],
@@ -82,8 +82,8 @@
   "自爆！",
   252,
   "生產",
-  "For 15 turns you earn no Science, Culture, Faith or Gold, though Gold deficits still apply. Meanwhile, cities training military units gain +3 Production and +100% Production toward them. For 10 more turns they keep +3 Production and +50% toward military units.",
-  "接下來 15 回合，你不產出科技值、文化值、信仰值與金幣，但金幣赤字照扣；期間訓練軍事單位的城市 +3 生產力，訓練生產力 +100%。之後 10 回合仍 +3 生產力，訓練生產力改為 +50%。",
+  "For 15 turns you earn no Science, Culture, Faith or Gold, though Gold deficits still apply. Meanwhile, cities training military units gain +3 Production and +50% Production toward them. For 10 more turns they keep +3 Production and +25% toward military units.",
+  "接下來 15 回合，你不產出科技值、文化值、信仰值與金幣，但金幣赤字照扣；期間訓練軍事單位的城市 +3 生產力，訓練生產力 +50%。之後 10 回合仍 +3 生產力，訓練生產力改為 +25%。",
   "通用",
   "首个完整己方回合起，收入惩罚连续15次结算；产能加成再延续10回合，期间军备产能改为 +50%。现有库存与一次奖励保留；正的回合净金归零，负赤字照扣。产能仅用于正在生产的军备。"
  ],
@@ -181,8 +181,8 @@
   "三班倒，三廠開工",
   224,
   "工業",
-  "At Industrialization, your first 3 cities each get a free Factory, with later cities filling any gap. Factories are built 50% faster and give +10% more Production.",
-  "研發工業化後，最早取得的 3 座城市各獲免費工廠；城市不足時，由之後取得的城市補足。建造工廠生產力 +50%，每座工廠使該城額外 +10% 生產力。",
+  "Gain 3 Coal. Factories are built 50% faster and give +15% more Production.",
+  "獲得 3 煤。建造工廠生產力 +50%，每座工廠使該城額外 +15% 生產力。",
   "通用",
   "已研发则当场结算；已有工厂转为免费，不叠两座。不赠煤；原版建造规则用于手造工厂。"
  ],
@@ -203,8 +203,8 @@
   "有種來單挑",
   252,
   "外交",
-  "Once per game, choose a major civilization you are at war with. For 15 turns, only that civilization can damage your units and cities. Everyone can still damage theirs.",
-  "每局可用一次。指定 1 個交戰中的主要文明；接下來 15 回合，只有該文明能傷害你的單位和城市。其他文明仍可攻擊對方。",
+  "Choose a major civilization you are at war with. For 5 turns, only that civilization can damage your units and cities. Everyone can still damage theirs. Usable again 20 turns after the effect ends.",
+  "指定 1 個交戰中的主要文明；接下來 5 回合，只有該文明能傷害你的單位和城市。其他文明仍可攻擊對方。效果結束 20 回合後可再次使用。",
   "需原型验证",
   "按原提案的单向保护，快速/标准/史诗/马拉松分别持续 15/20/25/30 回合。首次选择目标时启用；和平不换人，目标灭亡则提前结束。其他文明不能用零伤害占城；无施害文明的地形伤害也屏蔽。重点测同阵营借战当盾的滥用。"
  ],

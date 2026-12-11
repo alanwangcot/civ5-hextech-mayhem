@@ -107,6 +107,7 @@ namespace ChmSilverGold {
             out+=2*(c.GetCityBuildings()->GetNumGreatWorks(CvTypes::getGREAT_WORK_SLOT_MUSIC())+
                     c.GetCityCitizens()->GetSpecialistCount((SpecialistTypes)type("SPECIALIST_MUSICIAN")));
         }
+        if(held(id,Lighthouse) && y==YIELD_SCIENCE && hasBuilding(c,"BUILDINGCLASS_LIGHTHOUSE")) ++out;
         if(held(id,Markets) && (y==YIELD_FOOD || y==YIELD_GOLD) && c.isCoastal(GC.getMIN_WATER_SIZE_FOR_OCEAN()) && hasBuilding(c,"BUILDINGCLASS_MARKET")) ++out;
         if(c.isCapital() && y==YIELD_GOLD) for(int i=0;i<MAX_MAJOR_CIVS;++i) {
             if(i!=id && GET_PLAYER((PlayerTypes)i).isAlive() && (held(id,Neighbors) || held(i,Neighbors)) &&
@@ -122,10 +123,10 @@ namespace ChmSilverGold {
             }
         }
         if(held(id,Faiths) && (y==YIELD_FAITH || y==YIELD_CULTURE) && c.GetCityReligions()->GetNumReligionsWithFollowers()>=2) out+=(y==YIELD_FAITH?2:1);
-        if(held(id,Scouts) && y==YIELD_PRODUCTION && adjacent(c,NO_TERRAIN,type("FEATURE_FOREST"))>=2) out+=2;
+        if(held(id,Scouts) && y==YIELD_PRODUCTION && adjacent(c,NO_TERRAIN,type("FEATURE_FOREST"),false,true)>=2) out+=2;
         if(held(id,Temples) && y==YIELD_SCIENCE && hasBuilding(c,"BUILDINGCLASS_TEMPLE")) {
             ReligionTypes rel=c.GetCityReligions()->GetReligiousMajority();
-            if(rel>RELIGION_PANTHEON) out+=std::min(5,c.GetCityReligions()->GetNumFollowers(rel)/3);
+            if(rel>RELIGION_PANTHEON) out+=std::min(10,c.GetCityReligions()->GetNumFollowers(rel)/2);
         }
         if(held(id,Guilds) && (y==YIELD_FOOD || y==YIELD_CULTURE)) out+=2*guildJobs(c);
         if(held(id,Garrison) && y==YIELD_CULTURE && c.GetGarrisonedUnit() && landArmy(*c.GetGarrisonedUnit()) &&
@@ -174,9 +175,9 @@ namespace ChmSilverGold {
     bool CanConstruct(const CvCity& c,int b,bool continuing) {
         if(b==NO_BUILDING) return true;
         int r=ReplacedBuilding(c,b);
-        if(r==type("BUILDING_FLOATING_GARDENS") && held(c.getOwner(),Gardens) && !c.plot()->isRiver() && !adjacent(c,NO_TERRAIN,NO_FEATURE,true)) return false;
         return r==b || (continuing && !c.GetCityBuildings()->GetNumBuilding((BuildingTypes)r));
     }
+    bool IgnoresFreshWater(const CvCity& c,int b) {return b==type("BUILDING_FLOATING_GARDENS") && held(c.getOwner(),Gardens);}
     bool BuildingPrerequisite(const CvCity& c,int b) {
         int r=ReplacedBuilding(c,b);return r!=b && c.GetCityBuildings()->GetNumBuilding((BuildingTypes)r)>0;
     }
@@ -204,8 +205,7 @@ namespace ChmSilverGold {
         if((c.card==Shrine && c.aux) || (c.card==Theater && c.target>=0) || (c.card==Polar && c.target>=0)) return;
         int it;CvCity* chosen=NULL;
         for(CvCity* city=p.firstCity(&it);city;city=p.nextCity(&it)) {
-            if(c.card==Gardens && (city->plot()->isRiver() || adjacent(*city,NO_TERRAIN,NO_FEATURE,true)))
-                convert(*city,type("BUILDING_FLOATING_GARDENS"),"BUILDINGCLASS_WATERMILL");
+            if(c.card==Gardens) convert(*city,type("BUILDING_FLOATING_GARDENS"),"BUILDINGCLASS_WATERMILL");
             if(c.card==Bazaar) convert(*city,type("BUILDING_BAZAAR"),"BUILDINGCLASS_MARKET");
             if((c.card==Shrine && hasBuilding(*city,"BUILDINGCLASS_SHRINE")) ||
                (c.card==Theater && hasBuilding(*city,"BUILDINGCLASS_AMPHITHEATER")) ||
@@ -235,7 +235,6 @@ namespace ChmSilverGold {
             Owned* c=held(city.getOwner(),cls==type("BUILDINGCLASS_SHRINE") ? Shrine:Theater);
             if(c) cityGrant(GET_PLAYER(city.getOwner()),*c);
         }
-        if(cls==type("BUILDINGCLASS_LIGHTHOUSE") && held(city.getOwner(),Lighthouse)) GET_PLAYER(city.getOwner()).updateYield();
     }
     void turnCities(CvPlayer& p) {
         Owned* c=held(p.GetID(),Visitor);if(!c || c->lastTurn==GC.getGame().getGameTurn()) return;

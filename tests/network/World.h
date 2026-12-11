@@ -126,7 +126,7 @@ struct GameSpeed {
 class CvGame {
 public:
     CvGame():active(0),turn(0),roll(0),regular(false),smallPrismPool(false),onlyCard(0),banNukes(false),infantry(NO_UNIT),turnCompleteSent(false),
-        networkGame(true),hotseat(false),newSeed(false),timerEnabled(false),controlAllowed(true),finalReady(true),migrationCount(0),reviewCount(0),eightRoundCount(0),pickPrompts(0),stockControls(0),s_unitMoveTurnSlice(0),m_fCurrentTurnTimerPauseDelta(0),minorCivs(0) {
+        networkGame(true),hotseat(false),newSeed(false),timerEnabled(false),controlAllowed(true),finalReady(true),migrationCount(0),reviewCount(0),eightRoundCount(0),auditCount(0),pickPrompts(0),stockControls(0),s_unitMoveTurnSlice(0),m_fCurrentTurnTimerPauseDelta(0),minorCivs(0) {
         for(int i=0;i<MAX_MAJOR_CIVS;++i) {players[i].id=i;players[i].alive=i<2;}
         chm.reset();
     }
@@ -140,7 +140,7 @@ public:
     bool regular, smallPrismPool;int onlyCard;bool banNukes; int infantry;
     bool turnCompleteSent;
     bool timerEnabled,controlAllowed,finalReady;
-    int migrationCount,reviewCount,eightRoundCount;
+    int migrationCount,reviewCount,eightRoundCount,auditCount;
     int pickPrompts,stockControls,s_unitMoveTurnSlice;
     float m_fCurrentTurnTimerPauseDelta;
     TestClock m_curTurnTimer,m_timeSinceGameTurnStart;

@@ -45,7 +45,7 @@ def apply(edit):
     append("CvCity","DoAcquirePlot(pPlotToAcquire->getX(), pPlotToAcquire->getY());","ChmPoolSG::Border(*this);")
     after("CvCity","void CvCity::BuyPlot(","DoAcquirePlot(iPlotX, iPlotY);","ChmPoolSG::BoughtPlot(*this);")
     w("CvCity","int CvCity::GetJONSCultureThreshold(","return iCultureThreshold;","return ChmPoolSG::Has(getOwner(),304) ? std::max(1,iCultureThreshold*85/100) : iCultureThreshold;")
-    w("CvBuildingClasses","int CvCityBuildings::GetSellBuildingRefund(","return iRefund;","return ChmPoolSG::Has(m_pCity->getOwner(),305)?2*iRefund:iRefund;")
+    w("CvBuildingClasses","int CvCityBuildings::GetSellBuildingRefund(","return iRefund;","return ChmPoolSG::Has(m_pCity->getOwner(),305)?iRefund+std::min(iRefund,ChmEffects::SpeedAmount(50)):iRefund;")
     for var in ("iAttackRange","iSearchRange","iRange"):
         a="int "+var+" = GC.getCITY_ATTACK_RANGE();"
         edit("CvCity.cpp",a,a.replace("GC.getCITY_ATTACK_RANGE()","(ChmPoolSG::Has(getOwner(),505)?std::max(3,GC.getCITY_ATTACK_RANGE()):GC.getCITY_ATTACK_RANGE())"))
@@ -62,7 +62,7 @@ def apply(edit):
     a="if(pLoopUnit->isAlwaysHeal())"
     w("CvPlayer","void CvPlayer::DoUnitReset(",a,"if(pLoopUnit->isAlwaysHeal() || ChmPoolSG::CanHealMoved(*pLoopUnit))")
     a="pLoopUnit->setMoves(pLoopUnit->maxMoves());"
-    after("CvPlayer","void CvPlayer::DoUnitReset(",a,"if(pLoopUnit->getDomainType()==DOMAIN_LAND && (pLoopUnit->IsCombatUnit() || pLoopUnit->IsCanAttackRanged())) { int moves=0; if(ChmPoolSG::Has(GetID(),280) && pLoopUnit->plot()->isCity() && pLoopUnit->plot()->getOwner()==GetID()) ++moves; if(ChmPoolSG::Has(GetID(),282) && pLoopUnit->GetCurrHitPoints()<=30) moves+=2; pLoopUnit->changeMoves(moves*GC.getMOVE_DENOMINATOR()); }")
+    after("CvPlayer","void CvPlayer::DoUnitReset(",a,"if(pLoopUnit->getDomainType()==DOMAIN_LAND && (pLoopUnit->IsCombatUnit() || pLoopUnit->IsCanAttackRanged())) { int moves=0; if(ChmPoolSG::Has(GetID(),280) && pLoopUnit->plot()->isCity() && pLoopUnit->plot()->getOwner()==GetID()) ++moves; if(ChmPoolSG::Has(GetID(),282) && pLoopUnit->GetCurrHitPoints()<=30) moves+=pLoopUnit->GetCurrHitPoints()<=15?2:1; pLoopUnit->changeMoves(moves*GC.getMOVE_DENOMINATOR()); }")
     append("CvPlayer","DoUnitReset();","ChmPoolSG::FinishedHealing(*this,false);")
     append("CvPlayer","if(!bNewValue && bDoTurn) ChmSilverGold::EndTurn(*this);","if(!bNewValue && bDoTurn) ChmPoolSG::EndTurn(*this);")
     after("CvCityCitizens","void CvCityCitizens::DoSpecialists(","DoSpawnGreatPerson(eUnit, true, false);","ChmPoolSG::SpawnGreat(*GetCity(),eSpecialist);")
@@ -169,9 +169,9 @@ def apply(edit):
     a="pLoopCity->doTurn();\n\t\t\t}"
     append("CvPlayer",a,"ChmPoolSG::FinishedHealing(*this,true);")
     a="int iModifier = GetGenericMaxStrengthModifier(pAttacker, pInPlot, /*bIgnoreUnitAdjacency*/ bFromRangedAttack);"
-    append("CvUnit",a,"iModifier+=ChmPoolSG::Attack(*this,NULL,false);")
+    append("CvUnit",a,"iModifier+=ChmPoolSG::Defend(*this,pAttacker);")
     a="if(bAttacking) iModifier+=ChmPoolSG::Attack(*this,pOtherUnit,true);"
-    edit("CvUnit.cpp",a,a+" else iModifier+=ChmPoolSG::Attack(*this,NULL,false);")
+    edit("CvUnit.cpp",a,a+" else iModifier+=ChmPoolSG::Defend(*this,pOtherUnit);")
     w("CvCity","bool CvCity::CanBuyAnyPlot(","const int iMaxRange = GC.getMAXIMUM_BUY_PLOT_DISTANCE();",
       "const int iMaxRange = ChmPoolSG::Has(getOwner(),506)?4:GC.getMAXIMUM_BUY_PLOT_DISTANCE();")
     # G137: natural wonders add Tourism to the capital and pay when another civilization finds them.

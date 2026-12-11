@@ -339,10 +339,9 @@ local function ownedEvents(player)
     end
     return list
 end
--- Another augment or an invitation still waits for this player after using card.
+-- Another augment still waits for this player after using card.
 local function waitingElsewhere(card)
     for _,e in ipairs(ownedEvents()) do if e.card~=card and manualAction(e.card) then return true end end
-    for from=0,GameDefines.MAX_MAJOR_CIVS-1 do if Game.ChmGetDetail(from,53,0)==actor then return true end end
     return false
 end
 local function openTargets(card)
@@ -612,13 +611,13 @@ local function drawLedger()
     for id=0,GameDefines.MAX_MAJOR_CIVS-1 do if id~=actor then renderPlayer(id) end end
 end
 for _,id in ipairs({4,5,10,15,20,26,27,28,29,
-                    34,40,43,47,50,53,68,71,75,77,78,80,82,88,90,165,268,322,477,664,670,482,486,498,506,510,515,532}) do active[id]=true end
+                    34,40,43,47,50,68,71,75,77,78,80,82,88,165,172,268,322,477,664,670,482,486,498,506,510,515,532}) do active[id]=true end
 local passiveBalance={
     [1]="PURCHASES",[2]="GROWTHS",[8]="BUILDS",[17]="PURCHASES",[19]="KILLS",
     [22]="UPGRADE_GOLD",[33]="GROWTHS",[54]="NEXT_UNITS",[59]="UPGRADES",[74]="REVIVES",[76]="NEXT_UNITS",[79]="KILLS"
 }
 local productionBalance={[3]=true,[23]=true,[56]=true}
-local cityTargets={[26]=true,[27]=true,[34]=true,[43]=true,[77]=true,[90]=true}
+local cityTargets={[26]=true,[27]=true,[34]=true,[43]=true,[77]=true}
 local function ownedStatus(card,left)
     if passiveBalance[card] then return ui(passiveBalance[card],left) end
     if card==27 and left==0 then
@@ -628,8 +627,11 @@ local function ownedStatus(card,left)
     if card==39 and left>0 then return ui("PYRAMID_PENDING") end
     if card==71 then return ui("PER_ERA") end
     if card==75 then return ui("TURN_USES",left) end
-    if (card==322 or card==532) and left==0 then return counted("CAMP_COOLDOWN",Game.ChmGetDetail(actor,card,0)) end
-    if card==43 or card==90 then return ui("REASSIGN") end
+    if (card==322 or card==532 or card==477) and left==0 then return counted("CAMP_COOLDOWN",Game.ChmGetDetail(actor,card,0)) end
+    if (card==29 or card==34 or card==77) and left==0 and Game.ChmGetDetail(actor,card,3)>0 then
+        return counted("CAMP_COOLDOWN",Game.ChmGetDetail(actor,card,3))
+    end
+    if card==43 then return ui("REASSIGN") end
     if card==88 and left>0 and markedDrop(card) then
         local turn=Game.ChmGetDetail(actor,88,1)
         return Game.GetGameTurn()<turn and ui("DROP_READY",turn) or ui("DROP_WAITING")
@@ -647,9 +649,6 @@ local function updateLauncher()
             lines[#lines+1]=shortcut(e.round).."   "..name(e.card)
         end
     end
-    for from=0,GameDefines.MAX_MAJOR_CIVS-1 do
-        if Game.ChmGetDetail(from,53,0)==actor then lines[#lines+1]=ui("INVITATION");break end
-    end
     Controls.LauncherSignal:SetHide(#lines==1)
     local turns=Game.ChmGetRoundTurns()
     lines[#lines+1]=ui("DRAFT_TIMETABLE",table.concat(turns,", "))
@@ -659,31 +658,11 @@ end
 local function drawOwned()
     local events=ownedEvents()
     local any=false
-    -- Invitations and usable actions come first, in the order drawn; everything else follows.
+    -- Usable actions come first, in the order drawn; everything else follows.
     local first,later,waiting={},{},0
-    local function queue(lead,body,callback,tip,card,key,invitation)
-        local list=(callback or invitation) and first or later
+    local function queue(lead,body,callback,tip,card,key)
+        local list=callback and first or later
         list[#list+1]={lead=lead,body=body,callback=callback,tip=tip,card=card,key=key}
-    end
-    for sender=0,GameDefines.MAX_MAJOR_CIVS-1 do
-        local from=sender
-        if Game.ChmGetDetail(from,53,0)==actor then
-            any=true
-            waiting=waiting+1
-            if not Game.ChmCanAct() then
-                queue(ui("INVITATION"),playerLabel(from).."  ·  "..ui("YOUR_TURN_ACTION"),nil,nil,53,nil,true)
-            else
-                for city in Players[actor]:Cities() do
-                    local id,cityName=city:GetID(),city:GetName()
-                    if Game.ChmCanUse(53,id,100+from) then
-                        queue(CHMActions.Label(53,"accept"),ui("ACCEPT_IN",playerLabel(from),cityName),function() use(53,id,100+from,cityName) end,nil,53)
-                    end
-                end
-                if Game.ChmCanUse(53,-1,200+from) then
-                    queue(CHMActions.Label(53,"decline"),ui("DECLINE_FROM",playerLabel(from)),function() use(53,-1,200+from,playerLabel(from)) end,nil,53)
-                end
-            end
-        end
     end
     for i=#events,1,-1 do
         local e=events[i]
@@ -762,7 +741,7 @@ local function drawTargets(card)
             count=count+1
             detail=detail or {}
             local step=CHMActions.Step(card,t,o) or phase
-            if (card==43 or card==90) and t==Game.ChmGetDetail(actor,card,0) then step="keep" end
+            if card==43 and t==Game.ChmGetDetail(actor,card,0) then step="keep" end
             detail.step=step
             local verb=CHMActions.Label(card,step)
             addTarget(verb,title,function()
@@ -820,13 +799,6 @@ local function drawTargets(card)
         for tech in GameInfo.Technologies() do choice(tr(tech.Description),tech.ID,0) end
     elseif card==82 then
         for b in GameInfo.Buildings() do choice(tr(b.Description),-1,b.ID,{icon=b}) end
-    elseif card==53 then
-        local invited=Game.ChmGetDetail(actor,53,0)
-        if invited>=0 then choice(playerLabel(invited),-1,-2) end
-        for city in p:Cities() do choice(city:GetName(),city:GetID(),-1) end
-        for id=0,GameDefines.MAX_MAJOR_CIVS-1 do
-            if id~=actor and Players[id]:IsAlive() then choice(playerLabel(id),-1,id) end
-        end
     elseif unitTargets[card] then
         local list,selected=ownUnits(p)
         for _,unit in ipairs(list) do
@@ -858,7 +830,7 @@ local function drawTargets(card)
             end
         end
     elseif cityTargets[card] then
-        if card==43 or card==90 then
+        if card==43 then
             local assigned={}
             for field=0,1 do
                 local id=Game.ChmGetDetail(actor,card,field)
@@ -868,7 +840,7 @@ local function drawTargets(card)
             if #assigned>0 then Controls.Status:SetText(table.concat(assigned,"     ")) end
         end
         for city in p:Cities() do choice(city:GetName(),city:GetID(),0) end
-    elseif card==20 or card==50 or card==80 then
+    elseif card==20 or card==50 or card==80 or card==172 then
         for id=GameDefines.MAX_MAJOR_CIVS,GameDefines.MAX_CIV_PLAYERS-1 do
             if Players[id]:IsAlive() and Teams[p:GetTeam()]:IsHasMet(Players[id]:GetTeam()) then
                 choice(Players[id]:GetName(),id,0)
@@ -1117,7 +1089,7 @@ GameEvents.ChmCommandResult.Add(function(player,command,a,b,c,d,accepted)
     else
         if mapCard==a then hide() end
         if visible and currentTab=="targets" and actionCard==a then
-            if a~=43 and a~=47 and a~=90 and a~=53 and Game.ChmGetRemaining(player,a)>0 then showAvailableTargets(a)
+            if a~=43 and a~=47 and Game.ChmGetRemaining(player,a)>0 then showAvailableTargets(a)
             elseif waitingElsewhere(a) then show("owned")
             else hide() end
         end

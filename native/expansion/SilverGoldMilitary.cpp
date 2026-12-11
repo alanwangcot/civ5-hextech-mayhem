@@ -52,13 +52,13 @@ namespace ChmSilverGold {
             break;
         case Impi:
             if(!tech(p,"TECH_CIVIL_SERVICE")) return;
-            for(int i=0;i<2;++i) ChmEffects::QueueType(p,type("UNIT_ZULU_IMPI"),type("PROMOTION_BUFFALO_HORNS"));
+            for(int i=0;i<3;++i) ChmEffects::QueueType(p,type("UNIT_ZULU_IMPI"),type("PROMOTION_BUFFALO_HORNS"));
             break;
         case Broadside:
             if(!tech(p,"TECH_NAVIGATION")) return;
             p.changeNumResourceTotal((ResourceTypes)type("RESOURCE_IRON"),1);
-            ChmEffects::QueueType(p,type("UNIT_ENGLISH_SHIPOFTHELINE"));
-            ChmEffects::QueueClass(p,"UNITCLASS_PRIVATEER");break;
+            ChmEffects::QueueType(p,type("UNIT_ENGLISH_SHIPOFTHELINE"),-1,15);
+            ChmEffects::QueueType(p,ChmEffects::CivilizationUnit(p,"UNITCLASS_PRIVATEER"),-1,15);break;
         case Missionary:{
             ReligionTypes rel=p.getCapitalCity()->GetCityReligions()->GetReligiousMajority();
             if(rel<=RELIGION_PANTHEON) return;
@@ -91,15 +91,18 @@ namespace ChmSilverGold {
     int MountainDamage(const CvUnit& u,int damage) {
         return held(u.getOwner(),Alps) && GET_PLAYER(u.getOwner()).getCivilizationType()==type("CIVILIZATION_CARTHAGE")?damage/2:damage;
     }
+    static int ironStrength(const CvUnit& u) {
+        return held(u.getOwner(),Iron) && u.getUnitInfo().GetResourceQuantityRequirement((ResourceTypes)type("RESOURCE_IRON"))>0 ? 10:0;
+    }
     int Defense(const CvUnit& u,const CvPlot* pl) {
         if(!pl) pl=u.plot();if(!pl) return 0;
         if(!landArmy(u)) return 0;
-        int n=held(u.getOwner(),HillGuard) && pl->isHills()?10:0;
-        if(held(u.getOwner(),Iron) && pl->getOwner()==u.getOwner() && u.getUnitInfo().GetResourceQuantityRequirement((ResourceTypes)type("RESOURCE_IRON"))>0) n+=10;
-        return n;
+        int n=held(u.getOwner(),HillGuard) && pl->isHills()?15:0;
+        return n+ironStrength(u);
     }
-    int AttackCamp(const CvPlot* pl,const CvUnit& attacker) {
-        return pl && held(attacker.getOwner(),Camp) && pl->getImprovementType()==type("IMPROVEMENT_BARBARIAN_CAMP")?10:0;
+    int Attack(const CvPlot* pl,const CvUnit& attacker) {
+        const int camp=pl && held(attacker.getOwner(),Camp) && pl->getImprovementType()==type("IMPROVEMENT_BARBARIAN_CAMP")?10:0;
+        return camp+(landArmy(attacker)?ironStrength(attacker):0);
     }
     int RangedDamage(const CvUnit* u,int damage) {
         if(!u || !u->plot() || !held(u->getOwner(),Shields) || !meleeLand(*u)) return damage;
@@ -108,7 +111,7 @@ namespace ChmSilverGold {
             if(!pl) continue;
             for(int j=0;j<pl->getNumUnits();++j) {
                 CvUnit* other=pl->getUnitByIndex(j);
-                if(other && other->getOwner()==u->getOwner() && !other->isDelayedDeath() && meleeLand(*other)) return damage*90/100;
+                if(other && other->getOwner()==u->getOwner() && !other->isDelayedDeath() && meleeLand(*other)) return damage*85/100;
             }
         }
         return damage;
@@ -135,16 +138,11 @@ namespace ChmSilverGold {
         }
     }
     static bool discountedMove(const CvUnit& u,const CvPlot& from,const CvPlot& to) {
-        Owned* c=held(u.getOwner(),Mile);if(!c || from.getRouteType()==NO_ROUTE || from.IsRoutePillaged() ||
-            to.getTeam()==NO_TEAM || !GET_TEAM(u.getTeam()).isAtWar(to.getTeam()) || distance(from,to)!=1) return false;
-        std::map<int,int>::const_iterator it=c->cityCredits.find(u.GetID());
-        return it==c->cityCredits.end() || it->second!=GC.getGame().getGameTurn();
+        return held(u.getOwner(),Mile) && from.getRouteType()!=NO_ROUTE && !from.IsRoutePillaged() &&
+            to.getTeam()!=NO_TEAM && GET_TEAM(u.getTeam()).isAtWar(to.getTeam()) && distance(from,to)==1;
     }
     int MovementCost(const CvUnit& u,const CvPlot& from,const CvPlot& to,int base) {
         return discountedMove(u,from,to) ? std::min(base,GC.getMOVE_DENOMINATOR()/2):base;
-    }
-    void Moved(CvUnit& u,const CvPlot* from,const CvPlot& to) {
-        if(from && discountedMove(u,*from,to)) held(u.getOwner(),Mile)->cityCredits[u.GetID()]=GC.getGame().getGameTurn();
     }
     void Killed(CvUnit* winner,CvUnit* loser) {
         if(!winner || !loser || !winner->plot() || loser->getOwner()>=MAX_MAJOR_CIVS || !isMilitary(*loser) ||
@@ -189,7 +187,8 @@ namespace ChmSilverGold {
         if(dock && dock->lastTurn!=turn) {
             dock->lastTurn=turn;
             for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it)) if(u->getDomainType()==DOMAIN_SEA && isMilitary(*u) &&
-                u->plot() && u->plot()->isOwned() && u->getDamage()) u->changeDamage(-30);
+                u->plot() && u->plot()->isOwned() && u->getDamage() &&
+                (!u->hasMoved() || !GET_TEAM(u->getTeam()).isAtWar(u->plot()->getTeam()))) u->changeDamage(-30);
         }
         Owned* night=held(p.GetID(),Night);
         if(night && night->lastTurn!=turn) {

@@ -27,7 +27,7 @@ namespace
     // The sixth integer is a Great Works slot index in BNW. These reserved
     // out-of-range values select our handlers. Other values go to Firaxis.
     enum Command { PickCard = 1171, RerollSlot, UseCard, GrantCard, RevokeCard };
-    const int rulesVersion = 14;
+    const int rulesVersion = 15;
 
     bool isMajor(int player) { return player >= 0 && player < MAX_MAJOR_CIVS; }
 
@@ -145,6 +145,7 @@ void ChmEngine::reset()
     pendingTerrainRefresh_=false;
     pendingReviewRefresh_=false;
     pendingEightRoundRefresh_=false;
+    pendingAuditRefresh_=false;
     pendingLoadRedraw_=false;
     used_.clear();
     historyUnits_.clear();
@@ -501,8 +502,7 @@ bool ChmEngine::applyCommand(int player, int command, int a, int b, int c, int d
     bool accepted = false;
     if (command == UseCard)
     {
-        const bool giftReply = a == 53 && ChmSpecials::IsGiftReply(c);
-        if ((draft_.owns(player,a) || giftReply) && d == useRevision(player))
+        if (draft_.owns(player,a) && d == useRevision(player))
         {
             accepted = ChmEffects::Use(GET_PLAYER((PlayerTypes)player), a, b, c);
             if (accepted) {
@@ -515,11 +515,6 @@ bool ChmEngine::applyCommand(int player, int command, int a, int b, int c, int d
                 } else if((a==664 && c==1) || a==477 || a==670 || a==268) {
                     // Iron Curtain's unit selections precede the actual activation.
                     announceActivation(player,a);
-                }
-                if(a==53) {
-                    if(c>=0 && c<MAX_MAJOR_CIVS) draft_.recordPublicEvent(chm::GiftSent,player,a,c,turn);
-                    else if(c>=100 && c<100+MAX_MAJOR_CIVS) draft_.recordPublicEvent(chm::GiftAccepted,c-100,a,player,turn);
-                    else if(c>=200 && c<200+MAX_MAJOR_CIVS) draft_.recordPublicEvent(chm::GiftDeclined,c-200,a,player,turn);
                 }
             }
         }
@@ -585,6 +580,7 @@ void ChmEngine::write(FDataStream& stream) const
     ChmPoolCiv::WriteSnapshots(effects_,stream);
     for(size_t i=0;i<effects_.grants.size();++i) stream<<effects_.grants[i].sourceCard;
     for(size_t i=0;i<streams_.size();++i) streams_[i].write(stream);
+    stream << (int)pendingAuditRefresh_;
 }
 
 void ChmEngine::read(FDataStream& stream, unsigned gameVersion)
@@ -639,6 +635,7 @@ void ChmEngine::read(FDataStream& stream, unsigned gameVersion)
     units_.Read(stream,gameVersion>=4);
     pendingTerrainRefresh_=false;
     pendingEightRoundRefresh_=gameVersion<4 && !effects_.owned.empty();
+    pendingAuditRefresh_=rules<15 && !effects_.owned.empty();
     pendingReviewRefresh_=rules<10 && !effects_.owned.empty();
     if(rules<9) {
         for(size_t i=0;i<effects_.owned.size();++i) {
@@ -669,6 +666,7 @@ void ChmEngine::read(FDataStream& stream, unsigned gameVersion)
         for(size_t i=0;i<effects_.grants.size();++i) stream>>effects_.grants[i].sourceCard;
     }
     if(rules>=14) for(size_t i=0;i<streams_.size();++i) streams_[i].read(stream);
+    if(rules>=15) {int audit;stream >> audit;pendingAuditRefresh_=audit!=0;}
     pendingLoadRedraw_=true;
 }
 
@@ -688,6 +686,10 @@ void ChmEngine::finishLoadedMigration()
     if(pendingEightRoundRefresh_) {
         pendingEightRoundRefresh_=false;
         ChmEffects::MigrateEightRoundBonuses();
+    }
+    if(pendingAuditRefresh_) {
+        pendingAuditRefresh_=false;
+        ChmEffects::MigrateAuditRetunes();
     }
     if(pendingLoadRedraw_) {
         pendingLoadRedraw_=false;
@@ -883,11 +885,12 @@ int getDetail(lua_State* L)
     const int player=luaL_checkint(L,1), card=luaL_checkint(L,2), fieldID=luaL_checkint(L,3);
     if(!isMajor(player)) return 0;
     if(player!=GC.getGame().getActivePlayer()) {
-        const bool publicValue=((card==53 || card==56) && fieldID==0) ||
+        const bool publicValue=(card==56 && fieldID==0) ||
             (card==88 && (fieldID==0 || fieldID==1));
         if(!publicValue) return 0;
     }
-    lua_pushinteger(L,ChmPoolSG::Implemented(card) ? ChmPoolSG::Detail(player,card,fieldID) : ChmSpecials::Detail(player,card,fieldID));
+    lua_pushinteger(L,ChmPoolSG::Implemented(card) ? ChmPoolSG::Detail(player,card,fieldID) :
+                      ChmConcept::Implemented(card) ? ChmConcept::Detail(player,card,fieldID) : ChmSpecials::Detail(player,card,fieldID));
     return 1;
 }
 
@@ -939,8 +942,7 @@ int canUse(lua_State* L)
 {
     const PlayerTypes player = GC.getGame().getActivePlayer();
     const int card = luaL_checkint(L,1), target = luaL_checkint(L,2), option = luaL_checkint(L,3);
-    const bool giftReply=card==53 && ChmSpecials::IsGiftReply(option);
-    lua_pushboolean(L,localCanAct() && (engine().draft().owns(player,card) || giftReply) &&
+    lua_pushboolean(L,localCanAct() && engine().draft().owns(player,card) &&
         ChmEffects::CanUse(GET_PLAYER(player),card,target,option));
     return 1;
 }

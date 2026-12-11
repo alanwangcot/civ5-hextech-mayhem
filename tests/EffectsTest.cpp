@@ -181,7 +181,8 @@ static void grantsAndStocks() {
     pick(p, 37, 1);
     assert(p.culture == 32 + Value(37, "Culture", 4) && p.getGoldenAgeTurns() == p.getGoldenAgeLength());
     pick(p, 42, 2);
-    assert(p.improvements[std::make_pair(type("IMPROVEMENT_MINE"), YIELD_GOLD)] == 2);
+    assert(p.improvements[std::make_pair(type("IMPROVEMENT_MINE"), YIELD_GOLD)] == 1 &&
+           p.improvements[std::make_pair(type("IMPROVEMENT_QUARRY"), YIELD_GOLD)] == 1);
     OnPicked(p, 69, 2, 0);
     OnCapitalReady(p);
     assert(p.units.size() == 4 && p.faith == 260);
@@ -249,33 +250,51 @@ static void promotionsResearchAndPlots() {
     OnEraEntered(p.id);
     assert(!Use(p, 47, 17, 0) && Remaining(p, 47) == 1);
 }
-static void gift() {
+static void treasureTrove() {
     reset();
     CvPlayer &p = players[0];
-    CvPlayer &q = players[1];
-    CvPlayer &r = players[2];
-    CvCity &home = found(p, 1, 1);
-    CvCity &abroad = found(q, 1, 10);
-    const int spice=type("RESOURCE_SPICES"),salt=type("RESOURCE_SALT");
-    for(int res:{spice,salt}) { GC.resInfo[res].usage=RESOURCEUSAGE_LUXURY;GC.resInfo[res].terrains.insert(0); }
-    pick(p, 53, 1);
-    assert(!Use(p, 53, -1, 1));
-    p.diplomacy.friends.insert(1);
-    assert(Use(p, 53, -1, 1));
+    const int silk=type("RESOURCE_SILK"),spice=type("RESOURCE_SPICES"),salt=type("RESOURCE_SALT");
+    for(int res:{silk,spice,salt}) { GC.resInfo[res].usage=RESOURCEUSAGE_LUXURY;GC.resInfo[res].terrains.insert(0); }
+    auto deposits=[]() {
+        std::map<int,int> found;
+        for(int i=0;i<GC.map.numPlots();++i) if(GC.map.plots[i].resource!=NO_RESOURCE) found[i]=GC.map.plots[i].resource;
+        return found;
+    };
+    // Picked before founding: nothing is placed and nothing is left to use.
+    pick(p, 53, 0);
     reload();
-    assert(!Use(r, 53, 1, 100) && !Use(q, 53, 999, 100) && Use(q, 53, -1, 200) && Remaining(p, 53) == 2);
-    assert(Use(p, 53, -1, 1));
-    teams[0].wars.insert(1);
-    assert(!Use(q, 53, 1, 100));
+    assert(deposits().empty() && Remaining(p, 53) == 0 && !CanUse(p, 53, -1, -1));
+    // Own unimproved tiles 9 and 12 come first; the third luxury falls back to unclaimed tile 14, 4 from the city.
+    // A rival's tile 6 in the same ring and the improved tile 11 stay empty.
+    for(int i:{9,11,12}) GC.map.plots[i].owner=p.id;
+    GC.map.plots[6].owner=1;
+    GC.map.plots[11].improvement=type("IMPROVEMENT_FARM");
+    found(p, 1, 10);
+    std::map<int,int> placed=deposits();
+    assert(placed.size()==3 && placed.count(9) && placed.count(12) && placed.count(14));
+    assert(std::set<int>({placed[9],placed[12],placed[14]})==std::set<int>({silk,spice,salt}));
     OnTurnStart(p);
-    assert(ChmSpecials::Detail(0, 53, 0) == -1);
-    teams[0].wars.clear();
-    assert(Use(p, 53, -1, 1) && Use(p, 53, 1, -1));
-    assert(!Use(p, 53, 1, -1) && Use(q, 53, 1, 100) && !Use(q, 53, 1, 100));
-    assert(Remaining(p,53)==0);
-    std::set<int> deposits;
-    for(int i=0;i<GC.map.numPlots();++i) if(GC.map.plots[i].resource!=NO_RESOURCE) deposits.insert(GC.map.plots[i].resource);
-    assert(deposits==std::set<int>({spice,salt}));
+    assert(deposits()==placed && Remaining(p, 53) == 0);
+
+    // Rules 15: an old holder who placed two luxuries receives the third, never the last one placed.
+    reset();
+    for(int res:{silk,spice,salt}) { GC.resInfo[res].usage=RESOURCEUSAGE_LUXURY;GC.resInfo[res].terrains.insert(0); }
+    found(p, 1, 10);
+    GC.map.plots[9].owner=p.id;
+    pick(p, 53, 0);
+    for(int i=0;i<GC.map.numPlots();++i) GC.map.plots[i].resource=NO_RESOURCE;
+    Owned border=Owned();border.card=152;border.player=p.id;border.usedTargets={1,7};
+    GC.game.effects.owned.push_back(border);
+    Owned& old=*GC.game.effects.Find(p.id,53);
+    old.charges=0;old.aux=2;old.target=silk;old.usedTargets={0,1,0,1};
+    ChmEffects::MigrateAuditRetunes();
+    assert(old.aux==1 && deposits().empty());
+    // P32 holders gain the border obstacle; the Walls follow at the next turn start.
+    const Owned& wall=GC.game.effects.owned.back();
+    assert(p.borderObstacles==1 && wall.aux==1 && wall.usedTargets.empty());
+    OnTurnStart(p);
+    placed=deposits();
+    assert(placed.size()==1 && placed.count(9) && placed[9]!=silk && old.aux==0);
 }
 static void atlantis() {
     reset();
@@ -374,8 +393,8 @@ static void barbarianCamp() {
     rival.initUnit(1000,15,0,0,0,true);
     GC.map.plots[16].blocked=true;
     for(int plot=8;plot<=16;++plot) assert(!Use(owner,card,plot,0));
-    GC.game.noBarbarians=true;
-    assert(!Use(owner,card,0,0));
+    GC.game.noBarbarians=true; // S124 places its own camp even with barbarians off.
+    assert(CanUse(owner,card,0,0));
     GC.game.noBarbarians=false;
 
     const char* expected[]={"UNITCLASS_WARRIOR","UNITCLASS_SWORDSMAN","UNITCLASS_PIKEMAN","UNITCLASS_MUSKETMAN",
@@ -517,8 +536,9 @@ static void borrowedUniques() {
     assert(ChmSpecials::CanBorrowBuilding(p, pyramid) && !ChmSpecials::CanBorrowBuilding(q, pyramid));
     assert(!ChmSpecials::MayConstruct(capital, shrine) && ChmSpecials::PyramidPrerequisite(colony, shrine));
     pick(p, 57, 0);
-    int bow = type("UNIT_ENGLISH_LONGBOWMAN");
-    assert(ChmSpecials::CanBorrowUnit(p, bow) && p.units.empty());
+    int bow = type("UNIT_ENGLISH_LONGBOWMAN"), crossbow = type("UNIT_CROSSBOWMAN");
+    GC.unitInfo[crossbow].cls = type("UNITCLASS_CROSSBOW");
+    assert(ChmSpecials::ReplaceUnit(p, crossbow) == bow && ChmSpecials::ReplaceUnit(q, crossbow) == crossbow && p.units.empty());
     teams[0].techs.known.insert(type("TECH_MACHINERY"));
     OnTechAcquired(0, type("TECH_MACHINERY"));
     assert(p.units.size() == 1 && p.units.at(1).type == bow);
@@ -526,13 +546,13 @@ static void borrowedUniques() {
     assert(p.units.size() == 1);
     teams[1].techs.known.insert(type("TECH_INDUSTRIALIZATION"));
     CvUnit *ranged = q.initUnit(1000, 8, 0, 0, 0, true);
-    pick(q, 57, 2);
-    assert(!ChmSpecials::CanBorrowUnit(q, bow) && !Use(q, 57, ranged->id, 0));
+    pick(q, 57, 2); // G27 no longer has an Industrial-era branch.
+    assert(ChmSpecials::ReplaceUnit(q, crossbow) == bow && !Use(q, 57, ranged->id, 0));
     ranged->range = 10;
     assert(!Use(q,57,ranged->id,0));
     ranged->type=type("UNITCLASS_MACHINE_GUN");
     ChmEconomy::Trained(ranged);
-    assert(ranged->isHasPromotion(type("PROMOTION_RANGE")));
+    assert(!ranged->isHasPromotion(type("PROMOTION_RANGE")));
     pick(p, 73, 1);
     int terrace = type("IMPROVEMENT_TERRACE_FARM");
     assert(ChmSpecials::CanBorrowImprovement(p, terrace) && !ChmSpecials::CanBorrowImprovement(q, terrace));
@@ -626,7 +646,7 @@ extern int mealNotifications, mealNotifiedGold;
 static void rewardsAtEachSpeed() {
     // Actual stock GameSpeeds percentages. Whole installments are rounded independently.
     const int percentages[]={67,100,150,300}, food[]={10,15,22,45}, treasury[]={23,34,51,103};
-    const int meal[]={50,75,112,224}, interval[]={7,10,16,31}, drill[]={10,15,22,45};
+    const int meal[]={50,75,112,224}, interval[]={7,10,16,31}, drill[]={10,15,22,45}, refund[]={100,149,224,448};
     for(int i=0;i<4;++i) {
         reset();
         mealNotifications=mealNotifiedGold=0;
@@ -638,7 +658,7 @@ static void rewardsAtEachSpeed() {
         reload();
         CvCity& city=found(p,1,1);
         assert(city.food==food[i] && p.treasury.gold==treasury[i] && Happiness(0)==2);
-        assert(Value(42,"Gold",0)==2 && Value(17,"RefundPercent",0)==15);
+        assert(Value(42,"Gold",0)==1 && Value(17,"RefundPercent",0)==30 && Value(17,"MaxRefund",0)==refund[i]);
         assert(Value(88,"WarningTurns",0)==2 && Value(74,"DelayTurns",0)==1);
         pick(p,27,0);
         assert(Use(p,27,city.GetID(),0) && GC.game.effects.Find(0,27)->aux==drill[i]);
@@ -680,7 +700,7 @@ int main() {
     plantingAndMigration();
     saltPlacements();
     goldReviewPersistence();
-    gift();
+    treasureTrove();
     barbarianCamp();
     atlantis();
     airlift();

@@ -43,7 +43,7 @@ def main():
             db.executescript(sql)
             assert db.execute("SELECT BuildID FROM CHM_PackageVersion").fetchone()==("test-eight",)
             assert db.execute("SELECT count(*) FROM CHM_Augments").fetchone()==(399,)
-            assert db.execute("SELECT count(*) FROM CHM_Augments WHERE RoundMask != 0").fetchone()==(387,)
+            assert db.execute("SELECT count(*) FROM CHM_Augments WHERE RoundMask != 0").fetchone()==(386,)
             assert db.execute("SELECT Domain,PrereqTech FROM Units WHERE Type='UNIT_CHM_ATLANTIS_WORKBOAT'").fetchone()==("DOMAIN_SEA",None)
             platform="IMPROVEMENT_CHM_ATLANTIS_PLATFORM"
             assert db.execute("SELECT Yield FROM Improvement_Yields WHERE ImprovementType=? AND YieldType='YIELD_PRODUCTION'",(platform,)).fetchone()==(1,)

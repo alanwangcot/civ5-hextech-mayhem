@@ -24,6 +24,7 @@ namespace ChmPrismatic
         return c.GetCityBuildings()->GetNumBuilding((BuildingTypes)id(key));
     }
     static bool adjacent(const CvCity& c,bool mountain) {
+        if(!mountain && c.plot()->isRiver()) return true;
         for(int i=0;i<NUM_DIRECTION_TYPES;++i) {
             CvPlot* t=plotDirection(c.getX(),c.getY(),(DirectionTypes)i);
             if(t && (mountain ? t->isMountain() : (t->isLake() || t->getFeatureType()==id("FEATURE_OASIS")))) return true;
@@ -37,7 +38,7 @@ namespace ChmPrismatic
         if(owner<0 || owner>=MAX_MAJOR_CIVS) return 0;
         int n=0;
         // Check ownership before the type-name lookups: this runs for every plot yield.
-        if((y==YIELD_FOOD || y==YIELD_PRODUCTION || y==YIELD_GOLD || y==YIELD_CULTURE) &&
+        if((y==YIELD_FOOD || y==YIELD_PRODUCTION || y==YIELD_GOLD) &&
            Has(owner,Pearls) && improvement==id("IMPROVEMENT_FISHING_BOATS")) {
             int r=t.getResourceType();if(r==id("RESOURCE_PEARLS") || r==id("RESOURCE_CRAB") || r==id("RESOURCE_WHALE")) n+=2;
         }
@@ -150,7 +151,7 @@ namespace ChmPrismatic
                 n+=2*c.GetCityBuildings()->GetNumGreatWorks(CvTypes::getGREAT_WORK_SLOT_ART_ARTIFACT());
         }
         n+=turtleYield(c,y);
-        if(y==YIELD_FOOD && Has(p,Circus)) n+=buildings(c,"BUILDING_CIRCUS");
+        if(y==YIELD_FOOD && Has(p,Circus)) n+=2*buildings(c,"BUILDING_CIRCUS");
         if(y==YIELD_SCIENCE && c.isCapital()) {
             for(int i=0;i<MAX_MAJOR_CIVS;++i) {
                 CvPlayer& other=GET_PLAYER((PlayerTypes)i);
@@ -180,17 +181,7 @@ namespace ChmPrismatic
         }
         return n;
     }
-    bool CanMaintain(const CvCity& c,int process) {
-        return process!=id("PROCESS_CHM_ENTERTAINMENT") || Has(c.getOwner(),Circus);
-    }
-    int Happiness(CvPlayer& p) {
-        if(!Has(p.GetID(),Circus)) return 0;
-        int n=0,i;
-        for(CvCity* c=p.firstCity(&i);c;c=p.nextCity(&i))
-            if(c->getProductionProcess()==id("PROCESS_CHM_ENTERTAINMENT"))
-                n+=std::min(10,c->getCurrentProductionDifferenceTimes100(true,false)/400);
-        return n;
-    }
+    bool CanMaintain(const CvCity&,int process) {return process!=id("PROCESS_CHM_ENTERTAINMENT");}
     static void influence(CvPlayer& p,int n) {
         if(!n) return;
         for(int i=0;i<MAX_MAJOR_CIVS;++i) {

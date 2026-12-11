@@ -51,11 +51,13 @@ namespace ChmPoolSG
     void Border(CvCity& c) {if(Has(c.getOwner(),Stamps))cash(GET_PLAYER(c.getOwner()),amount(7));}
     void BoughtPlot(CvCity& c) {
         Spent(GET_PLAYER(c.getOwner()));Owned* s=held(c.getOwner(),LandDeal);
-        if(s && cityFirst(*s,c)){CvPlot* pl=c.GetNextBuyablePlot();if(pl && !pl->isOwned())c.DoAcquirePlot(pl->getX(),pl->getY());}
+        // G81: the first purchase in each city each turn.
+        int* last=s?&s->cityCredits[c.plot()->GetPlotIndex()]:NULL;
+        if(last && *last!=now()+1){*last=now()+1;CvPlot* pl=c.GetNextBuyablePlot();if(pl && !pl->isOwned())c.DoAcquirePlot(pl->getX(),pl->getY());}
     }
     void Growth(CvCity& c) {
         CvPlayer& p=GET_PLAYER(c.getOwner());
-        if(Has(p.GetID(),Child) && smallest(p,false)==&c){c.changeFood(amount(10));c.ChangeJONSCultureStored(amount(5));p.changeJONSCulture(amount(5));}
+        if(Has(p.GetID(),Child) && newest(p)==&c){c.changeFood(amount(10));c.ChangeJONSCultureStored(amount(5));p.changeJONSCulture(amount(5));}
     }
     void Pillaged(CvUnit& u,CvPlot& pl) {
         if(pl.getOwner()==NO_PLAYER || !GET_TEAM(u.getTeam()).isAtWar(pl.getTeam()) || pl.getImprovementType()==NO_IMPROVEMENT || pl.IsImprovementPillaged())return;

@@ -16,16 +16,19 @@ static void cityAndTradeCases() {
     assert(CityYield(cap,YIELD_FOOD)==1 && CityYield(cap,YIELD_FAITH)==1);cap.religion.majority=0;assert(!CityYield(cap,YIELD_FOOD));cap.religion.majority=2;
     pick(0,Seats);cap.buildings.insert("BUILDINGCLASS_LIBRARY");assert(!CityYield(cap,YIELD_SCIENCE));
     cap.citizens.jobs[type("SPECIALIST_ENGINEER")]=2;assert(CityYield(cap,YIELD_SCIENCE)==1);
-    const int production=CityYield(cap,YIELD_PRODUCTION);pick(0,Scouts);cap.adjacency[type("FEATURE_FOREST")]=1;
-    assert(CityYield(cap,YIELD_PRODUCTION)==production);cap.adjacency[type("FEATURE_FOREST")]=2;
-    assert(CityYield(cap,YIELD_PRODUCTION)==production+2);cap.adjacency.clear();
+    const int production=CityYield(cap,YIELD_PRODUCTION);pick(0,Scouts);cap.adjacency[type("FEATURE_FOREST")]=2;
+    cap.unimproved[type("FEATURE_FOREST")]=1;assert(CityYield(cap,YIELD_PRODUCTION)==production);
+    cap.unimproved[type("FEATURE_FOREST")]=2;assert(CityYield(cap,YIELD_PRODUCTION)==production+2);
+    cap.adjacency.clear();cap.unimproved.clear();
+    const int science=CityYield(cap,YIELD_SCIENCE);pick(0,Lighthouse);cap.light=true; // S50 and a Lighthouse.
+    assert(CityYield(cap,YIELD_SCIENCE)==science+1);cap.light=false;
     pick(0,Guilds);cap.citizens.guild[type("BUILDING_MUSICIANS_GUILD")]=2;
     assert(CityYield(cap,YIELD_FOOD)==5 && CityYield(cap,YIELD_CULTURE)==4 && LocalHappiness(cap)==2);
     pick(0,Workshop);assert(CityYield(cap,YIELD_GOLD)==6);
-    pick(0,Temples);cap.buildings.insert("BUILDINGCLASS_TEMPLE");cap.religion.followers=19;assert(CityYield(cap,YIELD_SCIENCE)==6);
+    pick(0,Temples);cap.buildings.insert("BUILDINGCLASS_TEMPLE");cap.religion.followers=19;assert(CityYield(cap,YIELD_SCIENCE)==10);
     pick(0,Roads);p.roads={second.id,third.id};assert(CityYield(cap,YIELD_PRODUCTION)==1 && CityYield(second,YIELD_FOOD)==1);
     pick(0,Polar);held(0,Polar)->aux=1;p.era=3;cap.adjacency[type("TERRAIN_SNOW")]=1;cap.adjacency[type("TERRAIN_TUNDRA")]=2;
-    assert(CityYield(cap,YIELD_SCIENCE)==16); // (+3+2*2) snow + (+1+2) tundra, plus the library and temple.
+    assert(CityYield(cap,YIELD_SCIENCE)==20); // (+3+2*2) snow + (+1+2) tundra, plus the library and temple.
     pick(0,Jungle);cap.buildings.insert("BUILDINGCLASS_UNIVERSITY");j1.feat=j2.feat=type("FEATURE_JUNGLE");GC.map.tile={&j1,&j2};
     cap.citizens.worked.insert(&j1);assert(CityYield(cap,YIELD_PRODUCTION)==1);cap.citizens.worked.insert(&j2);assert(CityYield(cap,YIELD_PRODUCTION)==2);
     owned.clear();pick(0,Winds);pick(0,Business);

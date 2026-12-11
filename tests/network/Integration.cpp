@@ -33,6 +33,7 @@ const char* Results::GetText(int n) const {assert(amounts && n==1);return values
 // the combat, city and diplomacy rules.
 namespace ChmEffects {
 void MigrateEightRoundBonuses() { ++GC.getGame().eightRoundCount; }
+void MigrateAuditRetunes() { ++GC.getGame().auditCount; }
 bool Implemented(int card) {
     if(GC.getGame().onlyCard) return card==GC.getGame().onlyCard;
     if(GC.getGame().smallPrismPool) return (card>=64 && card<=67) || (card>=71 && card<=75) || card==87;
@@ -53,24 +54,17 @@ int Remaining(CvPlayer& p,int card) {
 }
 bool CanUse(CvPlayer& p,int card,int target,int option) {
     Owned* own=GC.getGame().GetChmEffects().Find(p.id,card);
-    if(card!=53) {
-        if(!own || !own->charges) return false;
-        switch(card) {
-        case 88: return own->target<0 && option==-1 && target==10;
-        case ChmSpecials::BarbarianCamp: return target==13 && option==0;
-        case 664: return option==0 ? target==7 && own->cityCredits.empty()
-                                   : option==1 && target==-1 && !own->cityCredits.empty();
-        case 477: return target==1-p.id && option==0;
-        case 670: return target==1-p.id && GC.getGame().chm.draft().owns(target,option);
-        case 268: return target==MAX_MAJOR_CIVS && option==0;
-        default: return false;
-        }
+    if(!own || !own->charges) return false;
+    switch(card) {
+    case 88: return own->target<0 && option==-1 && target==10;
+    case ChmSpecials::BarbarianCamp: return target==13 && option==0;
+    case 664: return option==0 ? target==7 && own->cityCredits.empty()
+                               : option==1 && target==-1 && !own->cityCredits.empty();
+    case 477: return target==1-p.id && option==0;
+    case 670: return target==1-p.id && GC.getGame().chm.draft().owns(target,option);
+    case 268: return target==MAX_MAJOR_CIVS && option==0;
+    default: return false;
     }
-    if (option>=100 && option<102) {
-        Owned* giver=GC.getGame().GetChmEffects().Find(option-100,card);
-        return giver && giver->aux==p.id+1 && target==7 && giver->charges>0;
-    }
-    return own && !own->aux && own->charges>0 && target==-1 && option==1-p.id;
 }
 bool Use(CvPlayer& p,int card,int target,int option) {
     if (!CanUse(p,card,target,option)) return false;
@@ -79,17 +73,10 @@ bool Use(CvPlayer& p,int card,int target,int option) {
         c->target=target;c->lastTurn=GC.getGame().getGameTurn()+Value(88,"WarningTurns",c->stage);
         return true; // Production assignment and landing legality run in EffectsTest::airlift.
     }
-    if(card!=53) {
-        Owned* own=GC.getGame().GetChmEffects().Find(p.id,card);
-        if(card==664 && option==0) {own->cityCredits[target]=1;return true;}
-        own->charges=0;
-        return card!=670 || GC.getGame().chm.removeCard(GET_PLAYER(target),option,own->stage+1);
-    }
-    if (option>=100) {
-        Owned* giver=GC.getGame().GetChmEffects().Find(option-100,card);
-        --giver->charges;giver->aux=0;giver->usedTargets.push_back(p.id);giver->usedTargets.push_back(target);
-    } else GC.getGame().GetChmEffects().Find(p.id,card)->aux=option+1;
-    return true;
+    Owned* own=GC.getGame().GetChmEffects().Find(p.id,card);
+    if(card==664 && option==0) {own->cityCredits[target]=1;return true;}
+    own->charges=0;
+    return card!=670 || GC.getGame().chm.removeCard(GET_PLAYER(target),option,own->stage+1);
 }
 }
 namespace ChmPoolCiv {
@@ -122,6 +109,7 @@ std::map<int,int> WonderRaces(CvPlayer& p) {
 bool Implemented(int) {return false;}
 bool Eligible(const CvPlayer&,int) {return true;}
 void Revoke(CvPlayer&,int) {}
+int Detail(int,int,int) {return -1;}
 }
 namespace ChmPrismatic { bool Eligible(const CvPlayer&,int){return true;} }
 namespace ChmSilverGold { bool Eligible(const CvPlayer&,int){return true;} }
@@ -145,7 +133,6 @@ void RefreshMigratedPlayers() {
 }
 }
 namespace ChmSpecials {
-bool IsGiftReply(int opt) {return (opt>=100 && opt<102) || (opt>=200 && opt<202);}
 int Detail(int p,int c,int field) {
     ChmEffects::Owned* x=GC.getGame().GetChmEffects().Find(p,c);
     if(x && c==88) return field==0 ? x->target : field==1 ? x->lastTurn : 0;
@@ -726,7 +713,7 @@ static void scarceOffers(bool lateNuclearBan) {
 static void verifyRulesHeader(CvGame& game) {
     FDataStream stream=save(game);
     std::string from;int rules;stream >> from >> rules;
-    check(!from.empty() && rules==14 && stream.words[stream.words.size()-seatStreamWords-7]==3,
+    check(!from.empty() && rules==15 && stream.words[stream.words.size()-seatStreamWords-8]==3,
           "rules, build and both human seats saved");
     const size_t rulesOffset=stream.cursor-1;
     stream.words[rulesOffset]=rules+1;stream.cursor=0;
@@ -861,7 +848,7 @@ static void terrainMigrationAfterLoad() {
     std::string name;int rules;
     previous >> name >> rules;
     previous.words[previous.cursor-1]=8;previous.cursor=0;
-    previous.words.resize(previous.words.size()-seatStreamWords-6); // v3 lacked the migration flags, rules-13 tables and seat streams.
+    previous.words.resize(previous.words.size()-seatStreamWords-7); // v3 lacked the migration flags, rules-13 tables, seat streams and the rules-15 flag.
     CvGame pending;GC.current=&pending;
     pending.finalReady=false;
     pending.chm.read(previous,3);
@@ -869,24 +856,24 @@ static void terrainMigrationAfterLoad() {
     check(!pending.migrationCount && pending.chm.effects().Find(0,13)->charges==2,
           "map-dependent legacy conversion waits until the world is ready");
     FDataStream interrupted=save(pending);
-    interrupted >> name >> rules;check(rules==14 && interrupted.words[interrupted.words.size()-seatStreamWords-4]==1,"early resave still requests legacy refresh");
+    interrupted >> name >> rules;check(rules==15 && interrupted.words[interrupted.words.size()-seatStreamWords-5]==1 && interrupted.words.back()==1,"early resave still requests legacy refresh");
     interrupted.cursor=0;
     CvGame resumed;GC.current=&resumed;
     resumed.chm.read(interrupted);
     resumed.chm.finishLoadedMigration();resumed.chm.finishLoadedMigration();
-    check(resumed.eightRoundCount==1 && resumed.migrationCount==1 && !resumed.chm.effects().Find(0,13)->charges,
+    check(resumed.eightRoundCount==1 && resumed.migrationCount==1 && resumed.auditCount==1 && !resumed.chm.effects().Find(0,13)->charges,
           "first completed world update migrates the old passive once");
     FDataStream current=save(resumed);
-    current >> name >> rules;check(rules==14 && !current.words[current.words.size()-seatStreamWords-4],"completed terrain refresh saves new rules");
+    current >> name >> rules;check(rules==15 && !current.words[current.words.size()-seatStreamWords-5] && !current.words.back(),"completed terrain refresh saves new rules");
     current.cursor=0;
     CvGame clean;GC.current=&clean;clean.chm.read(current);
     clean.chm.finishLoadedMigration();
-    check(!clean.migrationCount && !clean.reviewCount && !clean.eightRoundCount,"reloading the new rules never repeats migration");
+    check(!clean.migrationCount && !clean.reviewCount && !clean.eightRoundCount && !clean.auditCount,"reloading the new rules never repeats migration");
     previous.cursor=0;previous >> name >> rules;previous.words[previous.cursor-1]=9;previous.cursor=0;
     CvGame prior;GC.current=&prior;prior.finalReady=false;prior.chm.read(previous,3);
     prior.chm.finishLoadedMigration();
     FDataStream delay=save(prior);delay >> name >> rules;
-    check(rules==14 && delay.words[delay.words.size()-seatStreamWords-4]==1 && !prior.reviewCount,"pre-world resave retains rules9 for new review migration");
+    check(rules==15 && delay.words[delay.words.size()-seatStreamWords-5]==1 && !prior.reviewCount,"pre-world resave retains rules9 for new review migration");
     CvGame ready;GC.current=&ready;delay.cursor=0;ready.chm.read(delay);
     ready.chm.finishLoadedMigration();ready.chm.finishLoadedMigration();
     check(ready.reviewCount==1 && !ready.migrationCount,"rules9 review conversion executes once without rules8 conversion");
@@ -1144,12 +1131,8 @@ static void devProtocol(const char* saveFile) {
     replay(host,guest,submitDev(host,91,3));
     check(host.receipts.back().back() && host.chm.draft().devOwns(0,91),"appended G31 can be granted");
     replay(host,guest,submitDev(host,53,4));
-    replay(host,guest,submit(host,ChmLua::submitUse,53,-1,1,0));
-    expectLast(guest,chm::GiftSent,0,53,1);
-    replay(host,guest,submit(guest,ChmLua::submitUse,53,7,100,0));
-    expectLast(host,chm::GiftAccepted,0,53,1);
     replay(host,guest,submitDev(host,88,6));
-    replay(host,guest,submit(host,ChmLua::submitUse,88,10,-1,1));
+    replay(host,guest,submit(host,ChmLua::submitUse,88,10,-1,0));
     expectLast(guest,chm::DropWarning,0,88,10);
     start(host,10);start(guest,10);same(host,guest);
     const chm::Seat& next=seat(host,0);
@@ -1304,33 +1287,19 @@ int main(int argc,char** argv) {
     FDataStream afterOpen=save(west);
     replay(west,east,pick);check(save(west).words==afterOpen.words,"late old-round command ignored");
     replay(west,east,submit(west,ChmLua::submitPick,2,findSlot(west,0,53),seat(west,0).revision));
-    const int guestSlot=seat(east,1).slots[0].card==53 ? 2 : 1;
-    check(seat(east,1).slots[guestSlot-1].card && seat(east,1).slots[guestSlot-1].card!=53,
-          "G23 invitation fixture has a guest without the gift card");
-    replay(west,east,submit(east,ChmLua::submitPick,2,guestSlot,seat(east,1).revision));
-    Message invite=submit(west,ChmLua::submitUse,53,-1,1,0);
-    replay(west,east,invite);expectLast(west,chm::GiftSent,0,53,1);
-    int guestID=-1;
-    check(readDetail(east,0,53,0,&guestID) && guestID==1,"other player sees addressed gift");
-    check(!readDetail(east,0,47,0) && !readDetail(east,0,77,1) && !readDetail(east,0,88,2),
+    const Message guestPick=submit(east,ChmLua::submitPick,2,1,seat(east,1).revision);
+    check(!readDetail(east,0,53,0) && !readDetail(east,0,47,0) && !readDetail(east,0,77,1) && !readDetail(east,0,88,2),
           "private technology, city and planned airdrop orders stay with owner");
     check(readDetail(east,0,88,0) && readDetail(east,0,88,1) && readDetail(east,0,56,0) &&
           readDetail(west,0,47,0),"public marker, prize and owner's target remain queryable");
     FDataStream pending=save(west);rejoin(east,pending);
-    replay(west,east,invite);check(save(west).words==pending.words,"duplicate invite");
-    replay(west,east,submit(west,ChmLua::submitUse,53,7,100,1));
-    check(save(west).words==pending.words,"giver cannot accept on behalf of guest");
-    check(!seat(east,1).owned.count(53),"recipient has no gift card");
-    Message accept=submit(east,ChmLua::submitUse,53,7,100,0);
     west.players[1].ended=east.players[1].ended=true;
-    cannotSubmit(east,ChmLua::submitUse,53,7,100,0);
-    replay(west,east,accept);
-    check(save(west).words==pending.words && !east.receipts.back().back(),"ended seat cannot accept a gift");
+    cannotSubmit(east,ChmLua::submitPick,2,1,seat(east,1).revision);
+    replay(west,east,guestPick);
+    check(save(west).words==pending.words && !east.receipts.back().back(),"ended seat cannot pick");
     west.players[1].ended=east.players[1].ended=false;
-    replay(west,east,accept);expectLast(west,chm::GiftAccepted,0,53,1);
-    FDataStream done=save(west);rejoin(west,done);replay(west,east,accept);
-    check(save(west).words==done.words && west.chm.useRevision(1)==1,"reply idempotent after reload");
-    check(west.chm.effects().Find(0,53)->usedTargets.size()==2,"exactly one city gift recorded");
+    replay(west,east,guestPick);
+    check(seat(west,1).locked && seat(east,1).locked==seat(west,1).locked,"guest pick applies once the seat is active");
     CvGame ai;
     ai.players[0].human=false;start(ai,0);
     check(!ai.chm.hasPendingLocalPick(),"original AI seat has no human control gate");
@@ -1342,5 +1311,5 @@ int main(int argc,char** argv) {
     futureDeals();appendedGoldOnTwoPeers();privateSupplyBox();publicAirliftOrder();publicAugmentActivations();
     commandOrderAcrossMachines();expiredHumanTurn();scarceOffers(false);scarceOffers(true);terrainMigrationAfterLoad();
     lua_close(L);
-    std::puts("Passed: Lua -> stock response, two peers, S21, reroll/replay, save/rejoin, end turn, G23 reply, vanilla Great Works");
+    std::puts("Passed: Lua -> stock response, two peers, S21, reroll/replay, save/rejoin, end turn, ended-seat pick, vanilla Great Works");
 }

@@ -68,10 +68,13 @@ namespace ChmEffects
     void OnCityReady(CvPlayer& player);
     int CivilizationUnit(CvPlayer& player, const char* unitClass);
     void QueueClass(CvPlayer& player, const char* unitClass, const char* promotion = NULL);
+    // A unit that arrives later, reported as the card's reward when it is placed.
+    void QueueReward(CvPlayer& player, int card, const char* unitClass);
     void QueueType(CvPlayer& player, int unit, int promotion = -1, int experience = 0);
     CvPlot* FindGrantPlot(const CvPlayer& player, int unit, const CvCity* origin = 0);
     void BanWonder(CvPlayer& player,const char* buildingType);
     void MigrateEightRoundBonuses();
+    void MigrateAuditRetunes();
     int Happiness(int player);
     int PalaceCulture(const CvCity& city);
     int WorldWonderProduction(const CvCity& city);

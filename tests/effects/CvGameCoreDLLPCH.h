@@ -263,6 +263,8 @@ struct CvCity {
     bool isProductionProcess() const { return process; }
     bool isProduction() const { return process || building != -1 || unit != -1; }
     int getProductionUnit() const { return unit; }
+    int culturePerTurn = 0;
+    int getJONSCulturePerTurn() const { return culturePerTurn; }
     int getProductionBuilding() const { return building; }
     const OrderData *headOrderQueueNode() const { return orders.empty() ? nullptr : &orders[0]; }
     const OrderData *nextOrderQueueNode(const OrderData *o) const { return o == &orders.back() ? nullptr : o + 1; }
@@ -381,6 +383,7 @@ struct CvUnit {
     void setMadeAttack(bool);
     int getCombatDamage(int base, int, int, bool, bool, bool) const { return base; }
     void CopyChmAttackCount(const CvUnit &u) { m_iAttacksMade = u.m_iAttacksMade; }
+    void convert(CvUnit *u, bool) { promotions = u->promotions; xp = u->xp; level = u->level; dmg = u->dmg; }
     void kill(bool) {
         dying = true;
         loc->units.erase(std::remove(loc->units.begin(), loc->units.end(), this), loc->units.end());
@@ -617,6 +620,8 @@ struct CvPlayer {
     CvUnit *nextUnit(int *index) { return nextUnitIter(index); }
     CvUnit *initUnit(int type, int x, int, int, int, bool);
     void changeImprovementYieldChange(int i, int y, int n) { improvements[std::make_pair(i, y)] += n; }
+    int borderObstacles = 0;
+    void changeBorderObstacleCount(int n) { borderObstacles += n; }
     void changeJONSCulture(int n) { culture += n; }
     void ChangeFaith(int n) { faith += n; }
     int getBuildCost(CvPlot *, int) const { return 0; }

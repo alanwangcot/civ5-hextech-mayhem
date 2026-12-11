@@ -103,14 +103,11 @@ def card_templates(lua):
 def quick_card_text(lua):
     # Generated Lua uses Quick-speed amounts as the base of each scaled token.
     nuclear = re.search(r"math\.floor\(\((\d+)\*percent\+33\)/67\)", lua)
-    duel = re.search(r"local duelTurns = percent <= 67 and (\d+)", lua)
     texts = {}
     for tag, value in card_templates(lua).items():
         value = QUICK_AMOUNT.sub(lambda match: str(int(match[1]) * int(match[2])), value)
         if "{nuclearTurn}" in value:
             value = value.replace("{nuclearTurn}", nuclear[1])
-        if "{duelTurns}" in value:
-            value = value.replace("{duelTurns}", duel[1])
         value = re.sub(r"\{faith(\d+)\}", lambda match: str(int(match[1]) * 67 // 1000 * 10), value)
         texts[tag] = value
     return texts
