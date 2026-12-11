@@ -17,7 +17,7 @@ def apply(edit):
     # S63 adds Science equal to 15% of Faith per turn (hundredths); Faith is unchanged.
     before(p,'int CvPlayer::GetScienceTimes100()', 'return max(iValue, 0);','if(ChmConcept::Window(GetID(),473)) return 0;\n\t'
            'if(ChmConcept::Has(GetID(),263)) iValue+=15*GetTotalFaithPerTurn();')
-    before(p,'int CvPlayer::GetTotalJONSCulturePerTurn()', 'return iCulturePerTurn;','if(ChmConcept::Window(GetID(),473)) return 0;\n\tif(ChmConcept::Has(GetID(),665)) iCulturePerTurn+=GetScienceTimes100()*15/10000;')
+    before(p,'int CvPlayer::GetTotalJONSCulturePerTurn()', 'return iCulturePerTurn;','if(ChmConcept::Window(GetID(),473)) return 0;\n\tif(ChmConcept::Has(GetID(),665)) iCulturePerTurn+=GetScienceTimes100()*3/10000;')
     before(p,'int CvPlayer::calculateGoldRateTimes100()', 'return iRate;','if(iRate>0 && ChmConcept::Window(GetID(),473)) return 0;')
     a='return m_aiBaseYieldRateFromMisc[eIndex]'
     edit(c,a,a+' + (eIndex==YIELD_PRODUCTION && ChmConcept::WarProduction(getOwner()) && getProductionUnit()!=NO_UNIT && (GC.getUnitInfo(getProductionUnit())->GetCombat() || GC.getUnitInfo(getProductionUnit())->GetRangedCombat()) ? 3 : 0)')

@@ -564,14 +564,12 @@ INSERT INTO CHM_Triggers VALUES (65, 'ProductionApplied');
 INSERT INTO CHM_References VALUES (65, 'UNITCLASS_ENGINEER');
 
 -- P06  GiftScientist
-INSERT INTO CHM_Augments VALUES (66, 'P06', 'PRISMATIC', 255, NULL, 0, 0, 0, 'GiftScientist');
+INSERT INTO CHM_Augments VALUES (66, 'P06', 'PRISMATIC', 240, NULL, 0, 0, 0, 'GiftScientist');
 INSERT INTO CHM_Values VALUES (66, 'Scientists', 1, 1, 1);
 INSERT INTO CHM_Values VALUES (66, 'ReplacementScientists', 1, 1, 1);
-INSERT INTO CHM_Values VALUES (66, 'AcademyScience', 3, 3, 3);
-INSERT INTO CHM_Values VALUES (66, 'Delay', 5, 5, 5);
+INSERT INTO CHM_Values VALUES (66, 'Delay', 10, 10, 10);
 INSERT INTO CHM_Triggers VALUES (66, 'Picked');
 INSERT INTO CHM_Triggers VALUES (66, 'GreatPersonUsed');
-INSERT INTO CHM_Triggers VALUES (66, 'PlotYield');
 INSERT INTO CHM_Triggers VALUES (66, 'TurnYieldRecorded');
 INSERT INTO CHM_References VALUES (66, 'UNITCLASS_SCIENTIST');
 INSERT INTO CHM_References VALUES (66, 'IMPROVEMENT_ACADEMY');
@@ -665,8 +663,7 @@ INSERT INTO CHM_Triggers VALUES (76, 'UnitUpgraded');
 -- P17  TwinBuildings
 INSERT INTO CHM_Augments VALUES (77, 'P17', 'PRISMATIC', 255, NULL, 0, 0, 0, 'TwinBuildings');
 INSERT INTO CHM_Values VALUES (77, 'Cities', 2, 2, 2);
-INSERT INTO CHM_Values VALUES (77, 'Production', 5, 5, 5);
-INSERT INTO CHM_Values VALUES (77, 'Cooldown', 15, 15, 15);
+INSERT INTO CHM_Values VALUES (77, 'Production', 3, 3, 3);
 INSERT INTO CHM_Triggers VALUES (77, 'Use');
 INSERT INTO CHM_Triggers VALUES (77, 'BuildingConstructed');
 

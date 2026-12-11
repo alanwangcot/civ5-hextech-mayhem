@@ -1106,16 +1106,16 @@
       <Text>Mad Scientist</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_EARLY">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_MID">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_LATE">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P07_NAME">
       <Text>Solidarity Forever</Text>
@@ -1271,16 +1271,16 @@
       <Text>Twin Cities</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_EARLY">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_MID">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_LATE">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P18_NAME">
       <Text>Can I Copy Your Homework?</Text>
@@ -2210,13 +2210,13 @@
       <Text>Gain a Great Engineer. Your cities gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_EARLY">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_MID">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_LATE">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P07_DETAIL_EARLY">
       <Text>Gain Poland’s Solidarity: 1 free Social Policy now, and another each time you enter a new era.</Text>
@@ -2318,13 +2318,13 @@
       <Text>Your next 5 land ranged, mounted ranged or siege units gain +1 Movement and the Logistics promotion, even after upgrading.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_MID">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_LATE">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P18_DETAIL_EARLY">
       <Text>Once, at any time, pick a technology known by a civilization you have met. You learn it immediately, even without its prerequisites, and gain Gold equal to its Science cost.</Text>
@@ -3615,16 +3615,16 @@
       <Text>Mad Scientist</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_EARLY">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_MID">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_LATE">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P07_NAME">
       <Text>Solidarity Forever</Text>
@@ -3780,16 +3780,16 @@
       <Text>Twin Cities</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_EARLY">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_MID">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_LATE">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P18_NAME">
       <Text>Can I Copy Your Homework?</Text>
@@ -4719,13 +4719,13 @@
       <Text>Gain a Great Engineer. Your cities gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_EARLY">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_MID">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_LATE">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P07_DETAIL_EARLY">
       <Text>Gain Poland’s Solidarity: 1 free Social Policy now, and another each time you enter a new era.</Text>
@@ -4827,13 +4827,13 @@
       <Text>Your next 5 land ranged, mounted ranged or siege units gain +1 Movement and the Logistics promotion, even after upgrading.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_MID">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_LATE">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P18_DETAIL_EARLY">
       <Text>Once, at any time, pick a technology known by a civilization you have met. You learn it immediately, even without its prerequisites, and gain Gold equal to its Science cost.</Text>
@@ -6124,16 +6124,16 @@
       <Text>Mad Scientist</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_EARLY">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_MID">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_LATE">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P07_NAME">
       <Text>Solidarity Forever</Text>
@@ -6289,16 +6289,16 @@
       <Text>Twin Cities</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_EARLY">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_MID">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_LATE">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P18_NAME">
       <Text>Can I Copy Your Homework?</Text>
@@ -7228,13 +7228,13 @@
       <Text>Gain a Great Engineer. Your cities gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_EARLY">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_MID">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_LATE">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P07_DETAIL_EARLY">
       <Text>Gain Poland’s Solidarity: 1 free Social Policy now, and another each time you enter a new era.</Text>
@@ -7336,13 +7336,13 @@
       <Text>Your next 5 land ranged, mounted ranged or siege units gain +1 Movement and the Logistics promotion, even after upgrading.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_MID">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_LATE">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P18_DETAIL_EARLY">
       <Text>Once, at any time, pick a technology known by a civilization you have met. You learn it immediately, even without its prerequisites, and gain Gold equal to its Science cost.</Text>
@@ -8633,16 +8633,16 @@
       <Text>Mad Scientist</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_EARLY">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_MID">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_LATE">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P07_NAME">
       <Text>Solidarity Forever</Text>
@@ -8798,16 +8798,16 @@
       <Text>Twin Cities</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_EARLY">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_MID">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_LATE">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P18_NAME">
       <Text>Can I Copy Your Homework?</Text>
@@ -9737,13 +9737,13 @@
       <Text>Gain a Great Engineer. Your cities gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_EARLY">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_MID">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_LATE">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P07_DETAIL_EARLY">
       <Text>Gain Poland’s Solidarity: 1 free Social Policy now, and another each time you enter a new era.</Text>
@@ -9845,13 +9845,13 @@
       <Text>Your next 5 land ranged, mounted ranged or siege units gain +1 Movement and the Logistics promotion, even after upgrading.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_MID">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_LATE">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P18_DETAIL_EARLY">
       <Text>Once, at any time, pick a technology known by a civilization you have met. You learn it immediately, even without its prerequisites, and gain Gold equal to its Science cost.</Text>
@@ -11142,16 +11142,16 @@
       <Text>Mad Scientist</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_EARLY">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_MID">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_LATE">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P07_NAME">
       <Text>Solidarity Forever</Text>
@@ -11307,16 +11307,16 @@
       <Text>Twin Cities</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_EARLY">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_MID">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_LATE">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P18_NAME">
       <Text>Can I Copy Your Homework?</Text>
@@ -12246,13 +12246,13 @@
       <Text>Gain a Great Engineer. Your cities gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_EARLY">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_MID">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_LATE">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P07_DETAIL_EARLY">
       <Text>Gain Poland’s Solidarity: 1 free Social Policy now, and another each time you enter a new era.</Text>
@@ -12354,13 +12354,13 @@
       <Text>Your next 5 land ranged, mounted ranged or siege units gain +1 Movement and the Logistics promotion, even after upgrading.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_MID">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_LATE">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P18_DETAIL_EARLY">
       <Text>Once, at any time, pick a technology known by a civilization you have met. You learn it immediately, even without its prerequisites, and gain Gold equal to its Science cost.</Text>
@@ -13651,16 +13651,16 @@
       <Text>Mad Scientist</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_EARLY">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_MID">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_LATE">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P07_NAME">
       <Text>Solidarity Forever</Text>
@@ -13816,16 +13816,16 @@
       <Text>Twin Cities</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_EARLY">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_MID">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_LATE">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P18_NAME">
       <Text>Can I Copy Your Homework?</Text>
@@ -14755,13 +14755,13 @@
       <Text>Gain a Great Engineer. Your cities gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_EARLY">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_MID">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_LATE">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P07_DETAIL_EARLY">
       <Text>Gain Poland’s Solidarity: 1 free Social Policy now, and another each time you enter a new era.</Text>
@@ -14863,13 +14863,13 @@
       <Text>Your next 5 land ranged, mounted ranged or siege units gain +1 Movement and the Logistics promotion, even after upgrading.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_MID">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_LATE">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P18_DETAIL_EARLY">
       <Text>Once, at any time, pick a technology known by a civilization you have met. You learn it immediately, even without its prerequisites, and gain Gold equal to its Science cost.</Text>
@@ -16160,16 +16160,16 @@
       <Text>Mad Scientist</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_EARLY">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_MID">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_LATE">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P07_NAME">
       <Text>Solidarity Forever</Text>
@@ -16325,16 +16325,16 @@
       <Text>Twin Cities</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_EARLY">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_MID">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_LATE">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P18_NAME">
       <Text>Can I Copy Your Homework?</Text>
@@ -17264,13 +17264,13 @@
       <Text>Gain a Great Engineer. Your cities gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_EARLY">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_MID">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_LATE">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P07_DETAIL_EARLY">
       <Text>Gain Poland’s Solidarity: 1 free Social Policy now, and another each time you enter a new era.</Text>
@@ -17372,13 +17372,13 @@
       <Text>Your next 5 land ranged, mounted ranged or siege units gain +1 Movement and the Logistics promotion, even after upgrading.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_MID">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_LATE">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P18_DETAIL_EARLY">
       <Text>Once, at any time, pick a technology known by a civilization you have met. You learn it immediately, even without its prerequisites, and gain Gold equal to its Science cost.</Text>
@@ -18669,16 +18669,16 @@
       <Text>Mad Scientist</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_EARLY">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_MID">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_LATE">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P07_NAME">
       <Text>Solidarity Forever</Text>
@@ -18834,16 +18834,16 @@
       <Text>Twin Cities</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_EARLY">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_MID">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_LATE">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P18_NAME">
       <Text>Can I Copy Your Homework?</Text>
@@ -19773,13 +19773,13 @@
       <Text>Gain a Great Engineer. Your cities gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_EARLY">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_MID">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_LATE">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P07_DETAIL_EARLY">
       <Text>Gain Poland’s Solidarity: 1 free Social Policy now, and another each time you enter a new era.</Text>
@@ -19881,13 +19881,13 @@
       <Text>Your next 5 land ranged, mounted ranged or siege units gain +1 Movement and the Logistics promotion, even after upgrading.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_MID">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_LATE">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P18_DETAIL_EARLY">
       <Text>Once, at any time, pick a technology known by a civilization you have met. You learn it immediately, even without its prerequisites, and gain Gold equal to its Science cost.</Text>
@@ -21178,16 +21178,16 @@
       <Text>Mad Scientist</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_EARLY">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_MID">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_LATE">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P07_NAME">
       <Text>Solidarity Forever</Text>
@@ -21343,16 +21343,16 @@
       <Text>Twin Cities</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_EARLY">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_MID">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_LATE">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P18_NAME">
       <Text>Can I Copy Your Homework?</Text>
@@ -22282,13 +22282,13 @@
       <Text>Gain a Great Engineer. Your cities gain +25% Production toward World Wonders.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_EARLY">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_MID">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_LATE">
-      <Text>Gain a Great Scientist. 5 turns after you use it to discover a technology or build an Academy, gain another Great Scientist. Academies yield +3 Science.</Text>
+      <Text>Gain a Great Scientist. 10 turns after you use it to discover a technology or build an Academy, gain another Great Scientist.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P07_DETAIL_EARLY">
       <Text>Gain Poland’s Solidarity: 1 free Social Policy now, and another each time you enter a new era.</Text>
@@ -22390,13 +22390,13 @@
       <Text>Your next 5 land ranged, mounted ranged or siege units gain +1 Movement and the Logistics promotion, even after upgrading.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_MID">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_LATE">
-      <Text>Link 2 of your cities. Each gains +5 Production. When one builds an ordinary building, the other gets the same building free if it can have it. 15 turns after making a link, you may link 2 new cities instead.</Text>
+      <Text>Link 2 of your cities. Each gains +3 Production. When one builds an ordinary building, the other gets the same building free if it can have it. Once made, the link can't be changed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P18_DETAIL_EARLY">
       <Text>Once, at any time, pick a technology known by a civilization you have met. You learn it immediately, even without its prerequisites, and gain Gold equal to its Science cost.</Text>
@@ -23687,16 +23687,16 @@
       <Text>瘋狂科學家</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP">
-      <Text>獲得一位大科學家；用他推進科技或建造學院後，5 回合後再獲得一位大科學家。學院 +3 科技值。</Text>
+      <Text>獲得一位大科學家；用他推進科技或建造學院後，10 回合後再獲得一位大科學家。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_EARLY">
-      <Text>獲得一位大科學家；用他推進科技或建造學院後，5 回合後再獲得一位大科學家。學院 +3 科技值。</Text>
+      <Text>獲得一位大科學家；用他推進科技或建造學院後，10 回合後再獲得一位大科學家。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_MID">
-      <Text>獲得一位大科學家；用他推進科技或建造學院後，5 回合後再獲得一位大科學家。學院 +3 科技值。</Text>
+      <Text>獲得一位大科學家；用他推進科技或建造學院後，10 回合後再獲得一位大科學家。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_HELP_LATE">
-      <Text>獲得一位大科學家；用他推進科技或建造學院後，5 回合後再獲得一位大科學家。學院 +3 科技值。</Text>
+      <Text>獲得一位大科學家；用他推進科技或建造學院後，10 回合後再獲得一位大科學家。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P07_NAME">
       <Text>萬眾一心</Text>
@@ -23852,16 +23852,16 @@
       <Text>雙城之戰</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP">
-      <Text>連結兩座己方城市，兩城各 +5 生產力。任一城建成一般建築時，另一城若尚未擁有且可建造，即免費獲得同一建築。締結 15 回合後，可改為連結另外兩座城市。</Text>
+      <Text>連結兩座己方城市，兩城各 +3 生產力。任一城建成一般建築時，另一城若尚未擁有且可建造，即免費獲得同一建築。連結後不能更改。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_EARLY">
-      <Text>連結兩座己方城市，兩城各 +5 生產力。任一城建成一般建築時，另一城若尚未擁有且可建造，即免費獲得同一建築。締結 15 回合後，可改為連結另外兩座城市。</Text>
+      <Text>連結兩座己方城市，兩城各 +3 生產力。任一城建成一般建築時，另一城若尚未擁有且可建造，即免費獲得同一建築。連結後不能更改。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_MID">
-      <Text>連結兩座己方城市，兩城各 +5 生產力。任一城建成一般建築時，另一城若尚未擁有且可建造，即免費獲得同一建築。締結 15 回合後，可改為連結另外兩座城市。</Text>
+      <Text>連結兩座己方城市，兩城各 +3 生產力。任一城建成一般建築時，另一城若尚未擁有且可建造，即免費獲得同一建築。連結後不能更改。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_HELP_LATE">
-      <Text>連結兩座己方城市，兩城各 +5 生產力。任一城建成一般建築時，另一城若尚未擁有且可建造，即免費獲得同一建築。締結 15 回合後，可改為連結另外兩座城市。</Text>
+      <Text>連結兩座己方城市，兩城各 +3 生產力。任一城建成一般建築時，另一城若尚未擁有且可建造，即免費獲得同一建築。連結後不能更改。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P18_NAME">
       <Text>作業借我抄</Text>
@@ -24791,13 +24791,13 @@
       <Text>獲得一名大工程師。建造世界奇觀時生產力 +25%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_EARLY">
-      <Text>獲得一位大科學家；用他推進科技或建造學院後，5 回合後再獲得一位大科學家。學院 +3 科技值。</Text>
+      <Text>獲得一位大科學家；用他推進科技或建造學院後，10 回合後再獲得一位大科學家。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_MID">
-      <Text>獲得一位大科學家；用他推進科技或建造學院後，5 回合後再獲得一位大科學家。學院 +3 科技值。</Text>
+      <Text>獲得一位大科學家；用他推進科技或建造學院後，10 回合後再獲得一位大科學家。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P06_DETAIL_LATE">
-      <Text>獲得一位大科學家；用他推進科技或建造學院後，5 回合後再獲得一位大科學家。學院 +3 科技值。</Text>
+      <Text>獲得一位大科學家；用他推進科技或建造學院後，10 回合後再獲得一位大科學家。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P07_DETAIL_EARLY">
       <Text>獲得波蘭的「團結」能力：立即免費採用 1 項社會政策，此後每進入新時代再免費採用 1 項。</Text>
@@ -24899,13 +24899,13 @@
       <Text>接下來訓練的 5 支陸上遠程、騎射或攻城單位移動力 +1，並獲得「後勤補給」晉升，升級後保留。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
-      <Text>連結兩座己方城市，兩城各 +5 生產力。任一城建成一般建築時，另一城若尚未擁有且可建造，即免費獲得同一建築。締結 15 回合後，可改為連結另外兩座城市。</Text>
+      <Text>連結兩座己方城市，兩城各 +3 生產力。任一城建成一般建築時，另一城若尚未擁有且可建造，即免費獲得同一建築。連結後不能更改。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_MID">
-      <Text>連結兩座己方城市，兩城各 +5 生產力。任一城建成一般建築時，另一城若尚未擁有且可建造，即免費獲得同一建築。締結 15 回合後，可改為連結另外兩座城市。</Text>
+      <Text>連結兩座己方城市，兩城各 +3 生產力。任一城建成一般建築時，另一城若尚未擁有且可建造，即免費獲得同一建築。連結後不能更改。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_LATE">
-      <Text>連結兩座己方城市，兩城各 +5 生產力。任一城建成一般建築時，另一城若尚未擁有且可建造，即免費獲得同一建築。締結 15 回合後，可改為連結另外兩座城市。</Text>
+      <Text>連結兩座己方城市，兩城各 +3 生產力。任一城建成一般建築時，另一城若尚未擁有且可建造，即免費獲得同一建築。連結後不能更改。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P18_DETAIL_EARLY">
       <Text>可隨時使用一次：指定一項已接觸文明已掌握、而你尚未研發的科技，立即獲得（無視前置科技），另獲得等同其研究成本的金幣。</Text>

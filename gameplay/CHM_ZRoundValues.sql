@@ -24,7 +24,7 @@ UPDATE CHM_RoundValues SET SpeedScaled=1 WHERE
     OR (Name IN ('GoldPerTile','MaxGold') AND CardID=10)
     OR (Name='BaseCulture' AND CardID=25)
     OR (Name='Turns' AND CardID=27)
-    OR (Name='Cooldown' AND CardID IN (29,34,77))
+    OR (Name='Cooldown' AND CardID IN (29,34))
     OR (Name='Delay' AND CardID=66)
     OR (Name='MaxRefund' AND CardID=17)
     OR (Name IN ('MinPayout','MaxPayout') AND CardID=30)

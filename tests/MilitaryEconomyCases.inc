@@ -148,7 +148,7 @@ static void diplomacyAndProduction() {
     assert(Use(q, 78, 31, -1) && q.treasury.gold-beforeTech==tech.gold && teams[1].techs.known.count(31));
     pick(p, 77, 1);
     assert(Use(p, 77, 1, 0) && !Use(p, 77, 1, 0) && Use(p, 77, 2, 0));
-    assert(ChmEconomy::CityYield(copy,YIELD_PRODUCTION)==5);
+    assert(ChmEconomy::CityYield(copy,YIELD_PRODUCTION)==3);
     int market = type("BUILDING_MARKET"), cls = type("BUILDINGCLASS_MARKET");
     GC.buildings[market].cls = cls;
     p.civ.buildings[cls] = market;

@@ -25,10 +25,10 @@
   "P",
   "Publish or Perish",
   "論文也是文化",
-  255,
+  240,
   "科研",
-  "Gain Culture equal to 15% of your Science each turn.",
-  "每回合額外獲得相當於科技值產出 15% 的文化值。",
+  "Gain Culture equal to 3% of your Science each turn.",
+  "每回合額外獲得相當於科技值產出 3% 的文化值。",
   "通用",
   "以实际经常性科研为基数，不含烧大科或一次性科技；文化不重复计回本轮科研。"
  ],

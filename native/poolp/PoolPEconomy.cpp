@@ -159,9 +159,9 @@ void razed(CvCity& c) {
     history.wonderEras.erase(history.wonderEras.lower_bound(std::make_pair(site,INT_MIN)),
                              history.wonderEras.upper_bound(std::make_pair(site,INT_MAX)));
 }
-// P90: Culture each turn equal to 15% of the next Social Policy's cost.
+// P90: Culture each turn equal to 8% of the next Social Policy's cost.
 int policyCulture(const CvPlayer& p) {
-    return has(p.GetID(),Finish) ? p.GetPlayerPolicies()->GetNextPolicyCost()*15/100 : 0;
+    return has(p.GetID(),Finish) ? p.GetPlayerPolicies()->GetNextPolicyCost()*8/100 : 0;
 }
 int researchCost(int player,int cost,int oneCity,int allCities) {
     // Preserve the capital's normal modifier. Additional cities pay one third with

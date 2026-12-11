@@ -101,8 +101,6 @@ def apply(edit):
     edit.within("CvUnit.cpp","bool CvUnit::discover()","kill(true);",
                 "kill(true);\n\tChmCities::ScientistDiscovered(*this);")
 
-    anchor = "iYield = pImprovement->GetYieldChange(eYield);"
-    edit("CvPlot.cpp", anchor, anchor + "\n\tiYield += ChmCities::ImprovementYield(*this,eImprovement,eYield);")
     anchor = "PlayerTypes eOldOwner = getOwner();;"
     edit("CvPlot.cpp", anchor, anchor + "\n\t\tChmCities::BeaconOwnerChanged(*this,eNewValue);")
     anchor = "m_bfRevealed.ToggleBit(eTeam);"

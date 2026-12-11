@@ -340,7 +340,6 @@ namespace ChmCities
 
     void MigratePrismaticReviews()
     {
-        bool refreshAcademies=false;
         std::vector<Owned>& cards=state().owned;
         for(size_t i=0;i<cards.size();++i) {
             Owned& c=cards[i];
@@ -354,9 +353,8 @@ namespace ChmCities
                 }
             }
             if(c.card==Rome && c.charges>0) c.charges=1;
-            if(c.card==Scientist) {c.target=-1;refreshAcademies=true;}
+            if(c.card==Scientist) c.target=-1;
         }
-        if(refreshAcademies) GC.getMap().updateYield();
     }
 
     void MigrateGoldReviews()
@@ -523,16 +521,6 @@ namespace ChmCities
             c.aux-=gold;
             GET_PLAYER((PlayerTypes)c.player).GetTreasury()->ChangeGold(gold);
         }
-    }
-
-    int ImprovementYield(const CvPlot& plot,int improvement,int yield)
-    {
-        if(improvement==NO_IMPROVEMENT) return 0;
-        int card=0;
-        if(yield==YIELD_SCIENCE && improvement==GC.getInfoTypeForString("IMPROVEMENT_ACADEMY")) card=Scientist;
-        if(!card) return 0;
-        Owned* c=plot.getOwner()==NO_PLAYER ? NULL : state().Find(plot.getOwner(),card);
-        return c ? val(*c,"AcademyScience") : 0;
     }
 
     // P06: using the gifted Great Scientist for a technology or an Academy schedules the next one.
@@ -712,7 +700,6 @@ namespace ChmCities
         case Pandora: c.aux=prize; c.charges=1; break;
         case Scientist:
             ChmEffects::QueueClass(p,"UNITCLASS_SCIENTIST","PROMOTION_CHM_SCIENTIST");
-            GC.getMap().updateYield();
             break;
         case Beacon: c.charges=val(c,"Beacons"); break;
         case Meal: c.charges=4; c.lastTurn=turn(); break;

@@ -404,8 +404,8 @@ namespace ChmEffects
         if(card==ChmSpecials::BarbarianCamp && item) return ChmSpecials::CampCooldown(*item)==0 ? item->charges : 0;
         if(card==477 && item) return ChmConcept::DuelCooldown(*item)==0 ? item->charges : 0;
         if((card==29 || card==34) && item) return ChmCities::Cooldown(*item)==0 ? item->charges : 0;
-        if(card==77 && item && (item->usedTargets.size()==2 || (item->usedTargets.size()==1 && !player.getCity(item->usedTargets[0]))))
-            return item->usedTargets.size()==2 && ChmCities::Cooldown(*item)>0 ? 0 : Value(card,"Cities",item->stage);
+        if(card==77 && item && item->usedTargets.size()==1 && !player.getCity(item->usedTargets[0]))
+            return Value(card,"Cities",item->stage); // The first city was lost before the link was made.
         return item ? item->charges : 0;
     }
 

@@ -103,10 +103,11 @@ static void lostCitiesWhileAssigning() {
     assert(Use(p,77,2,0) && Remaining(p,77)==1 && ChmSpecials::Detail(0,77,0)==2);
     found(p,3,22,false);
     assert(Use(p,77,3,0) && Remaining(p,77)==0 && ChmSpecials::Detail(0,77,1)==3);
-    const int linkWait=ChmSpecials::Detail(0,77,3);
-    assert(linkWait>0 && !Use(p,77,2,0)); // P17 can link two new cities after the cooldown.
-    GC.game.turn+=linkWait;
-    assert(Remaining(p,77)==2 && Use(p,77,3,0) && ChmSpecials::Detail(0,77,0)==3 && ChmSpecials::Detail(0,77,1)==-1 && Remaining(p,77)==1);
+    // P17's link is permanent, even after one of its cities is lost.
+    GC.game.turn+=100;
+    assert(!Use(p,77,2,0) && Remaining(p,77)==0 && ChmSpecials::Detail(0,77,3)<=0);
+    p.cities.erase(3);
+    assert(!Use(p,77,2,0) && Remaining(p,77)==0 && ChmSpecials::Detail(0,77,0)==2);
 }
 static void cityOpening() {
     reset();
@@ -226,7 +227,7 @@ static void tileAndWorkerOrders() {
     extern int scientistNotifications;
     auto* gift=GC.game.effects.Find(0,66);
     const int due=gift->target,notified=scientistNotifications;
-    assert(due>GC.game.turn && static_cast<int>(p.units.size())==scientists);
+    assert(due-usedOn==ChmEffects::SpeedAmount(10) && static_cast<int>(p.units.size())==scientists);
     GC.game.turn=due-1;OnTurnStart(p);
     assert(static_cast<int>(p.units.size())==scientists && scientistNotifications==notified);
     GC.game.turn=due;OnTurnStart(p);
@@ -239,11 +240,6 @@ static void tileAndWorkerOrders() {
     gift->aux=0;
     ChmCities::OnBuildFinished(*scientist,buildAcademy,false); // An Academy also counts.
     assert(gift->target==GC.game.turn+(due-usedOn));
-    auto tile=scientist->loc;
-    tile->owner=0;
-    assert(ChmCities::ImprovementYield(*tile,academy,YIELD_SCIENCE)==3);
-    tile->owner=1;
-    assert(!ChmCities::ImprovementYield(*tile,academy,YIELD_SCIENCE));
 }
 static void migratedSilverAwards() {
     reset();

@@ -196,7 +196,7 @@ namespace ChmSpecials
         if(card==27 && field==3) return c->target>=0 && GET_PLAYER((PlayerTypes)player).getCity(c->target) ? c->aux : 0;
         if(card==43 && (field==0 || field==1)) return ChmCities::Assignment(player,card,field);
         if(card==47 && field==0) return c->target;
-        if((card==29 || card==34 || card==77) && field==3) return ChmCities::Cooldown(*c);
+        if((card==29 || card==34) && field==3) return ChmCities::Cooldown(*c);
         if((card==18 || card==26 || card==27 || card==34) && field==0)
             return ChmCities::Assignment(player,card,0);
         

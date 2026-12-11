@@ -708,7 +708,7 @@ local function ownedStatus(card,left)
     if card==71 then return ui("PER_ERA") end
     if card==75 then return ui("TURN_USES",left) end
     if (card==322 or card==532 or card==477) and left==0 then return counted("CAMP_COOLDOWN",Game.ChmGetDetail(actor,card,0)) end
-    if (card==29 or card==34 or card==77) and left==0 and Game.ChmGetDetail(actor,card,3)>0 then
+    if (card==29 or card==34) and left==0 and Game.ChmGetDetail(actor,card,3)>0 then
         return counted("CAMP_COOLDOWN",Game.ChmGetDetail(actor,card,3))
     end
     if card==43 then return ui("REASSIGN") end

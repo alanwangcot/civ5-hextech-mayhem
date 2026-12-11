@@ -552,7 +552,7 @@ static void expiredHumanTurn() {
 
 static void futureDeals() {
     CvGame host;host.regular=true;host.infantry=7;
-    GC.current=&host;host.init(872);
+    GC.current=&host;host.init(873); // A seed whose deals include a unit-granting card.
     start(host,0);
     std::auto_ptr<CvGame> guest(coldPeer(host));
     const int turns[]={0,10,25,40,60,85,110,130};

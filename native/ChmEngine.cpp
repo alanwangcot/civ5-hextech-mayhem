@@ -720,9 +720,10 @@ void ChmEngine::finishLoadedMigration()
     }
     if(pendingLoadRedraw_) {
         pendingLoadRedraw_=false;
-        // Older saves stored Masterwork's bonus in city yields rather than plot yields.
+        // Older saves stored Masterwork's bonus in city yields rather than plot yields, and still hold
+        // Mad Scientist's former +3 Science on Academies in plot yields.
         for(int p=0;p<MAX_MAJOR_CIVS;++p) {
-            if(effects_.Find(p,ChmPrismatic::Masterwork)) GET_PLAYER((PlayerTypes)p).updateYield();
+            if(effects_.Find(p,ChmPrismatic::Masterwork) || effects_.Find(p,66)) GET_PLAYER((PlayerTypes)p).updateYield();
         }
         CvGame& game=GC.getGame();
         const PlayerTypes player=game.getActivePlayer();

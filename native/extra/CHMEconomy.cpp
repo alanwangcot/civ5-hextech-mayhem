@@ -278,8 +278,8 @@ int GoldQuote(CvPlayer& player,const Owned& item,int target,int option) {
 }
 bool CanUse(CvPlayer& player,const Owned& item,int target,int option) {
     if(item.card==77) {
-        if(target<0 || !player.getCity(target)) return false;
-        if(item.usedTargets.size()==2) return ChmCities::Cooldown(item)==0; // Link two new cities.
+        // A link is permanent. Until it is made, the first city may be replaced if it was lost.
+        if(target<0 || !player.getCity(target) || item.usedTargets.size()==2) return false;
         return std::find(item.usedTargets.begin(),item.usedTargets.end(),target)==item.usedTargets.end();
     }
     if(item.charges<=0) return false;
@@ -307,13 +307,12 @@ bool Use(CvPlayer& player,Owned& item,int target,int option) {
         item.usedTargets.push_back(target);
         --item.charges;
     } else if(item.card==77) {
-        // A new pair replaces the old one. The first city may also have been lost before the link was made.
-        if(item.usedTargets.size()==2 || (item.usedTargets.size()==1 && !player.getCity(item.usedTargets[0]))) {
+        // The first city may have been lost before the link was made.
+        if(item.usedTargets.size()==1 && !player.getCity(item.usedTargets[0])) {
             item.usedTargets.clear();
             item.charges=value(item,"Cities");
         }
         item.usedTargets.push_back(target);--item.charges;
-        if(item.usedTargets.size()==2) item.lastTurn=GC.getGame().getGameTurn();
     } else if(item.card==71) {
         CvCity& city=*player.getCity(target);
         player.GetTreasury()->ChangeGold(-GoldQuote(player,item,target,option));

@@ -52,7 +52,7 @@ def check(stock):
     natives = {"G06": "ASSYRIA", "G09": "MAYA", "G27": "ENGLAND", "P07": "POLAND",
                "P12": "PERSIA", "P13": "INCA", "P22": "ROME"}
     retired = {"S05","S11","S15","S23","S28","G10","G13","G28","P08","P19"}
-    masks = {"S07":7,"S08":31,"S18":14,"S19":7,"S29":62,"G04":254,"G08":15,"G21":12,"S21":63,"G11":254,"P03":255,"P09":252,"P10":3,"P23":252,"P24":252,"P27":64,"S26":248,"P25":252}
+    masks = {"S07":7,"S08":31,"S18":14,"S19":7,"S29":62,"G04":254,"G08":15,"G21":12,"S21":63,"G11":254,"P03":255,"P06":240,"P09":252,"P10":3,"P23":252,"P24":252,"P27":64,"S26":248,"P25":252}
     for index, (card_id, code, tier, mask, civ, barb, minor, nuke, effect) in enumerate(cards):
         if card_id in pool:
             proposal=pool[card_id]
