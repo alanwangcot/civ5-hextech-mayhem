@@ -220,14 +220,16 @@ def write_package_catalog(directory, build_id):
     (directory / ICONS).write_bytes(icons)
 
 
-def from_archive(archive):
+def from_archive(archive, dev=False):
     with zipfile.ZipFile(archive) as package:
         def read(name):
             return package.read("HextechMayhem/" + name)
 
         build_id = read("build-id.txt").decode("utf-8-sig").strip()
-        if not re.fullmatch(r"\d+\.\d+\.\d+(?:-alpha\d+)?", build_id):
-            raise ValueError("Build the launcher against an ordinary multiplayer package")
+        # Each launcher edition carries the catalog of its own channel's packages.
+        pattern = r"\d+\.\d+\.\d+-build\d+-dev" if dev else r"\d+\.\d+\.\d+(?:-alpha\d+)?"
+        if not re.fullmatch(pattern, build_id):
+            raise ValueError("Build the launcher against a multiplayer package of its own channel")
         if {"HextechMayhem/" + name for name in (CATALOG, ICONS)}.issubset(package.namelist()):
             catalog = read(CATALOG)
             missing_source = "HextechMayhem/UI/CHM_English.lua" not in package.namelist()
@@ -241,13 +243,15 @@ if __name__ == "__main__":
     parser.add_argument("archive", type=Path)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--previous-archive", type=Path)
+    parser.add_argument("--channel", choices=("release", "dev"), default="release")
     args = parser.parse_args()
-    catalog, icons = from_archive(args.archive)
+    dev = args.channel == "dev"
+    catalog, icons = from_archive(args.archive, dev)
     args.directory.mkdir(parents=True, exist_ok=True)
     (args.directory / CATALOG).write_bytes(catalog)
     (args.directory / ICONS).write_bytes(icons)
     if args.previous_archive:
-        previous_catalog, previous_icons = from_archive(args.previous_archive)
+        previous_catalog, previous_icons = from_archive(args.previous_archive, dev)
         previous = args.directory / "previous"
         previous.mkdir(exist_ok=True)
         (previous / CATALOG).write_bytes(previous_catalog)

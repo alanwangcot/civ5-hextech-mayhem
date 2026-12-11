@@ -90,6 +90,7 @@ switch ($Action) {
         $variantsLicense = Join-Path $launcher 'assets/opencc/LICENSE'
         $catalogArguments = @($Archive, $buildDir)
         if ($PreviousArchive) { $catalogArguments += @('--previous-archive', $PreviousArchive) }
+        $catalogArguments += @('--channel', $Channel)
         & python (Join-Path $PSScriptRoot 'launcher_catalog.py') @catalogArguments
         if ($LASTEXITCODE -ne 0) { throw 'Could not export the encyclopedia from the DLC ZIP.' }
         $framework = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319'
