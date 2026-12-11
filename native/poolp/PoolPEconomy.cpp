@@ -100,7 +100,7 @@ void Pick(CvPlayer& p,Owned& v) {
         k==Skirmish || k==Fire || k==Packs || ((k==NewGame || k==Builders) && !p.getCapitalCity())) ? 1 : 0;
     capital(p);
     if(k==Campus || k==Zoning || k==OuterRing || k==Breadwinner || k==Living) p.updateYield();
-    if(k==HomeRule || k==Sprawl) p.DoUpdateNextPolicyCost();
+    if(k==HomeRule || k==Sprawl || k==Finish) p.DoUpdateNextPolicyCost();
     p.DoUpdateHappiness();
 }
 void Revoke(CvPlayer& p,Owned& item) {
@@ -158,10 +158,6 @@ void razed(CvCity& c) {
         if(it->second==site) it->second=-1;
     history.wonderEras.erase(history.wonderEras.lower_bound(std::make_pair(site,INT_MIN)),
                              history.wonderEras.upper_bound(std::make_pair(site,INT_MAX)));
-}
-// P90: Culture each turn equal to 8% of the next Social Policy's cost.
-int policyCulture(const CvPlayer& p) {
-    return has(p.GetID(),Finish) ? p.GetPlayerPolicies()->GetNextPolicyCost()*8/100 : 0;
 }
 int researchCost(int player,int cost,int oneCity,int allCities) {
     // Preserve the capital's normal modifier. Additional cities pay one third with

@@ -28,7 +28,6 @@ def apply(edit):
     add("CvPlayer.cpp","m_bTurnActive = bNewValue;","if(!bNewValue && bDoTurn) ChmPoolP::endTurn(*this);",
         before=True,within="void CvPlayer::setTurnActive(")
     add("CvCity.cpp","ChmCities::OnGrowth(*this);","ChmPoolP::growth(*this);")
-    add("CvPlayer.cpp","return iCulturePerTurn;","iCulturePerTurn+=ChmPoolP::policyCulture(*this);",before=True,within="int CvPlayer::GetTotalJONSCulturePerTurn(")
     add("CvPlayer.cpp","changeJONSCulture(-getNextPolicyCost());","ChmPoolP::policy(*this);",within="void CvPlayer::doAdoptPolicy(")
     add("CvCity.cpp","int iResult = CreateUnit(eTrainUnit, eTrainAIUnit);",
         "if(iResult!=FFreeList::INVALID_INDEX) ChmPoolP::trained(*this,*kOwner.getUnit(iResult));")
@@ -106,6 +105,9 @@ def apply(edit):
         "const int poolBase=iNumCitiesMod;",before=True)
     edit("CvTechClasses.cpp","iResearchCost = iResearchCost * (100 + iNumCitiesMod) / 100;",
          "iResearchCost=ChmPoolP::researchCost(ePlayer,iResearchCost,poolBase,iNumCitiesMod);")
+    # P90: Social Policies cost 15% less, added to the modifier Cristo Redentor lowers by 10%.
+    edit.within("CvPolicyClasses.cpp","int CvPlayerPolicies::GetNextPolicyCost(","iCost *= (100 + m_pPlayer->getPolicyCostModifier());",
+                "iCost *= (100 + m_pPlayer->getPolicyCostModifier() - (ChmPoolP::has(m_pPlayer->GetID(),ChmPoolP::Finish) ? 15 : 0));")
     add("CvPolicyClasses.cpp","iMod = (iCost * (iNumCities - 1) * iMod);",
         "if(ChmPoolP::has(m_pPlayer->GetID(),ChmPoolP::HomeRule)) iMod/=3;\n\tif(ChmPoolP::has(m_pPlayer->GetID(),ChmPoolP::Sprawl)) iMod/=2;")
     # P141: no unhappiness from the number of cities, and costlier Settlers. CreateUnit

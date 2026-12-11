@@ -78,9 +78,10 @@ int cityYield(const CvCity& c,int y) {
             for(CvCity* x=p.firstCity(&it);x;x=p.nextCity(&it)) if(!x->isCapital() && (!latest ||
                 x->getGameTurnAcquired()>latest->getGameTurnAcquired() ||
                 (x->getGameTurnAcquired()==latest->getGameTurnAcquired() && x->GetID()>latest->GetID()))) latest=x;
-            // Only during the first 20 Quick turns (scaled by speed) after the city was founded or acquired.
-            if(latest==&c && GC.getGame().getGameTurn()-c.getGameTurnAcquired()<speed(20))
-                n+=p.getCapitalCity()->getBaseYieldRate(YIELD_PRODUCTION);
+            // Half the capital's base Production, up to 20, during the first 10 Quick turns (scaled by speed)
+            // after the city was founded or acquired.
+            if(latest==&c && GC.getGame().getGameTurn()-c.getGameTurnAcquired()<speed(10))
+                n+=std::min(20,p.getCapitalCity()->getBaseYieldRate(YIELD_PRODUCTION)/2);
         }
     }
     if(has(owner,PostRoad)) {
@@ -145,7 +146,7 @@ static int zoningYield(const CvPlot& t,int owner,int improvement) {
     const int production=t.calculateNatureYield(YIELD_PRODUCTION,team)+t.calculateImprovementYieldChange(built,YIELD_PRODUCTION,(PlayerTypes)owner);
     return food>=production ? YIELD_FOOD : YIELD_PRODUCTION;
 }
-// P93 and G132 skip tiles that yield nothing on their own, such as flat Desert, Snow and Mountains.
+// P93 also skips tiles with a resource its owner can see. P93 and G132 skip tiles that yield nothing on their own, such as flat Desert, Snow and Mountains.
 static bool baseYield(const CvPlot& t,int owner) {
     const TeamTypes team=GET_PLAYER((PlayerTypes)owner).getTeam();
     for(int y=0;y<NUM_YIELD_TYPES;++y) if(t.calculateNatureYield((YieldTypes)y,team)>0) return true;
@@ -155,7 +156,7 @@ int plotYield(const CvPlot& t,int owner,int improvement,int y) {
     if(owner<0 || owner>=MAX_MAJOR_CIVS || t.isCity()) return 0;
     int n=0;
     if((y==YIELD_FOOD || y==YIELD_PRODUCTION) && !t.isWater() && improvement==NO_IMPROVEMENT && t.getImprovementType()==NO_IMPROVEMENT &&
-       has(owner,Campus) && baseYield(t,owner)) {
+       has(owner,Campus) && t.getResourceType(GET_PLAYER((PlayerTypes)owner).getTeam())==NO_RESOURCE && baseYield(t,owner)) {
         CvCity* city=t.getWorkingCity();
         if(city && city->getOwner()==owner) ++n;
     }
