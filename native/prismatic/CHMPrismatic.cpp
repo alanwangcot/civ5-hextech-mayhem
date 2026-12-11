@@ -81,7 +81,7 @@ namespace ChmPrismatic
             if(wheat ? c==cap : coast(*c)) resourceSites(*c,wheat,tiles);
         std::vector<int> pool(tiles.begin(),tiles.end());
         for(int n=wheat ? 3 : 4;n>0 && !pool.empty();--n) {
-            int pos=GC.getGame().getJonRandNum((int)pool.size(),"CHM improved resource");
+            int pos=ChmEffects::Random(p.GetID(),(int)pool.size(),"CHM improved resource");
             CvPlot* tile=GC.getMap().plotByIndexUnchecked(pool[pos]);
             tile->setResourceType((ResourceTypes)type(wheat ? "RESOURCE_WHEAT" : "RESOURCE_PEARLS"),1);
             tile->setImprovementType((ImprovementTypes)type(wheat ? "IMPROVEMENT_FARM" : "IMPROVEMENT_FISHING_BOATS"),p.GetID());

@@ -10,7 +10,7 @@ public:
     int rolls;
     bool noMinors, noBarbarians;
     TestRules(unsigned seed) : state(seed), rolls(0), noMinors(false), noBarbarians(false) {}
-    int randomBelow(int exclusive) {
+    int randomBelow(int,int exclusive) {
         assert(exclusive > 0);
         state = 1664525u * state + 1013904223u;
         ++rolls;
@@ -32,7 +32,7 @@ public:
         const int retry[]={99,99,0,0,0,99,0,99};
         tape.insert(tape.end(),retry,retry+8);
     }
-    int randomBelow(int exclusive) {
+    int randomBelow(int,int exclusive) {
         assert(exclusive==100 && calls<tape.size());
         return tape[calls++];
     }
@@ -53,7 +53,7 @@ void appendedGold() {
         GoldPool(bool high):TestRules(0),highRoll(high),index(0){}
         bool highRoll;int index;
         bool eligible(int,int card)const{return card==35 || card==36 || card==37 || card==91;}
-        int randomBelow(int limit) {
+        int randomBelow(int,int limit) {
             if(limit==100) {const int rolls[]={0,50,99,0,0,0,99,0,99};return rolls[index++];}
             return highRoll ? limit-1 : 0;
         }
@@ -75,7 +75,7 @@ void promotedCard() {
         Single(bool g):TestRules(1),gold(g),calls(0) {}
         bool gold;int calls;
         bool eligible(int,int card)const{return card==16;}
-        int randomBelow(int n) {
+        int randomBelow(int,int n) {
             const int schedule[]={0,50,99,0,0,0,99,0,99};
             return n==100 ? (gold?schedule[calls++]:96) : 0;
         }
@@ -155,7 +155,7 @@ void movedPantheon() {
     public:
         PantheonOnly(bool gold):TestRules(1),gold_(gold),index_(0) {}
         bool eligible(int,int card) const {return card==165;}
-        int randomBelow(int limit) {
+        int randomBelow(int,int limit) {
             // R1 prismatic, R2 gold: P45 is dealt from R2.
             const int mixed[]={0,99,50,0,0,0,99,0,99};
             return limit==100 ? (gold_ ? mixed[index_++] : 88) : 0;
@@ -263,7 +263,7 @@ void fixture() {
 class CollisionRules : public chm::Rules {
 public:
     CollisionRules() : draws(0), scheduleRoll(0) {}
-    int randomBelow(int exclusive) {
+    int randomBelow(int,int exclusive) {
         if (exclusive==100) return scheduleRoll++ < 2 ? 0 : 99; // Only T0 is silver.
         // Seat 1 initially gets the same triple as seat 0 in a different order.
         return draws++==3 ? 2 : 0;
@@ -445,7 +445,7 @@ void unavailableWorldWonder() {
     public:
         WonderRules():TestRules(90),fallback(true) {}
         bool fallback;
-        int randomBelow(int limit) {return limit==100 ? 88 : 0;}
+        int randomBelow(int,int limit) {return limit==100 ? 88 : 0;}
         int roundMask(int) const {return 1;}
         bool eligible(int,int c) const {return c==162 || (fallback && c==179);}
     } rules;
@@ -542,11 +542,11 @@ static void computerCardPool() {
         }
         int firstRoll;
         int goldRun;
-        int randomBelow(int limit) {
+        int randomBelow(int player,int limit) {
             if(firstRoll>=0) {int value=firstRoll;firstRoll=-1;return value;}
             // Stress gold with the longest possible run after the guaranteed prismatic.
             if(goldRun>0) {assert(limit==100);return goldRun--==8 ? 99 : 32;}
-            return TestRules::randomBelow(limit);
+            return TestRules::randomBelow(player,limit);
         }
         bool eligible(int player,int card) const {
             // Conservatively remove all three native-civilization exclusions at

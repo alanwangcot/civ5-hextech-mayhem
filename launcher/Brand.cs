@@ -16,7 +16,15 @@ namespace ChmLauncher
 {
     internal static class Brand
     {
-        public const string Name = "文明海斗启动器";
+#if CHM_DEV
+        // The dev edition installs builds of the dev branch from its own routes on the same server.
+        public const string Edition = "开发版";
+        public const string Route = "/chm-dev";
+#else
+        public const string Edition = "";
+        public const string Route = "/chm";
+#endif
+        public const string Name = "文明海斗启动器" + Edition;
         public const string Version = "0.4.9";
         public const string Repository = "https://github.com/alanwangcot/civ5-hextech-mayhem";
         public static readonly Color Background = Color.FromArgb(13, 23, 33);

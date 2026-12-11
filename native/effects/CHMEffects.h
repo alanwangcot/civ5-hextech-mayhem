@@ -55,6 +55,8 @@ namespace ChmEffects
     int Value(int cardID, const char* name, int stage);
     enum RewardKind { RewardUnit, RewardGold };
     void ReportReward(const CvPlayer& player, int card, RewardKind kind, int amount, int unit = -1);
+    // A card effect's random choice for its holder, from that seat's saved stream.
+    int Random(int player, int exclusive, const char* label);
     void OnPicked(CvPlayer& player, int cardID, int stage, int prize);
     int Remaining(CvPlayer& player, int cardID);
     struct Preview { int gold, food, production; };

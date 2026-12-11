@@ -7,7 +7,10 @@ param(
     [string]$Origin,
     [string]$Archive,
     [string]$PreviousArchive,
-    [string]$Executable
+    [string]$Executable,
+    # dev builds the dev edition: its own name, server routes and settings, for dev branch packages.
+    [ValidateSet('release', 'dev')]
+    [string]$Channel = 'release'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -15,6 +18,15 @@ $repo = Split-Path $PSScriptRoot
 $buildDir = Join-Path $repo 'build/launcher'
 $distDir = Join-Path $repo 'dist'
 $utf8 = [Text.UTF8Encoding]::new($false)
+$dev = $Channel -eq 'dev'
+
+# The launcher's product name, which also names its EXE: the base name plus the dev edition suffix.
+function Get-LauncherName {
+    $brand = Get-Content -LiteralPath (Join-Path $repo 'launcher/Brand.cs') -Raw -Encoding UTF8
+    $name = [regex]::Match($brand, 'const string Name = "([^"]+)"').Groups[1].Value
+    if ($dev) { $name += [regex]::Match($brand, 'const string Edition = "([^"]+)"').Groups[1].Value }
+    return $name
+}
 
 function New-ReleaseSignature([string]$Path) {
     $key = [Security.Cryptography.RSACng]::new()
@@ -62,7 +74,7 @@ switch ($Action) {
         [IO.File]::WriteAllText($originFile, $base.AbsoluteUri, $utf8)
         $launcher = Join-Path $repo 'launcher'
         $brand = Get-Content -LiteralPath (Join-Path $launcher 'Brand.cs') -Raw -Encoding UTF8
-        $launcherName = [regex]::Match($brand, 'const string Name = "([^"]+)"').Groups[1].Value
+        $launcherName = Get-LauncherName
         $launcherVersion = [regex]::Match($brand, 'const string Version = "([0-9.]+)"').Groups[1].Value
         if (!$launcherName -or !$launcherVersion) { throw 'Missing launcher name or version.' }
         $executable = Join-Path $distDir "$launcherName-$launcherVersion.exe"
@@ -94,6 +106,7 @@ switch ($Action) {
             "/resource:$variants,TSCharacters.txt",
             "/resource:$traditionalVariants,STCharacters.txt", "/resource:$translations,LauncherEnglish.tsv",
             "/resource:$variantsLicense,OpenCC-LICENSE", "/resource:$license,LICENSE")
+        if ($dev) { $flags += '/define:CHM_DEV' }
         if ($PreviousArchive) {
             $previousCatalog = Join-Path $buildDir 'previous/CHM_Encyclopedia.json'
             $previousIcons = Join-Path $buildDir 'previous/CHM_EncyclopediaIcons.png'
@@ -123,9 +136,10 @@ switch ($Action) {
         } finally {
             $zip.Dispose()
         }
-        if ($build -notmatch '\A\d{1,6}\.\d{1,6}\.\d{1,6}(?:-alpha\d{1,6})?\z' -or
-            [IO.Path]::GetFileName($archivePath) -cne "HextechMayhem-$build.zip") {
-            throw 'Provide a versioned ordinary multiplayer ZIP.'
+        $pattern = '\A\d{1,6}\.\d{1,6}\.\d{1,6}(?:-alpha\d{1,6})?\z'
+        if ($dev) { $pattern = '\A\d{1,6}\.\d{1,6}\.\d{1,6}-build\d{1,6}-dev\z' }
+        if ($build -notmatch $pattern -or [IO.Path]::GetFileName($archivePath) -cne "HextechMayhem-$build.zip") {
+            throw "Provide a versioned $Channel multiplayer ZIP."
         }
         $manifest = [ordered]@{ buildId = $build; signature = (New-ReleaseSignature $archivePath) }
         $latestPath = Join-Path (Split-Path $archivePath) 'latest.json'
@@ -136,8 +150,7 @@ switch ($Action) {
         if (!$PrivateKey -or !$Executable) { throw 'Set -PrivateKey and -Executable.' }
         $launcherPath = (Resolve-Path -LiteralPath $Executable).Path
         $info = [Diagnostics.FileVersionInfo]::GetVersionInfo($launcherPath)
-        $brand = Get-Content -LiteralPath (Join-Path $repo 'launcher/Brand.cs') -Raw -Encoding UTF8
-        $launcherName = [regex]::Match($brand, 'const string Name = "([^"]+)"').Groups[1].Value
+        $launcherName = Get-LauncherName
         $version = "$($info.FileMajorPart).$($info.FileMinorPart).$($info.FileBuildPart)"
         if (!$launcherName -or $info.ProductName -cne $launcherName -or $info.ProductVersion -cne $version -or
             [IO.Path]::GetFileName($launcherPath) -cne "$launcherName-$version.exe") {

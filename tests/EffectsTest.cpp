@@ -76,7 +76,7 @@ static void reload() {
 struct Offers : chm::Rules {
     int card, round, prize, count = 0;
     Offers(int c, int r, int reward) : card(c), round(r), prize(reward) {}
-    int randomBelow(int n) {
+    int randomBelow(int,int n) {
         if (count++ == 0)
             return 0;
         if (count <= 9) {

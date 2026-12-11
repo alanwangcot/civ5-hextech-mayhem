@@ -19,7 +19,11 @@ struct ICvUserInterface2 {
     void setDirty(int,bool) {}
     void updateEndTurnTimer(float) {}
 };
-namespace CvPreGame {inline void setEndTurnTimerLength(float) {}}
+namespace CvPreGame {
+inline void setEndTurnTimerLength(float) {}
+extern unsigned int syncSeed;
+inline unsigned int syncRandomSeed() {return syncSeed;}
+}
 struct TestClock {float seconds;TestClock():seconds(0) {}float Peek() const {return seconds;}};
 typedef unsigned int uint;
 enum { MAX_UNSIGNED_SHORT=65535,RAND_LOGGING_ASYNCHRONOUS_FLAG=1,RAND_LOGGING_PREGAME_FLAG=2 };
@@ -154,6 +158,13 @@ public:
     bool isNetworkMultiPlayer() const {return networkGame;}
     bool isGameMultiPlayer() const {return networkGame || hotseat;}
     CvRandom jonRand;
+    CvRandom& getJonRand() {return jonRand;}
+    // A new game from one pregame seed: the reset seeds CHM's seat streams,
+    // then Firaxis seeds its game RNG. Other test games use seed 1.
+    void init(unsigned int seed) {
+        CvPreGame::syncSeed=seed;chm.reset();CvPreGame::syncSeed=1;
+        jonRand.init(seed);
+    }
     std::vector<std::vector<int> > receipts;
     std::vector<std::vector<int> > activationNotices;
     int getGameTurn() const {return turn;}

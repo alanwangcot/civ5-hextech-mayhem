@@ -68,11 +68,11 @@ namespace ChmTerrain
             types.push_back(i);
         }
         if(types.empty()) return false;
-        resource=types[GC.getGame().getJonRandNum((int)types.size(),"CHM diplomatic luxury")];
+        resource=types[ChmEffects::Random(city.getOwner(),(int)types.size(),"CHM diplomatic luxury")];
         std::set<int> sites;
         resourceSites(city,radius,(ResourceTypes)resource,false,sites);
         std::set<int>::iterator chosen=sites.begin();
-        std::advance(chosen,GC.getGame().getJonRandNum((int)sites.size(),"CHM diplomatic luxury site"));
+        std::advance(chosen,ChmEffects::Random(city.getOwner(),(int)sites.size(),"CHM diplomatic luxury site"));
         GC.getMap().plotByIndexUnchecked(*chosen)->setResourceType((ResourceTypes)resource,1);
         return true;
     }
@@ -103,7 +103,7 @@ namespace ChmTerrain
         for(int t=0;t<4 && remaining;++t) {
             std::vector<int> candidates(buckets[t].begin(),buckets[t].end());
             while(remaining && !candidates.empty()) {
-                int chosen=GC.getGame().getJonRandNum((int)candidates.size(),"CHM Feeling Salty");
+                int chosen=ChmEffects::Random(player.GetID(),(int)candidates.size(),"CHM Feeling Salty");
                 GC.getMap().plotByIndexUnchecked(candidates[chosen])->setResourceType(salt,1);
                 candidates[chosen]=candidates.back();
                 candidates.pop_back();

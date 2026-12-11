@@ -14,13 +14,13 @@ const int skyEvent[] = {2,2,2,2,2,2,2,2};
 const int pandora = 56;
 const int nuclearGandhi = 87;
 
-int take(std::vector<int>& cards, Rules& rules) {
+int take(std::vector<int>& cards, int player, Rules& rules) {
     int total=static_cast<int>(cards.size());
     for(size_t i=0;i<cards.size();++i) {
         const ChmPoolCatalog::Card* c=ChmPoolCatalog::find(cards[i]);
         if(c && c->civ[0]) total+=2;
     }
-    int roll=rules.randomBelow(total);
+    int roll=rules.randomBelow(player,total);
     size_t index=0;
     for(;index+1<cards.size();++index) {
         const ChmPoolCatalog::Card* c=ChmPoolCatalog::find(cards[index]);
@@ -34,7 +34,7 @@ int take(std::vector<int>& cards, Rules& rules) {
 // A duplicate means the same three cards even if their slots differ.
 // Keep the independently drawn hand unless another seat already got it.
 void distinguishHand(int hand[3], const std::vector<int>& pool,
-                     std::set<std::vector<int> >& dealt, Rules& rules) {
+                     std::set<std::vector<int> >& dealt, int player, Rules& rules) {
     std::vector<int> sorted(hand,hand+3);
     std::sort(sorted.begin(),sorted.end());
     if (dealt.insert(sorted).second) return;
@@ -43,7 +43,7 @@ void distinguishHand(int hand[3], const std::vector<int>& pool,
     // appeared, search for an unused trio without materializing the whole pool.
     for(int retry=0;retry<8;++retry) {
         std::vector<int> available(pool),trial(3);
-        for(int i=0;i<3;++i) trial[i]=take(available,rules);
+        for(int i=0;i<3;++i) trial[i]=take(available,player,rules);
         std::vector<int> key(trial);
         std::sort(key.begin(),key.end());
         if(dealt.insert(key).second) { std::copy(trial.begin(),trial.end(),hand);return; }
@@ -201,8 +201,8 @@ int Draft::bonus(int player,int tier,int round,int elapsed,Rules& rules) {
     Seat& owner=seats_[player];
     std::vector<int> options=bonusPool(player,tier,round,rules);
     if(options.empty()) return 0;
-    int card=take(options,rules);
-    Event e={player,round,elapsed,tier,Bonus,0,card,0,prizeFor(card,rules),0};
+    int card=take(options,player,rules);
+    Event e={player,round,elapsed,tier,Bonus,0,card,0,prizeFor(card,player,rules),0};
     owner.owned.insert(card);owner.seen.insert(card);events_.push_back(e);
     return card;
 }
@@ -217,7 +217,7 @@ bool Draft::removeCard(int player,int card,int round,int elapsed) {
 bool Draft::devGrant(int player,int card,int round,int elapsed,Rules& rules) {
     if (!developerBuild() || player<0 || tierOf(card)<0 || !rules.roundMask(card) || stageOfRound(round)<0 || owns(player,card))
         return false;
-    Event grant={player,round,elapsed,tierOf(card),DevGrant,0,card,0,prizeFor(card,rules),0};
+    Event grant={player,round,elapsed,tierOf(card),DevGrant,0,card,0,prizeFor(card,player,rules),0};
     devOwned_[player].insert(card);
     events_.push_back(grant);
     return true;
@@ -228,7 +228,7 @@ void Draft::rollSchedule(Rules& rules) {
         schedule_[2] = 2;
         return;
     }
-    const int mode = rules.randomBelow(100);
+    const int mode = rules.randomBelow(-1, 100);
     if (mode >= 88) {
         const int* special = mode < 96 ? skyEvent : silverEvent;
         std::copy(special, special + rounds_, schedule_);
@@ -236,7 +236,7 @@ void Draft::rollSchedule(Rules& rules) {
     }
     do {
         for (int i = 0; i < rounds_; ++i) {
-            const int roll = rules.randomBelow(100);
+            const int roll = rules.randomBelow(-1, 100);
             schedule_[i] = roll < weights[i][0] ? 0 :
                 (roll < weights[i][0] + weights[i][1] ? 1 : 2);
         }
@@ -244,8 +244,8 @@ void Draft::rollSchedule(Rules& rules) {
     } while (std::equal(schedule_, schedule_ + rounds_, silverEvent) ||
              std::equal(schedule_, schedule_ + rounds_, skyEvent));
 }
-int Draft::prizeFor(int card, Rules& rules) const {
-    return card == pandora ? 1 + rules.randomBelow(6) : 0;
+int Draft::prizeFor(int card, int player, Rules& rules) const {
+    return card == pandora ? 1 + rules.randomBelow(player, 6) : 0;
 }
 std::vector<int> Draft::pool(int player, int round, Rules& rules, bool opening) const {
     const Seat* current = seat(player);
@@ -325,12 +325,12 @@ bool Draft::deal(int player, int round, int elapsed, Rules& rules, std::set<std:
     int hand[] = {4,21,9};
     if (!(fixture_ && round==1 && eligible.size()==4)) {
         std::vector<int> available(eligible);
-        for (int i=0;i<count;++i) hand[i]=take(available,rules);
-        if (count==3 && !(fixture_ && round==1)) distinguishHand(hand,eligible,dealt,rules);
+        for (int i=0;i<count;++i) hand[i]=take(available,player,rules);
+        if (count==3 && !(fixture_ && round==1)) distinguishHand(hand,eligible,dealt,player,rules);
     }
     for (int slot=1;slot<=count;++slot) {
         const int card=hand[slot-1];
-        Event event={player,round,elapsed,schedule_[round-1],Deal,slot,card,0,prizeFor(card,rules),slot};
+        Event event={player,round,elapsed,schedule_[round-1],Deal,slot,card,0,prizeFor(card,player,rules),slot};
         apply(event);
     }
     return true;
@@ -395,9 +395,9 @@ void Draft::apply(const Event& event) {
 void Draft::replaceUnavailable(int player,int slot,int elapsed,Rules& rules) {
     const Seat* state=seat(player);
     std::vector<int> choices=pool(player,state->round,rules,true);
-    const int card=choices.empty() ? 0 : take(choices,rules);
+    const int card=choices.empty() ? 0 : take(choices,player,rules);
     Event e={player,state->round,elapsed,state->tier,ReplacedOffer,slot,card,state->slots[slot-1].card,
-             prizeFor(card,rules),state->revision+1};
+             prizeFor(card,player,rules),state->revision+1};
     apply(e);
 }
 bool Draft::redrawLoadedHand(int player,int elapsed,Rules& rules) {
@@ -409,9 +409,9 @@ bool Draft::redrawLoadedHand(int player,int elapsed,Rules& rules) {
     for(int slot=0;slot<3 && hand->slots[slot].card;++slot) {
         std::vector<int> choices=pool(player,hand->round,rules,false);
         if(choices.empty()) break;
-        const int card=take(choices,rules);
+        const int card=take(choices,player,rules);
         Event e={player,hand->round,elapsed,hand->tier,ReplacedOffer,slot+1,card,
-                 hand->slots[slot].card,prizeFor(card,rules),hand->revision+1};
+                 hand->slots[slot].card,prizeFor(card,player,rules),hand->revision+1};
         apply(e);
         changed=true;
     }
@@ -427,9 +427,9 @@ bool Draft::reroll(int player, int round, int slot, int revision, Rules& rules, 
         state->slots[slot-1].rerolled) return false;
     std::vector<int> choices = pool(player, round, rules, false);
     if (choices.empty()) return false;
-    const int card = take(choices, rules);
+    const int card = take(choices, player, rules);
     Event event = {player,round,elapsed<0 ? state->turn : elapsed,state->tier,Reroll,slot,card,
-                   state->slots[slot-1].card,prizeFor(card,rules),revision+1};
+                   state->slots[slot-1].card,prizeFor(card,player,rules),revision+1};
     apply(event);
     return true;
 }

@@ -387,7 +387,7 @@
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>Developer panel</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>Open or close the developer panel (Ctrl+Shift+D)</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>Search by name or card ID, then click a row to grant it to yourself.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>Choose a civilization above, search by name or card ID, then click a row to grant it. Right-click an owned augment to remove it. Both work at any time.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEARCH"><Text>Search</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TIER"><Text>Tier</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_STAGE"><Text>Power</Text></Row>
@@ -396,10 +396,16 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_EARLY"><Text>Early</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_MID"><Text>Mid</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_LATE"><Text>Late</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant to self</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>Owned</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>No matching augments.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>Granted {1_Card} ({2_Stage}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>Choose whose augments to change: any living civilization, human or AI.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_SELF"><Text>{1_Name} (you)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_AI"><Text>{1_Name} (AI)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from the selected civilization.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>Granted {1_Card} ({2_Stage}) to {3_Civ}.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>Test grants ({1_Count})</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>Test grant</Text></Row>
@@ -865,7 +871,7 @@
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>Developer panel</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>Open or close the developer panel (Ctrl+Shift+D)</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>Search by name or card ID, then click a row to grant it to yourself.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>Choose a civilization above, search by name or card ID, then click a row to grant it. Right-click an owned augment to remove it. Both work at any time.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEARCH"><Text>Search</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TIER"><Text>Tier</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_STAGE"><Text>Power</Text></Row>
@@ -874,10 +880,16 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_EARLY"><Text>Early</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_MID"><Text>Mid</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_LATE"><Text>Late</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant to self</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>Owned</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>No matching augments.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>Granted {1_Card} ({2_Stage}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>Choose whose augments to change: any living civilization, human or AI.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_SELF"><Text>{1_Name} (you)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_AI"><Text>{1_Name} (AI)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from the selected civilization.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>Granted {1_Card} ({2_Stage}) to {3_Civ}.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>Test grants ({1_Count})</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>Test grant</Text></Row>
@@ -1343,7 +1355,7 @@
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>Developer panel</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>Open or close the developer panel (Ctrl+Shift+D)</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>Search by name or card ID, then click a row to grant it to yourself.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>Choose a civilization above, search by name or card ID, then click a row to grant it. Right-click an owned augment to remove it. Both work at any time.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEARCH"><Text>Search</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TIER"><Text>Tier</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_STAGE"><Text>Power</Text></Row>
@@ -1352,10 +1364,16 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_EARLY"><Text>Early</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_MID"><Text>Mid</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_LATE"><Text>Late</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant to self</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>Owned</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>No matching augments.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>Granted {1_Card} ({2_Stage}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>Choose whose augments to change: any living civilization, human or AI.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_SELF"><Text>{1_Name} (you)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_AI"><Text>{1_Name} (AI)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from the selected civilization.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>Granted {1_Card} ({2_Stage}) to {3_Civ}.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>Test grants ({1_Count})</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>Test grant</Text></Row>
@@ -1821,7 +1839,7 @@
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>Developer panel</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>Open or close the developer panel (Ctrl+Shift+D)</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>Search by name or card ID, then click a row to grant it to yourself.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>Choose a civilization above, search by name or card ID, then click a row to grant it. Right-click an owned augment to remove it. Both work at any time.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEARCH"><Text>Search</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TIER"><Text>Tier</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_STAGE"><Text>Power</Text></Row>
@@ -1830,10 +1848,16 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_EARLY"><Text>Early</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_MID"><Text>Mid</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_LATE"><Text>Late</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant to self</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>Owned</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>No matching augments.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>Granted {1_Card} ({2_Stage}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>Choose whose augments to change: any living civilization, human or AI.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_SELF"><Text>{1_Name} (you)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_AI"><Text>{1_Name} (AI)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from the selected civilization.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>Granted {1_Card} ({2_Stage}) to {3_Civ}.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>Test grants ({1_Count})</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>Test grant</Text></Row>
@@ -2299,7 +2323,7 @@
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>Developer panel</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>Open or close the developer panel (Ctrl+Shift+D)</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>Search by name or card ID, then click a row to grant it to yourself.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>Choose a civilization above, search by name or card ID, then click a row to grant it. Right-click an owned augment to remove it. Both work at any time.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEARCH"><Text>Search</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TIER"><Text>Tier</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_STAGE"><Text>Power</Text></Row>
@@ -2308,10 +2332,16 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_EARLY"><Text>Early</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_MID"><Text>Mid</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_LATE"><Text>Late</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant to self</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>Owned</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>No matching augments.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>Granted {1_Card} ({2_Stage}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>Choose whose augments to change: any living civilization, human or AI.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_SELF"><Text>{1_Name} (you)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_AI"><Text>{1_Name} (AI)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from the selected civilization.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>Granted {1_Card} ({2_Stage}) to {3_Civ}.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>Test grants ({1_Count})</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>Test grant</Text></Row>
@@ -2777,7 +2807,7 @@
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>Developer panel</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>Open or close the developer panel (Ctrl+Shift+D)</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>Search by name or card ID, then click a row to grant it to yourself.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>Choose a civilization above, search by name or card ID, then click a row to grant it. Right-click an owned augment to remove it. Both work at any time.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEARCH"><Text>Search</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TIER"><Text>Tier</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_STAGE"><Text>Power</Text></Row>
@@ -2786,10 +2816,16 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_EARLY"><Text>Early</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_MID"><Text>Mid</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_LATE"><Text>Late</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant to self</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>Owned</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>No matching augments.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>Granted {1_Card} ({2_Stage}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>Choose whose augments to change: any living civilization, human or AI.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_SELF"><Text>{1_Name} (you)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_AI"><Text>{1_Name} (AI)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from the selected civilization.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>Granted {1_Card} ({2_Stage}) to {3_Civ}.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>Test grants ({1_Count})</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>Test grant</Text></Row>
@@ -3255,7 +3291,7 @@
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>Developer panel</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>Open or close the developer panel (Ctrl+Shift+D)</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>Search by name or card ID, then click a row to grant it to yourself.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>Choose a civilization above, search by name or card ID, then click a row to grant it. Right-click an owned augment to remove it. Both work at any time.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEARCH"><Text>Search</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TIER"><Text>Tier</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_STAGE"><Text>Power</Text></Row>
@@ -3264,10 +3300,16 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_EARLY"><Text>Early</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_MID"><Text>Mid</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_LATE"><Text>Late</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant to self</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>Owned</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>No matching augments.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>Granted {1_Card} ({2_Stage}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>Choose whose augments to change: any living civilization, human or AI.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_SELF"><Text>{1_Name} (you)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_AI"><Text>{1_Name} (AI)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from the selected civilization.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>Granted {1_Card} ({2_Stage}) to {3_Civ}.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>Test grants ({1_Count})</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>Test grant</Text></Row>
@@ -3733,7 +3775,7 @@
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>Developer panel</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>Open or close the developer panel (Ctrl+Shift+D)</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>Search by name or card ID, then click a row to grant it to yourself.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>Choose a civilization above, search by name or card ID, then click a row to grant it. Right-click an owned augment to remove it. Both work at any time.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEARCH"><Text>Search</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TIER"><Text>Tier</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_STAGE"><Text>Power</Text></Row>
@@ -3742,10 +3784,16 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_EARLY"><Text>Early</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_MID"><Text>Mid</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_LATE"><Text>Late</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant to self</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>Owned</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>No matching augments.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>Granted {1_Card} ({2_Stage}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>Choose whose augments to change: any living civilization, human or AI.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_SELF"><Text>{1_Name} (you)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_AI"><Text>{1_Name} (AI)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from the selected civilization.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>Granted {1_Card} ({2_Stage}) to {3_Civ}.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>Test grants ({1_Count})</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>Test grant</Text></Row>
@@ -4211,7 +4259,7 @@
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>Developer panel</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>Open or close the developer panel (Ctrl+Shift+D)</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>Search by name or card ID, then click a row to grant it to yourself.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>Choose a civilization above, search by name or card ID, then click a row to grant it. Right-click an owned augment to remove it. Both work at any time.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEARCH"><Text>Search</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TIER"><Text>Tier</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_STAGE"><Text>Power</Text></Row>
@@ -4220,10 +4268,16 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_EARLY"><Text>Early</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_MID"><Text>Mid</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_LATE"><Text>Late</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant to self</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>Owned</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>No matching augments.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>Granted {1_Card} ({2_Stage}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>Choose whose augments to change: any living civilization, human or AI.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_SELF"><Text>{1_Name} (you)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_AI"><Text>{1_Name} (AI)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from the selected civilization.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>Granted {1_Card} ({2_Stage}) to {3_Civ}.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>Test grants ({1_Count})</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>Test grant</Text></Row>
@@ -4695,7 +4749,7 @@
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>開發面板</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>開啟或關閉開發面板（Ctrl+Shift+D）</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>輸入名稱或編號搜尋，點選一列即可將符文授予自己。</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_INTRO"><Text>先在上方選擇文明，再輸入名稱或編號搜尋，點選一列即可授予；在已持有的符文上按右鍵即可移除。隨時都能操作。</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEARCH"><Text>搜尋</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TIER"><Text>品質</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_STAGE"><Text>強度</Text></Row>
@@ -4704,10 +4758,16 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_EARLY"><Text>前期</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_MID"><Text>中期</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_LATE"><Text>後期</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>授予自己</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>授予</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>已持有</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>沒有符合的符文。</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>已授予「{1_Card}」（{2_Stage}）。</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>選擇要調整哪個文明的符文：任何存活的真人或電腦文明。</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_SELF"><Text>{1_Name}（你）</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_AI"><Text>{1_Name}（電腦）</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>按右鍵即可從所選文明移除此符文。</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>已將「{1_Card}」（{2_Stage}）授予{3_Civ}。</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>已移除{2_Civ}的「{1_Card}」。</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>測試時已取得。選下此牌會記錄本輪選擇，效果只會生效一次。</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>測試授予（{1_Count}）</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>測試授予</Text></Row>

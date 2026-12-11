@@ -1,7 +1,7 @@
 struct GrantRules : chm::Rules {
     int prize;
     explicit GrantRules(int n):prize(n) {}
-    int randomBelow(int bound) {assert(bound==6);return prize-1;}
+    int randomBelow(int,int bound) {assert(bound==6);return prize-1;}
     bool eligible(int,int) const {return false;} // An ordinary deal cannot draw this pool.
 };
 

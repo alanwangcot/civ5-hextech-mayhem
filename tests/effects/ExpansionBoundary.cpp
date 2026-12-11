@@ -13,6 +13,11 @@ void ChmEffects::ReportReward(const CvPlayer&,int card,RewardKind kind,int amoun
     }
 }
 
+// The fixture's fixed roll stands in for each holder's own CHM stream.
+int ChmEffects::Random(int,int exclusive,const char* label) {
+    return GC.getGame().getJonRandNum(exclusive,label);
+}
+
 // Moving units between walking and embarked uses the production BNW SDK.
 void ChmAtlantis::Refresh(CvPlayer&) {}
 

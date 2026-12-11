@@ -15,8 +15,15 @@ namespace ChmLauncher
     {
         internal static readonly Uri Origin = new Uri(Resource("origin.txt").Trim());
         public static readonly JavaScriptSerializer Json = new JavaScriptSerializer();
+#if CHM_DEV
+        // Dev packages are numbered by dev workflow run. Builds of the other channel never match,
+        // so either edition installs over the other's package.
+        private static readonly Regex BuildPattern = new Regex(
+            @"\A(\d{1,6}\.\d{1,6}\.\d{1,6})-build(\d{1,6})-dev\z");
+#else
         private static readonly Regex BuildPattern = new Regex(
             @"\A(\d{1,6}\.\d{1,6}\.\d{1,6})(?:-alpha(\d{1,6}))?\z");
+#endif
 
         internal sealed class Release
         {
@@ -48,7 +55,7 @@ namespace ChmLauncher
 
         public static Release Latest()
         {
-            var release = ReadManifest<Release>("/chm/updates/v1/latest.json");
+            var release = ReadManifest<Release>(Brand.Route + "/updates/v1/latest.json");
             if (release == null || !IsBuild(release.buildId) || String.IsNullOrEmpty(release.signature))
                 throw new InvalidDataException(Locale.Text("发布服务器返回的更新清单无效。"));
             return release;
@@ -71,7 +78,7 @@ namespace ChmLauncher
 
         public static void Download(Release release, string file)
         {
-            DownloadFile("/chm/releases/HextechMayhem-" + release.buildId + ".zip", file, 128 * 1024 * 1024);
+            DownloadFile(Brand.Route + "/releases/HextechMayhem-" + release.buildId + ".zip", file, 128 * 1024 * 1024);
         }
 
         internal static void DownloadFile(string route, string file, int limit)

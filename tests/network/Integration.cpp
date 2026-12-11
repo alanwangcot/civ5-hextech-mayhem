@@ -226,6 +226,7 @@ static void checkMemory() {
     std::puts("Passed: Firaxis fog/city discovery stays idempotent under G74, embassy open/close redraws the active observer.");
 }
 }
+unsigned int CvPreGame::syncSeed=1;
 static lua_State* L;
 static void check(bool value,const char* label) {
     if (!value) {std::fprintf(stderr,"FAIL: %s\n",label);std::exit(1);}
@@ -273,6 +274,9 @@ static void deliver(CvGame& game,const Message& m) {
               std::equal(expect,expect+6,game.receipts.back().begin()),"local receipt matches complete request");
     } else check(game.receipts.size()==receipts,"no receipt for a remote seat or stock Great Works");
 }
+// Rules 14 end the CHM block with each major seat's Firaxis CvRandom:
+// version, seed, call count, reset count and the release build's debug flag.
+static const size_t seatStreamWords=MAX_MAJOR_CIVS*5;
 static FDataStream save(CvGame& game) {
     GC.current=&game;FDataStream stream;game.chm.write(stream);return stream;
 }
@@ -424,10 +428,47 @@ static CvGame* coldPeer(CvGame& host) {
     return peer;
 }
 
+// Firaxis runs another machine's command when it arrives and its own a few turn
+// slices later, so two machines may apply the same commands in different orders,
+// between different vanilla rolls. Each seat draws from its own saved stream, so
+// both machines hold the same offers. Each history lists them in its own order.
+static void sameSeats(CvGame& a,CvGame& b) {
+    const FDataStream x=save(a),y=save(b);
+    check(std::equal(x.words.end()-seatStreamWords,x.words.end(),y.words.end()-seatStreamWords),"identical seat streams");
+    for(int p=0;p<2;++p) {
+        const chm::Seat &s=seat(a,p),&t=seat(b,p);
+        check(s.revision==t.revision && s.seen==t.seen && s.owned==t.owned,"identical seat history");
+        for(int i=0;i<3;++i)
+            check(s.slots[i].card==t.slots[i].card && s.slots[i].prize==t.slots[i].prize,"identical offers on both machines");
+    }
+}
+static void commandOrderAcrossMachines() {
+    CvGame west,east;
+    west.regular=east.regular=true;east.active=1;
+    GC.current=&west;west.init(4242);start(west,0);
+    GC.current=&east;east.init(4242);start(east,0);
+    same(west,east);
+    const unsigned long scheduled=west.jonRand.getCallCount(); // The game-wide round schedule.
+    const Message westReroll=submit(west,ChmLua::submitReroll,1,1,seat(west,0).revision);
+    const Message eastReroll=submit(east,ChmLua::submitReroll,1,2,seat(east,1).revision);
+    west.getJonRandNum(100,"vanilla roll");
+    deliver(west,eastReroll);deliver(west,westReroll);
+    deliver(east,westReroll);deliver(east,eastReroll);
+    east.getJonRandNum(100,"vanilla roll");
+    sameSeats(west,east);
+    check(west.jonRand.getSeed()==east.jonRand.getSeed() && west.jonRand.getCallCount()==scheduled+1,
+          "draft commands leave the game RNG to vanilla");
+    const Message later=submit(west,ChmLua::submitReroll,1,2,seat(west,0).revision);
+    deliver(west,later);deliver(east,later);sameSeats(west,east);
+    std::auto_ptr<CvGame> joined(coldPeer(west));
+    replay(west,*joined,submit(west,ChmLua::submitReroll,1,3,seat(west,0).revision));
+    std::puts("Passed: rerolls applied in either order around vanilla rolls deal the same cards; streams survive a cold join.");
+}
+
 static void expiredHumanTurn() {
     CvGame host;
     host.regular=true;host.timerEnabled=true;
-    GC.current=&host;host.jonRand.init(872);start(host,0);
+    GC.current=&host;host.init(872);start(host,0);
     host.m_timeSinceGameTurnStart.seconds=71;
     check(!host.hasTurnTimerExpired(0),"Firaxis keeps the timer stopped on T0");
     std::auto_ptr<CvGame> guest(coldPeer(host));
@@ -499,7 +540,7 @@ static void expiredHumanTurn() {
 
 static void futureDeals() {
     CvGame host;host.regular=true;host.infantry=7;
-    GC.current=&host;host.jonRand.init(872);
+    GC.current=&host;host.init(872);
     start(host,0);
     std::auto_ptr<CvGame> guest(coldPeer(host));
     const int turns[]={0,10,25,40,60,85,110,130};
@@ -540,7 +581,7 @@ static void futureDeals() {
 static void appendedGoldOnTwoPeers() {
     bool onDeal=false,onRefresh=false;
     for(unsigned seed=1;seed<=1000 && !(onDeal && onRefresh);++seed) {
-        CvGame host;host.regular=true;GC.current=&host;host.jonRand.init(seed);start(host,0);
+        CvGame host;host.regular=true;GC.current=&host;host.init(seed);start(host,0);
         const chm::Seat& hand=seat(host,0);
         if(hand.tier!=1) continue;
         std::auto_ptr<CvGame> guest(coldPeer(host));
@@ -563,7 +604,7 @@ static void appendedGoldOnTwoPeers() {
 
 static void privateSupplyBox() {
     for (unsigned seed=1;seed<=200;++seed) {
-        CvGame game;game.regular=true;GC.current=&game;game.jonRand.init(seed);start(game,0);
+        CvGame game;game.regular=true;GC.current=&game;game.init(seed);start(game,0);
         const chm::Seat& offered=seat(game,1);
         for (int slot=0;slot<3;++slot) if (offered.slots[slot].card==56) {
             int prize=-1;
@@ -581,7 +622,7 @@ static void privateSupplyBox() {
 
 static void publicAirliftOrder() {
     for(unsigned seed=1;seed<=200;++seed) {
-        CvGame host;host.regular=true;GC.current=&host;host.jonRand.init(seed);start(host,0);
+        CvGame host;host.regular=true;GC.current=&host;host.init(seed);start(host,0);
         const chm::Seat& hand=seat(host,0);
         int slot=0;
         while(slot<3 && hand.slots[slot].card!=88) ++slot;
@@ -685,7 +726,7 @@ static void scarceOffers(bool lateNuclearBan) {
 static void verifyRulesHeader(CvGame& game) {
     FDataStream stream=save(game);
     std::string from;int rules;stream >> from >> rules;
-    check(!from.empty() && rules==13 && stream.words[stream.words.size()-7]==3,
+    check(!from.empty() && rules==14 && stream.words[stream.words.size()-seatStreamWords-7]==3,
           "rules, build and both human seats saved");
     const size_t rulesOffset=stream.cursor-1;
     stream.words[rulesOffset]=rules+1;stream.cursor=0;
@@ -697,7 +738,7 @@ static void verifyRulesHeader(CvGame& game) {
 }
 
 static void expansionStateAndEligibility() {
-    CvGame host;host.regular=true;GC.current=&host;host.jonRand.init(125);start(host,0);
+    CvGame host;host.regular=true;GC.current=&host;host.init(125);start(host,0);
     CvGame gates;start(gates,0);gates.onlyCard=261;
     for(int id=0;id<2;++id) gates.chm.bonus(gates.players[id],0,6);
     check(gates.chm.draft().owns(0,261) && !gates.chm.draft().owns(1,261),"Assyrian entitlement belongs only to Assyria");
@@ -776,7 +817,7 @@ static void speedAndLegacyCalendar() {
     const size_t header=old.cursor;
     old.words[header-2]=11;old.words[header-1]=wordCount-1;old.words[header]=4;
     old.words.erase(old.words.begin()+header+4+8); // rules 11 had no research percentage.
-    old.words.resize(old.words.size()-3); // The three rules-13 world tables are absent.
+    old.words.resize(old.words.size()-seatStreamWords-3); // No rules-13 world tables or rules-14 seat streams.
     old.cursor=0;
     GC.current=&host;host.chm.reset();host.chm.read(old);
     check(host.chm.draft().due(10) && !host.chm.draft().due(45),"rules 11 retains its fixed eight-round calendar on Marathon");
@@ -820,7 +861,7 @@ static void terrainMigrationAfterLoad() {
     std::string name;int rules;
     previous >> name >> rules;
     previous.words[previous.cursor-1]=8;previous.cursor=0;
-    previous.words.resize(previous.words.size()-6); // v3 lacked the three migration flags and three rules-13 world tables.
+    previous.words.resize(previous.words.size()-seatStreamWords-6); // v3 lacked the migration flags, rules-13 tables and seat streams.
     CvGame pending;GC.current=&pending;
     pending.finalReady=false;
     pending.chm.read(previous,3);
@@ -828,7 +869,7 @@ static void terrainMigrationAfterLoad() {
     check(!pending.migrationCount && pending.chm.effects().Find(0,13)->charges==2,
           "map-dependent legacy conversion waits until the world is ready");
     FDataStream interrupted=save(pending);
-    interrupted >> name >> rules;check(rules==13 && interrupted.words[interrupted.words.size()-4]==1,"early resave still requests legacy refresh");
+    interrupted >> name >> rules;check(rules==14 && interrupted.words[interrupted.words.size()-seatStreamWords-4]==1,"early resave still requests legacy refresh");
     interrupted.cursor=0;
     CvGame resumed;GC.current=&resumed;
     resumed.chm.read(interrupted);
@@ -836,7 +877,7 @@ static void terrainMigrationAfterLoad() {
     check(resumed.eightRoundCount==1 && resumed.migrationCount==1 && !resumed.chm.effects().Find(0,13)->charges,
           "first completed world update migrates the old passive once");
     FDataStream current=save(resumed);
-    current >> name >> rules;check(rules==13 && !current.words[current.words.size()-4],"completed terrain refresh saves new rules");
+    current >> name >> rules;check(rules==14 && !current.words[current.words.size()-seatStreamWords-4],"completed terrain refresh saves new rules");
     current.cursor=0;
     CvGame clean;GC.current=&clean;clean.chm.read(current);
     clean.chm.finishLoadedMigration();
@@ -845,7 +886,7 @@ static void terrainMigrationAfterLoad() {
     CvGame prior;GC.current=&prior;prior.finalReady=false;prior.chm.read(previous,3);
     prior.chm.finishLoadedMigration();
     FDataStream delay=save(prior);delay >> name >> rules;
-    check(rules==13 && delay.words[delay.words.size()-4]==1 && !prior.reviewCount,"pre-world resave retains rules9 for new review migration");
+    check(rules==14 && delay.words[delay.words.size()-seatStreamWords-4]==1 && !prior.reviewCount,"pre-world resave retains rules9 for new review migration");
     CvGame ready;GC.current=&ready;delay.cursor=0;ready.chm.read(delay);
     ready.chm.finishLoadedMigration();ready.chm.finishLoadedMigration();
     check(ready.reviewCount==1 && !ready.migrationCount,"rules9 review conversion executes once without rules8 conversion");
@@ -897,20 +938,34 @@ static void replayMultiplayerG04(const char* bytes) {
     std::puts("Passed: actual multiplayer T0 CHM block, seat 1 rerolled slots 1/2, locked G04 in slot 3, saved, rejoined and rejected replay.");
 }
 
-static bool requestDevGrant(CvGame& game,int card,int round) {
+// Seat -1 leaves the Lua argument out, so the binding picks the signed-in seat.
+static bool requestDev(CvGame& game,lua_CFunction binding,int card,int round,int seat) {
     GC.current=&game;
     const size_t before=transport.sent.size();
-    lua_settop(L,0);lua_pushcfunction(L,ChmLua::devGrant);
-    lua_pushinteger(L,card);lua_pushinteger(L,round);
-    check(!lua_pcall(L,2,1,0),"call actual developer Lua binding");
+    lua_settop(L,0);lua_pushcfunction(L,binding);
+    lua_pushinteger(L,card);
+    if(binding==ChmLua::devGrant)lua_pushinteger(L,round);
+    if(seat!=-1)lua_pushinteger(L,seat);
+    check(!lua_pcall(L,lua_gettop(L)-1,1,0),"call actual developer Lua binding");
     const bool sent=lua_toboolean(L,-1)!=0;
     check(transport.sent.size()==before+(sent ? 1 : 0),"reported sync packet status");
     return sent;
 }
-static Message submitDev(CvGame& game,int card,int round) {
-    check(requestDevGrant(game,card,round),"test grant submitted");
+static bool requestDevGrant(CvGame& game,int card,int round,int seat=-1) {
+    return requestDev(game,ChmLua::devGrant,card,round,seat);
+}
+static bool requestDevRevoke(CvGame& game,int card,int seat=-1) {
+    return requestDev(game,ChmLua::devRevoke,card,0,seat);
+}
+static Message submitDev(CvGame& game,int card,int round,int seat=-1) {
+    check(requestDevGrant(game,card,round,seat),"test grant submitted");
     return transport.sent.back();
 }
+static Message submitRevoke(CvGame& game,int card,int seat=-1) {
+    check(requestDevRevoke(game,card,seat),"test removal submitted");
+    return transport.sent.back();
+}
+static bool lastAccepted(CvGame& game) {return game.receipts.back().back()!=0;}
 static int devList(CvGame& game,int player=-1) {
     GC.current=&game;
     lua_settop(L,0);lua_pushcfunction(L,ChmLua::getDevGrants);
@@ -918,8 +973,80 @@ static int devList(CvGame& game,int player=-1) {
     check(!lua_pcall(L,player>=0 ? 1 : 0,1,0) && lua_istable(L,-1),"developer grants list");
     return (int)lua_objlen(L,1);
 }
+static int heldRound(CvGame& game,int player,int card) {
+    devList(game,player);
+    int round=0,copies=0;
+    for(int i=1;i<=(int)lua_objlen(L,1);++i) {
+        lua_rawgeti(L,1,i);lua_getfield(L,-1,"card");
+        if(lua_tointeger(L,-1)==card) {lua_getfield(L,-2,"round");round=(int)lua_tointeger(L,-1);++copies;lua_pop(L,1);}
+        lua_pop(L,2);
+    }
+    check(copies<=1,"a test grant is listed once");
+    return round;
+}
+static bool historyShows(CvGame& game,int player,int card) {
+    GC.current=&game;
+    lua_settop(L,0);lua_pushcfunction(L,ChmLua::getHistory);
+    check(!lua_pcall(L,0,1,0) && lua_istable(L,-1),"history list");
+    for(int i=1;i<=(int)lua_objlen(L,1);++i) {
+        lua_rawgeti(L,1,i);lua_getfield(L,-1,"player");lua_getfield(L,-2,"card");lua_getfield(L,-3,"action");
+        const bool match=lua_tointeger(L,-3)==player && lua_tointeger(L,-2)==card && !std::strcmp(lua_tostring(L,-1),"pick");
+        lua_pop(L,4);
+        if(match) return true;
+    }
+    return false;
+}
+// Grants to another seat, then removes picked and test-granted cards and grants one again.
+static void devChanges(CvGame& host,CvGame& guest) {
+    const chm::Draft& draft=host.chm.draft();
+    replay(host,guest,submitDev(host,63,2,1));
+    check(lastAccepted(host) && draft.devOwns(1,63) && heldRound(guest,1,63)==2 && heldRound(host,0,63)==6,
+          "a test grant reaches the other seat at its own stage");
+    replay(host,guest,submitDev(guest,63,2,1));
+    check(!guest.receipts.back().back(),"the receiving seat cannot be granted the same card twice");
+
+    // Seat 0 holds S21 from a test grant and a later pick; seat 1 picked it.
+    check(historyShows(host,0,21) && historyShows(host,1,21),"both picks are listed before removal");
+    const int gold=host.players[0].treasury.gold;
+    replay(host,guest,submitRevoke(host,21));
+    check(lastAccepted(host) && !draft.owns(0,21) && !host.chm.effects().Find(0,21) && !heldRound(host,0,21) &&
+          !historyShows(host,0,21) && host.players[0].treasury.gold==gold,
+          "removing a picked card stops its effect and keeps what it already paid");
+    const chm::Event& lost=draft.history().back();
+    check(lost.action==chm::Lost && lost.player==0 && lost.card==21 && lost.round==6,
+          "removal records the stage of the test grant that set the effect");
+    replay(host,guest,submitRevoke(guest,21,1));
+    check(lastAccepted(guest) && !draft.owns(1,21) && !historyShows(guest,1,21),"any seat can remove another seat's picked card");
+    const Message again={0,21,0,0,0,0,1175};
+    replay(host,guest,again);
+    check(!lastAccepted(host),"a card can be removed only while held");
+    const Message staged={0,63,4,0,0,0,1175},extra={0,63,0,0,1,0,1175},absent={0,63,0,2,0,0,1175};
+    const Message bad[]={staged,extra,absent};
+    for(int i=0;i<3;++i) {replay(host,guest,bad[i]);check(!lastAccepted(host),"malformed removals are refused");}
+
+    replay(host,guest,submitRevoke(host,56));
+    check(lastAccepted(host) && !draft.devOwns(0,56) && !host.chm.effects().Find(0,56),"removing a test grant clears it");
+    replay(host,guest,submitDev(host,21,3));
+    check(lastAccepted(host) && draft.devOwns(0,21) && heldRound(host,0,21)==3 && heldRound(guest,0,21)==3,
+          "a removed card can be granted again at a new stage");
+    replay(host,guest,submitRevoke(host,21));
+    replay(host,guest,submitDev(host,21,4));
+    check(heldRound(host,0,21)==4 && !historyShows(host,0,21),"repeated grants keep a single current listing");
+
+    // A save whose only test grant was later removed still needs a developer package.
+    const int legacy[]={3,0,0,-1,-1,-1,-1,-1,-1,0,0,1,0,0,chm::DevGrant,0,16,0,0,0};
+    chm::Draft tester;
+    std::vector<int> words(legacy,legacy+sizeof(legacy)/sizeof(*legacy));
+    check(tester.decode(words) && tester.removeCard(0,16,1,0),"remove the only test grant");
+    tester.encode(words);
+    chm::Draft reread;
+    check(words[0]==7 && reread.decode(words) && !reread.owns(0,16),"removed test grants keep the developer format");
+    std::puts("Passed: any-seat test grants after the turn ended, removal of picked and granted cards, regrant and resave.");
+}
+
 static void devProtocol(const char* saveFile) {
     CvGame host,guest;guest.active=1;
+    host.init(2);guest.init(2); // One game's pregame seed: seat 0's first hand includes S21.
     host.infantry=guest.infantry=7;
     start(host,0);start(guest,0);
     GC.current=&host;
@@ -927,11 +1054,16 @@ static void devProtocol(const char* saveFile) {
     check(!lua_pcall(L,0,1,0) && (lua_toboolean(L,-1)!=0)==chm::developerBuild(),"Lua reports compiled build mode");
     const FDataStream initial=save(host);
     if(!chm::developerBuild()) {
-        check(!requestDevGrant(host,21,6) && !devList(host),"disabled interface never sends or exposes a grant");
+        check(!requestDevGrant(host,21,6) && !requestDevGrant(host,21,6,1) && !requestDevRevoke(host,21) && !devList(host),
+              "disabled interface never sends or exposes a grant or removal");
         Message raw={0,21,6,0,0,0,1174};
         replay(host,guest,raw);
         check(!host.receipts.back().back() && save(host).words==initial.words && host.culture.moves.empty(),
               "disabled receiver consumes developer opcode without granting or touching vanilla");
+        const Message revoke={0,21,0,0,0,0,1175};
+        replay(host,guest,revoke);
+        check(!host.receipts.back().back() && save(host).words==initial.words && host.culture.moves.empty(),
+              "disabled receiver consumes the removal opcode without removing a picked card");
         std::ifstream f(saveFile,std::ios::binary);
         FDataStream dev;int word;
         while(f.read((char*)&word,4))dev.words.push_back(word);
@@ -952,9 +1084,9 @@ static void devProtocol(const char* saveFile) {
     const chm::Seat opening=seat(host,0);
     const int cashSlot=findSlot(host,0,21);
     check(!requestDevGrant(host,0,1) && !requestDevGrant(host,1,9),"invalid grant parameters do not send");
-    host.players[0].turnActive=false;
-    check(!requestDevGrant(host,21,6),"inactive seat cannot send a test grant");
-    host.players[0].turnActive=true;
+    check(!requestDevGrant(host,21,6,2) && !requestDevGrant(host,21,6,22) && !requestDevGrant(host,21,6,-2),
+          "grants only reach living major seats");
+    check(!requestDevRevoke(host,21) && !requestDevRevoke(host,0),"removal needs a card the seat holds");
     const int oldDev[]={3,0,0,-1,-1,-1,-1,-1,-1,0,0,1,0,0,chm::DevGrant,0,16,0,0,0};
     std::vector<int> oldGrant(oldDev,oldDev+sizeof(oldDev)/sizeof(oldDev[0])),resaved;
     chm::Draft oldTester;
@@ -966,9 +1098,16 @@ static void devProtocol(const char* saveFile) {
     check(oldTester.decode(oldGrant) && oldTester.devOwns(0,165),"legacy prismatic P45 developer grant survives its move to gold");
     oldTester.encode(resaved);
     check(oldTester.decode(resaved) && oldTester.history()[0].tier==2,"old P45 records preserve their tier through another save");
+    // The tester has already ended the turn: grants still go out and both receivers apply them.
+    host.players[0].turnActive=guest.players[0].turnActive=false;
+    host.players[0].ended=guest.players[0].ended=host.turnCompleteSent=true;
     const Message cash=submitDev(host,21,6);
+    check(cash.index1==0,"a grant without a seat goes to the signed-in seat");
     check(!host.players[0].treasury.gold && !devList(host),"no payout before synchronized response");
     replay(host,guest,cash);
+    check(lastAccepted(host),"a test grant applies after its sender ended the turn");
+    host.players[0].turnActive=guest.players[0].turnActive=true;
+    host.players[0].ended=guest.players[0].ended=host.turnCompleteSent=false;
     FDataStream converted=save(host);
     converted >> originating;
     lua_settop(L,0);lua_pushcfunction(L,ChmLua::getBuildID);
@@ -992,8 +1131,10 @@ static void devProtocol(const char* saveFile) {
     replay(host,guest,submitDev(guest,21,5));
     check(!guest.receipts.back().back() && !devList(guest),"an already normal-owned card cannot be test-granted");
     replay(host,guest,submitDev(host,56,5));
-    check(host.chm.effects().Find(0,56)->stage==4 && host.chm.effects().Find(0,56)->aux==6,
-          "G26 rolls an independent prize and uses the requested test stage");
+    const ChmEffects::Owned* box=host.chm.effects().Find(0,56);
+    const chm::Event& boxGrant=host.chm.draft().history().back();
+    check(box->stage==4 && boxGrant.action==chm::DevGrant && boxGrant.card==56 && box->aux==boxGrant.prize &&
+          box->aux>=1 && box->aux<=6,"G26 rolls an independent prize and uses the requested test stage");
     replay(host,guest,submitDev(host,63,6)); // Uses the current world-era table.
     check(devList(guest,0)==3,"grant a prismatic card at a late stage");
     lua_rawgeti(L,1,3);lua_getfield(L,-1,"unit");
@@ -1018,8 +1159,11 @@ static void devProtocol(const char* saveFile) {
     rejoin(guest,saved);replay(host,guest,cash);
     check(save(guest).words==saved.words && devList(guest,0)==6 && guest.players[0].treasury.gold==gold,
           "restored developer grants remain idempotent");
+    devChanges(host,guest);
+    const FDataStream changed=save(host);
+    rejoin(guest,changed);
     std::ofstream file(saveFile,std::ios::binary);
-    file.write((const char*)&saved.words[0],saved.words.size()*sizeof(int));
+    file.write((const char*)&changed.words[0],changed.words.size()*sizeof(int));
     check(file.good(),"write developer save for non-developer readers");
     std::puts("Passed: developer Lua to two native receivers, card overlap, sampled prize, active powers, public grants and rejoin.");
 }
@@ -1028,7 +1172,7 @@ static void savedTurnRedraw() {
     CvGame game;
     game.regular=true;
     GC.current=&game;
-    game.jonRand.init(93);
+    game.init(93);
     start(game,0);
     deliver(game,submit(game,ChmLua::submitReroll,1,2,seat(game,0).revision));
     const chm::Seat original=seat(game,0), other=seat(game,1);
@@ -1103,7 +1247,7 @@ int main(int argc,char** argv) {
     speedAndLegacyCalendar();
     savedTurnRedraw();
     struct PortableRules : chm::Rules {
-        int randomBelow(int) {return 0;}
+        int randomBelow(int,int) {return 0;}
         bool eligible(int,int) const {return true;}
     } portable;
     for(size_t i=0;i<sizeof(cards)/sizeof(cards[0]);++i) {
@@ -1113,6 +1257,7 @@ int main(int argc,char** argv) {
     }
     pendingGrantsThroughLua();
     CvGame west,east;
+    west.init(2);east.init(2); // One game's pregame seed: seat 0's first hand includes S21.
     east.active=1;
     start(west,0);start(east,0);same(west,east);
     check(mayAct(west) && mayAct(east),"both simultaneous T0 seats can act");
@@ -1195,7 +1340,7 @@ int main(int argc,char** argv) {
     verifyRulesHeader(west);verifyDraftView(west);verifyDraftView(east);
     east.active=-1;verifyDraftView(east); // Observer sees public outcomes only.
     futureDeals();appendedGoldOnTwoPeers();privateSupplyBox();publicAirliftOrder();publicAugmentActivations();
-    expiredHumanTurn();scarceOffers(false);scarceOffers(true);terrainMigrationAfterLoad();
+    commandOrderAcrossMachines();expiredHumanTurn();scarceOffers(false);scarceOffers(true);terrainMigrationAfterLoad();
     lua_close(L);
     std::puts("Passed: Lua -> stock response, two peers, S21, reroll/replay, save/rejoin, end turn, G23 reply, vanilla Great Works");
 }

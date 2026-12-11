@@ -18,7 +18,10 @@ bool developerBuild();
 
 struct Rules {
     virtual ~Rules() {}
-    virtual int randomBelow(int exclusive) = 0;
+    // Draws for one seat's offers come from that seat's own stream, so commands
+    // from different seats give the same results in any order. -1 is the
+    // game-wide schedule, rolled once when the game starts.
+    virtual int randomBelow(int player, int exclusive) = 0;
     virtual bool eligible(int player, int card) const = 0;
     virtual int roundMask(int card) const;
 };
@@ -71,7 +74,7 @@ public:
 private:
     void rollSchedule(Rules& rules);
     void apply(const Event& event);
-    int prizeFor(int card, Rules& rules) const;
+    int prizeFor(int card, int player, Rules& rules) const;
     std::vector<int> pool(int player, int round, Rules& rules, bool opening) const;
     bool deal(int player, int round, int elapsed, Rules& rules, std::set<std::vector<int> >& dealt);
     std::map<int, Seat> seats_;

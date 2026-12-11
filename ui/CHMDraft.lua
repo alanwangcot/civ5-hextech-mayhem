@@ -20,14 +20,15 @@ local actionRound
 local hasTargets=false
 local draw
 local active={}
-local PICK, REROLL, USE, DEV_GRANT = 1171,1172,1173,1174
+local PICK, REROLL, USE, DEV_GRANT, DEV_REVOKE = 1171,1172,1173,1174,1175
 local pending, notice
 local draftLocks={}
 local loadScreenClosed=false
 -- A new hand announces its tier: each tier has its own, grander stinger (sounds/, tools/make_chm_sounds.py).
 local revealSounds={"AS2D_CHM_REVEAL_SILVER","AS2D_CHM_REVEAL_GOLD","AS2D_CHM_REVEAL_PRISMATIC"}
 local developer=Game.ChmIsDeveloper and Game.ChmIsDeveloper()
-local dev={tier=0,stage=0,page=1,query=""}
+-- seat is the major civ whose augments the developer panel changes.
+local dev={tier=0,stage=0,page=1,query="",seat=-1}
 local devRows=developer and InstanceManager:new("CHMDevCard","Row",Controls.Rows)
 -- Stock text colours closest to the silver, gold and prismatic card frames.
 local tierColors={"[COLOR_BUILDING_TEXT]","[COLOR_SELECTED_TEXT]","[COLOR_PLAYER_PURPLE_TEXT]"}
@@ -317,16 +318,17 @@ local function manualAction(card)
 end
 -- A normal pick may also have been granted for testing. Its actual reward
 -- keeps the original strength, while the numbered shortcut follows the draft.
-local function ownedEvents()
+local function ownedEvents(player)
+    player=player or actor
     local list,byCard={},{}
     for _,e in ipairs(Game.ChmGetHistory()) do
-        if e.player==actor and (e.action=="pick" or e.action=="auto" or e.action=="bonus") then
+        if e.player==player and (e.action=="pick" or e.action=="auto" or e.action=="bonus") then
             list[#list+1]={card=e.card,round=e.powerRound or e.round,prize=e.prize,unit=e.unit,shortcut=e.action~="bonus" and e.round or nil}
             byCard[e.card]=list[#list]
         end
     end
     if developer then
-        for _,g in ipairs(Game.ChmGetDevGrants()) do
+        for _,g in ipairs(Game.ChmGetDevGrants(player)) do
             local e=byCard[g.card]
             if not e then
                 e={card=g.card}
@@ -892,12 +894,33 @@ local function powerRound(turns,powers)
     end
     return 1,0
 end
-local function grantToSelf(card,round)
-    if pending or not Game.ChmCanAct() then return end
-    pending={player=actor,command=DEV_GRANT,a=card,b=round,c=0,d=0}
+-- Developer changes reach any living major seat at any time; the core confirms them on every machine.
+local function testSeats()
+    local seats={}
+    for id=0,GameDefines.MAX_MAJOR_CIVS-1 do
+        local player=Players[id]
+        if player and player:IsAlive() then seats[#seats+1]=id end
+    end
+    return seats
+end
+local function testSeat()
+    for _,id in ipairs(testSeats()) do if id==dev.seat then return id end end
+    dev.seat=actor
+    return actor
+end
+local function seatLabel(id)
+    local label=Game.ChmGetPlayerLabel(id) or ""
+    if id==actor then return ui("DEV_SEAT_SELF",label) end
+    return Players[id]:IsHuman() and label or ui("DEV_SEAT_AI",label)
+end
+local function sendTest(command,card,round,seat)
+    if pending then return end
+    pending={player=actor,command=command,a=card,b=round,c=seat,d=0}
     notice=nil
     draw()
-    if not Game.ChmDevGrant(card,round) then pending=nil;notice=ui("REJECTED");draw() end
+    local sent=command==DEV_GRANT and Game.ChmDevGrant(card,round,seat) or
+        command==DEV_REVOKE and Game.ChmDevRevoke(card,seat)
+    if not sent then pending=nil;notice=ui("REJECTED");draw() end
 end
 local function drawDeveloper()
     Controls.Header:SetText(ui("DEV_PANEL"))
@@ -909,8 +932,10 @@ local function drawDeveloper()
     for i=1,#stages do dev.stages[i+1].Caption:SetText(stageLabel(i,turns)) end
     for i,button in ipairs(dev.tiers) do button.Selected:SetHide(i~=dev.tier+1) end
     for i,button in ipairs(dev.stages) do button.Selected:SetHide(i~=dev.stage+1) end
+    local seat=testSeat()
+    Controls.DevSeatName:SetText(seatLabel(seat))
     local held={}
-    for _,e in ipairs(ownedEvents()) do held[e.card]=e end
+    for _,e in ipairs(ownedEvents(seat)) do held[e.card]=e end
     local matches={}
     for _,card in ipairs(CHMAvailableCards) do
         local entry=dev.index[card]
@@ -927,7 +952,6 @@ local function drawDeveloper()
     Controls.DevPage:SetText(ui("DEV_PAGE",dev.page,pages))
     Controls.DevPrev:SetDisabled(dev.page==1)
     Controls.DevNext:SetDisabled(dev.page==pages)
-    local canAct=Game.ChmCanAct()
     for index=(dev.page-1)*pageSize+1,math.min(dev.page*pageSize,#matches) do
         local card=matches[index]
         local e=held[card]
@@ -939,23 +963,26 @@ local function drawDeveloper()
         row.Code:SetText(tierColors[tier]..cardCode(card).."  ·  "..tierName(tier-1).."[ENDCOLOR]")
         row.Name:SetText(name(card))
         row.Title:CalculateSize()
-        local effect=offer(card,power,e and e.prize,actor,e and e.unit)
+        local effect=offer(card,power,e and e.prize,seat,e and e.unit)
         if card==56 and not e then effect=ui("DEV_RANDOM_PRIZE") end
         row.Effect:SetText(withPlaytestNote(card,effect))
         local height=math.max(49,row.Title:GetSizeY()+8,row.Effect:GetSizeY()+10)
         row.Back:SetSizeY(height);row.Row:SetSizeY(height)
-        local usable=e and manualAction(card)
+        -- Only your own seat can spend an augment, and only on your turn.
+        local usable=e and seat==actor and manualAction(card) and Game.ChmCanAct()
         row.Grant:SetText(ui(usable and "DEV_ACTION" or e and "DEV_HELD" or "DEV_GRANT"))
-        row.Row:SetToolTipString(detailed(card,power))
-        row.Row:SetDisabled(pending~=nil or not canAct or (e~=nil and not usable))
+        row.Row:SetToolTipString(e and detailed(card,power).."[NEWLINE]"..ui("DEV_REMOVE_HINT") or detailed(card,power))
+        row.Row:SetDisabled(pending~=nil)
         row.Row:RegisterCallback(Mouse.eLClick,function()
-            if not pending and Game.ChmCanAct() then
-                if usable then openTargets(card) elseif not e then grantToSelf(card,round) end
-            end
+            if pending then return end
+            if not e then sendTest(DEV_GRANT,card,round,seat)
+            elseif usable then openTargets(card) end
+        end)
+        row.Row:RegisterCallback(Mouse.eRClick,function()
+            if e and not pending then sendTest(DEV_REVOKE,card,0,seat) end
         end)
     end
-    if #matches==0 then Controls.Status:SetText(ui("DEV_NONE"))
-    elseif not canAct then Controls.Status:SetText(ui("YOUR_TURN_ACTION")) end
+    if #matches==0 then Controls.Status:SetText(ui("DEV_NONE")) end
 end
 draw=function()
     if Controls.Shade:IsHidden() or not Game.ChmGetDraft then return end
@@ -965,6 +992,7 @@ draw=function()
     cards:ResetInstances();rows:ResetInstances();headers:ResetInstances();targets:ResetInstances()
     if developer then devRows:ResetInstances() end
     Controls.DevToolbar:SetHide(currentTab~="developer")
+    if developer then Controls.DevSeat:SetHide(currentTab~="developer") end
     Controls.Cards:SetHide(currentTab~="draft")
     Controls.Scroll:SetHide(currentTab=="draft")
     Controls.ActionHint:SetHide(currentTab~="targets")
@@ -1073,8 +1101,12 @@ GameEvents.ChmCommandResult.Add(function(player,command,a,b,c,d,accepted)
         end
         Events.GameplayAlertMessage(message)
     elseif command==DEV_GRANT then
-        notice=ui("DEV_GRANTED",name(a),stageLabel(b,Game.ChmGetRoundTurns()))
+        local stage=stageLabel(b,Game.ChmGetRoundTurns())
+        notice=c==player and ui("DEV_GRANTED",name(a),stage) or ui("DEV_GRANTED_TO",name(a),stage,seatLabel(c))
         Events.AudioPlay2DSound(revealSounds[CHMCardCatalog[a].tier+1])
+        Events.GameplayAlertMessage(notice)
+    elseif command==DEV_REVOKE then
+        notice=ui("DEV_REMOVED",name(a),seatLabel(c))
         Events.GameplayAlertMessage(notice)
     elseif command==REROLL then
         local draft=Game.ChmGetDraft(player)
@@ -1175,6 +1207,17 @@ if developer then
     Controls.DevPrev:RegisterCallback(Mouse.eLClick,function()
         dev.page=math.max(1,dev.page-1);refreshCatalog()
     end)
+    Controls.DevSeatPrev:SetToolTipString(ui("DEV_SEAT_TIP"))
+    Controls.DevSeatNext:SetToolTipString(ui("DEV_SEAT_TIP"))
+    local function cycleSeat(step)
+        local seats,current=testSeats(),testSeat()
+        for i,id in ipairs(seats) do
+            if id==current then dev.seat=seats[(i-1+step)%#seats+1];break end
+        end
+        refreshCatalog()
+    end
+    Controls.DevSeatPrev:RegisterCallback(Mouse.eLClick,function() cycleSeat(-1) end)
+    Controls.DevSeatNext:RegisterCallback(Mouse.eLClick,function() cycleSeat(1) end)
     Controls.DevNext:RegisterCallback(Mouse.eLClick,function()
         dev.page=dev.page+1;refreshCatalog()
     end)

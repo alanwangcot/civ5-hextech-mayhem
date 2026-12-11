@@ -9,6 +9,7 @@ class CvGame;
 class CvPlayer;
 class FDataStream;
 struct lua_State;
+#include "CvRandom.h" // Declares its save methods with FDataStream.
 
 // Embedded in CvGame so a new game, a loaded game and the UI share one state.
 class ChmEngine : private chm::Rules
@@ -33,8 +34,10 @@ public:
     int useRevision(int player) const;
     bool bonus(CvPlayer& owner,int tier,int round,int replace=0);
     void randomBonus(CvPlayer& owner,int minTier,int round);
+    int random(int player,int exclusive,const char* label);
     bool removeCard(CvPlayer& owner,int card,int round);
     int historyUnit(int event) const;
+    int ownedRound(int player,int card) const;
     static bool isCommand(int command);
 
 private:
@@ -54,9 +57,14 @@ private:
     bool pendingLoadRedraw_;
     std::map<int, int> used_;
     std::map<int, int> historyUnits_;
+    // One synchronized stream per major seat. Each machine runs other seats' commands
+    // as they arrive, so the order differs between machines; the shared game RNG would
+    // hand each command a different roll.
+    std::vector<CvRandom> streams_;
+    void seedStreams(unsigned long base);
     void recordOfferUnits(size_t first);
     bool loadDefinitions();
-    int randomBelow(int exclusive);
+    int randomBelow(int player, int exclusive);
     bool eligible(int player, int card) const;
     bool isComputerSeat(int player) const;
     int roundMask(int card) const;
@@ -72,6 +80,7 @@ namespace ChmLua
     int getRoundTurns(lua_State* L);
     int isDeveloper(lua_State* L);
     int devGrant(lua_State* L);
+    int devRevoke(lua_State* L);
     int getDevGrants(lua_State* L);
     int getDraft(lua_State* L);
     int getHistory(lua_State* L);

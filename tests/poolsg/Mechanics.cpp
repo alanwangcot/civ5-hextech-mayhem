@@ -147,6 +147,8 @@ DirectionTypes directionXY(const CvPlot* a,const CvPlot* b){
 }
 int amount(int n){return n;}void cash(CvPlayer& p,int n){p.gold+=n;}void science(CvPlayer& p,int n){p.sc+=n;}
 namespace ChmCities{void GrantProduction(CvCity& c,int n){c.production+=n;}}
+// The listed rolls stand in for each holder's own CHM stream.
+namespace ChmEffects{int Random(int,int n,const char* label){return GC.getJonRandNum(n,label);}}
 std::map<std::pair<int,int>,Owned> cards;
 Owned* held(int p,int c){auto it=cards.find({p,c});return it==cards.end()?NULL:&it->second;}
 bool Has(int p,int c){return held(p,c)!=NULL;}

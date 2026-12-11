@@ -93,8 +93,10 @@ namespace ChmLauncher
 
     internal sealed class Settings
     {
+        // Each edition keeps its own pin, downloads and preferences. They share the game folder,
+        // so the launcher mutex still allows only one of them to run.
         public static readonly string DataDirectory = Path.Combine(Environment.GetFolderPath(
-            Environment.SpecialFolder.LocalApplicationData), "HextechMayhem", "Launcher");
+            Environment.SpecialFolder.LocalApplicationData), "HextechMayhem", Brand.Edition.Length == 0 ? "Launcher" : "LauncherDev");
         public string game { get; set; }
         public string pinnedBuild { get; set; }
         public bool automaticReports { get; set; }

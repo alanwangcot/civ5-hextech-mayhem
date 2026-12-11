@@ -480,7 +480,7 @@ static void automaticRewardsAcrossSaves() {
 }
 static void claimOverdueSupplyBox() {
     struct NextHand : chm::Rules {
-        int randomBelow(int) { return 0; }
+        int randomBelow(int,int) { return 0; }
         bool eligible(int,int) const { return true; }
     } next;
     for(int prize=1;prize<=3;++prize) {

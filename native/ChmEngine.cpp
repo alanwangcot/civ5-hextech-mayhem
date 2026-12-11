@@ -26,10 +26,26 @@ namespace
 {
     // The sixth integer is a Great Works slot index in BNW. These reserved
     // out-of-range values select our handlers. Other values go to Firaxis.
-    enum Command { PickCard = 1171, RerollSlot, UseCard, GrantCard };
-    const int rulesVersion = 13;
+    enum Command { PickCard = 1171, RerollSlot, UseCard, GrantCard, RevokeCard };
+    const int rulesVersion = 14;
 
     bool isMajor(int player) { return player >= 0 && player < MAX_MAJOR_CIVS; }
+
+    // Marks each event whose card that seat lost later. A card can be removed and granted again in
+    // developer packages, so the lists show only the acquisition that the seat still holds.
+    std::vector<bool> lostLater(const std::vector<chm::Event>& events)
+    {
+        std::vector<bool> lost(events.size(), false);
+        std::set<std::pair<int,int> > gone;
+        for (size_t i = events.size(); i > 0; --i)
+        {
+            const chm::Event& e = events[i-1];
+            const std::pair<int,int> key(e.player, e.card);
+            if (e.action == chm::Lost) gone.insert(key);
+            else lost[i-1] = gone.count(key) != 0;
+        }
+        return lost;
+    }
 
     void dirtyUI()
     {
@@ -79,6 +95,19 @@ namespace
         return true;
     }
 
+    // Developer packages change any major seat's augments once the game has
+    // started, including during other turns and after the sender ends a turn.
+    bool sendTestCommand(int command, int card, int round, int seat)
+    {
+        CvGame& game = GC.getGame();
+        const PlayerTypes player = game.getActivePlayer();
+        if (!chm::developerBuild() || !game.isFinalInitialized() || !isMajor(player) || !isMajor(seat) ||
+            !GET_PLAYER((PlayerTypes)seat).isAlive())
+            return false;
+        gDLL->sendMoveGreatWorks(player, card, round, seat, 0, 0, command);
+        return true;
+    }
+
     void field(lua_State* L, const char* key, int value)
     {
         lua_pushinteger(L, value);
@@ -119,6 +148,20 @@ void ChmEngine::reset()
     pendingLoadRedraw_=false;
     used_.clear();
     historyUnits_.clear();
+    // Every machine shares the pregame seed. Loading a rules-14 save replaces these streams.
+    streams_.assign(MAX_MAJOR_CIVS, CvRandom(false));
+    seedStreams(CvPreGame::syncRandomSeed());
+}
+
+void ChmEngine::seedStreams(unsigned long base)
+{
+    CvRandom source;
+    source.init(base);
+    for (size_t seat = 0; seat < streams_.size(); ++seat)
+    {
+        const unsigned long high = source.get(MAX_UNSIGNED_SHORT);
+        streams_[seat].init((high << 16) | source.get(MAX_UNSIGNED_SHORT));
+    }
 }
 
 bool ChmEngine::loadDefinitions()
@@ -203,9 +246,20 @@ int ChmEngine::roundMask(int card) const
     return card > 0 && card < int(cards_.size()) ? cards_[card].mask : 0;
 }
 
-int ChmEngine::randomBelow(int exclusive)
+int ChmEngine::randomBelow(int player, int exclusive)
 {
-    return GC.getGame().getJonRandNum(exclusive, "CHM draft");
+    return random(player, exclusive, "CHM draft");
+}
+
+int ChmEngine::random(int player, int exclusive, const char* label)
+{
+    if (!isMajor(player)) return GC.getGame().getJonRandNum(exclusive, label);
+    return streams_[player].get((unsigned short)exclusive, label);
+}
+
+int ChmEffects::Random(int player, int exclusive, const char* label)
+{
+    return engine().random(player, exclusive, label);
 }
 
 void ChmEngine::openTurn(CvGame& game)
@@ -327,7 +381,7 @@ void ChmEngine::randomBonus(CvPlayer& owner,int minTier,int round)
     std::vector<int> tiers;
     for(int tier=minTier;tier<=2;++tier)
         if(!draft_.bonusPool(owner.GetID(),tier,round,*this).empty()) tiers.push_back(tier);
-    if(!tiers.empty()) bonus(owner,tiers[randomBelow((int)tiers.size())],round);
+    if(!tiers.empty()) bonus(owner,tiers[randomBelow(owner.GetID(),(int)tiers.size())],round);
 }
 
 bool ChmEngine::removeCard(CvPlayer& owner,int card,int round)
@@ -370,7 +424,8 @@ void ChmEngine::recordOfferUnits(size_t first)
 
 bool ChmEngine::isCommand(int command)
 {
-    return command == PickCard || command == RerollSlot || command == UseCard || command == GrantCard;
+    return command == PickCard || command == RerollSlot || command == UseCard || command == GrantCard ||
+        command == RevokeCard;
 }
 
 bool ChmEngine::hasPendingLocalPick() const
@@ -406,23 +461,44 @@ int ChmEngine::useRevision(int player) const
     return it == used_.end() ? 0 : it->second;
 }
 
+int ChmEngine::ownedRound(int player,int card) const
+{
+    // A test grant sets the stage even if the seat picks the same card afterwards.
+    const bool tested=draft_.devOwns(player,card);
+    const std::vector<chm::Event>& events=draft_.history();
+    for(size_t i=events.size();i>0;--i) {
+        const chm::Event& e=events[i-1];
+        if(e.player!=player || e.card!=card) continue;
+        if(e.action==chm::DevGrant || (!tested && e.action==chm::Bonus)) return e.round;
+        if(!tested && (e.action==chm::Pick || e.action==chm::Auto)) return draft_.powerRound(e.round);
+    }
+    return 0;
+}
+
 bool ChmEngine::applyCommand(int player, int command, int a, int b, int c, int d)
 {
-    if(command==GrantCard && !chm::developerBuild()) return false;
+    if(command==GrantCard || command==RevokeCard)
+    {
+        // A tester changes card a on seat c at any time; a grant uses power round b.
+        if(!chm::developerBuild() || !GC.getGame().isFinalInitialized() || !isMajor(player) || !isMajor(c) ||
+           !GET_PLAYER((PlayerTypes)c).isAlive() || d || !loadDefinitions()) return false;
+        CvPlayer& seat=GET_PLAYER((PlayerTypes)c);
+        if(command==RevokeCard) {
+            const int round=b ? 0 : ownedRound(c,a);
+            if(!round || !removeCard(seat,a,round)) return false;
+        } else {
+            if((a==64 || a==152 || a==162) && !eligible(c,a)) return false;
+            if(!draft_.devGrant(c,a,b,GC.getGame().getElapsedGameTurns(),*this)) return false;
+            const size_t index=draft_.history().size()-1;
+            recordOfferUnits(index);
+            grantEffect(seat,a,b,draft_.history()[index].prize);
+        }
+        saveBuild_=CHM_BUILD_ID; // A normal save becomes a developer save on its first test change.
+        return true;
+    }
     if (!GC.getGame().isFinalInitialized() || !turnAllowsCommand(player) || !loadDefinitions())
         return false;
     bool accepted = false;
-    if(command==GrantCard)
-    {
-        if(isComputerSeat(player) && !chm::allowedForAI(a)) return false;
-        if((a==64 || a==152 || a==162) && !eligible(player,a)) return false;
-        if(c || d || !draft_.devGrant(player,a,b,GC.getGame().getElapsedGameTurns(),*this)) return false;
-        saveBuild_=CHM_BUILD_ID; // A normal save becomes a developer save on its first test grant.
-        const size_t index=draft_.history().size()-1;
-        recordOfferUnits(index);
-        grantEffect(GET_PLAYER((PlayerTypes)player),a,b,draft_.history()[index].prize);
-        return true;
-    }
     if (command == UseCard)
     {
         const bool giftReply = a == 53 && ChmSpecials::IsGiftReply(c);
@@ -508,6 +584,7 @@ void ChmEngine::write(FDataStream& stream) const
     poolPWorld_.Write(stream);
     ChmPoolCiv::WriteSnapshots(effects_,stream);
     for(size_t i=0;i<effects_.grants.size();++i) stream<<effects_.grants[i].sourceCard;
+    for(size_t i=0;i<streams_.size();++i) streams_[i].write(stream);
 }
 
 void ChmEngine::read(FDataStream& stream, unsigned gameVersion)
@@ -591,6 +668,7 @@ void ChmEngine::read(FDataStream& stream, unsigned gameVersion)
         poolPWorld_.Read(stream);ChmPoolCiv::ReadSnapshots(effects_,stream);
         for(size_t i=0;i<effects_.grants.size();++i) stream>>effects_.grants[i].sourceCard;
     }
+    if(rules>=14) for(size_t i=0;i<streams_.size();++i) streams_[i].read(stream);
     pendingLoadRedraw_=true;
 }
 
@@ -621,11 +699,15 @@ void ChmEngine::finishLoadedMigration()
         const PlayerTypes player=game.getActivePlayer();
         if(!game.isGameMultiPlayer() && game.isOption(GAMEOPTION_NEW_RANDOM_SEED) &&
            isMajor(player) && GET_PLAYER(player).isHuman() && loadDefinitions()) {
+            // The option gives each load new offers. Firaxis reseeded its RNG while loading.
+            const std::vector<CvRandom> saved=streams_;
+            seedStreams(game.getJonRand().getSeed());
             const size_t first=draft_.history().size();
             if(draft_.redrawLoadedHand(player,game.getElapsedGameTurns(),*this)) {
                 recordOfferUnits(first);
                 dirtyUI();
             }
+            else streams_=saved;
         }
     }
 }
@@ -661,8 +743,18 @@ int isDeveloper(lua_State* L)
 int devGrant(lua_State* L)
 {
     const int card=luaL_checkint(L,1), round=luaL_checkint(L,2);
-    lua_pushboolean(L,chm::developerBuild() && chm::tierOf(card)>=0 && chm::stageOfRound(round)>=0 &&
-        sendCommand(GrantCard,card,round,0,0));
+    const int seat=luaL_optint(L,3,GC.getGame().getActivePlayer());
+    lua_pushboolean(L,chm::tierOf(card)>=0 && chm::stageOfRound(round)>=0 &&
+        sendTestCommand(GrantCard,card,round,seat));
+    return 1;
+}
+
+int devRevoke(lua_State* L)
+{
+    const int card=luaL_checkint(L,1);
+    const int seat=luaL_optint(L,2,GC.getGame().getActivePlayer());
+    lua_pushboolean(L,chm::tierOf(card)>=0 && engine().draft().owns(seat,card) &&
+        sendTestCommand(RevokeCard,card,0,seat));
     return 1;
 }
 
@@ -672,10 +764,11 @@ int getDevGrants(lua_State* L)
     lua_newtable(L);
     if(!chm::developerBuild() || !isMajor(player)) return 1;
     const std::vector<chm::Event>& events=engine().draft().history();
+    const std::vector<bool> lost=lostLater(events);
     int row=0;
     for(size_t i=0;i<events.size();++i) {
         const chm::Event& e=events[i];
-        if(e.action!=chm::DevGrant || e.player!=player || !engine().draft().devOwns(player,e.card)) continue;
+        if(e.action!=chm::DevGrant || e.player!=player || lost[i]) continue;
         lua_createtable(L,0,7);
         field(L,"player",player); field(L,"card",e.card); field(L,"round",e.round);
         field(L,"turn",e.turn); field(L,"tier",e.tier); field(L,"prize",e.prize);
@@ -723,6 +816,7 @@ int getHistory(lua_State* L)
 {
     static const char* actions[] = {"deal","reroll","pick","auto","prize","drop","gift","accept","decline","dev","replace","bonus","lost"};
     const std::vector<chm::Event>& events = engine().draft().history();
+    const std::vector<bool> lost=lostLater(events);
     const int viewer=GC.getGame().getActivePlayer();
     lua_newtable(L);
     int visible=0;
@@ -730,7 +824,7 @@ int getHistory(lua_State* L)
     {
         const chm::Event& e = events[i];
         if(e.action==chm::DevGrant || e.action==chm::ReplacedOffer || e.action==chm::Lost) continue;
-        if((e.action==chm::Pick || e.action==chm::Auto || e.action==chm::Bonus) && !engine().draft().owns(e.player,e.card)) continue;
+        if((e.action==chm::Pick || e.action==chm::Auto || e.action==chm::Bonus) && lost[i]) continue;
         const bool own=e.player==viewer;
         if (!own && (e.action==chm::Deal || e.action==chm::Reroll)) continue;
         lua_createtable(L,0,10);

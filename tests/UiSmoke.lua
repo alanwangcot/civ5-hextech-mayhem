@@ -22,7 +22,9 @@ local function control(id)
     function c:SetTextureOffsetVal(x,y) assert(x>=0 and y>=0); self.texX,self.texY=x,y end
     function c:SetToolTipString(value) assert(type(value)=="string");self.tip=value end
     function c:SetDisabled(value) self.disabled=value end
-    function c:RegisterCallback(first,cb) self.click=cb or first end
+    function c:RegisterCallback(first,cb)
+        if cb and first==Mouse.eRClick then self.rclick=cb else self.click=cb or first end
+    end
     function c:SetInputHandler(cb) self.input=cb end
     function c:CalculateSize() end
     function c:DestroyAllChildren() self.children={} end
@@ -88,7 +90,7 @@ local function assertSoundsDefined()
     for _,sound in ipairs(sounds) do assert(scripts:find("<ScriptID>"..sound.."</ScriptID>",1,true),sound) end
 end
 Events.AudioPlay2DSound.Add(function(sound) sounds[#sounds+1]=sound end)
-Mouse={eLClick=1};Keys={VK_ESCAPE=27,H=72};KeyEvents={KeyDown=1,KeyUp=3};MouseEvents={LButtonUp=2}
+Mouse={eLClick=1,eRClick=2};Keys={VK_ESCAPE=27,H=72};KeyEvents={KeyDown=1,KeyUp=3};MouseEvents={LButtonUp=2}
 UIManager={GetControl=function()return true end,GetShift=function()return true end}
 function IconHookup() return false end
 function CivIconHookup(id,_,crest) crest.player=id end
@@ -141,7 +143,8 @@ function unit:MaxMoves() return equipped and 180 or 120 end
 function unit:VisibilityRange() return equipped and 3 or 2 end
 function unit:IsHasPromotion(p) return equipped and p==GameInfoTypes.PROMOTION_CHM_TRAILBLAZER end
 local function iterator(v) local first=true;return function() if first then first=false;return v end end end
-local player={GetCivilizationType=function()return 0 end,IsAlive=function()return true end,GetTeam=function()return 0 end,
+local player={GetCivilizationType=function()return 0 end,IsAlive=function()return true end,IsHuman=function()return true end,
+  GetTeam=function()return 0 end,
   GetNumCities=function()return 1 end,
   GetCapitalCity=function() return city end,
   GetCityByID=function(self,id) if id==47 then return city end end,
@@ -193,11 +196,14 @@ Game={GetGameSpeedType=function()return 2 end,GetActivePlayer=zero,GetGameTurn=f
  ChmSubmitReroll=function()draftSubmissions=draftSubmissions+1;return true end,ChmSubmitPick=function()draftSubmissions=draftSubmissions+1;return true end}
 local devMode=os.getenv("CHM_UI_TEST_DEV")=="1"
 local grantsByPlayer={[0]={},[1]={}}
-local grantSent
+local grantSent,revokeSent
 Game.ChmIsDeveloper=function() return devMode end
 Game.ChmGetDevGrants=function(id) return grantsByPlayer[id or Game.GetActivePlayer()] end
-Game.ChmDevGrant=function(card,round)
-    grantSent={card,round};return true
+Game.ChmDevGrant=function(card,round,seat)
+    grantSent={card,round,seat};return true
+end
+Game.ChmDevRevoke=function(card,seat)
+    revokeSent={card,seat};return true
 end
 dofile("ui/CHMDraft.lua")
 assert(not Controls.LauncherSignal:IsHidden() and not Controls.DraftActive:IsHidden())
@@ -760,6 +766,8 @@ if not devMode then
     return
 end
 assert(not Controls.DevTab:IsHidden() and Controls.DevTab.click)
+-- No card awaits playtesting now. Mark two so the catalog still covers the note.
+for _,c in pairs(CHMCardCatalog) do if c.code=="S21" or c.code=="P45" then c.playtest=true end end
 Controls.DevTab.click()
 assert(not Controls.DevToolbar:IsHidden() and #groups.CHMDevCard.items==6)
 local seen={}
@@ -802,7 +810,7 @@ assert(firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_G04_NAME)
 local afterGrant=#grantsByPlayer[0]+1
 cueCount=#sounds
 firstDevCard().Row.click()
-assert(grantSent[1]==34 and grantSent[2]==8 and firstDevCard().Row.disabled)
+assert(grantSent[1]==34 and grantSent[2]==8 and grantSent[3]==0 and firstDevCard().Row.disabled)
 GameEvents.ChmCommandResult(1,1174,34,8,0,0,true)
 assert(firstDevCard().Row.disabled and not Controls.DevToolbar:IsHidden())
 GameEvents.ChmCommandResult(0,1174,34,8,0,0,false)
@@ -855,6 +863,60 @@ local headers=groups.CHMPlayerHeader.items
 assert(headers[1].MoreGrants.children[1].Hover.tip==CHMStrings.TXT_KEY_CHM_P28_DETAIL_R1)
 assert(headers[2].FirstGrants.children[1].Caption.text:find(CHMStrings.TXT_KEY_CHM_S11_NAME,1,true)
     and headers[2].FirstGrants.children[1].Hover.tip==CHMStrings.TXT_KEY_CHM_S11_DETAIL_R3)
+assert(ContextPtr.input(KeyEvents.KeyUp,0x44) and not Controls.DevToolbar:IsHidden())
+-- Testers change any living seat at any time: after ending the turn, and on AI seats.
+local function devText(key,...)
+    local args={...}
+    return (CHMStrings["TXT_KEY_CHM_UI_"..key]:gsub("{(%d+)_[^}]+}",function(n) return tostring(args[tonumber(n)]) end))
+end
+local canAct=Game.ChmCanAct
+Game.ChmCanAct=function() return false end
+Events.SerialEventGameDataDirty()
+assert(not Controls.DevSeat:IsHidden() and Controls.DevSeatName.text==devText("DEV_SEAT_SELF","P0"))
+assert(firstDevCard().Grant.text==CHMStrings.TXT_KEY_CHM_UI_DEV_HELD) -- P28 waits for this seat's turn
+assert(firstDevCard().Row.tip:find(CHMStrings.TXT_KEY_CHM_UI_DEV_REMOVE_HINT,1,true))
+local s21
+for id,c in pairs(CHMCardCatalog) do if c.code=="S21" then s21=id end end
+local s21Name=CHMStrings.TXT_KEY_CHM_S21_NAME
+search("s21")
+assert(firstDevCard().Grant.text==CHMStrings.TXT_KEY_CHM_UI_DEV_GRANT and not firstDevCard().Row.disabled)
+assert(not firstDevCard().Row.tip:find(CHMStrings.TXT_KEY_CHM_UI_DEV_REMOVE_HINT,1,true))
+firstDevCard().Row.rclick() -- nothing to remove yet
+assert(not revokeSent)
+firstDevCard().Row.click()
+assert(grantSent[1]==s21 and grantSent[3]==0 and firstDevCard().Row.disabled)
+GameEvents.ChmCommandResult(0,1174,s21,grantSent[2],0,0,false)
+Controls.DevSeatNext.click()
+assert(Controls.DevSeatName.text=="P1" and firstDevCard().Grant.text==CHMStrings.TXT_KEY_CHM_UI_DEV_GRANT)
+firstDevCard().Row.click()
+assert(grantSent[1]==s21 and grantSent[3]==1)
+local power=grantSent[2]
+grantsByPlayer[1][2]={player=1,card=s21,round=power,tier=0}
+GameEvents.ChmCommandResult(0,1174,s21,power,1,0,true)
+assert(Controls.Status.text:find(s21Name,1,true) and Controls.Status.text:find("P1",1,true)) -- names the receiving seat
+assert(firstDevCard().Grant.text==CHMStrings.TXT_KEY_CHM_UI_DEV_HELD)
+firstDevCard().Row.click() -- another seat's augment is never spent here
+assert(not revokeSent and Controls.MapMode:IsHidden() and not firstDevCard().Row.disabled)
+firstDevCard().Row.rclick()
+assert(revokeSent[1]==s21 and revokeSent[2]==1 and firstDevCard().Row.disabled)
+GameEvents.ChmCommandResult(0,1175,s21,0,0,0,true) -- a receipt for seat 0 does not match
+assert(firstDevCard().Row.disabled)
+grantsByPlayer[1][2]=nil
+GameEvents.ChmCommandResult(0,1175,s21,0,1,0,true)
+assert(Controls.Status.text==devText("DEV_REMOVED",s21Name,"P1"))
+assert(firstDevCard().Grant.text==CHMStrings.TXT_KEY_CHM_UI_DEV_GRANT)
+Players[1]=setmetatable({IsHuman=function()return false end},{__index=player})
+Events.SerialEventGameDataDirty()
+assert(Controls.DevSeatName.text==devText("DEV_SEAT_AI","P1"))
+Players[1]=player
+Controls.DevSeatNext.click() -- wraps back to the signed-in seat
+assert(Controls.DevSeatName.text==devText("DEV_SEAT_SELF","P0"))
+Controls.DevSeatPrev.click()
+assert(Controls.DevSeatName.text=="P1")
+Controls.DevSeatPrev.click()
+Game.ChmCanAct=canAct
+Controls.LedgerTab.click()
+assert(Controls.DevSeat:IsHidden())
 assert(ContextPtr.input(KeyEvents.KeyUp,0x44) and not Controls.DevToolbar:IsHidden())
 assert(ContextPtr.input(KeyEvents.KeyUp,0x44) and Controls.Shade:IsHidden())
 assertSoundsDefined()

@@ -176,6 +176,14 @@
         <Box Anchor="C,B" Size="116,1" Color="185,163,113,255" />
         <Label ID="DevLabel" Anchor="C,C" Font="TwCenMT16" />
       </Button>
+      <Container ID="DevSeat" Anchor="R,T" Offset="160,9" Size="214,26" Hidden="1">
+        <Button ID="DevSeatPrev" Anchor="L,C" Size="28,26"><Box Size="28,26" Color="27,52,57,255"/><Label Anchor="C,C" String="‹" Font="TwCenMT22" /></Button>
+        <Box Anchor="C,C" Size="152,26" Color="11,28,33,255">
+          <Box Anchor="C,B" Size="148,1" Color="143,179,167,255" />
+          <Label ID="DevSeatName" Anchor="C,C" Font="TwCenMT16" />
+        </Box>
+        <Button ID="DevSeatNext" Anchor="R,C" Size="28,26"><Box Size="28,26" Color="27,52,57,255"/><Label Anchor="C,C" String="›" Font="TwCenMT22" /></Button>
+      </Container>
       <Container ID="DevToolbar" Anchor="C,T" Offset="0,69" Size="770,65" Hidden="1">
         <Label ID="DevSearchLabel" Anchor="L,T" Offset="0,3" Font="TwCenMT18" />
         <Box Anchor="L,T" Offset="63,0" Size="242,28" Color="11,28,33,255">

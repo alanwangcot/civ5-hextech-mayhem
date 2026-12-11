@@ -16,6 +16,8 @@ MAX_BYTES = 5 * 1024 * 1024
 REPORT_FILES = {"report.json", "Lua.log", "Database.log", "xml.log", "Localization.log",
                 "net_message_debug.log", "crash.mdmp"}
 REPORT_ID = re.compile(r"[0-9a-f]{32}")
+# Reports from the dev edition of the launcher are kept apart, in a dev subfolder.
+ROUTES = {"/chm/v1/reports": "", "/chm-dev/v1/reports": "dev"}
 
 
 def read_report_id(body):
@@ -40,7 +42,8 @@ class Reports(ThreadingHTTPServer):
     def __init__(self, bind, directory):
         self.directory = directory
         self.next_cleanup = 0
-        directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+        for folder in ROUTES.values():
+            (directory / folder).mkdir(mode=0o700, parents=True, exist_ok=True)
         super().__init__(bind, Handler)
 
     def service_actions(self):
@@ -48,19 +51,21 @@ class Reports(ThreadingHTTPServer):
         if now < self.next_cleanup:
             return
         self.next_cleanup = now + 3600
-        for file in self.directory.glob("*.zip"):
-            try:
-                if REPORT_ID.fullmatch(file.stem) and now - file.stat().st_mtime > 30 * 86400:
-                    file.unlink()
-            except FileNotFoundError:
-                pass
+        for folder in ROUTES.values():
+            for file in (self.directory / folder).glob("*.zip"):
+                try:
+                    if REPORT_ID.fullmatch(file.stem) and now - file.stat().st_mtime > 30 * 86400:
+                        file.unlink()
+                except FileNotFoundError:
+                    pass
 
-    def save(self, report_id, body):
-        with tempfile.NamedTemporaryFile(dir=self.directory, delete=False) as temp:
+    def save(self, folder, report_id, body):
+        directory = self.directory / folder
+        with tempfile.NamedTemporaryFile(dir=directory, delete=False) as temp:
             staged = Path(temp.name)
         try:
             staged.write_bytes(body)
-            os.link(staged, self.directory / f"{report_id}.zip")
+            os.link(staged, directory / f"{report_id}.zip")
         except FileExistsError:
             pass
         finally:
@@ -69,7 +74,8 @@ class Reports(ThreadingHTTPServer):
 
 class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
-        if self.path != "/chm/v1/reports":
+        folder = ROUTES.get(self.path)
+        if folder is None:
             self.send_error(404)
             return
         if self.headers.get_content_type() != "application/zip":
@@ -93,7 +99,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(400)
             return
         try:
-            self.server.save(report_id, body)
+            self.server.save(folder, report_id, body)
         except OSError:
             self.send_error(503)
             return

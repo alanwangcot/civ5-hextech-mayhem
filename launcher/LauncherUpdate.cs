@@ -39,7 +39,7 @@ namespace ChmLauncher
             Manifest manifest;
             try
             {
-                manifest = Updates.ReadManifest<Manifest>("/chm/updates/v1/launcher.json");
+                manifest = Updates.ReadManifest<Manifest>(Brand.Route + "/updates/v1/launcher.json");
             }
             catch (WebException error)
             {
@@ -61,7 +61,7 @@ namespace ChmLauncher
             try
             {
                 string name = Brand.Name + "-" + version + ".exe";
-                Updates.DownloadFile("/chm/releases/" + Uri.EscapeDataString(name), file, 32 * 1024 * 1024);
+                Updates.DownloadFile(Brand.Route + "/releases/" + Uri.EscapeDataString(name), file, 32 * 1024 * 1024);
                 var download = File.Open(file, FileMode.Open, FileAccess.Read, FileShare.Read);
                 try
                 {

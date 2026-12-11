@@ -159,7 +159,7 @@ namespace ChmLauncher
 
         public static string Send(string path)
         {
-            var request = Updates.Request("/chm/v1/reports");
+            var request = Updates.Request(Brand.Route + "/v1/reports");
             request.Method = "POST";
             request.ContentType = "application/zip";
             using (var input = File.OpenRead(path))

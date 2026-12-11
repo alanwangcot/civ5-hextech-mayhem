@@ -60,7 +60,7 @@ namespace ChmPoolSG
     void Pillaged(CvUnit& u,CvPlot& pl) {
         if(pl.getOwner()==NO_PLAYER || !GET_TEAM(u.getTeam()).isAtWar(pl.getTeam()) || pl.getImprovementType()==NO_IMPROVEMENT || pl.IsImprovementPillaged())return;
         CvPlayer& att=GET_PLAYER(u.getOwner());CvPlayer& victim=GET_PLAYER(pl.getOwner());
-        if(Has(att.GetID(),Salvage))cash(att,amount(3)+GC.getGame().getJonRandNum(amount(12)-amount(3)+1,"CHM scrap metal"));
+        if(Has(att.GetID(),Salvage))cash(att,amount(3)+ChmEffects::Random(att.GetID(),amount(12)-amount(3)+1,"CHM scrap metal"));
         if(Has(victim.GetID(),Insurance)){cash(victim,amount(8));CvCity* c=ChmSilverGold::nearest(victim,pl,NULL);if(c)ChmCities::GrantProduction(*c,amount(8));}
     }
     void Improved(CvUnit& u,CvPlot& pl) {
@@ -308,7 +308,7 @@ namespace ChmPoolSG
         CvPlayer& p=GET_PLAYER(c.getOwner());std::vector<CvCity*> homes;int it;
         for(CvCity* o=p.firstCity(&it);o;o=p.nextCity(&it))if(o!=&c && !o->IsRazing())homes.push_back(o);
         if(homes.empty())return;
-        for(int i=0;i<citizens;++i)homes[GC.getGame().getJonRandNum((int)homes.size(),"CHM resettlement")]->changePopulation(1,true);
+        for(int i=0;i<citizens;++i)homes[ChmEffects::Random(p.GetID(),(int)homes.size(),"CHM resettlement")]->changePopulation(1,true);
     }
     // G140 Festival Circuit. A city starts We Love the King Day during its turn; once all of the player's
     // cities have had theirs, every city celebrates for at least 5 turns.
