@@ -41,6 +41,10 @@ bool Implemented(int card) {
     return card==4 || card==6 || card==9 || card==21 || card==42 || card==47 || card==53;
 }
 int Value(int card,const char* name,int stage) {return GC.getGame().GetChmEffects().Value(card,name,stage);}
+void ReportChosenUnit(CvPlayer& p,int card,int target,int option) {
+    const int report[]={p.id,card,target,option};
+    GC.getGame().chosenUnits.push_back(std::vector<int>(report,report+4));
+}
 bool PreviewUse(CvPlayer&,int,int,int,Preview&) {return false;}
 void OnPicked(CvPlayer& p,int card,int stage,int prize) {
     // S21 schedules four future payments; the full effect harness exercises payout turns.
@@ -165,9 +169,13 @@ static void protectedUpgrade() {
     CvUnit old={0,5,43},veteran={0,6,0};
     veteran.convertWounds(&old,true);
     assert(veteran.damage==43 && ChmConcept::Shield(veteran) && !ChmConcept::Shield(old));
+    std::vector<int> marked,shielded;ChmConcept::IronCurtain(0,marked,shielded);
+    assert(marked==std::vector<int>(1,7) && shielded==std::vector<int>(1,6));
     assert(game.GetChmEffects().Find(0,268)->usedTargets.front()==6);
     assert(!veteran.setDamage(70,1) && veteran.damage==43);
     game.turn=12;assert(!ChmConcept::Shield(veteran));
+    marked.clear();shielded.clear();ChmConcept::IronCurtain(0,marked,shielded);
+    assert(marked.size()==1 && shielded.empty());
     assert(!veteran.setDamage(70,2) && veteran.damage==43);
     assert(veteran.setDamage(70,1)==27);
     CvUnit selected={0,7,31},pending={0,8,0};pending.convertWounds(&selected,true);
@@ -655,6 +663,16 @@ static void publicAugmentActivations() {
     replay(host,*guest,submit(host,ChmLua::submitUse,664,7,0,0));
     check(host.receipts.back().back() && host.activationNotices.empty() && guest->activationNotices.empty(),
           "marking an Iron Curtain unit does not announce activation");
+    const int mark[]={0,664,7,0};
+    check(host.chosenUnits==guest->chosenUnits && host.chosenUnits.size()==1 && host.chosenUnits[0]==std::vector<int>(mark,mark+4),
+          "an accepted action reports its unit once on each peer; a rejected one does not");
+    for(int peer=0;peer<2;++peer) {
+        GC.current=peer ? guest.get() : &host;
+        lua_settop(L,0);lua_pushcfunction(L,ChmLua::getIronCurtain);lua_pushinteger(L,0);
+        check(!lua_pcall(L,1,1,0),"read Iron Curtain through Lua");
+        lua_getfield(L,-1,"marked");lua_getfield(L,-2,"shielded");
+        check(lua_objlen(L,-2)==(peer ? 0u : 1u) && lua_objlen(L,-1)==0,"only the owner sees units marked for Iron Curtain");
+    }
 
     const Message shield=submit(host,ChmLua::submitUse,664,-1,1,1);
     const Message duel=submit(*guest,ChmLua::submitUse,477,0,0,0);

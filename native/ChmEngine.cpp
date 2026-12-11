@@ -507,6 +507,7 @@ bool ChmEngine::applyCommand(int player, int command, int a, int b, int c, int d
             accepted = ChmEffects::Use(GET_PLAYER((PlayerTypes)player), a, b, c);
             if (accepted) {
                 ++used_[player];
+                ChmEffects::ReportChosenUnit(GET_PLAYER((PlayerTypes)player), a, b, c);
                 const int turn=GC.getGame().getElapsedGameTurns();
                 if(a==88 && c==-1) {
                     if(draft_.recordPublicEvent(chm::DropWarning,player,a,b,turn)) announceActivation(player,a,b);
@@ -891,6 +892,24 @@ int getDetail(lua_State* L)
     }
     lua_pushinteger(L,ChmPoolSG::Implemented(card) ? ChmPoolSG::Detail(player,card,fieldID) :
                       ChmConcept::Implemented(card) ? ChmConcept::Detail(player,card,fieldID) : ChmSpecials::Detail(player,card,fieldID));
+    return 1;
+}
+
+// Everyone sees which units Iron Curtain protects. Units marked before activation stay with their owner.
+int getIronCurtain(lua_State* L)
+{
+    const int player=luaL_checkint(L,1);
+    lua_createtable(L,0,2);
+    std::vector<int> marked,shielded;
+    if(isMajor(player)) ChmConcept::IronCurtain(player,marked,shielded);
+    if(player!=GC.getGame().getActivePlayer()) marked.clear();
+    const std::vector<int>* lists[]={&marked,&shielded};
+    const char* names[]={"marked","shielded"};
+    for(int k=0;k<2;++k) {
+        lua_createtable(L,(int)lists[k]->size(),0);
+        for(size_t i=0;i<lists[k]->size();++i) {lua_pushinteger(L,(*lists[k])[i]);lua_rawseti(L,-2,(int)i+1);}
+        lua_setfield(L,-2,names[k]);
+    }
     return 1;
 }
 

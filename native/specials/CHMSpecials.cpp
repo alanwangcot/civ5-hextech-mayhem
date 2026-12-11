@@ -338,6 +338,7 @@ namespace ChmSpecials
             }
             if(unit->isEmbarked()) unit->disembark(unit->plot());
             unit->setXY(dest->getX(),dest->getY(),false,true,false);
+            ChmEffects::ReportUnit(*unit,Airlift);
         }
     }
     void Pick(CvPlayer& p,Owned& c)

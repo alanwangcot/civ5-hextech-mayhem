@@ -173,6 +173,7 @@ namespace ChmUnits
             u->setLevel(f.level);u->setExperience(f.xp);
             for(size_t j=0;j<f.promotions.size();++j)u->setHasPromotion((PromotionTypes)f.promotions[j],true);
             u->testPromotionReady();u->finishMoves();--revive->charges;queue.erase(queue.begin()+i);
+            ChmEffects::ReportUnit(*u,Revival);
         }
     }
 
@@ -374,7 +375,8 @@ namespace ChmUnits
             melee->setExperience(u->getExperience());melee->testPromotionReady();melee->setDamage(u->getDamage(),NO_PLAYER,0.0f,NULL,true);
             melee->setMoves(std::max(0,melee->maxMoves()-spent));melee->CopyChmAttackCount(*u);
             ChmConcept::Upgrade(*u,*melee);
-            u->kill(false);item.usedTargets.push_back(melee->GetID());break;
+            u->kill(false);item.usedTargets.push_back(melee->GetID());
+            ChmEffects::ReportUnit(*melee,item.card);break;
         }
         case Experience: {
             u->changeExperience(value(item,"Experience")); u->testPromotionReady();
@@ -387,7 +389,10 @@ namespace ChmUnits
                     nearest=other;distance=d;
                 }
             }
-            if(nearest) {nearest->changeExperience(value(item,"Experience")*value(item,"SharePercent")/100);nearest->testPromotionReady();}
+            if(nearest) {
+                nearest->changeExperience(value(item,"Experience")*value(item,"SharePercent")/100);nearest->testPromotionReady();
+                ChmEffects::ReportUnit(*nearest,item.card);
+            }
             break;
         }
         case Copy: {
@@ -395,6 +400,7 @@ namespace ChmUnits
             CvUnit* copy=player.initUnit(u->getUnitType(),to->getX(),to->getY(),NO_UNITAI,NO_DIRECTION,true);
             if(!copy) return false;
             copy->setExperience(0);copy->finishMoves();item.usedTargets.push_back(u->getUnitInfo().GetUnitClassType());
+            ChmEffects::ReportUnit(*copy,item.card);
             ChmEffects::ReportReward(player,item.card,ChmEffects::RewardUnit,1,copy->getUnitType());
             break;
         }

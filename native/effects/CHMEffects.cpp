@@ -276,6 +276,7 @@ namespace ChmEffects
         if (grant.promotion != NO_PROMOTION)
             unit->setHasPromotion((PromotionTypes)grant.promotion, true);
         if (!trade) unit->finishMoves();
+        ReportUnit(*unit, grant.sourceCard);
         if (unit->getUnitInfo().IsFoundReligion())
         {
             ReligionTypes religion = player.GetReligions()->GetReligionCreatedByPlayer();

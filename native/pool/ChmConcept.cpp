@@ -44,6 +44,12 @@ bool Shield(const CvUnit& u) {
     Owned* item=held(u.getOwner(),664);
     return item && item->lastTurn>=0 && turn()<item->lastTurn+3 && contains(item->usedTargets,u.GetID());
 }
+void IronCurtain(int player,std::vector<int>& marked,std::vector<int>& shielded) {
+    Owned* item=held(player,664);
+    if(!item) return;
+    for(std::map<int,int>::const_iterator it=item->cityCredits.begin();it!=item->cityCredits.end();++it) marked.push_back(it->first);
+    if(item->lastTurn>=0 && turn()<item->lastTurn+3) shielded=item->usedTargets;
+}
 // G77: the protection lasts 5 Quick turns. The ability is ready again 20 Quick turns after it ends.
 static int duelTurns() {return ChmEffects::SpeedAmount(5);}
 int DuelCooldown(const Owned& item) {
@@ -208,7 +214,10 @@ bool Use(CvPlayer& p,Owned& item,int target,int option) {
     item.target=target;item.lastTurn=turn();
     if(c==664) {
         item.usedTargets.clear();
-        for(std::map<int,int>::const_iterator it=item.cityCredits.begin();it!=item.cityCredits.end();++it) item.usedTargets.push_back(it->first);
+        for(std::map<int,int>::const_iterator it=item.cityCredits.begin();it!=item.cityCredits.end();++it) {
+            item.usedTargets.push_back(it->first);
+            if(CvUnit* u=p.getUnit(it->first)) ChmEffects::ReportUnit(*u,c);
+        }
         item.cityCredits.clear();
     } else if(c==670) {return GC.getGame().GetChmEngine().removeCard(GET_PLAYER((PlayerTypes)target),option,item.stage+1);}
     else if(c==268) {
@@ -216,7 +225,10 @@ bool Use(CvPlayer& p,Owned& item,int target,int option) {
         CvPlayer& minor=GET_PLAYER((PlayerTypes)target);std::vector<int> ids;int i;
         for(CvUnit* u=minor.firstUnit(&i);u;u=minor.nextUnit(&i)) if(army(*u)) ids.push_back(u->GetID());
         p.GetTreasury()->ChangeGold(-price);
-        for(size_t n=0;n<ids.size();++n) {CvUnit* old=minor.getUnit(ids[n]);CvUnit* u=convert(*old,p,old->getUnitType());if(u)item.usedTargets.push_back(u->GetID());}
+        for(size_t n=0;n<ids.size();++n) {
+            CvUnit* old=minor.getUnit(ids[n]);CvUnit* u=convert(*old,p,old->getUnitType());
+            if(u) {item.usedTargets.push_back(u->GetID());ChmEffects::ReportUnit(*u,c);}
+        }
     }
     return true;
 }

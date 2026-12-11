@@ -678,8 +678,8 @@ namespace ChmCities
         }
     }
 
-    // P22: Swordsmen already owned become Legions, keeping experience and promotions.
-    static void legions(CvPlayer& p)
+    // P22: Swordsmen already owned become Legions, keeping experience and promotions. Each Legion is shown on the map.
+    static void legions(CvPlayer& p,int card)
     {
         const UnitTypes legion=(UnitTypes)GC.getInfoTypeForString("UNIT_ROMAN_LEGION");
         const int sword=GC.getInfoTypeForString("UNITCLASS_SWORDSMAN");
@@ -692,6 +692,7 @@ namespace ChmCities
             if(!replacement) continue;
             replacement->convert(old[i],true);
             old[i]->kill(true);
+            ChmEffects::ReportUnit(*replacement,card);
         }
     }
 
@@ -706,7 +707,7 @@ namespace ChmCities
         case FastMines: c.charges=val(c,"Builds"); break;
         case SplitCredit: c.charges=val(c,"Cities"); break;
         case Barracks: case Basics: c.charges=1; break;
-        case Rome: c.charges=val(c,"Selections"); legions(p); break;
+        case Rome: c.charges=val(c,"Selections"); legions(p,c.card); break;
         case Arsenal: p.ChangeNumFreePolicies(val(c,"FreePolicies")); break;
         case Pandora: c.aux=prize; c.charges=1; break;
         case Scientist:

@@ -13,6 +13,7 @@ local tierKeys = {"SILVER", "GOLD", "PRISMATIC"}
 local stages = {"R1","R2","R3","R4","R5","R6","R7","R8"}
 local infantryCards = {[40]=true,[49]=true,[63]=true,[75]=true,[79]=true,[84]=true}
 local currentTab, actionCard, mapCard = "draft", nil, nil
+local openTargets, updateCurtain
 local overWorld=true
 local actor, shownRound, shownTurn = -1, 0, -1
 local confirmRemoval
@@ -213,6 +214,7 @@ GameEvents.ChmAugmentActivated.Add(function(player,card,index)
     local message=card==322 and ui("CAMP_PLACED",tr(civ.ShortDescription),name(card),x,y)
         or ui("AUGMENT_ACTIVATED",tr(civ.ShortDescription),name(card))
     notifyPlayer(recipient,message,message,x,y)
+    if card==664 then updateCurtain() end
 end)
 -- Players rarely read grid coordinates, so a unit is placed by its nearest city.
 local function unitLabel(unit)
@@ -239,18 +241,61 @@ local function ownUnits(p)
     return list,selected
 end
 -- Map picks outline tiles in a highlight style no stock screen uses, so clearing it touches only ours.
+-- Iron Curtain's units share the style, so leaving a pick repaints them.
 local mapStyle="TempBorder"
-local mapColors={candidate=Vector4(0.42,0.86,0.8,1),valid=Vector4(1,0.84,0.38,1),invalid=Vector4(0.95,0.3,0.24,1)}
-local candidates,hovered,mapBack={},nil,nil
+local mapColors={candidate=Vector4(0.42,0.86,0.8,1),valid=Vector4(1,0.84,0.38,1),invalid=Vector4(0.95,0.3,0.24,1),
+    marked=Vector4(0.6,0.66,0.76,1),shielded=Vector4(0.86,0.93,1,1)}
+-- candidates: the tiles a pick may choose; in a unit pick, the units there that may be chosen.
+local candidates,hovered,hoverColor,rowHover,mapBack,mapUnits={},nil,nil,nil,nil,false
+local curtain,curtainUnits={},{}
 local function mapOption(card) return card==88 and -1 or 0 end
-local function outline(index,color)
+-- The tile under the cursor wins, then a hovered unit row, a pick's candidates and Iron Curtain.
+local function outline(index)
     local tile=Map.GetPlotByIndex(index)
+    local color=index==hovered and hoverColor or index==rowHover and mapColors.valid
+        or candidates[index] and mapColors.candidate or curtain[index]
     Events.SerialEventHexHighlight(ToHexFromGrid(Vector2(tile:GetX(),tile:GetY())),color~=nil,color or mapColors.valid,mapStyle)
 end
 local function leaveMap()
-    if mapCard then Events.ClearHexHighlightStyle(mapStyle) end
-    mapCard,mapBack,candidates,hovered=nil,nil,{},nil
+    local repaint=mapCard or rowHover
+    if repaint then Events.ClearHexHighlightStyle(mapStyle) end
+    mapCard,mapBack,candidates,hovered,rowHover,mapUnits=nil,nil,{},nil,nil,false
+    if repaint then for index in pairs(curtain) do outline(index) end end
     Controls.MapMode:SetHide(true)
+end
+-- Iron Curtain's protected units are outlined for everyone who can see them. Units marked for
+-- the next activation are outlined for their owner alone.
+updateCurtain=function()
+    local shown,tracked={},{}
+    local me=Game.GetActivePlayer()
+    local team=me>=0 and Players[me]:GetTeam()
+    for id=0,GameDefines.MAX_MAJOR_CIVS-1 do
+        local p=Players[id]
+        if team and p:IsAlive() then
+            local lists=Game.ChmGetIronCurtain(id)
+            tracked[id]={}
+            for _,kind in ipairs({"marked","shielded"}) do
+                for _,unitID in ipairs(lists[kind]) do
+                    tracked[id][unitID]=true
+                    local unit=p:GetUnitByID(unitID)
+                    local tile=unit and unit:GetPlot()
+                    if tile and tile:IsVisible(team,false) and not unit:IsInvisible(team,false) then
+                        shown[tile:GetPlotIndex()]=mapColors[kind]
+                    end
+                end
+            end
+        end
+    end
+    local old=curtain
+    curtain,curtainUnits=shown,tracked
+    for index in pairs(old) do if not shown[index] then outline(index) end end
+    for index in pairs(shown) do outline(index) end
+end
+local function setRowHover(index)
+    local old=rowHover
+    rowHover=index
+    if old then outline(old) end
+    if index then outline(index) end
 end
 local function setMapHint(text)
     Controls.MapHint:SetText(text)
@@ -263,10 +308,11 @@ local function hide()
     notice=nil
     Controls.WonderTracker:SetHide(#wonderRaces==0)
 end
+local unitFilter
 local function show(tab)
     if not Game.ChmGetDraft then return end
     leaveMap()
-    currentTab, actionCard = tab, nil
+    currentTab, actionCard, unitFilter = tab, nil, nil
     notice=nil
     Controls.WonderTracker:SetHide(#wonderRaces==0)
     Controls.Shade:SetHide(false)
@@ -284,6 +330,29 @@ local plotTargets = {[5]=true,[29]=true,[322]=true}
 -- Picks whose tiles sit within this range of your cities are outlined up front. For picks anywhere
 -- on the map (a beacon, a drop zone) the tile under the cursor alone shows whether it can be chosen.
 local nearbyPicks = {[5]=3,[486]=3,[506]=4}
+-- Your units this action can target, by tile, in ownUnits order.
+local function pickableUnits(card)
+    local found={}
+    for _,unit in ipairs((ownUnits(Players[actor]))) do
+        local id,ok=unit:GetID(),false
+        if card==75 then
+            for city in Players[actor]:Cities() do ok=ok or Game.ChmCanUse(card,id,city:GetID()) end
+        else ok=Game.ChmCanUse(card,id,0) end
+        if ok then
+            local index=unit:GetPlot():GetPlotIndex()
+            found[index]=found[index] or {}
+            table.insert(found[index],id)
+        end
+    end
+    return found
+end
+-- On a shared tile the selected unit comes first, then a military unit.
+local function unitOnTile(ids)
+    local head=UI.GetHeadSelectedUnit()
+    for _,id in ipairs(ids) do if head and head:GetOwner()==actor and head:GetID()==id then return id end end
+    for _,id in ipairs(ids) do if Players[actor]:GetUnitByID(id):IsCombatUnit() then return id end end
+    return ids[1]
+end
 -- fromList: the pick was started from a target list, so cancelling returns to that list.
 local function mapPick(card,fromList)
     leaveMap()
@@ -296,6 +365,12 @@ local function mapPick(card,fromList)
     Controls.MapEmblem:SetTextureOffsetVal((family%4)*32,math.floor(family/4)*32)
     Controls.MapTitle:SetText(CHMActions.Label(card).."  ·  "..name(card))
     setMapHint(CHMActions.MapHint(card))
+    if CHMActions.UnitPick[card] then
+        mapUnits=true
+        candidates=pickableUnits(card)
+        for index in pairs(candidates) do outline(index) end
+        return
+    end
     local range=nearbyPicks[card]
     if not range then return end
     for city in Players[actor]:Cities() do
@@ -305,7 +380,7 @@ local function mapPick(card,fromList)
             local index=tile and tile:GetPlotIndex()
             if index and not candidates[index] and Game.ChmCanUse(card,index,mapOption(card)) then
                 candidates[index]=true
-                outline(index,mapColors.candidate)
+                outline(index)
             end
         end end
     end
@@ -344,10 +419,11 @@ local function waitingElsewhere(card)
     for _,e in ipairs(ownedEvents()) do if e.card~=card and manualAction(e.card) then return true end end
     return false
 end
-local function openTargets(card)
+-- unit: list only this unit's rows, after it was clicked on the map.
+openTargets=function(card,unit)
     confirmRemoval=nil
     leaveMap()
-    currentTab,actionCard="targets",card
+    currentTab,actionCard,unitFilter="targets",card,unit
     notice=nil
     if Game.ChmCanAct() and not pending and
        ((card==88 and not markedDrop(card)) or card==29 or card==322 or (card==5 and Players[actor]:GetNumCities()>0)) then
@@ -382,6 +458,9 @@ local function addTarget(lead,body,callback,tip,info)
     view.TargetRow:SetDisabled(not callback or pending~=nil)
     view.TargetRow:SetToolTipString(tip or (callback and CHMActions.Hint(actionCard,detail.step) or detail.help) or "")
     view.TargetRow:RegisterCallback(Mouse.eLClick,callback or function() end)
+    local unitTile=detail.unit and detail.unit:GetPlot():GetPlotIndex()
+    view.TargetRow:RegisterCallback(Mouse.eMouseEnter,function() setRowHover(unitTile) end)
+    view.TargetRow:RegisterCallback(Mouse.eMouseExit,function() setRowHover(nil) end)
     view.TargetCopy:CalculateSize()
     local height=math.max(84,view.TargetCopy:GetSizeY()+18)
     view.TargetRow:SetSizeY(height)
@@ -425,7 +504,10 @@ local function addRow(lead,body,callback,tip,card,key)
     row.Row:SetToolTipString(tip or "")
     row.Row:RegisterCallback(Mouse.eLClick, callback or function() end)
 end
-local function use(card,target,option,label,step)
+-- Your action's unit, as its effect reports it; selected once the action is confirmed.
+local focusUnit
+-- plot: the tile clicked for a map pick.
+local function use(card,target,option,label,step,plot)
     if pending then return end
     if not Game.ChmCanUse(card,target,option) then
         draw()
@@ -433,7 +515,8 @@ local function use(card,target,option,label,step)
         return
     end
     local revision=Game.ChmGetUseRevision(actor)
-    pending={player=actor,command=USE,a=card,b=target,c=option,d=revision,label=label,step=step or CHMActions.Step(card,target,option)}
+    pending={player=actor,command=USE,a=card,b=target,c=option,d=revision,label=label,step=step or CHMActions.Step(card,target,option),plot=plot}
+    focusUnit=nil
     if card==4 and not label then
         local unit=Players[actor]:GetUnitByID(target)
         pending.label=unitLabel(unit)
@@ -752,6 +835,9 @@ local function drawTargets(card)
             end,CHMActions.Hint(card,step),detail)
         end
     end
+    if CHMActions.UnitPick[card] and not unitFilter and next(pickableUnits(card)) then
+        addTarget(CHMActions.Label(card,phase),CHMActions.UnitMapRow(),function() mapPick(card,true) end,CHMActions.MapHint(card))
+    end
     if CHMPoolSGActions.Has(card) then
         return CHMPoolSGActions.Draw(card,actor,addTarget,use,function(c) mapPick(c,true) end)
     end
@@ -765,7 +851,7 @@ local function drawTargets(card)
     elseif card==664 then
         local list,selected=ownUnits(p)
         for _,unit in ipairs(list) do
-            choice(unitLabel(unit),unit:GetID(),0,{help=unit:GetID()==selected and ui("SELECTED_ON_MAP") or nil})
+            choice(unitLabel(unit),unit:GetID(),0,{help=unit:GetID()==selected and ui("SELECTED_ON_MAP") or nil,unit=unit})
         end
         choice(CHMActions.Label(card,"activateShield"),-1,1)
     elseif card==268 then
@@ -806,13 +892,15 @@ local function drawTargets(card)
             local icon=GameInfo.Units[unit:GetUnitType()]
             local here=id==selected and ui("SELECTED_ON_MAP") or nil
             if card==75 then
-                for city in p:Cities() do
-                    choice(unitLabel(unit).."  →  "..city:GetName(),id,city:GetID(),{icon=icon,help=here})
+                if not unitFilter or id==unitFilter then
+                    for city in p:Cities() do
+                        choice(unitLabel(unit).."  →  "..city:GetName(),id,city:GetID(),{icon=icon,help=here,unit=unit})
+                    end
                 end
             elseif card==4 then
                 local moves=unit:MaxMoves()/GameDefines.MOVE_DENOMINATOR
-                choice(unitLabel(unit),id,0,{icon=icon,help=here,compare=ui("BOOT_STATS",moves,moves+1,unit:VisibilityRange(),unit:VisibilityRange()+1)})
-            else choice(unitLabel(unit),id,0,{icon=icon,help=here}) end
+                choice(unitLabel(unit),id,0,{icon=icon,help=here,unit=unit,compare=ui("BOOT_STATS",moves,moves+1,unit:VisibilityRange(),unit:VisibilityRange()+1)})
+            else choice(unitLabel(unit),id,0,{icon=icon,help=here,unit=unit}) end
         end
     elseif card==71 then
         for city in p:Cities() do
@@ -1036,6 +1124,7 @@ local function onDirty()
     refreshWonderTracker()
     if id<0 then hide();return end
     updateAirdrops()
+    updateCurtain()
     if actor~=id then actor=id;shownRound=0;shownTurn=-1;pending=nil;hide() end
     updateLauncher()
     local draft=Game.ChmGetDraft(id)
@@ -1046,10 +1135,33 @@ local function onDirty()
     end
     draw()
 end
+-- Effects report each of your units they choose, create or move: the tile flashes as for a unit
+-- waiting for orders and the augment's name rises over it. Several on one tile rise in turn.
+local popups={}
+GameEvents.ChmUnitAffected.Add(function(player,card,id)
+    local tile=Players[player]:GetUnitByID(id):GetPlot()
+    local index=tile:GetPlotIndex()
+    local hex=ToHexFromGrid(Vector2(tile:GetX(),tile:GetY()))
+    Events.GameplayFX(hex.x,hex.y,-1)
+    local info=CHMCardCatalog[card]
+    local text=info and tierColors[info.tier+1]..name(card).."[ENDCOLOR]" or tr("TXT_KEY_CHM_TITLE")
+    if pending and pending.command==USE and pending.player==player and pending.a==card then
+        text=text.."  ·  "..CHMActions.Label(card,pending.step)
+        if pending.b>=0 and (not focusUnit or id==pending.b) then focusUnit=id end
+    end
+    Events.AddPopupTextEvent(HexToWorld(hex),text,(popups[index] or 0)*0.5)
+    popups[index]=(popups[index] or 0)+1
+end)
+Events.SerialEventUnitSetXY.Add(function(x,y,player,id)
+    if not Game.ChmGetDraft then return end
+    if player==Game.GetActivePlayer() or (curtainUnits[player] and curtainUnits[player][id]) then updateCurtain() end
+end)
 GameEvents.ChmCommandResult.Add(function(player,command,a,b,c,d,accepted)
     local sent=pending
     if not sent or sent.player~=player or sent.command~=command or sent.a~=a or sent.b~=b or sent.c~=c or sent.d~=d then return end
     pending=nil
+    local focus=focusUnit
+    focusUnit=nil
     if player~=Game.GetActivePlayer() then return end
     updateLauncher()
     local visible=not Controls.Shade:IsHidden()
@@ -1087,7 +1199,17 @@ GameEvents.ChmCommandResult.Add(function(player,command,a,b,c,d,accepted)
             Events.AudioPlay2DSound("AS2D_CHM_REROLL")
         end
     else
-        if mapCard==a then hide() end
+        updateCurtain()
+        -- Select the unit; move the camera unless it is on the tile you clicked.
+        local unit=focus and Players[player]:GetUnitByID(focus)
+        if unit then
+            UI.SelectUnit(unit)
+            if unit:GetPlot():GetPlotIndex()~=sent.plot then UI.LookAt(unit:GetPlot(),0) end
+        end
+        -- A unit pick stays on the map while the action has uses and units left to choose.
+        if mapCard==a and mapUnits and Game.ChmGetRemaining(player,a)>0 then
+            if next(pickableUnits(a)) then mapPick(a,true) else openTargets(a) end
+        elseif mapCard==a then hide() end
         if visible and currentTab=="targets" and actionCard==a then
             if a~=43 and a~=47 and Game.ChmGetRemaining(player,a)>0 then showAvailableTargets(a)
             elseif waitingElsewhere(a) then show("owned")
@@ -1116,9 +1238,14 @@ Events.SerialEventMouseOverHex.Add(function(x,y)
     local tile=Map.GetPlot(x,y)
     local index=tile and tile:GetPlotIndex()
     if index==hovered then return end
-    if hovered then outline(hovered,candidates[hovered] and mapColors.candidate or nil) end
+    local old=hovered
     hovered=index
-    if index then outline(index,Game.ChmCanUse(mapCard,index,mapOption(mapCard)) and mapColors.valid or mapColors.invalid) end
+    if old then outline(old) end
+    if not index then return end
+    local valid
+    if mapUnits then valid=candidates[index]~=nil else valid=Game.ChmCanUse(mapCard,index,mapOption(mapCard)) end
+    hoverColor=valid and mapColors.valid or mapColors.invalid
+    outline(index)
 end)
 Controls.Launcher:RegisterCallback(Mouse.eLClick,togglePanel)
 Controls.LedgerTab:RegisterCallback(Mouse.eLClick,function() show("ledger") end)
@@ -1230,7 +1357,16 @@ ContextPtr:SetInputHandler(function(msg,key)
     elseif mapCard and overWorld and msg==MouseEvents.LButtonUp then
         if pending then return true end
         local tile=Map.GetPlot(UI.GetMouseOverHex())
-        if tile then
+        local ids=tile and mapUnits and candidates[tile:GetPlotIndex()]
+        if ids and mapCard==75 then
+            openTargets(75,unitOnTile(ids))
+        elseif ids then
+            local id=unitOnTile(ids)
+            setMapHint(ui("SENDING"))
+            use(mapCard,id,0,unitLabel(Players[actor]:GetUnitByID(id)),nil,tile:GetPlotIndex())
+        elseif tile and mapUnits then
+            setMapHint(CHMActions.InvalidUnit().."  "..CHMActions.MapHint(mapCard))
+        elseif tile then
             local t,o=tile:GetPlotIndex(),mapOption(mapCard)
             if Game.ChmCanUse(mapCard,t,o) then
                 setMapHint(ui("SENDING"))
@@ -1270,5 +1406,8 @@ GameEvents.ChmPickRequired.Add(function(id)
         draw()
     end
 end)
-ContextPtr:SetUpdate(stepDraftLocks)
+ContextPtr:SetUpdate(function(delta)
+    if next(popups) then popups={} end
+    stepDraftLocks(delta)
+end)
 onDirty()

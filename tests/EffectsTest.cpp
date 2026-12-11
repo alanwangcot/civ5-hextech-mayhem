@@ -417,6 +417,7 @@ static void barbarianCamp() {
     }
 }
 
+extern std::vector<std::pair<int,int> > reportedUnits;
 static void airlift() {
     reset();
     CvPlayer& p=players[0];
@@ -507,7 +508,11 @@ static void airlift() {
     for(int x=1;x<=5;++x) p.initUnit(1000,x,0,0,0,true);
     for(int x=8;x<=12;++x) GC.map.plots[x].owner=1;
     teams[0].wars.insert(1);teams[1].wars.insert(0);
-    assert(Use(p,88,10,-1));GC.game.turn+=2;OnTurnStart(p);
+    assert(Use(p,88,10,-1));reportedUnits.clear();GC.game.turn+=2;OnTurnStart(p);
+    // Each unit that lands is reported to its owner's panel.
+    std::set<int> reported;
+    for(size_t i=0;i<reportedUnits.size();++i) if(reportedUnits[i].first==88) reported.insert(reportedUnits[i].second);
+    assert(reportedUnits.size()==5 && reported==std::set<int>({1,2,3,4,5}));
     std::set<int> arrived;
     for(int id=1;id<=5;++id) {
         const CvUnit* u=p.getUnit(id);
@@ -609,6 +614,7 @@ static void eightRoundRewards() {
     ChmUnits::OnTurn(p);
     auto* revived=p.getUnit(p.nextID-1);
     assert(revived->plot()==colony.plot() && revived->getDamage()==0);
+    assert(reportedUnits.back()==std::make_pair(74,revived->GetID()));
 }
 #if __has_include("StagedRewardThresholds.inc")
 #include "StagedRewardThresholds.inc"

@@ -88,6 +88,7 @@ namespace ChmLua
     int getUseRevision(lua_State* L);
     int getInfantry(lua_State* L);
     int getDetail(lua_State* L);
+    int getIronCurtain(lua_State* L);
     int getWonderRaces(lua_State* L);
     int getRemaining(lua_State* L);
     int getPendingGrants(lua_State* L);

@@ -429,6 +429,7 @@ static void constructionAndSupply() {
     pick(p, 82, 1);
     CvUnit& converted=p.units.at(p.nextID-1);
     assert(sword->isDelayedDeath() && converted.type==legion && converted.xp==12);
+    assert(reportedUnits.back()==std::make_pair(82,converted.GetID())); // The Legion is shown on the map.
     assert(ChmSpecials::ReplaceUnit(p,swordsman)==legion && ChmSpecials::ReplaceUnit(players[1],swordsman)==swordsman);
     cap.buildings.real[market] = 1;
     assert(Use(p, 82, -1, market) && !Use(p, 82, -1, market));

@@ -26,7 +26,7 @@ function A.Draw(card,actor,addTarget,use,mapPick)
  if card==482 then
   for u in p:Units() do
    local name=Locale.ConvertTextKey(u:GetNameKey()).." ("..tostring(u:GetCurrHitPoints()).." HP)"
-   row(u:GetID(),0,name,{icon=GameInfo.Units[u:GetUnitType()]})
+   row(u:GetID(),0,name,{icon=GameInfo.Units[u:GetUnitType()],unit=u})
   end
  elseif card==486 or card==506 then
   if p:GetNumCities()>0 and Game.ChmGetRemaining(actor,card)>0 then

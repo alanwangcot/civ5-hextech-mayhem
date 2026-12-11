@@ -123,6 +123,7 @@ void ResolveHunters(CvPlayer& player) {
             CvUnit* recruit=player.initUnit((UnitTypes)item->target,tile->getX(),tile->getY(),NO_UNITAI,NO_DIRECTION,true);
             if(!recruit) break;
             recruit->finishMoves();
+            ChmEffects::ReportUnit(*recruit,card);
             if(card==49) {
                 recruit->changeExperience(value(*item,"Experience"));
                 recruit->testPromotionReady();

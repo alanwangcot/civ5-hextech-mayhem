@@ -14,6 +14,9 @@ void ChmEffects::ReportReward(const CvPlayer&,int card,RewardKind kind,int amoun
     }
 }
 
+std::vector<std::pair<int,int> > reportedUnits;
+void ChmEffects::ReportUnit(const CvUnit& unit,int card) {reportedUnits.push_back(std::make_pair(card,unit.GetID()));}
+
 // The fixture's fixed roll stands in for each holder's own CHM stream.
 int ChmEffects::Random(int,int exclusive,const char* label) {
     return GC.getGame().getJonRandNum(exclusive,label);

@@ -167,6 +167,7 @@ public:
     }
     std::vector<std::vector<int> > receipts;
     std::vector<std::vector<int> > activationNotices;
+    std::vector<std::vector<int> > chosenUnits;
     int getGameTurn() const {return turn;}
     int getTurnSlice() const {return 0;}
     ChmEngine& GetChmEngine() {return chm;}

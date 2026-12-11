@@ -4,6 +4,7 @@
 #include <vector>
 
 class CvPlayer;
+class CvUnit;
 class CvCity;
 class CvPlot;
 class FDataStream;
@@ -55,6 +56,10 @@ namespace ChmEffects
     int Value(int cardID, const char* name, int stage);
     enum RewardKind { RewardUnit, RewardGold };
     void ReportReward(const CvPlayer& player, int card, RewardKind kind, int amount, int unit = -1);
+    // Tells the owner's panel that card chose, created or moved this unit, so the map can show it.
+    void ReportUnit(const CvUnit& unit, int card);
+    // An accepted action that targets one of the player's own units reports that unit.
+    void ReportChosenUnit(CvPlayer& player, int card, int target, int option);
     // A card effect's random choice for its holder, from that seat's saved stream.
     int Random(int player, int exclusive, const char* label);
     void OnPicked(CvPlayer& player, int cardID, int stage, int prize);

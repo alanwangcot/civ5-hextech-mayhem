@@ -101,7 +101,7 @@ def run(args, temp):
     guard=next(line.strip() for line in unit.splitlines() if "restoreHealthState" in line and "ChmConcept::Duel" in line)
     concept=(ROOT/"native/pool/ChmConcept.cpp").read_text(encoding="utf-8")
     funcs=[]
-    for sig in ("bool Window(", "bool Shield(","static int duelTurns(","bool Duel(","void Upgrade("):
+    for sig in ("bool Window(", "bool Shield(","void IronCurtain(","static int duelTurns(","bool Duel(","void Upgrade("):
         start=concept.index(sig)
         funcs.append(concept[start:concept.index("\n}",start)+2])
     (temp/"Protection.inc").write_text("namespace ChmConcept {\n"+"\n".join(funcs)+"\n}\n"+

@@ -18,6 +18,8 @@ namespace ChmConcept {
     bool DeityBonus(int player);
     bool WarProduction(int player);
     bool Shield(const CvUnit&);
+    // Iron Curtain: units marked for the next activation, and units protected now.
+    void IronCurtain(int player,std::vector<int>& marked,std::vector<int>& shielded);
     bool Duel(int player,int attacker);
     int DuelCooldown(const ChmEffects::Owned&);
     int Detail(int player,int card,int field);

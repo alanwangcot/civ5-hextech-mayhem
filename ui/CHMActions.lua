@@ -42,6 +42,8 @@ local steps={
 steps.keep={L("Keep assignment","維持原派駐"),L("Cancel the queued move and keep the current city.","取消預約改派，由目前的城市繼續接手。")}
 
 CHMActions={}
+-- Actions on one of your own units. The unit can also be clicked on the map.
+CHMActions.UnitPick={[4]=true,[10]=true,[15]=true,[28]=true,[40]=true,[68]=true,[75]=true,[482]=true,[664]=true}
 local function entry(card,step) return steps[step] or actions[card] end
 function CHMActions.Label(card,step)
     if CHMPoolSGActions and CHMPoolSGActions.Has(card) then return CHMPoolSGActions.Label(card) end
@@ -62,11 +64,15 @@ function CHMActions.Completed(card,targetLabel,step)
     return L("Completed · ","已完成 · ")..text..(targetLabel and targetLabel~="" and " · "..targetLabel or "")
 end
 function CHMActions.InvalidTile() return L("That tile cannot be chosen.","此地塊無法選取。") end
+function CHMActions.InvalidUnit() return L("No unit on that tile can be chosen.","該地塊沒有可選的部隊。") end
+function CHMActions.UnitMapRow() return L("Select a unit on the map","在地圖上點選部隊") end
 function CHMActions.CurrentStep(card,actor)
     if card==77 then return (Game.ChmGetDetail(actor,77,0)<0 or Game.ChmGetDetail(actor,77,1)>=0) and "firstCity" or "secondCity" end
     if card==43 and Game.ChmGetDetail(actor,card,0)>=0 then return "reassign" end
 end
 function CHMActions.MapHint(card)
+    if card==75 then return L("Units that can transfer are outlined. Click one, then choose its destination city.","可調動的部隊已加上外框。點選部隊後，再選擇目的城市。") end
+    if CHMActions.UnitPick[card] then return L("Units you can choose are outlined. ","可選的部隊已加上外框。")..CHMActions.Hint(card) end
     if CHMPoolSGActions and CHMPoolSGActions.Has(card) then return CHMPoolSGActions.Hint(card) end
     if card==322 then return CHMActions.Hint(card) end
     local text

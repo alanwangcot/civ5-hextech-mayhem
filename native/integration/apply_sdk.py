@@ -96,7 +96,7 @@ def apply(source_root, stage_root):
         "ChmGetBuildID": "getBuildID", "ChmGetPlayerLabel": "getPlayerLabel", "ChmGetRoundTurns": "getRoundTurns",
         "ChmGetDraft": "getDraft", "ChmGetHistory": "getHistory",
         "ChmGetUseRevision": "getUseRevision", "ChmGetRemaining": "getRemaining", "ChmGetInfantry": "getInfantry",
-        "ChmGetWonderRaces":"getWonderRaces", "ChmGetDetail": "getDetail", "ChmGetPreview": "getPreview",
+        "ChmGetWonderRaces":"getWonderRaces", "ChmGetDetail": "getDetail", "ChmGetIronCurtain": "getIronCurtain", "ChmGetPreview": "getPreview",
         "ChmGetPendingGrants": "getPendingGrants",
         "ChmCanUse": "canUse", "ChmCanAct": "canAct", "ChmSubmitPick": "submitPick",
         "ChmSubmitReroll": "submitReroll", "ChmSubmitUse": "submitUse",

@@ -242,11 +242,11 @@ namespace ChmPrismatic
         Refresh(p);p.updateYield();
         if(c.card==Caravan || c.card==Silk || c.card==Bread) p.GetTrade()->UpdateTradeConnectionValues();
     }
-    static bool spawnAt(CvPlayer& p,CvCity& c,UnitTypes type,CvUnit*& unit) {
+    static bool spawnAt(CvPlayer& p,int card,CvCity& c,UnitTypes type,CvUnit*& unit) {
         CvPlot* where=ChmEffects::FindGrantPlot(p,type,&c);
         if(!where) return false;
         unit=p.initUnit(type,where->getX(),where->getY(),NO_UNITAI,NO_DIRECTION,true);
-        if(unit) unit->finishMoves();
+        if(unit) {unit->finishMoves();ChmEffects::ReportUnit(*unit,card);}
         return unit!=NULL;
     }
     void Refresh(CvPlayer& p) {
@@ -268,7 +268,7 @@ namespace ChmPrismatic
         Owned* c=held(p.GetID(),Wayfinding);
         if(c && c->aux && port) {
             CvUnit* unit=NULL;
-            if(spawnAt(p,*port,(UnitTypes)ChmEffects::CivilizationUnit(p,"UNITCLASS_SETTLER"),unit)) {
+            if(spawnAt(p,Wayfinding,*port,(UnitTypes)ChmEffects::CivilizationUnit(p,"UNITCLASS_SETTLER"),unit)) {
                 c->aux=0;
                 ChmEffects::ReportReward(p,Wayfinding,ChmEffects::RewardUnit,1,unit->getUnitType());
             }
@@ -295,7 +295,7 @@ namespace ChmPrismatic
             const int before=c->aux;
             const UnitTypes turtle=(UnitTypes)type("UNIT_KOREAN_TURTLE_SHIP");
             while(c->aux>0) {
-                CvUnit* ship=NULL;if(!spawnAt(p,*port,turtle,ship)) break;
+                CvUnit* ship=NULL;if(!spawnAt(p,Turtle,*port,turtle,ship)) break;
                 --c->aux;
                 ship->setHasPromotion((PromotionTypes)type("PROMOTION_TARGETING_1"),true);
                 ship->setHasPromotion((PromotionTypes)type("PROMOTION_TARGETING_2"),true);

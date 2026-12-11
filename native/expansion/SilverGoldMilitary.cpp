@@ -18,18 +18,18 @@ namespace ChmSilverGold {
         if(u && held(u->getOwner(),PrizeCrew) && coastalShip(*u))
             u->setHasPromotion((PromotionTypes)type("PROMOTION_BOARDING_PARTY_1"),true);
     }
-    static CvUnit* deploy(CvPlayer& p,int unit,const CvCity* origin=NULL) {
+    static CvUnit* deploy(CvPlayer& p,int card,int unit,const CvCity* origin=NULL) {
         if(unit==NO_UNIT) return NULL;
         CvPlot* pl=ChmEffects::FindGrantPlot(p,unit,origin);
         if(!pl) return NULL;
         CvUnit* u=p.initUnit((UnitTypes)unit,pl->getX(),pl->getY(),NO_UNITAI,NO_DIRECTION,true);
-        if(u) u->finishMoves();
+        if(u) {u->finishMoves();ChmEffects::ReportUnit(*u,card);}
         return u;
     }
     void militaryGrant(CvPlayer& p,Owned& c) {
         switch(c.card) {
         case Boats: {
-            CvUnit* boat=deploy(p,ChmEffects::CivilizationUnit(p,"UNITCLASS_WORKBOAT"),firstCity(p,true));
+            CvUnit* boat=deploy(p,c.card,ChmEffects::CivilizationUnit(p,"UNITCLASS_WORKBOAT"),firstCity(p,true));
             if(!boat) return;
             ChmEffects::ReportReward(p,c.card,ChmEffects::RewardUnit,1,boat->getUnitType());
             break;
@@ -39,7 +39,7 @@ namespace ChmSilverGold {
             // Two Triremes, each with one free promotion of the player's choice.
             const int trireme=ChmEffects::CivilizationUnit(p,"UNITCLASS_TRIREME");
             for(int i=0;i<2;++i) {
-                CvUnit* u=deploy(p,trireme,firstCity(p,true));
+                CvUnit* u=deploy(p,c.card,trireme,firstCity(p,true));
                 if(!u) break;
                 c.usedTargets.push_back(u->GetID());u->testPromotionReady();
             }
@@ -62,7 +62,7 @@ namespace ChmSilverGold {
         case Missionary:{
             ReligionTypes rel=p.getCapitalCity()->GetCityReligions()->GetReligiousMajority();
             if(rel<=RELIGION_PANTHEON) return;
-            CvUnit* u=deploy(p,ChmEffects::CivilizationUnit(p,"UNITCLASS_MISSIONARY"));if(!u) return;
+            CvUnit* u=deploy(p,c.card,ChmEffects::CivilizationUnit(p,"UNITCLASS_MISSIONARY"));if(!u) return;
             u->GetReligionData()->SetReligion(rel);u->GetReligionData()->SetReligiousStrength(u->getUnitInfo().GetReligiousStrength());
             u->GetReligionData()->SetSpreadsLeft(4);
             ChmEffects::ReportReward(p,c.card,ChmEffects::RewardUnit,1,u->getUnitType());

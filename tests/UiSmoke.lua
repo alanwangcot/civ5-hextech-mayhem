@@ -23,7 +23,10 @@ local function control(id)
     function c:SetToolTipString(value) assert(type(value)=="string");self.tip=value end
     function c:SetDisabled(value) self.disabled=value end
     function c:RegisterCallback(first,cb)
-        if cb and first==Mouse.eRClick then self.rclick=cb else self.click=cb or first end
+        if cb and first==Mouse.eRClick then self.rclick=cb
+        elseif cb and first==Mouse.eMouseEnter then self.enter=cb
+        elseif cb and first==Mouse.eMouseExit then self.exit=cb
+        else self.click=cb or first end
     end
     function c:SetInputHandler(cb) self.input=cb end
     function c:CalculateSize() end
@@ -90,7 +93,7 @@ local function assertSoundsDefined()
     for _,sound in ipairs(sounds) do assert(scripts:find("<ScriptID>"..sound.."</ScriptID>",1,true),sound) end
 end
 Events.AudioPlay2DSound.Add(function(sound) sounds[#sounds+1]=sound end)
-Mouse={eLClick=1,eRClick=2};Keys={VK_ESCAPE=27,H=72};KeyEvents={KeyDown=1,KeyUp=3};MouseEvents={LButtonUp=2}
+Mouse={eLClick=1,eRClick=2,eMouseEnter=3,eMouseExit=4};Keys={VK_ESCAPE=27,H=72};KeyEvents={KeyDown=1,KeyUp=3};MouseEvents={LButtonUp=2}
 UIManager={GetControl=function()return true end,GetShift=function()return true end}
 function IconHookup() return false end
 function CivIconHookup(id,_,crest) crest.player=id end
@@ -122,6 +125,7 @@ end
 function Vector2(x,y) return {x=x,y=y} end
 function Vector4(r,g,b,a) return {r,g,b,a} end
 function ToHexFromGrid(v) return v end
+function HexToWorld(hex) return {world=hex} end
 GameDefines={MAX_MAJOR_CIVS=2,MAX_CIV_PLAYERS=2,MOVE_DENOMINATOR=60}
 GameInfoTypes={UNITCLASS_WORKER=4,PROMOTION_CHM_TRAILBLAZER=12}
 local city={GetID=function() return 47 end,GetName=function()return "York" end,GetNumCityPlots=function()return 1 end,GetPopulation=function()return 6 end}
@@ -132,10 +136,10 @@ function city:CanBuyPlotAt(x,y) return x==10 and y==11 end
 function city:GetBuyPlotCost() return 60 end
 function city:GetProductionBuilding() return 1 end
 local tile={GetX=function()return 10 end,GetY=function()return 11 end,GetPlotIndex=function()return 13 end,
-    GetTerrainType=function()return 1 end,GetOwner=function()return -1 end}
+    GetTerrainType=function()return 1 end,GetOwner=function()return -1 end,IsVisible=function()return true end}
 function city:GetCityIndexPlot(i) if i==0 then return tile end end
 local unit={GetID=function()return 27 end,GetPlot=function()return tile end,GetUnitType=function()return 1 end,GetUnitClassType=function()return 4 end,
-    GetOwner=function()return 0 end}
+    GetOwner=function()return 0 end,IsCombatUnit=function()return true end,IsInvisible=function()return false end}
 function unit:GetNameKey() return "TXT_KEY_STOCK" end
 function unit:GetCurrHitPoints() return 25 end
 local equipped=false
@@ -168,7 +172,9 @@ Locale={GetCurrentLanguage=function()return {Type=mode} end,
      return mode=="ZH_HANT_HK" and "勇士" or "Warrior"
  end}
 local selectedUnit
-UI={LookAt=function()end,GetMouseOverHex=function()return 10,11 end,GetHeadSelectedUnit=function()return selectedUnit end}
+local lookedAt,selectedBy={},{}
+UI={LookAt=function(plot)lookedAt[#lookedAt+1]=plot end,GetMouseOverHex=function()return 10,11 end,GetHeadSelectedUnit=function()return selectedUnit end,
+    SelectUnit=function(u)selectedBy[#selectedBy+1]=u end}
 local function zero()return 0 end
 local current=1
 local log={}
@@ -194,6 +200,8 @@ Game={GetGameSpeedType=function()return 2 end,GetActivePlayer=zero,GetGameTurn=f
  ChmCanAct=function()return true end,ChmCanUse=function(c)return c~=4 or not equipped end,ChmGetRemaining=function(_,c)return c==4 and equipped and 0 or 1 end,ChmGetUseRevision=zero,
  ChmSubmitUse=function(card,target,option,revision)submissions=submissions+1;sent={card,target,option,revision};return true end,
  ChmSubmitReroll=function()draftSubmissions=draftSubmissions+1;return true end,ChmSubmitPick=function()draftSubmissions=draftSubmissions+1;return true end}
+local curtainLists={}
+Game.ChmGetIronCurtain=function(id) return curtainLists[id] or {marked={},shielded={}} end
 local devMode=os.getenv("CHM_UI_TEST_DEV")=="1"
 local grantsByPlayer={[0]={},[1]={}}
 local grantSent,revokeSent
@@ -273,7 +281,7 @@ do
         if key=="Assyria" then return lang=="zh_Hant_HK" and "亞述" or "Assyria" end
         return lookup(lang,key)
     end
-    Players[1]={GetCivilizationType=function()return 1 end}
+    Players[1]={GetCivilizationType=function()return 1 end,IsAlive=function()return true end}
     GameEvents.ChmAugmentActivated(1,88,13)
     GameEvents.ChmAugmentActivated(1,664,-1)
     GameEvents.ChmAugmentActivated(1,322,13)
@@ -421,18 +429,35 @@ Controls.Back.click()
 assert(Controls.Header.text==CHMStrings.TXT_KEY_CHM_OWNED and not Controls.Shade:IsHidden())
 selectedUnit=unit
 groups.CHMRow.items[1].Row.click()
-assert(#groups.CHMTargetCard.items==1 and groups.CHMTargetCard.items[1].TargetName.text:find("York",1,true))
+-- The first row picks the unit on the map; the unit rows follow.
+assert(#groups.CHMTargetCard.items==2 and groups.CHMTargetCard.items[1].TargetName.text==CHMActions.UnitMapRow()
+    and groups.CHMTargetCard.items[2].TargetName.text:find("York",1,true))
 -- Units are placed by their nearest city instead of grid coordinates; the selected one is marked.
 local where=CHMStrings.TXT_KEY_CHM_UI_TILES_FROM:gsub("{1_Count}","4"):gsub("{2_City}","York")
-assert(groups.CHMTargetCard.items[1].TargetName.text:find(where,1,true) and not groups.CHMTargetCard.items[1].TargetName.text:find("(10",1,true))
-assert(groups.CHMTargetCard.items[1].TargetHelp.text==CHMStrings.TXT_KEY_CHM_UI_SELECTED_ON_MAP and not groups.CHMTargetCard.items[1].TargetHelp:IsHidden())
+assert(groups.CHMTargetCard.items[2].TargetName.text:find(where,1,true) and not groups.CHMTargetCard.items[2].TargetName.text:find("(10",1,true))
+assert(groups.CHMTargetCard.items[2].TargetHelp.text==CHMStrings.TXT_KEY_CHM_UI_SELECTED_ON_MAP and not groups.CHMTargetCard.items[2].TargetHelp:IsHidden())
 selectedUnit=nil
-local target=groups.CHMTargetCard.items[1]
+local target=groups.CHMTargetCard.items[2]
 assert(target.TargetRow.height==130 and target.TargetBack.height==130 and target.TargetEdge.height==130 and target.TargetHover.height==130)
 measuredHeights.TargetCopy=nil
-groups.CHMTargetCard.items[1].TargetRow.click()
+groups.CHMTargetCard.items[2].TargetRow.click()
 assert(sent[1]==75 and sent[2]==27 and sent[3]==47)
+-- The effect reports the unit: its tile flashes, the augment's name and action rise over it,
+-- and once the action is confirmed the unit is selected and the camera moves to it.
+local fx,popupTexts={},{}
+Events.GameplayFX.Add(function(x,y) fx[#fx+1]={x=x,y=y} end)
+Events.AddPopupTextEvent.Add(function(pos,text,delay) popupTexts[#popupTexts+1]={pos=pos,text=text,delay=delay} end)
+GameEvents.ChmUnitAffected(0,75,27)
+assert(#fx==1 and fx[1].x==10 and fx[1].y==11 and popupTexts[1].pos.world.x==10 and popupTexts[1].delay==0)
+assert(popupTexts[1].text:find(cardName(75),1,true) and popupTexts[1].text:find(CHMActions.Label(75),1,true))
 GameEvents.ChmCommandResult(0,1173,75,27,47,0,true)
+assert(selectedBy[1]==unit and lookedAt[#lookedAt]==tile)
+-- A unit from a grant flashes too, without selecting it. Floating texts on one tile rise in turn.
+ContextPtr.update(0)
+GameEvents.ChmUnitAffected(0,0,27)
+GameEvents.ChmUnitAffected(0,0,27)
+assert(#fx==3 and #selectedBy==1 and popupTexts[2].delay==0 and popupTexts[3].delay==0.5)
+assert(not popupTexts[2].text:find(CHMActions.Label(75),1,true))
 local function targets(card)
     current=card;log[1].card=card
     Controls.OwnedTab.click();groups.CHMRow.items[1].Row.click()
@@ -473,6 +498,67 @@ groups.CHMTargetCard.items[1].TargetRow.click()
 assert(not Controls.MapMode:IsHidden() and Controls.Shade:IsHidden())
 assert(ContextPtr.input(KeyEvents.KeyDown,Keys.VK_ESCAPE) and Controls.MapMode:IsHidden() and Controls.Header.text==cardName(506))
 assert(ContextPtr.input(KeyEvents.KeyDown,Keys.VK_ESCAPE) and Controls.Header.text==CHMStrings.TXT_KEY_CHM_OWNED)
+-- Unit actions can also be picked on the map. Hovering a unit row outlines its tile.
+targets(10)
+local mapRow=groups.CHMTargetCard.items[1]
+assert(#groups.CHMTargetCard.items==2 and mapRow.TargetName.text==CHMActions.UnitMapRow())
+local drawn=#outlines
+groups.CHMTargetCard.items[2].TargetRow.enter()
+assert(#outlines==drawn+1 and outlines[#outlines].on and outlines[#outlines].x==10 and outlines[#outlines].color[1]==1)
+groups.CHMTargetCard.items[2].TargetRow.exit()
+assert(#outlines==drawn+2 and not outlines[#outlines].on)
+-- The pick outlines the tiles of units that can be chosen; a tile without one cannot be clicked.
+mapRow.TargetRow.click()
+assert(not Controls.MapMode:IsHidden() and Controls.Shade:IsHidden() and Controls.MapHint.text==CHMActions.MapHint(10))
+assert(outlines[#outlines].on and outlines[#outlines].x==10 and outlines[#outlines].color[1]<0.5)
+local sentBefore=submissions
+Map.GetPlot=function() return farTile end
+Map.GetPlotByIndex=function(i) return i==14 and farTile or tile end
+Events.SerialEventMouseOverHex(11,11)
+assert(outlines[#outlines].x==11 and outlines[#outlines].color[2]<0.5)
+ContextPtr.input(MouseEvents.LButtonUp)
+assert(submissions==sentBefore and Controls.MapHint.text:find(CHMActions.InvalidUnit(),1,true))
+Map.GetPlot,Map.GetPlotByIndex=getPlot,plotByIndex
+Events.SerialEventMouseOverHex(10,11)
+assert(outlines[#outlines].x==10 and outlines[#outlines].color[1]==1)
+ContextPtr.input(MouseEvents.LButtonUp)
+assert(submissions==sentBefore+1 and sent[1]==10 and sent[2]==27 and sent[3]==0)
+GameEvents.ChmUnitAffected(0,10,27)
+local looks=#lookedAt
+GameEvents.ChmCommandResult(0,1173,10,27,0,sent[4],true)
+-- The clicked unit is selected without moving the camera, and the pick stays open while uses remain.
+assert(selectedBy[#selectedBy]==unit and #lookedAt==looks and not Controls.MapMode:IsHidden())
+assert(ContextPtr.input(KeyEvents.KeyDown,Keys.VK_ESCAPE) and Controls.MapMode:IsHidden() and Controls.Header.text==cardName(10))
+-- Iron Curtain: after the last mark the pick returns to the list, where the shield is activated.
+targets(664)
+groups.CHMTargetCard.items[1].TargetRow.click()
+ContextPtr.input(MouseEvents.LButtonUp)
+assert(sent[1]==664 and sent[2]==27 and sent[3]==0)
+Game.ChmCanUse=function(c,t,o) return c~=664 or o==1 end
+GameEvents.ChmCommandResult(0,1173,664,27,0,sent[4],true)
+assert(Controls.MapMode:IsHidden() and not Controls.Shade:IsHidden() and Controls.Header.text==cardName(664)
+    and #groups.CHMTargetCard.items==1 and groups.CHMTargetCard.items[1].Action.text==CHMActions.Label(664,"activateShield"))
+Game.ChmCanUse=canUseTile
+-- Hextech Gates: clicking the unit lists only its destinations.
+targets(75)
+groups.CHMTargetCard.items[1].TargetRow.click()
+assert(Controls.MapHint.text==CHMActions.MapHint(75))
+ContextPtr.input(MouseEvents.LButtonUp)
+assert(Controls.MapMode:IsHidden() and #groups.CHMTargetCard.items==1 and groups.CHMTargetCard.items[1].TargetName.text:find("York",1,true))
+assert(ContextPtr.input(KeyEvents.KeyDown,Keys.VK_ESCAPE) and Controls.Header.text==CHMStrings.TXT_KEY_CHM_OWNED)
+-- Iron Curtain outlines: marked units for their owner, protected units while visible.
+curtainLists[0]={marked={27},shielded={}}
+Events.SerialEventUnitSetXY(10,11,0,27)
+assert(outlines[#outlines].on and outlines[#outlines].x==10 and outlines[#outlines].color[1]<0.7 and outlines[#outlines].color[3]>0.7)
+curtainLists[0]={marked={},shielded={27}}
+Events.SerialEventUnitSetXY(10,11,0,27)
+assert(outlines[#outlines].on and outlines[#outlines].color[1]>0.8)
+unit.IsInvisible=function() return true end
+Events.SerialEventUnitSetXY(10,11,0,27)
+assert(not outlines[#outlines].on)
+unit.IsInvisible=function() return false end
+curtainLists[0]=nil
+Events.SerialEventUnitSetXY(10,11,0,27)
 targets(71)
 assert(groups.CHMTargetCard.items[1].Compare.text:find("160"))
 groups.CHMTargetCard.items[1].TargetRow.click()
@@ -530,7 +616,7 @@ Events.SerialEventGameDataDirty()
 assert(Controls.Status.text==CHMStrings.TXT_KEY_CHM_UI_SENDING)
 GameEvents.ChmCommandResult(0,1171,8,1,3,0,true)
 assert(Controls.Header.text==CHMStrings.TXT_KEY_CHM_S04_NAME)
-local equip=groups.CHMTargetCard.items[1]
+local equip=groups.CHMTargetCard.items[2]
 assert(equip.Action.text==CHMActions.Label(4) and equip.Compare.text:find("2 → 3"))
 equip.TargetRow.click()
 assert(sent[1]==4 and sent[2]==27 and not equipped)
