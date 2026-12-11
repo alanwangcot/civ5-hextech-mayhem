@@ -706,6 +706,7 @@ INSERT INTO CHM_References VALUES (81, 'IMPROVEMENT_QUARRY');
 INSERT INTO CHM_Augments VALUES (82, 'P22', 'PRISMATIC', 255, 'CIVILIZATION_ROME', 0, 0, 0, 'BorrowRomanConstruction');
 INSERT INTO CHM_Values VALUES (82, 'ProductionPercent', 25, 25, 25);
 INSERT INTO CHM_Values VALUES (82, 'Selections', 1, 1, 1);
+INSERT INTO CHM_Values VALUES (82, 'Cities', 3, 3, 3);
 INSERT INTO CHM_References VALUES (82, 'UNIT_ROMAN_LEGION');
 INSERT INTO CHM_Triggers VALUES (82, 'Use');
 INSERT INTO CHM_Triggers VALUES (82, 'ProductionApplied');

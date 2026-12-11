@@ -29,7 +29,7 @@ local actions={
  [77]={L("Link cities","締結姊妹市"),L("Click the first city to reserve it, then click a different city to complete the link.","先點選第一座城市，再點選另一座城市，完成姊妹市連結。"),L("You need two different cities. You may reserve the first while waiting for the second.","需要兩座不同的城市。只有一城時也能先指定第一座。")},
  [78]={L("Learn technology","取得科技"),L("Choose a technology known by a civilization you have met. Learn it immediately and receive its full research cost in Gold.","選擇已相遇文明擁有的科技，立即學會，並獲得相當於完整研究成本的金幣。"),L("Meet a civilization that knows a technology you do not.","先遇見擁有你尚未掌握之科技的文明。")},
  [80]={L("Gain Influence","爭取城邦支持"),L("Click a known city-state that has not yet received this bonus.","點選已相遇且尚未領取此加成的城邦，提高影響力。"),L("Meet another city-state that has not already received this grant.","與另一個尚未獲得此援助的城邦相遇。")},
- [82]={L("Copy building","複製建築"),L("Choose an ordinary building in your capital. All other eligible cities receive a maintenance-free copy immediately.","選擇首都擁有的普通建築。所有其他符合條件的城市立即各獲得一座免維護費的副本。"),L("Another city must be able to build it and must not already have it.","其他城市須能建造該首都建築，且尚未擁有。")},
+ [82]={L("Copy building","複製建築"),L("Choose an ordinary building in your capital. Your 3 longest-held other eligible cities each receive a maintenance-free copy immediately.","選擇首都擁有的普通建築。最早取得的至多 3 座其他符合條件的城市立即各獲得一座免維護費的副本。"),L("Another city must be able to build it and must not already have it.","其他城市須能建造該首都建築，且尚未擁有。")},
  [88]={L("Mark drop zone","標記空投區"),L("Click explored land. After two turns up to six troops land within two tiles and may act immediately.","點選已探索的陸地。兩回合後，最多六支部隊降落在標記兩格內，抵達即可行動。"),L("Choose an explored land tile.","選擇一格已探索的陸地。")},
 }
 

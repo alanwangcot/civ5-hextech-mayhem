@@ -717,6 +717,7 @@ int main() {
     tileAndWorkerOrders();
     cityTargetsAndYields();
     constructionAndSupply();
+    romeOldestCities();
     automaticRewardsAcrossSaves();
     claimOverdueSupplyBox();
     citiesAcrossEras();

@@ -85,6 +85,10 @@ namespace ChmCities
     {
         return a->getPopulation() == b->getPopulation() ? a->GetID() < b->GetID() : a->getPopulation() > b->getPopulation();
     }
+    static bool acquiredOrder(const CvCity* a, const CvCity* b)
+    {
+        return a->getGameTurnAcquired() == b->getGameTurnAcquired() ? a->GetID() < b->GetID() : a->getGameTurnAcquired() < b->getGameTurnAcquired();
+    }
     static std::vector<CvCity*> cities(CvPlayer& p)
     {
         std::vector<CvCity*> result;
@@ -828,10 +832,14 @@ namespace ChmCities
         case Rome: {
             c.aux=option+1;
             CvCity* cap=p.getCapitalCity();
+            std::vector<CvCity*> receivers;
             int iter;
             for(CvCity* city=p.firstCity(&iter);city;city=p.nextCity(&iter))
                 if(city!=cap && !seen(c.usedTargets,city->GetID()) && city->canConstruct((BuildingTypes)option))
-                    giveBuilding(*city,(BuildingTypes)option);
+                    receivers.push_back(city);
+            // The cities held longest receive it, up to the limit.
+            std::sort(receivers.begin(),receivers.end(),acquiredOrder);
+            for(size_t i=0;i<receivers.size() && (int)i<val(c,"Cities");++i) giveBuilding(*receivers[i],(BuildingTypes)option);
             c.charges=0;
             return true;
         }

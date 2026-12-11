@@ -439,6 +439,26 @@ static void constructionAndSupply() {
     reload();
     assert(!Use(p,56,2,0) && other.food==0 && p.treasury.gold==220);
 }
+
+static void romeOldestCities() {
+    reset();
+    CvPlayer &p = players[0];
+    auto &cap = found(p, 1, 1);
+    auto &newest = found(p, 2, 3, false);
+    auto &first = found(p, 3, 5, false);
+    auto &second = found(p, 4, 7, false);
+    auto &third = found(p, 5, 9, false);
+    auto &tied = found(p, 6, 10, false);
+    newest.founded = 40; first.founded = 10; second.founded = third.founded = tied.founded = 20;
+    const int market = type("BUILDING_MARKET");
+    pick(p, 82, 1);
+    cap.buildings.real[market] = 1;
+    assert(Use(p, 82, -1, market));
+    // P22 copies the building to the 3 cities held longest; the lower city ID wins a tie.
+    assert(first.buildings.free[market] == 1 && second.buildings.free[market] == 1 && third.buildings.free[market] == 1);
+    assert(!tied.buildings.free[market] && !newest.buildings.free[market]);
+    std::cout << "Passed: All Roads Lead to Rome copies a building to the 3 cities held longest.\n";
+}
 static Owned& legacyReward(int card, int charges, int aux=0) {
     Owned item = {};
     item.player=0;

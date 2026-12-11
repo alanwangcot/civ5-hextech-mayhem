@@ -79,7 +79,7 @@ void turn(CvPlayer& p) {
         TechTypes current=p.GetPlayerTechs()->GetCurrentResearch();
         if(current!=NO_TECH) {
             TechTypes other=cheapest(p,NO_TEAM,current);if(other==NO_TECH) other=current;
-            GET_TEAM(p.getTeam()).GetTeamTechs()->ChangeResearchProgressTimes100(other,p.GetScienceTimes100()*30/100,p.GetID());
+            GET_TEAM(p.getTeam()).GetTeamTechs()->ChangeResearchProgressTimes100(other,p.GetScienceTimes100()*20/100,p.GetID());
         }
     }
     Owned* cannon=held(p.GetID(),Cannon);

@@ -215,7 +215,7 @@ void growth(CvCity& c) {
     if(has(p.GetID(),Citizen) && c.getPopulation()%2==0) ChmCities::GrantProduction(c,c.getPopulation()*speed(4));
     if(!has(p.GetID(),Migration)) return;
     int it;
-    for(CvCity* x=p.firstCity(&it);x;x=p.nextCity(&it)) if(x!=&c) x->changeFood(std::min(20,c.getPopulation()));
+    for(CvCity* x=p.firstCity(&it);x;x=p.nextCity(&it)) if(x!=&c) x->changeFood(std::min(20,c.getPopulation())/2);
 }
 void policy(CvPlayer& p) {
     Owned* v=held(p.GetID(),Seat);if(!v) return;

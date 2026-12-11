@@ -86,7 +86,7 @@ int cityYield(const CvCity& c,int y) {
     }
     if(has(owner,PostRoad)) {
         if(cap && cult) n+=3;
-        if(!cap && gold && p.IsCapitalConnectedToCity(const_cast<CvCity*>(&c))) n+=c.getPopulation();
+        if(!cap && gold && p.IsCapitalConnectedToCity(const_cast<CvCity*>(&c))) n+=c.getPopulation()/2;
     }
     if(cult && has(owner,Numbers) && inTopThree(c)) n+=c.getPopulation()/3;
     if((sci || prod || cult) && has(owner,Finish)) n+=2*p.GetPlayerPolicies()->GetNumPolicyBranchesFinished();
@@ -161,13 +161,14 @@ int plotYield(const CvPlot& t,int owner,int improvement,int y) {
         if(city && city->getOwner()==owner) ++n;
     }
     if(improvement!=NO_IMPROVEMENT && has(owner,Zoning) && (y==YIELD_FOOD || y==YIELD_PRODUCTION) && y==zoningYield(t,owner,improvement)) {
-        int first=NO_IMPROVEMENT;
-        for(int d=0;d<6;++d) {
+        // The owned tiles next to it need at least 3 different types of improvement.
+        int types[3],count=0;
+        for(int d=0;d<6 && count<3;++d) {
             CvPlot* adjacent=plotDirection(t.getX(),t.getY(),(DirectionTypes)d);
             if(!adjacent || adjacent->getOwner()!=owner || adjacent->IsImprovementPillaged() || adjacent->getImprovementType()==NO_IMPROVEMENT) continue;
-            if(first!=NO_IMPROVEMENT && first!=adjacent->getImprovementType()) {n+=2;break;}
-            first=adjacent->getImprovementType();
+            if(std::find(types,types+count,adjacent->getImprovementType())==types+count) types[count++]=adjacent->getImprovementType();
         }
+        if(count==3) n+=2;
     }
     if((y==YIELD_SCIENCE || y==YIELD_PRODUCTION) && has(owner,OuterRing)) {
         CvCity* c=t.getWorkingCity();if(c && c->getOwner()==owner && distance(t,*c->plot())==3) ++n;
@@ -193,12 +194,13 @@ int happy(CvPlayer& p) {
     if(has(owner,Spare)) n+=2*spareLux(p);
     if(p.getCapitalCity()) {if(has(owner,Pride)) n+=4;if(has(owner,HomeRule)) n+=4;}
     if(!has(owner,PostRoad) && !has(owner,Numbers) && !has(owner,Feast)) return n;
+    int roads=0;
     for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it)) {
-        if(has(owner,PostRoad) && !c->isCapital() && p.IsCapitalConnectedToCity(c)) n+=2;
+        if(has(owner,PostRoad) && !c->isCapital() && p.IsCapitalConnectedToCity(c)) roads+=2;
         if(has(owner,Numbers) && inTopThree(*c)) n+=c->getPopulation()/3;
         if(has(owner,Feast)) n+=c->getPopulation()/4;
     }
-    return n;
+    return n+std::min(10,roads); // P85: up to +10 Happiness.
 }
 int yieldModifier(const CvCity& c,int y) {
     return (y==YIELD_PRODUCTION || y==YIELD_SCIENCE) && has(c.getOwner(),Pride) && c.GetWeLoveTheKingDayCounter()>0 ? 25:0;

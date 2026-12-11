@@ -96,7 +96,7 @@ def apply(edit):
     add("CvPlayer.cpp","if(!(GET_TEAM(getTeam()).GetTeamTechs()->HasTech((TechTypes)(pkProcessInfo->getTechPrereq()))))",
         'if(eProcess!=GC.getInfoTypeForString("PROCESS_WEALTH") || !ChmPoolP::has(GetID(),ChmPoolP::Wealth))',before=True)
     add("CvCity.cpp","return m_aiProductionToYieldModifier[eIndex];",
-        'if((eIndex==YIELD_GOLD || eIndex==YIELD_SCIENCE) && getProductionProcess()==GC.getInfoTypeForString("PROCESS_WEALTH") && ChmPoolP::has(getOwner(),ChmPoolP::Wealth)) return 100;',before=True)
+        'if((eIndex==YIELD_GOLD || eIndex==YIELD_SCIENCE) && getProductionProcess()==GC.getInfoTypeForString("PROCESS_WEALTH") && ChmPoolP::has(getOwner(),ChmPoolP::Wealth)) return 50;',before=True)
     add("CvTechClasses.cpp","iMod = iMod * m_pPlayer->GetMaxEffectiveCities(/*bIncludePuppets*/ true);",
         "const int poolBase=iMod;",before=True)
     edit.within("CvTechClasses.cpp","int CvPlayerTechs::GetResearchCost(",
