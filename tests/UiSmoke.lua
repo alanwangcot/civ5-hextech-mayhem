@@ -83,7 +83,16 @@ local function event()
     return setmetatable(v,{__call=function(_,...) if v.callback then v.callback(...) end end})
 end
 local function events() return setmetatable({},{__index=function(t,k) local v=event();t[k]=v;return v end}) end
-Events=events();GameEvents=events();LuaEvents=events()
+GameEvents=events();LuaEvents=events()
+-- The game creates GameEvents and LuaEvents on first use but has a fixed set of engine Events:
+-- a name missing from stock Civilization V scripts fails here as it fails in game.
+local engineEvents={"ActivePlayerTurnStart","AddPopupTextEvent","AudioPlay2DSound","ClearHexHighlightStyle",
+    "GameplayAlertMessage","GameplayFX","GameplaySetActivePlayer","LoadScreenClose","LocalMachineUnitPositionChanged",
+    "SequenceGameInitComplete","SerialEventCityInfoDirty","SerialEventGameDataDirty","SerialEventHexHighlight",
+    "SerialEventMouseOverHex","SerialEventUnitTeleportedToHex","WorldMouseOver"}
+Events={}
+for _,name in ipairs(engineEvents) do Events[name]=event() end
+setmetatable(Events,{__index=function(_,k) error("Civilization V has no engine event Events."..tostring(k),2) end})
 local sounds={}
 local revealSounds={"AS2D_CHM_REVEAL_SILVER","AS2D_CHM_REVEAL_GOLD","AS2D_CHM_REVEAL_PRISMATIC"}
 local pickSound,rerollSound="AS2D_CHM_PICK","AS2D_CHM_REROLL"
@@ -548,17 +557,17 @@ assert(Controls.MapMode:IsHidden() and #groups.CHMTargetCard.items==1 and groups
 assert(ContextPtr.input(KeyEvents.KeyDown,Keys.VK_ESCAPE) and Controls.Header.text==CHMStrings.TXT_KEY_CHM_OWNED)
 -- Iron Curtain outlines: marked units for their owner, protected units while visible.
 curtainLists[0]={marked={27},shielded={}}
-Events.SerialEventUnitSetXY(10,11,0,27)
+Events.LocalMachineUnitPositionChanged(0,27,{})
 assert(outlines[#outlines].on and outlines[#outlines].x==10 and outlines[#outlines].color[1]<0.7 and outlines[#outlines].color[3]>0.7)
 curtainLists[0]={marked={},shielded={27}}
-Events.SerialEventUnitSetXY(10,11,0,27)
+Events.SerialEventUnitTeleportedToHex(10,11,0,27)
 assert(outlines[#outlines].on and outlines[#outlines].color[1]>0.8)
 unit.IsInvisible=function() return true end
-Events.SerialEventUnitSetXY(10,11,0,27)
+Events.LocalMachineUnitPositionChanged(0,27,{})
 assert(not outlines[#outlines].on)
 unit.IsInvisible=function() return false end
 curtainLists[0]=nil
-Events.SerialEventUnitSetXY(10,11,0,27)
+Events.LocalMachineUnitPositionChanged(0,27,{})
 targets(71)
 assert(groups.CHMTargetCard.items[1].Compare.text:find("160"))
 groups.CHMTargetCard.items[1].TargetRow.click()

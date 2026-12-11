@@ -1152,10 +1152,13 @@ GameEvents.ChmUnitAffected.Add(function(player,card,id)
     Events.AddPopupTextEvent(HexToWorld(hex),text,(popups[index] or 0)*0.5)
     popups[index]=(popups[index] or 0)+1
 end)
-Events.SerialEventUnitSetXY.Add(function(x,y,player,id)
+-- Iron Curtain's outlines follow your units and the units it tracks, by step or by teleport.
+local function unitMoved(player,id)
     if not Game.ChmGetDraft then return end
     if player==Game.GetActivePlayer() or (curtainUnits[player] and curtainUnits[player][id]) then updateCurtain() end
-end)
+end
+Events.LocalMachineUnitPositionChanged.Add(function(player,id) unitMoved(player,id) end)
+Events.SerialEventUnitTeleportedToHex.Add(function(x,y,player,id) unitMoved(player,id) end)
 GameEvents.ChmCommandResult.Add(function(player,command,a,b,c,d,accepted)
     local sent=pending
     if not sent or sent.player~=player or sent.command~=command or sent.a~=a or sent.b~=b or sent.c~=c or sent.d~=d then return end
