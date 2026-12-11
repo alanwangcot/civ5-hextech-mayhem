@@ -106,6 +106,14 @@ def apply(edit):
     edit(f,a,'pkCity->setDamage(ChmConcept::Has(pkCity->getOwner(),472) ? std::min(pkCity->GetMaxHitPoints()-1,kEntry.GetFinalDamage()) : kEntry.GetFinalDamage());')
     a='else if(kEntry.GetDamage() >= /*6*/ GC.getNUKE_NON_COMBAT_DEATH_THRESHOLD())'
     edit(f,a,'else if(!ChmConcept::Shield(*pkUnit) && !ChmConcept::Duel(pkUnit->getOwner(),eAttackerOwner) && kEntry.GetDamage() >= GC.getNUKE_NON_COMBAT_DEATH_THRESHOLD())')
+    # P64: a protected civilian holds its tile outside cities. Capture moves and attacks are refused
+    # and a melee winner stays put; anything else that lands on it, as when its city falls, moves it aside.
+    w(u,'bool CvUnit::canMoveInto(const CvPlot& plot, byte bMoveFlags) const','if(atPlot(plot))','if(atPlot(plot) || ChmConcept::Shelters(plot,*this))')
+    w(f,'CvUnitCombat::ATTACK_RESULT CvUnitCombat::Attack(CvUnit& kAttacker, CvPlot& targetPlot, ATTACK_OPTION eOption)',
+      'else if(!pDefender->IsCanDefend())','else if(ChmConcept::Shelters(targetPlot,kAttacker))\n\t{\n\t}\n\telse if(!pDefender->IsCanDefend())')
+    a='bool bCanAdvance = kCombatInfo.getAttackerAdvances() && pkTargetPlot->getNumVisibleEnemyDefenders(pkAttacker) == 0;'
+    w(f,'void CvUnitCombat::ResolveMeleeCombat(const CvCombatInfo& kCombatInfo, uint uiParentEventID)',a,a[:-1]+' && !ChmConcept::Shelters(*pkTargetPlot,*pkAttacker);')
+    w(u,'void CvUnit::setXY(','bool bDisplaced = false;','bool bDisplaced = ChmConcept::Shield(*pLoopUnit);\n\t\t\t\t\t\t\t\t\tif(bDisplaced) pLoopUnit->jumpToNearestValidPlot();')
     before('CvStructs.cpp','int CvCombatInfo::getDamageInflicted(', 'return m_iDamageInflicted[unitType];','''if(m_iDamageInflicted[unitType]>0) {
         BattleUnitTypes victim=unitType==BATTLE_UNIT_ATTACKER ? BATTLE_UNIT_DEFENDER : BATTLE_UNIT_ATTACKER;
         CvUnit* target=getUnit(victim);CvCity* city=getCity(victim);

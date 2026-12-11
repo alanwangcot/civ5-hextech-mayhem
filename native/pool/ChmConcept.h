@@ -18,6 +18,8 @@ namespace ChmConcept {
     bool DeityBonus(int player);
     bool WarProduction(int player);
     bool Shield(const CvUnit&);
+    // Iron Curtain: whether a protected civilian keeps mover, an enemy, off this tile.
+    bool Shelters(const CvPlot&,const CvUnit& mover);
     // Iron Curtain: units marked for the next activation, and units protected now.
     void IronCurtain(int player,std::vector<int>& marked,std::vector<int>& shielded);
     bool Duel(int player,int attacker);

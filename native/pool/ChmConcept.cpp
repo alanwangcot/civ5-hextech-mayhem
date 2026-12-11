@@ -44,6 +44,19 @@ bool Shield(const CvUnit& u) {
     Owned* item=held(u.getOwner(),664);
     return item && item->lastTurn>=0 && turn()<item->lastTurn+3 && contains(item->usedTargets,u.GetID());
 }
+// P64: outside cities a protected civilian holds its tile against enemies. A unit guarding it can
+// still be fought; once no living enemy combat unit is left there, entering would be a capture.
+bool Shelters(const CvPlot& plot,const CvUnit& mover) {
+    if(plot.isCity()) return false;
+    bool sheltered=false;
+    for(int i=0;i<plot.getNumUnits();++i) {
+        const CvUnit* u=plot.getUnitByIndex(i);
+        if(!u || u->isDelayedDeath() || !GET_TEAM(mover.getTeam()).isAtWar(u->getTeam())) continue;
+        if(u->IsCombatUnit()) return false;
+        sheltered=sheltered || Shield(*u);
+    }
+    return sheltered;
+}
 void IronCurtain(int player,std::vector<int>& marked,std::vector<int>& shielded) {
     Owned* item=held(player,664);
     if(!item) return;

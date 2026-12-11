@@ -80,7 +80,15 @@ struct CvTreasury {
     int gold;
     void ChangeGold(int amount) { gold+=amount; }
 };
-class CvPlot {public: void updateFog() {}};
+class CvUnit;
+class CvPlot {
+public:
+    bool city;std::vector<const CvUnit*> units;
+    void updateFog() {}
+    bool isCity() const {return city;}
+    int getNumUnits() const {return (int)units.size();}
+    const CvUnit* getUnitByIndex(int i) const {return units[i];}
+};
 class CvCity {public: CvPlot tile;CvPlot* plot() {return &tile;}};
 class CvPlayer {
 public:

@@ -5,10 +5,10 @@
   "鐵幕降臨",
   248,
   "軍隊",
-  "Choose up to 3 of your units. For 3 turns they ignore zones of control and the Great Wall and take no damage. Usable again 15 turns after activation.",
-  "選至多 3 支己方單位。接下來 3 回合無視控制區和長城減速，並免受一切傷害。啟動 15 回合後可再用。",
+  "Choose up to 3 of your units. For 3 turns they ignore zones of control and the Great Wall and take no damage. Enemies can't enter a protected civilian's tile outside cities; if its city falls, it moves to safety instead of being captured. Usable again 15 turns after activation.",
+  "選至多 3 支己方單位。接下來 3 回合無視控制區和長城減速，並免受一切傷害。敵軍無法進入受保護平民所在格（城市除外）；所在城市陷落時，平民撤至最近的安全格，不會被俘。啟動 15 回合後可再用。",
   "需原型验证",
-  "独立按钮，地图多选并一次确认。T 激活，T/T+1/T+2 生效，T+15 再用。免战斗、城轰、核、山地和回合伤害；不妨碍平民被俘。非伤害型直接死亡也须定义，核爆不能绕过免疫。"
+  "独立按钮，地图多选并一次确认。T 激活，T/T+1/T+2 生效，T+15 再用。免战斗、城轰、核、山地和回合伤害；受保护平民在城外占住所在格，敌军不能进入；近战击杀同格守军后也不前进；城市陷落时平民移至最近有效格。非伤害型直接死亡也须定义，核爆不能绕过免疫。"
  ],
  [
   "S",

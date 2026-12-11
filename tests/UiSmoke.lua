@@ -22,6 +22,7 @@ local function control(id)
     function c:SetTextureOffsetVal(x,y) assert(x>=0 and y>=0); self.texX,self.texY=x,y end
     function c:SetToolTipString(value) assert(type(value)=="string");self.tip=value end
     function c:SetDisabled(value) self.disabled=value end
+    function c:HasFocus() return self.focus==true end
     function c:RegisterCallback(first,cb)
         if cb and first==Mouse.eRClick then self.rclick=cb
         elseif cb and first==Mouse.eMouseEnter then self.enter=cb
@@ -879,8 +880,9 @@ assert(Controls.DevNext.disabled)
 for _,id in ipairs(CHMAvailableCards) do assert(seen[CHMCardCatalog[id].code]) end
 assert(seen.G31 and not seen.S11)
 local function search(value)
+    Controls.DevSearch.focus=true
     Controls.DevSearch:SetText(value)
-    Controls.DevSearch.click()
+    Controls.DevSearch.click(value,Controls.DevSearch,false)
 end
 local function firstDevCard() return groups.CHMDevCard.items[1] end
 byParent[Controls.DevTiers].items[4].Filter.click()
@@ -898,6 +900,14 @@ assert(firstDevCard().Effect.text==CHMStrings.TXT_KEY_CHM_P28_HELP_R8)
 Controls.DevClear.click()
 search("g4")
 assert(firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_G04_NAME)
+-- Clicking a result takes focus from the box, which may report itself empty: the search and
+-- the rows under the click stay, whether the call says so or the box simply lost focus.
+Controls.DevSearch.focus=false
+for _,committed in ipairs({true,false}) do
+    Controls.DevSearch:SetText("")
+    Controls.DevSearch.click("",Controls.DevSearch,committed)
+    assert(Controls.DevSearch.text=="g4" and firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_G04_NAME)
+end
 local afterGrant=#grantsByPlayer[0]+1
 cueCount=#sounds
 firstDevCard().Row.click()

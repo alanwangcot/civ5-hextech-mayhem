@@ -146,9 +146,12 @@ int Detail(int p,int c,int field) {
 
 class CvUnit {
 public:
-    int owner,id,damage;
+    int owner,id,damage,team;bool combat,dying;
     int getOwner() const {return owner;}
     int GetID() const {return id;}
+    int getTeam() const {return team;}
+    bool IsCombatUnit() const {return combat;}
+    bool isDelayedDeath() const {return dying;}
     int getDamage() const {return damage;}
     int setDamage(int value,int source=NO_PLAYER,float delay=0,const char* message=NULL,bool restore=false);
     void convertWounds(CvUnit* from,bool upgrade);
@@ -159,7 +162,12 @@ namespace ChmConcept {
     static int turn() {return GC.getGame().getElapsedGameTurns();}
     static bool contains(const std::vector<int>& v,int id) {return std::find(v.begin(),v.end(),id)!=v.end();}
 }
+// Teams 0 and 1 are at war; team 2 is at peace with both.
+struct TestTeam {int id;bool isAtWar(int other) const {return id+other==1;}};
+static TestTeam testTeam(int id) {TestTeam t={id};return t;}
+#define GET_TEAM(team) testTeam(team)
 #include "Protection.inc"
+#undef GET_TEAM
 static void protectedUpgrade() {
     CvGame game;GC.current=&game;game.turn=10;
     ChmEffects::Owned duel={};duel.card=477;duel.player=0;duel.target=1;duel.lastTurn=8;
@@ -173,7 +181,16 @@ static void protectedUpgrade() {
     assert(marked==std::vector<int>(1,7) && shielded==std::vector<int>(1,6));
     assert(game.GetChmEffects().Find(0,268)->usedTargets.front()==6);
     assert(!veteran.setDamage(70,1) && veteran.damage==43);
-    game.turn=12;assert(!ChmConcept::Shield(veteran));
+    // A protected civilian keeps enemies off its tile outside cities. A unit guarding it can be
+    // fought, and the winner stays out once the guard falls.
+    CvUnit guard={0,9,0,0,true},raider={1,20,0,1,true},envoy={2,30,0,2,true};
+    CvPlot field;field.city=false;field.units.push_back(&veteran);
+    assert(ChmConcept::Shelters(field,raider) && !ChmConcept::Shelters(field,envoy) && !ChmConcept::Shelters(field,guard));
+    field.units.push_back(&guard);assert(!ChmConcept::Shelters(field,raider));
+    guard.dying=true;assert(ChmConcept::Shelters(field,raider));
+    CvPlot town=field;town.city=true;assert(!ChmConcept::Shelters(town,raider));
+    CvPlot camp;camp.city=false;camp.units.push_back(&old);assert(!ChmConcept::Shelters(camp,raider));
+    game.turn=12;assert(!ChmConcept::Shield(veteran) && !ChmConcept::Shelters(field,raider));
     marked.clear();shielded.clear();ChmConcept::IronCurtain(0,marked,shielded);
     assert(marked.size()==1 && shielded.empty());
     assert(!veteran.setDamage(70,2) && veteran.damage==43);

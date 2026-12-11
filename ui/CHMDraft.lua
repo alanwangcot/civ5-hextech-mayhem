@@ -29,7 +29,7 @@ local loadScreenClosed=false
 local revealSounds={"AS2D_CHM_REVEAL_SILVER","AS2D_CHM_REVEAL_GOLD","AS2D_CHM_REVEAL_PRISMATIC"}
 local developer=Game.ChmIsDeveloper and Game.ChmIsDeveloper()
 -- seat is the major civ whose augments the developer panel changes.
-local dev={tier=0,stage=0,page=1,query="",seat=-1}
+local dev={tier=0,stage=0,page=1,query="",text="",seat=-1}
 local devRows=developer and InstanceManager:new("CHMDevCard","Row",Controls.Rows)
 -- Stock text colours closest to the silver, gold and prismatic card frames.
 local tierColors={"[COLOR_BUILDING_TEXT]","[COLOR_SELECTED_TEXT]","[COLOR_PLAYER_PURPLE_TEXT]"}
@@ -1299,12 +1299,21 @@ if developer then
         dev.index[card]={short=code:gsub("0(%d)$","%1"),
                          search=(code.."\n"..name(card).."\n"..CHMCardCatalog[card].altName):lower()}
     end
-    Controls.DevSearch:RegisterCallback(function()
-        local query=Controls.DevSearch:GetText():lower():match("^%s*(.-)%s*$")
+    -- Only typing changes the results. The box also calls back on Enter and when it loses focus,
+    -- as when a result is clicked, and can come back empty then: refiltering at that moment moved
+    -- another augment under the click. Those calls put the search text back instead.
+    Controls.DevSearch:RegisterCallback(function(_,_,committed)
+        local text=Controls.DevSearch:GetText()
+        if committed or not Controls.DevSearch:HasFocus() then
+            if text~=dev.text then Controls.DevSearch:SetText(dev.text) end
+            return
+        end
+        dev.text=text
+        local query=text:lower():match("^%s*(.-)%s*$")
         if query~=dev.query then dev.query=query;dev.page=1;refreshCatalog() end
     end)
     Controls.DevClear:RegisterCallback(Mouse.eLClick,function()
-        dev.query="";dev.page=1;Controls.DevSearch:SetText("");refreshCatalog()
+        dev.text,dev.query,dev.page="","",1;Controls.DevSearch:SetText("");refreshCatalog()
     end)
     Controls.DevPrev:RegisterCallback(Mouse.eLClick,function()
         dev.page=math.max(1,dev.page-1);refreshCatalog()
