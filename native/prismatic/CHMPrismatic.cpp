@@ -60,11 +60,12 @@ namespace ChmPrismatic
         for(int i=0;i<3;++i) if(city.GetCityBuildings()->GetNumBuilding((BuildingTypes)type(names[i]))) return true;
         return false;
     }
-    static void resourceSites(const CvCity& city,bool wheat,std::set<int>& out) {
+    // Open tiles within 3 of the city held by owner: its player, or NO_PLAYER for unclaimed tiles.
+    static void resourceSites(const CvCity& city,bool wheat,int owner,std::set<int>& out) {
         ResourceTypes r=(ResourceTypes)type(wheat ? "RESOURCE_WHEAT" : "RESOURCE_PEARLS");
         for(int dx=-3;dx<=3;++dx) for(int dy=-3;dy<=3;++dy) {
             CvPlot* tile=plotXYWithRangeCheck(city.getX(),city.getY(),dx,dy,3);
-            if(!tile || tile->getOwner()!=city.getOwner() || tile->isCity() || tile->isImpassable() ||
+            if(!tile || tile->getOwner()!=owner || tile->isCity() || tile->isImpassable() ||
                tile->getImprovementType()!=NO_IMPROVEMENT || tile->getResourceType()!=NO_RESOURCE ||
                tile->isWater()==wheat || tile->IsNaturalWonder() || tile->getNumUnits() || !tile->canHaveResource(r)) continue;
             if(tile->getFeatureType()!=NO_FEATURE && GC.getFeatureInfo(tile->getFeatureType())->isNoImprovement()) continue;
@@ -76,17 +77,21 @@ namespace ChmPrismatic
     }
     static void scatter(CvPlayer& p,bool wheat) {
         CvCity* cap=p.getCapitalCity();
-        std::set<int> tiles;
-        int iter;
-        for(CvCity* c=p.firstCity(&iter);c;c=p.nextCity(&iter))
-            if(wheat ? c==cap : coast(*c)) resourceSites(*c,wheat,tiles);
-        std::vector<int> pool(tiles.begin(),tiles.end());
-        for(int n=wheat ? 3 : 4;n>0 && !pool.empty();--n) {
-            int pos=ChmEffects::Random(p.GetID(),(int)pool.size(),"CHM improved resource");
-            CvPlot* tile=GC.getMap().plotByIndexUnchecked(pool[pos]);
-            tile->setResourceType((ResourceTypes)type(wheat ? "RESOURCE_WHEAT" : "RESOURCE_PEARLS"),1);
-            tile->setImprovementType((ImprovementTypes)type(wheat ? "IMPROVEMENT_FARM" : "IMPROVEMENT_FISHING_BOATS"),p.GetID());
-            pool[pos]=pool.back();pool.pop_back();
+        int left=wheat ? 3 : 4;
+        // P35 places the rest on unclaimed tiles near coastal cities once the player's own tiles run out.
+        for(int pass=0;pass<(wheat ? 1 : 2) && left>0;++pass) {
+            std::set<int> tiles;
+            int iter;
+            for(CvCity* c=p.firstCity(&iter);c;c=p.nextCity(&iter))
+                if(wheat ? c==cap : coast(*c)) resourceSites(*c,wheat,pass ? NO_PLAYER : p.GetID(),tiles);
+            std::vector<int> pool(tiles.begin(),tiles.end());
+            for(;left>0 && !pool.empty();--left) {
+                int pos=ChmEffects::Random(p.GetID(),(int)pool.size(),"CHM improved resource");
+                CvPlot* tile=GC.getMap().plotByIndexUnchecked(pool[pos]);
+                tile->setResourceType((ResourceTypes)type(wheat ? "RESOURCE_WHEAT" : "RESOURCE_PEARLS"),1);
+                tile->setImprovementType((ImprovementTypes)type(wheat ? "IMPROVEMENT_FARM" : "IMPROVEMENT_FISHING_BOATS"),p.GetID());
+                pool[pos]=pool.back();pool.pop_back();
+            }
         }
     }
     bool Eligible(const CvPlayer& p,int card) {
@@ -106,7 +111,7 @@ namespace ChmPrismatic
         }
         case Bread: {
             if(!p.getCapitalCity()) return true;
-            std::set<int> sites;resourceSites(*p.getCapitalCity(),true,sites);return !sites.empty();
+            std::set<int> sites;resourceSites(*p.getCapitalCity(),true,p.GetID(),sites);return !sites.empty();
         }
         case Review:
             if(GC.getGame().isOption(GAMEOPTION_NO_SCIENCE)) return false;
@@ -127,7 +132,10 @@ namespace ChmPrismatic
             for(const CvCity* c=p.firstCity(&i);c;c=p.nextCity(&i)) {
                 if(card==Grid) { if(power(*c)) return true;continue; }
                 if(!coast(*c)) continue;
-                if(card==Pearls) { std::set<int> sites;resourceSites(*c,false,sites);if(!sites.empty()) return true; }
+                if(card==Pearls) {
+                    std::set<int> sites;resourceSites(*c,false,p.GetID(),sites);resourceSites(*c,false,NO_PLAYER,sites);
+                    if(!sites.empty()) return true;
+                }
                 else if(card==Ice) {
                     for(int j=0;j<NUM_CITY_PLOTS;++j) {
                         CvPlot* tile=c->GetCityCitizens()->GetCityPlotFromIndex(j);

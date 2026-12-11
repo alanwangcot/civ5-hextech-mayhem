@@ -383,7 +383,7 @@
       <Text>Pearl Divers</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P35_HELP">
-      <Text>Requires a coastal city. Place up to 4 Pearls with Fishing Boats near your cities. Improved Pearls, Crabs and Whales yield +2 Food, +2 Production and +2 Gold.</Text>
+      <Text>Requires a coastal city. Place up to 4 Pearls with Fishing Boats within 3 tiles of your coastal cities, on unclaimed tiles once your own run out. Improved Pearls, Crabs and Whales yield +2 Food, +2 Production and +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P36_NAME">
       <Text>Maritime Silk Road</Text>
@@ -913,7 +913,7 @@
       <Text>來一打牡蠣</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P35_HELP">
-      <Text>須已有沿海城市。在城市 3 格內放置最多 4 處珍珠並建好漁船。已改良的珍珠、螃蟹與鯨魚 +2 糧食、+2 生產力、+2 金幣。</Text>
+      <Text>須已有沿海城市。在沿海城市 3 格內放置最多 4 處珍珠並建好漁船，己方地塊不足時改放在無主地塊。已改良的珍珠、螃蟹與鯨魚 +2 糧食、+2 生產力、+2 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P36_NAME">
       <Text>海上絲綢之路</Text>
