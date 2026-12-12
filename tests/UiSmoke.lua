@@ -80,14 +80,14 @@ function InstanceManager:new(key,root,parent)
 end
 local function event()
     local v={}
-    function v.Add(cb) v.callback=cb end
-    return setmetatable(v,{__call=function(_,...) if v.callback then v.callback(...) end end})
+    function v.Add(cb) v[#v+1]=cb end -- the game calls every handler, in the order added
+    return setmetatable(v,{__call=function(_,...) for _,cb in ipairs(v) do cb(...) end end})
 end
 local function events() return setmetatable({},{__index=function(t,k) local v=event();t[k]=v;return v end}) end
 GameEvents=events();LuaEvents=events()
 -- The game creates GameEvents and LuaEvents on first use but has a fixed set of engine Events:
 -- a name missing from stock Civilization V scripts fails here as it fails in game.
-local engineEvents={"ActivePlayerTurnStart","AddPopupTextEvent","AudioPlay2DSound","ClearHexHighlightStyle",
+local engineEvents={"ActivePlayerTurnEnd","ActivePlayerTurnStart","AddPopupTextEvent","AudioPlay2DSound","ClearHexHighlightStyle",
     "GameplayAlertMessage","GameplayFX","GameplaySetActivePlayer","LoadScreenClose","LocalMachineUnitPositionChanged",
     "SequenceGameInitComplete","SerialEventCityInfoDirty","SerialEventGameDataDirty","SerialEventHexHighlight",
     "SerialEventMouseOverHex","SerialEventUnitTeleportedToHex","WorldMouseOver"}
@@ -861,6 +861,30 @@ assert(Controls.Shade:IsHidden() and not ContextPtr.input(KeyEvents.KeyUp,0x33))
 log={}
 Controls.Launcher.click()
 assert(Controls.Header.text==CHMStrings.TXT_KEY_CHM_OWNED)
+-- An ability its owner could not use for two turns or more notifies them once it can be used
+-- again. An ability that refreshes every turn does not.
+do
+    local getTurn,remain,savedLog=Game.GetGameTurn,Game.ChmGetRemaining,log
+    local now,left,before=200,{[664]=1,[532]=0},#notifications
+    log={{player=0,round=5,turn=180,tier=2,slot=1,card=664,action="pick",prize=0},
+         {player=0,round=6,turn=190,tier=1,slot=1,card=532,action="pick",prize=0}}
+    Game.GetGameTurn=function() return now end
+    Game.ChmGetRemaining=function(id,card) return left[card] or remain(id,card) end
+    Events.ActivePlayerTurnStart() -- 532 is already cooling down, as after a reconnect
+    left[664]=0;Events.ActivePlayerTurnEnd()
+    now,left[664]=201,1;Events.ActivePlayerTurnStart() -- ready again the next turn: no notice
+    assert(#notifications==before)
+    left[664]=0;Events.ActivePlayerTurnEnd()
+    now=215;Events.ActivePlayerTurnStart()
+    assert(#notifications==before)
+    now,left[664],left[532]=216,1,1;Events.ActivePlayerTurnStart()
+    assert(#notifications==before+2 and hasText(notifications[before+1][1],CHMStrings.TXT_KEY_CHM_P64_NAME))
+    for i=1,2 do
+        local ready=notifications[before+i]
+        assert(not ready[1]:find("{",1,true) and not ready[1]:find("TXT_KEY",1,true) and not ready[2]:find("TXT_KEY",1,true))
+    end
+    Game.GetGameTurn,Game.ChmGetRemaining,log=getTurn,remain,savedLog
+end
 assertSoundsDefined()
 print("Civ V Lua: unified entrance, dedicated action shortcuts, single-click airdrop and city transfer and automatic cards passed.")
 print("Civ V Lua: card catalog, two-second draft lock, partial hands, first-city assignment and turn timer carry-over passed.")

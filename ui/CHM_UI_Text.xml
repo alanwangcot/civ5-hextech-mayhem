@@ -378,6 +378,8 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>Owned</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>No matching augments.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_AGAIN_TITLE"><Text>Augment ready</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_AGAIN"><Text>{1_Card} can be used again.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_LIST_CHANGED"><Text>The list changed during that click, so nothing was granted or removed. Click the augment again.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>Granted {1_Card} ({2_Stage}).</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>Choose whose augments to change: any living civilization, human or AI.</Text></Row>
@@ -844,6 +846,8 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>Owned</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>No matching augments.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_AGAIN_TITLE"><Text>Augment ready</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_AGAIN"><Text>{1_Card} can be used again.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_LIST_CHANGED"><Text>The list changed during that click, so nothing was granted or removed. Click the augment again.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>Granted {1_Card} ({2_Stage}).</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>Choose whose augments to change: any living civilization, human or AI.</Text></Row>
@@ -1310,6 +1314,8 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>Owned</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>No matching augments.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_AGAIN_TITLE"><Text>Augment ready</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_AGAIN"><Text>{1_Card} can be used again.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_LIST_CHANGED"><Text>The list changed during that click, so nothing was granted or removed. Click the augment again.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>Granted {1_Card} ({2_Stage}).</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>Choose whose augments to change: any living civilization, human or AI.</Text></Row>
@@ -1776,6 +1782,8 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>Owned</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>No matching augments.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_AGAIN_TITLE"><Text>Augment ready</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_AGAIN"><Text>{1_Card} can be used again.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_LIST_CHANGED"><Text>The list changed during that click, so nothing was granted or removed. Click the augment again.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>Granted {1_Card} ({2_Stage}).</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>Choose whose augments to change: any living civilization, human or AI.</Text></Row>
@@ -2242,6 +2250,8 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>Owned</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>No matching augments.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_AGAIN_TITLE"><Text>Augment ready</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_AGAIN"><Text>{1_Card} can be used again.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_LIST_CHANGED"><Text>The list changed during that click, so nothing was granted or removed. Click the augment again.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>Granted {1_Card} ({2_Stage}).</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>Choose whose augments to change: any living civilization, human or AI.</Text></Row>
@@ -2708,6 +2718,8 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>Owned</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>No matching augments.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_AGAIN_TITLE"><Text>Augment ready</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_AGAIN"><Text>{1_Card} can be used again.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_LIST_CHANGED"><Text>The list changed during that click, so nothing was granted or removed. Click the augment again.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>Granted {1_Card} ({2_Stage}).</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>Choose whose augments to change: any living civilization, human or AI.</Text></Row>
@@ -3174,6 +3186,8 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>Owned</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>No matching augments.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_AGAIN_TITLE"><Text>Augment ready</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_AGAIN"><Text>{1_Card} can be used again.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_LIST_CHANGED"><Text>The list changed during that click, so nothing was granted or removed. Click the augment again.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>Granted {1_Card} ({2_Stage}).</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>Choose whose augments to change: any living civilization, human or AI.</Text></Row>
@@ -3640,6 +3654,8 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>Owned</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>No matching augments.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_AGAIN_TITLE"><Text>Augment ready</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_AGAIN"><Text>{1_Card} can be used again.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_LIST_CHANGED"><Text>The list changed during that click, so nothing was granted or removed. Click the augment again.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>Granted {1_Card} ({2_Stage}).</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>Choose whose augments to change: any living civilization, human or AI.</Text></Row>
@@ -4106,6 +4122,8 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>Grant</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>Owned</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>No matching augments.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_AGAIN_TITLE"><Text>Augment ready</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_AGAIN"><Text>{1_Card} can be used again.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_LIST_CHANGED"><Text>The list changed during that click, so nothing was granted or removed. Click the augment again.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>Granted {1_Card} ({2_Stage}).</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>Choose whose augments to change: any living civilization, human or AI.</Text></Row>
@@ -4578,6 +4596,8 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANT"><Text>授予</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_HELD"><Text>已持有</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_NONE"><Text>沒有符合的符文。</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_AGAIN_TITLE"><Text>符文可再次使用</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_READY_AGAIN"><Text>「{1_Card}」可以再次使用了。</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_LIST_CHANGED"><Text>點擊時清單有變動，因此沒有授予或移除任何符文。請再點一次該符文。</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED"><Text>已授予「{1_Card}」（{2_Stage}）。</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>選擇要調整哪個文明的符文：任何存活的真人或電腦文明。</Text></Row>

@@ -1413,6 +1413,34 @@ end)
 Events.SerialEventGameDataDirty.Add(onDirty)
 Events.SerialEventCityInfoDirty.Add(refreshWonderTracker)
 Events.ActivePlayerTurnStart.Add(onDirty)
+-- An ability that could not be used for at least two turns notifies its owner once it can be
+-- used again: cooldowns and once-per-era uses. Shorter gaps are abilities that refresh every
+-- turn. Each client checks its own player's augments at the end and start of its turns.
+local readiness={}
+local function checkReady(starting)
+    local player=Game.GetActivePlayer()
+    if player<0 or not Game.ChmGetDraft then return end
+    local turn=Game.GetGameTurn()
+    readiness[player]=readiness[player] or {}
+    local seen=readiness[player]
+    for _,e in ipairs(ownedEvents(player)) do
+        if active[e.card] then
+            local left=Game.ChmGetRemaining(player,e.card)
+            local r=seen[e.card]
+            if not r then
+                seen[e.card]={left=left,since=turn}
+            else
+                if starting and left>0 and r.left==0 and turn-r.since>=2 then
+                    notifyPlayer(player,ui("READY_AGAIN_TITLE"),ui("READY_AGAIN",name(e.card)))
+                end
+                if left==0 and r.left>0 then r.since=turn end
+                r.left=left
+            end
+        end
+    end
+end
+Events.ActivePlayerTurnStart.Add(function() checkReady(true) end)
+Events.ActivePlayerTurnEnd.Add(function() checkReady(false) end)
 GameEvents.ChmNuclearProgress.Add(function(player,bomb,percent)
     Events.GameplayAlertMessage(ui(bomb==1 and "PUBLIC_BOMB" or "PUBLIC_MANHATTAN",Game.ChmGetPlayerLabel(player),percent))
 end)

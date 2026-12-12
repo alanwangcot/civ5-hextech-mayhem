@@ -166,13 +166,13 @@ static void diplomacyAndProduction() {
     cap.building=market;
     assert(!Use(p,71,1,wonder) && p.treasury.gold==beforeWonder);
     cap.building=wonder;
-    assert(Use(p, 71, 1, wonder) && cap.completed == 1 && p.treasury.gold == beforeWonder-100);
+    assert(Remaining(p,71)==1 && Use(p, 71, 1, wonder) && cap.completed == 1 && p.treasury.gold == beforeWonder-100);
     cap.building = wonder;
     cap.production = 9999;
     p.treasury.gold = 120;
-    assert(!Use(p, 71, 1, wonder));
+    assert(!Use(p, 71, 1, wonder) && Remaining(p,71)==0); // Used this era.
     ++teams[0].era;
-    assert(Use(p, 71, 1, wonder) && p.treasury.gold == 119);
+    assert(Remaining(p,71)==1 && Use(p, 71, 1, wonder) && p.treasury.gold == 119);
 }
 static int stockArmy(CvPlayer &p) {
     int infantry = type("UNIT_TEST_INFANTRY");
