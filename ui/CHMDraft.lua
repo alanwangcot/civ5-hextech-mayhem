@@ -29,7 +29,7 @@ local loadScreenClosed=false
 local revealSounds={"AS2D_CHM_REVEAL_SILVER","AS2D_CHM_REVEAL_GOLD","AS2D_CHM_REVEAL_PRISMATIC"}
 local developer=Game.ChmIsDeveloper and Game.ChmIsDeveloper()
 -- seat is the major civ whose augments the developer panel changes.
-local dev={tier=0,stage=0,page=1,query="",text="",seat=-1,shown="",changedAt=-1}
+local dev={tier=0,stage=0,page=1,query="",text="",seat=-1,shown="",changedAt=-1,listTop=143}
 -- Seconds of UI time, counted by the panel's per-frame update.
 local uiClock=0
 local devRows=developer and InstanceManager:new("CHMDevCard","Row",Controls.Rows)
@@ -984,6 +984,10 @@ end
 local function drawDeveloper()
     Controls.Header:SetText(ui("DEV_PANEL"))
     Controls.Subhead:SetText(ui("DEV_INTRO"))
+    -- The introduction can take two lines: the toolbar and the rows move down below it.
+    local toolbarTop=math.max(69,42+Controls.Subhead:GetSizeY())
+    Controls.DevToolbar:SetOffsetY(toolbarTop)
+    dev.listTop=toolbarTop+74
     local turns,powers=Game.ChmGetRoundTurns()
     local round,currentTurn=powerRound(turns,powers)
     local auto=ui("DEV_AUTO")
@@ -993,6 +997,7 @@ local function drawDeveloper()
     for i,button in ipairs(dev.stages) do button.Selected:SetHide(i~=dev.stage+1) end
     local seat=testSeat()
     Controls.DevSeatName:SetText(seatLabel(seat))
+    Controls.DevSeatName:SetToolTipString(seatLabel(seat)) -- a long name is cut short in the box
     local held={}
     for _,e in ipairs(ownedEvents(seat)) do held[e.card]=e end
     local matches={}
@@ -1090,7 +1095,7 @@ draw=function()
         else hasTargets=false;Controls.Status:SetText(ui("YOUR_TURN_ACTION")) end
     end
     if currentTab~="draft" then
-        local top=currentTab=="developer" and 143 or currentTab=="targets" and math.max(93,Controls.ActionHint:GetSizeY()+76) or 78
+        local top=currentTab=="developer" and dev.listTop or currentTab=="targets" and math.max(93,Controls.ActionHint:GetSizeY()+76) or 78
         Controls.Scroll:SetOffsetY(top)
         Controls.Scroll:SetSizeY(478-top)
         Controls.Rows:CalculateSize();Controls.Rows:ReprocessAnchoring();Controls.Scroll:CalculateInternalSize()
@@ -1295,6 +1300,11 @@ if developer then
             local value=i-1
             local button=manager:GetInstance()
             buttons[i]=button
+            if field=="stage" and i==1 then
+                -- Auto also shows the turn it follows, which needs a wider button.
+                button.Filter:SetSizeX(92);button.Face:SetSizeX(92)
+                button.Selected:SetSizeX(84);button.Hover:SetSizeX(84)
+            end
             button.Caption:SetText(text)
             button.Filter:RegisterCallback(Mouse.eLClick,function()
                 dev[field]=value;dev.page=1;refreshCatalog()
@@ -1315,16 +1325,21 @@ if developer then
         dev.index[card]={short=code:gsub("0(%d)$","%1"),
                          search=(code.."\n"..name(card).."\n"..CHMCardCatalog[card].altName):lower()}
     end
-    -- Only typing changes the results. The box also calls back on Enter and when it loses focus,
-    -- as when a result is clicked, and can come back empty then, even while it still reports
-    -- focus: refiltering at that moment moved another augment under the click. Those calls put
-    -- the search text back instead. Typing empties the box only from a single character; the
-    -- clear button empties it from anything.
+    -- The box also calls back on Enter and when it loses focus, as when a result is clicked, and
+    -- can come back empty then, even while it still reports focus: refiltering at that moment
+    -- moved another augment under the click. An empty box keeps the search and gets its text back.
+    -- Typing empties the box only from a single character; the clear button empties it from
+    -- anything. Any other text, such as a word an input method commits, is the new search.
+    -- The box keeps its cursor through SetText. Text shorter than the cursor position crashes the
+    -- game on the next character typed, so only ClearString shortens it, as in stock screens.
     Controls.DevSearch:RegisterCallback(function(_,_,committed)
         local text=Controls.DevSearch:GetText()
-        if committed or not Controls.DevSearch:HasFocus() or
-           (text=="" and not dev.text:match("^[%z\1-\127\194-\244][\128-\191]*$")) then
-            if text~=dev.text then Controls.DevSearch:SetText(dev.text) end
+        if dev.restoring then return end
+        if text=="" and dev.text~="" and (committed or not Controls.DevSearch:HasFocus() or
+           not dev.text:match("^[%z\1-\127\194-\244][\128-\191]*$")) then
+            dev.restoring=true
+            Controls.DevSearch:ClearString();Controls.DevSearch:SetText(dev.text)
+            dev.restoring=false
             return
         end
         dev.text=text
@@ -1332,7 +1347,7 @@ if developer then
         if query~=dev.query then dev.query=query;dev.page=1;refreshCatalog() end
     end)
     Controls.DevClear:RegisterCallback(Mouse.eLClick,function()
-        dev.text,dev.query,dev.page="","",1;Controls.DevSearch:SetText("");refreshCatalog()
+        dev.text,dev.query,dev.page="","",1;Controls.DevSearch:ClearString();refreshCatalog()
     end)
     Controls.DevPrev:RegisterCallback(Mouse.eLClick,function()
         dev.page=math.max(1,dev.page-1);refreshCatalog()

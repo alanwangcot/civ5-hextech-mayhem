@@ -49,10 +49,10 @@
     </Button>
   </Instance>
   <Instance Name="CHMDevRoundFilter">
-    <Button ID="Filter" Size="54,28" StateOffsetIncrement="0,0">
-      <Box Size="54,28" Color="27,52,57,255" />
-      <Box ID="Selected" Anchor="C,B" Size="46,2" Color="237,205,139,255" Hidden="1" />
-      <ShowOnMouseOver><Box Anchor="C,T" Size="46,1" Color="166,220,204,255" /></ShowOnMouseOver>
+    <Button ID="Filter" Size="48,28" StateOffsetIncrement="0,0">
+      <Box ID="Face" Size="48,28" Color="27,52,57,255" />
+      <Box ID="Selected" Anchor="C,B" Size="40,2" Color="237,205,139,255" Hidden="1" />
+      <ShowOnMouseOver><Box ID="Hover" Anchor="C,T" Size="40,1" Color="166,220,204,255" /></ShowOnMouseOver>
       <Label ID="Caption" Anchor="C,C" Font="TwCenMT16" />
     </Button>
   </Instance>
@@ -180,7 +180,7 @@
         <Button ID="DevSeatPrev" Anchor="L,C" Size="28,26"><Box Size="28,26" Color="27,52,57,255"/><Label Anchor="C,C" String="‹" Font="TwCenMT22" /></Button>
         <Box Anchor="C,C" Size="152,26" Color="11,28,33,255">
           <Box Anchor="C,B" Size="148,1" Color="143,179,167,255" />
-          <Label ID="DevSeatName" Anchor="C,C" Font="TwCenMT16" />
+          <Label ID="DevSeatName" Anchor="C,C" Font="TwCenMT16" TruncateWidth="144" />
         </Box>
         <Button ID="DevSeatNext" Anchor="R,C" Size="28,26"><Box Size="28,26" Color="27,52,57,255"/><Label Anchor="C,C" String="›" Font="TwCenMT22" /></Button>
       </Container>

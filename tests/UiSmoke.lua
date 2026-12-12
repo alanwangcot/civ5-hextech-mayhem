@@ -6,7 +6,15 @@ local function control(id)
     function c:ChangeParent(parent) self.parent=parent end
     function c:SetHide(value) self.hidden=value end
     function c:IsHidden() return self.hidden end
-    function c:SetText(value) assert(type(value)=="string"); self.text=value end
+    -- A focused edit box keeps its cursor through SetText. The game crashes on the next character
+    -- typed if the cursor is then past the end of the text; ClearString puts it back at the start.
+    function c:SetText(value)
+        assert(type(value)=="string")
+        assert(not self.focus or #value>=(self.cursor or 0),"SetText left a focused box's cursor past its text")
+        self.text=value
+    end
+    function c:ClearString() self.text,self.cursor="",0 end
+    function c:SetSizeX(v) self.width=v end
     function c:GetText() return self.text or "" end
     function c:SetScrollValue(value) self.scroll=value end
     function c:SetSizeY(v) self.height=v end
@@ -898,6 +906,17 @@ assert(not Controls.DevTab:IsHidden() and Controls.DevTab.click)
 for _,c in pairs(CHMCardCatalog) do if c.code=="S21" or c.code=="P45" then c.playtest=true end end
 Controls.DevTab.click()
 assert(not Controls.DevToolbar:IsHidden() and #groups.CHMDevCard.items==6)
+-- The toolbar and rows sit below the introduction, also when it takes two lines.
+assert(Controls.DevToolbar.offsetY==69 and Controls.Scroll.offsetY==143)
+measuredHeights.Subhead=44
+Controls.DevTab.click();Controls.DevTab.click()
+assert(Controls.DevToolbar.offsetY==86 and Controls.Scroll.offsetY==160 and Controls.Scroll.height==318)
+measuredHeights.Subhead=nil
+Controls.DevTab.click();Controls.DevTab.click()
+assert(Controls.DevToolbar.offsetY==69)
+-- Auto shows the turn it follows, so only its button is wider.
+assert(byParent[Controls.DevStages].items[1].Filter.width==92 and not byParent[Controls.DevStages].items[2].Filter.width)
+assert(Controls.DevSeatName.tip==Controls.DevSeatName.text)
 local seen={}
 local pages=math.ceil(#CHMAvailableCards/6)
 for page=1,pages do
@@ -915,10 +934,15 @@ end
 assert(Controls.DevNext.disabled)
 for _,id in ipairs(CHMAvailableCards) do assert(seen[CHMCardCatalog[id].code]) end
 assert(seen.G31 and not seen.S11)
+-- Typing leaves the cursor after the last character.
+local function typeText(value,committed)
+    local box=Controls.DevSearch
+    box.text,box.cursor=value,#value
+    box.click(value,box,committed or false)
+end
 local function search(value)
     Controls.DevSearch.focus=true
-    Controls.DevSearch:SetText(value)
-    Controls.DevSearch.click(value,Controls.DevSearch,false)
+    typeText(value)
     ContextPtr.update(0.5) -- the pointer moves to a result before clicking it
 end
 local function firstDevCard() return groups.CHMDevCard.items[1] end
@@ -937,23 +961,26 @@ assert(firstDevCard().Effect.text==CHMStrings.TXT_KEY_CHM_P28_HELP_R8)
 Controls.DevClear.click()
 -- Typing away the last character clears the search.
 search("g")
-Controls.DevSearch:SetText("")
-Controls.DevSearch.click("",Controls.DevSearch,false)
+typeText("")
 assert(Controls.DevSearch.text=="" and #groups.CHMDevCard.items==6)
+-- An input method can commit a word with Enter: the word is the new search, and the box keeps it.
+search("g")
+typeText("g4",true)
+assert(Controls.DevSearch.text=="g4" and firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_G04_NAME)
 search("g4")
 assert(firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_G04_NAME)
 -- Clicking a result takes focus from the box, which may report itself empty: the search and
 -- the rows under the click stay, whether the call says so or the box simply lost focus.
 Controls.DevSearch.focus=false
 for _,committed in ipairs({true,false}) do
-    Controls.DevSearch:SetText("")
+    Controls.DevSearch.text=""
     Controls.DevSearch.click("",Controls.DevSearch,committed)
     assert(Controls.DevSearch.text=="g4" and firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_G04_NAME)
 end
 -- The box can also call back empty while it still reports focus. Emptied in one step from more
 -- than one character, that is not typing, so the search stays.
 Controls.DevSearch.focus=true
-Controls.DevSearch:SetText("")
+Controls.DevSearch.text=""
 Controls.DevSearch.click("",Controls.DevSearch,false)
 assert(Controls.DevSearch.text=="g4" and firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_G04_NAME)
 -- Rows that changed moments before a click may not be what was pressed: that click grants nothing.
