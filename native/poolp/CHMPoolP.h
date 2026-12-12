@@ -80,7 +80,7 @@ namespace ChmPoolP {
     void wroteWork(CvUnit& writer,int workClass);
     int imports(const CvPlayer&,int resource);
     int researchCost(int player,int cost,int oneCity,int allCities);
-    int settlerCost(const CvPlayer&,int unit);
+    int settlerCost(const CvPlayer&,int unit,int cost);
     void cityUnit(CvCity&,CvUnit&);
     void freeUnit(CvUnit&);
     bool goldForFaith(CvCity&,int unit,int building);

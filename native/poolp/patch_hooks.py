@@ -114,8 +114,9 @@ def apply(edit):
     # serves training and every purchase, so it counts both.
     add("CvPlayer.cpp","int iUnhappiness = 0;","if(ChmPoolP::has(GetID(),ChmPoolP::Sprawl)) return 0;",
         within="int CvPlayer::GetUnhappinessFromCityCount(")
-    edit("CvPlayer.cpp","iProductionNeeded *= 100 + getUnitClassCount(eUnitClass) * pkUnitClassInfo->getInstanceCostModifier();",
-         "iProductionNeeded *= 100 + getUnitClassCount(eUnitClass) * pkUnitClassInfo->getInstanceCostModifier() + ChmPoolP::settlerCost(*this,eUnit);")
+    # BNW gives Settlers no base Cost: their whole price is the extra cost added last.
+    add("CvPlayer.cpp","iProductionNeeded += getUnitExtraCost(eUnitClass);",
+        "iProductionNeeded += ChmPoolP::settlerCost(*this,eUnit,iProductionNeeded);",within="int CvPlayer::getProductionNeeded(UnitTypes")
     add("CvCity.cpp","addProductionExperience(pUnit);","ChmPoolP::cityUnit(*this,*pUnit);",within="int CvCity::CreateUnit(")
     add("CvMinorCivAI.cpp","if (pNewUnit->jumpToNearestValidPlot())\n\t\t\t{","ChmPoolP::freeUnit(*pNewUnit);",within="void CvMinorCivAI::DoSpawnUnit(")
     # P141: other civilizations cannot gift the holder Settlers, as city-states already refuse them.
