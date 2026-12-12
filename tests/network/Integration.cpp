@@ -988,6 +988,44 @@ static Message submitRevoke(CvGame& game,int card,int seat=-1) {
     return transport.sent.back();
 }
 static bool lastAccepted(CvGame& game) {return game.receipts.back().back()!=0;}
+// Iron Curtain removed after a unit was marked but before activation, by the developer panel or by
+// Flip the Table. Removal moves the last stored augment into its place; nothing may still refer to it.
+// Only the developer build sends the panel's removal.
+static void removeMarkedIronCurtain() {
+    for(int flip=chm::developerBuild() ? 0 : 1;flip<2;++flip) {
+        CvGame host;start(host,0);
+        const int cards[]={664,477,670},owners[]={0,0,1};
+        for(int i=0;i<3;++i) {
+            host.onlyCard=cards[i];
+            check(host.chm.bonus(host.players[owners[i]],chm::tierOf(cards[i]),4),"grant Iron Curtain and later augments");
+        }
+        std::auto_ptr<CvGame> guest(coldPeer(host));
+        replay(host,*guest,submit(host,ChmLua::submitUse,664,7,0,0));
+        check(lastAccepted(host),"mark a unit for Iron Curtain");
+        if(flip) replay(host,*guest,submit(*guest,ChmLua::submitUse,670,0,664,0));
+        else replay(host,*guest,submitRevoke(host,664,0));
+        check(lastAccepted(host),"remove Iron Curtain with a unit marked");
+        for(int peer=0;peer<2;++peer) {
+            CvGame& game=peer ? *guest : host;GC.current=&game;
+            const ChmEffects::Owned* duel=game.GetChmEffects().Find(0,477);
+            const ChmEffects::Owned* table=game.GetChmEffects().Find(1,670);
+            check(!game.GetChmEffects().Find(0,664) && !game.chm.draft().owns(0,664) && duel && duel->card==477 &&
+                  duel->player==0 && table && table->card==670 && table->player==1,
+                  "Iron Curtain is gone and the augments stored after it are intact");
+            std::vector<int> marked,shielded;ChmConcept::IronCurtain(0,marked,shielded);
+            CvUnit unit={0,7,0},upgraded={0,8,0};upgraded.convertWounds(&unit,true);
+            check(marked.empty() && shielded.empty() && !ChmConcept::Shield(unit) && !ChmConcept::Shield(upgraded),
+                  "the marked unit is neither marked nor protected, also after an upgrade");
+            lua_settop(L,0);lua_pushcfunction(L,ChmLua::getIronCurtain);lua_pushinteger(L,0);
+            check(!lua_pcall(L,1,1,0),"read Iron Curtain through Lua");
+            lua_getfield(L,-1,"marked");lua_getfield(L,-2,"shielded");
+            check(lua_objlen(L,-2)==0 && lua_objlen(L,-1)==0,"Lua sees no marked or protected units");
+        }
+        replay(host,*guest,submit(host,ChmLua::submitUse,664,-1,1,1));
+        check(!lastAccepted(host),"a removed Iron Curtain cannot be activated");
+    }
+    std::puts("Passed: Iron Curtain removed with a unit marked, by the developer panel or Flip the Table, leaves no mark, protection or activation.");
+}
 static int devList(CvGame& game,int player=-1) {
     GC.current=&game;
     lua_settop(L,0);lua_pushcfunction(L,ChmLua::getDevGrants);
@@ -1350,7 +1388,7 @@ int main(int argc,char** argv) {
     check(hasAutoReason(ai,0,"ai"),"AI-controlled pick reason survives rejoin");
     verifyRulesHeader(west);verifyDraftView(west);verifyDraftView(east);
     east.active=-1;verifyDraftView(east); // Observer sees public outcomes only.
-    futureDeals();appendedGoldOnTwoPeers();privateSupplyBox();publicAirliftOrder();publicAugmentActivations();
+    futureDeals();appendedGoldOnTwoPeers();privateSupplyBox();publicAirliftOrder();publicAugmentActivations();removeMarkedIronCurtain();
     commandOrderAcrossMachines();expiredHumanTurn();scarceOffers(false);scarceOffers(true);terrainMigrationAfterLoad();
     lua_close(L);
     std::puts("Passed: Lua -> stock response, two peers, S21, reroll/replay, save/rejoin, end turn, ended-seat pick, vanilla Great Works");
