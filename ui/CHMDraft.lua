@@ -29,7 +29,9 @@ local loadScreenClosed=false
 local revealSounds={"AS2D_CHM_REVEAL_SILVER","AS2D_CHM_REVEAL_GOLD","AS2D_CHM_REVEAL_PRISMATIC"}
 local developer=Game.ChmIsDeveloper and Game.ChmIsDeveloper()
 -- seat is the major civ whose augments the developer panel changes.
-local dev={tier=0,stage=0,page=1,query="",text="",seat=-1}
+local dev={tier=0,stage=0,page=1,query="",text="",seat=-1,shown="",changedAt=-1}
+-- Seconds of UI time, counted by the panel's per-frame update.
+local uiClock=0
 local devRows=developer and InstanceManager:new("CHMDevCard","Row",Controls.Rows)
 -- Stock text colours closest to the silver, gold and prismatic card frames.
 local tierColors={"[COLOR_BUILDING_TEXT]","[COLOR_SELECTED_TEXT]","[COLOR_PLAYER_PURPLE_TEXT]"}
@@ -1009,6 +1011,15 @@ local function drawDeveloper()
     Controls.DevPage:SetText(ui("DEV_PAGE",dev.page,pages))
     Controls.DevPrev:SetDisabled(dev.page==1)
     Controls.DevNext:SetDisabled(dev.page==pages)
+    local shown=table.concat(matches,",",(dev.page-1)*pageSize+1,math.min(dev.page*pageSize,#matches))
+    if shown~=dev.shown then dev.shown,dev.changedAt=shown,uiClock end
+    -- A click lasts a moment. If the rows changed within it, the press may have been on
+    -- another augment, so the click does nothing and asks for another.
+    local function moved()
+        if uiClock-dev.changedAt>=0.5 then return false end
+        notice=ui("DEV_LIST_CHANGED");draw()
+        return true
+    end
     for index=(dev.page-1)*pageSize+1,math.min(dev.page*pageSize,#matches) do
         local card=matches[index]
         local e=held[card]
@@ -1031,12 +1042,12 @@ local function drawDeveloper()
         row.Row:SetToolTipString(e and detailed(card,power).."[NEWLINE]"..ui("DEV_REMOVE_HINT") or detailed(card,power))
         row.Row:SetDisabled(pending~=nil)
         row.Row:RegisterCallback(Mouse.eLClick,function()
-            if pending then return end
+            if pending or moved() then return end
             if not e then sendTest(DEV_GRANT,card,round,seat)
             elseif usable then openTargets(card) end
         end)
         row.Row:RegisterCallback(Mouse.eRClick,function()
-            if e and not pending then sendTest(DEV_REVOKE,card,0,seat) end
+            if e and not pending and not moved() then sendTest(DEV_REVOKE,card,0,seat) end
         end)
     end
     if #matches==0 then Controls.Status:SetText(ui("DEV_NONE")) end
@@ -1305,11 +1316,14 @@ if developer then
                          search=(code.."\n"..name(card).."\n"..CHMCardCatalog[card].altName):lower()}
     end
     -- Only typing changes the results. The box also calls back on Enter and when it loses focus,
-    -- as when a result is clicked, and can come back empty then: refiltering at that moment moved
-    -- another augment under the click. Those calls put the search text back instead.
+    -- as when a result is clicked, and can come back empty then, even while it still reports
+    -- focus: refiltering at that moment moved another augment under the click. Those calls put
+    -- the search text back instead. Typing empties the box only from a single character; the
+    -- clear button empties it from anything.
     Controls.DevSearch:RegisterCallback(function(_,_,committed)
         local text=Controls.DevSearch:GetText()
-        if committed or not Controls.DevSearch:HasFocus() then
+        if committed or not Controls.DevSearch:HasFocus() or
+           (text=="" and not dev.text:match("^[%z\1-\127\194-\244][\128-\191]*$")) then
             if text~=dev.text then Controls.DevSearch:SetText(dev.text) end
             return
         end
@@ -1424,6 +1438,7 @@ GameEvents.ChmPickRequired.Add(function(id)
     end
 end)
 ContextPtr:SetUpdate(function(delta)
+    uiClock=uiClock+delta
     if next(popups) then popups={} end
     stepDraftLocks(delta)
 end)

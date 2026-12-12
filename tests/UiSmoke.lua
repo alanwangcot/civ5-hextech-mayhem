@@ -895,6 +895,7 @@ local function search(value)
     Controls.DevSearch.focus=true
     Controls.DevSearch:SetText(value)
     Controls.DevSearch.click(value,Controls.DevSearch,false)
+    ContextPtr.update(0.5) -- the pointer moves to a result before clicking it
 end
 local function firstDevCard() return groups.CHMDevCard.items[1] end
 byParent[Controls.DevTiers].items[4].Filter.click()
@@ -910,6 +911,11 @@ search("  p28 ")
 byParent[Controls.DevStages].items[9].Filter.click()
 assert(firstDevCard().Effect.text==CHMStrings.TXT_KEY_CHM_P28_HELP_R8)
 Controls.DevClear.click()
+-- Typing away the last character clears the search.
+search("g")
+Controls.DevSearch:SetText("")
+Controls.DevSearch.click("",Controls.DevSearch,false)
+assert(Controls.DevSearch.text=="" and #groups.CHMDevCard.items==6)
 search("g4")
 assert(firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_G04_NAME)
 -- Clicking a result takes focus from the box, which may report itself empty: the search and
@@ -920,6 +926,17 @@ for _,committed in ipairs({true,false}) do
     Controls.DevSearch.click("",Controls.DevSearch,committed)
     assert(Controls.DevSearch.text=="g4" and firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_G04_NAME)
 end
+-- The box can also call back empty while it still reports focus. Emptied in one step from more
+-- than one character, that is not typing, so the search stays.
+Controls.DevSearch.focus=true
+Controls.DevSearch:SetText("")
+Controls.DevSearch.click("",Controls.DevSearch,false)
+assert(Controls.DevSearch.text=="g4" and firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_G04_NAME)
+-- Rows that changed moments before a click may not be what was pressed: that click grants nothing.
+Controls.DevClear.click()
+firstDevCard().Row.click()
+assert(not grantSent and Controls.Status.text==CHMStrings.TXT_KEY_CHM_UI_DEV_LIST_CHANGED)
+search("g4")
 local afterGrant=#grantsByPlayer[0]+1
 cueCount=#sounds
 firstDevCard().Row.click()
