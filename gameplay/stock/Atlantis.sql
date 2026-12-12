@@ -29,9 +29,11 @@ INSERT OR REPLACE INTO CHM_UnitText VALUES ('UNIT_CHM_ATLANTIS_WORKBOAT','Atlant
 INSERT INTO Improvements (Type,Description,Help,Civilopedia,ArtDefineTag,Water,DestroyedWhenPillaged,
     IgnoreOwnership,PillageGold,PortraitIndex,IconAtlas)
 SELECT 'IMPROVEMENT_CHM_ATLANTIS_PLATFORM','Atlantean Platform','Atlantean Platform','Atlantean Platform',
-    ArtDefineTag,1,DestroyedWhenPillaged,1,PillageGold,PortraitIndex,IconAtlas
+    'ART_DEF_IMPROVEMENT_CHM_ATLANTIS_PLATFORM',1,DestroyedWhenPillaged,1,PillageGold,PortraitIndex,IconAtlas
 FROM Improvements WHERE Type='IMPROVEMENT_OFFSHORE_PLATFORM'
 AND NOT EXISTS (SELECT 1 FROM Improvements WHERE Type='IMPROVEMENT_CHM_ATLANTIS_PLATFORM');
+-- Platforms used to borrow the Offshore Platform's art, which BNW draws only on Oil. Landmarks.sql defines their own.
+UPDATE Improvements SET ArtDefineTag='ART_DEF_IMPROVEMENT_CHM_ATLANTIS_PLATFORM' WHERE Type='IMPROVEMENT_CHM_ATLANTIS_PLATFORM';
 INSERT OR REPLACE INTO CHM_ImprovementText VALUES ('IMPROVEMENT_CHM_ATLANTIS_PLATFORM',
     'Atlantean Platform','亞特蘭蒂斯平台','+1 Production. +1 Food and +1 Production more after Scientific Theory.',
     '+1 生產力；研究科學理論後再 +1 糧食、+1 生產力。');

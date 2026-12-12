@@ -45,6 +45,10 @@ namespace ChmCities
     int Cooldown(const ChmEffects::Owned& item);
     void BeaconSight(CvPlot& plot, int owner, bool add);
     void BeaconOwnerChanged(CvPlot& plot, int newOwner);
+    void ImprovementChanged(CvPlot& plot, int oldImprovement);
+    // Revoking S29 removes its beacons.
+    void ClearBeacons(int player);
+    void RestoreBeaconArt();
     int BuildingProductionModifier(const CvCity& city, int building);
     bool MayConstruct(const CvCity& city, int building);
     void ApplyCredits(CvCity& city);

@@ -16,7 +16,7 @@ local actions={
  [26]={L("Heal city","整備城市"),L("Restore a city to full health. It gains +1 Food, Culture and Production each turn.","點選一座城市，回復全部生命值，每回合 +1 糧食、文化與產能。"),L("A city at full health can still receive the yields.","滿血的城市也可獲得產出。")},
  [27]={L("Mobilize city","城市動員"),L("For 10 turns this city can produce only military units, with +50% Production toward them.","選定城市在 10 回合內只能生產軍事單位，生產它們時產能 +50%。"),L("Found a city to mobilize.","先建立一座可動員的城市。")},
  [28]={L("Teach third strike","傳授第三擊"),L("Click a land military unit to empower every third attack it makes against military units.","點選一支陸上軍事單位。它對軍事單位的每第三次攻擊會獲得戰力加成。"),L("Choose a land military unit that has not learned this ability.","需要一支尚未學過第三擊的陸上軍事單位。")},
- [29]={L("Place beacon","設立烽火臺"),L("Click any unowned tile. Gain sight within 3 tiles until another civilization or city-state claims it.","點選任一無主地塊。獲得周圍 3 格視野，直到其他文明或城邦取得該格。"),L("Find a tile outside all borders.","尋找位於所有國境外的地塊。")},
+ [29]={L("Place beacon","設立烽火臺"),L("Click an unowned tile with no improvement. Gain sight within 3 tiles until the beacon is pillaged or another civilization or city-state claims its tile.","點選沒有改良設施的無主地塊。獲得周圍 3 格視野，直到烽火臺被掠奪或其他文明或城邦取得該格。"),L("Find a tile outside all borders with no improvement.","尋找位於所有國境外、沒有改良設施的地塊。")},
  [34]={L("Designate city","指定建設城"),L("Choose a city for +5 Production per turn and +30% Production toward ordinary buildings. It gives up World Wonders.","指定城市每回合 +5 產能，建造普通建築時 +30% 產能。該城無法建造世界奇觀。"),L("Choose a city with no World Wonder in its queue.","選擇生產佇列中沒有世界奇觀的城市。")},
  [40]={L("Retrain archer","改訓弓兵"),L("Click an archery unit on land to convert it to the strongest eligible infantry you can train. It keeps its XP.","點選陸地上的弓兵系單位，改訓為目前可生產的最強免戰略資源步兵，保留經驗值。"),L("You need an archery unit on land and a city able to train resource-free infantry.","需要一支位於陸地的弓兵系單位，以及一座能生產免戰略資源步兵的城市。")},
  [43]={L("Assign crew","派駐工班"),L("Click the city that gets the Production. The first assignment starts immediately. Later moves take effect at the start of your next turn.","點選要獲得產能的城市。首次派駐立即生效，改派則於下個己方回合開始時生效。"),L("The crew is already assigned here. Another city can receive it next turn.","工班已派駐此城。擁有其他城市後即可安排改派。")},
@@ -77,7 +77,7 @@ function CHMActions.MapHint(card)
     if card==322 then return CHMActions.Hint(card) end
     local text
     if card==5 then text=L("Click unowned land beside your border, within 3 tiles of your capital, to claim it.","點選與國境相鄰且距首都三格內的無主陸地，即可取得。")
-    elseif card==29 then text=L("Click any unowned tile to place the beacon.","點選任一無主地塊設立烽火臺。")
+    elseif card==29 then text=L("Click an unowned tile with no improvement to place the beacon.","點選沒有改良設施的無主地塊設立烽火臺。")
     else text=L("Click explored land to mark it. Troops land automatically after two turns.","點一下已探索的陸地。預告兩回合後，部隊會自動空降。") end
     return text
 end

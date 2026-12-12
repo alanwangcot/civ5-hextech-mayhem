@@ -103,6 +103,8 @@ def apply(edit):
 
     anchor = "PlayerTypes eOldOwner = getOwner();;"
     edit("CvPlot.cpp", anchor, anchor + "\n\t\tChmCities::BeaconOwnerChanged(*this,eNewValue);")
+    anchor = "ImprovementTypes eOldImprovement = getImprovementType();"
+    edit("CvPlot.cpp", anchor, anchor + "\n\tif (eOldImprovement != eNewValue) ChmCities::ImprovementChanged(*this,eOldImprovement);")
     anchor = "m_bfRevealed.ToggleBit(eTeam);"
     edit("CvPlot.cpp", anchor, anchor + "\n\t\tif (bNewValue) ChmCities::OnPlotRevealed(eTeam);")
 

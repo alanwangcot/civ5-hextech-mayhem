@@ -108,6 +108,8 @@ struct CvUnit;
 struct CvCity;
 struct CvPlayer;
 struct FixturePlotArea {int getNumTiles() const {return 30;}};
+struct CvPlot;
+namespace ChmCities { void ImprovementChanged(CvPlot& plot, int oldImprovement); }
 struct CvPlot {
     int index = -1, owner = -1, terrain = 0, feature = NO_FEATURE;
     int route=NO_ROUTE;
@@ -131,6 +133,8 @@ struct CvPlot {
     bool canHaveResource(ResourceTypes type,bool ignoreLatitude=false) const;
     void setResourceType(ResourceTypes type,int amount) {resource=type;quantity=amount;updateYield();}
     int getImprovementType() const { return improvement; }
+    // Calls the hook patch_hooks.py adds to the start of CvPlot::setImprovementType.
+    void setImprovementType(int value, int) { if(value!=improvement) ChmCities::ImprovementChanged(*this,improvement); improvement=value; }
     bool IsImprovementPillaged() const { return pillaged; }
     int getNumResourceForPlayer(int) const { return quantity; }
     CvCity *GetResourceLinkedCity() { return city; }

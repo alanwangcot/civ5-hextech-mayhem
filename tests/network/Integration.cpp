@@ -128,6 +128,7 @@ namespace ChmCities {
 void MigrateSilverReviews() {}
 void MigrateGoldReviews() {}
 void MigratePrismaticReviews() {++GC.getGame().reviewCount;}
+void RestoreBeaconArt() {}
 }
 namespace ChmTerrain {
 bool Implemented(int card) { return card==13; }

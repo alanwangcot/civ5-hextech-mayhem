@@ -717,6 +717,7 @@ void ChmEngine::finishLoadedMigration()
             if(effects_.Find(p,ChmPrismatic::Masterwork) || effects_.Find(p,66) || effects_.Find(p,693) ||
                effects_.Find(p,694) || effects_.Find(p,695)) GET_PLAYER((PlayerTypes)p).updateYield();
         }
+        ChmCities::RestoreBeaconArt();
         CvGame& game=GC.getGame();
         const PlayerTypes player=game.getActivePlayer();
         if(!game.isGameMultiPlayer() && game.isOption(GAMEOPTION_NEW_RANDOM_SEED) &&

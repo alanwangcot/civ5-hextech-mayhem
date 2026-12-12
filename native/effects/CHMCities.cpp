@@ -504,15 +504,61 @@ namespace ChmCities
             plot.changeAdjacentSight(GET_PLAYER((PlayerTypes)owner).getTeam(),val(*c,"Radius"),add,NO_INVISIBLE,NO_DIRECTION,false);
     }
 
-    void BeaconOwnerChanged(CvPlot& plot,int newOwner)
+    // S29's beacons are the IMPROVEMENT_CHM_BEACON on their tiles.
+    static ImprovementTypes beaconImprovement() { return (ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_CHM_BEACON"); }
+
+    // Every beacon on the tile except keep's is lost with its sight.
+    static void loseBeacons(CvPlot& plot,int keep)
     {
-        if(newOwner==NO_PLAYER) return;
         std::vector<Owned>& cards=state().owned;
         for(size_t i=0;i<cards.size();++i) {
             Owned& c=cards[i];
-            if(c.card!=Beacon || c.player==newOwner || !seen(c.usedTargets,plot.GetPlotIndex())) continue;
+            if(c.card!=Beacon || c.player==keep || !seen(c.usedTargets,plot.GetPlotIndex())) continue;
             BeaconSight(plot,c.player,false);
             c.usedTargets.erase(std::find(c.usedTargets.begin(),c.usedTargets.end(),plot.GetPlotIndex()));
+        }
+    }
+
+    // Another civilization or city-state claiming the tile destroys the beacon. Its holder keeps it.
+    void BeaconOwnerChanged(CvPlot& plot,int newOwner)
+    {
+        if(newOwner==NO_PLAYER) return;
+        loseBeacons(plot,newOwner);
+        const Owned* kept=state().Find(newOwner,Beacon);
+        if(plot.getImprovementType()==beaconImprovement() && !(kept && seen(kept->usedTargets,plot.GetPlotIndex())))
+            plot.setImprovementType(NO_IMPROVEMENT,NO_PLAYER);
+    }
+
+    // Pillaging, replacing or removing the improvement loses the beacon.
+    void ImprovementChanged(CvPlot& plot,int oldImprovement)
+    {
+        if(oldImprovement==beaconImprovement()) loseBeacons(plot,NO_PLAYER);
+    }
+
+    void ClearBeacons(int player)
+    {
+        const Owned* c=state().Find(player,Beacon);
+        if(!c) return;
+        const std::vector<int> beacons=c->usedTargets;
+        for(size_t i=0;i<beacons.size();++i) {
+            CvPlot* tile=GC.getMap().plotByIndexUnchecked(beacons[i]);
+            if(tile->getImprovementType()==beaconImprovement()) tile->setImprovementType(NO_IMPROVEMENT,NO_PLAYER);
+            else BeaconSight(*tile,player,false);
+        }
+        state().Find(player,Beacon)->usedTargets.clear();
+    }
+
+    // Beacons placed before they were improvements gain one where their tile holds none.
+    void RestoreBeaconArt()
+    {
+        const std::vector<Owned>& cards=state().owned;
+        for(size_t i=0;i<cards.size();++i) {
+            if(cards[i].card!=Beacon) continue;
+            for(size_t j=0;j<cards[i].usedTargets.size();++j) {
+                CvPlot* tile=GC.getMap().plotByIndexUnchecked(cards[i].usedTargets[j]);
+                if(tile->getImprovementType()==NO_IMPROVEMENT && !tile->isCity())
+                    tile->setImprovementType(beaconImprovement(),(PlayerTypes)cards[i].player);
+            }
         }
     }
     void OnPlotRevealed(int team)
@@ -745,7 +791,8 @@ namespace ChmCities
         case Beacon:
         {
             CvPlot* tile=GC.getMap().plotByIndex(target);
-            return tile && tile->getOwner()==NO_PLAYER && !seen(c.usedTargets,target) && Cooldown(c)==0;
+            return tile && tile->getOwner()==NO_PLAYER && tile->getImprovementType()==NO_IMPROVEMENT &&
+                !tile->isImpassable() && !seen(c.usedTargets,target) && Cooldown(c)==0;
         }
         case ScoutMap:
         {
@@ -795,6 +842,7 @@ namespace ChmCities
             c.usedTargets.push_back(target);
             c.lastTurn=turn();
             BeaconSight(*tile,p.GetID(),true);
+            tile->setImprovementType(beaconImprovement(),p.GetID());
             break;
         }
         case ScoutMap:

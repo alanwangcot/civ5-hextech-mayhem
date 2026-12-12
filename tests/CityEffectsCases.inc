@@ -171,16 +171,29 @@ static void tileAndWorkerOrders() {
     assert(!Use(p, 5, 12, 0) && Use(p, 5, 9, 0) && Use(p, 5, 10, 0) && GC.map.plots[10].purchase == 1);
     int mine=type("IMPROVEMENT_MINE");
     pick(p, 29, 1);
-    assert(!Use(p,29,10,0) && Use(p,29,12,0) && GC.map.plots[12].sight==1);
+    const int beacon=type("IMPROVEMENT_CHM_BEACON");
+    assert(!Use(p,29,10,0) && Use(p,29,12,0) && GC.map.plots[12].sight==1 && GC.map.plots[12].improvement==beacon);
     const int beaconWait=ChmSpecials::Detail(0,29,3);
     assert(beaconWait>0 && !Remaining(p,29) && !Use(p,29,13,0)); // S29: beacons are placed some turns apart.
     GC.game.turn+=beaconWait;
     assert(Remaining(p,29)==2 && !Use(p,29,12,0) && Use(p,29,13,0) && GC.map.plots[13].sight==1);
     ChmCities::BeaconOwnerChanged(GC.map.plots[12],0);
-    assert(GC.map.plots[12].sight==1);
+    assert(GC.map.plots[12].sight==1 && GC.map.plots[12].improvement==beacon); // Its holder may claim the tile.
     ChmCities::BeaconOwnerChanged(GC.map.plots[12],1);
     ChmCities::BeaconOwnerChanged(GC.map.plots[12],0);
-    assert(!GC.map.plots[12].sight && GC.map.plots[13].sight==1 && GC.game.effects.Find(0,29)->usedTargets==std::vector<int>{13});
+    assert(!GC.map.plots[12].sight && GC.map.plots[12].improvement==NO_IMPROVEMENT && GC.map.plots[13].sight==1 &&
+           GC.game.effects.Find(0,29)->usedTargets==std::vector<int>{13});
+    GC.map.plots[13].setImprovementType(NO_IMPROVEMENT,NO_PLAYER); // Pillaged
+    assert(!GC.map.plots[13].sight && GC.game.effects.Find(0,29)->usedTargets.empty());
+    GC.game.turn+=beaconWait;
+    GC.map.plots[14].improvement=mine;
+    GC.map.plots[15].blocked=true;
+    assert(Remaining(p,29)==1 && !Use(p,29,14,0) && !Use(p,29,15,0)); // S29 needs an enterable tile with no improvement.
+    GC.map.plots[14].improvement=NO_IMPROVEMENT;
+    GC.map.plots[15].blocked=false;
+    assert(Use(p,29,14,0) && GC.map.plots[14].improvement==beacon && GC.map.plots[14].sight==1);
+    ChmCities::ClearBeacons(0); // Revoking S29 removes its beacons.
+    assert(!GC.map.plots[14].sight && GC.map.plots[14].improvement==NO_IMPROVEMENT && GC.game.effects.Find(0,29)->usedTargets.empty());
     pick(p, 10, 1);
     CvUnit *scout = p.initUnit(1000, 8, 0, 0, 0, true);
     GC.map.plots[5].revealed = false;
@@ -259,8 +272,10 @@ static void migratedSilverAwards() {
     assert(!state.Find(0,18)->charges && state.Find(0,29)->target==12 && GC.map.plots[12].sight==1);
     ChmEffects::MigrateAuditRetunes(); // Rules 15 keeps the beacon in S29's list.
     assert(state.Find(0,29)->target==-1 && state.Find(0,29)->usedTargets==std::vector<int>{12} && Remaining(p,29)==2);
+    ChmCities::RestoreBeaconArt(); // Loading a save from before beacons were improvements.
+    assert(GC.map.plots[12].improvement==type("IMPROVEMENT_CHM_BEACON"));
     ChmCities::BeaconOwnerChanged(GC.map.plots[12],1);
-    assert(!GC.map.plots[12].sight && state.Find(0,29)->usedTargets.empty());
+    assert(!GC.map.plots[12].sight && state.Find(0,29)->usedTargets.empty() && GC.map.plots[12].improvement==NO_IMPROVEMENT);
 }
 static void cityTargetsAndYields() {
     reset();

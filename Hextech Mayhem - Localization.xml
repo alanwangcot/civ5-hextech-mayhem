@@ -551,16 +551,16 @@
       <Text>Warded</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_EARLY">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_MID">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_LATE">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_NAME">
       <Text>Equivalent Exchange</Text>
@@ -1850,13 +1850,13 @@
       <Text>Mark up to 3 land military units. Each counts its own attacks against enemy military units. Every third such attack gains +25% attack strength, then its counter resets. Counts survive upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_EARLY">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_MID">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_LATE">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_DETAIL_EARLY">
       <Text>Gain Faith equal to last turn’s Science, at least 20 and at most 45.</Text>
@@ -3060,16 +3060,16 @@
       <Text>Warded</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_EARLY">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_MID">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_LATE">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_NAME">
       <Text>Equivalent Exchange</Text>
@@ -4359,13 +4359,13 @@
       <Text>Mark up to 3 land military units. Each counts its own attacks against enemy military units. Every third such attack gains +25% attack strength, then its counter resets. Counts survive upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_EARLY">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_MID">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_LATE">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_DETAIL_EARLY">
       <Text>Gain Faith equal to last turn’s Science, at least 20 and at most 45.</Text>
@@ -5569,16 +5569,16 @@
       <Text>Warded</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_EARLY">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_MID">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_LATE">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_NAME">
       <Text>Equivalent Exchange</Text>
@@ -6868,13 +6868,13 @@
       <Text>Mark up to 3 land military units. Each counts its own attacks against enemy military units. Every third such attack gains +25% attack strength, then its counter resets. Counts survive upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_EARLY">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_MID">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_LATE">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_DETAIL_EARLY">
       <Text>Gain Faith equal to last turn’s Science, at least 20 and at most 45.</Text>
@@ -8078,16 +8078,16 @@
       <Text>Warded</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_EARLY">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_MID">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_LATE">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_NAME">
       <Text>Equivalent Exchange</Text>
@@ -9377,13 +9377,13 @@
       <Text>Mark up to 3 land military units. Each counts its own attacks against enemy military units. Every third such attack gains +25% attack strength, then its counter resets. Counts survive upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_EARLY">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_MID">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_LATE">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_DETAIL_EARLY">
       <Text>Gain Faith equal to last turn’s Science, at least 20 and at most 45.</Text>
@@ -10587,16 +10587,16 @@
       <Text>Warded</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_EARLY">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_MID">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_LATE">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_NAME">
       <Text>Equivalent Exchange</Text>
@@ -11886,13 +11886,13 @@
       <Text>Mark up to 3 land military units. Each counts its own attacks against enemy military units. Every third such attack gains +25% attack strength, then its counter resets. Counts survive upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_EARLY">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_MID">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_LATE">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_DETAIL_EARLY">
       <Text>Gain Faith equal to last turn’s Science, at least 20 and at most 45.</Text>
@@ -13096,16 +13096,16 @@
       <Text>Warded</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_EARLY">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_MID">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_LATE">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_NAME">
       <Text>Equivalent Exchange</Text>
@@ -14395,13 +14395,13 @@
       <Text>Mark up to 3 land military units. Each counts its own attacks against enemy military units. Every third such attack gains +25% attack strength, then its counter resets. Counts survive upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_EARLY">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_MID">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_LATE">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_DETAIL_EARLY">
       <Text>Gain Faith equal to last turn’s Science, at least 20 and at most 45.</Text>
@@ -15605,16 +15605,16 @@
       <Text>Warded</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_EARLY">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_MID">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_LATE">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_NAME">
       <Text>Equivalent Exchange</Text>
@@ -16904,13 +16904,13 @@
       <Text>Mark up to 3 land military units. Each counts its own attacks against enemy military units. Every third such attack gains +25% attack strength, then its counter resets. Counts survive upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_EARLY">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_MID">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_LATE">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_DETAIL_EARLY">
       <Text>Gain Faith equal to last turn’s Science, at least 20 and at most 45.</Text>
@@ -18114,16 +18114,16 @@
       <Text>Warded</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_EARLY">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_MID">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_LATE">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_NAME">
       <Text>Equivalent Exchange</Text>
@@ -19413,13 +19413,13 @@
       <Text>Mark up to 3 land military units. Each counts its own attacks against enemy military units. Every third such attack gains +25% attack strength, then its counter resets. Counts survive upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_EARLY">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_MID">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_LATE">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_DETAIL_EARLY">
       <Text>Gain Faith equal to last turn’s Science, at least 20 and at most 45.</Text>
@@ -20623,16 +20623,16 @@
       <Text>Warded</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_EARLY">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_MID">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_LATE">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_NAME">
       <Text>Equivalent Exchange</Text>
@@ -21922,13 +21922,13 @@
       <Text>Mark up to 3 land military units. Each counts its own attacks against enemy military units. Every third such attack gains +25% attack strength, then its counter resets. Counts survive upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_EARLY">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_MID">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_LATE">
-      <Text>Place up to 3 beacons on unowned tiles, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if another civilization or city-state claims its tile.</Text>
+      <Text>Place up to 3 beacons on unowned tiles that units can enter and that have no improvement, at least 10 turns apart. Each one gives sight within 3 tiles, and is lost for good if it is pillaged or another civilization or city-state claims its tile.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_DETAIL_EARLY">
       <Text>Gain Faith equal to last turn’s Science, at least 20 and at most 45.</Text>
@@ -23132,16 +23132,16 @@
       <Text>這裡有眼</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP">
-      <Text>可在無主地塊放置最多 3 座烽火臺，每次至少間隔 10 回合。每座提供周圍 3 格視野；該格被其他文明或城邦佔有時，該座烽火臺永久失效。</Text>
+      <Text>可在無主、可通行且沒有改良設施的地塊放置最多 3 座烽火臺，每次至少間隔 10 回合。每座提供周圍 3 格視野；被掠奪或該格被其他文明或城邦佔有時，該座烽火臺永久失效。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_EARLY">
-      <Text>可在無主地塊放置最多 3 座烽火臺，每次至少間隔 10 回合。每座提供周圍 3 格視野；該格被其他文明或城邦佔有時，該座烽火臺永久失效。</Text>
+      <Text>可在無主、可通行且沒有改良設施的地塊放置最多 3 座烽火臺，每次至少間隔 10 回合。每座提供周圍 3 格視野；被掠奪或該格被其他文明或城邦佔有時，該座烽火臺永久失效。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_MID">
-      <Text>可在無主地塊放置最多 3 座烽火臺，每次至少間隔 10 回合。每座提供周圍 3 格視野；該格被其他文明或城邦佔有時，該座烽火臺永久失效。</Text>
+      <Text>可在無主、可通行且沒有改良設施的地塊放置最多 3 座烽火臺，每次至少間隔 10 回合。每座提供周圍 3 格視野；被掠奪或該格被其他文明或城邦佔有時，該座烽火臺永久失效。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_HELP_LATE">
-      <Text>可在無主地塊放置最多 3 座烽火臺，每次至少間隔 10 回合。每座提供周圍 3 格視野；該格被其他文明或城邦佔有時，該座烽火臺永久失效。</Text>
+      <Text>可在無主、可通行且沒有改良設施的地塊放置最多 3 座烽火臺，每次至少間隔 10 回合。每座提供周圍 3 格視野；被掠奪或該格被其他文明或城邦佔有時，該座烽火臺永久失效。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_NAME">
       <Text>等價交換</Text>
@@ -24431,13 +24431,13 @@
       <Text>選擇最多 3 支陸上軍事單位。各自計算主動攻擊敵方軍事單位的次數，每第三擊的攻擊戰鬥力提高 25%，隨後重新計數。升級保留進度。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_EARLY">
-      <Text>可在無主地塊放置最多 3 座烽火臺，每次至少間隔 10 回合。每座提供周圍 3 格視野；該格被其他文明或城邦佔有時，該座烽火臺永久失效。</Text>
+      <Text>可在無主、可通行且沒有改良設施的地塊放置最多 3 座烽火臺，每次至少間隔 10 回合。每座提供周圍 3 格視野；被掠奪或該格被其他文明或城邦佔有時，該座烽火臺永久失效。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_MID">
-      <Text>可在無主地塊放置最多 3 座烽火臺，每次至少間隔 10 回合。每座提供周圍 3 格視野；該格被其他文明或城邦佔有時，該座烽火臺永久失效。</Text>
+      <Text>可在無主、可通行且沒有改良設施的地塊放置最多 3 座烽火臺，每次至少間隔 10 回合。每座提供周圍 3 格視野；被掠奪或該格被其他文明或城邦佔有時，該座烽火臺永久失效。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S29_DETAIL_LATE">
-      <Text>可在無主地塊放置最多 3 座烽火臺，每次至少間隔 10 回合。每座提供周圍 3 格視野；該格被其他文明或城邦佔有時，該座烽火臺永久失效。</Text>
+      <Text>可在無主、可通行且沒有改良設施的地塊放置最多 3 座烽火臺，每次至少間隔 10 回合。每座提供周圍 3 格視野；被掠奪或該格被其他文明或城邦佔有時，該座烽火臺永久失效。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S30_DETAIL_EARLY">
       <Text>獲得等同上一回合科技產出的信仰值，最少 20、最多 45。</Text>

@@ -270,7 +270,7 @@ void Revoke(CvPlayer& p,int c) {
     if(ChmPrismatic::Implemented(c))ChmPrismatic::Revoke(p,*item);
     if(c==ChmSilverGold::Iron && item->aux)p.changeNumResourceTotal((ResourceTypes)type("RESOURCE_IRON"),-item->aux);
     if(c==ChmSilverGold::Scouts || c==ChmSilverGold::America)ChmSilverGold::updateSight(p,c,false);
-    if(c==29) {std::vector<int> beacons=item->usedTargets;for(size_t i=0;i<beacons.size();++i)ChmCities::BeaconSight(*GC.getMap().plotByIndexUnchecked(beacons[i]),p.GetID(),false);}
+    if(c==29)ChmCities::ClearBeacons(p.GetID());
     if(c==72)p.changeGoldenAgeModifier(-ChmEffects::Value(c,"LengthPercent",item->stage));
     if(c==268)returnArmy(p,*item);
     if(c==668 && item->aux)p.changeNumResourceTotal((ResourceTypes)type("RESOURCE_COAL"),-item->aux);
