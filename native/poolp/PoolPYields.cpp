@@ -94,7 +94,6 @@ int cityYield(const CvCity& c,int y) {
         const char* cls=gold?"BUILDINGCLASS_MARKET":"BUILDINGCLASS_BANK";
         if((gold || prod) && hasClass(c,cls)) n+=(gold?2:1)*std::min(5,countBuilding(p,cls));
     }
-    if(cult && has(owner,OuterRing)) ++n;
     if(cap && (sci || gold || cult) && has(owner,Collector)) {
         std::set<int> types;for(CvCity* x=p.firstCity(&it);x;x=p.nextCity(&it)) resources(*x,types,false);
         n+=2*std::min(6,(int)types.size());
@@ -138,13 +137,26 @@ int cityYield(const CvCity& c,int y) {
     return n;
 }
 int tourism(const CvCity& c) {return has(c.getOwner(),Heritage)?wonderYields(c,true):0;}
-// P94 raises whichever of Food or Production the tile and its improvement already yield more of.
+// P94 needs at least 3 different types of improvement on the owned tiles next to the tile.
+static bool mixedUse(const CvPlot& t,int owner) {
+    int types[3],count=0;
+    for(int d=0;d<6 && count<3;++d) {
+        CvPlot* adjacent=plotDirection(t.getX(),t.getY(),(DirectionTypes)d);
+        if(!adjacent || adjacent->getOwner()!=owner || adjacent->IsImprovementPillaged() || adjacent->getImprovementType()==NO_IMPROVEMENT) continue;
+        if(std::find(types,types+count,adjacent->getImprovementType())==types+count) types[count++]=adjacent->getImprovementType();
+    }
+    return count==3;
+}
+// P94 raises the yield the tile's terrain and improvement give most of; the earlier yield type wins a tie.
 static int zoningYield(const CvPlot& t,int owner,int improvement) {
     const TeamTypes team=GET_PLAYER((PlayerTypes)owner).getTeam();
     const ImprovementTypes built=(ImprovementTypes)improvement;
-    const int food=t.calculateNatureYield(YIELD_FOOD,team)+t.calculateImprovementYieldChange(built,YIELD_FOOD,(PlayerTypes)owner);
-    const int production=t.calculateNatureYield(YIELD_PRODUCTION,team)+t.calculateImprovementYieldChange(built,YIELD_PRODUCTION,(PlayerTypes)owner);
-    return food>=production ? YIELD_FOOD : YIELD_PRODUCTION;
+    int best=YIELD_FOOD,most=INT_MIN;
+    for(int y=0;y<NUM_YIELD_TYPES;++y) {
+        const int amount=t.calculateNatureYield((YieldTypes)y,team)+t.calculateImprovementYieldChange(built,(YieldTypes)y,(PlayerTypes)owner);
+        if(amount>most) {most=amount;best=y;}
+    }
+    return best;
 }
 // P93 also skips tiles with a resource its owner can see. P93 and G132 skip tiles that yield nothing on their own, such as flat Desert, Snow and Mountains.
 static bool baseYield(const CvPlot& t,int owner) {
@@ -160,17 +172,8 @@ int plotYield(const CvPlot& t,int owner,int improvement,int y) {
         CvCity* city=t.getWorkingCity();
         if(city && city->getOwner()==owner) ++n;
     }
-    if(improvement!=NO_IMPROVEMENT && has(owner,Zoning) && (y==YIELD_FOOD || y==YIELD_PRODUCTION) && y==zoningYield(t,owner,improvement)) {
-        // The owned tiles next to it need at least 3 different types of improvement.
-        int types[3],count=0;
-        for(int d=0;d<6 && count<3;++d) {
-            CvPlot* adjacent=plotDirection(t.getX(),t.getY(),(DirectionTypes)d);
-            if(!adjacent || adjacent->getOwner()!=owner || adjacent->IsImprovementPillaged() || adjacent->getImprovementType()==NO_IMPROVEMENT) continue;
-            if(std::find(types,types+count,adjacent->getImprovementType())==types+count) types[count++]=adjacent->getImprovementType();
-        }
-        if(count==3) n+=2;
-    }
-    if((y==YIELD_SCIENCE || y==YIELD_PRODUCTION) && has(owner,OuterRing)) {
+    if(improvement!=NO_IMPROVEMENT && has(owner,Zoning) && mixedUse(t,owner) && y==zoningYield(t,owner,improvement)) ++n;
+    if(y==YIELD_PRODUCTION && has(owner,OuterRing)) {
         CvCity* c=t.getWorkingCity();if(c && c->getOwner()==owner && distance(t,*c->plot())==3) ++n;
     }
     if((y==YIELD_PRODUCTION || y==YIELD_GOLD) && improvement!=NO_IMPROVEMENT && has(owner,Imports)) {
