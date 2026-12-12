@@ -175,7 +175,7 @@ int plotYield(const CvPlot& t,int owner,int improvement,int y) {
         if(city && city->getOwner()==owner) ++n;
     }
     if(improvement!=NO_IMPROVEMENT && has(owner,Zoning) && mixedUse(t,owner) && y==zoningYield(t,owner,improvement)) ++n;
-    if(y==YIELD_PRODUCTION && has(owner,OuterRing)) {
+    if((y==YIELD_PRODUCTION || y==YIELD_GOLD) && has(owner,OuterRing)) {
         CvCity* c=t.getWorkingCity();if(c && c->getOwner()==owner && distance(t,*c->plot())==3) ++n;
     }
     if((y==YIELD_PRODUCTION || y==YIELD_GOLD) && improvement!=NO_IMPROVEMENT && has(owner,Imports)) {

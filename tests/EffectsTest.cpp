@@ -146,15 +146,15 @@ static void grantsAndStocks() {
     pick(p, 31, 0);
     pick(p, 65, 1);
     pick(p, 69, 2);
-    assert(GC.game.effects.grants.size() == 4 && p.units.empty() && p.faith == 260);
+    assert(GC.game.effects.grants.size() == 3 && p.units.empty() && p.faith == 260);
     std::map<int,int> waiting=GC.game.effects.PendingGrants(0,0,GC.game.engine.units());
-    assert(waiting.size()==3 && waiting[type("UNITCLASS_WORKER")]==2 && waiting[type("UNITCLASS_ENGINEER")]==1 &&
+    assert(waiting.size()==3 && waiting[type("UNITCLASS_WORKER")]==1 && waiting[type("UNITCLASS_ENGINEER")]==1 &&
            waiting[type("UNITCLASS_PROPHET")]==1 && GC.game.effects.PendingGrants(1,0,GC.game.engine.units()).empty());
     reload();
     p.religion.id = 2;
     CvCity &capital = found(p, 7, 5);
-    assert(p.units.size() == 1 && GC.game.effects.grants.size() == 3);
-    assert(GC.game.effects.PendingGrants(0,0,GC.game.engine.units()).size()==3);
+    assert(p.units.size() == 1 && GC.game.effects.grants.size() == 2);
+    assert(GC.game.effects.PendingGrants(0,0,GC.game.engine.units()).size()==2);
     assert(p.units.at(1).isHasPromotion(type("PROMOTION_CHM_AGILE_WORKER")));
     assert(p.units.at(1).maxMoves()==180);
     p.units.at(1).setEmbarked(true);
@@ -163,12 +163,10 @@ static void grantsAndStocks() {
     assert(p.units.at(1).moves == 0 && p.units.at(1).loc->index == 5);
     GC.map.plots[4].owner = p.id;
     GC.map.plots[6].owner = p.id;
-    GC.map.plots[3].owner = p.id;
     OnTurnStart(p);
-    // G01's second Worker, the Great Engineer and the Great Prophet fill the free owned plots in order.
-    assert(p.units.at(2).loc->index == 4 && p.units.at(3).loc->index == 6 && p.units.at(4).loc->index == 3);
-    assert(p.units.at(2).isHasPromotion(type("PROMOTION_CHM_AGILE_WORKER")));
-    assert(p.units.at(4).religion.religion == 2 && p.units.at(4).religion.spreads == 4);
+    // The Great Engineer and the Great Prophet fill the free owned plots in order.
+    assert(p.units.size() == 3 && p.units.at(2).loc->index == 4 && p.units.at(3).loc->index == 6);
+    assert(p.units.at(3).religion.religion == 2 && p.units.at(3).religion.spreads == 4);
     assert(GC.game.effects.grants.empty() && WorldWonderProduction(capital) == 25);
     assert(GC.game.effects.PendingGrants(0,0,GC.game.engine.units()).empty());
     assert(p.improvements[std::make_pair(type("IMPROVEMENT_HOLY_SITE"), YIELD_PRODUCTION)] == 3);
@@ -185,15 +183,15 @@ static void grantsAndStocks() {
            p.improvements[std::make_pair(type("IMPROVEMENT_QUARRY"), YIELD_GOLD)] == 1);
     OnPicked(p, 69, 2, 0);
     OnCapitalReady(p);
-    assert(p.units.size() == 4 && p.faith == 260);
+    assert(p.units.size() == 3 && p.faith == 260);
     pick(p, 83, 0);
     assert(!Use(p,83,2,4) && Remaining(p,83)==0);
     assert(GC.game.effects.grants.size() == 2);
     GC.map.plots[8].owner = p.id;
     GC.map.plots[9].owner = p.id;
     OnCapitalReady(p);
-    assert(p.units.size() == 6 && p.units.at(5).type == type("UNITCLASS_SCIENTIST") &&
-           p.units.at(6).type == type("UNITCLASS_ENGINEER"));
+    assert(p.units.size() == 5 && p.units.at(4).type == type("UNITCLASS_SCIENTIST") &&
+           p.units.at(5).type == type("UNITCLASS_ENGINEER"));
 }
 static void trailblazerMovementAndSight() {
     for (int embarked = 0; embarked <= 1; ++embarked) {

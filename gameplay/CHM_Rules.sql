@@ -255,7 +255,7 @@ INSERT INTO CHM_Triggers VALUES (30, 'TurnYieldRecorded');
 
 -- G01  AgileWorker
 INSERT INTO CHM_Augments VALUES (31, 'G01', 'GOLD', 3, NULL, 0, 0, 0, 'AgileWorker');
-INSERT INTO CHM_Values VALUES (31, 'Workers', 2, 2, 2);
+INSERT INTO CHM_Values VALUES (31, 'Workers', 1, 1, 1);
 INSERT INTO CHM_Values VALUES (31, 'Moves', 1, 1, 1);
 INSERT INTO CHM_Triggers VALUES (31, 'Picked');
 INSERT INTO CHM_Triggers VALUES (31, 'CapitalReady');
