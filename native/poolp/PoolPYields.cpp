@@ -137,12 +137,14 @@ int cityYield(const CvCity& c,int y) {
     return n;
 }
 int tourism(const CvCity& c) {return has(c.getOwner(),Heritage)?wonderYields(c,true):0;}
-// P94 needs at least 3 different types of improvement on the owned tiles next to the tile.
+// P94 needs at least 3 different types of improvement on the neighbouring tiles the owner's cities
+// can work. City centers hold no improvement; tiles beyond every city's third ring have no working city.
 static bool mixedUse(const CvPlot& t,int owner) {
     int types[3],count=0;
     for(int d=0;d<6 && count<3;++d) {
         CvPlot* adjacent=plotDirection(t.getX(),t.getY(),(DirectionTypes)d);
-        if(!adjacent || adjacent->getOwner()!=owner || adjacent->IsImprovementPillaged() || adjacent->getImprovementType()==NO_IMPROVEMENT) continue;
+        if(!adjacent || adjacent->getOwner()!=owner || !adjacent->getWorkingCity() || adjacent->IsImprovementPillaged() ||
+           adjacent->getImprovementType()==NO_IMPROVEMENT) continue;
         if(std::find(types,types+count,adjacent->getImprovementType())==types+count) types[count++]=adjacent->getImprovementType();
     }
     return count==3;
