@@ -68,7 +68,7 @@ static void testSdkUnitHooks(CvPlayer& p,CvUnit& defender,int archer) {
     pick(p,76,1);
     assert(!Use(p,76,attacker->id,0));
     ChmEconomy::Trained(attacker);
-    assert(attacker->m_iNumAttacks==2 && Remaining(p,76)==4);
+    assert(attacker->m_iNumAttacks==2 && Remaining(p,76)==2);
     assert(!attacker->isOutOfAttacks() && attacker->canMoveAfterAttacking());
     attacker->setMadeAttack(true);
     assert(!attacker->isOutOfAttacks() && attacker->canMoveAfterAttacking());

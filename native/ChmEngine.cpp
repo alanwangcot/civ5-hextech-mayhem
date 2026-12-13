@@ -11,6 +11,8 @@
 #include "expansion/ChmSilverGold.h"
 #include "atlantis/Atlantis.h"
 #include "CvTreasury.h"
+#include "CvReligionClasses.h"
+#include "CvGameCoreUtils.h"
 #include "CvInfos.h"
 #include "CvVotingClasses.h"
 #include "Lua/CvLuaArgsHandle.h"
@@ -231,6 +233,60 @@ bool ChmEngine::delegatesCardActions(int seat) const
     return ChmConcept::Window(seat,266) && !isComputerSeat(seat);
 }
 
+// Search each workable radius separately. The opening Settler stands in for
+// a city until its owner settles. Do not reveal hidden resources via the draft.
+static bool nearbyOffer(CvPlayer& p,int card,const CvPlot& center)
+{
+    const int radius=card==149 ? 1 : 3;
+    int desert=0;
+    for(int dx=-radius;dx<=radius;++dx) for(int dy=-radius;dy<=radius;++dy) {
+        CvPlot* t=plotXYWithRangeCheck(center.getX(),center.getY(),dx,dy,radius);
+        if(!t || (t->isOwned() && t->getOwner()!=p.GetID())) continue;
+        if(card==149) {
+            if(t!=&center && (t->getTerrainType()==GC.getInfoTypeForString("TERRAIN_SNOW") ||
+                              t->getTerrainType()==GC.getInfoTypeForString("TERRAIN_TUNDRA"))) return true;
+            continue;
+        }
+        if(t->isImpassable() || t->isMountain()) continue;
+        if(card==64) {
+            if(t->getTerrainType()==GC.getInfoTypeForString("TERRAIN_DESERT") &&
+               t->getFeatureType()!=GC.getInfoTypeForString("FEATURE_FLOOD_PLAINS") && ++desert>=3) return true;
+        } else if(card==123) {
+            if(t->getTerrainType()==GC.getInfoTypeForString("TERRAIN_TUNDRA") && t->getFeatureType()!=GC.getInfoTypeForString("FEATURE_FOREST")) return true;
+        } else if(t!=&center && !t->isCity()) {
+            if((card==92 || card==467) && t->getFeatureType()==GC.getInfoTypeForString("FEATURE_MARSH")) return true;
+            if(card==467 && t->getFeatureType()==GC.getInfoTypeForString("FEATURE_FLOOD_PLAINS")) return true;
+            if(card==93 && t->isLake()) return true;
+            const ResourceTypes resource=t->getResourceType(p.getTeam());
+            if(resource==NO_RESOURCE) continue;
+            if(card==94 && t->isRevealed(p.getTeam(),false) && (resource==GC.getInfoTypeForString("RESOURCE_STONE") || resource==GC.getInfoTypeForString("RESOURCE_MARBLE"))) return true;
+            if(card==110 && GC.getImprovementInfo((ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_PLANTATION"))->IsImprovementResourceTrade(resource)) return true;
+        }
+    }
+    return false;
+}
+static bool hasOfferSite(CvPlayer& p,int card)
+{
+    int it;
+    for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it)) if(nearbyOffer(p,card,*c->plot())) return true;
+    if(!p.getNumCities()) for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it))
+        if(u->isFound() && u->plot() && nearbyOffer(p,card,*u->plot())) return true;
+    return false;
+}
+static bool faithOutlet(CvPlayer& p)
+{
+    if(p.GetReligions()->HasCreatedReligion()) return true;
+    int it;
+    for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it)) {
+        if(c->GetCityReligions()->GetReligiousMajority()>RELIGION_PANTHEON) return true;
+        for(int i=0;i<GC.getNumUnitInfos();++i)
+            if(GC.getUnitInfo((UnitTypes)i) && c->IsCanPurchase(false,true,(UnitTypes)i,NO_BUILDING,NO_PROJECT,YIELD_FAITH)) return true;
+        for(int i=0;i<GC.getNumBuildingInfos();++i)
+            if(GC.getBuildingInfo((BuildingTypes)i) && c->IsCanPurchase(false,true,NO_UNIT,(BuildingTypes)i,NO_PROJECT,YIELD_FAITH)) return true;
+    }
+    return false;
+}
+
 bool ChmEngine::eligible(int seat, int card) const
 {
     if (card < 1 || card >= int(cards_.size()) || !isMajor(seat))
@@ -246,6 +302,10 @@ bool ChmEngine::eligible(int seat, int card) const
     const ChmPoolCatalog::Card* added=ChmPoolCatalog::find(card);
     if(added && added->civ[0] && owner.getCivilizationType()!=GC.getInfoTypeForString(added->civ)) return false;
     if(card==526 && game.isGameMultiPlayer()) return false;
+    if(card==30 && (game.isOption(GAMEOPTION_NO_RELIGION) ||
+       (game.getElapsedGameTurns()>=draft_.turnOf(5,game.getGameSpeedInfo().getResearchPercent()) && !faithOutlet(owner)))) return false;
+    if((card==64 || card==92 || card==93 || card==94 || card==110 || card==123 || card==149 || card==467) &&
+       !hasOfferSite(owner,card)) return false;
     if(ChmPoolCiv::Implemented(card) && !ChmPoolCiv::Eligible(owner,card)) return false;
     if(ChmPoolSG::Implemented(card) && !ChmPoolSG::Eligible(owner,card)) return false;
     if(ChmConcept::Implemented(card) && !ChmConcept::Eligible(owner,card)) return false;
@@ -431,10 +491,10 @@ void ChmEngine::recordOfferUnits(size_t first)
     const std::vector<chm::Event>& events=draft_.history();
     for(size_t i=first; i<events.size(); ++i) {
         const chm::Event& e=events[i];
-        if(e.card!=40 && e.card!=49 && e.card!=63 && e.card!=75 && e.card!=79 && e.card!=84) continue;
+        if(e.card!=40 && e.card!=49 && e.card!=63 && e.card!=75 && e.card!=79) continue;
         CvPlayer& player=GET_PLAYER((PlayerTypes)e.player);
         const int stage=chm::stageOfRound((e.action==chm::DevGrant || e.action==chm::Bonus) ? e.round : draft_.powerRound(e.round));
-        const int type=e.card==75 ? ChmUnits::GateTroop(player,stage) : e.card==63 ? ChmUnits::WorldInfantry(player) : e.card==84 ? ChmUnits::ArmyTroop(player,stage) : ChmUnits::Infantry(player);
+        const int type=e.card==75 ? ChmUnits::GateTroop(player,stage) : e.card==63 ? ChmUnits::WorldInfantry(player) : ChmUnits::Infantry(player);
         if(type!=NO_UNIT) historyUnits_[(int)i]=type;
     }
 }
@@ -880,7 +940,7 @@ int getInfantry(lua_State* L)
     if (!isMajor(seat)) return 0;
     CvPlayer& p=GET_PLAYER((PlayerTypes)seat);
     const int card=luaL_optint(L,2,0), stage=chm::stageOfRound(luaL_optint(L,3,1));
-    const int type=card==75 && stage>=0 ? ChmUnits::GateTroop(p,stage) : card==63 ? ChmUnits::WorldInfantry(p) : card==84 && stage>=0 ? ChmUnits::ArmyTroop(p,stage) : ChmUnits::Infantry(p);
+    const int type=card==75 && stage>=0 ? ChmUnits::GateTroop(p,stage) : card==63 ? ChmUnits::WorldInfantry(p) : ChmUnits::Infantry(p);
     if (type==NO_UNIT) return 0;
     lua_pushstring(L,GC.getUnitInfo((UnitTypes)type)->GetType());
     return 1;

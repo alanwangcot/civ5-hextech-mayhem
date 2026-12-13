@@ -19,7 +19,6 @@ namespace ChmEffects
             if((c.card==49 || c.card==79) && c.aux>0) counts[c.target]+=c.aux;
             // Fleet Footed and City Gates promise infantry before a first city can establish the type.
             if((c.card==63 || c.card==75) && c.target==NO_UNIT) counts[NO_UNIT]+=c.card==75 ? ChmEffects::Value(75,"Infantry",c.stage) : 1;
-            if(c.card==84 && c.aux>0) counts[c.target]+=c.aux;
         }
         for(size_t i=0;i<units.fallen.size();++i)
             if(units.fallen[i].owner==player && units.fallen[i].turn<=elapsed) ++counts[units.fallen[i].type];

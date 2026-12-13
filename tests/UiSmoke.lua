@@ -305,6 +305,9 @@ do
     GameEvents.ChmAugmentActivated(1,322,13)
     Players[1]=player
     local drop=notifications[6]
+    for round=1,8 do
+        assert(CHMStrings["TXT_KEY_CHM_P28_DETAIL_R"..round]==CHMStrings["TXT_KEY_CHM_P28_HELP_R"..round])
+    end
     local name=CHMStrings.TXT_KEY_CHM_P28_NAME
     local expected=chinese and ("「亞述」的技能「"..name.."」已發動。") or ("Assyria activated “"..name.."”.")
     assert(#notifications==8 and drop[1]==expected and drop[2]==expected)
@@ -333,7 +336,7 @@ assert(CHMStrings.TXT_KEY_CHM_S21_HELP_R1:find("75",1,true)
        and CHMStrings.TXT_KEY_CHM_S21_HELP_R1:find("10",1,true)
        and CHMStrings.TXT_KEY_CHM_S21_HELP_R1:find("300",1,true))
 assert(CHMStrings.TXT_KEY_CHM_P27_HELP_R1:find("164",1,true))
-assert(CHMStrings.TXT_KEY_CHM_P52_HELP_R1:find("50%%") and CHMStrings.TXT_KEY_CHM_P52_HELP_R1:find("75",1,true))
+assert(CHMStrings.TXT_KEY_CHM_P52_HELP_R1:find("25%%") and CHMStrings.TXT_KEY_CHM_P52_HELP_R1:find("75",1,true))
 local playtestNote=CHMStrings.TXT_KEY_CHM_UI_PLAYTEST_NOTE
 assert(playtestNote==(mode=="ZH_HANT_HK" and "尚待實機驗證，可能出現未預期的錯誤。" or
                                             "Awaiting playtesting. Unexpected bugs may occur."))
@@ -407,7 +410,7 @@ end
 current=84
 Game.ChmGetDraft=function() local hand=draft();hand.round=5;hand.locked=84;hand.slots[2].card=9;return hand end
 Controls.DraftTab.click()
-assert(groups.CHMCard.items[1].Help.text:find(mode=="ZH_HANT_HK" and "夥友騎兵" or "Companion Cavalry",1,true))
+assert(groups.CHMCard.items[1].Help.text==CHMStrings.TXT_KEY_CHM_P24_HELP_R5)
 -- The chosen card keeps its bright label; the cards passed over step back.
 assert(groups.CHMCard.items[1].Choose.alpha==1 and groups.CHMCard.items[1].Shuffle.alpha==1)
 assert(groups.CHMCard.items[2].Choose.alpha<1 and groups.CHMCard.items[2].Shuffle.alpha<1)
@@ -417,7 +420,7 @@ do
     for _,id in ipairs(CHMAvailableCards) do
         local help=CHMStrings["TXT_KEY_CHM_"..CHMCardCatalog[id].code.."_HELP_R8"]
         -- G26 and the infantry cards show a per-player preview instead of the round text.
-        local preview={[40]=true,[49]=true,[56]=true,[63]=true,[75]=true,[79]=true,[84]=true}
+        local preview={[40]=true,[49]=true,[56]=true,[63]=true,[75]=true,[79]=true}
         if not preview[id] and help and #help>120 then current=id;break end
     end
     local key="TXT_KEY_CHM_"..CHMCardCatalog[current].code
@@ -675,11 +678,24 @@ GameEvents.ChmCommandResult(0,1171,8,1,3,0,true)
 assert(Controls.Shade:IsHidden() and alert:find(CHMStrings.TXT_KEY_CHM_S21_NAME,1,true))
 log={{player=0,round=6,turn=110,tier=2,slot=1,card=88,action="pick",prize=0}}
 local marker=-1
-Game.ChmGetDetail=function(_,card,field)
-    if card==88 then return field==0 and marker or 111 end
-    return -1
+do
+    local roster=false
+    Game.ChmGetDetail=function(_,card,field)
+        if card~=88 then return -1 end
+        if field==0 then return marker end
+        if field==1 then return 111 end
+        if field==2 then return roster and 1 or 0 end
+        return roster and field==4 and 27 or -1
+    end
+    targets(88)
+    assert(Controls.MapMode:IsHidden() and #groups.CHMTargetCard.items==1)
+    groups.CHMTargetCard.items[1].TargetRow.click()
+    assert(sent[1]==88 and sent[2]==27 and sent[3]==0)
+    roster=true
+    GameEvents.ChmCommandResult(0,1173,88,27,0,sent[4],true)
+    assert(#groups.CHMTargetCard.items==2)
+    groups.CHMTargetCard.items[1].TargetRow.click()
 end
-targets(88)
 assert(not Controls.MapMode:IsHidden() and Controls.MapHint.text==CHMActions.MapHint(88))
 local beforeMark=submissions
 Events.WorldMouseOver(false)
@@ -852,10 +868,13 @@ local passive=groups.CHMRow.items[3]
 assert(passive.Body.text:find(cardName(21),1,true) and passive.Plate:IsHidden() and passive.Shortcut:IsHidden() and passive.ReadyEdge:IsHidden())
 assert(Controls.Subhead.text==CHMStrings.TXT_KEY_CHM_UI_READY_COUNT:gsub("{1_Count}","2"))
 local count=submissions
-assert(ContextPtr.input(KeyEvents.KeyUp,0x33) and not Controls.MapMode:IsHidden())
+assert(ContextPtr.input(KeyEvents.KeyUp,0x33) and Controls.MapMode:IsHidden())
+groups.CHMTargetCard.items[1].TargetRow.click()
+assert(not Controls.MapMode:IsHidden())
 assert(ContextPtr.input(KeyEvents.KeyUp,0x32) and Controls.MapMode:IsHidden() and Controls.Header.text==CHMStrings.TXT_KEY_CHM_P15_NAME)
 assert(submissions==count)
 assert(ContextPtr.input(KeyEvents.KeyUp,0x33))
+groups.CHMTargetCard.items[1].TargetRow.click()
 local canUse=Game.ChmCanUse
 Game.ChmCanUse=function() return false end
 ContextPtr.input(MouseEvents.LButtonUp)
@@ -894,7 +913,7 @@ do
     Game.GetGameTurn,Game.ChmGetRemaining,log=getTurn,remain,savedLog
 end
 assertSoundsDefined()
-print("Civ V Lua: unified entrance, dedicated action shortcuts, single-click airdrop and city transfer and automatic cards passed.")
+print("Civ V Lua: unified entrance, dedicated action shortcuts, Chronoshift unit selection and city transfer and automatic cards passed.")
 print("Civ V Lua: card catalog, two-second draft lock, partial hands, first-city assignment and turn timer carry-over passed.")
 
 if not devMode then
@@ -1023,12 +1042,18 @@ assert(grantSent[2]==5 and Controls.Launcher.tip:find("0, 10, 25, 50, 75, 110",1
 GameEvents.ChmCommandResult(0,1174,89,5,0,0,false)
 Game.ChmGetRoundTurns=currentCalendar
 -- Test grants can be used from the catalog. Their seats and power levels never claim real shortcuts.
-Game.ChmGetDetail=function() return -1 end
+Game.ChmGetDetail=function(_,card,field)
+    if card==88 and field==2 then return 1 end
+    if card==88 and field==4 then return 27 end
+    return -1
+end
 grantsByPlayer[0][2]={player=0,card=88,round=1,tier=2}
 grantsByPlayer[1][1]={player=1,card=11,round=3,tier=0}
 search("p28")
 assert(firstDevCard().Grant.text==CHMStrings.TXT_KEY_CHM_UI_DEV_ACTION)
 firstDevCard().Row.click()
+assert(Controls.MapMode:IsHidden())
+groups.CHMTargetCard.items[1].TargetRow.click()
 assert(not Controls.MapMode:IsHidden())
 assert(ContextPtr.input(KeyEvents.KeyDown,Keys.VK_ESCAPE) and Controls.Header.text==CHMStrings.TXT_KEY_CHM_OWNED)
 assert(#groups.CHMRow.items==2 and groups.CHMRow.items[1].Shortcut:IsHidden())

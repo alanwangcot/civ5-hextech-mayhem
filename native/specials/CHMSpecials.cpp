@@ -73,7 +73,7 @@ namespace ChmSpecials
     {
         if(unit==NO_UNIT) return unit;
         const int cls=GC.getUnitInfo((UnitTypes)unit)->GetUnitClassType();
-        if(cls==type("UNITCLASS_CROSSBOW") && held(p,Longbow)) return type("UNIT_ENGLISH_LONGBOWMAN");
+        if(cls==type("UNITCLASS_CROSSBOWMAN") && held(p,Longbow)) return type("UNIT_ENGLISH_LONGBOWMAN");
         if(cls==type("UNITCLASS_SWORDSMAN") && held(p,82)) return type("UNIT_ROMAN_LEGION");
         return unit;
     }
@@ -142,22 +142,7 @@ namespace ChmSpecials
                 else if(free) buildings->SetNumFreeBuilding(pyramid,1);
             }
         }
-        CvCity* cap=p.getCapitalCity();
-        if(cap && c.charges>0)
-        {
-            CvCityBuildings* b=cap->GetCityBuildings();
-            --c.charges;
-            if(b->GetNumBuilding(pyramid)==0 && (native==NO_BUILDING || b->GetNumBuilding(native)==0))
-                b->SetNumFreeBuilding(pyramid,1);
-        }
-    }
-    static void unlockLongbow(CvPlayer& p,Owned& c)
-    {
-        if(c.aux==0 && hasTech(p,"TECH_MACHINERY"))
-        {
-            c.aux=1;
-            ChmEffects::QueueType(p,type("UNIT_ENGLISH_LONGBOWMAN"));
-        }
+        c.charges=0;
     }
     void OnTech(int team)
     {
@@ -167,12 +152,6 @@ namespace ChmSpecials
             if(!p.isAlive() || p.getTeam()!=team) continue;
             Owned* c=held(p,Pyramid);
             if(c) unlockPyramids(p,*c);
-            c=held(p,Longbow);
-            if(c && !c->aux)
-            {
-                unlockLongbow(p,*c);
-                ChmEffects::OnCapitalReady(p);
-            }
         }
     }
     void OnCapital(CvPlayer& p)
@@ -182,12 +161,22 @@ namespace ChmSpecials
         if(c && c->aux>0 && p.getCapitalCity()) { ChmTerrain::PlaceLuxuries(p,c->aux,c->target); c->aux=0; }
     }
 
+    static bool passenger(CvUnit* u) {
+        return u && !u->isDelayedDeath() && !u->isCargo() && !u->isFighting() && u->plot() &&
+            u->IsCombatUnit() && u->getDomainType()==DOMAIN_LAND;
+    }
+    int DropCooldown(const Owned& c) {
+        return c.lastTurn<0 ? 0 : std::max(0,c.lastTurn-val(c,"WarningTurns")+ChmEffects::SpeedAmount(15)-GC.getGame().getGameTurn());
+    }
     static void deliverAirlift(CvPlayer& p,Owned& c);
     void OnTurn(CvPlayer& p)
     {
         Owned* c=held(p,Airlift);
-        if(c && c->charges>0 && c->target>=0 && c->lastTurn<=GC.getGame().getGameTurn())
-            deliverAirlift(p,*c);
+        if(!c || !c->charges) return;
+        if(c->target<0) {
+            for(size_t i=c->usedTargets.size();i>0;--i)
+                if(!p.getUnit(c->usedTargets[i-1])) c->usedTargets.erase(c->usedTargets.begin()+i-1);
+        } else if(c->lastTurn<=GC.getGame().getGameTurn()) deliverAirlift(p,*c);
     }
     int Detail(int player,int card,int field)
     {
@@ -220,7 +209,9 @@ namespace ChmSpecials
         {
             if(field==0) return c->target;
             if(field==1) return c->lastTurn;
-            if(field==2) return (int)c->cityCredits.size();
+            if(field==2) return (int)c->usedTargets.size();
+            if(field==3) return DropCooldown(*c);
+            if(field>=4 && field<4+(int)c->usedTargets.size()) return c->usedTargets[field-4];
         }
         return -1;
     }
@@ -294,8 +285,9 @@ namespace ChmSpecials
         int iter;
         for(CvUnit* unit=p.firstUnit(&iter);unit;unit=p.nextUnit(&iter))
         {
-            if(unit->isDelayedDeath() || unit->isCargo() || unit->isFighting() || !unit->plot() ||
-               !unit->IsCombatUnit() || unit->getDomainType()!=DOMAIN_LAND) continue;
+            if(!passenger(unit)) continue;
+            // Only pre-Chronoshift warnings have no roster.
+            if(!c.usedTargets.empty() && std::find(c.usedTargets.begin(),c.usedTargets.end(),unit->GetID())==c.usedTargets.end()) continue;
             const int distance=distanceTo(*marker,*unit->plot());
             if(distance>radius) passengers.push_back(ByDistance(distance,unit->GetID()));
         }
@@ -323,8 +315,9 @@ namespace ChmSpecials
             std::set<int> checked;
             if(seatPassenger(*p.getUnit(id),landings,checked)) booked.insert(id);
         }
-        if(booked.empty()) return;
-        --c.charges;
+        if(booked.empty() && DropCooldown(c)>0 && (!passengers.empty() || c.usedTargets.empty())) return;
+        c.target=-1;
+        c.usedTargets.clear();
         c.cityCredits.clear();
         for(size_t i=0;i<landings.size();++i)
         {
@@ -338,6 +331,7 @@ namespace ChmSpecials
             }
             if(unit->isEmbarked()) unit->disembark(unit->plot());
             unit->setXY(dest->getX(),dest->getY(),false,true,false);
+            unit->setMoves(GC.getMOVE_DENOMINATOR());
             ChmEffects::ReportUnit(*unit,Airlift);
         }
     }
@@ -348,7 +342,6 @@ namespace ChmSpecials
         case Pyramid: c.charges=1; unlockPyramids(p,c); break;
         case Longbow:
             c.charges=0;
-            unlockLongbow(p,c);
             break;
         case Terrace:
             ChmEffects::QueueClass(p,"UNITCLASS_WORKER");
@@ -366,7 +359,14 @@ namespace ChmSpecials
         case BarbarianCamp: return option==0 && CampCooldown(c)==0 && canPlaceCamp(p,target);
         case Airlift:
         {
-            if(option!=-1 || c.target>=0 || target<0 || target>=GC.getMap().numPlots()) return false;
+            if(c.target>=0 || DropCooldown(c)>0) return false;
+            if(option==0) {
+                if(std::find(c.usedTargets.begin(),c.usedTargets.end(),target)!=c.usedTargets.end()) return true;
+                return (int)c.usedTargets.size()<val(c,"Units") && passenger(p.getUnit(target));
+            }
+            if(option!=-1 || c.usedTargets.empty() || target<0 || target>=GC.getMap().numPlots()) return false;
+            for(size_t i=0;i<c.usedTargets.size();++i)
+                if(!passenger(p.getUnit(c.usedTargets[i]))) return false;
             CvPlot* dest=GC.getMap().plotByIndex(target);
             return !dest->isWater() && dest->isRevealed(p.getTeam());
         }
@@ -383,6 +383,12 @@ namespace ChmSpecials
             c.lastTurn=GC.getGame().getGameTurn();
             return true;
         case Airlift:
+            if(option==0) {
+                std::vector<int>::iterator it=std::find(c.usedTargets.begin(),c.usedTargets.end(),target);
+                if(it==c.usedTargets.end()) c.usedTargets.push_back(target);
+                else c.usedTargets.erase(it);
+                return true;
+            }
             c.target=target;
             c.lastTurn=GC.getGame().getGameTurn()+val(c,"WarningTurns");
             return true;

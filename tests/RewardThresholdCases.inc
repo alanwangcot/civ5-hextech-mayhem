@@ -97,7 +97,7 @@ static void giftedRewardThresholds() {
     std::map<int,int> delivered;
     for(const auto& item : player.units) ++delivered[item.second.type];
     assert(delivered[type("UNITCLASS_SCIENTIST")]==2 && delivered[type("UNITCLASS_ENGINEER")]==2 &&
-           delivered[type("UNITCLASS_PROPHET")]==1 && delivered[type("UNIT_MONGOLIAN_KHAN")]==1 && delivered[ChmUnits::ArmyTroop(player,0)]==2);
+           delivered[type("UNITCLASS_PROPHET")]==1 && delivered[type("UNIT_MONGOLIAN_KHAN")]==1);
     assert(costs()==before);
     reloadRewardCounters(player);
     assert(costs()==before);
@@ -131,5 +131,5 @@ static void giftedRewardThresholds() {
     assert(xpThreshold(hunter)==30);
     std::cout<<"Passed: SDK Quick happiness threshold 335 across gifted starts/extensions; next natural age 500. "
                 "Four gifted policies/tenets and native tenet priority keep culture at 70; next paid count 115. "
-                "Eight deployed units preserve independent specialist costs, artistic, general, faith and prophet thresholds.\n";
+                "Deployed units preserve independent specialist costs, artistic, general, faith and prophet thresholds.\n";
 }

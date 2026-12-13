@@ -2,6 +2,10 @@ def apply(edit):
     for file in ("CvUnit.cpp","CvUnitCombat.cpp","CvPlayer.cpp","CvCity.cpp"):
         anchor = '#include "CvGameCoreDLLPCH.h"'
         edit(file,anchor,anchor+'\n#include "units/CHMUnits.h"')
+    for sig in ("CvUnit* CvPlayer::initUnit(", "CvUnit* CvPlayer::initUnitWithNameOffset("):
+        anchor="CvUnitEntry* pkUnitDef = GC.getUnitInfo(eUnit);"
+        edit.within("CvPlayer.cpp",sig,anchor,
+            'if(eUnit==GC.getInfoTypeForString("UNIT_GREAT_GENERAL") && GC.getGame().GetChmEffects().Find(GetID(),84)) eUnit=(UnitTypes)GC.getInfoTypeForString("UNIT_MONGOLIAN_KHAN");\n\t'+anchor)
     anchor = "ChmEffects::OnTurnStart(*this);"
     edit("CvPlayer.cpp",anchor,"ChmUnits::OnTurn(*this);\n\t"+anchor)
     anchor = "GC.getEMBARKED_UNIT_MOVEMENT() + getExtraNavalMoves()"

@@ -216,6 +216,7 @@ struct CvCityBuildings {
     std::map<std::pair<int,int>,int> works;
     int GetBuildingGreatWork(int cls,int slot) const {auto i=works.find({cls,slot});return i==works.end()?-1:i->second;}
     std::map<int,int> invested;
+    void ChangeBuildingProductionTimes100(int b,int delta) {invested[b]+=delta;}
     int GetBuildingProductionTimes100(int building) const { auto i=invested.find(building);return i==invested.end()?0:i->second; }
     void SetBuildingProductionTimes100(int building,int amount) { invested[building]=amount; }
     int greatWorks=0;
@@ -268,6 +269,7 @@ struct CvCity {
     void changeProductionTimes100(int n) { production += n; }
     int getProductionTimes100() const { return production; }
     int getProduction() const {return production/100;}
+    int getProductionNeeded(int) const {return needed;}
     int getProductionNeeded() const { return needed; }
     int getOrderQueueLength() const { return (int)orders.size(); }
     const OrderData *getOrderFromQueue(int i) const { return &orders[i]; }

@@ -159,7 +159,6 @@ namespace ChmCities
         c.usedTargets.push_back(ordinal);
         if (c.card==Founding)
         {
-            giveBuilding(city,building(p,"BUILDINGCLASS_LIBRARY"));
             giveBuilding(city,building(p,"BUILDINGCLASS_GRANARY"));
         }
         else
@@ -206,7 +205,6 @@ namespace ChmCities
         if(c && c->aux==0)
         {
             c->aux=1;
-            giveBuilding(city,building(p,"BUILDINGCLASS_GRANARY"));
             giveBuilding(city,building(p,"BUILDINGCLASS_MONUMENT"));
         }
     }
@@ -255,11 +253,19 @@ namespace ChmCities
         if(c && !c->aux) { c->aux=1; cap->changeFood(val(*c,"Food")); }
         c=get(p,Single);
         if(c && !c->aux) {
-            c->aux=1; cap->changePopulation(val(*c,"Population"));
+            c->aux=1; c->lastTurn=turn(); cap->changePopulation(val(*c,"Population"));
             for(int i=0;i<val(*c,"Plots");++i) {
                 CvPlot* next=cap->GetNextBuyablePlot();
                 if(!next) break;
                 cap->DoAcquirePlot(next->getX(),next->getY());
+            }
+        }
+        if(c && c->aux==1) {
+            if(p.getNumCities()!=1) c->lastTurn=-1;
+            else if(c->lastTurn<0) c->lastTurn=turn();
+            else if(turn()>=c->lastTurn+ChmEffects::SpeedAmount(10)) {
+                c->aux=2;
+                cap->changePopulation(2);
             }
         }
         c=get(p,Boom);
@@ -303,8 +309,8 @@ namespace ChmCities
             const int balance=std::max(0,p.GetTreasury()->GetGold());
             const int rate=val(*c,"InterestPercent");
             const int gold=balance/100*rate+(balance%100)*rate/100;
-            const int cap=std::min(100,GC.getGame().getElapsedGameTurns());
-            p.GetTreasury()->ChangeGold(std::min(cap,std::max(10,gold)));
+            const int cap=std::min(50,GC.getGame().getElapsedGameTurns());
+            p.GetTreasury()->ChangeGold(std::min(cap,std::max(5,gold)));
         }
     }
 
@@ -338,7 +344,11 @@ namespace ChmCities
             c=get(p,Growth);
             if(c && c->charges>0 && city.isProduction()) { --c->charges; city.changeProduction(val(*c,"Production")); }
             c=get(p,Boom);
-            if(c) { science(p,val(*c,"Science")); p.GetTreasury()->ChangeGold(val(*c,"Gold")); }
+            if(c) {
+                if(GET_TEAM(p.getTeam()).GetTeamTechs()->HasTech((TechTypes)GC.getInfoTypeForString("TECH_WRITING")))
+                    science(p,val(*c,"Science"));
+                p.GetTreasury()->ChangeGold(val(*c,"Gold"));
+            }
         }
     }
 
@@ -891,7 +901,7 @@ namespace ChmCities
             c.charges=0;
             return true;
         }
-        case Clinic: p.getCity(target)->changeDamage(-p.getCity(target)->getDamage()); c.target=target; break;
+        case Clinic: p.getCity(target)->changeDamage(-75); c.target=target; break;
         default: return false;
         }
         --c.charges;

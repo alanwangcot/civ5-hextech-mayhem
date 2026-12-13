@@ -39,15 +39,15 @@ static void pickBeforeFounding() {
             reload();
             city.building=ordinary;
             ChmCities::ApplyCredits(city);
-            assert(city.production==0 && ChmCities::CityYield(city,YIELD_PRODUCTION)==5 && !ChmSpecials::Detail(0,card,2));
+            assert(city.production==0 && ChmCities::CityYield(city,YIELD_PRODUCTION)==3 && !ChmSpecials::Detail(0,card,2));
         }
     }
     std::cout<<"Passed: "<<91<<" independent unlanded picks, save/reload and first city; "
-                "G04 survives empty targets and grants its +30% and +5 production per turn after designation.\n";
+                "G04 survives empty targets and grants its +30% and +3 production per turn after designation.\n";
 }
 static void firstCityByTransfer() {
     const int ids[]={62,70,85};
-    const int bonus[]={3,2,2};
+    const int bonus[]={1,2,2};
     for(int i=0;i<3;++i) {
         reset();
         CvPlayer& p=players[0];
@@ -119,11 +119,13 @@ static void cityOpening() {
     assert(p.cities.empty() && p.units.empty());
     reload();
     CvCity &cap = found(p, 1, 10);
-    assert(cap.food == 10 && cap.population == 4 && p.units.size() == 1);
-    assert(cap.buildings.free[type("BUILDINGCLASS_LIBRARY")] == 1 &&
+    assert(cap.food == 10 && cap.population == 2 && p.units.size() == 1);
+    assert(cap.buildings.free[type("BUILDINGCLASS_LIBRARY")] == 0 &&
            cap.buildings.free[type("BUILDINGCLASS_GRANARY")] == 1);
     assert(ChmCities::SoloCapitalModifier(cap, YIELD_FOOD) == 35 &&
            ChmCities::SoloCapitalModifier(cap, YIELD_PRODUCTION) == 30);
+    GC.game.turn=9;OnTurnStart(p);assert(cap.population==2);
+    reload();GC.game.turn=10;OnTurnStart(p);OnTurnStart(p);assert(cap.population==4);
     cap.building = type("BUILDING_EXAMPLE");
     ChmCities::ApplyCredits(cap);
     ChmCities::ApplyCredits(cap);
@@ -154,7 +156,7 @@ static void cityOpening() {
     pick(p, 51, 1);
     assert(!Use(p,51,5,1) && third.population==1 && p.units.at(p.nextID-1).type==type("UNITCLASS_SETTLER"));
     auto &fourth = found(p, 7, 22, false);
-    assert(fourth.buildings.free[type("BUILDINGCLASS_GRANARY")] == 1 && fourth.buildings.free[type("BUILDINGCLASS_MONUMENT")] == 1);
+    assert(fourth.buildings.free[type("BUILDINGCLASS_GRANARY")] == 0 && fourth.buildings.free[type("BUILDINGCLASS_MONUMENT")] == 1);
     const int aqueduct=type("BUILDINGCLASS_AQUEDUCT"),lab=type("BUILDINGCLASS_MEDICAL_LAB");
     cap.buildings.real[aqueduct]=1;
     third.population=5;
@@ -216,12 +218,12 @@ static void tileAndWorkerOrders() {
     worker->moves = 2;
     assert(ChmCities::FastBuild(*worker, build));
     ChmCities::OnBuildFinished(*worker, build, true);
-    assert(Remaining(p, 8) == 4);
+    assert(Remaining(p, 8) == 2);
     GC.buildInfo[build].imp=NO_IMPROVEMENT;
     GC.buildInfo[build].removedFeature=worker->plot()->feature=type("FEATURE_JUNGLE");
     assert(ChmCities::FastBuild(*worker,build));
     ChmCities::OnBuildFinished(*worker,build,true);
-    assert(Remaining(p, 8) == 3);
+    assert(Remaining(p, 8) == 1);
     GC.game.effects.Find(0,8)->charges=0;
     assert(!ChmCities::FastBuild(*worker,build));
     pick(p, 66, 1);
@@ -409,10 +411,10 @@ static void constructionAndSupply() {
     assert(other.orders.empty() && ChmCities::MilitaryDrill(other));
     GC.unitInfo[20].ranged = 15;
     assert(ChmCities::MayProduce(other,ORDER_TRAIN,20) && !ChmCities::MayProduce(other,ORDER_TRAIN,21));
-    assert(!ChmCities::MayProduce(other,ORDER_CONSTRUCT,market) && ChmCities::DrillModifier(other,20)==50);
-    for(int i=0;i<10;++i) {
+    assert(!ChmCities::MayProduce(other,ORDER_CONSTRUCT,market) && ChmCities::DrillModifier(other,20)==30);
+    for(int i=0;i<8;++i) {
         ++GC.game.turn;
-        assert(ChmCities::DrillModifier(other,20)==50);
+        assert(ChmCities::DrillModifier(other,20)==30);
         ChmCities::FinishDrillTurn(other);
         ChmCities::FinishDrillTurn(other);
     }
@@ -526,7 +528,7 @@ static void automaticRewardsAcrossSaves() {
     assert(GC.game.effects.Find(0,23)->cityCredits.at(4)==600 && GC.game.effects.Find(0,23)->cityCredits.at(2)==1600);
     assert(p.units.size()==3 && p.units.at(1).type==type("UNITCLASS_SETTLER") &&
            p.units.at(2).type==type("UNITCLASS_SCIENTIST") && p.units.at(3).type==type("UNITCLASS_ENGINEER"));
-    assert(found(p,5,29,false).buildings.free[type("BUILDINGCLASS_GRANARY")]==1);
+    assert(found(p,5,29,false).buildings.free[type("BUILDINGCLASS_MONUMENT")]==1);
     reload();
     OnTurnStart(p);
     assert(p.units.size()==3 && p.cities.at(1).food==60 && p.treasury.gold==50 && p.faith==76);
@@ -597,11 +599,11 @@ static void citiesAcrossEras() {
     ++GC.game.turn;
     OnTurnStart(p);
     OnTurnStart(p);
-    assert(p.treasury.gold == 521);
+    assert(p.treasury.gold == 526);
     p.treasury.gold = 20;
     ++GC.game.turn;
     OnTurnStart(p);
-    assert(p.treasury.gold == 30);
+    assert(p.treasury.gold == 25);
     pick(p, 60, 1);
     assert(p.overflow == 30);
     teams[0].techs.known.insert(30);
@@ -618,7 +620,10 @@ static void citiesAcrossEras() {
     assert(cap.population == 3 && cap.food == 30);
     teams[0].techs.current = 31;
     ChmCities::OnGrowth(cap);
-    assert(teams[0].techs.progress[31] == 24 && p.treasury.gold == 54);
+    assert(teams[0].techs.progress[31] == 0 && p.treasury.gold == 49);
+    teams[0].techs.known.insert(type("TECH_WRITING"));
+    ChmCities::OnGrowth(cap);
+    assert(teams[0].techs.progress[31] == 24 && p.treasury.gold == 73);
     pick(p, 72, 1);
     assert(p.gaModifier == 50 && p.getGoldenAgeTurns() == 12 && ChmCities::GoldenAgeMoves(0) == 1 &&
            ChmCities::GoldenAgeStrength(0) == 10);

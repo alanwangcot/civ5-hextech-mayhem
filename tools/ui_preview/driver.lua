@@ -118,7 +118,9 @@ function Control:GetText() return self.state.text or "" end
 function Control:SetToolTipString(value) self.state.tip=value end
 function Control:SetDisabled(value) self.state.disabled=value and true or false end
 function Control:IsDisabled() return self.state.disabled or false end
-function Control:RegisterCallback(first,cb) self.click=cb or first end
+function Control:RegisterCallback(first,cb)
+    if first==Mouse.eLClick or type(first)=="function" then self.click=cb or first end
+end
 function Control:SetTexture(value) self.state.texture=value end
 function Control:SetTextureOffsetVal(x,y) self.state.texX,self.state.texY=x,y end
 function Control:SetSizeY(v) self.state.sizeY=v end
@@ -287,7 +289,7 @@ local units={}
 for i,u in ipairs({{0,10,11},{1,12,9},{2,15,14}}) do
     local id=20+i
     units[i]={GetID=function() return id end,GetUnitType=function() return u[1] end,GetOwner=function() return 0 end,
-        GetPlot=function() return {GetX=function() return u[2] end,GetY=function() return u[3] end} end,
+        GetPlot=function() return {GetX=function() return u[2] end,GetY=function() return u[3] end,GetPlotIndex=function() return id end} end,
         MaxMoves=function() return 120 end,VisibilityRange=function() return 2 end,IsHasPromotion=function() return false end}
 end
 local function iterate(list) local i=0;return function() i=i+1;return list[i] end end
@@ -346,8 +348,14 @@ Game={GetGameSpeedType=function() return 2 end,GetActivePlayer=function() return
     GetGameTurn=function() return current.turn end,GetElapsedGameTurns=function() return current.turn end,
     ChmGetDraft=function() return open and current or nil end,
     ChmGetHistory=function() return history end,
+    ChmGetIronCurtain=function() return {marked={},shielded={}} end,
     ChmGetPlayerLabel=function(i) return labels[i+1] or ("P"..i) end,
-    ChmGetDetail=function(_,card,field) if card==3 and field==2 then return 1250 end;return -1 end,
+    ChmGetDetail=function(_,card,field)
+        if card==3 and field==2 then return 1250 end
+        if card==88 and field==2 then return 1 end
+        if card==88 and field==4 then return units[2]:GetID() end
+        return -1
+    end,
     ChmGetRoundTurns=function() return rounds,{1,2,3,4,5,6,7,8} end,
     ChmGetBuildID=function() return "preview" end,
     ChmGetInfantry=function() return nil end,
@@ -371,7 +379,12 @@ if scenario=="ledger" then Controls.LedgerTab.click() end
 if scenario=="targets" then Controls.OwnedTab.click();for _,entry in ipairs(Controls.Rows.dyn) do
     if entry.scope.Body and entry.scope.Body:GetText():find(CHMStrings.TXT_KEY_CHM_S04_NAME,1,true) then entry.scope.Row.click();break end end end
 if scenario=="map" then Controls.OwnedTab.click();for _,entry in ipairs(Controls.Rows.dyn) do
-    if entry.scope.Body and entry.scope.Body:GetText():find(CHMStrings.TXT_KEY_CHM_P28_NAME,1,true) then entry.scope.Row.click();break end end end
+    if entry.scope.Body and entry.scope.Body:GetText():find(CHMStrings.TXT_KEY_CHM_P28_NAME,1,true) then entry.scope.Row.click();break end end
+    for _,entry in ipairs(Controls.Rows.dyn) do
+        if entry.scope.TargetRow then entry.scope.TargetRow.click();break end
+    end
+    assert(not Controls.MapMode:IsHidden())
+end
 
 ---------------------------------------------------------------- dump
 local function encode(v,out)

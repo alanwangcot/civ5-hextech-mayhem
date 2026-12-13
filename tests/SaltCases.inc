@@ -14,10 +14,10 @@ static void saltPlacements() {
         pick(p,91,1);reload();OnTurnStart(p);found(p,3,25,false);
         std::set<int> deposits;
         for(int i=0;i<GC.map.numPlots();++i) if(GC.map.plots[i].resource==salt) {assert(GC.map.plots[i].quantity==1);deposits.insert(i);}
-        assert(deposits==std::set<int>({10,11,13,15}) && GC.map.plots[6].resource==type("RESOURCE_URANIUM"));
+        assert(deposits==std::set<int>({13,15}) && GC.map.plots[6].resource==type("RESOURCE_URANIUM"));
         if(peer) assert(first==deposits);else first=deposits;
     }
-    // More than four legal plots: both peers use the synchronized draw, not map order.
+    // More than two legal plots: both peers use the synchronized draw, not map order.
     std::set<int> rolled;
     for(int run=0;run<3;++run) {
         reset(); CvPlayer& owner=players[0];
@@ -30,7 +30,7 @@ static void saltPlacements() {
         for(int i=0;i<GC.map.numPlots();++i) if(GC.map.plots[i].resource==salt) {
             assert(i>=6 && i<=15 && i!=9 && i!=12);picked.insert(i);
         }
-        assert(picked.size()==4);
+        assert(picked.size()==2);
         if(!run) rolled=picked;
         else if(run==1) assert(rolled==picked);
         else assert(rolled!=picked);
@@ -49,13 +49,13 @@ static void saltPlacements() {
         for(int i=0;i<6;++i) if(GC.map.plots[indices[i]].resource==salt) {
             assert(GC.map.plots[indices[i]].terrain==order[shift]);++deposits;
         }
-        assert(deposits==4);
+        assert(deposits==2);
     }
     reset(); CvPlayer& p=players[0];
     GC.resInfo[salt].terrains={plains,desert,tundra};
     GC.map.plots[8].terrain=plains;
     GC.map.plots[7].terrain=plains;GC.map.plots[7].feature=type("FEATURE_FOREST");
-    pick(p,91,0);assert(GC.game.effects.Find(0,91)->aux==4 && !Remaining(p,91));
+    pick(p,91,0);assert(GC.game.effects.Find(0,91)->aux==2 && !Remaining(p,91));
     reload();OnTurnStart(p);assert(GC.map.plots[8].resource==NO_RESOURCE);
     CvCity& acquired=initCity(p,1,10,true,true);
     assert(GC.map.plots[8].resource==NO_RESOURCE);

@@ -43,8 +43,8 @@ namespace ChmUnits
     bool Use(CvPlayer& player, ChmEffects::Owned& item, int target, int option);
     int Infantry(CvPlayer& player);
     int WorldInfantry(CvPlayer& player);
-    int ArmyTroop(CvPlayer& player,int stage);
     int GateTroop(CvPlayer& player,int stage);
+    bool IsArcheryLine(const CvUnit& unit);
     void OnTrained(CvUnit& unit);
     void OnCapitalReady(CvPlayer& player);
     void OnTurn(CvPlayer& player);

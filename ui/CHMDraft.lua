@@ -11,7 +11,7 @@ local headers = InstanceManager:new("CHMPlayerHeader","HeaderRow",Controls.Rows)
 local targets = InstanceManager:new("CHMTargetCard","TargetRow",Controls.Rows)
 local tierKeys = {"SILVER", "GOLD", "PRISMATIC"}
 local stages = {"R1","R2","R3","R4","R5","R6","R7","R8"}
-local infantryCards = {[40]=true,[49]=true,[63]=true,[75]=true,[79]=true,[84]=true}
+local infantryCards = {[40]=true,[49]=true,[63]=true,[75]=true,[79]=true}
 local currentTab, actionCard, mapCard = "draft", nil, nil
 local openTargets, updateCurtain
 local overWorld=true
@@ -427,7 +427,7 @@ openTargets=function(card,unit)
     currentTab,actionCard,unitFilter="targets",card,unit
     notice=nil
     if Game.ChmCanAct() and not pending and
-       ((card==88 and not markedDrop(card)) or card==29 or card==322 or (card==5 and Players[actor]:GetNumCities()>0)) then
+       (card==29 or card==322 or (card==5 and Players[actor]:GetNumCities()>0)) then
         mapPick(card)
         return
     end
@@ -706,9 +706,9 @@ local function ownedStatus(card,left)
         local turns=Game.ChmGetDetail(actor,card,3)
         if turns>0 then return counted("DRILL_TURNS",turns) end
     end
-    if card==39 and left>0 then return ui("PYRAMID_PENDING") end
     if card==71 then return ui("PER_ERA") end
     if card==75 then return ui("TURN_USES",left) end
+    if card==88 and left==0 then return counted("CAMP_COOLDOWN",Game.ChmGetDetail(actor,card,3)) end
     if (card==322 or card==532 or card==477) and left==0 then return counted("CAMP_COOLDOWN",Game.ChmGetDetail(actor,card,0)) end
     if (card==29 or card==34) and left==0 and Game.ChmGetDetail(actor,card,3)>0 then
         return counted("CAMP_COOLDOWN",Game.ChmGetDetail(actor,card,3))
@@ -840,7 +840,24 @@ local function drawTargets(card)
     if CHMPoolSGActions.Has(card) then
         return CHMPoolSGActions.Draw(card,actor,addTarget,use,function(c) mapPick(c,true) end)
     end
-    if plotTargets[card] or card==88 then
+    if card==88 and not markedDrop(card) then
+        local chosen={}
+        local total=Game.ChmGetDetail(actor,88,2)
+        for i=1,total do chosen[Game.ChmGetDetail(actor,88,i+3)]=true end
+        if total>0 then
+            addTarget(ui("CHRONO_MARK",total),CHMActions.MapHint(card),function() mapPick(card) end)
+            count=count+1
+        end
+        local list=ownUnits(p)
+        for _,unit in ipairs(list) do
+            local id=unit:GetID()
+            if Game.ChmCanUse(card,id,0) then
+                local title=unitLabel(unit)
+                addTarget(ui(chosen[id] and "CHRONO_REMOVE" or "CHRONO_ADD"),title,function() use(card,id,0,title) end,nil,{unit=unit})
+                count=count+1
+            end
+        end
+    elseif plotTargets[card] or card==88 then
         if markedDrop(card) then
             Controls.Status:SetText(ownedStatus(card,Game.ChmGetRemaining(actor,card)))
             return false
@@ -1242,7 +1259,8 @@ GameEvents.ChmCommandResult.Add(function(player,command,a,b,c,d,accepted)
         local unit=a==4 and Players[player]:GetUnitByID(b)
         if unit and unit:IsHasPromotion(GameInfoTypes.PROMOTION_CHM_TRAILBLAZER) then
             notice=ui("BOOTS_EQUIPPED",sent.label,unit:MaxMoves()/GameDefines.MOVE_DENOMINATOR,unit:VisibilityRange())
-        elseif a==88 then notice=ui("DROP_READY",Game.ChmGetDetail(player,88,1))
+        elseif a==88 and markedDrop(a) then notice=ui("DROP_READY",Game.ChmGetDetail(player,88,1))
+        elseif a==88 then notice=ui("CHRONO_COUNT",Game.ChmGetDetail(player,88,2))
         else notice=CHMActions.Completed(a,sent.label,sent.step) end
         Events.GameplayAlertMessage(notice)
     end

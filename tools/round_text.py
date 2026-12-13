@@ -87,16 +87,15 @@ def quick_strings(language):
         gold=(100,130,170,210,250,310,380,450)[i]
         card("P11",f"Gain {gold} Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.",f"獲得 {gold} 金幣。每個時代一次，可按每點剩餘生產力 2 金幣，直接完成正在建造的世界奇觀。")
         card("P13","Gain a Worker. After Construction, Workers can build Incan Terrace Farms on Hills.","獲得 1 名工人。研究「建築學」後，工人可在丘陵建造印加梯田。")
-        card("P14","Your next 6 land military units killed in combat return at full HP next turn, near your city closest to where they fell, keeping their XP and promotions.","接下來 6 支在戰鬥中陣亡的陸軍，於下回合在距陣亡處最近的己方城市附近滿血歸隊，保留經驗與晉升。")
     return strings
 # Fixed payouts in the expansion modules do not vary by draft round. The SQL table
 # supplies the other eight-value sequences. A number is marked only if it matches
 # an entire sequence in its card; another number that happens to match in one round
 # retains its own meaning. Percentages, resource counts and passive yields stay literal.
 FIXED_REWARDS = {
-    "S33": (15,), "S35": (12,), "S37": (12,), "S40": (20,), "S48": (40,),
-    "S55": (20,), "G45": (25,), "G55": (15,), "G60": (30,), "P50": (60,250),
-    "P52": (50,), "P59": (150,300,500),
+    "P02": (10,), "P26": (60,), "P28": (15,), "S33": (15,), "S35": (12,), "S37": (12,), "S40": (40,), "S48": (35,40), "S50": (20,), "S51": (35,),
+    "S55": (20,), "G45": (25,), "G48": (40,), "G55": (10,), "G60": (30,), "P50": (60,250),
+    "P46": (35,), "P49": (30,), "P52": (50,), "P59": (60,),
 }
 ROUND_KEY = re.compile(r"TXT_KEY_CHM_([SGP]\d+)_(.+)_R1$")
 SPEED_MARK = re.compile(r"\{q(\d+)x(\d+)\}")

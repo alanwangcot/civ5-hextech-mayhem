@@ -39,10 +39,9 @@ void unitGrants(CvPlayer& p,Owned& v) {
     ChmEffects::QueueType(p,unit,-1,0);
 }
 void upgradeUnitPromos(CvUnit& u) {
-    if(!has(u.getOwner(),Skirmish) || !land(u) || !u.isRanged()) return;
-    int cls=u.getUnitCombatType();
+    if(!has(u.getOwner(),Skirmish) || !ChmUnits::IsArcheryLine(u)) return;
     PromotionTypes move=(PromotionTypes)type("PROMOTION_CAN_MOVE_AFTER_ATTACKING");
-    if(cls==type("UNITCOMBAT_ARCHER") && u.getUnitClassType()!=type("UNITCLASS_CHARIOT_ARCHER") && !u.isHasPromotion(move)) {
+    if(!u.isHasPromotion(move)) {
         Owned* item=held(u.getOwner(),Skirmish);
         if(!seen(*item,u.GetID())) item->usedTargets.push_back(u.GetID());
         u.setHasPromotion(move,true);
@@ -50,7 +49,7 @@ void upgradeUnitPromos(CvUnit& u) {
 }
 void unitCreated(CvUnit& u) {
     Owned* v=held(u.getOwner(),Skirmish);
-    if(v && seen(*v,u.GetID()) && u.getUnitCombatType()!=type("UNITCOMBAT_ARCHER")) {
+    if(v && seen(*v,u.GetID()) && !ChmUnits::IsArcheryLine(u)) {
         u.setHasPromotion((PromotionTypes)type("PROMOTION_CAN_MOVE_AFTER_ATTACKING"),false);
         v->usedTargets.erase(std::remove(v->usedTargets.begin(),v->usedTargets.end(),u.GetID()),v->usedTargets.end());
     }

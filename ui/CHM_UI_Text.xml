@@ -185,7 +185,7 @@
       <Text>{1_Player}’s supply box contained {2_Prize}.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
-      <Text>{1_Player} marked {2_Tile} for airdrop. Click to locate.</Text>
+      <Text>{1_Player} marked {2_Tile} for Chronoshift. Click to locate.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
       <Text>Reserve {1_Building} for future cities</Text>
@@ -197,10 +197,10 @@
       <Text>Withdraw pending invitation</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
-      <Text>Mark a tile for next turn’s airdrop</Text>
+      <Text>Mark a destination for Chronoshift in 2 turns</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_READY">
-      <Text>Drop zone marked. Automatic landing on turn {1_Turn}.</Text>
+      <Text>Chronoshift marked. Arrival on turn {1_Turn}.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_LAND">
       <Text>Confirm airdrop for {1_Count} assigned units</Text>
@@ -473,6 +473,10 @@
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>Mark destination ({1_Count}/4)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_REMOVE"><Text>Deselect</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_ADD"><Text>Select</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/4 selected for Chronoshift</Text></Row>
   </Language_en_US>
   <Language_DE_DE>
     <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
@@ -653,7 +657,7 @@
       <Text>{1_Player}’s supply box contained {2_Prize}.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
-      <Text>{1_Player} marked {2_Tile} for airdrop. Click to locate.</Text>
+      <Text>{1_Player} marked {2_Tile} for Chronoshift. Click to locate.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
       <Text>Reserve {1_Building} for future cities</Text>
@@ -665,10 +669,10 @@
       <Text>Withdraw pending invitation</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
-      <Text>Mark a tile for next turn’s airdrop</Text>
+      <Text>Mark a destination for Chronoshift in 2 turns</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_READY">
-      <Text>Drop zone marked. Automatic landing on turn {1_Turn}.</Text>
+      <Text>Chronoshift marked. Arrival on turn {1_Turn}.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_LAND">
       <Text>Confirm airdrop for {1_Count} assigned units</Text>
@@ -941,6 +945,10 @@
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>Mark destination ({1_Count}/4)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_REMOVE"><Text>Deselect</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_ADD"><Text>Select</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/4 selected for Chronoshift</Text></Row>
   </Language_DE_DE>
   <Language_ES_ES>
     <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
@@ -1121,7 +1129,7 @@
       <Text>{1_Player}’s supply box contained {2_Prize}.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
-      <Text>{1_Player} marked {2_Tile} for airdrop. Click to locate.</Text>
+      <Text>{1_Player} marked {2_Tile} for Chronoshift. Click to locate.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
       <Text>Reserve {1_Building} for future cities</Text>
@@ -1133,10 +1141,10 @@
       <Text>Withdraw pending invitation</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
-      <Text>Mark a tile for next turn’s airdrop</Text>
+      <Text>Mark a destination for Chronoshift in 2 turns</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_READY">
-      <Text>Drop zone marked. Automatic landing on turn {1_Turn}.</Text>
+      <Text>Chronoshift marked. Arrival on turn {1_Turn}.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_LAND">
       <Text>Confirm airdrop for {1_Count} assigned units</Text>
@@ -1409,6 +1417,10 @@
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>Mark destination ({1_Count}/4)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_REMOVE"><Text>Deselect</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_ADD"><Text>Select</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/4 selected for Chronoshift</Text></Row>
   </Language_ES_ES>
   <Language_FR_FR>
     <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
@@ -1589,7 +1601,7 @@
       <Text>{1_Player}’s supply box contained {2_Prize}.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
-      <Text>{1_Player} marked {2_Tile} for airdrop. Click to locate.</Text>
+      <Text>{1_Player} marked {2_Tile} for Chronoshift. Click to locate.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
       <Text>Reserve {1_Building} for future cities</Text>
@@ -1601,10 +1613,10 @@
       <Text>Withdraw pending invitation</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
-      <Text>Mark a tile for next turn’s airdrop</Text>
+      <Text>Mark a destination for Chronoshift in 2 turns</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_READY">
-      <Text>Drop zone marked. Automatic landing on turn {1_Turn}.</Text>
+      <Text>Chronoshift marked. Arrival on turn {1_Turn}.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_LAND">
       <Text>Confirm airdrop for {1_Count} assigned units</Text>
@@ -1877,6 +1889,10 @@
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>Mark destination ({1_Count}/4)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_REMOVE"><Text>Deselect</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_ADD"><Text>Select</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/4 selected for Chronoshift</Text></Row>
   </Language_FR_FR>
   <Language_IT_IT>
     <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
@@ -2057,7 +2073,7 @@
       <Text>{1_Player}’s supply box contained {2_Prize}.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
-      <Text>{1_Player} marked {2_Tile} for airdrop. Click to locate.</Text>
+      <Text>{1_Player} marked {2_Tile} for Chronoshift. Click to locate.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
       <Text>Reserve {1_Building} for future cities</Text>
@@ -2069,10 +2085,10 @@
       <Text>Withdraw pending invitation</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
-      <Text>Mark a tile for next turn’s airdrop</Text>
+      <Text>Mark a destination for Chronoshift in 2 turns</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_READY">
-      <Text>Drop zone marked. Automatic landing on turn {1_Turn}.</Text>
+      <Text>Chronoshift marked. Arrival on turn {1_Turn}.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_LAND">
       <Text>Confirm airdrop for {1_Count} assigned units</Text>
@@ -2345,6 +2361,10 @@
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>Mark destination ({1_Count}/4)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_REMOVE"><Text>Deselect</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_ADD"><Text>Select</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/4 selected for Chronoshift</Text></Row>
   </Language_IT_IT>
   <Language_JA_JP>
     <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
@@ -2525,7 +2545,7 @@
       <Text>{1_Player}’s supply box contained {2_Prize}.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
-      <Text>{1_Player} marked {2_Tile} for airdrop. Click to locate.</Text>
+      <Text>{1_Player} marked {2_Tile} for Chronoshift. Click to locate.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
       <Text>Reserve {1_Building} for future cities</Text>
@@ -2537,10 +2557,10 @@
       <Text>Withdraw pending invitation</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
-      <Text>Mark a tile for next turn’s airdrop</Text>
+      <Text>Mark a destination for Chronoshift in 2 turns</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_READY">
-      <Text>Drop zone marked. Automatic landing on turn {1_Turn}.</Text>
+      <Text>Chronoshift marked. Arrival on turn {1_Turn}.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_LAND">
       <Text>Confirm airdrop for {1_Count} assigned units</Text>
@@ -2813,6 +2833,10 @@
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>Mark destination ({1_Count}/4)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_REMOVE"><Text>Deselect</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_ADD"><Text>Select</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/4 selected for Chronoshift</Text></Row>
   </Language_JA_JP>
   <Language_RU_RU>
     <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
@@ -2993,7 +3017,7 @@
       <Text>{1_Player}’s supply box contained {2_Prize}.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
-      <Text>{1_Player} marked {2_Tile} for airdrop. Click to locate.</Text>
+      <Text>{1_Player} marked {2_Tile} for Chronoshift. Click to locate.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
       <Text>Reserve {1_Building} for future cities</Text>
@@ -3005,10 +3029,10 @@
       <Text>Withdraw pending invitation</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
-      <Text>Mark a tile for next turn’s airdrop</Text>
+      <Text>Mark a destination for Chronoshift in 2 turns</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_READY">
-      <Text>Drop zone marked. Automatic landing on turn {1_Turn}.</Text>
+      <Text>Chronoshift marked. Arrival on turn {1_Turn}.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_LAND">
       <Text>Confirm airdrop for {1_Count} assigned units</Text>
@@ -3281,6 +3305,10 @@
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>Mark destination ({1_Count}/4)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_REMOVE"><Text>Deselect</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_ADD"><Text>Select</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/4 selected for Chronoshift</Text></Row>
   </Language_RU_RU>
   <Language_PL_PL>
     <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
@@ -3461,7 +3489,7 @@
       <Text>{1_Player}’s supply box contained {2_Prize}.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
-      <Text>{1_Player} marked {2_Tile} for airdrop. Click to locate.</Text>
+      <Text>{1_Player} marked {2_Tile} for Chronoshift. Click to locate.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
       <Text>Reserve {1_Building} for future cities</Text>
@@ -3473,10 +3501,10 @@
       <Text>Withdraw pending invitation</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
-      <Text>Mark a tile for next turn’s airdrop</Text>
+      <Text>Mark a destination for Chronoshift in 2 turns</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_READY">
-      <Text>Drop zone marked. Automatic landing on turn {1_Turn}.</Text>
+      <Text>Chronoshift marked. Arrival on turn {1_Turn}.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_LAND">
       <Text>Confirm airdrop for {1_Count} assigned units</Text>
@@ -3749,6 +3777,10 @@
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>Mark destination ({1_Count}/4)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_REMOVE"><Text>Deselect</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_ADD"><Text>Select</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/4 selected for Chronoshift</Text></Row>
   </Language_PL_PL>
   <Language_KO_KR>
     <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
@@ -3929,7 +3961,7 @@
       <Text>{1_Player}’s supply box contained {2_Prize}.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
-      <Text>{1_Player} marked {2_Tile} for airdrop. Click to locate.</Text>
+      <Text>{1_Player} marked {2_Tile} for Chronoshift. Click to locate.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
       <Text>Reserve {1_Building} for future cities</Text>
@@ -3941,10 +3973,10 @@
       <Text>Withdraw pending invitation</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
-      <Text>Mark a tile for next turn’s airdrop</Text>
+      <Text>Mark a destination for Chronoshift in 2 turns</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_READY">
-      <Text>Drop zone marked. Automatic landing on turn {1_Turn}.</Text>
+      <Text>Chronoshift marked. Arrival on turn {1_Turn}.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_LAND">
       <Text>Confirm airdrop for {1_Count} assigned units</Text>
@@ -4217,6 +4249,10 @@
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>Mark destination ({1_Count}/4)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_REMOVE"><Text>Deselect</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_ADD"><Text>Select</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/4 selected for Chronoshift</Text></Row>
   </Language_KO_KR>
   <Language_ZH_HANT_HK>
     <Row Tag="TXT_KEY_CHM_UI_CAMP_PLACED"><Text>「{1_Civ}」發動「{2_Augment}」，在（{3_X}, {4_Y}）建立了野蠻人營地。</Text></Row>
@@ -4403,7 +4439,7 @@
       <Text>{1_Player} 的補給箱獎品為{2_Prize}。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_WARNING">
-      <Text>{1_Player} 在{2_Tile}發出空投預告。點選可查看位置。</Text>
+      <Text>{1_Player} 在{2_Tile}發出超時空傳送預告。點選可查看位置。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_RESERVE_BUILDING">
       <Text>指定{1_Building}，稍後選擇城市</Text>
@@ -4415,10 +4451,10 @@
       <Text>收回尚未回覆的邀請</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_MARK_TILE">
-      <Text>標記下一回合的空投地點</Text>
+      <Text>標記 2 回合後的傳送地點</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_READY">
-      <Text>空投區已標記。部隊將於第 {1_Turn} 回合自動空降。</Text>
+      <Text>已標記傳送點。部隊將於第 {1_Turn} 回合抵達。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_LAND">
       <Text>確認空投已指定的{1_Count}個單位</Text>
@@ -4691,5 +4727,9 @@
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>距{2_City} {1_Count} 格</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>地圖上目前選取的單位</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>返回我的符文（Esc）</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>標記目的地（{1_Count}/4）</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_REMOVE"><Text>取消選取</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_ADD"><Text>選取</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>超时空传送已選取 {1_Count}/4 支部隊</Text></Row>
   </Language_ZH_HANT_HK>
 </GameData>

@@ -262,19 +262,19 @@ static void treasureTrove() {
     pick(p, 53, 0);
     reload();
     assert(deposits().empty() && Remaining(p, 53) == 0 && !CanUse(p, 53, -1, -1));
-    // Own unimproved tiles 9 and 12 come first; the third luxury falls back to unclaimed tile 14, 4 from the city.
+    // Own unimproved tiles 9 and 12 come first; two different resources fill those tiles.
     // A rival's tile 6 in the same ring and the improved tile 11 stay empty.
     for(int i:{9,11,12}) GC.map.plots[i].owner=p.id;
     GC.map.plots[6].owner=1;
     GC.map.plots[11].improvement=type("IMPROVEMENT_FARM");
     found(p, 1, 10);
     std::map<int,int> placed=deposits();
-    assert(placed.size()==3 && placed.count(9) && placed.count(12) && placed.count(14));
-    assert(std::set<int>({placed[9],placed[12],placed[14]})==std::set<int>({silk,spice,salt}));
+    assert(placed.size()==2 && placed.count(9) && placed.count(12));
+    assert(placed.at(9)!=placed.at(12));
     OnTurnStart(p);
     assert(deposits()==placed && Remaining(p, 53) == 0);
 
-    // Rules 15: an old holder who placed two luxuries receives the third, never the last one placed.
+    // Rules 15: a holder who already placed two luxuries gets no more.
     reset();
     for(int res:{silk,spice,salt}) { GC.resInfo[res].usage=RESOURCEUSAGE_LUXURY;GC.resInfo[res].terrains.insert(0); }
     found(p, 1, 10);
@@ -286,13 +286,13 @@ static void treasureTrove() {
     Owned& old=*GC.game.effects.Find(p.id,53);
     old.charges=0;old.aux=2;old.target=silk;old.usedTargets={0,1,0,1};
     ChmEffects::MigrateAuditRetunes();
-    assert(old.aux==1 && deposits().empty());
-    // P32 holders gain the border obstacle; the Walls follow at the next turn start.
+    assert(old.aux==0 && deposits().empty());
+    // P32 grants the wonder on capital refresh, without an extra permanent obstacle.
     const Owned& wall=GC.game.effects.owned.back();
-    assert(p.borderObstacles==1 && wall.aux==1 && wall.usedTargets.empty());
+    assert(p.borderObstacles==0 && wall.aux==1 && wall.usedTargets.empty());
     OnTurnStart(p);
     placed=deposits();
-    assert(placed.size()==1 && placed.count(9) && placed[9]!=silk && old.aux==0);
+    assert(placed.empty() && old.aux==0);
 }
 static void atlantis() {
     reset();
@@ -456,6 +456,11 @@ static void airlift() {
     near->automated=true;
     pick(p,88,1);
     GC.game.turn=50;
+    assert(!Use(p,88,10,-1) && !Use(p,88,civilian->id,0));
+    assert(Use(p,88,near->id,0) && Use(p,88,near->id,0)); // toggle off
+    for(CvUnit* u : {near,tied,embarked,far}) assert(Use(p,88,u->id,0));
+    reload();
+    assert(ChmSpecials::Detail(0,88,2)==4 && !Use(p,88,inCircle->id,0));
     GC.map.plots[10].revealed=false;
     assert(!Use(p,88,10,-1) && !Use(p,88,-1,-1));
     GC.map.plots[10].revealed=true;
@@ -464,7 +469,7 @@ static void airlift() {
     assert(!Use(p,88,near->id,10) && !Use(p,88,-1,-3));
     OnTurnStart(p);
     assert(near->loc->index==7 && Remaining(p,88)==1);
-    reload(); // Confirmed public mark survives the warning; no manual unit selection.
+    reload(); // Confirmed public mark survives the warning; the roster stays locked.
     ++GC.game.turn;
     OnTurnStart(p);OnTurnStart(other);
     assert(near->loc->index==7);
@@ -472,13 +477,18 @@ static void airlift() {
     OnTurnStart(p);
     assert(near->loc->index==10 && tied->loc->index==9 && embarked->loc->index==11);
     assert(far->loc->index==8 && inCircle->loc->index==12 && civilian->loc->index==14);
-    assert(!embarked->isEmbarked() && near->moves==2 && tied->moves==2 && embarked->moves==2);
+    assert(!embarked->isEmbarked() && near->moves==60 && tied->moves==60 && embarked->moves==60);
     assert(!near->ordered && !tied->ordered && !embarked->ordered);
     assert(!near->automated && near->awake && tied->awake);
     assert(GC.map.plots[4].sightAtRadius[0]==0 && GC.map.plots[4].sightAtRadius[2]==0);
-    assert(!Remaining(p,88) && ChmSpecials::Detail(0,88,0)==10);
+    assert(!Remaining(p,88) && ChmSpecials::Detail(0,88,0)==-1 && ChmSpecials::Detail(0,88,3)==13);
     reload();++GC.game.turn;OnTurnStart(p);
     assert(far->loc->index==8 && !Use(p,88,15,-1));
+
+    GC.game.turn=64;
+    assert(!Use(p,88,near->id,0));
+    GC.game.turn=65;
+    assert(Remaining(p,88)==1 && Use(p,88,near->id,0) && Use(p,88,18,-1));
 
     // Loaded pre-rule-9 plans keep their still-legal pairs ahead of nearby
     // units. A blocked former pair can be filled automatically.
@@ -487,8 +497,8 @@ static void airlift() {
     near=p.initUnit(1000,7,0,0,0,true);
     tied=p.initUnit(1000,13,0,0,0,true);
     far=p.initUnit(1000,0,0,0,0,true);
-    assert(Use(p,88,10,-1));
     Owned* saved=GC.game.effects.Find(0,88);
+    saved->target=10;saved->lastTurn=GC.game.turn+2;
     saved->cityCredits[far->id]=11;
     saved->cityCredits[tied->id]=9;
     other.initUnit(1000,9,0,0,0,true);
@@ -496,14 +506,16 @@ static void airlift() {
     assert(far->loc->index==11 && near->loc->index==10 && tied->loc->index==8);
     assert(!Remaining(p,88) && ChmSpecials::Detail(0,88,2)==0);
 
-    // No available army or tiles keeps the charge. At the next owner turn
+    // Blocked tiles keep a pending drop. At the next owner turn
     // check actual borders even for explored tiles hidden behind fog.
     reset();pick(p,88,2);
-    assert(Use(p,88,10,-1));
+    assert(!Use(p,88,10,-1));
     GC.game.turn+=2;OnTurnStart(p);
     assert(Remaining(p,88)==1);
     CvUnit* first=p.initUnit(1000,7,0,0,0,true);
     CvUnit* restricted=p.initUnit(1000,13,0,0,0,true);
+    assert(Use(p,88,first->id,0) && Use(p,88,restricted->id,0) && Use(p,88,10,-1));
+    ++GC.game.turn;
     OnTurnStart(p);
     assert(first->loc->index==7);
     GC.map.plots[8].water=true;
@@ -527,17 +539,18 @@ static void airlift() {
     for(int x=1;x<=5;++x) p.initUnit(1000,x,0,0,0,true);
     for(int x=8;x<=12;++x) GC.map.plots[x].owner=1;
     teams[0].wars.insert(1);teams[1].wars.insert(0);
+    for(int id=1;id<=4;++id) assert(Use(p,88,id,0));
     assert(Use(p,88,10,-1));reportedUnits.clear();GC.game.turn+=2;OnTurnStart(p);
     // Each unit that lands is reported to its owner's panel.
     std::set<int> reported;
     for(size_t i=0;i<reportedUnits.size();++i) if(reportedUnits[i].first==88) reported.insert(reportedUnits[i].second);
-    assert(reportedUnits.size()==5 && reported==std::set<int>({1,2,3,4,5}));
+    assert(reportedUnits.size()==4 && reported==std::set<int>({1,2,3,4}));
     std::set<int> arrived;
-    for(int id=1;id<=5;++id) {
+    for(int id=1;id<=4;++id) {
         const CvUnit* u=p.getUnit(id);
-        assert(u->moves==2 && u->getX()>=8 && u->getX()<=12 && arrived.insert(u->getX()).second);
+        assert(u->moves==60 && u->getX()>=8 && u->getX()<=12 && arrived.insert(u->getX()).second);
     }
-    assert(arrived.size()==5 && !Remaining(p,88)); // All five distinct legal plots on the linear fixture map.
+    assert(arrived.size()==4 && p.getUnit(5)->getX()==5 && !Remaining(p,88)); // The closest unit was not selected.
 }
 static void borrowedUniques() {
     reset();
@@ -555,19 +568,19 @@ static void borrowedUniques() {
     assert(!capital.buildings.GetNumBuilding(pyramid));
     teams[0].techs.known.insert(type("TECH_POTTERY"));
     OnTechAcquired(0, type("TECH_POTTERY"));
-    assert(capital.buildings.free[pyramid] == 1 && colony.buildings.real[shrine] == 0 &&
+    assert(capital.buildings.free[pyramid] == 0 && colony.buildings.real[shrine] == 0 &&
            colony.buildings.real[pyramid] == 1);
     assert(ChmSpecials::CanBorrowBuilding(p, pyramid) && !ChmSpecials::CanBorrowBuilding(q, pyramid));
     assert(!ChmSpecials::MayConstruct(capital, shrine) && ChmSpecials::PyramidPrerequisite(colony, shrine));
     pick(p, 57, 0);
     int bow = type("UNIT_ENGLISH_LONGBOWMAN"), crossbow = type("UNIT_CROSSBOWMAN");
-    GC.unitInfo[crossbow].cls = type("UNITCLASS_CROSSBOW");
+    GC.unitInfo[crossbow].cls = type("UNITCLASS_CROSSBOWMAN");
     assert(ChmSpecials::ReplaceUnit(p, crossbow) == bow && ChmSpecials::ReplaceUnit(q, crossbow) == crossbow && p.units.empty());
     teams[0].techs.known.insert(type("TECH_MACHINERY"));
     OnTechAcquired(0, type("TECH_MACHINERY"));
-    assert(p.units.size() == 1 && p.units.at(1).type == bow);
+    assert(p.units.empty());
     OnTechAcquired(0, type("TECH_MACHINERY"));
-    assert(p.units.size() == 1);
+    assert(p.units.empty());
     teams[1].techs.known.insert(type("TECH_INDUSTRIALIZATION"));
     CvUnit *ranged = q.initUnit(1000, 8, 0, 0, 0, true);
     pick(q, 57, 2); // G27 no longer has an Industrial-era branch.
@@ -580,7 +593,7 @@ static void borrowedUniques() {
     pick(p, 73, 1);
     int terrace = type("IMPROVEMENT_TERRACE_FARM");
     assert(ChmSpecials::CanBorrowImprovement(p, terrace) && !ChmSpecials::CanBorrowImprovement(q, terrace));
-    CvUnit &worker = p.units.at(2);
+    CvUnit &worker = p.units.at(1);
     assert(!Use(p, 73, worker.id, 0));
     worker.buildable = true;
     assert(!Use(p, 73, worker.id, 0) && Remaining(p, 73) == 0 &&
@@ -632,7 +645,7 @@ static void eightRoundRewards() {
     ++GC.game.turn;
     ChmUnits::OnTurn(p);
     auto* revived=p.getUnit(p.nextID-1);
-    assert(revived->plot()==colony.plot() && revived->getDamage()==0);
+    assert(revived->plot()==colony.plot() && revived->getDamage()==25);
     assert(reportedUnits.back()==std::make_pair(74,revived->GetID()));
 }
 #if __has_include("StagedRewardThresholds.inc")
@@ -659,10 +672,10 @@ static void interestCapAtEachSpeed() {
             GC.game.turn=turn;
             int before=p.treasury.gold;
             OnTurnStart(p);
-            assert(p.treasury.gold-before==std::min(turn,100));
+            assert(p.treasury.gold-before==std::min(turn,50));
             reload();
             OnTurnStart(p);
-            assert(p.treasury.gold-before==std::min(turn,100));
+            assert(p.treasury.gold-before==std::min(turn,50));
         }
     }
 }
@@ -671,7 +684,7 @@ extern int mealNotifications, mealNotifiedGold;
 static void rewardsAtEachSpeed() {
     // Actual stock GameSpeeds percentages. Whole installments are rounded independently.
     const int percentages[]={67,100,150,300}, food[]={10,15,22,45}, treasury[]={23,34,51,103};
-    const int meal[]={50,75,112,224}, interval[]={7,10,16,31}, drill[]={10,15,22,45}, refund[]={100,149,224,448};
+    const int meal[]={50,75,112,224}, interval[]={7,10,16,31}, drill[]={8,12,18,36}, refund[]={100,149,224,448};
     for(int i=0;i<4;++i) {
         reset();
         mealNotifications=mealNotifiedGold=0;

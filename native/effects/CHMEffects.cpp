@@ -160,13 +160,12 @@ namespace ChmEffects
             }
             if(cards[i].card==34) cards[i].charges=1; // G04 can move its city after the cooldown.
             if(cards[i].card==152) {
-                GET_PLAYER((PlayerTypes)cards[i].player).changeBorderObstacleCount(1);
-                cards[i].aux=1; // Walls in the capital at the next turn start.
+                cards[i].aux=1; // Grant the capital the wonder itself.
                 cards[i].usedTargets.clear();
             }
             if(cards[i].card==90) cards[i].charges=0; // P30 no longer has a city to choose.
             if(cards[i].card==53) {
-                // G23 now places 3 luxuries by itself: old holders receive the ones they never placed at their next turn.
+                // G23 now places 2 luxuries by itself: old holders receive the ones they never placed at their next turn.
                 cards[i].charges=0;
                 cards[i].aux=std::max(0,Value(53,"Luxuries",cards[i].stage)-(int)cards[i].usedTargets.size()/2);
             }
@@ -401,6 +400,7 @@ namespace ChmEffects
         if(ChmPoolSG::Implemented(card)) return ChmPoolSG::Remaining(player,card);
         if(ChmTerrain::Implemented(card)) return 0;
         if(card==ChmSpecials::BarbarianCamp && item) return ChmSpecials::CampCooldown(*item)==0 ? item->charges : 0;
+        if(card==88 && item && item->target<0 && ChmSpecials::DropCooldown(*item)>0) return 0;
         if(card==477 && item) return ChmConcept::DuelCooldown(*item)==0 ? item->charges : 0;
         if((card==29 || card==34) && item) return ChmCities::Cooldown(*item)==0 ? item->charges : 0;
         // P11 finishes one World Wonder per era.

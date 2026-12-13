@@ -101,7 +101,7 @@ void GoldPurchase(CvCity& city,int price) {
     Owned* stimulus=owned(city.getOwner(),86);
     if(stimulus && stimulus->lastTurn!=now()) {
         stimulus->lastTurn=now();
-        const int amount=price*value(*stimulus,"ProductionPercent")/100;
+        const int amount=std::min(ChmEffects::SpeedAmount(60),price*value(*stimulus,"ProductionPercent")/100);
         if(city.isProduction() && !city.isProductionProcess()) city.changeProduction(amount);
         else city.changeOverflowProductionTimes100(amount*100);
     }
@@ -347,6 +347,9 @@ void BuildingFinished(CvCity& source,int building) {
         CvBuildingEntry* entry=GC.getBuildingInfo((BuildingTypes)i);
         if(entry && entry->GetBuildingClassType()==cls && twin->GetCityBuildings()->GetNumBuilding((BuildingTypes)i)) return;
     }
-    twin->GetCityBuildings()->SetNumRealBuilding(equivalent,1);
+    CvCityBuildings* buildings=twin->GetCityBuildings();
+    const int half=twin->getProductionNeeded(equivalent)*50;
+    const int missing=half-buildings->GetBuildingProductionTimes100(equivalent);
+    if(missing>0) buildings->ChangeBuildingProductionTimes100(equivalent,missing);
 }
 }

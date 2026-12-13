@@ -73,15 +73,15 @@ static void economicModifiers() {
     pick(p, 44, 1);
     CvUnit *unit = p.initUnit(1000, 1, 0, 0, 0, true);
     ChmEconomy::Trained(unit);
-    assert(unit->xp == 15);
+    assert(unit->xp == 10);
     pick(p, 22, 1);
     pick(p, 59, 1);
     assert(ChmEconomy::UpgradePrice(*unit, 200, false) == 0 && Remaining(p, 59) == 5);
     for (int i = 0; i < 4; ++i)
         ChmEconomy::UpgradePrice(*unit, 200, true);
     assert(ChmEconomy::UpgradePrice(*unit,200,true)==0);
-    assert(ChmEconomy::UpgradePrice(*unit, 200, false) == 0 && Remaining(p, 22) == 160);
-    assert(ChmEconomy::UpgradePrice(*unit, 200, true) == 0 && ChmEconomy::UpgradePrice(*unit, 200, true) == 140);
+    assert(ChmEconomy::UpgradePrice(*unit, 200, false) == 10 && Remaining(p, 22) == 160);
+    assert(ChmEconomy::UpgradePrice(*unit, 200, true) == 10 && ChmEconomy::UpgradePrice(*unit, 200, true) == 170);
     pick(p, 17, 1);
     pick(p, 86, 1);
     assert(p.treasury.gold == 600);
@@ -99,6 +99,9 @@ static void economicModifiers() {
     ChmEconomy::BarbarianKilled(0);
     ChmEconomy::BarbarianKilled(0);
     assert(p.treasury.gold == 841 && Remaining(p, 19) == 0);
+    ++GC.game.turn;
+    ChmEconomy::GoldPurchase(cap,1200);
+    assert(cap.production==7500);
 }
 static void diplomacyAndProduction() {
     reset();
@@ -128,12 +131,12 @@ static void diplomacyAndProduction() {
     pick(p, 46, 1);
     assert(ChmEconomy::ExtraRoutes(0) == 1 && p.units.at(1).type == type("UNITCLASS_CARAVAN"));
     GC.game.trade.m_aTradeConnections.push_back({0, 1, 0, 12, 0});
-    assert(ChmEconomy::CityYield(cap, YIELD_PRODUCTION) == 14 &&
+    assert(ChmEconomy::CityYield(cap, YIELD_PRODUCTION) == 13 &&
            ChmEconomy::CityYield(foreign, YIELD_PRODUCTION) == 0);
     p.diplomacy.friends.insert(1);
-    assert(ChmEconomy::CityYield(foreign, YIELD_PRODUCTION) == 2);
+    assert(ChmEconomy::CityYield(foreign, YIELD_PRODUCTION) == 1);
     GC.game.trade.m_aTradeConnections.push_back({0,1,0,5,0});
-    assert(ChmEconomy::CityYield(cap,YIELD_PRODUCTION)==16 && ChmEconomy::CityYield(copy,YIELD_PRODUCTION)==2);
+    assert(ChmEconomy::CityYield(cap,YIELD_PRODUCTION)==14 && ChmEconomy::CityYield(copy,YIELD_PRODUCTION)==1);
     GC.game.trade.m_aTradeConnections.pop_back();
     pick(p, 78, 1);
     teams[1].techs.known.insert(30);
@@ -153,7 +156,10 @@ static void diplomacyAndProduction() {
     GC.buildings[market].cls = cls;
     p.civ.buildings[cls] = market;
     ChmEconomy::BuildingFinished(cap, market);
-    assert(copy.buildings.real[market] == 1);
+    assert(!copy.buildings.real[market] && copy.buildings.invested[market]==copy.needed*50);
+    copy.buildings.invested[market]=copy.needed*70;
+    ChmEconomy::BuildingFinished(cap,market);
+    assert(copy.buildings.invested[market]==copy.needed*70);
     int wonder = type("BUILDING_WONDER");
     GC.buildings[wonder].limit = 1;
     pick(p, 71, 1);
@@ -204,12 +210,11 @@ static void civilizationUnitGifts() {
     GC.unitInfo[companion]=GC.unitInfo[horse];
     p.civ.unitTypes[horseClass]=companion;
     players[1].civ.unitTypes[horseClass]=horse;
-    assert(ChmUnits::ArmyTroop(players[1],4)==horse && ChmUnits::ArmyTroop(p,4)==companion);
     pick(p,35,0);
     pick(p,84,1);
     reload();
     auto waiting=GC.game.effects.PendingGrants(p.id,0,GC.game.engine.units());
-    assert(waiting.size()==2 && waiting[companion]==3 && waiting[khan]==1 && p.units.empty());
+    assert(waiting.size()==2 && waiting[companion]==1 && waiting[khan]==1 && p.units.empty());
     found(p,1,5);
     int horses=0,trained=0,generals=0;
     for(const auto& entry:p.units) {
@@ -221,7 +226,7 @@ static void civilizationUnitGifts() {
         }
     }
     reload();OnTurnStart(p);
-    assert(horses==3 && trained==2 && generals==1 && p.units.size()==4 && p.resources[type("RESOURCE_HORSE")]==2);
+    assert(horses==1 && trained==0 && generals==1 && p.units.size()==2 && p.resources[type("RESOURCE_HORSE")]==2);
 
     // A trainable Camel Archer fills the Knight slot. It must not leak to a different civilization.
     for(int scenario=0;scenario<3;++scenario) {
@@ -245,7 +250,7 @@ static void civilizationUnitGifts() {
     found(p,1,5);pick(p,32,0);
     assert(p.units.size()==2);
     for(const auto& entry:p.units) // G02 gives the Shoshone Scouts too.
-        assert(entry.second.type==type("UNIT_SCOUT") && entry.second.isHasPromotion(type("PROMOTION_GOODY_HUT_PICKER")));
+        assert(entry.second.type==type("UNIT_SCOUT") && entry.second.isHasPromotion(type("PROMOTION_GOODY_HUT_PICKER"))==(entry.first==1));
 }
 
 static void reviewedPrismaticUnits() {
@@ -269,24 +274,32 @@ static void reviewedPrismaticUnits() {
     pick(p,76,1);
     const int archer=type("UNITCLASS_ARCHER"),promotion=type("PROMOTION_LOGISTICS");
     CvUnit* bought=p.initUnit(archer,12,0,0,0,true);
-    assert(!bought->isHasPromotion(promotion));
+    assert(!bought->isHasPromotion(promotion) && ChmUnits::IsArcheryLine(*bought));
+    for(const char* cls : {"UNITCLASS_KNIGHT","UNITCLASS_CHARIOT_ARCHER"}) {
+        CvUnit* mounted=p.initUnit(type(cls),23,0,0,0,true);
+        mounted->info.combatType=type("UNITCOMBAT_ARCHER");
+        mounted->info.ranged=16;
+        mounted->combat=true;
+        ChmEconomy::Trained(mounted);
+        assert(!ChmUnits::IsArcheryLine(*mounted) && !mounted->isHasPromotion(promotion) && Remaining(p,76)==3);
+    }
     CvUnit* first=nullptr;
     for(int i=0;i<6;++i) {
         CvUnit* u=p.initUnit(archer,13+i,0,0,0,true);
         ChmEconomy::Trained(u);
-        assert(u->isHasPromotion(promotion)==(i<5));
+        assert(u->isHasPromotion(promotion)==(i<3));
         if(!i) first=u;
     }
     assert(Remaining(p,76)==0);
     auto melee=p.initUnit(basic,22,0,0,0,true);
     ChmUnits::OnUpgrade(*first,*melee);
     reload();
-    assert(ChmUnits::ExtraMoves(*melee)==2 && ChmUnits::ExtraMoves(*bought)==0); // P03 moves only melee and gunpowder units.
+    assert(ChmUnits::ExtraMoves(*melee)==1 && ChmUnits::ExtraMoves(*bought)==0); // P03 moves only melee and gunpowder units.
     for(int stage=0;stage<3;++stage) {
         reset();stockArmy(p);
         pick(p,84,stage);
         auto pending=GC.game.effects.PendingGrants(0,0,GC.game.engine.units());
-        assert(pending[type("UNIT_MONGOLIAN_KHAN")]==1 && pending[ChmUnits::ArmyTroop(p,stage==0?0:stage==1?4:7)]==2);
+        assert(pending[type("UNIT_MONGOLIAN_KHAN")]==1 && pending.size()==1);
     }
 }
 static void prismaticReviewMigration() {
@@ -300,12 +313,12 @@ static void prismaticReviewMigration() {
     legacyReward(66,0).target=2;
     reload();
     ChmCities::MigratePrismaticReviews();
-    assert(!Remaining(p,73) && Remaining(p,76)==4);
+    assert(!Remaining(p,73) && Remaining(p,76)==2);
     assert(veteran->isHasPromotion(type("PROMOTION_SECOND_ATTACK")));
     assert(Remaining(p,82)==1 && GC.game.effects.Find(0,82)->usedTargets.front()==14 && GC.game.effects.Find(0,82)->aux==91);
     assert(GC.game.effects.Find(0,66)->target==-1 && GC.game.effects.grants.empty());
     reload();
-    assert(Remaining(p,76)==4 && Remaining(p,82)==1 && !Remaining(p,73));
+    assert(Remaining(p,76)==2 && Remaining(p,82)==1 && !Remaining(p,73));
 }
 static void armyBeforeFirstCity() {
     reset();
@@ -313,17 +326,16 @@ static void armyBeforeFirstCity() {
     const int infantry=stockArmy(p);
     pick(p,84,0);
     std::map<int,int> waiting=GC.game.effects.PendingGrants(0,0,GC.game.engine.units());
-    const int khan=type("UNIT_MONGOLIAN_KHAN"),chariot=ChmUnits::ArmyTroop(p,0);
-    assert(waiting.size()==2 && waiting[chariot]==2 && waiting[khan]==1);
+    const int khan=type("UNIT_MONGOLIAN_KHAN");
+    assert(waiting.size()==1 && waiting[khan]==1);
     reload();
     found(p,1,5);
-    assert(p.units.size()==3 && p.units.at(1).type==khan && p.units.at(2).type==chariot && p.units.at(3).type==chariot);
-    assert(p.units.at(2).isHasPromotion(type("PROMOTION_CHM_ARMY")) && !p.units.at(1).isHasPromotion(type("PROMOTION_CHM_ARMY")));
+    assert(p.units.size()==1 && p.units.at(1).type==khan);
     assert(GC.game.effects.PendingGrants(0,0,GC.game.engine.units()).empty());
     reload();
     ChmUnits::OnTurn(p);
     OnTurnStart(p);
-    assert(p.units.size()==3);
+    assert(p.units.size()==1);
 }
 static void recruitsAndCombat() {
     reset();
@@ -362,7 +374,7 @@ static void recruitsAndCombat() {
     assert(ChmEconomy::FreePromotion(*hunter, true) && !ChmEconomy::FreePromotion(*hunter, false));
     pick(p, 32, 0);
     assert(p.overflow == 0 && p.units.at(4).isHasPromotion(type("PROMOTION_GOODY_HUT_PICKER")));
-    assert(p.units.at(4).isHasPromotion(type("PROMOTION_GOODY_HUT_PICKER")) && p.units.at(5).isHasPromotion(type("PROMOTION_GOODY_HUT_PICKER")));
+    assert(p.units.at(4).isHasPromotion(type("PROMOTION_GOODY_HUT_PICKER")) && !p.units.at(5).isHasPromotion(type("PROMOTION_GOODY_HUT_PICKER")));
     assert(p.units.at(4).visibilityRange()==2);
     p.units.at(4).setEmbarked(true);
     assert(p.units.at(4).visibilityRange()==1);
@@ -410,10 +422,10 @@ static void recruitsAndCombat() {
     pick(p, 54, 1);
     pick(p, 76, 1);
     ChmEconomy::Trained(ranged);
-    assert(!Use(p, 54, hunter->id, 0) && !Use(p, 54, ranged->id, 0) && !Use(p, 76, ranged->id, 0) && Remaining(p,76)==4);
+    assert(!Use(p, 54, hunter->id, 0) && !Use(p, 54, ranged->id, 0) && !Use(p, 76, ranged->id, 0) && Remaining(p,76)==2);
     assert(ChmUnits::AttackBonus(*ranged, barb, true) == 100 && ChmUnits::IncomingDamage(ranged, 40) == 60);
     assert(ranged->isHasPromotion(type("PROMOTION_LOGISTICS")) && ranged->isHasPromotion(type("PROMOTION_CHM_GLASS_CANNON")) &&
-           ChmUnits::ExtraMoves(*ranged) == 1);
+           ChmUnits::ExtraMoves(*ranged) == 0);
     pick(p, 74, 1);
     ranged->xp = 55;
     ranged->level = 4;
@@ -429,11 +441,11 @@ static void recruitsAndCombat() {
     ranged->kill(false);
     reload();
     ChmUnits::OnTurn(p);
-    assert(Remaining(p, 74) == 6);
+    assert(Remaining(p, 74) == 3);
     ++GC.game.turn;
     ChmUnits::OnTurn(p);
     auto revived = p.getUnit(p.nextID - 1);
-    assert(Remaining(p, 74) == 5 && revived->xp == 55 && revived->level == 4 && revived->moves == 0 &&
+    assert(Remaining(p, 74) == 2 && revived->dmg == 25 && revived->xp == 55 && revived->level == 4 && revived->moves == 0 &&
            revived->isHasPromotion(3));
 }
 static void transitAndCopy() {
@@ -465,13 +477,13 @@ static void transitAndCopy() {
     assert(Remaining(p, 75) == 2);
     size_t before = p.units.size();
     pick(p,84,1);
-    assert(!Use(p,84,1,0) && p.units.size()==before+3);
+    assert(!Use(p,84,1,0) && p.units.size()==before+1);
     int generals = 0, marked = 0;
     for (auto &v : p.units) {
         generals += v.second.type == type("UNIT_MONGOLIAN_KHAN");
         marked += v.second.isHasPromotion(type("PROMOTION_CHM_ARMY"));
     }
-    assert(generals == 1 && marked == 2 && Remaining(p, 84) == 0);
+    assert(generals == 1 && marked == 0 && Remaining(p, 84) == 0);
 }
 static void nuclear() {
     reset();
@@ -567,7 +579,7 @@ static void unitUpgradeAndAttackCases() {
     assert(restored->type == infantry && restored->xp == 47 && restored->isHasPromotion(sight));
     reload();
     ChmUnits::OnTurn(p);
-    assert(p.getUnit(p.nextID - 1) == restored && Remaining(p, 74) == 5);
+    assert(p.getUnit(p.nextID - 1) == restored && Remaining(p, 74) == 2);
 
     pick(p, 40, 1);
     CvUnit *bow = p.getUnit(p.nextID - 1);

@@ -98,11 +98,6 @@ namespace ChmUnits
 
     int Infantry(CvPlayer& player) { return strongestInfantry(player,false); }
     int WorldInfantry(CvPlayer& player) { return strongestInfantry(player,true); }
-    int ArmyTroop(CvPlayer& player,int stage) {
-        if(stage<=2) return GC.getInfoTypeForString("UNIT_EGYPTIAN_WARCHARIOT");
-        return stage<=5 ? ChmEffects::CivilizationUnit(player,"UNITCLASS_HORSEMAN") : GC.getInfoTypeForString("UNIT_MONGOLIAN_KESHIK");
-    }
-
     int GateTroop(CvPlayer& player,int stage)
     {
         const char* unitClass=stage<=1 ? "UNITCLASS_WARRIOR" : stage<=4 ? "UNITCLASS_SPEARMAN" :
@@ -122,32 +117,18 @@ namespace ChmUnits
 
     static void resolveTroop(CvPlayer& player, ChmEffects::Owned& item)
     {
-        if(item.card==Army && item.charges>0 && !item.aux) {
-            ChmEffects::QueueType(player,GC.getInfoTypeForString("UNIT_MONGOLIAN_KHAN"));
-            item.aux=value(item,"Troops");
-        }
-        if(item.target==NO_UNIT) {
-            item.target=item.card==Army ? ArmyTroop(player,item.stage) :
-                item.card==Fleet ? WorldInfantry(player) : GateTroop(player,item.stage);
-            if(item.target==NO_UNIT) return;
-            if(item.card!=Army) {
-                const int count=item.card==Gate ? value(item,"Infantry") : 1;
-                const int xp=item.card==Gate ? value(item,"Experience") : 0;
-                for(int i=0;i<count;++i) ChmEffects::QueueType(player,item.target,NO_PROMOTION,xp);
-            }
-        }
-        if(item.card==Army && item.charges>0) {
-            const int promotion=GC.getInfoTypeForString("PROMOTION_CHM_ARMY");
-            for(int i=0;i<item.aux;++i) ChmEffects::QueueType(player,item.target,promotion);
-            item.aux=0;
-            item.charges=0;
-        }
+        if(item.target!=NO_UNIT) return;
+        item.target=item.card==Fleet ? WorldInfantry(player) : GateTroop(player,item.stage);
+        if(item.target==NO_UNIT) return;
+        const int count=item.card==Gate ? value(item,"Infantry") : 1;
+        const int xp=item.card==Gate ? value(item,"Experience") : 0;
+        for(int i=0;i<count;++i) ChmEffects::QueueType(player,item.target,NO_PROMOTION,xp);
     }
 
     void OnCapitalReady(CvPlayer& player)
     {
-        const int ids[] = {Fleet,Gate,Army};
-        for (unsigned i=0; i<3; ++i) {
+        const int ids[] = {Fleet,Gate};
+        for (unsigned i=0; i<2; ++i) {
             ChmEffects::Owned* item=owned(player.GetID(),ids[i]);
             if (item) resolveTroop(player,*item);
         }
@@ -172,7 +153,7 @@ namespace ChmUnits
             if(!u){++i;continue;}
             u->setLevel(f.level);u->setExperience(f.xp);
             for(size_t j=0;j<f.promotions.size();++j)u->setHasPromotion((PromotionTypes)f.promotions[j],true);
-            u->testPromotionReady();u->finishMoves();--revive->charges;queue.erase(queue.begin()+i);
+            u->setDamage(25);u->testPromotionReady();u->finishMoves();--revive->charges;queue.erase(queue.begin()+i);
             ChmEffects::ReportUnit(*u,Revival);
         }
     }
@@ -188,7 +169,8 @@ namespace ChmUnits
     {
         switch(item.card) {
         
-        case Experience: case Army: item.charges=1; break;
+        case Experience: item.charges=1; break;
+        case Army: ChmEffects::QueueType(player,GC.getInfoTypeForString("UNIT_MONGOLIAN_KHAN")); break;
         case ThirdHit: case Glass: case Double: item.charges=value(item,"Units"); break;
         case Sword: item.charges=value(item,"Converts");ChmEffects::QueueClass(player,"UNITCLASS_ARCHER");break;
         case Revival: item.charges=value(item,"Charges");break;
@@ -196,7 +178,7 @@ namespace ChmUnits
         case Gate: item.charges=value(item,"UsesPerTurn"); break;
         case Scouts: {
             for(int i=0;i<value(item,"Scouts");++i)
-                ChmEffects::QueueType(player,GC.getInfoTypeForString("UNIT_SCOUT"),GC.getInfoTypeForString("PROMOTION_GOODY_HUT_PICKER"));
+                ChmEffects::QueueType(player,GC.getInfoTypeForString("UNIT_SCOUT"),i==0 ? GC.getInfoTypeForString("PROMOTION_GOODY_HUT_PICKER") : NO_PROMOTION);
             break;
         }
         case Cavalry:
@@ -214,25 +196,33 @@ namespace ChmUnits
             break;
         }
         }
-        if(item.card==Fleet || item.card==Gate || item.card==Army) resolveTroop(player,item);
+        if(item.card==Fleet || item.card==Gate) resolveTroop(player,item);
     }
 
     int ExtraMoves(const CvUnit& unit)
     {
         if(unit.getDomainType()!=DOMAIN_LAND) return 0;
         ChmEffects::Owned* item=LandInfantry(unit) ? owned(unit.getOwner(),Fleet) : NULL;
-        const ChmEffects::Owned* extra=marked(unit,Double);
-        return (item ? value(*item,"Moves") : 0)+(extra ? value(*extra,"Moves") : 0);
+        return item ? value(*item,"Moves") : 0;
+    }
+
+    bool IsArcheryLine(const CvUnit& unit)
+    {
+        if(!isLandRanged(unit) || unit.getUnitCombatType()!=GC.getInfoTypeForString("UNITCOMBAT_ARCHER")) return false;
+        const int cls=unit.getUnitClassType();
+        // Keshiks and Camel Archers share the Knight class, even though they have Archer combat.
+        return cls!=GC.getInfoTypeForString("UNITCLASS_CHARIOT_ARCHER") && cls!=GC.getInfoTypeForString("UNITCLASS_KNIGHT") &&
+               cls!=GC.getInfoTypeForString("UNITCLASS_HORSEMAN") && cls!=GC.getInfoTypeForString("UNITCLASS_CAVALRY");
     }
 
     void OnTrained(CvUnit& unit)
     {
         ChmEffects::Owned* item=owned(unit.getOwner(),Double);
         if(!item || item->charges<=0 || !isLandRanged(unit) || used(*item,unit.GetID())) return;
+        if(unit.getUnitCombatType()!=GC.getInfoTypeForString("UNITCOMBAT_SIEGE") && !IsArcheryLine(unit)) return;
         item->usedTargets.push_back(unit.GetID());
         --item->charges;
         unit.setHasPromotion((PromotionTypes)GC.getInfoTypeForString("PROMOTION_LOGISTICS"),true);
-        unit.changeMoves(value(*item,"Moves")*GC.getMOVE_DENOMINATOR());
     }
 
     int AttackBonus(const CvUnit& attacker,const CvUnit* defender,bool ranged)
