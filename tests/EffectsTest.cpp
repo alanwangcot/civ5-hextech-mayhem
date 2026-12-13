@@ -346,28 +346,49 @@ static void atlantis() {
     assert(!ChmAtlantis::CanFound(ocean,&owner));
     for(CvPlot* tile:{&ocean,&coast,&lake}) {
         tile->owner=owner.id;
-        assert(ChmAtlantis::WaterYield(*tile,owner.id,&port,YIELD_FOOD)==1);
-        assert(ChmAtlantis::WaterYield(*tile,owner.id,&port,YIELD_PRODUCTION)==1);
         assert(!ChmAtlantis::WaterYield(*tile,owner.id,&port,YIELD_GOLD));
         assert(ChmAtlantis::WaterYield(*tile,rival.id,&port,YIELD_FOOD)==0);
         assert(ChmAtlantis::WaterYield(*tile,rival.id,&port,YIELD_PRODUCTION)==0);
     }
-    port.buildings.SetNumRealBuilding(type("BUILDING_LIGHTHOUSE"),1);
-    assert(ChmAtlantis::WaterYield(ocean,owner.id,&port,YIELD_PRODUCTION)==2);
-    assert(ChmAtlantis::WaterYield(coast,owner.id,&port,YIELD_PRODUCTION)==1);
-    assert(ChmAtlantis::WaterYield(lake,owner.id,&port,YIELD_PRODUCTION)==1);
+    const int lighthouse=type("BUILDING_LIGHTHOUSE"),harbor=type("BUILDING_HARBOR");
+    auto checkSea=[&](int food,int production) {
+        for(CvPlot* tile:{&coast,&ocean}) {
+            assert(ChmAtlantis::WaterYield(*tile,owner.id,&port,YIELD_FOOD)==food);
+            assert(ChmAtlantis::WaterYield(*tile,owner.id,&port,YIELD_PRODUCTION)==production);
+        }
+        assert(ChmAtlantis::WaterYield(lake,owner.id,&port,YIELD_FOOD)==0);
+        assert(ChmAtlantis::WaterYield(lake,owner.id,&port,YIELD_PRODUCTION)==0);
+    };
+    checkSea(0,0);
+    port.buildings.SetNumRealBuilding(lighthouse,1);
+    checkSea(1,0);
+    port.buildings.SetNumRealBuilding(harbor,1);
+    checkSea(1,1);
+    port.buildings.SetNumRealBuilding(lighthouse,0);
+    checkSea(0,1);
+    port.buildings.SetNumRealBuilding(harbor,0);
+    port.buildings.SetNumFreeBuilding(harbor,1);
+    checkSea(0,1);
+    port.buildings.SetNumRealBuilding(lighthouse,1);
+    assert(!ChmAtlantis::WaterYield(coast,owner.id,NULL,YIELD_FOOD));
+    assert(!ChmAtlantis::WaterYield(ocean,owner.id,NULL,YIELD_PRODUCTION));
+    CvCity& otherPort=found(rival,1,16);
+    otherPort.buildings.SetNumRealBuilding(harbor,1);
+    assert(!ChmAtlantis::WaterYield(coast,owner.id,&otherPort,YIELD_PRODUCTION));
     reload();
-    assert(ChmAtlantis::Has(owner) && ChmAtlantis::WaterYield(ocean,owner.id,&port,YIELD_PRODUCTION)==2);
+    assert(ChmAtlantis::Has(owner));
+    checkSea(1,1);
 #if __has_include("StagedAtlantis.inc")
     assert(AtlantisPort{&ocean}.isCoastal(0));
     assert(!AtlantisPort{&lake}.isCoastal(0));
     assert(!site.CanFound(&ocean,&owner,false) && !site.CanFound(&coast,&owner,false));
     ocean.cityRadius=1;
     ocean.working=&port;
-    assert(ocean.isPotentialCityWork() && ocean.calculateYield(YIELD_FOOD)==1 && ocean.calculateYield(YIELD_PRODUCTION)==2);
+    assert(ocean.isPotentialCityWork() && ocean.calculateYield(YIELD_FOOD)==1 && ocean.calculateYield(YIELD_PRODUCTION)==1);
 #endif
     GC.game.effects.Remove(owner.id,ChmAtlantis::Card);
     assert(ChmAtlantis::WaterYield(ocean,owner.id,&port,YIELD_FOOD)==0);
+    assert(ChmAtlantis::WaterYield(coast,owner.id,&port,YIELD_PRODUCTION)==0);
 }
 
 static void barbarianCamp() {

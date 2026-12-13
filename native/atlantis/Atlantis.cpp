@@ -53,14 +53,12 @@ namespace ChmAtlantis
 
     int WaterYield(const CvPlot& plot, int owner, const CvCity* city, int yield)
     {
-        if(owner==NO_PLAYER || !plot.isWater() || plot.isImpassable() ||
+        if(owner==NO_PLAYER || !sea(plot) || plot.isImpassable() ||
            !Has(GET_PLAYER((PlayerTypes)owner))) return 0;
-        if(yield==YIELD_FOOD) return 1;
-        if(yield!=YIELD_PRODUCTION) return 0;
-        // A Lighthouse adds another +1 Production to Ocean tiles of its own city.
+        if(yield!=YIELD_FOOD && yield!=YIELD_PRODUCTION) return 0;
+        if(!city || city->getOwner()!=owner) return 0;
         static const BuildingTypes lighthouse=(BuildingTypes)GC.getInfoTypeForString("BUILDING_LIGHTHOUSE");
-        const bool lit=plot.getTerrainType()==GC.getDEEP_WATER_TERRAIN() && !plot.isLake() && city &&
-            city->getOwner()==owner && city->GetCityBuildings()->GetNumBuilding(lighthouse)>0;
-        return lit ? 2 : 1;
+        static const BuildingTypes harbor=(BuildingTypes)GC.getInfoTypeForString("BUILDING_HARBOR");
+        return city->GetCityBuildings()->GetNumBuilding(yield==YIELD_FOOD ? lighthouse : harbor)>0 ? 1 : 0;
     }
 }
