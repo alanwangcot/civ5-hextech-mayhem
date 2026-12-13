@@ -1,64 +1,28 @@
 # Improvement models
 
-Two Hextech Mayhem improvements appear on the map. Each one is drawn with a stock model and Strategic View icon until custom art replaces them.
+Warded and Atlantis use original static models and matching Strategic View icons. Both disappear when pillaged.
 
-| Improvement | Comes from | Art tag | Stand-in model | Stand-in icon |
-|---|---|---|---|---|
-| Beacon (烽火臺) | Warded (S29), on unowned land or water | `ART_DEF_IMPROVEMENT_CHM_BEACON` | Monolith (`Monolith_EURO.fxsxml`) | `SV_Landmark.dds` |
-| Atlantean Platform (亞特蘭蒂斯平台) | Atlantis, on Coast and Ocean | `ART_DEF_IMPROVEMENT_CHM_ATLANTIS_PLATFORM` | Oil rig (`Oil_Platform.fxsxml`) | `SV_OffshorePlatform.dds` |
+| Improvement | Editable model | Civ V asset | Triangles | Strategic View |
+|---|---|---|---:|---|
+| Warded (S29) · Beacon | [CHM_Beacon.glb](CHM_Beacon.glb) | [CHM_Beacon.fxsxml](CHM_Beacon.fxsxml) | 840 | CHM_SV_Beacon.dds |
+| Atlantis (P143) · Atlantean Platform | [CHM_Atlantis.glb](CHM_Atlantis.glb) | [CHM_Atlantis.fxsxml](CHM_Atlantis.fxsxml) | 1,932 | CHM_SV_Atlantis.dds |
 
-`gameplay/stock/Landmarks.sql` maps each art tag to its model and icon. Both improvements are destroyed when pillaged, so each needs one model and no pillaged version.
+The Beacon holds an amber crystal between four curved brass supports. The Atlantean Platform has a turquoise dome and six outlying pylons. Their bases extend below ground or water level. Keep the origin at the tile center when editing the models.
 
-## Files for one model
+## Files and packaging
 
-A Civilization V map model has three kinds of file:
+Open the GLB files in a glTF editor such as Blender. Each includes its diffuse texture. The game reads the corresponding Granny mesh from the FXSXML file. Changes to a GLB require a new GR2 export.
 
-- **`.fxsxml`**: a short XML file that names the mesh and every texture the mesh uses. The game finds the files by name alone, wherever they sit in a loaded package.
-- **`.gr2`**: the mesh in Granny 3D format. Blender and 3ds Max cannot write it directly. Modders commonly use Nexus Buddy 2 from the CivFanatics forums to export Civ V `.gr2` files.
-- **`.dds`**: the textures, in power-of-two sizes such as 256×256 or 512×512, saved as DXT1 (no transparency) or DXT5 (with transparency), with mipmaps.
+Both meshes use the Civ V BuildingShader with the shared CHM_Landmarks_DIFF.dds (512 × 512, DXT1) and CHM_Landmarks_SREF.dds (128 × 128, DXT5). The game supplies the three lighting and reflection maps named in each FXSXML. The Strategic View icons are 256 × 256 DXT5 renders with transparent margins and full mip chains.
 
-The Norman Fort that Firaxis shipped with DLC_04 is a stock improvement stored as loose files. Use it as a reference for structure, scale and texture naming: `Assets/DLC/DLC_04/Buildings/Improvements/Norman_Fort/` in the game folder. Its `Norman_Fort.fxsxml`:
+[Landmarks.sql](../../gameplay/stock/Landmarks.sql) binds each improvement to its FXSXML and icon. The [packager](../../tools/package.py) copies the GR2, FXSXML and DDS files to the package’s Art directory. The editable GLBs stay in the repository.
 
-```xml
-<Asset>
-  <Mesh file="Norman_Fort.gr2" source="Max" />
-  <Texture file="Norman_Fort_DIFF.dds" source="Max" />
-  <Texture file="Norman_Fort_SREF.dds" source="Max" />
-  ...
-</Asset>
-```
+## In-game checks
 
-A model fits one hex at scale 1.0 with its origin at the tile center, at ground level. The Atlantean Platform's origin sits at the water surface, as the oil rig's does.
+Use a fresh Build ID when [building a developer package](../../packaging/BUILD.md) so Civ V refreshes the cached art definitions.
 
-A **Strategic View icon** is a single `.dds`. The stock ones are 256×256 with mipmaps and transparency around the symbol.
+1. Grant Warded and place beacons on unowned, unimproved land and water. Check the tower base on slopes and at the waterline.
+2. Grant Atlantis, research Compass and have Workers build platforms on empty Coast and Ocean tiles. Check the waterline and separation between adjacent platforms.
+3. Switch to Strategic View, check both icons at normal zoom, then pillage each improvement and check that its model and icon disappear.
 
-Give every new file a name that starts with `CHM_`, so it cannot collide with a stock or DLC file of the same name. Keep Firaxis files out of this folder and out of the repository: the stand-ins are referenced from the game's own assets, not copied.
-
-## Adding the files
-
-1. Put the `.fxsxml`, `.gr2` and `.dds` files in this folder (`art/improvements/`). The packager copies every file with those extensions into the package's `Art` folder and lists that folder in `CHM.Civ5Pkg`. Other files here, such as this README, stay out of the package.
-2. In `gameplay/stock/Landmarks.sql`, replace the stand-in's model path with the new `.fxsxml` file name, for example:
-
-   ```sql
-   INSERT INTO ArtDefine_Landmarks (Era,State,Scale,ImprovementType,LayoutHandler,ResourceType,Model,TerrainContour)
-   VALUES ('Any','Any',1.0,'ART_DEF_IMPROVEMENT_CHM_BEACON','SNAPSHOT','ART_DEF_RESOURCE_ALL',
-       'CHM_Beacon.fxsxml',1);
-   ```
-
-   Adjust `Scale` if the model is too large or small on the map. `TerrainContour` 1 lets the model follow the terrain under it.
-3. For a new icon, replace the `Asset` value in the matching `ArtDefine_StrategicView` row, for example `'CHM_SV_Beacon.dds'`.
-4. Build the package as `packaging/BUILD.md` describes (`tools/build.py`, then `tools/package.py`).
-
-To try a model before building, edit an installed copy instead. The launcher replaces these files at its next update.
-
-1. Copy the files into `Assets/DLC/HextechMayhem/Art/` in the game folder.
-2. In the installed `CHM.Civ5Pkg`, add `<Directory>Art</Directory>` inside `<Gameplay>`, next to `<Directory>Sounds</Directory>`.
-3. In the installed `CHM_Gameplay.sql`, make the same `ArtDefine_Landmarks` and `ArtDefine_StrategicView` changes. They are near the end of the file.
-
-## Checking in game
-
-The game applies these rows when a new package build is first loaded, and keeps them in its database cache. When testing a changed package that reuses a Build ID, delete `Documents/My Games/Sid Meier's Civilization 5/cache` first so the rows are applied again.
-
-1. Start a game with the developer package. In the developer panel, grant Warded, then place a beacon on an empty unowned tile. Grant Atlantis and have a Worker build an Atlantean Platform on a Coast tile.
-2. Look at both tiles on the map, then switch to Strategic View and check the icons.
-3. If a model is missing, check `Documents/My Games/Sid Meier's Civilization 5/Logs/Database.log` for an error that names `ArtDefine_`. Then check that every file name inside the `.fxsxml` matches a file in this folder exactly, and that the packaged zip has an `Art` folder holding them.
+Original improvement artwork © Alan Wang.
