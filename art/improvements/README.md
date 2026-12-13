@@ -15,14 +15,15 @@ Open the GLB files in a glTF editor such as Blender. Each includes its diffuse t
 
 Both meshes use the Civ V BuildingShader with the shared CHM_Landmarks_DIFF.dds (512 × 512, DXT1) and CHM_Landmarks_SREF.dds (128 × 128, DXT5). The game supplies the three lighting and reflection maps named in each FXSXML. The Strategic View icons are 256 × 256 DXT5 renders with transparent margins and full mip chains.
 
-[Landmarks.sql](../../gameplay/stock/Landmarks.sql) binds each improvement to its FXSXML and icon. The [packager](../../tools/package.py) copies the GR2, FXSXML and DDS files to the package’s Art directory. The editable GLBs stay in the repository.
+[Landmarks.sql](../../gameplay/stock/Landmarks.sql) binds each improvement to its FXSXML and icon. The [packager](../../tools/package.py) copies the GR2, FXSXML and DDS files to the package’s Art directory. [CHM.Civ5Pkg](../../packaging/CHM.Civ5Pkg) registers that directory for gameplay and both UI skins so the loading screen and in-game Strategic View can resolve the same DDS filenames. The editable GLBs stay in the repository.
 
 ## In-game checks
 
 Use a fresh Build ID when [building a developer package](../../packaging/BUILD.md) so Civ V refreshes the cached art definitions.
 
-1. Grant Warded and place beacons on unowned, unimproved land and water. Check the tower base on slopes and at the waterline.
-2. Grant Atlantis, research Compass and have Workers build platforms on empty Coast and Ocean tiles. Check the waterline and separation between adjacent platforms.
-3. Switch to Strategic View, check both icons at normal zoom, then pillage each improvement and check that its model and icon disappear.
+1. Start a new game and check that neither Strategic View texture prompts a load error before the map opens.
+2. Grant Warded and place beacons on unowned, unimproved land and water. Check the tower base on slopes and at the waterline.
+3. Grant Atlantis, research Compass and have Workers build platforms on empty Coast and Ocean tiles. Check the waterline and separation between adjacent platforms.
+4. Switch to Strategic View, check both icons at normal zoom, then pillage each improvement and check that its model and icon disappear.
 
 Original improvement artwork © Alan Wang.

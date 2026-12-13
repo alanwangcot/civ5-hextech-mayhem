@@ -103,6 +103,15 @@ def check(stock):
         for path in sorted((ROOT/"gameplay/stock").glob("*.sql")):
             stock_copy.executescript(path.read_text(encoding="utf-8-sig"))
         available = {v for t in CIV_TABLES for (v,) in stock_copy.execute(f"SELECT Type FROM {t}")}
+        # Strategic View can request the icons during loading as well as in the map UI.
+        manifest = ElementTree.parse(ROOT / "packaging/CHM.Civ5Pkg")
+        for section in ("Gameplay", "UISkin/Skin", "UISkin/GameplaySkin"):
+            assert "Art" in [node.text for node in manifest.findall(section + "/Directory")], section
+        for landmark in ("CHM_BEACON", "CHM_ATLANTIS_PLATFORM"):
+            icon = stock_copy.execute("SELECT Asset FROM ArtDefine_StrategicView "
+                                      "WHERE StrategicViewType=? AND TileType='Improvement'",
+                                      ("ART_DEF_IMPROVEMENT_" + landmark,)).fetchone()
+            assert icon and (ROOT / "art/improvements" / icon[0]).is_file(), (landmark, icon)
         assert stock_copy.execute("SELECT MovesChange,ExtraNavalMovement FROM UnitPromotions WHERE Type='PROMOTION_CHM_BLITZ_DELIVERY'").fetchall()==[(1,1)]
         assert stock_copy.execute("SELECT COUNT(*) FROM Unit_Builds WHERE UnitType='UNIT_WORKBOAT' AND BuildType='BUILD_FEITORIA'").fetchone()==(1,)
         # Some SDK lookups are shared across cards (e.g. strongest-trainable-unit selection).

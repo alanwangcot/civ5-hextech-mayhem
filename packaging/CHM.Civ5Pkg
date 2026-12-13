@@ -9,8 +9,15 @@
   <Gameplay>
     <GameCore>CvGameCore_Expansion2.dll</GameCore>
     <Directory>Sounds</Directory>
+    <Directory>Art</Directory>
   </Gameplay>
   <UISkin name="Expansion2Primary" set="Expansion2" platform="Common">
-    <GameplaySkin><Directory>UI</Directory></GameplaySkin>
+    <Skin>
+      <Directory>Art</Directory>
+    </Skin>
+    <GameplaySkin>
+      <Directory>UI</Directory>
+      <Directory>Art</Directory>
+    </GameplaySkin>
   </UISkin>
 </Civ5Package>

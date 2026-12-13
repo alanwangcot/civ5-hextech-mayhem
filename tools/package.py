@@ -135,11 +135,10 @@ def make_package(args):
         runpy.run_path(str(ROOT / "tools/ui_strings.py"))["write_ui_strings"](dest / "UI")
         runpy.run_path(str(ROOT / "tools/launcher_catalog.py"))["write_package_catalog"](dest, version)
         write_audio(args.game, dest)
-        # Custom improvement models and Strategic View icons, as art/improvements/README.md describes.
-        art = [path for path in (ROOT / "art/improvements").iterdir() if path.suffix.lower() in (".fxsxml", ".gr2", ".dds")]
-        if art:
-            (dest / "Art").mkdir()
-            for path in art:
+        # One copy serves both the map models and Strategic View through CHM.Civ5Pkg.
+        (dest / "Art").mkdir()
+        for path in (ROOT / "art/improvements").iterdir():
+            if path.suffix.lower() in (".fxsxml", ".gr2", ".dds"):
                 shutil.copy2(path, dest / "Art" / path.name)
         # Stock and the tested EUI use the stock InGame.xml. Add one child
         # context there and leave the active client's InGame.lua untouched.
@@ -156,8 +155,6 @@ def make_package(args):
         patched = transform(panel.read_bytes().decode("latin-1")).encode("latin-1")
         (dest / "UI/EnemyUnitPanel.lua").write_bytes(patched)
         manifest = ET.parse(ROOT / "packaging/CHM.Civ5Pkg").getroot()
-        if art:
-            ET.SubElement(manifest.find("Gameplay"), "Directory").text = "Art"
         skin = manifest.find("UISkin/GameplaySkin")
         for item in sorted((dest / "UI").rglob("*")):
             if item.is_dir() and any(f.is_file() for f in item.iterdir()):
