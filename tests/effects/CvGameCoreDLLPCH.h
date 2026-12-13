@@ -58,14 +58,23 @@ enum {UNITAI_TRADE_UNIT=50, UNITAI_DEFENSE=51};
 typedef int TradeConnectionType;
 enum { NUM_YIELD_TYPES = 8 };
 enum { MAX_CIV_PLAYERS = 8, BARBARIAN_PLAYER = MAX_CIV_PLAYERS-1, NO_RESOURCE = -1,
-       RESOURCEUSAGE_STRATEGIC = 1, RESOURCEUSAGE_LUXURY = 2 };
+       RESOURCEUSAGE_STRATEGIC = 1, RESOURCEUSAGE_LUXURY = 2, RESOURCEUSAGE_BONUS = 3 };
 enum { GAMEOPTION_NO_BARBARIANS, GAMEOPTION_ONE_CITY_CHALLENGE };
 struct OrderData {
     int eOrderType, iData1;
 };
+struct CvPlot;
+typedef int SpecialistTypes;
+enum { NUM_CITY_PLOTS = 37 };
 struct Citizens {
     int count = 0;
     int GetTotalSpecialistCount() const { return count; }
+    CvPlot* plots[NUM_CITY_PLOTS] = {};
+    CvPlot* GetCityPlotFromIndex(int index) const {return plots[index];}
+    std::set<const CvPlot*> working;
+    bool IsWorkingPlot(const CvPlot* plot) const {return working.count(plot)>0;}
+    std::map<int,int> specialists;
+    int GetSpecialistCount(int type) const {auto it=specialists.find(type);return it==specialists.end()?0:it->second;}
 };
 
 struct FDataStream {
@@ -108,7 +117,6 @@ struct CvUnit;
 struct CvCity;
 struct CvPlayer;
 struct FixturePlotArea {int getNumTiles() const {return 30;}};
-struct CvPlot;
 namespace ChmCities { void ImprovementChanged(CvPlot& plot, int oldImprovement); }
 struct CvPlot {
     int index = -1, owner = -1, terrain = 0, feature = NO_FEATURE;
@@ -225,6 +233,7 @@ struct CvCity {
     int original = 0, founded = 0, population = 1, food = 0, production = 0, needed = 100, building = -1,
         unit = -1, damage = 0;
     std::map<int, int> workedYields;
+    int getBaseYieldRate(int yield) const {auto it=workedYields.find(yield);return it==workedYields.end()?0:it->second;}
     void ChangeBaseYieldRateFromTerrain(int y, int n) { workedYields[y] += n; }
     bool process = false, constructible = true;
     int overflowProd = 0, rate = 300, completed = 0;
@@ -506,7 +515,11 @@ struct CvPlayerTraits {
     int GetExtraEmbarkMoves()const{return 0;}int GetGoldenAgeMoveChange()const{return 0;}
     int GetMovesChangeUnitCombat(int)const{return 0;}
 };
-struct CvPlayerPolicies {int GetNumericModifier(int)const{return 0;}};
+struct CvPlayerPolicies {
+    int GetNumericModifier(int)const{return 0;}
+    int finishedBranches=0;
+    int GetNumPolicyBranchesFinished()const{return finishedBranches;}
+};
 struct CvPlayer {
     struct Trade {
         int shipment100=0;
@@ -593,6 +606,8 @@ struct CvPlayer {
     CvCity *getCapitalCity() { return getCity(capital); }
     const CvCity *getCapitalCity() const { return const_cast<CvPlayer *>(this)->getCapitalCity(); }
     int getNumCities() const { return int(cities.size()); }
+    std::set<int> connectedCities;
+    bool IsCapitalConnectedToCity(CvCity* city) const {return connectedCities.count(city->GetID())>0;}
     CvCity *nextCity(int *index) {
         auto i = cities.begin();
         if (*index >= int(cities.size()))
@@ -858,7 +873,10 @@ inline void CvPlayer::updateYield() {for(CvPlot& p:GC.map.plots) if(p.getOwner()
 inline void CvUnit::setHasPromotion(int n,bool v) {
     if(isHasPromotion(n)==v)return;
     if(v)promotions.insert(n);else promotions.erase(n);
-    if(n==GC.getInfoTypeForString("PROMOTION_SECOND_ATTACK")) {m_iNumAttacks+=v?1:-1;moveAfterAttack+=v?1:-1;}
+    if(n==GC.getInfoTypeForString("PROMOTION_SECOND_ATTACK") || n==GC.getInfoTypeForString("PROMOTION_LOGISTICS")) {
+        m_iNumAttacks+=v?1:-1;
+        moveAfterAttack+=v?1:-1;
+    }
     if(n==GC.getInfoTypeForString("PROMOTION_CHM_TRAILBLAZER")) applyTravelStats(n,v?1:-1,trailblazer);
     else if(n==GC.getInfoTypeForString("PROMOTION_CHM_AGILE_WORKER")) applyTravelStats(n,v?1:-1,agileWorker);
     else if(n==GC.getInfoTypeForString("PROMOTION_CHM_SCOUT_SIGHT")) applyTravelStats(n,v?1:-1,scoutSight);

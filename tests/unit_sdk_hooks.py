@@ -72,8 +72,11 @@ def write_unit_hooks(sdk, scratch):
     pool.extend(extract(events,sig) for sig in ("static bool claimCity(", "int trade("))
     pool.extend(extract(economy,sig) for sig in ("void placeWork(", "void builtWonder(", "void razed("))
     yields=(ROOT/"native/poolp/PoolPYields.cpp").read_text()
-    pool.extend(extract(yields,sig) for sig in ("static int sinceMoved(", "static int wonderYields(", "int centerYield(",
-                                               "static int zoningYield(", "static bool baseYield(", "int plotYield("))
+    pool.extend(extract(economy,sig) for sig in ("bool hasClass(", "bool worked("))
+    pool.extend(extract(yields,sig) for sig in ("bool inTopThree(", "int spareLux(", "int barracksCount(",
+                                               "static int resources(", "static int countBuilding(", "static int records(",
+                                               "static int sinceMoved(", "static int wonderYields(", "int cityYield(", "int centerYield(",
+                                               "static bool mixedUse(", "static int zoningYield(", "static bool baseYield(", "int plotYield("))
     (scratch/"PoolCombatRules.inc").write_text("\n".join(pool))
 
     travel = ["inline " + method("CvUnit.cpp", sig) for sig in (
