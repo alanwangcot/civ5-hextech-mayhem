@@ -60,7 +60,8 @@ bool CanUse(CvPlayer& p,int card,int target,int option) {
     Owned* own=GC.getGame().GetChmEffects().Find(p.id,card);
     if(!own || !own->charges) return false;
     switch(card) {
-    case 88: return own->target<0 && option==-1 && target==10;
+    case 88: return own->target<0 && ((option==0 && target==7 && own->usedTargets.empty()) ||
+                                      (option==-1 && target==10 && !own->usedTargets.empty()));
     case ChmSpecials::BarbarianCamp: return target==13 && option==0;
     case 664: return option==0 ? target==7 && own->cityCredits.empty()
                                : option==1 && target==-1 && !own->cityCredits.empty();
@@ -74,6 +75,7 @@ bool Use(CvPlayer& p,int card,int target,int option) {
     if (!CanUse(p,card,target,option)) return false;
     if(card==88) {
         Owned* c=GC.getGame().GetChmEffects().Find(p.id,88);
+        if(option==0) {c->usedTargets.push_back(target);return true;}
         c->target=target;c->lastTurn=GC.getGame().getGameTurn()+Value(88,"WarningTurns",c->stage);
         return true; // Production assignment and landing legality run in EffectsTest::airlift.
     }
@@ -140,31 +142,19 @@ void RefreshMigratedPlayers() {
 namespace ChmSpecials {
 int Detail(int p,int c,int field) {
     ChmEffects::Owned* x=GC.getGame().GetChmEffects().Find(p,c);
-    if(x && c==88) return field==0 ? x->target : field==1 ? x->lastTurn : 0;
+    if(x && c==88) return field==0 ? x->target : field==1 ? x->lastTurn : (int)x->usedTargets.size();
     return x ? x->aux-1 : -1;
 }
 }
 
-class CvUnit {
-public:
-    int owner,id,damage,team;bool combat,dying;
-    int getOwner() const {return owner;}
-    int GetID() const {return id;}
-    int getTeam() const {return team;}
-    bool IsCombatUnit() const {return combat;}
-    bool isDelayedDeath() const {return dying;}
-    int getDamage() const {return damage;}
-    int setDamage(int value,int source=NO_PLAYER,float delay=0,const char* message=NULL,bool restore=false);
-    void convertWounds(CvUnit* from,bool upgrade);
-};
 namespace ChmConcept {
     using ChmEffects::Owned;
     static Owned* held(int p,int card) {return GC.getGame().GetChmEffects().Find(p,card);}
     static int turn() {return GC.getGame().getElapsedGameTurns();}
     static bool contains(const std::vector<int>& v,int id) {return std::find(v.begin(),v.end(),id)!=v.end();}
 }
-// Teams 0 and 1 are at war; team 2 is at peace with both.
-struct TestTeam {int id;bool isAtWar(int other) const {return id+other==1;}};
+// Team 0 is at war with its duel target 1 and a third party 3. Team 2 is neutral.
+struct TestTeam {int id;bool isAtWar(int other) const {return id+other==1 || (id==0 && other==3) || (id==3 && other==0);}};
 static TestTeam testTeam(int id) {TestTeam t={id};return t;}
 #define GET_TEAM(team) testTeam(team)
 #include "Protection.inc"
@@ -194,8 +184,10 @@ static void protectedUpgrade() {
     game.turn=12;assert(!ChmConcept::Shield(veteran) && !ChmConcept::Shelters(field,raider));
     marked.clear();shielded.clear();ChmConcept::IronCurtain(0,marked,shielded);
     assert(marked.size()==1 && shielded.empty());
-    assert(!veteran.setDamage(70,2) && veteran.damage==43);
-    assert(veteran.setDamage(70,1)==27);
+    assert(!ChmConcept::Duel(0,1) && !ChmConcept::Duel(0,2) && ChmConcept::Duel(0,3));
+    assert(veteran.setDamage(70,2)==27); // Mitigation now happens when calculating combat damage.
+    game.turn=13;
+    assert(!ChmConcept::Duel(0,3));
     CvUnit selected={0,7,31},pending={0,8,0};pending.convertWounds(&selected,true);
     assert(!game.GetChmEffects().Find(0,664)->cityCredits.count(7) && game.GetChmEffects().Find(0,664)->cityCredits.count(8));
     CvUnit captured={1,42,0};captured.convertWounds(&pending,true);
@@ -616,7 +608,7 @@ static void appendedGoldOnTwoPeers() {
 }
 
 static void privateSupplyBox() {
-    for (unsigned seed=1;seed<=200;++seed) {
+    for (unsigned seed=1;seed<=1000;++seed) {
         CvGame game;game.regular=true;GC.current=&game;game.init(seed);start(game,0);
         const chm::Seat& offered=seat(game,1);
         for (int slot=0;slot<3;++slot) if (offered.slots[slot].card==56) {
@@ -634,7 +626,7 @@ static void privateSupplyBox() {
 }
 
 static void publicAirliftOrder() {
-    for(unsigned seed=1;seed<=200;++seed) {
+    for(unsigned seed=1;seed<=1000;++seed) {
         CvGame host;host.regular=true;GC.current=&host;host.init(seed);start(host,0);
         const chm::Seat& hand=seat(host,0);
         int slot=0;
@@ -642,7 +634,12 @@ static void publicAirliftOrder() {
         if(slot==3) continue;
         std::auto_ptr<CvGame> guest(coldPeer(host));
         replay(host,*guest,submit(host,ChmLua::submitPick,1,slot+1,hand.revision));
-        const Message mark=submit(host,ChmLua::submitUse,88,10,-1,0);
+        replay(host,*guest,submit(host,ChmLua::submitUse,88,7,0,0));
+        check(host.activationNotices.empty() && guest->activationNotices.empty() && !readDetail(*guest,0,88,2),
+              "Chronoshift selection stays private before marking");
+        guest.reset(coldPeer(host));
+        check(guest->chm.effects().Find(0,88)->usedTargets==std::vector<int>(1,7),"Chronoshift roster survives a rejoin");
+        const Message mark=submit(host,ChmLua::submitUse,88,10,-1,1);
         replay(host,*guest,mark);
         expectLast(*guest,chm::DropWarning,0,88,10);
         const int notice[]={0,88,10};
@@ -654,11 +651,11 @@ static void publicAirliftOrder() {
         const FDataStream issued=save(host);
         guest.reset(coldPeer(host));
         replay(host,*guest,mark);
-        replay(host,*guest,submit(host,ChmLua::submitUse,88,10,-1,1));
-        replay(host,*guest,submit(host,ChmLua::submitUse,88,-1,-3,1));
+        replay(host,*guest,submit(host,ChmLua::submitUse,88,10,-1,2));
+        replay(host,*guest,submit(host,ChmLua::submitUse,88,-1,-3,2));
         check(host.activationNotices.size()==1 && guest->activationNotices.empty(),
               "loading and rejected uses do not announce the airdrop again");
-        check(save(host).words==issued.words && host.chm.useRevision(0)==1,
+        check(save(host).words==issued.words && host.chm.useRevision(0)==2,
               "marker cannot be repeated, replaced or manually triggered after rejoin");
         return;
     }
@@ -1213,7 +1210,8 @@ static void devProtocol(const char* saveFile) {
     check(host.receipts.back().back() && host.chm.draft().devOwns(0,91),"appended G31 can be granted");
     replay(host,guest,submitDev(host,53,4));
     replay(host,guest,submitDev(host,88,6));
-    replay(host,guest,submit(host,ChmLua::submitUse,88,10,-1,0));
+    replay(host,guest,submit(host,ChmLua::submitUse,88,7,0,0));
+    replay(host,guest,submit(host,ChmLua::submitUse,88,10,-1,1));
     expectLast(guest,chm::DropWarning,0,88,10);
     start(host,10);start(guest,10);same(host,guest);
     const chm::Seat& next=seat(host,0);

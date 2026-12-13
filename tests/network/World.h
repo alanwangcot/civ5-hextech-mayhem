@@ -80,16 +80,60 @@ struct CvTreasury {
     int gold;
     void ChangeGold(int amount) { gold+=amount; }
 };
+typedef int ResourceTypes;
+typedef int ImprovementTypes;
+typedef int BuildingTypes;
+enum { GAMEOPTION_NO_RELIGION=12, NO_BUILDING=-1, NO_PROJECT=-1, NO_RESOURCE=-1, YIELD_FAITH=5, RELIGION_PANTHEON=0 };
 class CvUnit;
 class CvPlot {
 public:
     bool city;std::vector<const CvUnit*> units;
+    int getX() const {return 0;}
+    int getY() const {return 0;}
+    bool isOwned() const {return false;}
+    int getOwner() const {return NO_PLAYER;}
+    bool isImpassable() const {return false;}
+    bool isMountain() const {return false;}
+    bool isLake() const {return false;}
+    bool isRevealed(int,bool) const {return true;}
+    int getTerrainType() const {return 3;}
+    int getFeatureType() const {return -2;}
+    int getResourceType(int) const {return NO_RESOURCE;}
     void updateFog() {}
     bool isCity() const {return city;}
     int getNumUnits() const {return (int)units.size();}
     const CvUnit* getUnitByIndex(int i) const {return units[i];}
 };
-class CvCity {public: CvPlot tile;CvPlot* plot() {return &tile;}};
+class CvUnit {
+public:
+    bool isFound() const {return true;}
+    CvPlot* plot() const {static CvPlot center;return &center;}
+    int owner,id,damage,team;bool combat,dying;
+    int getOwner() const {return owner;}
+    int GetID() const {return id;}
+    int getTeam() const {return team;}
+    bool IsCombatUnit() const {return combat;}
+    bool isDelayedDeath() const {return dying;}
+    int getDamage() const {return damage;}
+    int setDamage(int value,int source=NO_PLAYER,float delay=0,const char* message=NULL,bool restore=false);
+    void convertWounds(CvUnit* from,bool upgrade);
+};
+// Opening Settler with three reachable Desert tiles for the scarce Prismatic pool.
+inline CvPlot* plotXYWithRangeCheck(int,int,int dx,int dy,int radius) {
+    static CvPlot desert[3];
+    return dy==0 && dx>=1 && dx<=radius && dx<=3 ? &desert[dx-1] : NULL;
+}
+struct ReligionFixture {
+    bool HasCreatedReligion() const {return false;}
+    int GetReligiousMajority() const {return -1;}
+};
+class CvCity {
+public:
+    CvPlot tile;CvPlot* plot() {return &tile;}
+    ReligionFixture faith;
+    ReligionFixture* GetCityReligions() {return &faith;}
+    bool IsCanPurchase(bool,bool,int,int,int,int) {return false;}
+};
 class CvPlayer {
 public:
     CvPlayer():alive(true),human(true),turnActive(true),ended(false) {}
@@ -102,6 +146,14 @@ public:
     bool isSimultaneousTurns() const {return true;}
     bool isEndTurn() const {return ended;}
     int GetID() const {return id;}
+    int getTeam() const {return id;}
+    int getNumCities() const {return 0;}
+    CvCity* firstCity(int*) {return NULL;}
+    CvCity* nextCity(int*) {return NULL;}
+    CvUnit* firstUnit(int*) {static CvUnit settler;return &settler;}
+    CvUnit* nextUnit(int*) {return NULL;}
+    ReligionFixture faith;
+    ReligionFixture* GetReligions() {return &faith;}
     CvCity* getCapitalCity() {return NULL;}
     void updateYield() {}
     void DoUpdateHappiness() {}
@@ -205,7 +257,12 @@ struct Globals {
     CvGame& getGame() const {return *current;}
     bool getLogging() const {return false;}
     int getRandLogging() const {return 0;}
-    int getInfoTypeForString(const char* key) const {return !std::strcmp(key,"CIVILIZATION_ASSYRIA") ? 0 : !std::strcmp(key,"CIVILIZATION_GERMANY") ? 1 : -1;}
+    struct Improvement {bool IsImprovementResourceTrade(int) const {return false;}} improvement;
+    Improvement* getImprovementInfo(int) {return &improvement;}
+    int getNumUnitInfos() const {return 0;}
+    int getNumBuildingInfos() const {return 0;}
+    UnitInfo* getBuildingInfo(int) {return NULL;}
+    int getInfoTypeForString(const char* key) const {return !std::strcmp(key,"TERRAIN_DESERT") ? 3 : !std::strcmp(key,"CIVILIZATION_ASSYRIA") ? 0 : !std::strcmp(key,"CIVILIZATION_GERMANY") ? 1 : -1;}
     Database::Database* GetGameDatabase() {return &db;}
     ICvUserInterface2* GetEngineUserInterface() {return &ui;}
     UnitInfo* getUnitInfo(int) {return &unit;}

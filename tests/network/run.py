@@ -98,7 +98,7 @@ def run(args, temp):
     unit=(staged/"CvUnit.cpp").read_text(encoding="latin-1")
     convert=unit[unit.index("void CvUnit::convert("):]
     health=convert[convert.index("setDamage(pUnit->getDamage()"):convert.index("setMoves(pUnit->getMoves())")]
-    guard=next(line.strip() for line in unit.splitlines() if "restoreHealthState" in line and "ChmConcept::Duel" in line)
+    guard=next(line.strip() for line in unit.splitlines() if "restoreHealthState" in line and "ChmConcept::Shield" in line)
     concept=(ROOT/"native/pool/ChmConcept.cpp").read_text(encoding="utf-8")
     funcs=[]
     for sig in ("bool Window(", "bool Shield(","bool Shelters(","void IronCurtain(","static int duelTurns(","bool Duel(","void Upgrade("):
@@ -127,7 +127,7 @@ def run(args, temp):
     write_data(temp)
     for name in ("CvRandom.cpp", "CvRandom.h"):
         shutil.copyfile(sdk / project / name, temp / name)
-    for name in ("CvGameCoreDLLPCH.h", "CvTreasury.h", "CvInfos.h", "CvVotingClasses.h", "Lua/CvLuaArgsHandle.h",
+    for name in ("CvGameCoreDLLPCH.h", "CvTreasury.h", "CvReligionClasses.h", "CvGameCoreUtils.h", "CvInfos.h", "CvVotingClasses.h", "Lua/CvLuaArgsHandle.h",
                  "Lua/CvLuaSupport.h", "CvGlobals.h", "FCallStack.h", "FStlContainerSerialization.h", "LintFree.h"):
         path = temp / name
         path.parent.mkdir(exist_ok=True)
