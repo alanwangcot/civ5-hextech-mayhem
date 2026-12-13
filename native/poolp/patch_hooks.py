@@ -51,7 +51,7 @@ def apply(edit):
     edit.within("CvPlayer.cpp","void CvPlayer::acquireCity(","if(!bConquest || bRecapture ||",
                 "if(!bConquest || bRecapture || ChmPoolP::has(GetID(),ChmPoolP::Shock) ||")
     edit.within("CvPlayer.cpp","void CvPlayer::acquireCity(","if (iResistanceTurns > 0)",
-                "if (iResistanceTurns > 0 && !ChmPoolP::has(GetID(),ChmPoolP::Shock))")
+                "if (bConquest && ChmPoolP::has(GetID(),ChmPoolP::Shock)) iResistanceTurns=ChmPoolP::speed(2);\n\t\t\tif (iResistanceTurns > 0)")
 
     # Base yields and the separate BNW culture/tourism paths.
     anchor="return m_aiBaseYieldRateFromMisc[eIndex]"
@@ -85,7 +85,7 @@ def apply(edit):
     add("CvCity.cpp","iMultiplier += GET_PLAYER(getOwner()).getProductionModifier(eBuilding, toolTipSink);",
         "iMultiplier+=ChmPoolP::buildingProduction(*this,eBuilding);")
     add("CvTreasury.cpp","int iMaintenance = GetBaseBuildingGoldMaintenance();","iMaintenance=ChmPoolP::maintenance(*m_pPlayer,iMaintenance);")
-    add("CvTreasury.cpp","return std::max(0, int(dFinalCost));","if(ChmPoolP::has(m_pPlayer->GetID(),ChmPoolP::BarracksTown)) dFinalCost*=0.70;",
+    add("CvTreasury.cpp","return std::max(0, int(dFinalCost));","if(ChmPoolP::has(m_pPlayer->GetID(),ChmPoolP::BarracksTown)) dFinalCost*=0.80;",
         before=True,within="int CvTreasury::CalculateUnitCost(")
     edit("CvPlayer.cpp","ChmSilverGold::MaintenanceFree(*pLoopUnit)","(ChmSilverGold::MaintenanceFree(*pLoopUnit) || ChmPoolP::freeWorker(*pLoopUnit))")
     add("CvCity.cpp","if(GET_PLAYER(getOwner()).isHalfSpecialistFood())",
@@ -118,7 +118,6 @@ def apply(edit):
     add("CvPlayer.cpp","iProductionNeeded += getUnitExtraCost(eUnitClass);",
         "iProductionNeeded += ChmPoolP::settlerCost(*this,eUnit,iProductionNeeded);",within="int CvPlayer::getProductionNeeded(UnitTypes")
     add("CvCity.cpp","addProductionExperience(pUnit);","ChmPoolP::cityUnit(*this,*pUnit);",within="int CvCity::CreateUnit(")
-    add("CvMinorCivAI.cpp","if (pNewUnit->jumpToNearestValidPlot())\n\t\t\t{","ChmPoolP::freeUnit(*pNewUnit);",within="void CvMinorCivAI::DoSpawnUnit(")
     # P141: other civilizations cannot gift the holder Settlers, as city-states already refuse them.
     add("CvUnit.cpp","// No for religious units",
         "if((isFound() || IsFoundAbroad()) && ChmPoolP::has(pPlot->getOwner(),ChmPoolP::Sprawl))\n\t\treturn false;",
@@ -151,12 +150,12 @@ def apply(edit):
     add("CvUnit.cpp","iModifier = getExtraCombatPercent();","iModifier+=ChmPoolP::combatBonus(*this,plot(),!bAttacking);",
         within="int CvUnit::GetMaxRangedCombatStrength(")
     add("CvUnit.cpp","int iFlankModifier = GetFlankAttackModifier();",
-        "if(getDomainType()==DOMAIN_LAND && !isRanged() && ChmPoolP::has(getOwner(),ChmPoolP::Packs)) iTempModifier*=3;")
+        "if(getDomainType()==DOMAIN_LAND && !isRanged() && ChmPoolP::has(getOwner(),ChmPoolP::Packs)) iTempModifier*=2;")
     add("CvUnit.cpp","iNewValue = range(iNewValue, 0, GC.getMAX_FORTIFY_TURNS());",
         "if(iNewValue>0 && getDomainType()==DOMAIN_LAND && IsCombatUnit() && ChmPoolP::has(getOwner(),ChmPoolP::Fortify)) iNewValue=GC.getMAX_FORTIFY_TURNS();")
     for sig in ("int CvUnit::GetRangeCombatDamage(", "int CvUnit::GetAirCombatDamage("):
         add("CvUnit.cpp","return iAttackerDamage;",
-            "if(pDefender && pDefender->getDomainType()==DOMAIN_LAND && pDefender->getFortifyTurns()>=GC.getMAX_FORTIFY_TURNS() && ChmPoolP::has(pDefender->getOwner(),ChmPoolP::Fortify)) iAttackerDamage=std::max(1,iAttackerDamage*34/100);",
+            "if(pDefender && pDefender->getDomainType()==DOMAIN_LAND && pDefender->getFortifyTurns()>=GC.getMAX_FORTIFY_TURNS() && ChmPoolP::has(pDefender->getOwner(),ChmPoolP::Fortify)) iAttackerDamage=std::max(1,iAttackerDamage/2);",
             before=True,within=sig)
     for sig in ("int CvUnit::GetRangeCombatDamage(","int CvUnit::GetAirCombatDamage("):
         add("CvUnit.cpp","return iAttackerDamage;","if(pCity) iAttackerDamage=ChmPoolP::cityDamage(*this,*pCity,iAttackerDamage);",before=True,within=sig)

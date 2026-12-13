@@ -53,7 +53,6 @@ namespace ChmPoolCiv {
 namespace ChmPoolP {
     bool Implemented(int) {return false;}
     void Pick(CvPlayer&,ChmEffects::Owned&) {assert(false);}
-    void freeUnit(CvUnit&) {}
 #if !__has_include("PoolCombatRules.inc")
     int plotYield(const CvPlot&,int,int,int) {return 0;}
 #endif

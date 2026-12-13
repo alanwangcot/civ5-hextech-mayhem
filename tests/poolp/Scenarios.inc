@@ -30,11 +30,19 @@ static void poolEconomyAndArmy() {
     capital.capital=false;nearOld.capital=true;ring.working=&nearOld;
     assert(ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_FOOD)==1);
     capital.capital=true;nearOld.capital=false;
+    givePool(p,ChmPoolP::Campus);
+    ring.working=&capital;
+    assert(!ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_PRODUCTION));
+    ring.working=&nearNew;
+    assert(ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_PRODUCTION)==1);
+    assert(ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_FOOD)==1);
+    ring.water=true;
+    assert(!ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_PRODUCTION));
     int warrior=stockArmy(p),building=GC.getInfoTypeForString("BUILDING_GRANARY");
     givePool(p,ChmPoolP::Migration);givePool(p,ChmPoolP::Citizen);
     capital.population=24;capital.unit=warrior;capital.production=0;
     ChmPoolP::growth(capital);
-    assert(nearOld.food==20 && nearNew.food==20 && distant.food==20);
+    assert(nearOld.food==5 && nearNew.food==5 && distant.food==5);
     nearOld.population=nearNew.population=3;nearNew.founded=7;distant.population=9;
     givePool(p,ChmPoolP::Seat);
     ChmPoolP::policy(p);
@@ -88,16 +96,16 @@ static void poolEconomyAndArmy() {
     CvUnit& secondGuard=*p.initUnit(warrior,17,0,0,0,true);
     left.dmg=33;right.dmg=80;
     ChmPoolP::experience(middle,5);
-    assert(left.xp==3 && right.xp==3 && secondGuard.xp==0);
+    assert(left.xp==5 && right.xp==5 && secondGuard.xp==0);
     // Each healthy unit covers every wounded neighbour, and cover from several neighbours adds up.
     ChmPoolP::endTurn(p);
-    assert(right.dmg==40 && left.dmg==13 && middle.dmg==0 && secondGuard.dmg==0);
+    assert(right.dmg==60 && left.dmg==23 && middle.dmg==0 && secondGuard.dmg==0);
     givePool(p,ChmPoolP::Living);
     capital.plot()->terrain=GC.getInfoTypeForString("TERRAIN_GRASS");
-    assert(ChmPoolP::centerYield(*capital.plot(),0,YIELD_PRODUCTION)==4);
-    assert(ChmPoolP::centerYield(*capital.plot(),0,YIELD_FOOD)==2);
+    assert(ChmPoolP::centerYield(*capital.plot(),0,YIELD_PRODUCTION)==2);
+    assert(ChmPoolP::centerYield(*capital.plot(),0,YIELD_FOOD)==1);
     capital.plot()->terrain=GC.getInfoTypeForString("TERRAIN_PLAINS");
-    assert(ChmPoolP::centerYield(*capital.plot(),0,YIELD_FOOD)==4);
+    assert(ChmPoolP::centerYield(*capital.plot(),0,YIELD_FOOD)==2);
     assert(!ChmPoolP::centerYield(*capital.plot(),1,YIELD_FOOD));
 
     // A swapped work keeps its first city; a destroyed city and a later

@@ -52,12 +52,14 @@ static void poolCombatPreview(CvPlayer& p,CvUnit& attacker,CvUnit& enemy,CvUnit&
     CvLuaUnit::lGetCombatDamage(&ret);assert(ret.result>0);
     CvCity city;city.owner=enemy.getOwner();city.x=enemy.getX();
     lua_State siege={&attacker,nullptr,35,-1};siege.city=&city;
-    CvLuaUnit::lGetCombatDamage(&siege);assert(siege.result==55);
+    CvLuaUnit::lGetCombatDamage(&siege);assert(siege.result==50);
     auto ram=ChmPoolP::held(p.GetID(),ChmPoolP::Ram);ram->lastTurn=GC.game.getGameTurn();ram->cityCredits[attacker.GetID()]=1;
     CvLuaUnit::lGetCombatDamage(&siege);assert(siege.result==35);
-    attacker.fortifyTurns=2;
-    assert(airFinish(&attacker,4000)==rangedFinish(&attacker,4000));
-    assert(rangedFinish(&attacker,4000)*2==cityFinish(&attacker,4000));
+    // The original attacker also has Glass Cannon. Test fortification on the support unit alone.
+    support.fortifyTurns=2;
+    assert(cityFinish(&support,4000)==40);
+    assert(rangedFinish(&support,4000)==20);
+    assert(airFinish(&support,4000)==20);
     std::cout<<"Passed: adjacent fire support cancels actual and preview retaliation, first city strike and entrenched ranged/air damage.\n";
 }
 

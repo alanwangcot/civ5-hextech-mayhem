@@ -271,7 +271,6 @@ namespace ChmEffects
         CvUnit* unit = player.initUnit(type, plot->getX(), plot->getY(), trade ? UNITAI_TRADE_UNIT : NO_UNITAI,
                                        NO_DIRECTION, !trade);
         if (!unit) return false;
-        ChmPoolP::freeUnit(*unit);
         if(grant.experience) { unit->changeExperience(grant.experience); unit->testPromotionReady(); }
         if (grant.promotion != NO_PROMOTION)
             unit->setHasPromotion((PromotionTypes)grant.promotion, true);

@@ -73,7 +73,7 @@ void Pick(CvPlayer& p,Owned& v) {
     if(k==Blueprint) for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it)) if(military(u->getUnitType())) v.cityCredits[u->getUnitType()]=1;
     if(k==Skirmish) for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it)) upgradeUnitPromos(*u);
     if(k==Forts || k==Zoning || k==Placement) {
-        ChmEffects::QueueClass(p,"UNITCLASS_WORKER");if(k==Placement) ChmEffects::QueueClass(p,"UNITCLASS_WORKER");
+        ChmEffects::QueueClass(p,"UNITCLASS_WORKER");
     }
     if(k==ArtTour) for(int n=0;n<2;++n) ChmEffects::QueueClass(p,"UNITCLASS_ARTIST");
     if(k==Treatise) ChmEffects::QueueClass(p,"UNITCLASS_WRITER");
@@ -89,7 +89,7 @@ void Pick(CvPlayer& p,Owned& v) {
     if(k==NewGame || k==Builders || k==History || k==Heritage) {
         for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it)) {
             if(k==NewGame) v.cityCredits[key(*c)]=1;
-            if(k==Builders) v.cityCredits[key(*c)]=speed(15);
+            if(k==Builders) v.cityCredits[key(*c)]=speed(30);
             if(k==History) for(int b=0;b<GC.getNumBuildingInfos();++b)
                 if(national(b) && c->GetCityBuildings()->GetNumBuilding((BuildingTypes)b)) ++v.cityCredits[key(*c)];
             if(k==Heritage) for(int b=0;b<GC.getNumBuildingInfos();++b)
@@ -99,6 +99,7 @@ void Pick(CvPlayer& p,Owned& v) {
     v.aux=(k==Numbers || k==Board || k==Franchise || k==Arts || k==Migration ||
         k==Skirmish || k==Fire || k==Packs || ((k==NewGame || k==Builders) && !p.getCapitalCity())) ? 1 : 0;
     capital(p);
+    if(k==Sprawl) v.aux=std::max(0,p.GetNumCitiesFounded()-1);
     if(k==Campus || k==Zoning || k==OuterRing || k==Breadwinner || k==Living) p.updateYield();
     if(k==HomeRule || k==Sprawl || k==Finish) p.DoUpdateNextPolicyCost();
     p.DoUpdateHappiness();
@@ -136,7 +137,7 @@ void capital(CvPlayer& p) {
         case Franchise:freeClass(*c,"BUILDINGCLASS_MARKET");break;
         case Arts:freeClass(*c,"BUILDINGCLASS_BARRACKS");break;
         case NewGame:v->cityCredits[key(*c)]=1;break;
-        case Builders:v->cityCredits[key(*c)]=speed(15);break;
+        case Builders:v->cityCredits[key(*c)]=speed(30);break;
         default:unitGrants(p,*v);break;
         }
     }
@@ -176,16 +177,6 @@ int settlerCost(const CvPlayer& p,int unit,int cost) {
 void cityUnit(CvCity& c,CvUnit& u) {
     Owned* s=held(u.getOwner(),Sprawl);
     if(s && u.isFound()) ++s->aux;
-    Owned* v=held(u.getOwner(),Waste);
-    if(v && military(u.getUnitType())) v->cityCredits[key(c)]+=c.getProductionNeeded(u.getUnitType())/4;
-}
-// P115 also banks for military units granted by augments or gifted by city-states, in the city nearest to where they arrive.
-void freeUnit(CvUnit& u) {
-    Owned* v=held(u.getOwner(),Waste);
-    if(!v || !military(u.getUnitType()) || !u.plot()) return;
-    CvPlayer& p=GET_PLAYER(u.getOwner());CvCity* best=NULL;int it,closest=INT_MAX;
-    for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it)) {int d=distance(*c->plot(),*u.plot());if(d<closest){closest=d;best=c;}}
-    if(best) v->cityCredits[key(*best)]+=best->getProductionNeeded(u.getUnitType())/4;
 }
 // P142: whatever a city could buy with Gold it can buy with Faith for half the Gold price, near
 // what Holy Warriors and Jesuit Education charge. BNW's own Faith purchases (beliefs, Great
@@ -213,10 +204,10 @@ int faithPrice(CvCity& c,int unit,int building,int cost) {
 }
 void growth(CvCity& c) {
     CvPlayer& p=GET_PLAYER(c.getOwner());
-    if(has(p.GetID(),Citizen) && c.getPopulation()%2==0) ChmCities::GrantProduction(c,c.getPopulation()*speed(4));
+    if(has(p.GetID(),Citizen) && c.getPopulation()%2==0) ChmCities::GrantProduction(c,c.getPopulation()*speed(2));
     if(!has(p.GetID(),Migration)) return;
     int it;
-    for(CvCity* x=p.firstCity(&it);x;x=p.nextCity(&it)) if(x!=&c) x->changeFood(std::min(20,c.getPopulation())/2);
+    for(CvCity* x=p.firstCity(&it);x;x=p.nextCity(&it)) if(x!=&c) x->changeFood(std::min(5,c.getPopulation()/3));
 }
 void policy(CvPlayer& p) {
     Owned* v=held(p.GetID(),Seat);if(!v) return;
@@ -256,7 +247,7 @@ void built(CvCity& c,int b) {
         if(v && v->cityCredits.insert(std::make_pair(cls,1)).second) {
             int n=c.getProductionNeeded((BuildingTypes)b)*40/100;p.GetTreasury()->ChangeGold(n);science(p,n);
         }
-        v=held(p.GetID(),Waste);if(v) v->cityCredits[key(c)]+=c.getProductionNeeded((BuildingTypes)b)/4;
+        v=held(p.GetID(),Waste);if(v) v->cityCredits[key(c)]+=c.getProductionNeeded((BuildingTypes)b)*15/100;
     }
     if(national(b) && (v=held(p.GetID(),History))!=NULL) ++v->cityCredits[key(c)];
     if(!(worldWonder(b) || national(b)) || !has(p.GetID(),Builders)) return;
@@ -268,8 +259,10 @@ void built(CvCity& c,int b) {
 }
 void trained(CvCity& c,CvUnit& u) {
     if(!military(u.getUnitType())) return;
+    Owned* bank=held(c.getOwner(),Waste);
+    if(bank) bank->cityCredits[key(c)]+=c.getProductionNeeded(u.getUnitType())*15/100;
     Owned* v=held(c.getOwner(),Blueprint);if(v) v->cityCredits[u.getUnitType()]=1;
-    if(has(c.getOwner(),Command) && nearbyGeneral(c)) u.changeExperience(15);
+    if(has(c.getOwner(),Command) && nearbyGeneral(c)) u.changeExperience(10);
 }
 void credits(CvCity& c) {
     bool b=ordinary(c.getProductionBuilding()),u=military(c.getProductionUnit());if(!b && !u) return;
@@ -306,12 +299,14 @@ bool nearbyGeneral(const CvCity& c) {
 }
 int unitProduction(const CvCity& c,int u) {
     if(!military(u)) return 0;
+    Owned* bank=held(c.getOwner(),Waste);
+    if(bank) bank->cityCredits[key(c)]+=c.getProductionNeeded(u.getUnitType())*15/100;
     Owned* v=held(c.getOwner(),Blueprint);
-    return (v && v->cityCredits.count(u)?35:0)+(has(c.getOwner(),Command) && nearbyGeneral(c)?50:0);
+    return (v && v->cityCredits.count(u)?35:0)+(has(c.getOwner(),Command) && nearbyGeneral(c)?25:0);
 }
 int buildingProduction(const CvCity& c,int b) {
     if(b<0) return 0;
-    if(GC.getBuildingInfo((BuildingTypes)b)->GetBuildingClassType()==type("BUILDINGCLASS_NATIONAL_COLLEGE") && has(c.getOwner(),Curriculum)) return 100;
+    if(GC.getBuildingInfo((BuildingTypes)b)->GetBuildingClassType()==type("BUILDINGCLASS_NATIONAL_COLLEGE") && has(c.getOwner(),Curriculum)) return 50;
     if(!ordinary(b)) return 0;
     int n=0;Owned* v=held(c.getOwner(),Seat);if(v && v->cityCredits.count(key(c))) n+=40;
     if(has(c.getOwner(),Placement)) n+=15*workers(c);

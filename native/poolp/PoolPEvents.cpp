@@ -30,12 +30,18 @@ void capture(CvPlayer& p,CvCity& old) {
 void pillage(CvUnit& u) {
     Owned* v=held(u.getOwner(),Loot);CvPlot* t=u.plot();
     if(!v || !t || t->getOwner()<0 || t->getOwner()>=MAX_MAJOR_CIVS || !GET_TEAM(u.getTeam()).isAtWar(t->getTeam())) return;
-    if(!v->cityCredits.insert(std::make_pair(t->GetPlotIndex(),1)).second) return;
-    CvPlayer& p=GET_PLAYER(u.getOwner());int n=speed(15)*(1+p.GetCurrentEra());p.changeJONSCulture(n);science(p,n);
+    if(v->lastTurn!=GC.getGame().getGameTurn()) {v->lastTurn=GC.getGame().getGameTurn();v->aux=0;}
+    if(!v->cityCredits.insert(std::make_pair(t->GetPlotIndex(),1)).second || v->aux>=3) return;
+    ++v->aux;
+    CvPlayer& p=GET_PLAYER(u.getOwner());int n=speed(8)*(1+p.GetCurrentEra());p.changeJONSCulture(n);science(p,n);
 }
 static void recordSight(CvPlayer& p,Owned& v,CvCity& c) {
     if(!claimCity(v,c)) return;
-    int n=c.getPopulation()*speed(5);p.changeJONSCulture(n);science(p,n);
+    int& counted=v.cityCredits[c.getOwner()];
+    const int citizens=std::min(6-counted,c.getPopulation());
+    if(citizens<=0) return;
+    counted+=citizens;
+    int n=citizens*speed(5);p.changeJONSCulture(n);science(p,n);
 }
 void checkSight(CvPlot& plot,int team) {
     CvCity* c=plot.getPlotCity();if(!c || c->getTeam()==team || c->getOwner()>=MAX_MAJOR_CIVS) return;

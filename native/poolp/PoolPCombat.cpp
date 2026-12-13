@@ -58,7 +58,7 @@ int combatBonus(const CvUnit& u,const CvPlot* site,bool defense) {
     if(has(p,LastStand) && u.GetCurrHitPoints()*2<u.GetMaxHitPoints()) n+=50;
     if(!site) site=u.plot();if(!site) return n;
     if(has(p,HomeField) && site->getOwner()==p) {
-        n+=33;if(defense && site->getRouteType()!=NO_ROUTE && !site->IsRoutePillaged()) n+=10;
+        n+=25;if(defense && site->getRouteType()!=NO_ROUTE && !site->IsRoutePillaged()) n+=10;
     }
     if(has(p,Formation) && (u.getUnitCombatType()==type("UNITCOMBAT_MELEE") || u.getUnitCombatType()==type("UNITCOMBAT_GUN"))) {
         int adjacent=0;
@@ -82,7 +82,7 @@ bool noRetaliation(const CvUnit& a,const CvUnit& d) {
 int cityDamage(const CvUnit& a,const CvCity& d,int base) {
     if(melee(a)) {
         Owned* ram=held(a.getOwner(),Ram);
-        if(ram && (ram->lastTurn!=GC.getGame().getGameTurn() || !ram->cityCredits.count(a.GetID()))) return base+20;
+        if(ram && (ram->lastTurn!=GC.getGame().getGameTurn() || !ram->cityCredits.count(a.GetID()))) return base+15;
     }
     Owned* fire=held(a.getOwner(),Fire);
     // P119: every other ranged unit, siege or not, at sea or in the air, adds damage against the marked city.
@@ -90,7 +90,7 @@ int cityDamage(const CvUnit& a,const CvCity& d,int base) {
         std::map<int,int>::const_iterator mark=fire->cityCredits.find(key(d));
         if(mark!=fire->cityCredits.end() && mark->second!=a.GetID()) {
             int hp=std::max(0,d.GetMaxHitPoints()-d.getDamage()-base);
-            return base+hp*8/100;
+            return base+hp*5/100;
         }
     }
     return base;
@@ -99,7 +99,7 @@ static void loss(CvUnit& loser,int opponent) {
     Owned* v=held(loser.getOwner(),Memorial);
     int turn=GC.getGame().getGameTurn();
     if(v && major(opponent) && land(loser) && military(loser.getUnitType()) && v->lastTurn!=turn) {
-        v->lastTurn=turn;v->aux+=GET_PLAYER(loser.getOwner()).getProductionNeeded(loser.getUnitType());
+        v->lastTurn=turn;v->aux+=GET_PLAYER(loser.getOwner()).getProductionNeeded(loser.getUnitType())/2;
     }
 }
 void beforeCombat(const CvCombatInfo& battle) {
@@ -193,11 +193,13 @@ void unitTurn(CvUnit& u) {
         CvPlot* t=d<0?u.plot():plotDirection(u.getX(),u.getY(),(DirectionTypes)d);
         if(t && t->getOwner()==u.getOwner() && !t->IsImprovementPillaged() &&
            (t->getImprovementType()==type("IMPROVEMENT_FORT") || t->getImprovementType()==type("IMPROVEMENT_CITADEL"))) {
-            u.changeDamage(-25);u.changeMoves(GC.getMOVE_DENOMINATOR());return;
+            u.changeDamage(-12);
+            if(d<0) u.changeMoves(GC.getMOVE_DENOMINATOR());
+            return;
         }
     }
 }
-// P138: each damaged land unit regains 20 HP for every full-health land unit beside it.
+// P138: each damaged land unit regains 10 HP per adjacent full-health land unit, up to 30.
 // Health is read before anyone heals, so a unit healed to full does not cover others this turn.
 void endTurn(CvPlayer& p) {
     if(!has(p.GetID(),Cover)) return;
@@ -206,7 +208,7 @@ void endTurn(CvPlayer& p) {
     for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it)) {
         if(!land(*u) || !u->getDamage()) continue;
         int cover=0;for(size_t i=0;i<healthy.size();++i) if(beside(*healthy[i],*u)) ++cover;
-        if(cover) u->changeDamage(-20*cover);
+        if(cover) u->changeDamage(-10*std::min(3,cover));
     }
 }
 }
