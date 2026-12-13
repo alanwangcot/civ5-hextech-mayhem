@@ -27,8 +27,8 @@
   "論文也是文化",
   240,
   "科研",
-  "Gain Culture equal to 3% of your Science each turn.",
-  "每回合額外獲得相當於科技值產出 3% 的文化值。",
+  "Gain 60 Culture and extra Culture each turn equal to 5% of your Science.",
+  "立即獲得 60 文化值，每回合額外獲得相當於科技值產出 5% 的文化值。",
   "通用",
   "以实际经常性科研为基数，不含烧大科或一次性科技；文化不重复计回本轮科研。"
  ],
@@ -192,8 +192,8 @@
   "政策樹速通",
   252,
   "政策",
-  "Open any Social Policy tree regardless of era, and once it is open, adopt its policies in any order. Each additional policy raises the Culture cost 15% less. Ideologies still require 3 Factories or the Modern Era.",
-  "可無視時代開啟社會政策分支，開啟後可任意順序選取分支政策。每項政策的文化費用增幅降低 15%。意識形態仍須建成 3 座工廠或進入現代。",
+  "You can adopt policies in any order within open Social Policy trees. Normal era and Culture requirements apply. Ideologies follow their usual rules.",
+  "已開啟的社會政策分支內可任意順序選取政策。時代限制、文化值費用和意識形態規則照常。",
   "通用",
   "保留开门、分支互斥、意识形态选择及信条层级。仅折减已付费政策数造成的涨价部分；不会把总价直接打85折或改变免费政策计数。"
  ],
@@ -203,8 +203,8 @@
   "有種來單挑",
   252,
   "外交",
-  "Choose a major civilization you are at war with. For 5 turns, only that civilization can damage your units and cities. Everyone can still damage theirs. Usable again 20 turns after the effect ends.",
-  "指定 1 個交戰中的主要文明；接下來 5 回合，只有該文明能傷害你的單位和城市。其他文明仍可攻擊對方。效果結束 20 回合後可再次使用。",
+  "Choose a major civilization you are at war with. For 5 turns, your units and cities take 25% less damage from other hostile major civilizations. Usable again 20 turns after the effect ends.",
+  "指定 1 個交戰中的主要文明。接下來 5 回合，你的單位和城市受到其他交戰中主要文明的傷害降低 25%。效果結束 20 回合後可再次使用。",
   "需原型验证",
   "按原提案的单向保护，快速/标准/史诗/马拉松分别持续 15/20/25/30 回合。首次选择目标时启用；和平不换人，目标灭亡则提前结束。其他文明不能用零伤害占城；无施害文明的地形伤害也屏蔽。重点测同阵营借战当盾的滥用。"
  ],
@@ -236,8 +236,8 @@
   "匈奴快遞，使命必達",
   12,
   "軍隊",
-  "Gain The Wheel if you lack it, and 2 Hun Horse Archers. You train Hun Horse Archers instead of Chariot Archers, and up to 3 of your Chariot Archers convert now.",
-  "若尚未研發輪子，立即獲得該科技，並獲得 2 支匈奴騎射手。以匈奴騎射手取代戰車弓兵，並立即將至多 3 支現有戰車弓兵轉為匈奴騎射手。",
+  "Gain 1 Hun Horse Archer.",
+  "獲得 1 支匈奴騎射手。",
   "非匈奴",
   "T0/T10/T25。优先经验高者，同值按单位 ID。保留生命、经验及兼容晋升，替换不刷新行动。原文明匈奴不发。"
  ]

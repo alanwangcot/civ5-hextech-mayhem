@@ -97,7 +97,7 @@ void Pick(CvPlayer& p,Owned& v) {
         }
     }
     v.aux=(k==Numbers || k==Board || k==Franchise || k==Arts || k==Migration ||
-        k==Skirmish || k==Fire || k==Packs || ((k==NewGame || k==Builders) && !p.getCapitalCity())) ? 1 : 0;
+        k==Fire || k==Packs || ((k==NewGame || k==Builders) && !p.getCapitalCity())) ? 1 : 0;
     capital(p);
     if(k==Sprawl) v.aux=std::max(0,p.GetNumCitiesFounded()-1);
     if(k==Campus || k==Zoning || k==OuterRing || k==Breadwinner || k==Living) p.updateYield();
@@ -128,7 +128,7 @@ void AfterRevoke(CvPlayer&,int card) {
 }
 void capital(CvPlayer& p) {
     CvCity* c=p.getCapitalCity();if(!c) return;
-    const int ones[]={Numbers,Board,Franchise,Arts,Migration,NewGame,Builders,Skirmish,Fire,Packs};
+    const int ones[]={Numbers,Board,Franchise,Arts,Migration,NewGame,Builders,Fire,Packs};
     for(size_t i=0;i<sizeof(ones)/sizeof(*ones);++i) {
         Owned* v=held(p.GetID(),ones[i]);if(!v || !v->aux) continue;
         v->aux=0;
@@ -299,8 +299,6 @@ bool nearbyGeneral(const CvCity& c) {
 }
 int unitProduction(const CvCity& c,int u) {
     if(!military(u)) return 0;
-    Owned* bank=held(c.getOwner(),Waste);
-    if(bank) bank->cityCredits[key(c)]+=c.getProductionNeeded(u.getUnitType())*15/100;
     Owned* v=held(c.getOwner(),Blueprint);
     return (v && v->cityCredits.count(u)?35:0)+(has(c.getOwner(),Command) && nearbyGeneral(c)?25:0);
 }

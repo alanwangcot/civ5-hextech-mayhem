@@ -9,8 +9,8 @@
   [
     "The Only Game in Town",
     "錯峰施工",
-    "A city gains +3 Production and +15% Production while no other city of yours is producing the same unit or ordinary building.",
-    "沒有其他己方城市在生產相同的單位或一般建築時，該城 +3 生產力，該項目的生產力再 +15%。",
+    "A city gains +15% Production while no other city of yours is producing the same unit or ordinary building.",
+    "沒有其他己方城市在生產相同的單位或一般建築時，該項目的生產力 +15%。",
     255
   ],
   [
@@ -23,15 +23,15 @@
   [
     "Tactical Withdrawal",
     "風緊，扯呼！",
-    "Up to 3 times per turn, pull a land military unit with 30 HP or less back to your nearest city, or beside it if the city is occupied, even if it has already moved. Each costs Gold equal to 15% of the unit’s base Combat Strength. The unit has no Movement left that turn.",
-    "每回合最多 3 次，可將一支生命值不高於 30 的陸軍撤回最近的己方城市（城內已有部隊時改至城旁），已行動過的部隊也可撤回。每次花費相當於該部隊基礎戰鬥力 15% 的金幣。當回合移動力歸零。",
+    "Once per turn, pull a land military unit with 30 HP or less back to your nearest city, or beside it if the city is occupied, even if it has already moved. Each costs Gold equal to 15% of the unit’s base Combat Strength, at least 20 Gold. The unit has no Movement left that turn.",
+    "每回合 1 次，可將一支生命值不高於 30 的陸軍撤回最近的己方城市（城內已有部隊時改至城旁），已行動過的部隊也可撤回。每次花費相當於該部隊基礎戰鬥力 15% 的金幣，至少 20 金幣。當回合移動力歸零。",
     255
   ],
   [
     "Home Stretch",
     "歸心似箭",
-    "Land military units that end your turn in your territory or next to one of your cities heal normally, even if they moved or attacked.",
-    "陸軍若在己方領土內，或在己方城市旁結束回合，即使該回合已移動或攻擊，仍可照常恢復生命。",
+    "After moving or attacking, land military units in your territory or next to one of your cities recover half their usual territorial healing. Units that already heal after moving keep their normal healing.",
+    "移動或攻擊過的陸軍在己方領土內或己方城市旁結束回合時，可獲得當地通常治療量的一半。原本就能在移動後治療的單位照常治療。",
     255
   ],
   [
@@ -72,8 +72,8 @@
   [
     "Tag Team",
     "接力開團",
-    "After one of your land units damages an enemy military unit, your other land units deal +30% damage to it for the rest of that turn.",
-    "己方陸軍對敵軍造成傷害後，同一回合其餘己方陸軍攻擊該敵軍時，傷害皆 +30%。",
+    "After one of your land units damages an enemy military unit, your other land units deal +20% damage to it for the rest of that turn.",
+    "己方陸軍對敵軍造成傷害後，同一回合其餘己方陸軍攻擊該敵軍時，傷害皆 +20%。",
     255
   ],
   [
@@ -86,8 +86,8 @@
   [
     "Professional Development",
     "升職順便補血",
-    "When one of your units chooses a permanent promotion, it immediately heals 50 HP.",
-    "己方單位選擇一項永久晉升時，立即恢復 50 點生命。",
+    "When one of your units chooses a permanent promotion, it immediately heals 30 HP.",
+    "己方單位選擇一項永久晉升時，立即恢復 30 點生命。",
     255
   ],
   [
@@ -114,8 +114,8 @@
   [
     "Double Entry",
     "收支兩條線",
-    "Your Palace yields +4 Science and +4 Culture, plus 1 more of each for every era you enter after picking this.",
-    "宮殿每回合 +4 科技值、+4 文化值；選取後每進入一個新時代，兩者再各 +1。",
+    "Your Palace yields +3 Science and +3 Culture, plus 1 more of each for every era you enter after picking this.",
+    "宮殿每回合 +3 科技值、+3 文化值；選取後每進入一個新時代，兩者再各 +1。",
     28
   ],
   [
@@ -149,15 +149,15 @@
   [
     "Central Planning",
     "就近入學",
-    "Your Palace gains 2 Scientist slots, even before Writing. Each Scientist working in them also yields +2 Production.",
-    "宮殿額外獲得 2 個科學家席位，毋須先研究書寫。在這些席位工作的科學家各另 +2 生產力。",
+    "Your Palace gains 1 Scientist slot, and a second after Education. Each Scientist working in these slots also yields +1 Production.",
+    "宮殿額外獲得 1 個科學家席位，研究教育後再獲得 1 個。每個在職席位另 +1 生產力。",
     255
   ],
   [
     "Party of One",
     "一人成團",
-    "In a city where only one citizen works a tile, that tile yields +2 Food and +2 Production. Specialists don’t count.",
-    "城市若僅有一名市民在地塊工作，該格 +2 糧食、+2 生產力。專家不計入。",
+    "In a city where only one citizen works a tile, that tile yields +2 Food and +1 Production. Specialists don’t count.",
+    "城市若僅有一名市民在地塊工作，該格 +2 糧食、+1 生產力。專家不計入。",
     15
   ],
   [
@@ -226,8 +226,8 @@
   [
     "First Contact",
     "見面禮請收下",
-    "For each major civilization you have met or meet later, gain 20 Gold, 15 Culture and 15 Science, multiplied by 7 ÷ the number of other major civilizations in the game.",
-    "每個已相遇或日後相遇的主要文明，各給你 20 金幣、15 文化值、15 科技值，再乘以 7 ÷ 本局其他主要文明數。",
+    "For each major civilization you have met or meet later, gain 20 Gold, 15 Culture and 15 Science, multiplied by 5 ÷ the number of other major civilizations in the game.",
+    "每個已相遇或日後相遇的主要文明，各給你 20 金幣、15 文化值、15 科技值，再乘以 5 ÷ 本局其他主要文明數。",
     15
   ],
   [
@@ -268,8 +268,8 @@
   [
     "Roll the Presses",
     "活字印刷術",
-    "Each Great Work of Writing yields +3 Science. Your cities with a University but no Great Work of Writing yield +2 Culture instead.",
-    "每件文學巨作 +3 科技值。有大學但沒有文學巨作的城市，改為 +2 文化值。",
+    "Gain 30 Culture. Each Great Work of Writing yields +4 Science. Your cities with a University but no Great Work of Writing yield +2 Culture instead.",
+    "立即獲得 30 文化值。每件文學巨作 +4 科技值。有大學但沒有文學巨作的城市，改為 +2 文化值。",
     240
   ],
   [
@@ -296,7 +296,7 @@
   [
     "Pick Off Stragglers",
     "找落單的打",
-    "Your ranged land units deal 50% more damage to military units with no friendly military unit next to them.",
+    "Your ranged land units deal 50% more damage to military units with no adjacent military unit belonging to the same owner.",
     "己方遠程陸軍攻擊落單的敵軍時傷害 +50%；相鄰沒有同文明軍事單位的目標即為落單。",
     255
   ],
@@ -338,8 +338,8 @@
   [
     "A Farewell to Arms",
     "鑼鼓喧天迎太平",
-    "Gain 30 Culture. The first time you make peace with each major civilization, your cities heal 50 HP and your capital gains 40 Culture.",
-    "獲得 30 文化值。此後首次與每個主要文明締和時，所有己方城市各恢復 50 點生命值，首都另獲得 40 文化值。",
+    "Gain 30 Culture. Each of your cities heals 40 HP once, the first time an attack by a major civilization leaves it below half HP.",
+    "立即獲得 30 文化值。每座己方城市首次受到主要文明攻擊而剩餘生命低於一半時，恢復 40 點生命，每城限一次。",
     248
   ]
 ]

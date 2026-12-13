@@ -47,7 +47,7 @@ namespace ChmPoolCiv {
         if(player<0) return 0;
         int n=0;
         if(Has(player,Woods) && improvement!=NO_IMPROVEMENT && (yield==YIELD_PRODUCTION || yield==YIELD_GOLD) && (feature==type("FEATURE_FOREST") || feature==type("FEATURE_JUNGLE"))) ++n;
-        if(Has(player,Rivers) && plot.isRiver() && (yield==YIELD_FOOD || yield==YIELD_GOLD)) ++n;
+        if(Has(player,Rivers) && plot.isRiver() && yield==YIELD_FOOD) ++n;
         if(improvement==NO_IMPROVEMENT) return n;
         if(Has(player,Brazilwood) && improvement==type("IMPROVEMENT_BRAZILWOOD_CAMP")) {
             if(yield==YIELD_CULTURE || yield==YIELD_FOOD || yield==YIELD_GOLD) ++n;
@@ -169,7 +169,7 @@ namespace ChmPoolCiv {
     int CaptureChance(const CvUnit& u,int chance) {
         return chance>0 && u.getDomainType()==DOMAIN_SEA && !u.IsCanAttackRanged() && Has(u.getOwner(),Fleet) ? 100:chance;
     }
-    int RiverProduction(const CvCity& c) { return Has(c.getOwner(),Rivers) && c.plot()->isRiver() ? 10:0; }
+    int RiverProduction(const CvCity& c) { return Has(c.getOwner(),Rivers) && c.plot()->isRiver() ? 5:0; }
     int FriendshipModifier(const CvPlayer& p,int percent) { return Has(p.GetID(),Nobel) ? 2*percent:percent; }
     int FriendshipCount(const CvPlayer& p,int friends) { return Has(p.GetID(),Nobel) ? std::min(4,friends):friends; }
     void AfterRevoke(CvPlayer& p,int card) {

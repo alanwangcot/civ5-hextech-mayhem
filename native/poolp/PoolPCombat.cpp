@@ -24,10 +24,7 @@ void unitGrants(CvPlayer& p,Owned& v) {
         CvUnitEntry* info=GC.getUnitInfo((UnitTypes)candidate);
         int score=info->GetRangedCombat();
         if(info->GetDomainType()!=DOMAIN_LAND || info->GetProductionCost()<=0 || info->GetNukeDamageLevel()>=0 || score<=strength || score<=0) continue;
-        if(v.card==Skirmish) {
-            TechTypes t=(TechTypes)info->GetPrereqAndTech();
-            if(t!=NO_TECH && GC.getTechInfo(t)->GetEra()>GC.getGame().getCurrentEra()) continue;
-        } else {
+        {
             if(info->GetUnitCombatType()!=type("UNITCOMBAT_SIEGE")) continue;
             bool strategic=false;for(int r=0;r<GC.getNumResourceInfos();++r)
                 if(info->GetResourceQuantityRequirement((ResourceTypes)r)>0) strategic=true;
@@ -39,19 +36,26 @@ void unitGrants(CvPlayer& p,Owned& v) {
         unit=candidate;strength=score;
     }
     if(unit<0) unit=ChmEffects::CivilizationUnit(p,v.card==Fire?"UNITCLASS_CATAPULT":"UNITCLASS_ARCHER");
-    ChmEffects::QueueType(p,unit,-1,v.card==Skirmish?15:0);
+    ChmEffects::QueueType(p,unit,-1,0);
 }
 void upgradeUnitPromos(CvUnit& u) {
     if(!has(u.getOwner(),Skirmish) || !land(u) || !u.isRanged()) return;
     int cls=u.getUnitCombatType();
     PromotionTypes move=(PromotionTypes)type("PROMOTION_CAN_MOVE_AFTER_ATTACKING");
-    if((cls==type("UNITCOMBAT_ARCHER") || cls==type("UNITCOMBAT_GUN")) && !u.isHasPromotion(move)) {
+    if(cls==type("UNITCOMBAT_ARCHER") && u.getUnitClassType()!=type("UNITCLASS_CHARIOT_ARCHER") && !u.isHasPromotion(move)) {
         Owned* item=held(u.getOwner(),Skirmish);
         if(!seen(*item,u.GetID())) item->usedTargets.push_back(u.GetID());
         u.setHasPromotion(move,true);
     }
 }
-void unitCreated(CvUnit& u) {upgradeUnitPromos(u);}
+void unitCreated(CvUnit& u) {
+    Owned* v=held(u.getOwner(),Skirmish);
+    if(v && seen(*v,u.GetID()) && u.getUnitCombatType()!=type("UNITCOMBAT_ARCHER")) {
+        u.setHasPromotion((PromotionTypes)type("PROMOTION_CAN_MOVE_AFTER_ATTACKING"),false);
+        v->usedTargets.erase(std::remove(v->usedTargets.begin(),v->usedTargets.end(),u.GetID()),v->usedTargets.end());
+    }
+    upgradeUnitPromos(u);
+}
 int combatBonus(const CvUnit& u,const CvPlot* site,bool defense) {
     if(!land(u)) return 0;
     int n=0,p=u.getOwner();Owned* v=held(p,Honours);if(v) n+=3*(int)v->usedTargets.size();

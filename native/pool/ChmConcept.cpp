@@ -70,7 +70,8 @@ int DuelCooldown(const Owned& item) {
 }
 bool Duel(int p,int attacker) {
     Owned* item=held(p,477);
-    return item && item->target>=0 && item->lastTurn>=0 && item->target!=attacker && turn()<item->lastTurn+duelTurns() &&
+    return item && attacker>=0 && attacker<MAX_MAJOR_CIVS && GET_TEAM(GET_PLAYER((PlayerTypes)p).getTeam()).isAtWar(GET_PLAYER((PlayerTypes)attacker).getTeam()) &&
+           item->target>=0 && item->lastTurn>=0 && item->target!=attacker && turn()<item->lastTurn+duelTurns() &&
            GET_PLAYER((PlayerTypes)item->target).isAlive();
 }
 int Detail(int player,int card,int field) {
@@ -151,26 +152,12 @@ bool Eligible(const CvPlayer& p,int c) {
         if(r && c==264 && r->m_Beliefs.IsFaithBuyingEnabled((EraTypes)type("ERA_RENAISSANCE"))) return false;
         if(r && c==265 && r->m_Beliefs.IsBuildingClassEnabled((BuildingClassTypes)type("BUILDINGCLASS_UNIVERSITY"))) return false;
     }
-    return c!=671 || p.getCivilizationType()!=type("CIVILIZATION_HUNS");
+    return true;
 }
 static CvUnit* convert(CvUnit& old,CvPlayer& p,UnitTypes unit) {
     CvUnit* u=p.initUnit(unit,old.getX(),old.getY());
     if(u) {int moves=old.getMoves();u->convert(&old,true);u->setMoves(std::min(moves,u->maxMoves()));}
     return u;
-}
-static bool experienced(const CvUnit* a,const CvUnit* b) {
-    return a->getExperience()!=b->getExperience() ? a->getExperience()>b->getExperience() : a->GetID()<b->GetID();
-}
-static void horseArchers(CvPlayer& p) {
-    TechTypes wheel=(TechTypes)type("TECH_THE_WHEEL");
-    CvTeamTechs* techs=GET_TEAM(p.getTeam()).GetTeamTechs();
-    if(!techs->HasTech(wheel)) GET_TEAM(p.getTeam()).setHasTech(wheel,true,p.GetID(),true,true);
-    std::vector<CvUnit*> list;int it;
-    UnitTypes horse=(UnitTypes)type("UNIT_HUN_HORSE_ARCHER");
-    for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it))
-        if(u->getUnitClassType()==type("UNITCLASS_CHARIOT_ARCHER") && u->getUnitType()!=horse) list.push_back(u);
-    std::sort(list.begin(),list.end(),experienced);
-    for(size_t n=0;n<list.size() && n<3;++n) convert(*list[n],p,horse);
 }
 void Pick(CvPlayer& p,Owned& item) {
     const int c=item.card,round=item.stage+1;
@@ -190,7 +177,8 @@ void Pick(CvPlayer& p,Owned& item) {
     case 268:case 477:case 670:case 664:item.charges=1;break;
     case 669:p.DoUpdateNextPolicyCost();break;
     case 668:item.aux=3;p.changeNumResourceTotal((ResourceTypes)type("RESOURCE_COAL"),item.aux);break;
-    case 671:horseArchers(p);for(int n=0;n<2;++n) ChmEffects::QueueType(p,type("UNIT_HUN_HORSE_ARCHER"));break;
+    case 665:p.changeJONSCulture(ChmEffects::SpeedAmount(60));break;
+    case 671:ChmEffects::QueueType(p,type("UNIT_HUN_HORSE_ARCHER"));break;
     case 474:if(p.getCapitalCity()) p.getCapitalCity()->plot()->updateFog();expelSpies(p);break;
     }
 }

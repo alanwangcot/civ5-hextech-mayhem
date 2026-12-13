@@ -16,7 +16,7 @@ def apply(edit):
     a="iYield = calculateNatureYield(eYield, ((ePlayer != NO_PLAYER) ? GET_PLAYER(ePlayer).getTeam() : NO_TEAM));"
     append("CvPlot",a,"iYield += ChmPoolSG::PlotYield(*this,bDisplay ? getRevealedOwner(GC.getGame().getActiveTeam()) : getOwner(),IsImprovementPillaged()?NO_IMPROVEMENT:eImprovement,eYield);")
     a="iYield = std::max(iYield, kYield.getMinCity());"
-    append("CvPlot",a,"if(eYield==YIELD_PRODUCTION && isFlatlands() && ChmPoolSG::Has(getOwner(),276)) iYield+=2;",2)
+    append("CvPlot",a,"if(eYield==YIELD_PRODUCTION) iYield+=ChmPoolSG::FlatProduction(*this);",2)
     for signature in ("int CvPlot::calculateYield(YieldTypes eYield, bool bDisplay)",
                       "int CvPlot::getYieldWithBuild(BuildTypes eBuild, YieldTypes eYield, bool bWithUpgrade, PlayerTypes ePlayer) const"):
         a=signature+"\n{"
@@ -70,7 +70,10 @@ def apply(edit):
     append("CvTechClasses",a,"if(ePlayer!=NO_PLAYER) ChmPoolSG::Tech(GET_PLAYER(ePlayer),eIndex);")
     after("CvTeam","void CvTeam::meet(","GET_TEAM(eTeam).makeHasMet(GetID(), bSuppressMessages);","ChmPoolSG::Met(GetID(),eTeam);")
     after("CvTeam","void CvTeam::SetHasEmbassyAtTeam(","m_abEmbassy[eIndex] = bNewValue;","if(bNewValue) { ChmPoolSG::Embassy(GetID()); ChmPoolSG::EmbassyMap(GetID(),eIndex); }")
-    after("CvTeam","void CvTeam::DoMakePeace(","GET_TEAM(eTeam).setAtWar(GetID(), false);","ChmPoolSG::Peace(GetID(),eTeam);")
+    for city,damage in (("pCity","iDamage"),("pCity","iAttackerDamageInflicted"),("pkDefender","iAttackerDamageInflicted")):
+        append("CvUnitCombat",city+"->changeDamage("+damage+");","ChmPoolSG::CityHit(*"+city+",pkAttacker->getOwner(),"+damage+");")
+    pre("CvCityCitizens","return kBuilding.GetSpecialistCount()+ChmSilverGold::WorkshopSlots(*GetCity(),kBuilding.GetID());",
+        'if(kBuilding.GetID()==GC.getInfoTypeForString("BUILDING_CHM_PALACE_SCIENCE") && !GET_TEAM(GetCity()->getTeam()).GetTeamTechs()->HasTech((TechTypes)GC.getInfoTypeForString("TECH_EDUCATION"))) return 1;')
     a='if(pkImprovement->IsDestroyedWhenPillaged())'
     before("CvUnit","bool CvUnit::pillage(",a,"ChmPoolSG::Pillaged(*this,*pPlot);")
     a="if(bFinished)\n\t{"

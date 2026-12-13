@@ -9,7 +9,7 @@ def apply(edit):
     anchor = "m_pUnitInfo->GetMoves() + getExtraMoves() + thisTeam.getExtraMoves(eDomain)"
     edit("CvUnit.cpp",anchor,"ChmUnits::ExtraMoves(*this) + "+anchor)
     anchor = "changeDamage(-(healRate(plot())));"
-    edit("CvUnit.cpp",anchor,"changeDamage(-(healRate(plot()) + ChmUnits::ExtraHealing(*this)));")
+    edit("CvUnit.cpp",anchor,"changeDamage(-(healRate(plot()) / (hasMoved() && !isAlwaysHeal() && ChmPoolSG::CanHealMoved(*this) ? 2 : 1) + ChmUnits::ExtraHealing(*this)));")
     anchor = "void CvUnitCombat::ApplyPostCombatTraitEffects(CvUnit* pkWinner, CvUnit* pkLoser)\n{"
     edit("CvUnitCombat.cpp",anchor,anchor+"\n\tChmUnits::OnBattleKill(pkWinner,pkLoser);")
     anchor = "void CvUnit::convert(CvUnit* pUnit, bool bIsUpgrade)\n{"

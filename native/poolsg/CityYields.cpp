@@ -54,11 +54,12 @@ namespace ChmPoolSG
                 if(GC.getResourceInfo((ResourceTypes)i)->getResourceUsage()==RESOURCEUSAGE_LUXURY && p.getResourceExport((ResourceTypes)i)>0)++count;n+=std::min(4,count);}
             if(y==YIELD_GOLD && Has(id,Issues) && hasBuilding(c,"BUILDINGCLASS_MONUMENT"))n+=std::min(4,branches(p));
             if(Has(id,Relocate) && (y==YIELD_PRODUCTION || y==YIELD_CULTURE))n+=2;
-            if((y==YIELD_SCIENCE || y==YIELD_CULTURE) && Has(id,PalaceFocus)){const Owned* f=held(id,PalaceFocus);n+=4+(f->aux>0?std::max(0,(int)p.GetCurrentEra()+1-f->aux):0);}
+            if((y==YIELD_SCIENCE || y==YIELD_CULTURE) && Has(id,PalaceFocus)){const Owned* f=held(id,PalaceFocus);n+=3+(f->aux>0?std::max(0,(int)p.GetCurrentEra()+1-f->aux):0);}
             if(y==YIELD_PRODUCTION && Has(id,PalaceScientist)){
-                int b=type("BUILDING_CHM_PALACE_SCIENCE");if(b>=0)n+=2*c.GetCityCitizens()->GetNumSpecialistsInBuilding((BuildingTypes)b);
+                int b=type("BUILDING_CHM_PALACE_SCIENCE");if(b>=0)n+=c.GetCityCitizens()->GetNumSpecialistsInBuilding((BuildingTypes)b);
             }
         }
+        if(y==YIELD_PRODUCTION && Has(id,Jobs) && c.GetCityCitizens()->GetNumDefaultSpecialists()>0) ++n;
         if(Has(id,Jobs) && (y==YIELD_FOOD || y==YIELD_GOLD))n+=c.GetCityCitizens()->GetNumDefaultSpecialists();
         if((y==YIELD_GOLD && Has(id,Shop))||(y==YIELD_PRODUCTION && Has(id,Roads))){
             int count=0;for(int d=0;d<6;++d){CvPlot* pl=plotDirection(c.getX(),c.getY(),(DirectionTypes)d);
@@ -77,19 +78,18 @@ namespace ChmPoolSG
                 fallowWorked=fallowWorked || (pl->isFlatlands() && (pl->getTerrainType()==type("TERRAIN_GRASS") || pl->getTerrainType()==type("TERRAIN_PLAINS")) &&
                     pl->getResourceType(p.getTeam())==NO_RESOURCE && pl->getImprovementType()==NO_IMPROVEMENT);
                 lumberWorked=lumberWorked || (pl->getImprovementType()==type("IMPROVEMENT_LUMBERMILL") && !pl->IsImprovementPillaged());}
-        if(fallowFood && fallowWorked)n+=2;
+        if(fallowFood && fallowWorked)n+=GET_TEAM(p.getTeam()).GetTeamTechs()->HasTech((TechTypes)type("TECH_POTTERY"))?2:1;
         if(lumber && lumberWorked)n+=y==YIELD_FOOD?2:1;
         if(Has(id,Home)){bool war=false;for(int i=0;i<MAX_MAJOR_CIVS;++i){CvPlayer& o=GET_PLAYER((PlayerTypes)i);if(o.isAlive() && GET_TEAM(p.getTeam()).isAtWar(o.getTeam())){war=true;break;}}
             if(war)n+=c.isCapital()?(y==YIELD_FOOD?2:0):(y==YIELD_PRODUCTION?1:0);else if(c.isCapital() && y==YIELD_CULTURE)n+=2;}
         if(Has(id,Studies) && (y==YIELD_PRODUCTION || y==YIELD_SCIENCE) && CountSpecialists(c,true)>=2)n+=2;
-        if(y==YIELD_PRODUCTION && Has(id,UniqueOrder) && singleOrder(c,c.getProductionUnit(),c.getProductionBuilding()))n+=3;
         if((y==YIELD_PRODUCTION || y==YIELD_SCIENCE) && Has(id,Library)){
             bool library=hasBuilding(c,"BUILDINGCLASS_LIBRARY");if(y==(library?YIELD_PRODUCTION:YIELD_SCIENCE))n+=2;}
         if((y==YIELD_SCIENCE || y==YIELD_CULTURE) && Has(id,Spy)){CvPlayerEspionage* e=p.GetEspionage();
             for(uint i=0;i<e->m_aSpyList.size();++i){const CvEspionageSpy& s=e->m_aSpyList[i];if(s.m_eSpyState==SPY_STATE_COUNTER_INTEL &&
                 s.m_iCityX==c.getX() && s.m_iCityY==c.getY())n+=6;}}
         if((y==YIELD_SCIENCE || y==YIELD_CULTURE) && Has(id,Writings)){int w=c.GetCityBuildings()->GetNumGreatWorks(CvTypes::getGREAT_WORK_SLOT_LITERATURE());
-            if(y==YIELD_SCIENCE)n+=3*w;else if(!w && hasBuilding(c,"BUILDINGCLASS_UNIVERSITY"))n+=2;}
+            if(y==YIELD_SCIENCE)n+=4*w;else if(!w && hasBuilding(c,"BUILDINGCLASS_UNIVERSITY"))n+=2;}
         if((y==YIELD_SCIENCE || y==YIELD_PRODUCTION) && Has(id,Seats)) {
             for(int i=0;i<GC.getNumBuildingInfos();++i){CvBuildingEntry* e=GC.getBuildingInfo((BuildingTypes)i);
                 if(!e || e->GetSpecialistType()!=type("SPECIALIST_ENGINEER") || !c.GetCityBuildings()->GetNumBuilding((BuildingTypes)i))continue;
@@ -109,14 +109,22 @@ namespace ChmPoolSG
         if((y==YIELD_FOOD || y==YIELD_PRODUCTION) && Has(id,OneTile) && !pl.isCity()) {
             CvCity* c=pl.getWorkingCity();if(c && c->getOwner()==id && c->GetCityCitizens()->IsWorkingPlot(&pl)){
                 int k=0;for(int i=1;i<NUM_CITY_PLOTS && k<2;++i){CvPlot* v=c->GetCityCitizens()->GetCityPlotFromIndex(i);
-                    if(v && c->GetCityCitizens()->IsWorkingPlot(v))++k;}if(k==1)n+=2;}
+                    if(v && c->GetCityCitizens()->IsWorkingPlot(v))++k;}if(k==1)n+=y==YIELD_FOOD?2:1;}
         }
         return n;
+    }
+    int FlatProduction(const CvPlot& plot) {
+        const CvCity* c=plot.getPlotCity();
+        if(!c || !plot.isFlatlands() || !Has(c->getOwner(),Flat)) return 0;
+        CvPlayer& p=GET_PLAYER(c->getOwner());int it;
+        for(CvCity* other=p.firstCity(&it);other;other=p.nextCity(&it))
+            if(other->plot()->isFlatlands() && newer(c,other)) return 1;
+        return 2;
     }
     int CityStrength(const CvCity& c,int base,bool ranged) {
         if(Has(c.getOwner(),Shelter))base+=100*std::min(25,c.getPopulation()/2);
         if(Has(c.getOwner(),Defense))base+=100*std::min(12,3*adjacentWorked(c));
-        if(!ranged && Has(c.getOwner(),Empty) && !c.GetGarrisonedUnit())base*=2;
+        if(!ranged && Has(c.getOwner(),Empty) && !c.GetGarrisonedUnit())base=base*150/100;
         return base;
     }
     int FoodDifference(const CvCity& c,int base) {

@@ -213,7 +213,7 @@ void run(){
     cards[{0,NewCity}];a.food=20;Founded(b);assert(a.food==20 && b.food==28 && b.production==15);
     Founded(a);assert(a.food==20 && a.production==15);
     cards[{0,Shelter}];cards[{0,Defense}];cards[{0,Empty}];a.pop=50;a.worked=5;
-    assert(CityStrength(a,1000,false)==9400 && CityStrength(a,1000,true)==4700);
+    assert(CityStrength(a,1000,false)==7050 && CityStrength(a,1000,true)==4700);
     a.garrison=true;assert(CityStrength(a,1000,false)==4700);
     cards[{0,Pantry}];assert(FoodDifference(a,-300)==-100 && FoodDifference(a,-70)==0 && FoodDifference(a,200)==200);
     cards[{0,DraftGold}];int gold=players[0].gold;DraftLocked(0,2,2);DraftLocked(0,2,2);
@@ -223,8 +223,8 @@ void run(){
     cards[{0,Assist}];cards[{0,Isolate}];cards[{1,Shield}];cards[{0,SiegeLock}];
     CvUnit one,two,enemy;one.id=4;two.id=5;enemy.id=4;enemy.owner=1;enemy.isolated=true;
     assert(FinalDamage(&one,&enemy,20,true)==20);Hit(&one,&enemy,NULL);
-    assert(FinalDamage(&one,&enemy,20,true)==30 && FinalDamage(&two,&enemy,20,true)==39);
-    Hit(&two,&enemy,NULL);assert(FinalDamage(&one,&enemy,20,true)==30 && FinalDamage(&two,&enemy,20,true)==39); // G89: every later attack
+    assert(FinalDamage(&one,&enemy,20,true)==30 && FinalDamage(&two,&enemy,20,true)==36);
+    Hit(&two,&enemy,NULL);assert(FinalDamage(&one,&enemy,20,true)==30 && FinalDamage(&two,&enemy,20,true)==36); // G89: every later attack
     one.siege=true;Hit(&one,&enemy,NULL);a.owner=1;Hit(&one,NULL,&a);
     assert(!BlocksHeal(enemy)&&BlocksHeal(a));FinishedHealing(players[1],false);BeginHealing(players[1]);
     assert(BlocksHeal(enemy));FinishedHealing(players[0],false);assert(BlocksHeal(enemy));
@@ -357,7 +357,7 @@ void run(){
 
     // S131: the levy pays 30 Production plus 5 for each Population the city had, then takes one.
     CvCity town;town.pop=3;assert(!levyable(town));town.pop=4;town.razing=true;assert(!levyable(town));
-    town.razing=false;assert(levyable(town));levy(town);assert(town.production==50 && town.pop==3 && !levyable(town));
+    town.razing=false;assert(levyable(town));levy(town);assert(town.production==36 && town.pop==3 && !levyable(town));
 
     // G140: after the city turns, each city celebrates for at least 5 turns; longer celebrations stay.
     CvCity fest,host,quiet;fest.owner=host.owner=quiet.owner=2;host.wltkd=20;quiet.wltkd=2;

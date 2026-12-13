@@ -13,14 +13,14 @@ namespace ChmPoolSG
         return best;
     }
     // G82: up to 3 withdrawals a turn, each costing 15% of the unit's base Combat Strength in Gold.
-    static int withdrawCost(const CvUnit& u) {return std::max(1,u.getUnitInfo().GetCombat()*15/100);}
+    static int withdrawCost(const CvUnit& u) {return std::max(amount(20),u.getUnitInfo().GetCombat()*15/100);}
     // S131 Corvée: a city of at least 4 Population gives one up for Production.
     static bool levyable(const CvCity& c) {return c.getPopulation()>=4 && !c.IsRazing();}
-    static void levy(CvCity& c) {ChmCities::GrantProduction(c,amount(30)+amount(5)*c.getPopulation());c.changePopulation(-1,true);}
+    static void levy(CvCity& c) {ChmCities::GrantProduction(c,amount(20)+amount(4)*c.getPopulation());c.changePopulation(-1,true);}
     int Remaining(CvPlayer& p,int k) {
         Owned* s=held(p.GetID(),k);if(!s)return 0;
         switch(k){
-        case Withdraw:return s->lastTurn!=now()?3:std::max(0,3-s->charges);
+        case Withdraw:return s->lastTurn!=now();
         case Swap:return s->charges>0? s->charges:0;
         case Masters:return s->charges;
         case Relocate:return s->lastTurn<0 || now()-s->lastTurn>=amount(15);

@@ -34,7 +34,7 @@ namespace ChmPoolSG
             if(ranged && Has(att->getOwner(),Isolate) && isMilitary(*def) && solo(*def))n=n*150/100;
             Owned* a=held(att->getOwner(),Assist);if(a && isMilitary(*def)){
                 int i=targetIndex(*a,def->getOwner(),def->GetID(),false);
-                if(i>=0 && a->usedTargets[i+2]>=0 && a->usedTargets[i+2]!=att->GetID())n=n*130/100;
+                if(i>=0 && a->usedTargets[i+2]>=0 && a->usedTargets[i+2]!=att->GetID())n=n*120/100;
             }
         }
         Owned* s=held(def->getOwner(),Shield);if(s && landArmy(*def) && !seen(s->usedTargets,def->GetID()))n=std::max(1,n-10);

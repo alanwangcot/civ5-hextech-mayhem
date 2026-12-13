@@ -8,9 +8,37 @@ namespace ChmPoolSG
     bool Implemented(int k) {
         return (k>=Table && k<=Apostles) || (k>=Atlas && k<=Hazmat) || (k>=Buy && k<=LendLease && k!=RemovedBaton && k!=RemovedDelivery && k!=RemovedRadar && k!=RemovedCurator);
     }
-    bool Eligible(const CvPlayer& p,int k) {return Implemented(k) && (k!=Delegates || !GC.getGame().isGameMultiPlayer()) &&
-        ((k!=Spy && k!=Informant) || !GC.getGame().isOption(GAMEOPTION_NO_ESPIONAGE)) && (k!=Tourist || wonderSite(p)) &&
-        (k!=Heresy || !GC.getGame().isOption(GAMEOPTION_NO_RELIGION));}
+    bool Eligible(const CvPlayer& p,int k) {
+        int it;
+        if(k==SmallCity) {
+            int count=0;
+            for(const CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it))
+                if(c->getPopulation()<3 && ++count>=2) return true;
+            return false;
+        }
+        if(k==Brief) {
+            if(GC.getGame().isOption(GAMEOPTION_NO_ESPIONAGE)) return false;
+            CvPlayerEspionage* spies=p.GetEspionage();
+            for(uint i=0;i<spies->m_aSpyList.size();++i)
+                if(spies->m_aSpyList[i].m_eSpyState!=SPY_STATE_DEAD) return true;
+            return false;
+        }
+        if(k==Apostles) return !GC.getGame().isOption(GAMEOPTION_NO_RELIGION) && p.GetReligions()->HasCreatedPantheon();
+        if(k==Heresy) {
+            if(GC.getGame().isOption(GAMEOPTION_NO_RELIGION)) return false;
+            CvPlayer& owner=GET_PLAYER(p.GetID());
+            for(CvCity* c=owner.firstCity(&it);c;c=owner.nextCity(&it)) {
+                ReligionTypes rel=c->GetCityReligions()->GetReligiousMajority();
+                if(rel<=RELIGION_PANTHEON || !c->IsCanPurchase(false,true,(UnitTypes)type("UNIT_INQUISITOR"),NO_BUILDING,NO_PROJECT,YIELD_FAITH)) continue;
+                int other;
+                for(CvCity* target=owner.firstCity(&other);target;target=owner.nextCity(&other))
+                    if(target->GetCityReligions()->GetFollowersOtherReligions(rel)>0) return true;
+            }
+            return false;
+        }
+        return Implemented(k) && (k!=Delegates || !GC.getGame().isGameMultiPlayer()) &&
+        ((k!=Spy && k!=Informant) || !GC.getGame().isOption(GAMEOPTION_NO_ESPIONAGE)) && (k!=Tourist || wonderSite(p));
+    }
     bool Has(int p,int k) {return held(p,k)!=NULL;}
     bool CapitalPrerequisite(const CvCity& c,int b){return ChmSpecials::PyramidPrerequisite(c,b);}
     bool CapitalAllowsLocal(const CvCity& city,int building,int prerequisite) {
@@ -116,8 +144,8 @@ namespace ChmPoolSG
         case Inventory:{
             int food=0;
             for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it))food+=c->getFood();
-            cash(p,std::min(amount(120),std::max(amount(50),food/2)));break;}
-        case Issues:p.changeJONSCulture(std::max(amount(24),branches(p)*amount(12)));break;
+            cash(p,std::min(amount(120),std::max(amount(75),food/2)));break;}
+        case Issues:p.changeJONSCulture(std::max(amount(45),branches(p)*amount(18)));break;
         case Shelter:for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it))c->changeDamage(-10);break;
         case Medals:{
             int level=0;for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it))if(isMilitary(*u))level=std::max(level,u->getLevel());
@@ -129,11 +157,11 @@ namespace ChmPoolSG
             }
             science(p,std::max(amount(25),std::min(amount(100),n*amount(18))));s.charges=1;break;}
         case Studies:research=15;break;
-        case Brief:research=30;break;
+        case Brief:research=60;break;
         case Masters:case Spy:s.charges=1;break;
         case Swap:s.charges=3;break;
         case Meet:updateContacts(p);break;
-        case PeaceTreaty:culture=30;break;
+        case Writings:case PeaceTreaty:culture=30;break;
         case Chop:ChmEffects::QueueClass(p,"UNITCLASS_WORKER");break;
         case Informant:GrantSpy(p);break;
         case Atlas:atlasPicked(p);break;
@@ -160,8 +188,8 @@ namespace ChmPoolSG
                 if(!best)break;grown.push_back(best);}
             for(size_t i=0;i<grown.size();++i)grown[i]->changePopulation(1);}
         s=held(p.GetID(),Boundary);if(s && s->charges){s->charges=0;cap->ChangeJONSCultureStored(amount(10));}
-        for(int i=0;i<MAX_MAJOR_CIVS;++i)for(int j=0;j<2;++j){
-            Owned* d=held(i,j?PeaceTreaty:Meet);if(!d)continue;
+        for(int i=0;i<MAX_MAJOR_CIVS;++i){
+            Owned* d=held(i,Meet);if(!d)continue;
             std::map<int,int>::iterator credit=d->cityCredits.find(-1-(int)p.GetID());
             if(credit!=d->cityCredits.end()){cap->ChangeJONSCultureStored(credit->second);d->cityCredits.erase(credit);}
         }

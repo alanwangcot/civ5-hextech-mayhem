@@ -17,7 +17,7 @@ def apply(edit):
     # S63 adds Science equal to 15% of Faith per turn (hundredths); Faith is unchanged.
     before(p,'int CvPlayer::GetScienceTimes100()', 'return max(iValue, 0);','if(ChmConcept::Window(GetID(),473)) return 0;\n\t'
            'if(ChmConcept::Has(GetID(),263)) iValue+=15*GetTotalFaithPerTurn();')
-    before(p,'int CvPlayer::GetTotalJONSCulturePerTurn()', 'return iCulturePerTurn;','if(ChmConcept::Window(GetID(),473)) return 0;\n\tif(ChmConcept::Has(GetID(),665)) iCulturePerTurn+=GetScienceTimes100()*3/10000;')
+    before(p,'int CvPlayer::GetTotalJONSCulturePerTurn()', 'return iCulturePerTurn;','if(ChmConcept::Window(GetID(),473)) return 0;\n\tif(ChmConcept::Has(GetID(),665)) iCulturePerTurn+=GetScienceTimes100()*5/10000;')
     before(p,'int CvPlayer::calculateGoldRateTimes100()', 'return iRate;','if(iRate>0 && ChmConcept::Window(GetID(),473)) return 0;')
     a='return m_aiBaseYieldRateFromMisc[eIndex]'
     edit(c,a,a+' + (eIndex==YIELD_PRODUCTION && ChmConcept::WarProduction(getOwner()) && getProductionUnit()!=NO_UNIT && (GC.getUnitInfo(getProductionUnit())->GetCombat() || GC.getUnitInfo(getProductionUnit())->GetRangedCombat()) ? 3 : 0)')
@@ -33,14 +33,10 @@ def apply(edit):
         '            int price=unit ? GetFaithPurchaseCost(eUnitType,true) : GetFaithPurchaseCost(eBuildingType);\n'
         '            return price>0 && (!bTestPurchaseCost || GET_PLAYER(getOwner()).GetFaith()>=price) && (unit ? canTrain(eUnitType,false,!bTestTrainable,false,true) : canConstruct(eBuildingType,false,!bTestTrainable));\n        }')
     f='CvPolicyClasses.cpp'
-    before(f,'int CvPlayerPolicies::GetNextPolicyCost()', 'iCost += /*25*/ GC.getBASE_POLICY_COST();','if(ChmConcept::Has(m_pPlayer->GetID(),669)) iCost=iCost*85/100;')
-    w(f,'bool CvPlayerPolicies::CanUnlockPolicyBranch(', 'if(ePrereqEra != NO_ERA)','if(ePrereqEra != NO_ERA && !ChmConcept::Has(m_pPlayer->GetID(),669))')
     edit(f,'// Other Policies as Prereqs','if(!ChmConcept::Has(m_pPlayer->GetID(),669) || (pkPolicyBranchInfo && pkPolicyBranchInfo->IsPurchaseByLevel())) {\n\t// Other Policies as Prereqs')
     edit(f,'// Disabled by another Policy?', '}\n\t// Disabled by another Policy?')
     before(p,'int CvPlayer::getNumResourceTotal(', 'iTotalNumResource -= getResourceExport(eIndex);',
            'if(bIncludeImport && ChmConcept::Has(GetID(),476) && pkResource->getResourceUsage()==RESOURCEUSAGE_STRATEGIC) { const ChmEffects::Owned* iron=eIndex==GC.getInfoTypeForString("RESOURCE_IRON") ? GC.getGame().GetChmEffects().Find(GetID(),118) : NULL; iTotalNumResource+=std::max(0,iTotalNumResource-getResourceExport(eIndex)-(iron ? iron->aux : 0)); }')
-    a='UnitTypes eThisPlayersUnitType = (UnitTypes) getCivilizationInfo().getCivilizationUnits(eUnitClass);'
-    edit(p,a,a+'\n\t\tif(ChmConcept::Has(GetID(),671) && eUnitClass==GC.getInfoTypeForString("UNITCLASS_CHARIOT_ARCHER")) eThisPlayersUnitType=(UnitTypes)GC.getInfoTypeForString("UNIT_HUN_HORSE_ARCHER");')
     w(p,'bool CvPlayer::isHuman() const','return CvPreGame::isHuman(GetID());','return !ChmConcept::Window(GetID(),266) && CvPreGame::isHuman(GetID());')
     before(p,'HandicapTypes CvPlayer::getHandicapType() const','return CvPreGame::handicap(GetID());','if(ChmConcept::Window(GetID(),266)) return (HandicapTypes)GC.getInfoTypeForString("HANDICAP_DEITY");')
     edit('CvPlot.h','#define CIV5_PLOT_H','#define CIV5_PLOT_H\nclass CvPlot;\nnamespace ChmConcept { bool Fog(const CvPlot&,int); }')
@@ -90,7 +86,7 @@ def apply(edit):
     edit('CvUnit.h',old,old.replace(' = NULL);',' = NULL, bool restoreHealthState = false);'))
     old='int CvUnit::setDamage(int iNewValue, PlayerTypes ePlayer, float fAdditionalTextDelay, const CvString* pAppendText)'
     edit(u,old,old[:-1]+', bool restoreHealthState)')
-    after(u,'int CvUnit::setDamage(', 'iOldValue = getDamage();','if(!restoreHealthState && iNewValue>iOldValue && (ChmConcept::Shield(*this) || ChmConcept::Duel(getOwner(),ePlayer))) return 0;')
+    after(u,'int CvUnit::setDamage(', 'iOldValue = getDamage();','if(!restoreHealthState && iNewValue>iOldValue && ChmConcept::Shield(*this)) return 0;')
     w(u,'bool CvUnit::IsIgnoreZOC()', 'return m_iIgnoreZOC > 0;','return m_iIgnoreZOC > 0 || ChmConcept::Shield(*this);')
     w(u,'void CvUnit::convert(', 'setDamage(pUnit->getDamage());',
       'setDamage(pUnit->getDamage(),NO_PLAYER,0.0f,NULL,true);\n\tif(bIsUpgrade) ChmConcept::Upgrade(*pUnit,*this);')
@@ -99,13 +95,14 @@ def apply(edit):
     edit('CvUnitMovement.cpp',a,'if(!ChmConcept::Shield(*pUnit) && (pPlotTeam->isBorderObstacle() || pPlotPlayer->isBorderObstacle()))')
     f='CvUnitCombat.cpp'
     a='if(kEntry.GetFinalDamage() >= pkCity->GetMaxHitPoints() && !pkCity->IsOriginalCapital())'
-    edit(f,a,'if(ChmConcept::Duel(pkCity->getOwner(),eAttackerOwner)) continue;\n\t\t\t\t'+a.replace(' && !pkCity->IsOriginalCapital()', ' && !pkCity->IsOriginalCapital() && !ChmConcept::Has(pkCity->getOwner(),472)'))
+    edit(f,a,'const int chmCityDamage=ChmConcept::Duel(pkCity->getOwner(),eAttackerOwner) ? pkCity->getDamage()+kEntry.GetDamage()*75/100 : kEntry.GetFinalDamage();\n\t\t\t\t'+a.replace('kEntry.GetFinalDamage()', 'chmCityDamage').replace(' && !pkCity->IsOriginalCapital()', ' && !pkCity->IsOriginalCapital() && !ChmConcept::Has(pkCity->getOwner(),472)'))
     a='pkCity->changePopulation(-(std::min((pkCity->getPopulation() - 1), iNukedPopulation)));'
     edit(f,a,'if(!ChmConcept::Has(pkCity->getOwner(),472)) '+a)
     a='pkCity->setDamage(kEntry.GetFinalDamage());'
-    edit(f,a,'pkCity->setDamage(ChmConcept::Has(pkCity->getOwner(),472) ? std::min(pkCity->GetMaxHitPoints()-1,kEntry.GetFinalDamage()) : kEntry.GetFinalDamage());')
+    edit(f,a,'pkCity->setDamage(ChmConcept::Has(pkCity->getOwner(),472) ? std::min(pkCity->GetMaxHitPoints()-1,chmCityDamage) : chmCityDamage);')
+    edit(f,'pkUnit->changeDamage(kEntry.GetDamage(), eAttackerOwner);','pkUnit->changeDamage(ChmConcept::Duel(pkUnit->getOwner(),eAttackerOwner) ? kEntry.GetDamage()*75/100 : kEntry.GetDamage(), eAttackerOwner);')
     a='else if(kEntry.GetDamage() >= /*6*/ GC.getNUKE_NON_COMBAT_DEATH_THRESHOLD())'
-    edit(f,a,'else if(!ChmConcept::Shield(*pkUnit) && !ChmConcept::Duel(pkUnit->getOwner(),eAttackerOwner) && kEntry.GetDamage() >= GC.getNUKE_NON_COMBAT_DEATH_THRESHOLD())')
+    edit(f,a,'else if(!ChmConcept::Shield(*pkUnit) && (ChmConcept::Duel(pkUnit->getOwner(),eAttackerOwner) ? kEntry.GetDamage()*75/100 : kEntry.GetDamage()) >= GC.getNUKE_NON_COMBAT_DEATH_THRESHOLD())')
     # P64: a protected civilian holds its tile outside cities. Capture moves and attacks are refused
     # and a melee winner stays put; anything else that lands on it, as when its city falls, moves it aside.
     w(u,'bool CvUnit::canMoveInto(const CvPlot& plot, byte bMoveFlags) const','if(atPlot(plot))','if(atPlot(plot) || ChmConcept::Shelters(plot,*this))')
@@ -119,5 +116,7 @@ def apply(edit):
         CvUnit* target=getUnit(victim);CvCity* city=getCity(victim);
         CvUnit* source=getUnit(unitType);CvCity* sourceCity=getCity(unitType);
         int attacker=source ? source->getOwner() : sourceCity ? sourceCity->getOwner() : NO_PLAYER;
-        if((target && (ChmConcept::Shield(*target) || ChmConcept::Duel(target->getOwner(),attacker))) || (city && ChmConcept::Duel(city->getOwner(),attacker))) return 0;
+        if(target && ChmConcept::Shield(*target)) return 0;
+        if((target && ChmConcept::Duel(target->getOwner(),attacker)) || (city && ChmConcept::Duel(city->getOwner(),attacker)))
+            return m_iDamageInflicted[unitType]*75/100;
     }''')

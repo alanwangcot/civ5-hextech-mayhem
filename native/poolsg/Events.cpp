@@ -34,7 +34,7 @@ namespace ChmPoolSG
     }
     void Promotion(CvUnit& u,bool heal) {
         CvPlayer& p=GET_PLAYER(u.getOwner());
-        if(Has(p.GetID(),PromotionHeal) && !heal)u.changeDamage(-50);
+        if(Has(p.GetID(),PromotionHeal) && !heal)u.changeDamage(-30);
         Owned* s=held(p.GetID(),Lessons);
         if(s && isMilitary(u) && first(*s,u.GetID()))science(p,amount(6));
     }
@@ -257,10 +257,10 @@ namespace ChmPoolSG
         if(c)c->ChangeJONSCultureStored(n);
         else source.cityCredits[-1-(int)p.GetID()]+=n;
     }
-    // G111 pays per meeting 7/(rivals) of its amounts, so meeting everyone pays as in an 8-civilization game.
+    // G111 pays per meeting 5/(rivals) of its amounts, so meeting everyone pays as in an 6-civilization game.
     static int contactAmount(int quick) {
         const int rivals=std::max(1,GC.getGame().countMajorCivsEverAlive()-1);
-        return (amount(quick)*7+rivals/2)/rivals;
+        return (amount(quick)*5+rivals/2)/rivals;
     }
     void updateContacts(CvPlayer& p) {
         Owned* e=held(p.GetID(),Postcards);Owned* m=held(p.GetID(),Meet);
@@ -273,12 +273,11 @@ namespace ChmPoolSG
     }
     void Embassy(int t) {for(int i=0;i<MAX_MAJOR_CIVS;++i){CvPlayer& p=GET_PLAYER((PlayerTypes)i);if(p.isAlive() && p.getTeam()==t)updateContacts(p);}}
     void Met(int a,int b){Embassy(a);Embassy(b);}
-    void Peace(int a,int b) {
-        if(a>=MAX_MAJOR_CIVS || b>=MAX_MAJOR_CIVS || a==b)return;
-        for(int i=0;i<MAX_MAJOR_CIVS;++i){CvPlayer& p=GET_PLAYER((PlayerTypes)i);if(!p.isAlive() || (p.getTeam()!=a && p.getTeam()!=b))continue;
-            Owned* s=held(i,PeaceTreaty);int other=p.getTeam()==a?b:a;if(!s || !first(*s,other))continue;
-            int it;for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it))c->changeDamage(-50);
-            contactCulture(p,amount(40),*s);}
+    void CityHit(CvCity& city,int attacker,int damage) {
+        if(damage<=0 || attacker<0 || attacker>=MAX_MAJOR_CIVS || city.getDamage()>=city.GetMaxHitPoints() ||
+           city.getDamage()*2<=city.GetMaxHitPoints()) return;
+        Owned* s=held(city.getOwner(),PeaceTreaty);
+        if(s && cityFirst(*s,city)) city.changeDamage(-40);
     }
     void DraftLocked(int player,int round,int slots) {
         // G96 pays for the hand it was taken from and the next two drafts.

@@ -125,8 +125,8 @@
   "Cross That Bridge",
   "逢水搭橋",
   255,
-  "Your riverside tiles yield +1 Food and +1 Gold. River cities gain +10% Production. Roads cross rivers without losing their movement bonus, even before Engineering.",
-  "沿河地塊 +1 糧食、+1 金幣。沿河城市 +10% 生產力。道路跨河時保留移動加成，毋須工程學。",
+  "Your riverside tiles yield +1 Food. River cities gain +5% Production. Roads cross rivers without losing their movement bonus, even before Engineering.",
+  "沿河地塊 +1 糧食。沿河城市 +5% 生產力。道路跨河時保留移動加成，毋須工程學。",
   "只提前桥梁通行能力，不赠科技。五代原版桥梁在工程学解锁。"
  ],
  [
