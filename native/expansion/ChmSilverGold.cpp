@@ -47,6 +47,19 @@ namespace ChmSilverGold {
     void grantProduction(CvCity& c,int amount) {ChmCities::GrantProduction(c,amount);}
     bool Eligible(const CvPlayer& p,int card) {
         switch(card) {
+        case Museum:case Concerts: {
+            int it;
+            for(const CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it))
+                if(card==Museum ? artifacts(*c)>0 : hasBuilding(*c,"BUILDINGCLASS_MUSICIANS_GUILD")) return true;
+            return false;
+        }
+        case Missionary: {
+            if(GC.getGame().isOption(GAMEOPTION_NO_RELIGION) || !p.getCapitalCity() ||
+               p.getCapitalCity()->GetCityReligions()->GetReligiousMajority()<=RELIGION_PANTHEON) return false;
+            CvPlayer& owner=GET_PLAYER(p.GetID());
+            int u=ChmEffects::CivilizationUnit(owner,"UNITCLASS_MISSIONARY");
+            return u!=NO_UNIT && ChmEffects::FindGrantPlot(owner,u,NULL)!=NULL;
+        }
         case Banana:return hasBananaSite(p);
         case Oasis:return hasOasisSite(p);
         case Boats:case Winds:case CoastGuard:case Lighthouse:case Markets:case Fish:case Broadside:
@@ -83,7 +96,15 @@ namespace ChmSilverGold {
                 item.usedTargets.push_back(i);
         }
         if(item.card==Iron) updateIron(p);
-        if(item.card==Writing) p.changeJONSCulture(ChmEffects::SpeedAmount(20));
+        if(item.card==Writing || item.card==Museum) p.changeJONSCulture(ChmEffects::SpeedAmount(40));
+        if(item.card==Concerts) p.changeJONSCulture(ChmEffects::SpeedAmount(35));
+        if(item.card==Markets) p.GetTreasury()->ChangeGold(ChmEffects::SpeedAmount(35));
+        if(item.card==Lighthouse) {
+            int n=ChmEffects::SpeedAmount(20);
+            TechTypes t=p.GetPlayerTechs()->GetCurrentResearch();
+            if(t==NO_TECH) p.changeOverflowResearch(n);
+            else GET_TEAM(p.getTeam()).GetTeamTechs()->ChangeResearchProgress(t,n,p.GetID());
+        }
         if(item.card==Archers) {static const int turns[]={0,10,25,40,60,85,110,130};item.aux=std::min(25,turns[round-1]);}
         if(item.card==Polar) item.aux=(int)p.GetCurrentEra();
         if(item.card==America || item.card==Scouts) updateSight(p,item.card);

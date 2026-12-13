@@ -23,14 +23,6 @@ namespace ChmPrismatic
     static int buildings(const CvCity& c,const char* key) {
         return c.GetCityBuildings()->GetNumBuilding((BuildingTypes)id(key));
     }
-    static bool adjacent(const CvCity& c,bool mountain) {
-        if(!mountain && c.plot()->isRiver()) return true;
-        for(int i=0;i<NUM_DIRECTION_TYPES;++i) {
-            CvPlot* t=plotDirection(c.getX(),c.getY(),(DirectionTypes)i);
-            if(t && (mountain ? t->isMountain() : (t->isLake() || t->getFeatureType()==id("FEATURE_OASIS")))) return true;
-        }
-        return false;
-    }
     bool IceWork(const CvCity& c,const CvPlot& t) {
         return t.getOwner()==c.getOwner() && t.isWater() && t.getFeatureType()==id("FEATURE_ICE") && Has(c.getOwner(),Ice);
     }
@@ -45,15 +37,8 @@ namespace ChmPrismatic
         if((y==YIELD_FOOD || y==YIELD_PRODUCTION || y==YIELD_SCIENCE || y==YIELD_CULTURE) && Has(owner,Ice) &&
            t.isWater() && feature==id("FEATURE_ICE")) n+=(y==YIELD_FOOD || y==YIELD_PRODUCTION) ? 4 : 2;
         if(y==YIELD_CULTURE && Has(owner,Caravan) && t.getTerrainType()==id("TERRAIN_DESERT")) n+=2;
-        if(y==YIELD_PRODUCTION && Has(owner,Canal) && !t.isCity() && improvement==id("IMPROVEMENT_FARM")) {
-            CvCity* c=t.getWorkingCity();
-            if(c && c->getOwner()==owner && adjacent(*c,false)) ++n;
-        }
+        if(y==YIELD_PRODUCTION && improvement==id("IMPROVEMENT_FARM") && Has(owner,Canal) && t.isFreshWater()) ++n;
         return n;
-    }
-    int CenterYield(const CvPlot& t,int owner,int y) {
-        CvCity* c=t.getPlotCity();
-        return c && y==YIELD_PRODUCTION && c->getOwner()==owner && Has(owner,Canal) && adjacent(*c,false) ? 1 : 0;
     }
     static bool calculatingMasterwork = false;
     static bool refreshingMasterwork = false;
@@ -144,10 +129,9 @@ namespace ChmPrismatic
         if((y==YIELD_CULTURE || y==YIELD_PRODUCTION) && c.isCapital() && Has(p,Palace))
             n+=std::min(12,std::max(0,GET_PLAYER((PlayerTypes)p).GetExcessHappiness())/2);
         if(y==YIELD_PRODUCTION) {
-            if(Has(p,Alpine) && buildings(c,"BUILDING_WORKSHOP") && adjacent(c,true)) n+=3;
             Owned* ports=owned(p,Harbor);
             if(ports && !c.isCapital() && std::find(ports->usedTargets.begin(),ports->usedTargets.end(),c.GetID())!=ports->usedTargets.end()) n+=3;
-            if(c.isCapital() && Has(p,Parade) && GET_TEAM(c.getTeam()).getAtWarCount(false)==0)
+            if(c.isCapital() && Has(p,Parade))
                 n+=2*c.GetCityBuildings()->GetNumGreatWorks(CvTypes::getGREAT_WORK_SLOT_ART_ARTIFACT());
         }
         n+=turtleYield(c,y);
@@ -199,10 +183,20 @@ namespace ChmPrismatic
             int production=std::min(60-c->aux,cost/4);
             if(production>0) {c->aux+=production;ChmCities::GrantProduction(city,production);}
         }
-        if(Has(p.GetID(),FaithTour)) influence(p,cost/2);
+        c=owned(p.GetID(),FaithTour);
+        if(c) {
+            influence(p,cost/2);
+            const int turn=GC.getGame().getElapsedGameTurns();
+            if(c->lastTurn!=turn) {c->lastTurn=turn;c->aux=0;}
+            const int culture=std::min(ChmEffects::SpeedAmount(35)-c->aux,cost*15/100);
+            if(culture>0) {c->aux+=culture;p.changeJONSCulture(culture);}
+        }
     }
     void Writing(CvPlayer& p) {
-        if(Has(p.GetID(),Writer)) influence(p,ChmCities::LastYield(p.GetID(),YIELD_CULTURE)*5/2);
+        if(Has(p.GetID(),Writer)) {
+            influence(p,ChmCities::LastYield(p.GetID(),YIELD_CULTURE)*5/2);
+            p.changeJONSCulture(ChmEffects::SpeedAmount(30));
+        }
     }
     void Excavation(CvPlayer& p,CvPlot* t,int choice) {
         Owned* c=owned(p.GetID(),Dig);if(!c || choice==ARCHAEOLOGY_DO_NOTHING) return;
@@ -227,6 +221,6 @@ namespace ChmPrismatic
         if(!c || !old.IsOriginalCapital() || former<0 || former>=MAX_MAJOR_CIVS || former==p.GetID() ||
            !GET_TEAM(p.getTeam()).isAtWar(old.getTeam()) || !GET_TEAM(p.getTeam()).isAtWar(GET_PLAYER((PlayerTypes)former).getTeam()) ||
            std::find(c->usedTargets.begin(),c->usedTargets.end(),former)!=c->usedTargets.end()) return;
-        c->usedTargets.push_back(former);influence(p,ChmEffects::SpeedAmount(c->usedTargets.size()==1 ? 150 : c->usedTargets.size()==2 ? 300 : 500));
+        c->usedTargets.push_back(former);p.changeJONSCulture(ChmEffects::SpeedAmount(60));
     }
 }

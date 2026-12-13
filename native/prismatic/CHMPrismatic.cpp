@@ -47,14 +47,6 @@ namespace ChmPrismatic
         return a.getGameTurnAcquired()<b.getGameTurnAcquired() ||
                (a.getGameTurnAcquired()==b.getGameTurnAcquired() && a.GetID()<b.GetID());
     }
-    static bool besideWater(const CvCity& city) {
-        if(city.plot()->isRiver()) return true;
-        for(int d=0;d<NUM_DIRECTION_TYPES;++d) {
-            CvPlot* plot=plotDirection(city.getX(),city.getY(),(DirectionTypes)d);
-            if(plot && (plot->isLake() || plot->getFeatureType()==type("FEATURE_OASIS"))) return true;
-        }
-        return false;
-    }
     static bool power(const CvCity& city) {
         const char* names[]={"BUILDING_HYDRO_PLANT","BUILDING_SOLAR_PLANT","BUILDING_NUCLEAR_PLANT"};
         for(int i=0;i<3;++i) if(city.GetCityBuildings()->GetNumBuilding((BuildingTypes)type(names[i]))) return true;
@@ -185,33 +177,14 @@ namespace ChmPrismatic
         p.ChangeCityYieldChange(YIELD_FOOD,o1-o0);
         c.charges=1;
     }
-    bool MayBuild(const CvCity& c,int building) {
-        return !Has(c.getOwner(),Border) || building!=type("BUILDING_GREAT_WALL");
-    }
     bool LocalResourceWaived(const CvCity& c,int building) {
         return Has(c.getOwner(),Circus) && building==type("BUILDING_CIRCUS");
-    }
-    int HillMaintenance(const CvPlot& tile,int who,int cost) {
-        return tile.isHills() && Has(who,Alpine) ? 0 : cost;
-    }
-    static void updateHillUpkeep(CvPlayer& p,int sign) {
-        int total=0;
-        for(int i=0;i<GC.getMap().numPlots();++i) {
-            CvPlot* t=GC.getMap().plotByIndexUnchecked(i);
-            if(!t->isHills() || t->isCity() || t->getRouteType()==NO_ROUTE ||
-               (t->getOwner()!=p.GetID() && (t->getOwner()!=NO_PLAYER || t->GetPlayerResponsibleForRoute()!=p.GetID())) ||
-               !t->MustPayMaintenanceHere(p.GetID())) continue;
-            total+=GC.getRouteInfo(t->getRouteType())->GetGoldMaintenance();
-        }
-        p.GetTreasury()->ChangeBaseImprovementGoldMaintenance(sign*total);
     }
     void Revoke(CvPlayer& p,Owned& c) {
         if(c.card==Wayfinding) {
             GET_TEAM(p.getTeam()).changeCanEmbarkCount(-1);
             GET_TEAM(p.getTeam()).changeEmbarkedAllWaterPassage(-1);
         }
-        if(c.card==Alpine) updateHillUpkeep(p,1);
-        if(c.card==Border) p.changeBorderObstacleCount(-1);
         if(c.card==Siam && c.aux) {
             int oldCap,oldOther,cap,other;sumSiam(p,oldCap,oldOther);c.aux=0;sumSiam(p,cap,other);
             p.ChangeCapitalYieldChange(YIELD_FOOD,cap-oldCap-(other-oldOther));
@@ -231,17 +204,18 @@ namespace ChmPrismatic
             c.aux=1;break;
         }
         case Border:
-            p.changeBorderObstacleCount(1);c.aux=1; // Walls once there is a capital.
-            ChmEffects::BanWonder(p,"BUILDING_GREAT_WALL");
-            ChmEffects::QueueType(p,type(p.GetCurrentEra()<=type("ERA_CLASSICAL") ? "UNIT_COMPOSITE_BOWMAN" : "UNIT_CHINESE_CHUKONU"),
-                p.GetCurrentEra()<=type("ERA_CLASSICAL") ? type("PROMOTION_SECOND_ATTACK") : -1);
+            c.aux=1;
+            ChmEffects::QueueType(p,type("UNIT_COMPOSITE_BOWMAN"));
             break;
-        case Alpine: updateHillUpkeep(p,-1);break;
-        case Pearls: case Bread: case Canal: case Palace: case Dig: case Panzer: case Bolts: c.aux=1;break;
+        case Pearls: case Bread: case Palace: case Dig: case Panzer: case Bolts: c.aux=1;break;
         case Pantheon: c.charges=1;break;
-        case Music: for(int i=0;i<3;++i) ChmEffects::QueueClass(p,"UNITCLASS_MUSICIAN");break;
+        case Music:
+            ChmEffects::QueueClass(p,"UNITCLASS_MUSICIAN");
+            ChmEffects::QueueClass(p,"UNITCLASS_WRITER");
+            ChmEffects::QueueClass(p,"UNITCLASS_ARTIST");
+            break;
         case Academy: ChmEffects::QueueClass(p,"UNITCLASS_SCIENTIST");break;
-        case Theme: ChmEffects::QueueClass(p,"UNITCLASS_ARTIST");break;
+        case Theme: for(int i=0;i<2;++i) ChmEffects::QueueClass(p,"UNITCLASS_ARTIST");break;
         case Writer: ChmEffects::QueueClass(p,"UNITCLASS_WRITER");break;
         case Silk: ChmEffects::QueueClass(p,"UNITCLASS_CARGO_SHIP");break;
         case Siam: grantSiam(p,c);break;
@@ -259,14 +233,13 @@ namespace ChmPrismatic
     }
     void Refresh(CvPlayer& p) {
         CvCity* cap=p.getCapitalCity();if(!cap) return;
-        CvCity* port=NULL;CvCity* wet=NULL;bool portsChanged=false;
+        CvCity* port=NULL;bool portsChanged=false;
         int it;
         for(CvCity* city=p.firstCity(&it);city;city=p.nextCity(&it)) {
             if(coast(*city)) {
                 if(!port || older(*city,*port)) port=city;
                 if(Has(p.GetID(),Harbor) && freeBuilding(*city,p.getCivilizationType()==type("CIVILIZATION_CARTHAGE") ? "BUILDING_SEAPORT" : "BUILDING_HARBOR")) portsChanged=true;
             }
-            if(Has(p.GetID(),Canal) && besideWater(*city) && (!wet || older(*city,*wet))) wet=city;
             if(Has(p.GetID(),Caravan) && city->plot()->getTerrainType()==type("TERRAIN_DESERT")) freeBuilding(*city,"BUILDING_CARAVANSARY");
         }
         Owned* harbor=held(p.GetID(),Harbor);
@@ -281,10 +254,9 @@ namespace ChmPrismatic
                 ChmEffects::ReportReward(p,Wayfinding,ChmEffects::RewardUnit,1,unit->getUnitType());
             }
         }
-        c=held(p.GetID(),Border);if(c && c->aux) {c->aux=0;freeBuilding(*cap,"BUILDING_WALLS");}
+        c=held(p.GetID(),Border);if(c && c->aux) {c->aux=0;freeBuilding(*cap,"BUILDING_GREAT_WALL");}
         c=held(p.GetID(),Pearls);if(c && c->aux && port) {c->aux=0;scatter(p,false);}
         c=held(p.GetID(),Bread);if(c && c->aux) {c->aux=0;scatter(p,true);}
-        c=held(p.GetID(),Canal);if(c && c->aux && wet) {c->aux=0;wet->changePopulation(2);}
         c=held(p.GetID(),Palace);
         if(c) grantPalace(*cap,*c);
         c=held(p.GetID(),Dig);

@@ -41,8 +41,7 @@ def main():
                       "int ProductionModifier(", "static bool palaceAvailable(", "static bool mayClaimPalace(", "static void grantPalace(",
                       "bool CanUse(", "bool Use(", "int SecondBelief(", "void Killed(", "bool LocalResourceWaived(")
         code = [function(core, sig) for sig in signatures]
-        code += [function(yields, sig) for sig in ("static Owned* owned(", "static int id(", "static bool adjacent(",
-                 "int CenterYield(", "void UpdateSeaConnections(", "bool CanMaintain(", "static void influence(", "void FaithPurchase(",
+        code += [function(yields, sig) for sig in ("static Owned* owned(", "static int id(", "int PlotYield(", "void UpdateSeaConnections(", "bool CanMaintain(", "static void influence(", "void FaithPurchase(",
                  "static int turtleYield(")]
         (scratch / "PrismaticRules.inc").write_text("\n".join(code))
         masterwork = ["static bool calculatingMasterwork = false;", "static bool refreshingMasterwork = false;"]

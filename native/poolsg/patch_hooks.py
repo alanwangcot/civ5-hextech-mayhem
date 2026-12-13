@@ -162,7 +162,7 @@ def apply(edit):
     w("CvTreasury","int CvTreasury::GetImprovementGoldMaintenance(",a,"return ChmPoolSG::RoadCost100(*m_pPlayer,iMaintenance)/100;")
     a="iNetGold -= CalculateInflatedCosts() * 100;"
     after("CvTreasury","int CvTreasury::CalculateBaseNetGoldTimes100(",a,
-        "if(ChmPoolSG::Has(m_pPlayer->GetID(),494)){int raw=m_iBaseImprovementGoldMaintenance*(100+m_pPlayer->GetRouteGoldMaintenanceMod())/100*m_pPlayer->getHandicapInfo().getRouteCostPercent()/100; iNetGold-=ChmPoolSG::RoadCost100(*m_pPlayer,raw)%100;}")
+        "if(ChmPoolSG::Has(m_pPlayer->GetID(),494) || ChmPrismatic::Has(m_pPlayer->GetID(),ChmPrismatic::Alpine)){int raw=m_iBaseImprovementGoldMaintenance*(100+m_pPlayer->GetRouteGoldMaintenanceMod())/100*m_pPlayer->getHandicapInfo().getRouteCostPercent()/100; iNetGold-=ChmPoolSG::RoadCost100(*m_pPlayer,raw)%100;}")
     append("CvEspionageClasses","m_aSpyList.push_back(kNewSpy);","ChmPoolSG::SpyArrived(*m_pPlayer);")
     # Stock owner visibility is contributed once per owned plot. Use the same
     # range when it is removed (transfer, border loss, hill/feature sight refresh).

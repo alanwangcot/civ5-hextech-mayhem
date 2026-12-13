@@ -13,7 +13,7 @@ typedef int PlayerTypes;
 enum { DOMAIN_SEA=1, NO_OWNER=-1,NO_PLAYER=-1,NO_TEAM=-1,NO_FEATURE=-1,NO_RESOURCE=-1,NO_IMPROVEMENT=-1,NO_ROUTE=-1,NO_TERRAIN=-1,
        MAX_MAJOR_CIVS=8,NUM_DIRECTION_TYPES=6,DOMAIN_LAND=0,RELIGION_PANTHEON=0,YIELD_FOOD=0,YIELD_GOLD,YIELD_PRODUCTION,YIELD_CULTURE,YIELD_FAITH,YIELD_SCIENCE };
 using DirectionTypes=int;using PolicyTypes=int;using SpecialistTypes=int;using ReligionTypes=int;using BuildingTypes=int;
-const int GAMEOPTION_NO_BARBARIANS=9;
+const int GAMEOPTION_NO_BARBARIANS=9,GAMEOPTION_NO_RELIGION=10,NO_UNIT=-1;
 const int NUM_CITY_PLOTS=37;
 struct CvTypes {static int getGREAT_WORK_SLOT_LITERATURE(){return 1;}static int getGREAT_WORK_SLOT_MUSIC(){return 2;}};
 struct Religion {int majority=2,followers=0,religions=1;int GetReligiousMajority()const{return majority;}int GetNumFollowers(int)const{return followers;}int GetNumReligionsWithFollowers()const{return religions;}};
@@ -46,10 +46,15 @@ struct CvPlayer {
     int GetExcessHappiness()const{return happy;}int GetCurrentEra()const{return era;}bool isAlive()const{return alive;}
     CvCity* getCity(int id)const{for(auto c:cities)if(c->id==id)return c;return nullptr;}
     int GetID()const{return id;}int getTeam()const{return id;}
-    CvCity* firstCity(int* i){*i=0;return cities.empty()?nullptr:cities[0];}
-    CvCity* nextCity(int* i){return ++(*i)<(int)cities.size()?cities[*i]:nullptr;}
+    CvCity* getCapitalCity()const {for(auto c:cities) if(c->capital)return c;return nullptr;}
+    CvCity* firstCity(int* i) const {*i=0;return cities.empty()?nullptr:cities[0];}
+    CvCity* nextCity(int* i) const {return ++(*i)<(int)cities.size()?cities[*i]:nullptr;}
 } players[8];
 CvPlayer& GET_PLAYER(int id){return players[id];}
+namespace ChmEffects {
+    int CivilizationUnit(CvPlayer&,const char*){return 1;}
+    CvPlot* FindGrantPlot(CvPlayer& p,int,const CvCity*){return p.getCapitalCity()->plot();}
+}
 struct CvPlot {
     int id=0,owner=0,feat=-1,imp=-1,res=-1,terrain=0,route=-1;bool hill=false,water=false,lake=false,coast=false,mountain=false,city=false,
     impassable=false,pillaged=false,resourceLegal=true,featureLegal=true;CvCity* working=nullptr;std::vector<CvUnit*> units;
@@ -103,6 +108,7 @@ namespace ChmSilverGold {
     CvPlot* plotCity(int,int,int i){return i<GC.map.numPlots()?GC.map.tile[i]:nullptr;}
     bool hasBuilding(const CvCity& c,const char* name){return (std::string(name)=="BUILDINGCLASS_LIGHTHOUSE" && c.light) || c.buildings.count(name);}
     void grantProduction(CvCity& c,int n){c.production+=n;}
+    int artifacts(const CvCity& c){return c.data.present.count(type("TEST_ARTIFACT"));}
 #include "Rules.inc"
 }
 #include "CityAndTradeCases.inc"
@@ -141,8 +147,8 @@ int main() {
     assert(DomesticPressure(&home,&to,2,1,10)==20 && DomesticPressure(&to,&home,2,1,10)==10 && DomesticPressure(&home,&foreign,2,1,10)==10);
     assert(DomesticPressure(&home,&to,1,1,10)==10 && DomesticPressure(&home,&to,2,0,0)==0);
     pick(0,Exams);CvCity a{9,0,1,4},b{5,0,2,2},c{4,0,3,4};
-    p.cities={&a,&b,&c};Policy(p);assert(b.food==15 && c.production==15 && !a.food);
-    p.cities={&a};Policy(p);assert(a.food==15 && a.production==15);
+    p.cities={&a,&b,&c};Policy(p);assert(b.food==10 && c.production==10 && !a.food);
+    p.cities={&a};Policy(p);assert(a.food==10 && a.production==10);
     // S47 gives each of its Triremes one free promotion. G34 replaces only the ordinary Musketman.
     pick(0,CoastGuard);held(0,CoastGuard)->usedTargets={1,2};CvUnit boat;boat.id=2;
     assert(FreePromotion(boat,false) && FreePromotion(boat,true) && !FreePromotion(boat,false));

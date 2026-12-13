@@ -4,7 +4,7 @@ def apply(edit):
     include = '#include "CvGameCoreDLLPCH.h"'
     for file in ("CvCity.cpp", "CvCityCitizens.cpp", "CvCityConnections.cpp", "CvCultureClasses.cpp", "CvDealClasses.cpp",
                  "CvGame.cpp", "CvMinorCivAI.cpp", "CvPlayer.cpp", "CvPlot.cpp", "CvReligionClasses.cpp",
-                 "CvTradeClasses.cpp", "CvUnit.cpp", "CvUnitCombat.cpp", "CvUnitMovement.cpp"):
+                 "CvTradeClasses.cpp", "CvTreasury.cpp", "CvUnit.cpp", "CvUnitCombat.cpp", "CvUnitMovement.cpp"):
         edit(file, include, include + '\n#include "prismatic/CHMPrismatic.h"')
 
     def after(file, line, extra):
@@ -21,28 +21,12 @@ def apply(edit):
     edit("CvUnitMovement.cpp", "iRegularCost += GC.getHILLS_EXTRA_MOVEMENT();",
          "if(pUnit->getDomainType()!=DOMAIN_LAND || !ChmPrismatic::Has(pUnit->getOwner(),ChmPrismatic::Alpine)) "
          "iRegularCost += GC.getHILLS_EXTRA_MOVEMENT();")
-    before("CvCity.cpp", "if (!ChmCities::MayConstruct(*this,eBuilding)) return false;", "if(!ChmPrismatic::MayBuild(*this,eBuilding)) return false;")
-    for payer, amount, count in (
-        ("getOwner()", "-GC.getRouteInfo(getRouteType())->GetGoldMaintenance()", 3),
-        ("GetPlayerResponsibleForRoute()", "-GC.getRouteInfo(getRouteType())->GetGoldMaintenance()", 1),
-        ("eNewValue", "GC.getRouteInfo(getRouteType())->GetGoldMaintenance()", 1),
-        ("GetPlayerResponsibleForRoute()", "-pkRouteInfo->GetGoldMaintenance()", 1),
-        ("getOwner()", "newRouteInfo->GetGoldMaintenance()", 1),
-        ("getOwner()", "GC.getRouteInfo(getRouteType())->GetGoldMaintenance()", 1),
-        ("ePlayer", "pkRouteInfo->GetGoldMaintenance()", 1),
-    ):
-        player = "kPlayer" if payer=="ePlayer" else "GET_PLAYER("+payer+")"
-        call = player+".GetTreasury()->ChangeBaseImprovementGoldMaintenance("
-        edit("CvPlot.cpp",call+amount+");",call+"ChmPrismatic::HillMaintenance(*this,"+payer+","+amount+"));",count)
-
     # Hook the visible and actual plot values together; share the normal final city minimum.
     anchor = 'iYield = calculateNatureYield(eYield, ((ePlayer != NO_PLAYER) ? GET_PLAYER(ePlayer).getTeam() : NO_TEAM));'
     after("CvPlot.cpp",anchor, "iYield += ChmPrismatic::PlotYield(*this,bDisplay ? getRevealedOwner(GC.getGame().getActiveTeam()) : getOwner(),"
           "getFeatureType(),IsImprovementPillaged() ? NO_IMPROVEMENT : eImprovement,eYield);")
     anchor = 'if(eRoute != NO_ROUTE)\n\t{\n\t\teImprovement = getImprovementType();'
     before("CvPlot.cpp",anchor, "iYield += ChmPrismatic::PlotYield(*this,getOwner(),bIgnoreFeature ? NO_FEATURE : getFeatureType(),eImprovement,eYield);")
-    floor="iYield = std::max(iYield, kYield.getMinCity());"
-    edit("CvPlot.cpp", floor, floor+"\n\t\tiYield += ChmPrismatic::CenterYield(*this,getOwner(),eYield);", 2)
     edit.within("CvPlot.cpp", "int CvPlot::calculateYield(", "return std::max(0, iYield);",
                 "if(ChmPrismatic::MasterworkDoubles(*this)) iYield *= 2;\n\treturn std::max(0, iYield);")
     edit.within("CvPlot.cpp", "void CvPlot::updateYield()", "if(bChange)",
@@ -75,7 +59,7 @@ def apply(edit):
     edit.within("CvPlayer.cpp","int CvPlayer::getGreatPeopleRateModifier()","return m_iGreatPeopleRateModifier;",
                 "return m_iGreatPeopleRateModifier + (ChmPrismatic::Has(GetID(),ChmPrismatic::Masterwork) ? 25 : 0);")
     edit.within("CvPlayer.cpp","int CvPlayer::getGreatScientistRateModifier()","return m_iGreatScientistRateModifier;",
-                "return m_iGreatScientistRateModifier + (ChmPrismatic::Has(GetID(),ChmPrismatic::Academy) ? 50 : 0);")
+                "return m_iGreatScientistRateModifier + (ChmPrismatic::Has(GetID(),ChmPrismatic::Academy) ? 25 : 0);")
     edit.within("CvCity.cpp","bool CvCity::canMaintain(", "VALIDATE_OBJECT", "VALIDATE_OBJECT\n\tif(!ChmPrismatic::CanMaintain(*this,eProcess)) return false;")
     # canConstruct and the Lua production list both ask this before building a Circus.
     edit.within("CvCity.cpp","bool CvCity::IsBuildingLocalResourceValid(", "VALIDATE_OBJECT",

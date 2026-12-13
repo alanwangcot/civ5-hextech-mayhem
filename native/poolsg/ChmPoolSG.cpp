@@ -56,15 +56,16 @@ namespace ChmPoolSG
         for(int i=1;i<NUM_CITY_PLOTS;++i){CvPlot* pl=c.GetCityCitizens()->GetCityPlotFromIndex(i);if(pl)pl->updateYield();}
     }
     int RoadCost100(const CvPlayer& p,int base) {
-        if(!Has(p.GetID(),RoadBuild))return 100*base;
+        const bool all=Has(p.GetID(),RoadBuild);
+        if(!all && !ChmPrismatic::Has(p.GetID(),ChmPrismatic::Alpine))return 100*base;
         // G94 waives the upkeep of every Road and Railroad you pay for. Other improvement upkeep remains.
         int total=0;
         for(int i=0;i<GC.getMap().numPlots();++i){const CvPlot* pl=GC.getMap().plotByIndexUnchecked(i);
             if(pl->getRouteType()==NO_ROUTE || pl->isCity() || !pl->MustPayMaintenanceHere(p.GetID()))continue;
             if(pl->getOwner()!=p.GetID() && (pl->isOwned() || pl->GetPlayerResponsibleForRoute()!=p.GetID()))continue;
-            total+=ChmPrismatic::HillMaintenance(*pl,p.GetID(),GC.getRouteInfo(pl->getRouteType())->GetGoldMaintenance());
+            if(all || pl->isHills()) total+=GC.getRouteInfo(pl->getRouteType())->GetGoldMaintenance();
         }
-        const int rebate=total*100*(100+p.GetRouteGoldMaintenanceMod())/100*p.getHandicapInfo().getRouteCostPercent()/100;
+        const int rebate=total*(all?100:50)*(100+p.GetRouteGoldMaintenanceMod())/100*p.getHandicapInfo().getRouteCostPercent()/100;
         return std::max(0,100*base-rebate);
     }
     void SpyArrived(CvPlayer& p){

@@ -38,7 +38,7 @@ namespace ChmSilverGold {
     }
     void terrainGrant(CvPlayer& p,Owned& item) {
         int card=item.card,n=0;
-        switch(card) {case Banana:n=1;break;case Fish:case Hills:n=3;break;case Polder:case Jungle:case Oasis:n=2;break;default:return;}
+        switch(card) {case Banana:n=1;break;case Fish:case Hills:n=3;break;case Polder:n=1;break;case Jungle:case Oasis:n=2;break;default:return;}
         item.charges=0;
         std::map<int,int> perCity;
         while(n-->0) {

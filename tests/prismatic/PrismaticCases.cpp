@@ -12,7 +12,7 @@
 using ChmEffects::Owned;
 typedef int BuildingClassTypes,BuildingTypes,PlayerTypes,BeliefTypes,ReligionTypes;
 const int RELIGION_PANTHEON=0,DOMAIN_LAND=0,DOMAIN_SEA=1,MAX_MAJOR_CIVS=2,MAX_CIV_PLAYERS=3,NUM_DIRECTION_TYPES=6,NO_ROUTE=-1;
-const int YIELD_PRODUCTION=1,YIELD_GOLD=2,YIELD_SCIENCE=3,YIELD_CULTURE=4;
+const int YIELD_FOOD=0,YIELD_PRODUCTION=1,YIELD_GOLD=2,YIELD_SCIENCE=3,YIELD_CULTURE=4;
 typedef int DirectionTypes;
 typedef unsigned int uint;
 struct CvPlot {
@@ -20,6 +20,10 @@ struct CvPlot {
     CvCity* city=NULL;
     bool lake=false,river=false;
     bool isRiver() const {return river;}
+    bool isFreshWater() const {return river;}
+    bool isWater() const {return lake;}
+    int getTerrainType() const {return -1;}
+    int getResourceType() const {return -1;}
     int getOwner() const {return owner;}
     int getTeam() const {return owner;}
     CvCity* getPlotCity() const {return city;}
@@ -108,7 +112,8 @@ struct CvGameReligions {
     void UpdateAllCitiesThisReligion(int religion) {refreshed.push_back(religion);}
 };
 struct CvPlayer {
-    int id,refresh=0;
+    int id,refresh=0,culture=0;
+    void changeJONSCulture(int n) {culture+=n;}
     std::vector<CvCity*> cities;
     std::map<int,int> influence;
     bool alive=true,minor=false;int friendship=0;
@@ -149,11 +154,12 @@ struct World {
     int getInfoTypeForString(const std::string& key) {
         static const std::map<std::string,int> types={{"BUILDING_HYDRO_PLANT",11},{"BUILDING_SOLAR_PLANT",12},
             {"BUILDING_NUCLEAR_PLANT",13},{"BUILDING_FORBIDDEN_PALACE",14},{"BUILDINGCLASS_FORBIDDEN_PALACE",15},{"FEATURE_OASIS",16},
-            {"PROCESS_CHM_ENTERTAINMENT",17},{"UNIT_KOREAN_TURTLE_SHIP",18},{"BUILDING_CIRCUS",19},{"BUILDING_COLOSSEUM",20}};
+            {"PROCESS_CHM_ENTERTAINMENT",17},{"UNIT_KOREAN_TURTLE_SHIP",18},{"BUILDING_CIRCUS",19},{"BUILDING_COLOSSEUM",20},{"IMPROVEMENT_FARM",21}};
         return types.at(key);
     }
     bool isBuildingClassMaxedOut(int id) const {assert(id==15);return palace;}
 } GC;
+int ChmEffects::SpeedAmount(int n) {return n;}
 namespace ChmCities { void GrantProduction(CvCity& c,int n) {c.production+=n;} }
 void CvCity::CreateBuilding(int id) {assert(id==14 && !GC.palace);GC.palace=true;buildings.founded.insert(id);}
 namespace ChmPrismatic {
@@ -225,11 +231,13 @@ int main() {
     assert(west.production==45 && players[0].influence[1]==194 && players[0].influence[0]==0);
 
     give(0,Canal);
-    CvPlot center{0,&west},lake{0};lake.lake=true;
-    assert(!CenterYield(center,0,YIELD_PRODUCTION));
-    neighbors[2]=&lake;
-    assert(CenterYield(center,0,YIELD_PRODUCTION)==1 && !CenterYield(center,0,7) && !CenterYield(center,1,YIELD_PRODUCTION));
-    neighbors[2]=NULL;west.site.river=true;assert(CenterYield(center,0,YIELD_PRODUCTION)==1);west.site.river=false;
+    assert(players[0].culture==47); // 35 total in the first turn and 12 in the next.
+    CvPlot farm{0};
+    const int improvement=GC.getInfoTypeForString("IMPROVEMENT_FARM");
+    assert(!PlotYield(farm,0,-1,improvement,YIELD_PRODUCTION));
+    farm.river=true;
+    assert(PlotYield(farm,0,-1,improvement,YIELD_PRODUCTION)==1);
+    assert(!PlotYield(farm,0,-1,-1,YIELD_PRODUCTION) && !PlotYield(farm,1,-1,improvement,YIELD_PRODUCTION));
     Owned& sea=give(0,Harbor);
     players[0].cities={&west,&middle,&east,&distant};
     players[0].connections.routes[{20,10}].m_cRouteState=CvCityConnections::HAS_WATER_ROUTE;
@@ -252,5 +260,5 @@ int main() {
     assert(turtleYield(middle,YIELD_PRODUCTION)==4 && turtleYield(middle,YIELD_SCIENCE)==4 && turtleYield(middle,YIELD_CULTURE)==4);
     assert(turtleYield(distant,YIELD_SCIENCE)==2 && !turtleYield(middle,YIELD_GOLD) && !turtleYield(east,YIELD_CULTURE));
     assert(!turtleYield(foreign,YIELD_PRODUCTION));
-    std::puts("P34 sea supply, P41 city center, P42 wonder, P43 process, P53 influence, P44/P46 faith, P45 pantheon, P55 turtle kills and P60 power passed.");
+    std::puts("P34 sea supply, P41 fresh water Farms, P42 wonder, P43 process, P53 influence, P44/P46 faith, P45 pantheon, P55 turtle kills and P60 power passed.");
 }

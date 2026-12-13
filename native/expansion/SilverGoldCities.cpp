@@ -16,7 +16,7 @@ namespace ChmSilverGold {
         int n=0;for(int i=0;i<3;++i) n+=c.GetCityCitizens()->GetNumSpecialistsInBuilding((BuildingTypes)type(guilds[i]));
         return n;
     }
-    static int artifacts(const CvCity& c) {
+    int artifacts(const CvCity& c) {
         int n=0;
         const BuildingClassTypes cls=(BuildingClassTypes)type("BUILDINGCLASS_MUSEUM");
         if(!hasBuilding(c,"BUILDINGCLASS_MUSEUM")) return 0;
@@ -75,7 +75,7 @@ namespace ChmSilverGold {
     int LocalHappiness(const CvCity& c) {
         int id=c.getOwner(),result=0;
         if(held(id,Arena) && hasBuilding(c,"BUILDINGCLASS_COLOSSEUM")) ++result;
-        if(held(id,Garrison) && c.GetGarrisonedUnit() && landArmy(*c.GetGarrisonedUnit())) result+=2;
+        if(held(id,Garrison) && c.GetGarrisonedUnit() && landArmy(*c.GetGarrisonedUnit())) ++result;
         if(held(id,Guilds)) result+=guildJobs(c);
         return result;
     }
@@ -92,13 +92,28 @@ namespace ChmSilverGold {
                                     cap->IsHasResourceLocal((ResourceTypes)type("RESOURCE_SUGAR"),false))) ++result;
         return result;
     }
+    // Both capitals share a qualifying pair once, even if both own the card.
+    static bool paysFriend(int holder,int friendID) {
+        CvPlayer& p=GET_PLAYER((PlayerTypes)holder);
+        if(!p.isAlive() || !held(holder,Neighbors)) return false;
+        int slots=2;
+        for(int i=0;i<MAX_MAJOR_CIVS && slots;++i) {
+            if(i==holder || !GET_PLAYER((PlayerTypes)i).isAlive() || !p.GetDiplomacyAI()->IsDoFAccepted((PlayerTypes)i)) continue;
+            if(i==friendID) return true;
+            --slots;
+        }
+        return false;
+    }
     int CityYield(const CvCity& c,int y) {
         int id=c.getOwner(),out=tradeYield(c,y,false);
         CvPlayer& p=GET_PLAYER(c.getOwner());
         if(held(id,Shrine) && y==YIELD_GOLD && hasBuilding(c,"BUILDINGCLASS_SHRINE")) out+=2;
         if(held(id,Granary) && (y==YIELD_FAITH || y==YIELD_FOOD) && hasBuilding(c,"BUILDINGCLASS_GRANARY") && c.GetCityReligions()->GetReligiousMajority()>RELIGION_PANTHEON) ++out;
         if(held(id,Arena) && y==YIELD_CULTURE && c.isCapital() && p.GetExcessHappiness()>0) ++out;
-        if(held(id,Writing) && y==YIELD_GOLD) out+=5*c.GetCityBuildings()->GetNumGreatWorks(CvTypes::getGREAT_WORK_SLOT_LITERATURE());
+        if(held(id,Writing) && y==YIELD_GOLD) {
+            int works=c.GetCityBuildings()->GetNumGreatWorks(CvTypes::getGREAT_WORK_SLOT_LITERATURE());
+            out+=works ? 5*works : c.isCapital()?2:0;
+        }
         Owned* first=held(id,Theater);
         if(first && y==YIELD_CULTURE && first->target==c.GetID() && hasBuilding(c,"BUILDINGCLASS_AMPHITHEATER")) out+=3;
         if(held(id,Notes) && (y==YIELD_SCIENCE || (c.isCapital() && y==YIELD_CULTURE)) && hasBuilding(c,"BUILDINGCLASS_MONUMENT")) ++out;
@@ -110,11 +125,10 @@ namespace ChmSilverGold {
         if(held(id,Lighthouse) && y==YIELD_SCIENCE && hasBuilding(c,"BUILDINGCLASS_LIGHTHOUSE")) ++out;
         if(held(id,Markets) && (y==YIELD_FOOD || y==YIELD_GOLD) && c.isCoastal(GC.getMIN_WATER_SIZE_FOR_OCEAN()) && hasBuilding(c,"BUILDINGCLASS_MARKET")) ++out;
         if(c.isCapital() && y==YIELD_GOLD) for(int i=0;i<MAX_MAJOR_CIVS;++i) {
-            if(i!=id && GET_PLAYER((PlayerTypes)i).isAlive() && (held(id,Neighbors) || held(i,Neighbors)) &&
-               p.GetDiplomacyAI()->IsDoFAccepted((PlayerTypes)i)) out+=3;
+            if(i!=id && (paysFriend(id,i) || paysFriend(i,id))) out+=2;
         }
         if(held(id,Seats) && y==YIELD_SCIENCE && hasBuilding(c,"BUILDINGCLASS_LIBRARY")) {
-            for(int i=0;i<GC.getNumSpecialistInfos();++i) if(c.GetCityCitizens()->GetSpecialistCount((SpecialistTypes)i)>0) {++out;break;}
+            for(int i=0;i<GC.getNumSpecialistInfos();++i) if(c.GetCityCitizens()->GetSpecialistCount((SpecialistTypes)i)>0) {out+=2;break;}
         }
         if(held(id,Roads)) {
             if(y==YIELD_FOOD && connected(p,c)) ++out;
@@ -126,12 +140,12 @@ namespace ChmSilverGold {
         if(held(id,Scouts) && y==YIELD_PRODUCTION && adjacent(c,NO_TERRAIN,type("FEATURE_FOREST"),false,true)>=2) out+=2;
         if(held(id,Temples) && y==YIELD_SCIENCE && hasBuilding(c,"BUILDINGCLASS_TEMPLE")) {
             ReligionTypes rel=c.GetCityReligions()->GetReligiousMajority();
-            if(rel>RELIGION_PANTHEON) out+=std::min(10,c.GetCityReligions()->GetNumFollowers(rel)/2);
+            if(rel>RELIGION_PANTHEON) out+=std::min(6,c.GetCityReligions()->GetNumFollowers(rel)/2);
         }
         if(held(id,Guilds) && (y==YIELD_FOOD || y==YIELD_CULTURE)) out+=2*guildJobs(c);
         if(held(id,Garrison) && y==YIELD_CULTURE && c.GetGarrisonedUnit() && landArmy(*c.GetGarrisonedUnit()) &&
-            (p.GetPlayerPolicies()->HasPolicy((PolicyTypes)type("POLICY_OLIGARCHY")) || p.GetPlayerPolicies()->HasPolicy((PolicyTypes)type("POLICY_MILITARY_CASTE")))) out+=5;
-        if(held(id,Workshop) && y==YIELD_GOLD) out+=3*c.GetCityCitizens()->GetSpecialistCount((SpecialistTypes)type("SPECIALIST_ENGINEER"));
+            (p.GetPlayerPolicies()->HasPolicy((PolicyTypes)type("POLICY_OLIGARCHY")) || p.GetPlayerPolicies()->HasPolicy((PolicyTypes)type("POLICY_MILITARY_CASTE")))) out+=2;
+        if(held(id,Workshop) && (y==YIELD_GOLD || y==YIELD_PRODUCTION)) out+=(y==YIELD_GOLD?3:1)*c.GetCityCitizens()->GetSpecialistCount((SpecialistTypes)type("SPECIALIST_ENGINEER"));
         if(held(id,Jungle) && (y==YIELD_FOOD || y==YIELD_PRODUCTION) && hasBuilding(c,"BUILDINGCLASS_UNIVERSITY")) {
             int n=0;
             for(int i=0;i<NUM_CITY_PLOTS;++i) {CvPlot* pl=plotCity(c.getX(),c.getY(),i);
@@ -152,7 +166,7 @@ namespace ChmSilverGold {
             if(!a || c->getPopulation()<a->getPopulation() || (c->getPopulation()==a->getPopulation() && c->GetID()<a->GetID())) {b=a;a=c;}
             else if(!b || c->getPopulation()<b->getPopulation() || (c->getPopulation()==b->getPopulation() && c->GetID()<b->GetID())) b=c;
         }
-        const int award=ChmEffects::SpeedAmount(15);
+        const int award=ChmEffects::SpeedAmount(10);
         if(a) {grantProduction(*a,award);a->changeFood(award);}
         if(b) {grantProduction(*b,award);b->changeFood(award);}
     }
@@ -175,9 +189,11 @@ namespace ChmSilverGold {
     bool CanConstruct(const CvCity& c,int b,bool continuing) {
         if(b==NO_BUILDING) return true;
         int r=ReplacedBuilding(c,b);
+        if(r==type("BUILDING_FLOATING_GARDENS") && held(c.getOwner(),Gardens) &&
+           !c.plot()->isRiver() && !adjacent(c,NO_TERRAIN,NO_FEATURE,true)) return false;
         return r==b || (continuing && !c.GetCityBuildings()->GetNumBuilding((BuildingTypes)r));
     }
-    bool IgnoresFreshWater(const CvCity& c,int b) {return b==type("BUILDING_FLOATING_GARDENS") && held(c.getOwner(),Gardens);}
+    bool IgnoresFreshWater(const CvCity& c,int b) {return b==type("BUILDING_FLOATING_GARDENS") && held(c.getOwner(),Gardens) && (c.plot()->isRiver() || adjacent(c,NO_TERRAIN,NO_FEATURE,true));}
     bool BuildingPrerequisite(const CvCity& c,int b) {
         int r=ReplacedBuilding(c,b);return r!=b && c.GetCityBuildings()->GetNumBuilding((BuildingTypes)r)>0;
     }

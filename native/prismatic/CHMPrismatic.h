@@ -15,7 +15,6 @@ namespace ChmPrismatic
     bool Use(CvPlayer& player,ChmEffects::Owned& item,int target,int option);
     bool Has(int player,int card);
     int PlotYield(const CvPlot& plot,int owner,int feature,int improvement,int yield);
-    int CenterYield(const CvPlot& plot,int owner,int yield);
     bool MasterworkDoubles(CvPlot& plot);
     void RefreshMasterwork(CvCity* city);
     void UpdateSeaConnections(CvPlayer& player);
@@ -32,13 +31,11 @@ namespace ChmPrismatic
     void Captured(CvPlayer& player,CvCity& oldCity);
     int SecondBelief(int player);
     bool CanMaintain(const CvCity& city,int process);
-    bool MayBuild(const CvCity& city,int building);
     bool LocalResourceWaived(const CvCity& city,int building);
     bool IceWork(const CvCity& city,const CvPlot& plot);
     void Trained(CvUnit* unit);
     void RailTurn(CvUnit& unit);
     int WorkRate(const CvUnit& unit,int build,int rate);
     void Killed(CvUnit* winner,CvUnit* loser);
-    int HillMaintenance(const CvPlot& plot,int payer,int cost);
     int TradeYield(int player,int domain,int kind,int yield,bool origin,int originX,int originY,int base);
 }

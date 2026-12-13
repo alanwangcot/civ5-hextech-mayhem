@@ -59,7 +59,7 @@
       <Text>Paperback Writer</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S40_HELP">
-      <Text>Gain 20 Culture. Each Great Work of Writing gives its city +5 Gold.</Text>
+      <Text>Gain 40 Culture. Each Great Work of Writing gives its city +5 Gold. Your capital gains +2 Gold while it has no Writing work.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S41_NAME">
       <Text>Full House</Text>
@@ -107,7 +107,7 @@
       <Text>Encore</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S48_HELP">
-      <Text>Your Musicians’ Guild yields +2 Culture. Each Great Work of Music and each Musician specialist in your cities yields +2 Culture. Each Concert Tour grants another 40 Culture.</Text>
+      <Text>Requires a Musicians’ Guild. Gain 35 Culture. Your Musicians’ Guild yields +2 Culture. Each Great Work of Music and each Musician specialist in your cities yields +2 Culture. Each Concert Tour grants another 40 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S49_NAME">
       <Text>Spice Cabinet</Text>
@@ -119,13 +119,13 @@
       <Text>Lighthouse Laboratory</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S50_HELP">
-      <Text>Requires a coastal city. Tiles improved by Work Boats yield +1 Science. Lighthouses yield +1 Science.</Text>
+      <Text>Gain 20 Science. Requires a coastal city. Tiles improved by Work Boats yield +1 Science. Lighthouses yield +1 Science.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S51_NAME">
       <Text>Night Market</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S51_HELP">
-      <Text>Requires a coastal city. Markets in coastal cities yield +1 Food and +1 Gold.</Text>
+      <Text>Gain 35 Gold. Requires a coastal city. Markets in coastal cities yield +1 Food and +1 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S52_NAME">
       <Text>Field Repairs</Text>
@@ -137,7 +137,7 @@
       <Text>Good Neighbors</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S53_HELP">
-      <Text>Each active Declaration of Friendship gives both capitals +3 Gold.</Text>
+      <Text>Up to 2 active Declarations of Friendship per holder give both capitals +2 Gold each. A pair counts once even if both players have this augment.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S54_NAME">
       <Text>Frequent Visitor</Text>
@@ -155,7 +155,7 @@
       <Text>Window Seat</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S56_HELP">
-      <Text>Libraries in cities with a working specialist yield +1 Science.</Text>
+      <Text>Libraries in cities with a working specialist yield +2 Science.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S57_NAME">
       <Text>Iron Rations</Text>
@@ -185,7 +185,7 @@
       <Text>Night at the Museum</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G48_HELP">
-      <Text>Each Artifact in a Museum yields +2 Tourism. A Museum with two Artifacts also grants +2 Happiness.</Text>
+      <Text>Requires a Museum containing an Artifact. Gain 40 Culture. Each Artifact in a Museum yields +2 Tourism. A Museum with two Artifacts also grants +2 Happiness.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G32_NAME">
       <Text>Hearth of the North</Text>
@@ -215,7 +215,7 @@
       <Text>Polder Express</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G36_HELP">
-      <Text>Workers can build Dutch Polders. Up to 2 flat Grassland tiles near your first city become Marsh with a Polder, replacing any improvement there. Polders yield +1 Food and +1 Gold.</Text>
+      <Text>Workers can build Dutch Polders. One eligible flat Grassland tile near your first city becomes Marsh with a Polder, replacing any improvement there. Polders yield +1 Food and +1 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G37_NAME">
       <Text>Raise the Stakes</Text>
@@ -233,7 +233,7 @@
       <Text>Floating Gardens</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G40_HELP">
-      <Text>Aztec Floating Gardens replace your Water Mills and can be built in any city. Existing Water Mills convert.</Text>
+      <Text>Aztec Floating Gardens replace your Water Mills and can be built in cities on a river or next to a lake. Existing Water Mills convert.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G41_NAME">
       <Text>The Grand Bazaar</Text>
@@ -275,7 +275,7 @@
       <Text>A Book in Every Home</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G47_HELP">
-      <Text>Temples yield +1 Science per 2 followers of the city’s majority religion, up to +10.</Text>
+      <Text>Temples yield +1 Science per 2 followers of the city’s majority religion, up to +6.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G49_NAME">
       <Text>Artists in Residence</Text>
@@ -287,13 +287,13 @@
       <Text>Soldiers’ Day Off</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G50_HELP">
-      <Text>Garrisoned cities gain +2 local Happiness, and their garrisons cost no maintenance. With Oligarchy or Military Caste, they also yield +5 Culture.</Text>
+      <Text>Garrisoned cities gain +1 local Happiness and their garrisons cost no maintenance. With Oligarchy or Military Caste, they also yield +2 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G51_NAME">
       <Text>Spinning Jenny</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G51_HELP">
-      <Text>Engineers yield +3 Gold. Each Workshop provides 1 more Engineer slot.</Text>
+      <Text>Engineers yield +3 Gold and +1 Production. Each Workshop provides 1 more Engineer slot.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G52_NAME">
       <Text>The Last Mile</Text>
@@ -317,7 +317,7 @@
       <Text>New in Office</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G55_HELP">
-      <Text>Now and whenever you adopt a policy, your 2 smallest cities each gain 15 Production and 15 Food.</Text>
+      <Text>Now and whenever you adopt a policy, your 2 smallest cities each gain 10 Production and 10 Food.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G56_NAME">
       <Text>Sacred Standard</Text>
@@ -341,7 +341,7 @@
       <Text>Signal Chain</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G59_HELP">
-      <Text>Cities gain +15% Ranged Strength. For 3 turns after a city is attacked, it heals 10 extra HP per turn and your nearest other city trains military units 50% faster.</Text>
+      <Text>Cities gain +15% Ranged Strength. For 3 turns after a city is attacked, it heals 5 extra HP per turn and your nearest other city trains military units 25% faster.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G60_NAME">
       <Text>Polar Station</Text>
@@ -365,13 +365,13 @@
       <Text>The Great Wall Never Falls</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P32_HELP">
-      <Text>Other players’ land units spend 1 extra Movement for each tile they enter in your territory unless you gave them Open Borders. Dynamite does not end this. Your capital gets free Walls. You can no longer build the Great Wall; Production spent on it is refunded as Gold. Gain a Composite Bowman that can attack twice, or a Chu-Ko-Nu after the Classical Era. Not offered if you own the Great Wall.</Text>
+      <Text>Your capital receives the Great Wall even if another civilization has built it. Gain an ordinary Composite Bowman. Unavailable if you already own the Great Wall.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P33_NAME">
       <Text>Sure-Footed</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P33_HELP">
-      <Text>Land units move onto Hills at no extra cost, and Roads and Railroads on Hills need no maintenance. Workshops in cities next to Mountains yield +3 Production.</Text>
+      <Text>Land units move onto Hills at no extra cost. Roads and Railroads on Hills cost half the usual maintenance.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P34_NAME">
       <Text>Ocean Freight</Text>
@@ -419,7 +419,7 @@
       <Text>Canal Works</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P41_HELP">
-      <Text>Cities on a river or next to a lake or Oasis gain +1 Production on their center and their Farms. The first such city also gains 2 Population.</Text>
+      <Text>Farms with access to fresh water yield +1 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P42_NAME">
       <Text>Atop the Forbidden City</Text>
@@ -449,25 +449,25 @@
       <Text>Faith on Tour</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P46_HELP">
-      <Text>Spending Faith on a unit or building generates Tourism with each known major civilization equal to half the Faith spent.</Text>
+      <Text>Spending Faith on a unit or building generates Tourism with each known major civilization equal to half the Faith spent. Also gain Culture equal to 15% of Faith spent, up to 35 Culture per turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P47_NAME">
       <Text>World Tour</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P47_HELP">
-      <Text>Gain three Great Musicians. +25% Tourism with every other civilization. Concert Tours produce 50% more Tourism in the target civilization. Musical Great Works in the capital yield +2 Tourism each.</Text>
+      <Text>Gain a Great Musician, a Great Writer and a Great Artist. +25% Tourism with every other civilization. Concert Tours produce 50% more Tourism in the target civilization. Musical Great Works in the capital yield +2 Tourism each.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P48_NAME">
       <Text>On Permanent Loan</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P48_HELP">
-      <Text>Your active theming bonuses are multiplied by 6. Gain a Great Artist.</Text>
+      <Text>Your active theming bonuses are multiplied by 6. Gain 2 Great Artists.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P49_NAME">
       <Text>Bestseller</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P49_HELP">
-      <Text>Gain a Great Writer. Each Great Work of Writing you create generates Tourism with every known major civilization equal to 250% of last turn’s Culture.</Text>
+      <Text>Gain a Great Writer. Each Great Work of Writing you create grants 30 Culture and generates Tourism with every known major civilization equal to 250% of last turn’s Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P50_NAME">
       <Text>Dig It!</Text>
@@ -479,7 +479,7 @@
       <Text>Babylonian Academy</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P52_HELP">
-      <Text>Gain a Great Scientist. +50% Great Scientist points. Each Academy you build gives its city 50 Production.</Text>
+      <Text>Gain a Great Scientist. +25% Great Scientist points. Each Academy you build gives its city 50 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P53_NAME">
       <Text>Siamese Embassy</Text>
@@ -521,7 +521,7 @@
       <Text>The Victory Parade</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P59_HELP">
-      <Text>Capturing an enemy civilization’s original capital for the first time generates Tourism with every known major civilization: 150 for the first, 300 for the second and 500 for each after that. While at peace, each Great Work of Art or Artifact in your capital yields +2 Production.</Text>
+      <Text>Gain 60 Culture the first time you capture each enemy civilization’s original capital. Each Great Work of Art or Artifact in your capital yields +2 Production, even at war.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P60_NAME">
       <Text>City Grid</Text>
@@ -589,7 +589,7 @@
       <Text>活字生意</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S40_HELP">
-      <Text>獲得 20 文化值。每件文學巨作使所在城市 +5 金幣。</Text>
+      <Text>獲得 40 文化值。每件文學巨作使所在城市 +5 金幣。首都沒有文學巨作時 +2 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S41_NAME">
       <Text>滿堂彩</Text>
@@ -637,7 +637,7 @@
       <Text>保留節目</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S48_HELP">
-      <Text>音樂家公會 +2 文化值。己方城市每件音樂巨作、每名音樂家專家各 +2 文化值。每完成一次大音樂家的巡迴演出，首都再獲得 40 文化值。</Text>
+      <Text>須擁有音樂家公會。立即獲得 35 文化值。音樂家公會 +2 文化值。己方城市每件音樂巨作、每名音樂家專家各 +2 文化值。每完成一次大音樂家的巡迴演出，首都再獲得 40 文化值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S49_NAME">
       <Text>香料共和國</Text>
@@ -649,13 +649,13 @@
       <Text>燈塔實驗室</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S50_HELP">
-      <Text>須已有沿海城市。工作船改良的地塊 +1 科技值。燈塔 +1 科技值。</Text>
+      <Text>立即獲得 20 科技值。須已有沿海城市。工作船改良的地塊 +1 科技值。燈塔 +1 科技值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S51_NAME">
       <Text>港口夜市</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S51_HELP">
-      <Text>須已有沿海城市。沿海城市的市場額外 +1 糧食、+1 金幣。</Text>
+      <Text>立即獲得 35 金幣。須已有沿海城市。沿海城市的市場額外 +1 糧食、+1 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S52_NAME">
       <Text>路見不平</Text>
@@ -667,7 +667,7 @@
       <Text>出門靠朋友</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S53_HELP">
-      <Text>每份有效的友好宣言使雙方首都各 +3 金幣。</Text>
+      <Text>每份有效的友好宣言使雙方首都各 +2 金幣。每位持有者最多計 2 份，雙方均持有時同一份只計一次。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S54_NAME">
       <Text>常來坐坐</Text>
@@ -685,7 +685,7 @@
       <Text>蹭個座</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S56_HELP">
-      <Text>有在職專家的城市，其圖書館 +1 科技值。</Text>
+      <Text>有在職專家的城市，其圖書館 +2 科技值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S57_NAME">
       <Text>打鐵還需自身硬</Text>
@@ -715,7 +715,7 @@
       <Text>博物館奇妙夜</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G48_HELP">
-      <Text>博物館每放入一件文物，該城每回合 +2 旅遊業績；放滿兩件文物另 +2 幸福度。</Text>
+      <Text>須有收藏文物的博物館。立即獲得 40 文化值。博物館每放入一件文物，該城每回合 +2 旅遊業績；放滿兩件文物另 +2 幸福度。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G32_NAME">
       <Text>北境炊煙</Text>
@@ -745,7 +745,7 @@
       <Text>荷塘月色</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G36_HELP">
-      <Text>工人可修築荷蘭圩田。首城附近最多 2 格平坦草原變成沼澤並建好圩田，原有改良設施會被取代。圩田 +1 糧食、+1 金幣。</Text>
+      <Text>工人可修築荷蘭圩田。首城附近最多 1 格平坦草原變成沼澤並建好圩田，原有改良設施會被取代。圩田 +1 糧食、+1 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G37_NAME">
       <Text>山外有山</Text>
@@ -763,7 +763,7 @@
       <Text>向海借糧</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G40_HELP">
-      <Text>以阿茲特克水上庭園取代水磨坊，任何城市皆可建造。現有水磨坊一併轉換。</Text>
+      <Text>以阿茲特克水上庭園取代水磨坊，僅沿河或鄰湖城市可建造。現有水磨坊一併轉換。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G41_NAME">
       <Text>過路費拿來</Text>
@@ -805,7 +805,7 @@
       <Text>家家有本經</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G47_HELP">
-      <Text>有寺廟的城市，每 2 名多數宗教信徒 +1 科技值，每城最多 +10。</Text>
+      <Text>有寺廟的城市，每 2 名多數宗教信徒 +1 科技值，每城最多 +6。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G49_NAME">
       <Text>採風去</Text>
@@ -817,13 +817,13 @@
       <Text>兵也要放假</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G50_HELP">
-      <Text>有駐軍的城市 +2 當地幸福度，駐軍免維護費。採用「寡頭政治」或「軍人階層」時，這些城市另 +5 文化值。</Text>
+      <Text>有駐軍的城市 +1 當地幸福度，駐軍免維護費。採用「寡頭政治」或「軍人階層」時，這些城市另 +2 文化值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G51_NAME">
       <Text>珍妮開工</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G51_HELP">
-      <Text>工程師專家 +3 金幣。工坊額外提供 1 個工程師席位。</Text>
+      <Text>工程師專家 +3 金幣、+1 生產力。工坊額外提供 1 個工程師席位。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G52_NAME">
       <Text>兵貴神速</Text>
@@ -847,7 +847,7 @@
       <Text>新官上任</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G55_HELP">
-      <Text>選取時及每採用一項社會政策時，人口最少的 2 座城市各獲得 15 生產力、15 糧食。</Text>
+      <Text>選取時及每採用一項社會政策時，人口最少的 2 座城市各獲得 10 生產力、10 糧食。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G56_NAME">
       <Text>替天行道</Text>
@@ -871,7 +871,7 @@
       <Text>烽火連三月</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G59_HELP">
-      <Text>城市遠程攻擊力 +15%。城市受到攻擊後 3 回合內，每回合額外恢復 10 點生命，最近的另一座己方城市訓練軍事單位的生產力 +50%。</Text>
+      <Text>城市遠程攻擊力 +15%。城市受到攻擊後 3 回合內，每回合額外恢復 5 點生命，最近的另一座己方城市訓練軍事單位的生產力 +25%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G60_NAME">
       <Text>長夜有燈</Text>
@@ -895,13 +895,13 @@
       <Text>萬里長城永不倒</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P32_HELP">
-      <Text>其他玩家的陸軍在你的領土內每進入一格多消耗 1 點移動力（你已開放邊界者除外），研發炸藥後仍然有效。首都獲得免費城牆。你不能再建造長城，已投入的生產力退為等額金幣。首都獲得一支可攻擊兩次的複合弓兵（中古時代起改為諸葛弩）。擁有長城時不會出現。</Text>
+      <Text>即使其他文明已建造長城，你的首都仍可獲得長城。另獲得 1 支普通複合弓兵。已擁有長城時不會出現。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P33_NAME">
       <Text>如履平地</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P33_HELP">
-      <Text>陸軍進入丘陵不額外消耗移動力，丘陵上的道路和鐵路免維護費。鄰接山脈的城市，其工坊 +3 生產力。</Text>
+      <Text>陸軍進入丘陵不額外消耗移動力。丘陵上的道路與鐵路維護費減半。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P34_NAME">
       <Text>帝國包郵區</Text>
@@ -949,7 +949,7 @@
       <Text>水往高處流</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P41_HELP">
-      <Text>沿河或鄰接湖泊、綠洲的城市，其市中心與管轄的農場各 +1 生產力。首座符合條件的城市另外獲得 2 人口。</Text>
+      <Text>有淡水的農場 +1 生產力。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P42_NAME">
       <Text>紫禁之巔</Text>
@@ -979,25 +979,25 @@
       <Text>信者成團</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P46_HELP">
-      <Text>以信仰值購買單位或建築時，對每個已接觸的主要文明施加等同實付信仰值一半的旅遊業績。</Text>
+      <Text>以信仰值購買單位或建築時，對每個已接觸的主要文明施加等同實付信仰值一半的旅遊業績。另獲得等同實付信仰值 15% 的文化值，每回合最多 35 文化值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P47_NAME">
       <Text>舞臺是全世界</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P47_HELP">
-      <Text>獲得 3 名大音樂家。對其他所有文明的旅遊業績 +25%。己方巡迴演出對目標文明的旅遊業績 +50%，首都每件音樂巨作另 +2 旅遊業績。</Text>
+      <Text>獲得 大音樂家、大作家、大藝術家各 1 名。對其他所有文明的旅遊業績 +25%。己方巡迴演出對目標文明的旅遊業績 +50%，首都每件音樂巨作另 +2 旅遊業績。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P48_NAME">
       <Text>借展不還</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P48_HELP">
-      <Text>主題加成變為 6 倍。獲得 1 名大藝術家。</Text>
+      <Text>主題加成變為 6 倍。獲得 2 名大藝術家。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P49_NAME">
       <Text>洛陽紙貴</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P49_HELP">
-      <Text>獲得 1 名大作家。每創作一件文學巨作，向每個已接觸的主要文明各施加等同帝國上回合文化產出 250% 的旅遊業績。</Text>
+      <Text>獲得 1 名大作家。每創作一件文學巨作，獲得 30 文化值，並向每個已接觸的主要文明各施加等同帝國上回合文化產出 250% 的旅遊業績。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P50_NAME">
       <Text>考古盲盒</Text>
@@ -1009,7 +1009,7 @@
       <Text>巴比倫有高人</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P52_HELP">
-      <Text>獲得 1 名大科學家。大科學家點數 +50%。每建成一座學院，所在城市獲得 50 生產力。</Text>
+      <Text>獲得 1 名大科學家。大科學家點數 +25%。每建成一座學院，所在城市獲得 50 生產力。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P53_NAME">
       <Text>微笑之國</Text>
@@ -1051,7 +1051,7 @@
       <Text>以戰養展</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P59_HELP">
-      <Text>首次奪取各敵對主要文明的原始首都時，對每個已接觸的主要文明施加旅遊業績：第一座 150，第二座 300，之後每座 500。和平時，首都每件藝術巨作或文物 +2 生產力。</Text>
+      <Text>首次奪取各敵對主要文明的原始首都時，獲得 60 文化值。首都每件藝術巨作或文物 +2 生產力，戰時亦生效。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P60_NAME">
       <Text>城際電網</Text>

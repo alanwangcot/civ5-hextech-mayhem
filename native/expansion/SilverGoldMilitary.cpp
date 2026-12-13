@@ -172,7 +172,7 @@ namespace ChmSilverGold {
         Owned* signal=held(c.getOwner(),Signals);
         if(!signal || unit==NO_UNIT || !GC.getUnitInfo((UnitTypes)unit)->IsMilitaryProduction()) return 0;
         std::map<int,int>::const_iterator it=signal->cityCredits.find(c.GetID());
-        return it!=signal->cityCredits.end() && it->second>0?50:0;
+        return it!=signal->cityCredits.end() && it->second>0?25:0;
     }
     int CityAttack(const CvCity& c,int base) {return held(c.getOwner(),Signals)?base*115/100:base;}
     void CityHit(CvCity& c) {
@@ -201,7 +201,7 @@ namespace ChmSilverGold {
             signal->lastTurn=turn;
             for(std::map<int,int>::iterator f=signal->cityCredits.begin();f!=signal->cityCredits.end();) {
                 if(f->first<0) {
-                    CvCity* c=p.getCity(-1-f->first);if(c && c->getDamage()>0) c->changeDamage(-10);
+                    CvCity* c=p.getCity(-1-f->first);if(c && c->getDamage()>0) c->changeDamage(-5);
                 }
                 if(--f->second<=0) signal->cityCredits.erase(f++);else ++f;
             }
