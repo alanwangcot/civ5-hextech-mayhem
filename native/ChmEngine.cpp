@@ -486,15 +486,23 @@ int ChmEngine::historyUnit(int event) const
     return found==historyUnits_.end() ? NO_UNIT : found->second;
 }
 
+static int offerUnit(CvPlayer& player,int card,int stage)
+{
+    if(card==84 && stage>=0) return ChmUnits::ArmyTroop(player,stage);
+    if(card==75 && stage>=0) return ChmUnits::GateTroop(player,stage);
+    if(card==63) return ChmUnits::WorldInfantry(player);
+    return ChmUnits::Infantry(player);
+}
+
 void ChmEngine::recordOfferUnits(size_t first)
 {
     const std::vector<chm::Event>& events=draft_.history();
     for(size_t i=first; i<events.size(); ++i) {
         const chm::Event& e=events[i];
-        if(e.card!=40 && e.card!=49 && e.card!=63 && e.card!=75 && e.card!=79) continue;
+        if(e.card!=40 && e.card!=49 && e.card!=63 && e.card!=75 && e.card!=79 && e.card!=84) continue;
         CvPlayer& player=GET_PLAYER((PlayerTypes)e.player);
         const int stage=chm::stageOfRound((e.action==chm::DevGrant || e.action==chm::Bonus) ? e.round : draft_.powerRound(e.round));
-        const int type=e.card==75 ? ChmUnits::GateTroop(player,stage) : e.card==63 ? ChmUnits::WorldInfantry(player) : ChmUnits::Infantry(player);
+        const int type=offerUnit(player,e.card,stage);
         if(type!=NO_UNIT) historyUnits_[(int)i]=type;
     }
 }
@@ -940,7 +948,7 @@ int getInfantry(lua_State* L)
     if (!isMajor(seat)) return 0;
     CvPlayer& p=GET_PLAYER((PlayerTypes)seat);
     const int card=luaL_optint(L,2,0), stage=chm::stageOfRound(luaL_optint(L,3,1));
-    const int type=card==75 && stage>=0 ? ChmUnits::GateTroop(p,stage) : card==63 ? ChmUnits::WorldInfantry(p) : ChmUnits::Infantry(p);
+    const int type=offerUnit(p,card,stage);
     if (type==NO_UNIT) return 0;
     lua_pushstring(L,GC.getUnitInfo((UnitTypes)type)->GetType());
     return 1;

@@ -410,7 +410,8 @@ end
 current=84
 Game.ChmGetDraft=function() local hand=draft();hand.round=5;hand.locked=84;hand.slots[2].card=9;return hand end
 Controls.DraftTab.click()
-assert(groups.CHMCard.items[1].Help.text==CHMStrings.TXT_KEY_CHM_P24_HELP_R5)
+assert(groups.CHMCard.items[1].Help.text:find(mode=="ZH_HANT_HK" and "夥友騎兵" or "Companion Cavalry",1,true))
+assert(groups.CHMCard.items[1].Help.text:find("+20%",1,true))
 -- The chosen card keeps its bright label; the cards passed over step back.
 assert(groups.CHMCard.items[1].Choose.alpha==1 and groups.CHMCard.items[1].Shuffle.alpha==1)
 assert(groups.CHMCard.items[2].Choose.alpha<1 and groups.CHMCard.items[2].Shuffle.alpha<1)
@@ -420,7 +421,7 @@ do
     for _,id in ipairs(CHMAvailableCards) do
         local help=CHMStrings["TXT_KEY_CHM_"..CHMCardCatalog[id].code.."_HELP_R8"]
         -- G26 and the infantry cards show a per-player preview instead of the round text.
-        local preview={[40]=true,[49]=true,[56]=true,[63]=true,[75]=true,[79]=true}
+        local preview={[40]=true,[49]=true,[56]=true,[63]=true,[75]=true,[79]=true,[84]=true}
         if not preview[id] and help and #help>120 then current=id;break end
     end
     local key="TXT_KEY_CHM_"..CHMCardCatalog[current].code

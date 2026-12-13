@@ -98,6 +98,13 @@ namespace ChmUnits
 
     int Infantry(CvPlayer& player) { return strongestInfantry(player,false); }
     int WorldInfantry(CvPlayer& player) { return strongestInfantry(player,true); }
+    int ArmyTroop(CvPlayer& player,int stage)
+    {
+        if(stage<=2) return GC.getInfoTypeForString("UNIT_EGYPTIAN_WARCHARIOT");
+        if(stage<=5) return ChmEffects::CivilizationUnit(player,"UNITCLASS_HORSEMAN");
+        return GC.getInfoTypeForString("UNIT_MONGOLIAN_KESHIK");
+    }
+
     int GateTroop(CvPlayer& player,int stage)
     {
         const char* unitClass=stage<=1 ? "UNITCLASS_WARRIOR" : stage<=4 ? "UNITCLASS_SPEARMAN" :
@@ -170,7 +177,13 @@ namespace ChmUnits
         switch(item.card) {
         
         case Experience: item.charges=1; break;
-        case Army: ChmEffects::QueueType(player,GC.getInfoTypeForString("UNIT_MONGOLIAN_KHAN")); break;
+        case Army: {
+            ChmEffects::QueueType(player,GC.getInfoTypeForString("UNIT_MONGOLIAN_KHAN"));
+            const int troop=ArmyTroop(player,item.stage);
+            const int promotion=GC.getInfoTypeForString("PROMOTION_CHM_ARMY");
+            for(int i=0;i<value(item,"Troops");++i) ChmEffects::QueueType(player,troop,promotion);
+            break;
+        }
         case ThirdHit: case Glass: case Double: item.charges=value(item,"Units"); break;
         case Sword: item.charges=value(item,"Converts");ChmEffects::QueueClass(player,"UNITCLASS_ARCHER");break;
         case Revival: item.charges=value(item,"Charges");break;

@@ -11,7 +11,7 @@ local headers = InstanceManager:new("CHMPlayerHeader","HeaderRow",Controls.Rows)
 local targets = InstanceManager:new("CHMTargetCard","TargetRow",Controls.Rows)
 local tierKeys = {"SILVER", "GOLD", "PRISMATIC"}
 local stages = {"R1","R2","R3","R4","R5","R6","R7","R8"}
-local infantryCards = {[40]=true,[49]=true,[63]=true,[75]=true,[79]=true}
+local infantryCards = {[40]=true,[49]=true,[63]=true,[75]=true,[79]=true,[84]=true}
 local currentTab, actionCard, mapCard = "draft", nil, nil
 local openTargets, updateCurtain
 local overWorld=true

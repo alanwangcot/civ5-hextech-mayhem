@@ -214,7 +214,7 @@ static void civilizationUnitGifts() {
     pick(p,84,1);
     reload();
     auto waiting=GC.game.effects.PendingGrants(p.id,0,GC.game.engine.units());
-    assert(waiting.size()==2 && waiting[companion]==1 && waiting[khan]==1 && p.units.empty());
+    assert(waiting.size()==2 && waiting[companion]==3 && waiting[khan]==1 && p.units.empty());
     found(p,1,5);
     int horses=0,trained=0,generals=0;
     for(const auto& entry:p.units) {
@@ -226,7 +226,7 @@ static void civilizationUnitGifts() {
         }
     }
     reload();OnTurnStart(p);
-    assert(horses==1 && trained==0 && generals==1 && p.units.size()==2 && p.resources[type("RESOURCE_HORSE")]==2);
+    assert(horses==3 && trained==2 && generals==1 && p.units.size()==4 && p.resources[type("RESOURCE_HORSE")]==2);
 
     // A trainable Camel Archer fills the Knight slot. It must not leak to a different civilization.
     for(int scenario=0;scenario<3;++scenario) {
@@ -295,11 +295,18 @@ static void reviewedPrismaticUnits() {
     ChmUnits::OnUpgrade(*first,*melee);
     reload();
     assert(ChmUnits::ExtraMoves(*melee)==1 && ChmUnits::ExtraMoves(*bought)==0); // P03 moves only melee and gunpowder units.
-    for(int stage=0;stage<3;++stage) {
+    for(int round=3;round<=8;++round) {
         reset();stockArmy(p);
-        pick(p,84,stage);
+        pick(p,84,0,round);
+        const int troop=type(round==3 ? "UNIT_EGYPTIAN_WARCHARIOT" : round<=6 ? "UNIT_HORSEMAN" : "UNIT_MONGOLIAN_KESHIK");
         auto pending=GC.game.effects.PendingGrants(0,0,GC.game.engine.units());
-        assert(pending[type("UNIT_MONGOLIAN_KHAN")]==1 && pending.size()==1);
+        assert(pending.size()==2 && pending[type("UNIT_MONGOLIAN_KHAN")]==1 && pending[troop]==2);
+        reload();found(p,1,5);
+        assert(p.units.size()==3);
+        for(const auto& entry:p.units) {
+            const CvUnit& unit=entry.second;
+            assert(unit.isHasPromotion(type("PROMOTION_CHM_ARMY"))==(unit.type==troop));
+        }
     }
 }
 static void prismaticReviewMigration() {
@@ -323,19 +330,19 @@ static void prismaticReviewMigration() {
 static void armyBeforeFirstCity() {
     reset();
     CvPlayer& p=players[0];
-    const int infantry=stockArmy(p);
+    stockArmy(p);
     pick(p,84,0);
     std::map<int,int> waiting=GC.game.effects.PendingGrants(0,0,GC.game.engine.units());
-    const int khan=type("UNIT_MONGOLIAN_KHAN");
-    assert(waiting.size()==1 && waiting[khan]==1);
+    const int khan=type("UNIT_MONGOLIAN_KHAN"),chariot=type("UNIT_EGYPTIAN_WARCHARIOT");
+    assert(waiting.size()==2 && waiting[chariot]==2 && waiting[khan]==1);
     reload();
     found(p,1,5);
-    assert(p.units.size()==1 && p.units.at(1).type==khan);
+    assert(p.units.size()==3 && p.units.at(1).type==khan && p.units.at(2).type==chariot && p.units.at(3).type==chariot);
     assert(GC.game.effects.PendingGrants(0,0,GC.game.engine.units()).empty());
     reload();
     ChmUnits::OnTurn(p);
     OnTurnStart(p);
-    assert(p.units.size()==1);
+    assert(p.units.size()==3);
 }
 static void recruitsAndCombat() {
     reset();
@@ -477,13 +484,13 @@ static void transitAndCopy() {
     assert(Remaining(p, 75) == 2);
     size_t before = p.units.size();
     pick(p,84,1);
-    assert(!Use(p,84,1,0) && p.units.size()==before+1);
+    assert(!Use(p,84,1,0) && p.units.size()==before+3);
     int generals = 0, marked = 0;
     for (auto &v : p.units) {
         generals += v.second.type == type("UNIT_MONGOLIAN_KHAN");
         marked += v.second.isHasPromotion(type("PROMOTION_CHM_ARMY"));
     }
-    assert(generals == 1 && marked == 0 && Remaining(p, 84) == 0);
+    assert(generals == 1 && marked == 2 && Remaining(p, 84) == 0);
 }
 static void nuclear() {
     reset();

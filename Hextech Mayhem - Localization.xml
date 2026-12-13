@@ -1376,16 +1376,19 @@
       <Text>Spring Offensive</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_P24_PROMOTION">
+      <Text>+20% Combat Strength. Kept through upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_EARLY">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_MID">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_LATE">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_NAME">
       <Text>Metropolis</Text>
@@ -2390,22 +2393,22 @@
       <Text>Gain a Great Scientist and a Great Engineer in your capital.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_EARLY">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_EARLY">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_MID">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_MID">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_LATE">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_LATE">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
       <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
@@ -3885,16 +3888,19 @@
       <Text>Spring Offensive</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_P24_PROMOTION">
+      <Text>+20% Combat Strength. Kept through upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_EARLY">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_MID">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_LATE">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_NAME">
       <Text>Metropolis</Text>
@@ -4899,22 +4905,22 @@
       <Text>Gain a Great Scientist and a Great Engineer in your capital.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_EARLY">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_EARLY">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_MID">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_MID">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_LATE">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_LATE">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
       <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
@@ -6394,16 +6400,19 @@
       <Text>Spring Offensive</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_P24_PROMOTION">
+      <Text>+20% Combat Strength. Kept through upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_EARLY">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_MID">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_LATE">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_NAME">
       <Text>Metropolis</Text>
@@ -7408,22 +7417,22 @@
       <Text>Gain a Great Scientist and a Great Engineer in your capital.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_EARLY">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_EARLY">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_MID">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_MID">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_LATE">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_LATE">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
       <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
@@ -8903,16 +8912,19 @@
       <Text>Spring Offensive</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_P24_PROMOTION">
+      <Text>+20% Combat Strength. Kept through upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_EARLY">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_MID">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_LATE">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_NAME">
       <Text>Metropolis</Text>
@@ -9917,22 +9929,22 @@
       <Text>Gain a Great Scientist and a Great Engineer in your capital.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_EARLY">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_EARLY">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_MID">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_MID">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_LATE">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_LATE">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
       <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
@@ -11412,16 +11424,19 @@
       <Text>Spring Offensive</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_P24_PROMOTION">
+      <Text>+20% Combat Strength. Kept through upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_EARLY">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_MID">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_LATE">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_NAME">
       <Text>Metropolis</Text>
@@ -12426,22 +12441,22 @@
       <Text>Gain a Great Scientist and a Great Engineer in your capital.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_EARLY">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_EARLY">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_MID">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_MID">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_LATE">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_LATE">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
       <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
@@ -13921,16 +13936,19 @@
       <Text>Spring Offensive</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_P24_PROMOTION">
+      <Text>+20% Combat Strength. Kept through upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_EARLY">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_MID">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_LATE">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_NAME">
       <Text>Metropolis</Text>
@@ -14935,22 +14953,22 @@
       <Text>Gain a Great Scientist and a Great Engineer in your capital.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_EARLY">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_EARLY">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_MID">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_MID">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_LATE">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_LATE">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
       <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
@@ -16430,16 +16448,19 @@
       <Text>Spring Offensive</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_P24_PROMOTION">
+      <Text>+20% Combat Strength. Kept through upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_EARLY">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_MID">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_LATE">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_NAME">
       <Text>Metropolis</Text>
@@ -17444,22 +17465,22 @@
       <Text>Gain a Great Scientist and a Great Engineer in your capital.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_EARLY">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_EARLY">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_MID">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_MID">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_LATE">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_LATE">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
       <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
@@ -18939,16 +18960,19 @@
       <Text>Spring Offensive</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_P24_PROMOTION">
+      <Text>+20% Combat Strength. Kept through upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_EARLY">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_MID">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_LATE">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_NAME">
       <Text>Metropolis</Text>
@@ -19953,22 +19977,22 @@
       <Text>Gain a Great Scientist and a Great Engineer in your capital.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_EARLY">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_EARLY">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_MID">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_MID">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_LATE">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_LATE">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
       <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
@@ -21448,16 +21472,19 @@
       <Text>Spring Offensive</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_P24_PROMOTION">
+      <Text>+20% Combat Strength. Kept through upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_EARLY">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_MID">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_LATE">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_NAME">
       <Text>Metropolis</Text>
@@ -22462,22 +22489,22 @@
       <Text>Gain a Great Scientist and a Great Engineer in your capital.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_EARLY">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_EARLY">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_MID">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_MID">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_LATE">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_LATE">
-      <Text>Gain a Mongolian Khan. All future Great Generals you receive are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
       <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
@@ -23957,16 +23984,19 @@
       <Text>韓信點兵</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP">
-      <Text>立即獲得 1 位蒙古可汗。此後獲得的大將軍皆由可汗取代。</Text>
+      <Text>獲得 1 位蒙古可汗與 2 支埃及戰車。這兩支部隊戰鬥力 +20%，升級後保留。此後獲得的大將軍皆為可汗。</Text>
+    </Row>
+    <Row Tag="TXT_KEY_CHM_P24_PROMOTION">
+      <Text>戰鬥力 +20%，升級後保留。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_EARLY">
-      <Text>立即獲得 1 位蒙古可汗。此後獲得的大將軍皆由可汗取代。</Text>
+      <Text>獲得 1 位蒙古可汗與 2 支埃及戰車。這兩支部隊戰鬥力 +20%，升級後保留。此後獲得的大將軍皆為可汗。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_MID">
-      <Text>立即獲得 1 位蒙古可汗。此後獲得的大將軍皆由可汗取代。</Text>
+      <Text>獲得 1 位蒙古可汗與 2 支騎手（或本文明的替代兵種）。這兩支部隊戰鬥力 +20%，升級後保留。此後獲得的大將軍皆為可汗。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_LATE">
-      <Text>立即獲得 1 位蒙古可汗。此後獲得的大將軍皆由可汗取代。</Text>
+      <Text>獲得 1 位蒙古可汗與 2 支怯薛。這兩支部隊戰鬥力 +20%，升級後保留。此後獲得的大將軍皆為可汗。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_NAME">
       <Text>盛世人丁</Text>
@@ -24971,22 +25001,22 @@
       <Text>首都獲得一位大科學家和一位大工程師。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_EARLY">
-      <Text>立即獲得 1 位蒙古可汗。此後獲得的大將軍皆由可汗取代。</Text>
+      <Text>獲得 1 位蒙古可汗與 2 支{1_Unit}。這兩支部隊戰鬥力 +20%，升級後保留。此後獲得的大將軍皆為可汗。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_EARLY">
-      <Text>立即獲得 1 位蒙古可汗。此後獲得的大將軍皆由可汗取代。</Text>
+      <Text>獲得 1 位蒙古可汗與 2 支埃及戰車。這兩支部隊戰鬥力 +20%，升級後保留。此後獲得的大將軍皆為可汗。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_MID">
-      <Text>立即獲得 1 位蒙古可汗。此後獲得的大將軍皆由可汗取代。</Text>
+      <Text>獲得 1 位蒙古可汗與 2 支{1_Unit}。這兩支部隊戰鬥力 +20%，升級後保留。此後獲得的大將軍皆為可汗。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_MID">
-      <Text>立即獲得 1 位蒙古可汗。此後獲得的大將軍皆由可汗取代。</Text>
+      <Text>獲得 1 位蒙古可汗與 2 支騎手（或本文明的替代兵種）。這兩支部隊戰鬥力 +20%，升級後保留。此後獲得的大將軍皆為可汗。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_LATE">
-      <Text>立即獲得 1 位蒙古可汗。此後獲得的大將軍皆由可汗取代。</Text>
+      <Text>獲得 1 位蒙古可汗與 2 支{1_Unit}。這兩支部隊戰鬥力 +20%，升級後保留。此後獲得的大將軍皆為可汗。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_LATE">
-      <Text>立即獲得 1 位蒙古可汗。此後獲得的大將軍皆由可汗取代。</Text>
+      <Text>獲得 1 位蒙古可汗與 2 支怯薛。這兩支部隊戰鬥力 +20%，升級後保留。此後獲得的大將軍皆為可汗。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
       <Text>所有城市 +1 人口；人口最多的 2 座城市再 +1 人口，並免費獲得引水渠（已有則改為醫療實驗室）。</Text>

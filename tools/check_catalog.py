@@ -112,6 +112,8 @@ def check(stock):
                                       "WHERE StrategicViewType=? AND TileType='Improvement'",
                                       ("ART_DEF_IMPROVEMENT_" + landmark,)).fetchone()
             assert icon and (ROOT / "art/improvements" / icon[0]).is_file(), (landmark, icon)
+        assert stock_copy.execute("SELECT CombatPercent,LostWithUpgrade,CannotBeChosen FROM UnitPromotions "
+                                  "WHERE Type='PROMOTION_CHM_ARMY'").fetchall()==[(20,0,1)]
         assert stock_copy.execute("SELECT MovesChange,ExtraNavalMovement FROM UnitPromotions WHERE Type='PROMOTION_CHM_BLITZ_DELIVERY'").fetchall()==[(1,1)]
         assert stock_copy.execute("SELECT COUNT(*) FROM Unit_Builds WHERE UnitType='UNIT_WORKBOAT' AND BuildType='BUILD_FEITORIA'").fetchone()==(1,)
         # Some SDK lookups are shared across cards (e.g. strongest-trainable-unit selection).
