@@ -108,7 +108,7 @@ def write_ui_strings(directory):
             playtest = "playtest=true, " if card["playtest"] else ""
             lines.append(f'    [{card_id}] = {{code="{code}", tier={TIERS.index(card["Tier"])}, '
                          f'family={card["family"]}, texture="CHM_{card["sheet"]}.dds", cell={card["cell"]}, '
-                         f'{playtest}altName={alt_name}}},')
+                         f'{playtest}altName={alt_name}, roundMask={card["RoundMask"]}}},')
         ordered = sorted((card for card in cards if card["RoundMask"]), key=lambda c: (TIERS.index(c["Tier"]), c["CardID"]))
         lines.extend(["}", "CHMAvailableCards = {", "    " + ", ".join(str(card["CardID"]) for card in ordered)])
         (directory / f"CHM_{name}.lua").write_text("\n".join(lines + ["}", ""]), encoding="utf-8")

@@ -12,7 +12,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-SCREENS = ["draft-0", "draft-1", "draft-2", "reading-2", "owned", "ledger", "targets", "map"]
+SCREENS = ["draft-0", "draft-1", "draft-2", "reading-2", "owned", "ledger", "targets", "map", "developer", "categories"]
 
 
 def font_metrics(game, out):

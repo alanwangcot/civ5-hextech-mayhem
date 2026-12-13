@@ -297,6 +297,7 @@ local function makePlayer(id)
     local p={}
     function p:GetCivilizationType() return id end
     function p:IsAlive() return true end
+    function p:IsHuman() return true end
     function p:GetTeam() return id end
     function p:GetNumCities() return 1 end
     function p:GetCapitalCity() return city end
@@ -367,13 +368,17 @@ Game={GetGameSpeedType=function() return 2 end,GetActivePlayer=function() return
     ChmGetRemaining=function(_,card) return (card==4 or card==88) and 1 or 0 end,
     ChmGetUseRevision=function() return 0 end,
     ChmSubmitUse=function() return true end,ChmSubmitReroll=function() return true end,ChmSubmitPick=function() return true end,
-    ChmIsDeveloper=function() return false end,ChmGetDevGrants=function() return {} end,ChmDevGrant=function() return true end}
+    ChmIsDeveloper=function() return scenario=="developer" or scenario=="categories" end,ChmGetDevGrants=function() return {} end,ChmDevGrant=function() return true end}
 
 ---------------------------------------------------------------- run the scenario
 dofile("ui/CHMDraft.lua")
 Events.LoadScreenClose()
 if scenario:find("draft") and ContextPtr.update then ContextPtr.update(0);ContextPtr.update(3) end
 if scenario:find("reading") and ContextPtr.update then ContextPtr.update(0);ContextPtr.update(0.6) end
+if Game.ChmIsDeveloper() then
+    Controls.DevTab.click()
+    if scenario=="categories" then Controls.DevCategory.click() end
+end
 if scenario=="owned" then Controls.OwnedTab.click() end
 if scenario=="ledger" then Controls.LedgerTab.click() end
 if scenario=="targets" then Controls.OwnedTab.click();for _,entry in ipairs(Controls.Rows.dyn) do

@@ -56,9 +56,19 @@
       <Label ID="Caption" Anchor="C,C" Font="TwCenMT16" />
     </Button>
   </Instance>
+  <Instance Name="CHMDevCategory">
+    <Button ID="Pick" Anchor="L,T" Size="188,47" StateOffsetIncrement="0,0">
+      <Box Size="188,47" Color="23,46,52,255" />
+      <Box ID="Selected" Anchor="C,B" Size="178,2" Color="237,205,139,255" Hidden="1" />
+      <ShowOnMouseOver><Box Anchor="C,T" Size="178,2" Color="166,220,204,255" /></ShowOnMouseOver>
+      <Image ID="Icon" Anchor="L,C" Offset="7,0" Size="32,32" Texture="CHM_FamilyIcons.dds" />
+      <Label ID="Caption" Anchor="L,C" Offset="45,0" Font="TwCenMT16" WrapWidth="109" />
+      <Label ID="Count" Anchor="R,C" Offset="9,0" Font="TwCenMT16" Color0="177,215,198,255" />
+    </Button>
+  </Instance>
   <Instance Name="CHMDevCard">
-    <Button ID="Row" Size="770,49" StateOffsetIncrement="0,0">
-      <Box ID="Back" Size="770,49" Color="18,39,45,255" />
+    <Button ID="Row" Size="770,45" StateOffsetIncrement="0,0">
+      <Box ID="Back" Size="770,45" Color="18,39,45,255" />
       <Image Anchor="L,C" Offset="9,0" Size="32,32" ID="Icon" Texture="CHM_FamilyIcons.dds" />
       <Stack ID="Title" Anchor="L,C" Offset="51,0" StackGrowth="Bottom">
         <Label ID="Code" Font="TwCenMT16" />
@@ -184,20 +194,51 @@
         </Box>
         <Button ID="DevSeatNext" Anchor="R,C" Size="28,26"><Box Size="28,26" Color="27,52,57,255"/><Label Anchor="C,C" String="›" Font="TwCenMT22" /></Button>
       </Container>
-      <Container ID="DevToolbar" Anchor="C,T" Offset="0,69" Size="770,65" Hidden="1">
+      <Container ID="DevToolbar" Anchor="C,T" Offset="0,69" Size="770,94" Hidden="1">
         <Label ID="DevSearchLabel" Anchor="L,T" Offset="0,3" Font="TwCenMT18" />
-        <Box Anchor="L,T" Offset="63,0" Size="242,28" Color="11,28,33,255">
-          <Box Anchor="C,B" Size="238,1" Color="143,179,167,255" />
-          <EditBox ID="DevSearch" Anchor="L,C" Offset="7,0" Size="197,24" EditMode="1" CallOnChar="1" MaxLength="60" Font="TwCenMT18" />
-          <Button ID="DevClear" Anchor="R,C" Size="30,24"><Label Anchor="C,C" String="×" Font="TwCenMT20" /></Button>
+        <Box Anchor="L,T" Offset="63,0" Size="234,28" Color="11,28,33,255">
+          <Box Anchor="C,B" Size="230,1" Color="143,179,167,255" />
+          <EditBox ID="DevSearch" Anchor="L,C" Offset="7,0" Size="220,24" EditMode="1" CallOnChar="1" MaxLength="120" Font="TwCenMT18" />
         </Box>
-        <Label ID="DevTierLabel" Anchor="L,T" Offset="328,3" Font="TwCenMT18" />
+        <Button ID="DevClear" Anchor="L,T" Offset="300,0" Size="32,28" StateOffsetIncrement="0,0">
+          <Box Size="32,28" Color="36,69,71,255" />
+          <ShowOnMouseOver><Box Size="32,28" Color="59,97,92,255" /></ShowOnMouseOver>
+          <Label Anchor="C,C" String="×" Font="TwCenMT22" />
+        </Button>
+        <Label ID="DevTierLabel" Anchor="L,T" Offset="349,3" Font="TwCenMT18" />
         <Stack ID="DevTiers" Anchor="R,T" StackGrowth="Right" Padding="3" />
-        <Label ID="DevStageLabel" Anchor="L,T" Offset="0,39" Font="TwCenMT18" />
-        <Stack ID="DevStages" Anchor="L,T" Offset="63,36" StackGrowth="Right" Padding="3" />
-        <Button ID="DevPrev" Anchor="R,T" Offset="154,36" Size="40,28"><Box Size="40,28" Color="27,52,57,255"/><Label Anchor="C,C" String="‹" Font="TwCenMT22" /></Button>
-        <Label ID="DevPage" Anchor="R,T" Offset="52,39" Font="TwCenMT16" />
-        <Button ID="DevNext" Anchor="R,T" Offset="0,36" Size="40,28"><Box Size="40,28" Color="27,52,57,255"/><Label Anchor="C,C" String="›" Font="TwCenMT22" /></Button>
+        <Label ID="DevStageLabel" Anchor="L,T" Offset="0,36" Font="TwCenMT18" />
+        <Stack ID="DevStages" Anchor="L,T" Offset="63,33" StackGrowth="Right" Padding="3" />
+        <Button ID="DevPrev" Anchor="R,T" Offset="154,33" Size="40,28"><Box Size="40,28" Color="27,52,57,255"/><Label Anchor="C,C" String="‹" Font="TwCenMT22" /></Button>
+        <Label ID="DevPage" Anchor="R,T" Offset="52,36" Font="TwCenMT16" />
+        <Button ID="DevNext" Anchor="R,T" Offset="0,33" Size="40,28"><Box Size="40,28" Color="27,52,57,255"/><Label Anchor="C,C" String="›" Font="TwCenMT22" /></Button>
+        <Button ID="DevCategory" Anchor="L,T" Offset="0,66" Size="172,28" StateOffsetIncrement="0,0">
+          <Box Size="172,28" Color="27,52,57,255" />
+          <Box ID="DevCategoryOn" Anchor="C,B" Size="162,2" Color="237,205,139,255" Hidden="1" />
+          <ShowOnMouseOver><Box Anchor="C,T" Size="162,1" Color="166,220,204,255" /></ShowOnMouseOver>
+          <Label ID="DevCategoryName" Anchor="L,C" Offset="11,0" Font="TwCenMT16" TruncateWidth="136" />
+          <Label ID="DevCategoryArrow" Anchor="R,C" Offset="10,0" Font="TwCenMT20" />
+        </Button>
+        <Stack ID="DevOwnership" Anchor="L,T" Offset="182,66" StackGrowth="Right" Padding="3" />
+        <Stack ID="DevActivation" Anchor="L,T" Offset="377,66" StackGrowth="Right" Padding="3" />
+        <Button ID="DevRoundOnly" Anchor="L,T" Offset="572,66" Size="100,28" StateOffsetIncrement="0,0">
+          <Box Size="100,28" Color="27,52,57,255" />
+          <Box ID="DevRoundOn" Anchor="C,B" Size="90,2" Color="237,205,139,255" Hidden="1" />
+          <ShowOnMouseOver><Box Anchor="C,T" Size="90,1" Color="166,220,204,255" /></ShowOnMouseOver>
+          <Label ID="DevRoundLabel" Anchor="C,C" Font="TwCenMT16" />
+        </Button>
+        <Button ID="DevReset" Anchor="R,T" Offset="0,66" Size="88,28" StateOffsetIncrement="0,0">
+          <Box Size="88,28" Color="59,55,42,255" />
+          <ShowOnMouseOver><Box Size="88,28" Color="95,82,53,255" /></ShowOnMouseOver>
+          <Label ID="DevResetLabel" Anchor="C,C" Font="TwCenMT16" Color0="239,208,149,255" />
+        </Button>
+      </Container>
+      <Container ID="DevCategories" Anchor="C,T" Size="770,250" Hidden="1">
+        <Button ID="DevAllCategories" Anchor="L,T" Size="188,32" StateOffsetIncrement="0,0">
+          <Box Size="188,32" Color="36,69,71,255" />
+          <Label ID="DevAllLabel" Anchor="C,C" Font="TwCenMT16" />
+        </Button>
+        <Label ID="DevCategoryHint" Anchor="L,T" Offset="204,5" Font="TwCenMT16" Color0="177,215,198,255" />
       </Container>
       <Stack ID="Cards" Anchor="C,T" Offset="0,73" Size="808,432" StackGrowth="Right" Padding="18" />
       <Label ID="ActionHint" Anchor="C,T" Offset="0,69" Font="TwCenMT16" WrapWidth="782" Hidden="1" />

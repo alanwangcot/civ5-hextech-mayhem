@@ -19,6 +19,7 @@ local function control(id)
     function c:SetScrollValue(value) self.scroll=value end
     function c:SetSizeY(v) self.height=v end
     function c:SetOffsetY(v) self.offsetY=v end
+    function c:SetOffsetVal(x,y) self.offsetX,self.offsetY=x,y end
     function c:GetSizeY()
         local measured=measuredHeights[id]
         if type(measured)=="function" then return measured(self) end
@@ -927,10 +928,10 @@ for _,c in pairs(CHMCardCatalog) do if c.code=="S21" or c.code=="P45" then c.pla
 Controls.DevTab.click()
 assert(not Controls.DevToolbar:IsHidden() and #groups.CHMDevCard.items==6)
 -- The toolbar and rows sit below the introduction, also when it takes two lines.
-assert(Controls.DevToolbar.offsetY==69 and Controls.Scroll.offsetY==143)
+assert(Controls.DevToolbar.offsetY==69 and Controls.Scroll.offsetY==171)
 measuredHeights.Subhead=44
 Controls.DevTab.click();Controls.DevTab.click()
-assert(Controls.DevToolbar.offsetY==86 and Controls.Scroll.offsetY==160 and Controls.Scroll.height==318)
+assert(Controls.DevToolbar.offsetY==86 and Controls.Scroll.offsetY==188 and Controls.Scroll.height==298)
 measuredHeights.Subhead=nil
 Controls.DevTab.click();Controls.DevTab.click()
 assert(Controls.DevToolbar.offsetY==69)
@@ -979,9 +980,60 @@ search("  p28 ")
 byParent[Controls.DevStages].items[9].Filter.click()
 assert(firstDevCard().Effect.text==CHMStrings.TXT_KEY_CHM_P28_HELP_R8)
 Controls.DevClear.click()
+-- Match localized effect text, even when another language or power is displayed.
+search("HARBOR lighthouse")
+assert(firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_P143_NAME)
+search("港口 燈塔")
+assert(firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_P143_NAME)
+search("S04 starting") -- only the detailed tooltip mentions "starting this turn"
+assert(firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_S04_NAME)
+search("p24 +20% Chariots")
+assert(firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_P24_NAME)
+search("p24 +20% Keshiks")
+assert(firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_P24_NAME)
+byParent[Controls.DevStages].items[6].Filter.click()
+search(mode=="ZH_HANT_HK" and "夥友騎兵" or "Companion Cavalry")
+assert(firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_P24_NAME)
+byParent[Controls.DevStages].items[9].Filter.click()
+assert(#groups.CHMDevCard.items==0)
+search("spend to build")
+assert(firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_P26_NAME)
+search("g4 "..CHMStrings.TXT_KEY_CHM_G04_NAME)
+assert(firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_G04_NAME)
+search("s21")
+Controls.DevRoundOnly.click() -- S21 is outside the R8 pool.
+assert(#groups.CHMDevCard.items==0)
+search("p28")
+do
+    local actions=byParent[Controls.DevActivation].items
+    actions[2].Filter.click()
+    assert(#groups.CHMDevCard.items==0)
+    actions[1].Filter.click()
+    assert(#groups.CHMDevCard.items==1)
+    Controls.DevCategory.click()
+    assert(not Controls.DevCategories:IsHidden() and Controls.Scroll:IsHidden())
+    local family=CHMCardCatalog[88].family
+    local categories=byParent[Controls.DevCategories].items
+    assert(#categories==16 and categories[family+1].Count.text=="1" and categories[1].Count.text=="0")
+    categories[1].Pick.click()
+    assert(Controls.DevCategories:IsHidden() and #groups.CHMDevCard.items==0)
+    Controls.DevCategory.rclick()
+    assert(#groups.CHMDevCard.items==1)
+    Controls.DevCategory.click()
+    categories[family+1].Pick.click()
+    assert(Controls.DevCategoryName.text==CHMStrings["TXT_KEY_CHM_UI_F"..family])
+    Controls.DevClear.click()
+    assert(Controls.DevSearch.text=="" and not actions[1].Selected:IsHidden() and not Controls.DevRoundOn:IsHidden())
+    byParent[Controls.DevTiers].items[4].Filter.click()
+    Controls.DevCategory.click()
+    Controls.DevReset.click()
+    assert(Controls.DevCategories:IsHidden() and not Controls.Scroll:IsHidden())
+    assert(Controls.Header.text:find(tostring(#CHMAvailableCards),1,true) and Controls.DevPrev.disabled)
+    assert(not byParent[Controls.DevStages].items[9].Selected:IsHidden())
+end
 -- Typing away the last character clears the search.
 search("g")
-typeText("")
+search("")
 assert(Controls.DevSearch.text=="" and #groups.CHMDevCard.items==6)
 -- An input method can commit a word with Enter: the word is the new search, and the box keeps it.
 search("g")
@@ -995,14 +1047,29 @@ Controls.DevSearch.focus=false
 for _,committed in ipairs({true,false}) do
     Controls.DevSearch.text=""
     Controls.DevSearch.click("",Controls.DevSearch,committed)
+    ContextPtr.update(0.01)
     assert(Controls.DevSearch.text=="g4" and firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_G04_NAME)
 end
--- The box can also call back empty while it still reports focus. Emptied in one step from more
--- than one character, that is not typing, so the search stays.
+-- A transient empty callback can arrive just before a row takes focus.
 Controls.DevSearch.focus=true
-Controls.DevSearch.text=""
-Controls.DevSearch.click("",Controls.DevSearch,false)
+typeText("")
+Controls.DevSearch.focus=false
+ContextPtr.update(0.01)
 assert(Controls.DevSearch.text=="g4" and firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_G04_NAME)
+-- Select-all + delete, an empty IME commit and Escape all clear the query.
+search("g4")
+search("")
+assert(Controls.DevSearch.text=="" and #groups.CHMDevCard.items==6)
+search("燈塔")
+typeText("",true)
+ContextPtr.update(0.01)
+assert(Controls.DevSearch.text=="" and #groups.CHMDevCard.items==6)
+search("P143")
+assert(ContextPtr.input(KeyEvents.KeyDown,Keys.VK_ESCAPE))
+assert(Controls.DevSearch.text=="" and #groups.CHMDevCard.items==6 and not Controls.DevToolbar:IsHidden())
+search("g4")
+typeText("") -- The clear button also cancels a pending focus check.
+Controls.DevSearch.focus=false
 -- Rows that changed moments before a click may not be what was pressed: that click grants nothing.
 Controls.DevClear.click()
 firstDevCard().Row.click()
@@ -1051,6 +1118,19 @@ end
 grantsByPlayer[0][2]={player=0,card=88,round=1,tier=2}
 grantsByPlayer[1][1]={player=1,card=11,round=3,tier=0}
 search("p28")
+do
+    local owners=byParent[Controls.DevOwnership].items
+    owners[1].Filter.click()
+    assert(#groups.CHMDevCard.items==1)
+    Controls.DevSeatNext.click()
+    assert(#groups.CHMDevCard.items==0)
+    owners[2].Filter.click()
+    assert(#groups.CHMDevCard.items==1)
+    Controls.DevSeatPrev.click()
+    assert(#groups.CHMDevCard.items==0)
+    owners[2].Filter.click() -- repeated click removes the restriction
+    ContextPtr.update(0.5)
+end
 assert(firstDevCard().Grant.text==CHMStrings.TXT_KEY_CHM_UI_DEV_ACTION)
 firstDevCard().Row.click()
 assert(Controls.MapMode:IsHidden())
@@ -1127,4 +1207,4 @@ assert(Controls.DevSeat:IsHidden())
 assert(ContextPtr.input(KeyEvents.KeyUp,0x44) and not Controls.DevToolbar:IsHidden())
 assert(ContextPtr.input(KeyEvents.KeyUp,0x44) and Controls.Shade:IsHidden())
 assertSoundsDefined()
-print("Civ V Lua: active developer catalog, tiers, strength, matched network receipts, active effects and public ledger passed.")
+print("Civ V Lua: developer catalog, search, filters, strength, matched network receipts, active effects and public ledger passed.")

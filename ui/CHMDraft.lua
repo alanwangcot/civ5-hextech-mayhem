@@ -29,7 +29,7 @@ local loadScreenClosed=false
 local revealSounds={"AS2D_CHM_REVEAL_SILVER","AS2D_CHM_REVEAL_GOLD","AS2D_CHM_REVEAL_PRISMATIC"}
 local developer=Game.ChmIsDeveloper and Game.ChmIsDeveloper()
 -- seat is the major civ whose augments the developer panel changes.
-local dev={tier=0,stage=0,page=1,query="",text="",seat=-1,shown="",changedAt=-1,listTop=143}
+local dev={tier=0,stage=0,ownership=0,activation=0,page=1,query="",terms={},text="",seat=-1,shown="",changedAt=-1}
 -- Seconds of UI time, counted by the panel's per-frame update.
 local uiClock=0
 local devRows=developer and InstanceManager:new("CHMDevCard","Row",Controls.Rows)
@@ -37,6 +37,10 @@ local devRows=developer and InstanceManager:new("CHMDevCard","Row",Controls.Rows
 local tierColors={"[COLOR_BUILDING_TEXT]","[COLOR_SELECTED_TEXT]","[COLOR_PLAYER_PURPLE_TEXT]"}
 
 local language = string.upper(Locale.GetCurrentLanguage().Type)=="ZH_HANT_HK" and "zh_Hant_HK" or "en_US"
+if developer then
+    include(language=="en_US" and "CHM_TraditionalChinese" or "CHM_English")
+    dev.other=CHMStrings
+end
 include(language=="en_US" and "CHM_English" or "CHM_TraditionalChinese")
 local function tr(key, ...)
     if key:sub(1,12)=="TXT_KEY_CHM_" then
@@ -315,6 +319,7 @@ local function show(tab)
     if not Game.ChmGetDraft then return end
     leaveMap()
     currentTab, actionCard, unitFilter = tab, nil, nil
+    dev.choosing=false
     notice=nil
     Controls.WonderTracker:SetHide(#wonderRaces==0)
     Controls.Shade:SetHide(false)
@@ -999,12 +1004,12 @@ local function sendTest(command,card,round,seat)
     if not sent then pending=nil;notice=ui("REJECTED");draw() end
 end
 local function drawDeveloper()
-    Controls.Header:SetText(ui("DEV_PANEL"))
     Controls.Subhead:SetText(ui("DEV_INTRO"))
     -- The introduction can take two lines: the toolbar and the rows move down below it.
     local toolbarTop=math.max(69,42+Controls.Subhead:GetSizeY())
     Controls.DevToolbar:SetOffsetY(toolbarTop)
-    dev.listTop=toolbarTop+74
+    dev.listTop=toolbarTop+102
+    Controls.DevCategories:SetOffsetY(dev.listTop)
     local turns,powers=Game.ChmGetRoundTurns()
     local round,currentTurn=powerRound(turns,powers)
     local auto=ui("DEV_AUTO")
@@ -1017,15 +1022,45 @@ local function drawDeveloper()
     Controls.DevSeatName:SetToolTipString(seatLabel(seat)) -- a long name is cut short in the box
     local held={}
     for _,e in ipairs(ownedEvents(seat)) do held[e.card]=e end
-    local matches={}
+    for i,b in ipairs(dev.owners) do b.Selected:SetHide(dev.ownership~=i) end
+    for i,b in ipairs(dev.actions) do b.Selected:SetHide(dev.activation~=i) end
+    Controls.DevRoundLabel:SetText(ui("DEV_ROUND_POOL",round))
+    Controls.DevRoundOn:SetHide(not dev.roundOnly)
+    Controls.DevCategoryName:SetText(dev.family and ui("F"..dev.family) or ui("DEV_CATEGORIES"))
+    Controls.DevCategoryOn:SetHide(not dev.family and not dev.choosing)
+    Controls.DevCategoryArrow:SetText(dev.choosing and "‹" or "›")
+    Controls.DevCategories:SetHide(not dev.choosing)
+    Controls.Scroll:SetHide(dev.choosing)
+    local matches,counts={},{}
     for _,card in ipairs(CHMAvailableCards) do
         local entry=dev.index[card]
-        if (dev.tier==0 or dev.tier==CHMCardCatalog[card].tier+1) and
-           (entry.search:find(dev.query,1,true) or entry.short==dev.query) then
-            if entry.short==dev.query or cardCode(card):lower()==dev.query then
-                table.insert(matches,1,card)
-            else matches[#matches+1]=card end
+        local info=CHMCardCatalog[card]
+        local owned=held[card]
+        if (dev.tier==0 or dev.tier==info.tier+1) and
+           (dev.ownership==0 or dev.ownership==(owned and 1 or 2)) and
+           (dev.activation==0 or dev.activation==(active[card] and 1 or 2)) and
+           (not dev.roundOnly or math.floor(info.roundMask/2^(round-1))%2==1) and
+           dev.matches(card,entry,owned,round,seat) then
+            local family=info.family
+            counts[family]=(counts[family] or 0)+1
+            if not dev.family or family==dev.family then
+                if entry.short==dev.query or entry.code==dev.query or dev.names[dev.query]==card then
+                    table.insert(matches,1,card)
+                else matches[#matches+1]=card end
+            end
         end
+    end
+    Controls.Header:SetText(ui("DEV_PANEL").."  ·  "..ui(#matches==1 and "DEV_ONE" or "DEV_COUNT",#matches))
+    if dev.choosing then
+        for family,button in pairs(dev.categories) do
+            button.Count:SetText(tostring(counts[family] or 0))
+            button.Selected:SetHide(dev.family~=family)
+        end
+        dev.shown=nil
+        Controls.DevPrev:SetDisabled(true)
+        Controls.DevNext:SetDisabled(true)
+        Controls.DevPage:SetText("")
+        return
     end
     local pageSize=6
     local pages=math.max(1,math.ceil(#matches/pageSize))
@@ -1056,7 +1091,7 @@ local function drawDeveloper()
         local effect=offer(card,power,e and e.prize,seat,e and e.unit)
         if card==56 and not e then effect=ui("DEV_RANDOM_PRIZE") end
         row.Effect:SetText(withPlaytestNote(card,effect))
-        local height=math.max(49,row.Title:GetSizeY()+8,row.Effect:GetSizeY()+10)
+        local height=math.max(45,row.Title:GetSizeY()+4,row.Effect:GetSizeY()+6)
         row.Back:SetSizeY(height);row.Row:SetSizeY(height)
         -- Only your own seat can spend an augment, and only on your turn.
         local usable=e and seat==actor and manualAction(card) and Game.ChmCanAct()
@@ -1082,6 +1117,7 @@ draw=function()
     cards:ResetInstances();rows:ResetInstances();headers:ResetInstances();targets:ResetInstances()
     if developer then devRows:ResetInstances() end
     Controls.DevToolbar:SetHide(currentTab~="developer")
+    if currentTab~="developer" then Controls.DevCategories:SetHide(true) end
     if developer then Controls.DevSeat:SetHide(currentTab~="developer") end
     Controls.Cards:SetHide(currentTab~="draft")
     Controls.Scroll:SetHide(currentTab=="draft")
@@ -1114,7 +1150,7 @@ draw=function()
     if currentTab~="draft" then
         local top=currentTab=="developer" and dev.listTop or currentTab=="targets" and math.max(93,Controls.ActionHint:GetSizeY()+76) or 78
         Controls.Scroll:SetOffsetY(top)
-        Controls.Scroll:SetSizeY(478-top)
+        Controls.Scroll:SetSizeY((currentTab=="developer" and 486 or 478)-top)
         Controls.Rows:CalculateSize();Controls.Rows:ReprocessAnchoring();Controls.Scroll:CalculateInternalSize()
     end
     if pending then Controls.Status:SetText(ui("SENDING"))
@@ -1302,7 +1338,13 @@ if developer then
     Controls.DevTab:SetToolTipString(ui("DEV_TOGGLE"))
     Controls.DevTab:RegisterCallback(Mouse.eLClick,toggleDeveloper)
     Controls.DevSearchLabel:SetText(ui("DEV_SEARCH"))
-    Controls.DevSearch:SetToolTipString(ui("DEV_INTRO"))
+    Controls.DevSearch:SetToolTipString(ui("DEV_SEARCH_TIP"))
+    Controls.DevCategory:SetToolTipString(ui("DEV_CATEGORY_TIP"))
+    Controls.DevAllLabel:SetText(ui("DEV_CATEGORIES"))
+    Controls.DevCategoryHint:SetText(ui("DEV_CATEGORY_HINT"))
+    Controls.DevResetLabel:SetText(ui("DEV_RESET"))
+    Controls.DevReset:SetToolTipString(ui("DEV_RESET_TIP"))
+    Controls.DevRoundOnly:SetToolTipString(ui("DEV_ROUND_TIP"))
     Controls.DevClear:SetToolTipString(ui("DEV_CLEAR"))
     Controls.DevTierLabel:SetText(ui("DEV_TIER"))
     Controls.DevStageLabel:SetText(ui("DEV_STAGE"))
@@ -1311,12 +1353,13 @@ if developer then
         draw()
         Controls.Scroll:SetScrollValue(0)
     end
-    local function filters(parent,labels,field)
+    local function filters(parent,labels,field,tips)
         local manager=InstanceManager:new(field=="stage" and "CHMDevRoundFilter" or "CHMDevFilter","Filter",parent)
         local buttons={}
         for i,text in ipairs(labels) do
-            local value=i-1
+            local value=tips and i or i-1
             local button=manager:GetInstance()
+            if tips then button.Filter:SetToolTipString(ui(tips[i])) end
             buttons[i]=button
             if field=="stage" and i==1 then
                 -- Auto also shows the turn it follows, which needs a wider button.
@@ -1325,7 +1368,9 @@ if developer then
             end
             button.Caption:SetText(text)
             button.Filter:RegisterCallback(Mouse.eLClick,function()
-                dev[field]=value;dev.page=1;refreshCatalog()
+                dev[field]=tips and dev[field]==value and 0 or value
+                dev.page=1
+                refreshCatalog()
             end)
         end
         parent:CalculateSize()
@@ -1337,35 +1382,119 @@ if developer then
     for _,stage in ipairs(stages) do roundFilters[#roundFilters+1]=stage end
     dev.stages=filters(Controls.DevStages,roundFilters,"stage")
     dev.stages[1].Filter:SetToolTipString(ui("DEV_AUTO_TIP"))
-    dev.index={}
+    dev.owners=filters(Controls.DevOwnership,{ui("DEV_HELD"),ui("DEV_UNOWNED")},"ownership",{"DEV_OWNED_TIP","DEV_UNOWNED_TIP"})
+    dev.actions=filters(Controls.DevActivation,{ui("DEV_MANUAL"),ui("DEV_AUTOMATIC")},"activation",{"DEV_MANUAL_TIP","DEV_AUTOMATIC_TIP"})
+    Controls.DevRoundOnly:RegisterCallback(Mouse.eLClick,function()
+        dev.roundOnly=not dev.roundOnly
+        dev.page=1
+        refreshCatalog()
+    end)
+    local function chooseCategory(family)
+        if dev.family==family then family=nil end
+        dev.family,dev.choosing,dev.page=family,false,1
+        refreshCatalog()
+    end
+    Controls.DevCategory:RegisterCallback(Mouse.eLClick,function()
+        dev.choosing=not dev.choosing
+        refreshCatalog()
+    end)
+    local function allCategories() chooseCategory(nil) end
+    Controls.DevCategory:RegisterCallback(Mouse.eRClick,allCategories)
+    Controls.DevAllCategories:RegisterCallback(Mouse.eLClick,allCategories)
+    dev.categories={}
+    local categories=InstanceManager:new("CHMDevCategory","Pick",Controls.DevCategories)
+    for family=0,15 do
+        local button=categories:GetInstance()
+        dev.categories[family]=button
+        local x,y=family%4,math.floor(family/4)
+        button.Pick:SetOffsetVal(x*194,39+y*53)
+        button.Icon:SetTextureOffsetVal(x*32,y*32)
+        button.Caption:SetText(ui("F"..family))
+        button.Pick:RegisterCallback(Mouse.eLClick,function() chooseCategory(family) end)
+    end
+
+    -- Index each distinct localized effect only once, including variants at other powers.
+    local function normalize(text)
+        return text:lower():gsub("’","'"):gsub("%s+"," "):match("^%s*(.-)%s*$")
+    end
+    dev.index,dev.names={},{}
     for _,card in ipairs(CHMAvailableCards) do
         local code=cardCode(card):lower()
-        dev.index[card]={short=code:gsub("0(%d)$","%1"),
-                         search=(code.."\n"..name(card).."\n"..CHMCardCatalog[card].altName):lower()}
-    end
-    -- The box also calls back on Enter and when it loses focus, as when a result is clicked, and
-    -- can come back empty then, even while it still reports focus: refiltering at that moment
-    -- moved another augment under the click. An empty box keeps the search and gets its text back.
-    -- Typing empties the box only from a single character; the clear button empties it from
-    -- anything. Any other text, such as a word an input method commits, is the new search.
-    -- The box keeps its cursor through SetText. Text shorter than the cursor position crashes the
-    -- game on the next character typed, so only ClearString shortens it, as in stock screens.
-    Controls.DevSearch:RegisterCallback(function(_,_,committed)
-        local text=Controls.DevSearch:GetText()
-        if dev.restoring then return end
-        if text=="" and dev.text~="" and (committed or not Controls.DevSearch:HasFocus() or
-           not dev.text:match("^[%z\1-\127\194-\244][\128-\191]*$")) then
-            dev.restoring=true
-            Controls.DevSearch:ClearString();Controls.DevSearch:SetText(dev.text)
-            dev.restoring=false
-            return
+        local prefix=cardKey(card).."_"
+        local parts,seen={code},{}
+        local function add(text)
+            if text and not seen[text] then
+                seen[text]=true
+                parts[#parts+1]=normalize(text)
+            end
         end
+        for _,strings in ipairs({CHMStrings,dev.other}) do
+            local title=strings[prefix.."NAME"]
+            dev.names[normalize(title)]=card
+            add(title)
+            add(strings["TXT_KEY_CHM_UI_F"..CHMCardCatalog[card].family])
+            for _,stage in ipairs(stages) do
+                add(strings[prefix.."HELP_"..stage])
+                add(strings[prefix.."DETAIL_"..stage])
+            end
+            if card==56 then add(strings.TXT_KEY_CHM_UI_DEV_RANDOM_PRIZE) end
+        end
+        dev.index[card]={code=code,short=code:gsub("^([sgp])0(%d)$","%1%2"),search=table.concat(parts,"\n")}
+    end
+    dev.other=nil
+    function dev.matches(card,entry,owned,round,seat)
+        local preview
+        for _,term in ipairs(dev.terms) do
+            if term~=entry.short and not entry.search:find(term,1,true) then
+                if not infantryCards[card] and not (card==56 and owned) then return false end
+                preview=preview or normalize(offer(card,owned and owned.round or round,owned and owned.prize,seat,owned and owned.unit))
+                if not preview:find(term,1,true) then return false end
+            end
+        end
+        return true
+    end
+
+    local function setQuery(text)
         dev.text=text
-        local query=text:lower():match("^%s*(.-)%s*$")
-        if query~=dev.query then dev.query=query;dev.page=1;refreshCatalog() end
+        local query=normalize(text)
+        if query==dev.query then return end
+        dev.query,dev.terms,dev.page=query,{},1
+        for term in query:gmatch("%S+") do dev.terms[#dev.terms+1]=term end
+        refreshCatalog()
+    end
+    local box=Controls.DevSearch
+    local function writeSearch(text)
+        dev.writing=true
+        -- Reset the native cursor before SetText, including on an explicit clear.
+        box:ClearString()
+        box:SetText(text)
+        dev.writing=false
+    end
+    box:RegisterCallback(function()
+        if dev.writing then return end
+        local text=box:GetText()
+        -- Civ V can send a transient empty edit before focus moves to the clicked row.
+        -- Check the settled focus next frame instead of guessing from the old string length.
+        dev.pendingEmpty=text=="" and dev.text~=""
+        if not dev.pendingEmpty then setQuery(text) end
     end)
-    Controls.DevClear:RegisterCallback(Mouse.eLClick,function()
-        dev.text,dev.query,dev.page="","",1;Controls.DevSearch:ClearString();refreshCatalog()
+    function dev.finishEdit()
+        dev.pendingEmpty=false
+        local text=box:GetText()
+        if text=="" and not box:HasFocus() then writeSearch(dev.text)
+        else setQuery(text) end
+    end
+    function dev.clearSearch()
+        dev.pendingEmpty=false
+        dev.text,dev.query,dev.terms,dev.page="","",{},1
+        writeSearch("")
+        refreshCatalog()
+    end
+    Controls.DevClear:RegisterCallback(Mouse.eLClick,dev.clearSearch)
+    Controls.DevReset:RegisterCallback(Mouse.eLClick,function()
+        dev.tier,dev.ownership,dev.activation=0,0,0
+        dev.family,dev.choosing,dev.roundOnly=nil,false,false
+        dev.clearSearch()
     end)
     Controls.DevPrev:RegisterCallback(Mouse.eLClick,function()
         dev.page=math.max(1,dev.page-1);refreshCatalog()
@@ -1375,7 +1504,7 @@ if developer then
     local function cycleSeat(step)
         local seats,current=testSeats(),testSeat()
         for i,id in ipairs(seats) do
-            if id==current then dev.seat=seats[(i-1+step)%#seats+1];break end
+            if id==current then dev.seat=seats[(i-1+step)%#seats+1];dev.page=1;break end
         end
         refreshCatalog()
     end
@@ -1412,7 +1541,9 @@ ContextPtr:SetInputHandler(function(msg,key)
     if msg==KeyEvents.KeyDown and key==Keys.VK_ESCAPE then
         if mapCard then cancelMap();return true end
         if Controls.Shade:IsHidden() then return false end
-        if currentTab=="targets" and confirmRemoval then confirmRemoval=nil;draw()
+        if currentTab=="developer" and dev.choosing then dev.choosing=false;draw()
+        elseif currentTab=="developer" and dev.text~="" and Controls.DevSearch:HasFocus() then dev.clearSearch()
+        elseif currentTab=="targets" and confirmRemoval then confirmRemoval=nil;draw()
         elseif currentTab=="targets" then show("owned")
         else hide() end
         return true
@@ -1500,6 +1631,7 @@ GameEvents.ChmPickRequired.Add(function(id)
 end)
 ContextPtr:SetUpdate(function(delta)
     uiClock=uiClock+delta
+    if dev.pendingEmpty then dev.finishEdit() end
     if next(popups) then popups={} end
     stepDraftLocks(delta)
 end)
