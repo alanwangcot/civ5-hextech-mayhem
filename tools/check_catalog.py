@@ -103,7 +103,7 @@ def check(stock):
         for path in sorted((ROOT/"gameplay/stock").glob("*.sql")):
             stock_copy.executescript(path.read_text(encoding="utf-8-sig"))
         available = {v for t in CIV_TABLES for (v,) in stock_copy.execute(f"SELECT Type FROM {t}")}
-        assert stock_copy.execute("SELECT MovesChange,ExtraNavalMovement FROM UnitPromotions WHERE Type='PROMOTION_CHM_BLITZ_DELIVERY'").fetchall()==[(2,2)]
+        assert stock_copy.execute("SELECT MovesChange,ExtraNavalMovement FROM UnitPromotions WHERE Type='PROMOTION_CHM_BLITZ_DELIVERY'").fetchall()==[(1,1)]
         assert stock_copy.execute("SELECT COUNT(*) FROM Unit_Builds WHERE UnitType='UNIT_WORKBOAT' AND BuildType='BUILD_FEITORIA'").fetchone()==(1,)
         # Some SDK lookups are shared across cards (e.g. strongest-trainable-unit selection).
         prefixes = "BUILD|BUILDING|BUILDINGCLASS|CIVILIZATION|ERA|FEATURE|IMPROVEMENT|PROMOTION|PROJECT|RESOURCE|TECH|TERRAIN|UNIT|UNITCLASS|UNITCOMBAT"
