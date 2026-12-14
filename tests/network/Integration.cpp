@@ -1240,38 +1240,44 @@ static void computerEmpireNeeds() {
     game.init(72);
     start(game,0);
     const chm::Draft& draft=game.chm.draft();
-    const ChmDraftAI opening(p,draft);
-    check(opening.score(717)>opening.score(703) && opening.score(703)>opening.score(718),
+    const ChmDraftAI opening(p,draft,1);
+    const ChmDraftAI middle(p,draft,4),late(p,draft,8);
+    check(middle.score(717)>middle.score(703) && middle.score(703)>middle.score(718),
           "production cards with the same leader flavor have different intrinsic values");
     check(opening.score(21)>opening.score(305),"repeated gold beats a small sale refund");
+    check(opening.score(65)>middle.score(65) && middle.score(65)>late.score(65),
+          "a wonder production bonus has more time to pay back early");
+    check(ChmDraftAI(p,draft,2).score(717)<middle.score(717) && middle.score(717)<late.score(717),
+          "Built Different immediately counts more past picks late");
+    check(opening.score(37)==late.score(37),"unrelated cards retain their normal priorities");
     const int culture=opening.score(37),science=opening.score(513);
     p.flavors.active=GC.getInfoTypeForString("FLAVOR_PRODUCTION");
-    check(ChmDraftAI(p,draft).score(513)>science,"library production counts as a secondary priority");
+    check(ChmDraftAI(p,draft,1).score(513)>science,"library production counts as a secondary priority");
     p.flavors.active=-1;
     CvPlot& tile=*plotXYWithRangeCheck(0,0,1,0,3);
     tile.feature=GC.getInfoTypeForString("FEATURE_FOREST");
     tile.revealed=false;
-    check(ChmDraftAI(p,draft).score(48)==opening.score(48),"unknown forest does not bias draft");
+    check(ChmDraftAI(p,draft,1).score(48)==opening.score(48),"unknown forest does not bias draft");
     tile.revealed=true;tile.owner=1;
-    check(ChmDraftAI(p,draft).score(48)==opening.score(48),"foreign forest does not bias draft");
+    check(ChmDraftAI(p,draft,1).score(48)==opening.score(48),"foreign forest does not bias draft");
     tile.owner=NO_PLAYER;
-    check(ChmDraftAI(p,draft).score(48)>opening.score(48),"settler considers revealed forest before first city");
+    check(ChmDraftAI(p,draft,1).score(48)>opening.score(48),"settler considers revealed forest before first city");
     tile=CvPlot();
     p.cities.resize(3);
     tile.hills=true;tile.owner=0;tile.improvement=GC.getInfoTypeForString("IMPROVEMENT_MINE");
-    const ChmDraftAI settled(p,draft);
+    const ChmDraftAI settled(p,draft,4);
     check(settled.score(513)>science && settled.score(42)>opening.score(42),"wide empire and developed mine change priorities");
     p.cities.resize(1);
-    check(ChmDraftAI(p,draft).score(42)==settled.score(42),"overlapping radii only count each mine once");
+    check(ChmDraftAI(p,draft,4).score(42)==settled.score(42),"overlapping radii only count each mine once");
     tile=CvPlot();
     p.treasury.income=-4;p.happiness=-3;
-    const ChmDraftAI crisis(p,draft);
+    const ChmDraftAI crisis(p,draft,4);
     check(crisis.score(21)>opening.score(21) && crisis.score(9)>opening.score(9) &&
           crisis.score(51)<opening.score(51),"deficit and unhappiness favor relief over expansion");
     p.treasury.income=0;p.happiness=0;
     game.onlyCard=72;
-    check(game.chm.bonus(p,2,1) && ChmDraftAI(p,draft).score(37)>culture,"longer Golden Ages raise value of starting one");
-    check(game.chm.removeCard(p,72,1) && ChmDraftAI(p,draft).score(37)==culture,"lost card stops contributing to synergy");
+    check(game.chm.bonus(p,2,1) && ChmDraftAI(p,draft,1).score(37)>culture,"longer Golden Ages raise value of starting one");
+    check(game.chm.removeCard(p,72,1) && ChmDraftAI(p,draft,1).score(37)==culture,"lost card stops contributing to synergy");
 
     // Seed 14 has Poets of the Grove as its fourth candidate. Only terrain changes.
     CvGame forest;
@@ -1331,20 +1337,28 @@ static void strategicComputerDraft() {
     game.active=1;
     deliver(game,submit(game,ChmLua::submitPick,1,1,seat(game,1).revision));
     const FDataStream humanPicked=save(game);
-    int winners[7];
-    for(int i=0;i<7;++i) {
+    // A particular pair of seeds can agree when the card weights change.
+    // Replay a fixed range twice to test both variation and reproducibility.
+    const int samples=16;
+    int winners[4+2*samples];
+    bool varied=false;
+    for(int i=0;i<4+2*samples;++i) {
         game.networkGame=i<2;
         game.newSeed=i==1 || i>=4;
         rejoin(game,humanPicked);
-        game.jonRand.init(2027+i%2);
+        game.jonRand.init(2027+(i<4 ? i%2 : (i-4)%samples));
         game.chm.finishLoadedMigration();
         game.chm.closeTurn(game);
         winners[i]=seat(game,0).locked;
+        if(i>=4+samples) {
+            check(winners[i]==winners[i-samples],"same new seed reproduces the same pick");
+            if(winners[i]!=winners[4]) varied=true;
+        }
         check(seat(game,0).seen==seat(*peer,0).seen && seat(game,1).locked,"variation leaves all offers and locked choices intact");
     }
     check(winners[0]==winners[1],"multiplayer ignores the vanilla RNG and new seed option");
     check(winners[2]==winners[3] && winners[2]==winners[0],"ordinary solo replay uses the saved seat stream");
-    check(winners[4]!=winners[5] && winners[4]==winners[6],"new single-player seed varies a close pick reproducibly");
+    check(varied,"new single-player seed can vary a close pick");
     game.networkGame=true;game.newSeed=false;
     rejoin(game,pending);
     game.onlyCard=37;

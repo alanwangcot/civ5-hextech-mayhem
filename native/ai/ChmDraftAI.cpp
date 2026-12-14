@@ -7,8 +7,9 @@
 #include <algorithm>
 #include <cstring>
 
-ChmDraftAI::ChmDraftAI(CvPlayer& p,const chm::Draft& d)
-    : player(p),draft(d),war(GET_TEAM(p.getTeam()).getAtWarCount(true)>0),
+ChmDraftAI::ChmDraftAI(CvPlayer& p,const chm::Draft& d,int offerRound)
+    : player(p),draft(d),round(d.powerRound(offerRound)),
+      war(GET_TEAM(p.getTeam()).getAtWarCount(true)>0),
       deficit(p.GetTreasury()->CalculateBaseNetGoldTimes100()<0),
       unhappy(p.IsEmpireUnhappy()),coastal(false),cities(p.getNumCities()),
       woods(0),wildWoods(0),jungle(0),rivers(0),hills(0),mines(0),pastures(0),
@@ -131,10 +132,33 @@ static int baseValue(int card)
     }
 }
 
+int ChmDraftAI::timing(int card) const
+{
+    // Use the hand's award round, including deferred picks and six-round saves.
+    // Keep the swing smaller than a synergy or an active emergency.
+    const int early=round<=4 ? 5-round : 4-round;
+    switch(card) {
+    // Expansion, first improvements and wonder races need time to pay back.
+    case 31: case 51: case 52: case 65: case 73: case 271: case 295:
+    case 320: case 484: case 497: case 499: case 712: case 735:
+        return early;
+    // Flat early yields and fixed windfalls become small relative to an empire.
+    case 6: case 12: case 33: case 270: case 276: case 290:
+    case 305: case 307: case 530: case 722:
+        return early;
+    // Expensive upgrades, established specialists, catch-up buildings and
+    // immediate rewards based on past picks or completed policy trees.
+    case 59: case 83: case 316: case 525: case 528: case 690: case 717:
+    case 718: case 723: case 727:
+        return -early;
+    default: return 0;
+    }
+}
+
 int ChmDraftAI::score(int card) const
 {
     const char* focus=chm::aiFlavor(card);
-    int value=baseValue(card)+priority(focus)+terrain(card)+synergy(card);
+    int value=baseValue(card)+timing(card)+priority(focus)+terrain(card)+synergy(card);
     if(war && (!std::strcmp(focus,"FLAVOR_OFFENSE") || !std::strcmp(focus,"FLAVOR_DEFENSE") ||
                !std::strcmp(focus,"FLAVOR_CITY_DEFENSE") || !std::strcmp(focus,"FLAVOR_RANGED") ||
                !std::strcmp(focus,"FLAVOR_MILITARY_TRAINING"))) value+=9;

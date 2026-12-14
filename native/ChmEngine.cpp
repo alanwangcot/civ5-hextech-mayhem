@@ -403,7 +403,7 @@ void ChmEngine::closeTurn(CvGame& game)
             seed+=game.getJonRand().getSeed();
         CvRandom variation(false);
         variation.init(seed);
-        const ChmDraftAI strategy(owner,draft_);
+        const ChmDraftAI strategy(owner,draft_,seat->round);
 
         // Keep the best option in its slot and compare each new card against
         // it. A tie keeps the earlier draw. All six count as seen, and none
