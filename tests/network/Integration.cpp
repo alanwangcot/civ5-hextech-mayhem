@@ -1241,6 +1241,9 @@ static void computerEmpireNeeds() {
     start(game,0);
     const chm::Draft& draft=game.chm.draft();
     const ChmDraftAI opening(p,draft);
+    check(opening.score(717)>opening.score(703) && opening.score(703)>opening.score(718),
+          "production cards with the same leader flavor have different intrinsic values");
+    check(opening.score(21)>opening.score(305),"repeated gold beats a small sale refund");
     const int culture=opening.score(37),science=opening.score(513);
     p.flavors.active=GC.getInfoTypeForString("FLAVOR_PRODUCTION");
     check(ChmDraftAI(p,draft).score(513)>science,"library production counts as a secondary priority");

@@ -107,10 +107,34 @@ int ChmDraftAI::synergy(int card) const
     return 0;
 }
 
+// Relative value within a tier. A typical three-point leader preference is
+// worth nine points, so it can still outweigh most of these differences.
+static int baseValue(int card)
+{
+    switch(card) {
+    case 717: return 10; // Built Different counts past and future regular picks.
+    // Broad production, research or policy engines, even off strategy.
+    case 480: case 485: case 500: case 690: case 703: case 713: case 727:
+        return 7;
+    // Reliable tempo, empire-wide yields or decisive combat abilities.
+    case 6: case 33: case 41: case 45: case 51: case 57: case 72: case 76:
+    case 83: case 139: case 144: case 276: case 284: case 290: case 316:
+    case 483: case 489: case 490: case 521: case 528: case 530: case 675:
+    case 689: case 696: case 700: case 704: case 715: case 723: case 737:
+        return 4;
+    // Modest returns or a trigger the AI rarely controls.
+    case 42: case 286: case 292: case 296: case 304: case 305: case 307:
+    case 325: case 535: case 536: case 537: case 682:
+        return -5;
+    case 323: case 327: return -9; // Embassy maps, fallout cleanup.
+    default: return 0;
+    }
+}
+
 int ChmDraftAI::score(int card) const
 {
     const char* focus=chm::aiFlavor(card);
-    int value=priority(focus)+terrain(card)+synergy(card);
+    int value=baseValue(card)+priority(focus)+terrain(card)+synergy(card);
     if(war && (!std::strcmp(focus,"FLAVOR_OFFENSE") || !std::strcmp(focus,"FLAVOR_DEFENSE") ||
                !std::strcmp(focus,"FLAVOR_CITY_DEFENSE") || !std::strcmp(focus,"FLAVOR_RANGED") ||
                !std::strcmp(focus,"FLAVOR_MILITARY_TRAINING"))) value+=9;
