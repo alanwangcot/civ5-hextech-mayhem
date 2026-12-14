@@ -11,7 +11,8 @@ enum { LastCardID = ChmPoolCatalog::LastID, RoundCount = 8 };
 enum Action { Deal, Reroll, Pick, Auto, PublicPrize, DropWarning, GiftSent, GiftAccepted, GiftDeclined, DevGrant, ReplacedOffer, Bonus, Lost };
 enum AutoCause { Unspecified, AIControlled, ForcedEnd };
 int tierOf(int card);
-bool allowedForAI(int card);
+const char* aiFlavor(int card);
+inline bool allowedForAI(int card) { return aiFlavor(card) != 0; }
 int stageOfRound(int round);
 int atGameSpeed(int quick, int researchPercent);
 bool developerBuild();

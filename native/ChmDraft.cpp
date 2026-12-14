@@ -75,39 +75,70 @@ int countRounds(int mask) {
 }
 }
 
-// Opt in permanent computer seats. A newly added card needs a code review before
-// the AI can draw it. Normal round, ownership and map filters still apply.
-bool allowedForAI(int card) {
+// An AI offer must work without a human targeting it. Assigning its BNW
+// leader flavor also opts it into the computer's draft and bonus pools.
+const char* aiFlavor(int card) {
     switch (card) {
-    // Silver: city yields, automatic rewards and ordinary unit bonuses.
-    case 6: case 9: case 12: case 13: case 14: case 21:
-    case 92: case 93: case 98: case 99: case 100: case 101:
-    case 102: case 104: case 118: case 121:
-    case 270: case 271: case 272: case 273: case 274: case 276:
-    case 277: case 278: case 281: case 283: case 284: case 286:
-    case 288: case 289: case 290: case 291: case 292: case 294:
-    case 295: case 296: case 299: case 300: case 303: case 304:
-    case 305: case 307: case 308: case 309: case 310: case 311:
-    case 313: case 316: case 317: case 319: case 320: case 323: case 324: case 325: case 326: case 327: case 504:
-    // Gold: normal production, purchases, trade, training and combat.
-    case 16: case 31: case 33: case 35: case 37: case 41:
-    case 42: case 44: case 45: case 48: case 51: case 52:
-    case 55: case 57: case 59: case 60: case 123: case 137:
-    case 143: case 146: case 149: case 479: case 480: case 483:
-    case 484: case 488: case 490: case 491: case 494: case 496:
-    case 497: case 500: case 505: case 517: case 521: case 528:
-    case 530: case 531: case 533: case 534: case 535: case 536: case 537: case 710: case 730: case 732:
-    // Prismatic: automatic effects, including unit grants queued until settlement.
-    case 65: case 72: case 73: case 81: case 83: case 156:
-    case 665: case 672: case 675: case 676: case 678: case 680:
-    case 682: case 684: case 685: case 687: case 690: case 691:
-    case 692: case 693: case 694: case 695: case 696: case 698:
-    case 700: case 703: case 705: case 706: case 707: case 711:
-    case 712: case 713: case 714: case 715: case 717: case 718:
-    case 720: case 725: case 729: case 734:
-        return true;
+    case 35: case 283: case 324: case 488: case 489: case 536: case 672: case 673:
+    case 676: case 716: case 720: case 731:
+        return "FLAVOR_OFFENSE";
+    case 45: case 104: case 281: case 311: case 483: case 490: case 492: case 678:
+    case 680: case 684: case 738:
+        return "FLAVOR_DEFENSE";
+    case 139: case 148: case 309: case 317: case 504: case 505: case 527: case 677:
+        return "FLAVOR_CITY_DEFENSE";
+    case 44: case 59: case 118: case 278: case 286: case 288: case 491: case 503:
+    case 679: case 681: case 698: case 707: case 714: case 726:
+        return "FLAVOR_MILITARY_TRAINING";
+    case 57: case 76: case 284: case 306: case 520: case 521: case 675:
+        return "FLAVOR_RANGED";
+    case 146: case 325:
+        return "FLAVOR_NAVAL";
+    case 121: case 722:
+        return "FLAVOR_RECON";
+    case 51: case 271: case 274: case 295: case 299: case 304: case 320: case 497:
+    case 683: case 693: case 701:
+        return "FLAVOR_EXPANSION";
+    case 14: case 33: case 55: case 92: case 93: case 123: case 144: case 270:
+    case 277: case 292: case 300: case 534: case 700: case 704: case 705: case 710:
+    case 733:
+        return "FLAVOR_GROWTH";
+    case 16: case 31: case 73: case 327: case 484: case 531: case 694: case 712:
+        return "FLAVOR_TILE_IMPROVEMENT";
+    case 319: case 494: case 695:
+        return "FLAVOR_INFRASTRUCTURE";
+    case 81: case 276: case 480: case 525: case 703: case 715: case 717: case 718:
+    case 732: case 734:
+        return "FLAVOR_PRODUCTION";
+    case 13: case 21: case 41: case 42: case 86: case 272: case 273: case 289:
+    case 291: case 305: case 307: case 479: case 496: case 535: case 682: case 687:
+    case 692: case 711:
+        return "FLAVOR_GOLD";
+    case 12: case 60: case 137: case 143: case 149: case 290: case 316: case 485:
+    case 512: case 513: case 528: case 533: case 689: case 691: case 696: case 727:
+        return "FLAVOR_SCIENCE";
+    case 6: case 37: case 48: case 72: case 101: case 102: case 294: case 303:
+    case 308: case 310: case 313: case 517: case 665: case 685: case 690: case 708:
+    case 729: case 737:
+        return "FLAVOR_CULTURE";
+    case 9: case 100: case 697: case 706:
+        return "FLAVOR_HAPPINESS";
+    case 83: case 500: case 723:
+        return "FLAVOR_GREAT_PEOPLE";
+    case 52: case 65: case 499: case 713: case 735:
+        return "FLAVOR_WONDER";
+    case 98: case 99: case 326:
+        return "FLAVOR_RELIGION";
+    case 323: case 537:
+        return "FLAVOR_DIPLOMACY";
+    case 530:
+        return "FLAVOR_ESPIONAGE";
+    case 296: case 724:
+        return "FLAVOR_I_LAND_TRADE_ROUTE";
+    case 156: case 730:
+        return "FLAVOR_I_SEA_TRADE_ROUTE";
     default:
-        return false;
+        return 0;
     }
 }
 

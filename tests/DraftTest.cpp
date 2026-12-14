@@ -581,13 +581,14 @@ static void computerCardPool() {
             return TestRules::randomBelow(player,limit);
         }
         bool eligible(int player,int card) const {
-            // Conservatively remove all three native-civilization exclusions at
-            // once, along with the jungle-tech and coastal offers on the AI list.
-            if(player==1 && (card==57 || card==72 || card==73 || card==143 || card==146 || card==156)) return false;
+            // Exclude conditional terrain, civilization, religion and spy offers together.
+            if(player==1 && (card==57 || card==72 || card==73 || card==92 || card==93 ||
+               card==123 || card==143 || card==146 || card==149 || card==156 || card==326 ||
+               card==530 || card==531)) return false;
             return (player!=1 || chm::allowedForAI(card)) && TestRules::eligible(player,card);
         }
     };
-    const int excluded[]={34,69,77,88,266,267,268,475,482,486,498,664,666,667,670,686};
+    const int excluded[]={34,69,77,88,266,267,268,475,482,486,498,664,666,667,670,686,725};
     for(size_t i=0;i<sizeof(excluded)/sizeof(*excluded);++i) assert(!chm::allowedForAI(excluded[i]));
     const int turns[]={0,10,25,40,60,85,110,130};
     for(int mode=0;mode<=100;++mode) {
@@ -601,6 +602,12 @@ static void computerCardPool() {
             assert(hand && hand->round==r+1);
             if(mode==100) assert(hand->tier==(r==0 ? 2 : 1));
             for(int i=0;i<3;++i) {
+                int card=hand->slots[i].card;
+                assert(card && chm::allowedForAI(card) && seen.insert(card).second);
+            }
+            // Even the longest single-tier runs should support six distinct offers.
+            for(int i=0;i<3;++i) {
+                assert(draft.reroll(1,r+1,i+1,hand->revision,rules,turns[r]));
                 int card=hand->slots[i].card;
                 assert(card && chm::allowedForAI(card) && seen.insert(card).second);
             }
