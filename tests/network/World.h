@@ -86,10 +86,16 @@ typedef int ImprovementTypes;
 typedef int BuildingTypes;
 enum { GAMEOPTION_NO_RELIGION=12, NO_BUILDING=-1, NO_PROJECT=-1, NO_RESOURCE=-1, NO_IMPROVEMENT=-1, YIELD_FAITH=5, RELIGION_PANTHEON=0 };
 class CvUnit;
+class CvCity;
 class CvPlot {
 public:
-    CvPlot():city(false),revealed(true),river(false),hills(false),owner(NO_PLAYER),feature(-2),improvement(NO_IMPROVEMENT) {}
+    CvPlot():city(false),revealed(true),river(false),hills(false),pillaged(false),workerCity(NULL),owner(NO_PLAYER),feature(-2),improvement(NO_IMPROVEMENT) {}
     bool city,revealed,river,hills;
+    bool pillaged;
+    CvCity* workerCity;
+    bool isBeingWorked() const {return workerCity!=NULL;}
+    CvCity* getWorkingCity() const {return workerCity;}
+    bool IsImprovementPillaged() const {return pillaged;}
     int owner,feature,improvement;
     std::vector<const CvUnit*> units;
     int getX() const {return 0;}
@@ -302,6 +308,7 @@ struct Globals {
         if(!std::strcmp(key,"FLAVOR_PRODUCTION")) return 3;
         if(!std::strcmp(key,"FLAVOR_GOLD")) return 4;
         if(!std::strncmp(key,"FLAVOR_",7)) return 0;
+        if(!std::strcmp(key,"FEATURE_MARSH")) return 10;
         const char* land[]={"FEATURE_FOREST","FEATURE_JUNGLE","IMPROVEMENT_MINE","IMPROVEMENT_QUARRY",
             "IMPROVEMENT_PASTURE","IMPROVEMENT_CAMP","IMPROVEMENT_FARM","IMPROVEMENT_LUMBERMILL"};
         for(int i=0;i<8;++i) if(!std::strcmp(key,land[i])) return i;

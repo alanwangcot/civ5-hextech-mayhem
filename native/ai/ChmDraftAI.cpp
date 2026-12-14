@@ -6,14 +6,15 @@
 #include "CvTreasury.h"
 #include <algorithm>
 #include <cstring>
+#include <map>
 
 ChmDraftAI::ChmDraftAI(CvPlayer& p,const chm::Draft& d,int offerRound)
     : player(p),draft(d),round(d.powerRound(offerRound)),
       war(GET_TEAM(p.getTeam()).getAtWarCount(true)>0),
       deficit(p.GetTreasury()->CalculateBaseNetGoldTimes100()<0),
-      unhappy(p.IsEmpireUnhappy()),coastal(false),cities(p.getNumCities()),
+      unhappy(p.IsEmpireUnhappy()),coastal(false),forestCity(false),cities(p.getNumCities()),
       woods(0),wildWoods(0),jungle(0),rivers(0),hills(0),mines(0),pastures(0),
-      hillFarms(0),riverFarms(0),mills(0)
+      hillFarms(0),riverFarms(0),mills(0),miningCities(0),marsh(0),lakes(0)
 {
     std::vector<CvPlot*> centers;
     int it;
@@ -22,31 +23,52 @@ ChmDraftAI::ChmDraftAI(CvPlayer& p,const chm::Draft& d,int offerRound)
         if(u->isFound() && u->plot()) centers.push_back(u->plot());
 
     const int forest=GC.getInfoTypeForString("FEATURE_FOREST"),rainforest=GC.getInfoTypeForString("FEATURE_JUNGLE");
+    const int wetland=GC.getInfoTypeForString("FEATURE_MARSH");
     const int mine=GC.getInfoTypeForString("IMPROVEMENT_MINE"),quarry=GC.getInfoTypeForString("IMPROVEMENT_QUARRY");
     const int pasture=GC.getInfoTypeForString("IMPROVEMENT_PASTURE"),camp=GC.getInfoTypeForString("IMPROVEMENT_CAMP");
     const int farm=GC.getInfoTypeForString("IMPROVEMENT_FARM"),mill=GC.getInfoTypeForString("IMPROVEMENT_LUMBERMILL");
     std::set<const CvPlot*> seen;
+    std::map<const CvCity*,int> workedMines;
     for(size_t i=0;i<centers.size();++i) {
         CvPlot& center=*centers[i];
+        int adjacentForests=0;
         if(center.isCoastalLand()) coastal=true;
         for(int x=-3;x<=3;++x) for(int y=-3;y<=3;++y) {
             CvPlot* t=plotXYWithRangeCheck(center.getX(),center.getY(),x,y,3);
-            if(!t || !seen.insert(t).second || !t->isRevealed(p.getTeam(),false)) continue;
+            if(!t || !t->isRevealed(p.getTeam(),false)) continue;
             const PlayerTypes owner=t->getRevealedOwner(p.getTeam());
-            if((owner!=NO_PLAYER && owner!=p.GetID()) || t->isWater() || t->isMountain() || t->isCity()) continue;
+            if((owner!=NO_PLAYER && owner!=p.GetID()) || t->isMountain() || t->isCity()) continue;
             const int feature=t->getFeatureType(),improvement=t->getRevealedImprovementType(p.getTeam());
+            // Adjacency is per center, even when city radii overlap.
+            if(feature==forest && improvement==NO_IMPROVEMENT && (x || y) &&
+               plotXYWithRangeCheck(center.getX(),center.getY(),x,y,1)) {
+                if(++adjacentForests>=2) forestCity=true;
+            }
+            if(!seen.insert(t).second) continue;
+            const bool owned=owner==p.GetID();
+            const bool worked=owned && t->isBeingWorked();
+            // Credit a settler's surroundings before borders exist. After
+            // founding, nearby unclaimed land has less value than owned land.
+            const int weight=worked ? 4 : !cities ? 3 : owned ? 2 : 1;
+            if(t->isWater()) {
+                if(t->isLake()) lakes+=weight;
+                continue;
+            }
+            if(feature==wetland) marsh+=weight;
             if(feature==forest || feature==rainforest) {
-                ++woods;
-                if(improvement==NO_IMPROVEMENT) ++wildWoods;
-                if(feature==rainforest) ++jungle;
+                woods+=weight;
+                if(improvement==NO_IMPROVEMENT) wildWoods+=weight;
+                if(feature==rainforest) jungle+=weight;
             }
             if(t->isHills()) ++hills;
             if(t->isRiver()) ++rivers;
-            if(improvement==mine || improvement==quarry) ++mines;
-            if(improvement==pasture || improvement==camp) ++pastures;
-            if(improvement==mill) ++mills;
-            if(improvement==farm && t->isHills()) ++hillFarms;
-            if(improvement==farm && t->isRiver()) ++riverFarms;
+            if(!owned || improvement==NO_IMPROVEMENT || t->IsImprovementPillaged()) continue;
+            if(improvement==mine || improvement==quarry) mines+=weight;
+            if(improvement==mine && worked && ++workedMines[t->getWorkingCity()]==2) ++miningCities;
+            if(improvement==pasture || improvement==camp) pastures+=weight;
+            if(improvement==mill) mills+=weight;
+            if(improvement==farm && t->isHills()) hillFarms+=weight;
+            if(improvement==farm && t->isRiver()) riverFarms+=weight;
         }
     }
 }
@@ -63,20 +85,25 @@ int ChmDraftAI::priority(const char* name) const
 
 int ChmDraftAI::terrain(int card) const
 {
-    // Give existing improvements more weight than places they could be built.
+    // Bare land is a small opportunity, never a substitute for improvements.
+    const int hillPotential=std::min(2,hills/2);
     switch(card) {
-    case 13: return wildWoods ? std::min(10,3*wildWoods) : -5;
-    case 48: return woods ? std::min(12,4*woods) : -12;
-    case 121: return woods-jungle>=2 ? 5 : -4;
-    case 143: return std::min(9,3*jungle);
-    case 313: return mills ? std::min(12,6*mills) : (woods>jungle ? 0 : -10);
-    case 14: return rivers ? std::min(12,rivers+4*riverFarms) : -12;
+    case 13: return wildWoods ? std::min(6,wildWoods/3) : -5;
+    case 48: return woods ? std::min(9,woods) : -12;
+    case 121: return forestCity ? 5 : -4;
+    case 143: return std::min(9,jungle/2);
+    case 313: return mills ? std::min(10,2*mills) : (woods>jungle ? 0 : -10);
+    case 92: return marsh ? std::min(8,marsh) : -10;
+    case 93: return lakes ? std::min(8,lakes) : -10;
+    case 14: return rivers ? std::min(10,std::min(2,rivers/2)+riverFarms) : -12;
     case 324: return rivers ? std::min(8,2*rivers) : -8;
-    case 16: return pastures ? std::min(12,6*pastures) : (cities ? -5 : 0);
-    case 42: case 81: case 734:
-        return !hills && !mines && card==42 ? -10 : std::min(12,hills+4*mines);
-    case 55: return std::min(10,hills+4*hillFarms);
-    case 73: case 104: return hills ? std::min(8,2*hills) : -4;
+    case 16: return pastures ? std::min(10,2*pastures) : (cities ? -5 : 0);
+    case 42: return mines ? std::min(9,mines) : (hills ? hillPotential-2 : -10);
+    case 81: return std::min(10,hillPotential+mines);
+    case 734: return std::min(10,5*miningCities);
+    case 55: return std::min(10,hillPotential+hillFarms);
+    case 73: return hills ? 2*hillPotential : -4;
+    case 104: return hills ? std::min(8,2*hills) : -4;
     case 146: case 156: case 325: return coastal ? 4 : -10;
     default: return 0;
     }
