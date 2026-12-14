@@ -13,7 +13,7 @@
 #include "CvTreasury.h"
 #include "CvReligionClasses.h"
 #include "CvGameCoreUtils.h"
-#include "CvGrandStrategyAI.h"
+#include "ai/ChmDraftAI.h"
 #include "CvInfos.h"
 #include "CvVotingClasses.h"
 #include "Lua/CvLuaArgsHandle.h"
@@ -372,18 +372,12 @@ void ChmEngine::pickLeft(int player)
     }
 }
 
-static int aiScore(const CvPlayer& owner,int card)
-{
-    const FlavorTypes flavor=(FlavorTypes)GC.getInfoTypeForString(chm::aiFlavor(card));
-    return owner.GetGrandStrategyAI()->GetPersonalityAndGrandStrategy(flavor);
-}
-
 void ChmEngine::closeTurn(CvGame& game)
 {
     // A disconnected human may temporarily appear as an AI player.
     for (int player = 0; player < MAX_MAJOR_CIVS; ++player)
     {
-        const CvPlayer& owner=GET_PLAYER((PlayerTypes)player);
+        CvPlayer& owner=GET_PLAYER((PlayerTypes)player);
         if (!owner.isAlive()) continue;
         if (owner.isHuman()) humanSeats_ |= 1 << player;
         const chm::Seat* seat=draft_.seat(player);
@@ -402,19 +396,28 @@ void ChmEngine::closeTurn(CvGame& game)
         }
         if(seat->locked && !draft_.dealNext(player,turn,*this)) continue;
 
+        // Vary close calls without consuming shared rolls or changing the six
+        // offers. A new single-player seed also applies after the human picked.
+        unsigned long seed=streams_[player].getSeed() >> 16;
+        if(!game.isGameMultiPlayer() && game.isOption(GAMEOPTION_NEW_RANDOM_SEED))
+            seed+=game.getJonRand().getSeed();
+        CvRandom variation(false);
+        variation.init(seed);
+        const ChmDraftAI strategy(owner,draft_);
+
         // Keep the best option in its slot and compare each new card against
         // it. A tie keeps the earlier draw. All six count as seen, and none
         // spends a manual reroll (G96).
         int best=0;
-        int score=aiScore(owner,seat->slots[0].card);
-        for(int i=1;i<6;++i) {
+        int score=0;
+        for(int i=0;i<6;++i) {
             int slot=i;
             if(i>=3) {
                 slot=best==0 ? 1 : 0;
                 if(!seat->slots[slot].card || !draft_.replaceOffer(player,slot+1,turn,*this,false)) break;
             } else if(!seat->slots[slot].card) continue;
-            const int value=aiScore(owner,seat->slots[slot].card);
-            if(value>score) {best=slot;score=value;}
+            const int value=strategy.score(seat->slots[slot].card)+variation.get(7,"CHM AI preference")-3;
+            if(i==0 || value>score) {best=slot;score=value;}
         }
         recordOfferUnits(before);
         pick(player,seat->round,best+1,seat->revision,true);

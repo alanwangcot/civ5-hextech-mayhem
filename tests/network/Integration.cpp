@@ -1,4 +1,5 @@
 #include "World.h"
+#include "ai/ChmDraftAI.h"
 #include "specials/CHMSpecials.h"
 #include <cstdio>
 #include <cstdlib>
@@ -1230,6 +1231,61 @@ static void devProtocol(const char* saveFile) {
     std::puts("Passed: developer Lua to two native receivers, card overlap, sampled prize, active powers, public grants and rejoin.");
 }
 
+static void computerEmpireNeeds() {
+    CvGame game;
+    GC.current=&game;
+    game.regular=true;
+    CvPlayer& p=game.players[0];
+    p.human=false;
+    game.init(72);
+    start(game,0);
+    const chm::Draft& draft=game.chm.draft();
+    const ChmDraftAI opening(p,draft);
+    const int culture=opening.score(37),science=opening.score(513);
+    p.flavors.active=GC.getInfoTypeForString("FLAVOR_PRODUCTION");
+    check(ChmDraftAI(p,draft).score(513)>science,"library production counts as a secondary priority");
+    p.flavors.active=-1;
+    CvPlot& tile=*plotXYWithRangeCheck(0,0,1,0,3);
+    tile.feature=GC.getInfoTypeForString("FEATURE_FOREST");
+    tile.revealed=false;
+    check(ChmDraftAI(p,draft).score(48)==opening.score(48),"unknown forest does not bias draft");
+    tile.revealed=true;tile.owner=1;
+    check(ChmDraftAI(p,draft).score(48)==opening.score(48),"foreign forest does not bias draft");
+    tile.owner=NO_PLAYER;
+    check(ChmDraftAI(p,draft).score(48)>opening.score(48),"settler considers revealed forest before first city");
+    tile=CvPlot();
+    p.cities.resize(3);
+    tile.hills=true;tile.owner=0;tile.improvement=GC.getInfoTypeForString("IMPROVEMENT_MINE");
+    const ChmDraftAI settled(p,draft);
+    check(settled.score(513)>science && settled.score(42)>opening.score(42),"wide empire and developed mine change priorities");
+    p.cities.resize(1);
+    check(ChmDraftAI(p,draft).score(42)==settled.score(42),"overlapping radii only count each mine once");
+    tile=CvPlot();
+    p.treasury.income=-4;p.happiness=-3;
+    const ChmDraftAI crisis(p,draft);
+    check(crisis.score(21)>opening.score(21) && crisis.score(9)>opening.score(9) &&
+          crisis.score(51)<opening.score(51),"deficit and unhappiness favor relief over expansion");
+    p.treasury.income=0;p.happiness=0;
+    game.onlyCard=72;
+    check(game.chm.bonus(p,2,1) && ChmDraftAI(p,draft).score(37)>culture,"longer Golden Ages raise value of starting one");
+    check(game.chm.removeCard(p,72,1) && ChmDraftAI(p,draft).score(37)==culture,"lost card stops contributing to synergy");
+
+    // Seed 14 has Poets of the Grove as its fourth candidate. Only terrain changes.
+    CvGame forest;
+    forest.regular=true;forest.players[0].human=false;
+    GC.current=&forest;forest.init(14);start(forest,0);
+    const FDataStream bare=save(forest);
+    forest.chm.closeTurn(forest);
+    const chm::Seat dry=seat(forest,0);
+    rejoin(forest,bare);
+    for(int x=1;x<=3;++x) plotXYWithRangeCheck(0,0,x,0,3)->feature=GC.getInfoTypeForString("FEATURE_FOREST");
+    forest.chm.closeTurn(forest);
+    check(dry.locked!=48 && seat(forest,0).locked==48 && dry.seen==seat(forest,0).seen,
+          "nearby forest reverses the decision without changing the six choices");
+    for(int x=1;x<=3;++x) *plotXYWithRangeCheck(0,0,x,0,3)=CvPlot();
+    std::puts("Passed: active secondary priorities, opening and overlapping terrain, economy, owned and lost synergies.");
+}
+
 static void strategicComputerDraft() {
     CvGame game;
     game.regular=true;
@@ -1259,8 +1315,34 @@ static void strategicComputerDraft() {
     check(seat(game,0).locked==37 && seat(game,0).seen==seat(*peer,0).seen,"Culture favors original third card from same six");
     rejoin(game,pending);
     game.players[0].strategy.preferred=-1;
+    game.players[0].flavors.active=GC.getInfoTypeForString("FLAVOR_CULTURE");
     game.chm.closeTurn(game);
-    check(seat(game,0).locked==52,"equal scores prefer first draw");
+    check(seat(game,0).locked==37,"temporary cultural priority can change a close pick");
+    rejoin(game,pending);
+    game.players[0].flavors.active=-1;
+    game.players[0].team.war=true;
+    game.chm.closeTurn(game);
+    check(seat(game,0).locked==505,"wartime AI chooses city defense from the same six");
+    game.players[0].team.war=false;
+    rejoin(game,pending);
+    game.active=1;
+    deliver(game,submit(game,ChmLua::submitPick,1,1,seat(game,1).revision));
+    const FDataStream humanPicked=save(game);
+    int winners[7];
+    for(int i=0;i<7;++i) {
+        game.networkGame=i<2;
+        game.newSeed=i==1 || i>=4;
+        rejoin(game,humanPicked);
+        game.jonRand.init(2027+i%2);
+        game.chm.finishLoadedMigration();
+        game.chm.closeTurn(game);
+        winners[i]=seat(game,0).locked;
+        check(seat(game,0).seen==seat(*peer,0).seen && seat(game,1).locked,"variation leaves all offers and locked choices intact");
+    }
+    check(winners[0]==winners[1],"multiplayer ignores the vanilla RNG and new seed option");
+    check(winners[2]==winners[3] && winners[2]==winners[0],"ordinary solo replay uses the saved seat stream");
+    check(winners[4]!=winners[5] && winners[4]==winners[6],"new single-player seed varies a close pick reproducibly");
+    game.networkGame=true;game.newSeed=false;
     rejoin(game,pending);
     game.onlyCard=37;
     game.chm.closeTurn(game);
@@ -1270,7 +1352,7 @@ static void strategicComputerDraft() {
     game.onlyCard=513;
     game.chm.closeTurn(game);
     check(seat(game,0).locked==513 && seat(game,0).seen.size()==4,"AI replaces a fully ineligible hand before ranking");
-    std::puts("Passed: computer strategy, six private offers, ties, pending and completed AI save/rejoin.");
+    std::puts("Passed: six private AI offers, strategy, wartime priorities, seed variation and save/rejoin.");
 }
 
 static void savedTurnRedraw() {
@@ -1351,6 +1433,7 @@ int main(int argc,char** argv) {
     expansionStateAndEligibility();
     speedAndLegacyCalendar();
     savedTurnRedraw();
+    computerEmpireNeeds();
     strategicComputerDraft();
     struct PortableRules : chm::Rules {
         int randomBelow(int,int) {return 0;}

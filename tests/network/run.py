@@ -143,7 +143,7 @@ def run(args, temp):
     env["INCLUDE"] = os.pathsep.join(map(str, [vc / "include", win / "Include"]))
     env["LIB"] = os.pathsep.join(map(str, [vc / "lib", kernel.parent]))
     exe = temp / "NetworkIntegration.exe"
-    sources = [ROOT / "native" / name for name in ("ChmEngine.cpp", "ChmDraft.cpp", "effects/CHMState.cpp",
+    sources = [ROOT / "native" / name for name in ("ChmEngine.cpp", "ChmDraft.cpp", "ai/ChmDraftAI.cpp", "effects/CHMState.cpp",
                                                     "units/CHMUnitState.cpp")] + [temp / "CvRandom.cpp", HERE / "Integration.cpp"]
     command = [compiler, "/nologo", "/MT", "/EHsc", "/W3", "/DFINAL_RELEASE", "/I"+str(HERE), "/I"+str(temp),
                "/I"+str(ROOT/"native"), "/I"+str(lua/"include"), *sources,

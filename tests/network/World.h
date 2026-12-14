@@ -76,28 +76,38 @@ struct Database {
 }
 
 struct CvTreasury {
-    CvTreasury():gold(0) {}
-    int gold;
+    CvTreasury():gold(0),income(0) {}
+    int gold,income;
+    int CalculateBaseNetGoldTimes100() const {return income*100;}
     void ChangeGold(int amount) { gold+=amount; }
 };
 typedef int ResourceTypes;
 typedef int ImprovementTypes;
 typedef int BuildingTypes;
-enum { GAMEOPTION_NO_RELIGION=12, NO_BUILDING=-1, NO_PROJECT=-1, NO_RESOURCE=-1, YIELD_FAITH=5, RELIGION_PANTHEON=0 };
+enum { GAMEOPTION_NO_RELIGION=12, NO_BUILDING=-1, NO_PROJECT=-1, NO_RESOURCE=-1, NO_IMPROVEMENT=-1, YIELD_FAITH=5, RELIGION_PANTHEON=0 };
 class CvUnit;
 class CvPlot {
 public:
-    bool city;std::vector<const CvUnit*> units;
+    CvPlot():city(false),revealed(true),river(false),hills(false),owner(NO_PLAYER),feature(-2),improvement(NO_IMPROVEMENT) {}
+    bool city,revealed,river,hills;
+    int owner,feature,improvement;
+    std::vector<const CvUnit*> units;
     int getX() const {return 0;}
     int getY() const {return 0;}
-    bool isOwned() const {return false;}
-    int getOwner() const {return NO_PLAYER;}
+    bool isOwned() const {return owner!=NO_PLAYER;}
+    int getOwner() const {return owner;}
+    int getRevealedOwner(int) const {return owner;}
+    int getRevealedImprovementType(int) const {return improvement;}
+    bool isCoastalLand() const {return false;}
+    bool isWater() const {return false;}
+    bool isRiver() const {return river;}
+    bool isHills() const {return hills;}
     bool isImpassable() const {return false;}
     bool isMountain() const {return false;}
     bool isLake() const {return false;}
-    bool isRevealed(int,bool) const {return true;}
+    bool isRevealed(int,bool) const {return revealed;}
     int getTerrainType() const {return 3;}
-    int getFeatureType() const {return -2;}
+    int getFeatureType() const {return feature;}
     int getResourceType(int) const {return NO_RESOURCE;}
     void updateFog() {}
     bool isCity() const {return city;}
@@ -135,6 +145,16 @@ public:
     bool IsCanPurchase(bool,bool,int,int,int,int) {return false;}
 };
 typedef int FlavorTypes;
+struct CvFlavorManager {
+    int active;
+    CvFlavorManager():active(-1) {}
+    int GetIndividualFlavor(FlavorTypes flavor) {return flavor==active ? 15 : 5;}
+};
+struct CvTeam {
+    bool war;
+    CvTeam():war(false) {}
+    int getAtWarCount(bool) const {return war ? 1 : 0;}
+};
 struct CvGrandStrategyAI {
     int preferred;
     CvGrandStrategyAI():preferred(-1) {}
@@ -142,10 +162,16 @@ struct CvGrandStrategyAI {
 };
 class CvPlayer {
 public:
-    CvPlayer():alive(true),human(true),turnActive(true),ended(false) {}
+    CvPlayer():alive(true),human(true),turnActive(true),ended(false),happiness(0) {}
     bool alive,human,turnActive,ended;
     int id;
     CvTreasury treasury;
+    int happiness;
+    std::vector<CvCity> cities;
+    CvTeam team;
+    CvFlavorManager flavors;
+    CvFlavorManager* GetFlavorManager() {return &flavors;}
+    bool IsEmpireUnhappy() const {return happiness<0;}
     mutable CvGrandStrategyAI strategy;
     CvGrandStrategyAI* GetGrandStrategyAI() const {return &strategy;}
     bool isAlive() const {return alive;}
@@ -155,14 +181,14 @@ public:
     bool isEndTurn() const {return ended;}
     int GetID() const {return id;}
     int getTeam() const {return id;}
-    int getNumCities() const {return 0;}
-    CvCity* firstCity(int*) {return NULL;}
-    CvCity* nextCity(int*) {return NULL;}
+    int getNumCities() const {return (int)cities.size();}
+    CvCity* firstCity(int* it) {*it=0;return cities.empty() ? NULL : &cities[0];}
+    CvCity* nextCity(int* it) {return ++*it<getNumCities() ? &cities[*it] : NULL;}
     CvUnit* firstUnit(int*) {static CvUnit settler;return &settler;}
     CvUnit* nextUnit(int*) {return NULL;}
     ReligionFixture faith;
     ReligionFixture* GetReligions() {return &faith;}
-    CvCity* getCapitalCity() {return NULL;}
+    CvCity* getCapitalCity() {return cities.empty() ? NULL : &cities[0];}
     void updateYield() {}
     void DoUpdateHappiness() {}
     void DoUpdateNextPolicyCost() {}
@@ -273,7 +299,12 @@ struct Globals {
     int getInfoTypeForString(const char* key) const {
         if(!std::strcmp(key,"FLAVOR_SCIENCE")) return 1;
         if(!std::strcmp(key,"FLAVOR_CULTURE")) return 2;
+        if(!std::strcmp(key,"FLAVOR_PRODUCTION")) return 3;
+        if(!std::strcmp(key,"FLAVOR_GOLD")) return 4;
         if(!std::strncmp(key,"FLAVOR_",7)) return 0;
+        const char* land[]={"FEATURE_FOREST","FEATURE_JUNGLE","IMPROVEMENT_MINE","IMPROVEMENT_QUARRY",
+            "IMPROVEMENT_PASTURE","IMPROVEMENT_CAMP","IMPROVEMENT_FARM","IMPROVEMENT_LUMBERMILL"};
+        for(int i=0;i<8;++i) if(!std::strcmp(key,land[i])) return i;
         return !std::strcmp(key,"TERRAIN_DESERT") ? 3 : !std::strcmp(key,"CIVILIZATION_ASSYRIA") ? 0 : !std::strcmp(key,"CIVILIZATION_GERMANY") ? 1 : -1;
     }
     Database::Database* GetGameDatabase() {return &db;}
@@ -282,6 +313,7 @@ struct Globals {
 };
 extern Globals GC;
 #define GET_PLAYER(seat) (GC.getGame().players[(seat)])
+inline CvTeam& GET_TEAM(int team) {return GET_PLAYER(team).team;}
 struct ICvEngineScriptSystem1 {};
 struct CvLuaArgsHandle {
     std::vector<int> fields;
