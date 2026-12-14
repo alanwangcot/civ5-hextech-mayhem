@@ -62,11 +62,14 @@ SELECT 'UNIT_CHM_FOX_APOSTLE',FlavorType,Flavor FROM Unit_Flavors WHERE UnitType
 AND NOT EXISTS (SELECT 1 FROM Unit_Flavors WHERE UnitType='UNIT_CHM_FOX_APOSTLE');
 -- The Missionary's rival-territory loss, lost with the upgrade along with the preaching.
 INSERT INTO UnitPromotions (Type,Description,Help,Sound,CannotBeChosen,LostWithUpgrade,
-    ReligiousStrengthLossRivalTerritory,PortraitIndex,IconAtlas,PediaType)
+    ReligiousStrengthLossRivalTerritory,PortraitIndex,IconAtlas)
 SELECT 'PROMOTION_CHM_FOX_APOSTLE','Fox Apostle','Fox Apostle',Sound,1,1,
-    ReligiousStrengthLossRivalTerritory,PortraitIndex,IconAtlas,PediaType
+    ReligiousStrengthLossRivalTerritory,PortraitIndex,IconAtlas
 FROM UnitPromotions WHERE Type='PROMOTION_UNWELCOME_EVANGELIST'
 AND NOT EXISTS (SELECT 1 FROM UnitPromotions WHERE Type='PROMOTION_CHM_FOX_APOSTLE');
+-- Like the other CHM promotions it has no Civilopedia entry. Earlier builds gave it the
+-- evangelist's PediaType without a PediaEntry, which stopped the stock Civilopedia from loading.
+UPDATE UnitPromotions SET PediaType=NULL WHERE Type='PROMOTION_CHM_FOX_APOSTLE';
 INSERT INTO Unit_FreePromotions (UnitType,PromotionType)
 SELECT 'UNIT_CHM_FOX_APOSTLE','PROMOTION_CHM_FOX_APOSTLE'
 WHERE NOT EXISTS (SELECT 1 FROM Unit_FreePromotions WHERE UnitType='UNIT_CHM_FOX_APOSTLE');
