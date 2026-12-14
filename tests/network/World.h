@@ -134,12 +134,20 @@ public:
     ReligionFixture* GetCityReligions() {return &faith;}
     bool IsCanPurchase(bool,bool,int,int,int,int) {return false;}
 };
+typedef int FlavorTypes;
+struct CvGrandStrategyAI {
+    int preferred;
+    CvGrandStrategyAI():preferred(-1) {}
+    int GetPersonalityAndGrandStrategy(FlavorTypes flavor) {return flavor==preferred ? 9 : 5;}
+};
 class CvPlayer {
 public:
     CvPlayer():alive(true),human(true),turnActive(true),ended(false) {}
     bool alive,human,turnActive,ended;
     int id;
     CvTreasury treasury;
+    mutable CvGrandStrategyAI strategy;
+    CvGrandStrategyAI* GetGrandStrategyAI() const {return &strategy;}
     bool isAlive() const {return alive;}
     bool isHuman() const {return human;}
     bool isTurnActive() const {return turnActive;}
@@ -262,7 +270,12 @@ struct Globals {
     int getNumUnitInfos() const {return 0;}
     int getNumBuildingInfos() const {return 0;}
     UnitInfo* getBuildingInfo(int) {return NULL;}
-    int getInfoTypeForString(const char* key) const {return !std::strcmp(key,"TERRAIN_DESERT") ? 3 : !std::strcmp(key,"CIVILIZATION_ASSYRIA") ? 0 : !std::strcmp(key,"CIVILIZATION_GERMANY") ? 1 : -1;}
+    int getInfoTypeForString(const char* key) const {
+        if(!std::strcmp(key,"FLAVOR_SCIENCE")) return 1;
+        if(!std::strcmp(key,"FLAVOR_CULTURE")) return 2;
+        if(!std::strncmp(key,"FLAVOR_",7)) return 0;
+        return !std::strcmp(key,"TERRAIN_DESERT") ? 3 : !std::strcmp(key,"CIVILIZATION_ASSYRIA") ? 0 : !std::strcmp(key,"CIVILIZATION_GERMANY") ? 1 : -1;
+    }
     Database::Database* GetGameDatabase() {return &db;}
     ICvUserInterface2* GetEngineUserInterface() {return &ui;}
     UnitInfo* getUnitInfo(int) {return &unit;}

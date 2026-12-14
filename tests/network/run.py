@@ -128,7 +128,7 @@ def run(args, temp):
     for name in ("CvRandom.cpp", "CvRandom.h"):
         shutil.copyfile(sdk / project / name, temp / name)
     for name in ("CvGameCoreDLLPCH.h", "CvTreasury.h", "CvReligionClasses.h", "CvGameCoreUtils.h", "CvInfos.h", "CvVotingClasses.h", "Lua/CvLuaArgsHandle.h",
-                 "Lua/CvLuaSupport.h", "CvGlobals.h", "FCallStack.h", "FStlContainerSerialization.h", "LintFree.h"):
+                 "Lua/CvLuaSupport.h", "CvGrandStrategyAI.h", "CvGlobals.h", "FCallStack.h", "FStlContainerSerialization.h", "LintFree.h"):
         path = temp / name
         path.parent.mkdir(exist_ok=True)
         path.write_text('#include "World.h"\n', encoding="ascii")

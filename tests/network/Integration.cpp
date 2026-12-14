@@ -1230,6 +1230,49 @@ static void devProtocol(const char* saveFile) {
     std::puts("Passed: developer Lua to two native receivers, card overlap, sampled prize, active powers, public grants and rejoin.");
 }
 
+static void strategicComputerDraft() {
+    CvGame game;
+    game.regular=true;
+    game.players[0].human=false;
+    GC.current=&game;
+    game.init(72); // Gold: Wonder, city defense, Culture, training, training, Science.
+    start(game,0);
+    const FDataStream pending=save(game);
+    const unsigned long calls=game.jonRand.getCallCount();
+    const chm::Seat human=seat(game,1);
+    std::auto_ptr<CvGame> peer(coldPeer(game));
+    game.players[0].strategy.preferred=peer->players[0].strategy.preferred=1;
+    GC.current=&game;game.chm.closeTurn(game);
+    GC.current=peer.get();peer->chm.closeTurn(*peer);
+    same(game,*peer);
+    const chm::Seat& ai=seat(game,0);
+    check(ai.seen.size()==6 && ai.locked==513 && ai.owned.size()==1,"AI can choose sixth offer after cold join");
+    check(game.jonRand.getCallCount()==calls && seat(game,1).seen==human.seen && !seat(game,1).locked,
+          "computer draft leaves shared RNG and pending human offers alone");
+    verifyDraftView(*peer);
+    rejoin(game,save(game));
+    game.chm.closeTurn(game);
+    same(game,*peer);
+    rejoin(game,pending);
+    game.players[0].strategy.preferred=2;
+    game.chm.closeTurn(game);
+    check(seat(game,0).locked==37 && seat(game,0).seen==seat(*peer,0).seen,"Culture favors original third card from same six");
+    rejoin(game,pending);
+    game.players[0].strategy.preferred=-1;
+    game.chm.closeTurn(game);
+    check(seat(game,0).locked==52,"equal scores prefer first draw");
+    rejoin(game,pending);
+    game.onlyCard=37;
+    game.chm.closeTurn(game);
+    check(seat(game,0).locked==37 && seat(game,0).seen.size()==3,"only legal card survives two invalid offers and no extras");
+    rejoin(game,save(game));
+    rejoin(game,pending);
+    game.onlyCard=513;
+    game.chm.closeTurn(game);
+    check(seat(game,0).locked==513 && seat(game,0).seen.size()==4,"AI replaces a fully ineligible hand before ranking");
+    std::puts("Passed: computer strategy, six private offers, ties, pending and completed AI save/rejoin.");
+}
+
 static void savedTurnRedraw() {
     CvGame game;
     game.regular=true;
@@ -1308,6 +1351,7 @@ int main(int argc,char** argv) {
     expansionStateAndEligibility();
     speedAndLegacyCalendar();
     savedTurnRedraw();
+    strategicComputerDraft();
     struct PortableRules : chm::Rules {
         int randomBelow(int,int) {return 0;}
         bool eligible(int,int) const {return true;}

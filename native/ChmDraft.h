@@ -54,7 +54,7 @@ public:
     int roundCount() const { return rounds_; }
     int turnOf(int round, int newGamePercent = 67) const;
     void openTurn(int elapsed, const std::vector<int>& activeMajorSeats, Rules& rules, int newGamePercent = 67);
-    void replaceUnavailable(int player,int slot,int elapsed,Rules& rules);
+    bool replaceOffer(int player,int slot,int elapsed,Rules& rules,bool required);
     bool redrawLoadedHand(int player,int elapsed,Rules& rules);
     bool canReroll(int player, Rules& rules) const;
     bool reroll(int player, int round, int slot, int revision, Rules& rules, int elapsed = -1);

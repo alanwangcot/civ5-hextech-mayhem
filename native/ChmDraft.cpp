@@ -432,27 +432,25 @@ void Draft::apply(const Event& event) {
     }
     events_.push_back(event);
 }
-void Draft::replaceUnavailable(int player,int slot,int elapsed,Rules& rules) {
+bool Draft::replaceOffer(int player,int slot,int elapsed,Rules& rules,bool required) {
     const Seat* state=seat(player);
-    std::vector<int> choices=pool(player,state->round,rules,true);
+    // Remove an illegal offer even if it cannot be replaced. Optional draws
+    // keep the slot and protect the fixed opening and later rounds.
+    if(!required && fixture_ && state->round==1) return false;
+    std::vector<int> choices=pool(player,state->round,rules,required);
+    if(!required && choices.empty()) return false;
     const int card=choices.empty() ? 0 : take(choices,player,rules);
     Event e={player,state->round,elapsed,state->tier,ReplacedOffer,slot,card,state->slots[slot-1].card,
              prizeFor(card,player,rules),state->revision+1};
     apply(e);
+    return true;
 }
 bool Draft::redrawLoadedHand(int player,int elapsed,Rules& rules) {
     const Seat* hand=seat(player);
-    if (!hand || hand->locked || hand->turn!=elapsed || (fixture_ && hand->round==1)) return false;
-    // Keep every previously seen card excluded, including the saved hand.
-    // Preserve an existing slot when the remaining pool is needed for later rounds.
+    if (!hand || hand->locked || hand->turn!=elapsed) return false;
     bool changed=false;
     for(int slot=0;slot<3 && hand->slots[slot].card;++slot) {
-        std::vector<int> choices=pool(player,hand->round,rules,false);
-        if(choices.empty()) break;
-        const int card=take(choices,player,rules);
-        Event e={player,hand->round,elapsed,hand->tier,ReplacedOffer,slot+1,card,
-                 hand->slots[slot].card,prizeFor(card,player,rules),hand->revision+1};
-        apply(e);
+        if(!replaceOffer(player,slot+1,elapsed,rules,false)) break;
         changed=true;
     }
     return changed;

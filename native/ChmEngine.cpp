@@ -13,6 +13,7 @@
 #include "CvTreasury.h"
 #include "CvReligionClasses.h"
 #include "CvGameCoreUtils.h"
+#include "CvGrandStrategyAI.h"
 #include "CvInfos.h"
 #include "CvVotingClasses.h"
 #include "Lua/CvLuaArgsHandle.h"
@@ -371,6 +372,12 @@ void ChmEngine::pickLeft(int player)
     }
 }
 
+static int aiScore(const CvPlayer& owner,int card)
+{
+    const FlavorTypes flavor=(FlavorTypes)GC.getInfoTypeForString(chm::aiFlavor(card));
+    return owner.GetGrandStrategyAI()->GetPersonalityAndGrandStrategy(flavor);
+}
+
 void ChmEngine::closeTurn(CvGame& game)
 {
     // A disconnected human may temporarily appear as an AI player.
@@ -380,19 +387,37 @@ void ChmEngine::closeTurn(CvGame& game)
         if (!owner.isAlive()) continue;
         if (owner.isHuman()) humanSeats_ |= 1 << player;
         const chm::Seat* seat=draft_.seat(player);
-        if ((humanSeats_ & (1 << player)) || !seat || seat->locked) continue;
-        // Old saves may still have an offer that cannot be given to this AI.
-        // Re-evaluate the same slot after replacement, including an overdue hand.
-        int slot = 1;
-        while (slot <= 3 && !seat->locked)
-        {
-            const int revision = seat->revision;
-            const int round = seat->round;
-            if (seat->slots[slot-1].card && pick(player, round, slot, revision, true))
-                break;
-            if (seat->round != round) slot = 1;
-            else if (seat->revision == revision || !seat->slots[slot-1].card) ++slot;
+        if (!isComputerSeat(player) || !seat || seat->locked) continue;
+        if (!loadDefinitions()) return; // The save may have opened mid-draft.
+        if (draft_.owns(player,667)) {
+            pickLeft(player);
+            continue;
         }
+        const int turn=game.getElapsedGameTurns();
+        const size_t before=draft_.history().size();
+        // Old saves and changing map conditions can invalidate several offers.
+        for(int i=0;i<3 && seat->slots[i].card;) {
+            if(eligible(player,seat->slots[i].card)) ++i;
+            else draft_.replaceOffer(player,i+1,turn,*this,true);
+        }
+        if(seat->locked && !draft_.dealNext(player,turn,*this)) continue;
+
+        // Keep the best option in its slot and compare each new card against
+        // it. A tie keeps the earlier draw. All six count as seen, and none
+        // spends a manual reroll (G96).
+        int best=0;
+        int score=aiScore(owner,seat->slots[0].card);
+        for(int i=1;i<6;++i) {
+            int slot=i;
+            if(i>=3) {
+                slot=best==0 ? 1 : 0;
+                if(!seat->slots[slot].card || !draft_.replaceOffer(player,slot+1,turn,*this,false)) break;
+            } else if(!seat->slots[slot].card) continue;
+            const int value=aiScore(owner,seat->slots[slot].card);
+            if(value>score) {best=slot;score=value;}
+        }
+        recordOfferUnits(before);
+        pick(player,seat->round,best+1,seat->revision,true);
     }
 }
 
@@ -405,7 +430,7 @@ bool ChmEngine::pick(int player, int round, int slot, int revision, bool automat
         const int offered=current->slots[slot-1].card;
         if(offered && (isComputerSeat(player) || offered==64 || offered==152 || offered==162 || ChmPoolCatalog::find(offered)) && !eligible(player,offered)) {
             const size_t before=draft_.history().size();
-            draft_.replaceUnavailable(player,slot,elapsed,*this);
+            draft_.replaceOffer(player,slot,elapsed,*this,true);
             if(draft_.seat(player)->locked==-1) draft_.dealNext(player,elapsed,*this);
             recordOfferUnits(before);
             dirtyUI(); return false;

@@ -470,10 +470,10 @@ void unavailableWorldWonder() {
     const chm::Seat* hand=d.seat(0);
     assert(hand->slots[0].card==162 && hand->slots[1].card==179);
     rules.fallback=false;
-    d.replaceUnavailable(0,1,0,rules);
+    d.replaceOffer(0,1,0,rules,true);
     assert(hand->slots[0].card==179 && !hand->slots[1].card && !hand->locked);
     assert(!d.pick(0,1,1,2));
-    d.replaceUnavailable(0,1,0,rules);
+    d.replaceOffer(0,1,0,rules,true);
     assert(hand->locked==-1 && !d.canReroll(0,rules));
     std::vector<int> bytes;d.encode(bytes);
     chm::Draft copy;assert(copy.decode(bytes) && copy.seat(0)->locked==-1);
