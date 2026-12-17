@@ -137,6 +137,8 @@ def draw_node(canvas, node, ctx, rect, alpha=1.0, at=None):
     dims = size(node, ctx, (rect[2], rect[3]))
     x, y = at if at else place(node, ctx, rect, dims)
     w, h = dims
+    alpha *= s.get("alpha", 1.0)
+    if alpha <= 0: return
     if s.get("disabled"): alpha *= 0.55
     if node.tag == "Box":
         c = color_of(node.get("Color"), (0, 0, 0, 0))
@@ -147,7 +149,7 @@ def draw_node(canvas, node, ctx, rect, alpha=1.0, at=None):
         tex = texture(s.get("texture") or node.get("Texture"))
         tx, ty = (int(v) for v in (node.get("TextureOffset") or "0,0").split(","))
         tx = s.get("texX", tx); ty = s.get("texY", ty)
-        crop = tex.crop((tx, ty, tx + w, ty + h))
+        crop = tex.resize((w, h), Image.Resampling.LANCZOS) if s.get("fullTexture") else tex.crop((tx, ty, tx + w, ty + h))
         if alpha < 1: crop.putalpha(crop.getchannel("A").point(lambda a: int(a * alpha)))
         canvas.alpha_composite(crop, (x, y))
     elif node.tag == "Label":

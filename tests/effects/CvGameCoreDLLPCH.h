@@ -157,6 +157,8 @@ struct CvPlot {
     bool isCoastalLand(int=-1) const {return coastal && !water;}
     bool isFreshWater() const {return lake || river;}
     CvCity *city = nullptr;
+    CvCity *working = nullptr;
+    CvCity *getWorkingCity() const { return working; }
     std::vector<CvUnit *> units;
     int getX() const { return index; }
     int getY() const { return 0; }
@@ -179,8 +181,10 @@ struct CvPlot {
     void setRevealed(int, bool v) { revealed = v; }
 #if __has_include("StagedPlotHooks.inc")
     short m_aiYield[NUM_YIELD_TYPES] = {};
+    int getArea() const {return landmass;}
+    bool IsActualEnemyUnit(int player) const;
+    bool hasYield() const {for(int n:m_aiYield) if(n>0) return true;return false;}
     int symbols = 0;
-    CvCity *working = nullptr;
     bool worked = false;
     const FixturePlotArea* area() const {static FixturePlotArea a;return &a;}
     int getLatitude() const {return 40;}
@@ -188,7 +192,6 @@ struct CvPlot {
     bool isPotentialCityWork() const;
     bool isAdjacentToLand() const {return true;}
     int getYield(int y) const { return m_aiYield[y]; }
-    CvCity *getWorkingCity() const { return working; }
     bool isBeingWorked() const { return worked; }
     void updateSymbols() { ++symbols; }
     void updateYield();
@@ -793,6 +796,7 @@ struct CvResourceInfo {
     int getTechReveal() const {return tech;}
 };
 struct Globals {
+    int getNAVAL_PLOT_BLOCKADE_RANGE() const {return 2;}
     struct FeatureInfo {
         bool noImprovement = false;
         bool noCity = false;
@@ -915,6 +919,10 @@ inline void CvUnit::copyTravelOnUpgrade(CvUnit* previous){
 #if __has_include("StagedPlotHooks.inc")
 #define CvAssertMsg(test, message) assert(test)
 #include "StagedPlotHooks.inc"
+inline bool CvPlot::IsActualEnemyUnit(int player) const {
+    for(const CvUnit* u:units) if(u->isEnemy(player,this)) return true;
+    return false;
+}
 #endif
 inline CvPlot *plotDirection(int x, int, int direction) {
     return direction<2 ? GC.map.plotByIndex(x + (direction ? 1 : -1)) : nullptr;

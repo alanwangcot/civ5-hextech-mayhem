@@ -135,8 +135,8 @@
   [
     "Relocation Package",
     "另起爐灶",
-    "Once every 15 turns, you may move your capital to another of your cities, taking the Palace with it. Your capital also yields +2 Production and +2 Culture.",
-    "每 15 回合可遷都一次，將宮殿移至另一座己方城市。首都另外 +2 生產力、+2 文化值。",
+    "Once every 15 turns, you may move your capital to another of your cities, taking the Palace with it. Your capital also yields +2 Production and +2 Culture. Do not move your capital on the same turn you complete Oxford University. Doing so can trigger a bug that costs you the chance to choose Oxford’s free technology.",
+    "每 15 回合可遷都一次，將宮殿移至另一座己方城市。首都另外 +2 生產力、+2 文化值。請勿在牛津大學完工的回合遷都，否則可能觸發遊戲錯誤，讓你失去自選一項免費科技的機會。",
     255
   ],
   [

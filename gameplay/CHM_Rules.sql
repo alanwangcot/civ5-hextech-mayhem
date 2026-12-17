@@ -640,7 +640,7 @@ INSERT INTO CHM_References VALUES (73, 'IMPROVEMENT_TERRACE_FARM');
 
 -- P14  ResurrectLandUnits
 INSERT INTO CHM_Augments VALUES (74, 'P14', 'PRISMATIC', 255, NULL, 0, 0, 0, 'ResurrectLandUnits');
-INSERT INTO CHM_Values VALUES (74, 'Charges', 3, 3, 3);
+INSERT INTO CHM_Values VALUES (74, 'Charges', 6, 6, 6);
 INSERT INTO CHM_Values VALUES (74, 'DelayTurns', 1, 1, 1);
 INSERT INTO CHM_Triggers VALUES (74, 'UnitDiedInCombat');
 INSERT INTO CHM_Triggers VALUES (74, 'TurnStarted');

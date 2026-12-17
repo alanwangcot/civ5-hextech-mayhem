@@ -448,11 +448,11 @@ static void recruitsAndCombat() {
     ranged->kill(false);
     reload();
     ChmUnits::OnTurn(p);
-    assert(Remaining(p, 74) == 3);
+    assert(Remaining(p, 74) == 6);
     ++GC.game.turn;
     ChmUnits::OnTurn(p);
     auto revived = p.getUnit(p.nextID - 1);
-    assert(Remaining(p, 74) == 2 && revived->dmg == 25 && revived->xp == 55 && revived->level == 4 && revived->moves == 0 &&
+    assert(Remaining(p, 74) == 5 && revived->dmg == 25 && revived->xp == 55 && revived->level == 4 && revived->moves == 0 &&
            revived->isHasPromotion(3));
 }
 static void transitAndCopy() {
@@ -586,7 +586,7 @@ static void unitUpgradeAndAttackCases() {
     assert(restored->type == infantry && restored->xp == 47 && restored->isHasPromotion(sight));
     reload();
     ChmUnits::OnTurn(p);
-    assert(p.getUnit(p.nextID - 1) == restored && Remaining(p, 74) == 2);
+    assert(p.getUnit(p.nextID - 1) == restored && Remaining(p, 74) == 5);
 
     pick(p, 40, 1);
     CvUnit *bow = p.getUnit(p.nextID - 1);

@@ -171,6 +171,38 @@
       <Label ID="MapCancelLabel" Anchor="C,C" Offset="9,0" Font="TwCenMT18" />
     </Button>
   </Box>
+  <Box ID="WonderCurtain" Size="Full,Full" Anchor="C,C" Color="4,11,17,203" Hidden="1" ConsumeMouseOver="1" ConsumeMouseButton="1">
+    <Box Anchor="C,C" Size="976,664" Color="148,105,52,255">
+      <Box Anchor="C,C" Size="972,660" Color="11,28,34,255">
+        <Box Anchor="C,T" Offset="0,5" Size="962,542" Color="243,202,125,255">
+          <ScrollPanel Anchor="C,C" Size="960,540" Disabled="1" FullClip="1">
+            <Image ID="WonderArt" Anchor="C,C" Size="960,540" Sampler="Linear" />
+            <Image ID="WonderWorks" Anchor="C,C" Size="960,540" Sampler="Linear" />
+            <Image ID="WonderMotion" Anchor="C,C" Size="960,540" Sampler="Linear" Hidden="1" />
+            <Box ID="WonderLight" Size="960,540" Color="255,222,153,110" />
+          </ScrollPanel>
+        </Box>
+        <Box ID="WonderCaption" Anchor="C,T" Offset="0,483" Size="960,63" Color="5,19,26,218">
+          <Box Size="960,1" Color="236,194,117,160" />
+          <Label ID="WonderKicker" Anchor="C,T" Offset="0,7" Font="TwCenMT14" Color0="234,195,127,255" />
+          <Label ID="WonderName" Anchor="C,T" Offset="0,25" Font="TwCenMT24" Color0="255,241,210,255" />
+        </Box>
+        <Box ID="WonderDetail" Anchor="C,B" Offset="0,9" Size="960,101" Color="14,36,42,255">
+          <Image ID="WonderSeal" Anchor="L,C" Offset="14,0" Size="80,80" />
+          <Box Anchor="L,C" Offset="109,0" Size="1,66" Color="201,157,87,180" />
+          <Label ID="WonderQuote" Anchor="L,C" Offset="124,0" Font="TwCenMT18" WrapWidth="658" Color0="246,233,202,255" />
+          <Button ID="WonderSkip" Anchor="R,C" Offset="16,0" Size="150,34" StateOffsetIncrement="0,0">
+            <Image Size="150,34" Texture="CHM_Interface.dds" TextureOffset="576,582" />
+            <ShowOnMouseOver><Image Size="150,34" Texture="CHM_Interface.dds" TextureOffset="732,582" /></ShowOnMouseOver>
+            <Label ID="WonderSkipLabel" Anchor="C,C" Offset="9,0" Font="TwCenMT18" />
+          </Button>
+        </Box>
+        <Box Anchor="C,B" Offset="0,5" Size="960,3" Color="63,76,71,255">
+          <Box ID="WonderProgress" Size="1,3" Color="249,201,112,255" />
+        </Box>
+      </Box>
+    </Box>
+  </Box>
   <Box ID="Shade" Size="Full,Full" Anchor="C,C" Color="7,15,21,178" Hidden="1" ConsumeMouseOver="1" ConsumeMouseButton="1">
     <Box Anchor="C,C" Size="838,574" Color="0,0,0,0">
       <Image Anchor="C,C" Size="838,574" Texture="CHM_Interface.dds" />

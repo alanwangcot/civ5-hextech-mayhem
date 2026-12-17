@@ -124,13 +124,12 @@ def write_unit_hooks(sdk, scratch):
     terrain = next(line for line in calc.splitlines() if "ChmTerrain::PlotYield(" in line)
     terrain = terrain.replace("bDisplay ? getRevealedOwner(GC.getGame().getActiveTeam()) : getOwner()", "getOwner()")
     center = next(line for line in calc.splitlines() if "ChmTerrain::CityCenterYield(" in line)
-    water = "iYield += ChmAtlantis::WaterYield(*this,getOwner(),getWorkingCity(),eYield);"
     build = method("CvPlot.cpp", "int CvPlot::getYieldWithBuild(")
     for calculation in (calc, build):
         center_start = calculation.index("if(bCity)\n\t{\n\t\tiYield = std::max(iYield, kYield.getMinCity());")
-        water_start = calculation.index("ChmAtlantis::WaterYield(")
-        assert "ChmTerrain::CityCenterYield(" in calculation[center_start:water_start]
-        assert calculation.rfind("\n\t}",center_start,water_start)>calculation.index("ChmTerrain::CityCenterYield(",center_start)
+        center_end = calculation.index("\n\t}",center_start)
+        assert "ChmTerrain::CityCenterYield(" in calculation[center_start:center_end]
+        assert "ChmAtlantis::" not in calculation
     # Run the game's proposed feature, improvement and route selection through
     # the same augment calculation used for collection and map display.
     proposed = [build[build.index("bool bIgnoreFeature"):build.index("// Nature yield")],
@@ -141,10 +140,26 @@ def write_unit_hooks(sdk, scratch):
     plot_code.append("inline int CvPlot::calculateYield(int eYield) {\n"
                      "int ePlayer=getOwner(),eImprovement=getImprovementType(),iYield=0,m_iX=getX(),m_iY=getY();\n"
                      + "int eRoute=getRouteType();\n" + terrain + "\n" + calc[start:end] + "\n}\n" + extra
-                     + "\nif(isCity()) {"+center+"}\n" + water + "\nreturn iYield;\n}")
+                     + "\nif(isCity()) {"+center+"}\nreturn iYield;\n}")
     potential = method("CvPlot.cpp", "bool CvPlot::isPotentialCityWork() const")
     plot_code.append("inline " + potential.replace("{", "{\nconst bool m_bPotentialCityWork = !blocked && !openOcean;",1))
     (scratch / "StagedPlotHooks.inc").write_text("\n".join(plot_code), encoding="utf-8")
+
+    # Run the SDK blockade scan, citizen verification and terrain yield accounting.
+    # The fixture allows water work and has no occupying siege units or city UI.
+    def citizen(signature):
+        return method("CvCityCitizens.cpp", signature).replace("CvCityCitizens::", "")
+    can_work = citizen("bool CvCityCitizens::IsCanWork(")
+    can_work = can_work[:can_work.index("if(pPlot->plotCheck(")] + can_work[can_work.index("if(!pPlot->hasYield())"):]
+    assign = citizen("void CvCityCitizens::SetWorkingPlot(")
+    assign = assign[:assign.index("ChmPoolSG::WorkersChanged(")] + "}\n}\n"
+    (scratch / "StagedBlockade.inc").write_text(
+        citizen("bool CvCityCitizens::IsPlotBlockaded(") + can_work
+        + citizen("bool CvCityCitizens::IsWorkingPlot(")
+        + assign.replace("bool bUseUnassignedPool)", "bool bUseUnassignedPool=true)")
+        + citizen("void CvCityCitizens::DoFoundCity(")
+        + citizen("void CvCityCitizens::DoVerifyWorkingPlot(")
+        + citizen("void CvCityCitizens::DoVerifyWorkingPlots("), encoding="utf-8")
 
     terrain = "using CvTerrainInfo = Globals::TerrainInfo;\n"
     site = "struct CvCitySiteEvaluator { bool CanFound(CvPlot*,const CvPlayer*,bool) const; };\n"

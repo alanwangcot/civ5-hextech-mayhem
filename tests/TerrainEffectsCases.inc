@@ -5,7 +5,46 @@ static int tileBonus(const CvPlot& plot,int yield) {
         plot.IsRoutePillaged()?NO_ROUTE:plot.getRouteType(),yield);
 }
 
+static void riverMillYields() {
+    reset();
+    CvPlayer& p=players[0];
+    CvCity& city=found(p,1,7);
+    CvCity& other=found(p,2,11,false);
+    CvPlot& center=*city.plot();
+    CvPlot& tile=GC.map.plots[9];
+    tile.owner=p.id;
+    center.river=tile.river=true;
+    pick(p,89,1);
+    assert(p.treasury.gold==30 && tileBonus(tile,YIELD_GOLD)==1 && !tileBonus(tile,YIELD_PRODUCTION));
+    tile.working=&city;
+    assert(!tileBonus(tile,YIELD_PRODUCTION) && !tileBonus(center,YIELD_PRODUCTION));
+    const int mill=type("BUILDING_WATERMILL");
+    city.buildings.real[mill]=1;
+    assert(tileBonus(tile,YIELD_PRODUCTION)==1 && tileBonus(center,YIELD_PRODUCTION)==1);
+#if __has_include("StagedPlotHooks.inc")
+    tile.worked=true;
+    tile.updateYield();
+    assert(city.workedYields[YIELD_PRODUCTION]==1 && tile.projectedTerrainBonus(type("BUILD_FARM"),YIELD_PRODUCTION)==1);
+#endif
+    city.buildings.real[mill]=0;
+    tile.updateYield();
+    assert(!tileBonus(tile,YIELD_PRODUCTION) && tileBonus(center,YIELD_GOLD)==1);
+#if __has_include("StagedPlotHooks.inc")
+    assert(!city.workedYields[YIELD_PRODUCTION] && tile.getYield(YIELD_GOLD)==1);
+#endif
+    city.buildings.free[mill]=1;
+    assert(tileBonus(tile,YIELD_PRODUCTION)==1);
+    tile.working=&other;
+    other.buildings.real[type("BUILDING_FLOATING_GARDENS")]=1;
+    assert(!tileBonus(tile,YIELD_PRODUCTION) && tileBonus(tile,YIELD_GOLD)==1);
+    other.plot()->river=true;
+    assert(tileBonus(tile,YIELD_PRODUCTION)==1);
+    tile.river=false;
+    assert(!tileBonus(tile,YIELD_GOLD) && !tileBonus(tile,YIELD_PRODUCTION));
+}
+
 static void automaticPlotYields() {
+    riverMillYields();
     reset();
     CvPlayer& p=players[0];
     CvCity& city=found(p,1,7);
@@ -30,7 +69,7 @@ static void automaticPlotYields() {
     assert(p.treasury.gold==10+12+30 && p.culture==0 && Happiness(0)==2);
     // The Farm stops S13's Forest Gold and earns no P21 Production.
     assert(tileBonus(tile,YIELD_GOLD)==2 && tileBonus(tile,YIELD_FOOD)==2 &&
-           tileBonus(tile,YIELD_PRODUCTION)==1 && tileBonus(tile,YIELD_CULTURE)==1);
+           tileBonus(tile,YIELD_PRODUCTION)==0 && tileBonus(tile,YIELD_CULTURE)==1);
     tile.purchase=-1;assert(tileBonus(tile,YIELD_GOLD)==1);tile.purchase=city.GetID(); // S24: capital tiles only
     tile.improvement=NO_IMPROVEMENT;assert(tileBonus(tile,YIELD_GOLD)==3 && tileBonus(tile,YIELD_FOOD)==0);
     tile.improvement=type("IMPROVEMENT_FARM");
@@ -75,7 +114,7 @@ static void automaticPlotYields() {
     tile.owner=1;tile.updateYield();assert(tileBonus(tile,YIELD_GOLD)==0);
     tile.owner=NO_PLAYER;assert(tileBonus(tile,YIELD_GOLD)==0);
     tile.owner=0;tile.city=&city;tile.water=false;tile.lake=false;tile.river=true;
-    tile.route=type("ROUTE_ROAD");assert(tileBonus(tile,YIELD_GOLD)==2 && tileBonus(tile,YIELD_PRODUCTION)==1);
+    tile.route=type("ROUTE_ROAD");assert(tileBonus(tile,YIELD_GOLD)==2 && tileBonus(tile,YIELD_PRODUCTION)==0);
     tile.route=NO_ROUTE;
     tile.city=NULL;reload();assert(tileBonus(tile,YIELD_GOLD)==1);
     CvCity& colony=found(p,2,23,false);

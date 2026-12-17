@@ -27,7 +27,30 @@ local function control(id)
     end
     function c:SetFontByName(name) self.font=name end
     function c:SetAlpha(value) self.alpha=value end
+    function c:SetSizeVal(w,h) self.width,self.height=w,h end
+    function c:GetSizeVal() return self.width,self.height end
+    function c:SetTextureAndResize(value)
+        if value=="Stock.dds" then
+            self.texture=value
+            self:SetSizeVal(1024,576)
+        else
+            local image=assert(io.open("ui/"..value,"rb"))
+            local header=image:read(20)
+            image:close()
+            assert(header:sub(1,4)=="DDS ")
+            -- DDS stores height followed by width as little-endian integers.
+            local function size(offset)
+                local a,b,c,d=header:byte(offset,offset+3)
+                return a+256*(b+256*(c+256*d))
+            end
+            self.texture=value
+            self:SetSizeVal(size(17),size(13))
+        end
+    end
+    function c:UnloadTexture() self.texture=nil end
     function c:SetTexture(value) local f=assert(io.open("ui/"..value,"rb")); assert(f:read(4)=="DDS "); f:close(); self.texture=value end
+    function c:SetTextureSizeVal(w,h) self.texW,self.texH=w,h end
+    function c:NormalizeTexture() assert(self.texW and self.texH) end
     function c:SetTextureOffsetVal(x,y) assert(x>=0 and y>=0); self.texX,self.texY=x,y end
     function c:SetToolTipString(value) assert(type(value)=="string");self.tip=value end
     function c:SetDisabled(value) self.disabled=value end
@@ -96,7 +119,9 @@ local function events() return setmetatable({},{__index=function(t,k) local v=ev
 GameEvents=events();LuaEvents=events()
 -- The game creates GameEvents and LuaEvents on first use but has a fixed set of engine Events:
 -- a name missing from stock Civilization V scripts fails here as it fails in game.
-local engineEvents={"ActivePlayerTurnEnd","ActivePlayerTurnStart","AddPopupTextEvent","AudioPlay2DSound","ClearHexHighlightStyle",
+ButtonPopupTypes={BUTTONPOPUP_WONDER_COMPLETED_ACTIVE_PLAYER=37}
+local engineEvents={"SerialEventGameMessagePopup","SerialEventGameMessagePopupShown","SerialEventGameMessagePopupProcessed",
+    "ActivePlayerTurnEnd","ActivePlayerTurnStart","AddPopupTextEvent","AudioPlay2DSound","ClearHexHighlightStyle",
     "GameplayAlertMessage","GameplayFX","GameplaySetActivePlayer","LoadScreenClose","LocalMachineUnitPositionChanged",
     "SequenceGameInitComplete","SerialEventCityInfoDirty","SerialEventGameDataDirty","SerialEventHexHighlight",
     "SerialEventMouseOverHex","SerialEventUnitTeleportedToHex","WorldMouseOver"}
@@ -117,7 +142,7 @@ UIManager={GetControl=function()return true end,GetShift=function()return true e
 function IconHookup() return false end
 function CivIconHookup(id,_,crest) crest.player=id end
 function include(name)
-    if name=="CHMActions" or name=="CHMPoolSGActions" then dofile("ui/"..name..".lua") end
+    if name=="CHMActions" or name=="CHMPoolSGActions" or name=="CHMWonderCompletion" then dofile("ui/"..name..".lua") end
     if eui and (name=="InstanceManager" or name=="StackInstanceManager") then
         dofile(eui.."/zEUI/"..name..".lua")
         if name=="InstanceManager" then
@@ -183,7 +208,9 @@ end
 GameInfo={GameSpeeds={[2]={ResearchPercent=100,TrainPercent=100}},GoodyHuts=info(),Beliefs=info(),Units=info(),Civilizations=info(),Builds=info(),Technologies=info(),Buildings=info(),Terrains=info()}
 GameInfo.Units.UNIT_GREEK_COMPANIONCAVALRY={Description="TXT_KEY_UNIT_GREEK_COMPANIONCAVALRY"}
 local mode=os.getenv("CHM_UI_TEST_LANG") or "DE_DE"
-Locale={GetCurrentLanguage=function()return {Type=mode} end,
+local speech="en_US"
+Locale={GetCurrentSpokenLanguage=function()return {Type=speech} end,
+    GetCurrentLanguage=function()return {Type=mode} end,
  ConvertTextKey=function(key,...) return key.." "..table.concat({...}," ") end,
  LookupLanguage=function(lang,key)
      assert(lang==(mode=="ZH_HANT_HK" and "zh_Hant_HK" or "en_US"))
@@ -918,6 +945,221 @@ assertSoundsDefined()
 print("Civ V Lua: unified entrance, dedicated action shortcuts, Chronoshift unit selection and city transfer and automatic cards passed.")
 print("Civ V Lua: card catalog, two-second draft lock, partial hands, first-city assignment and turn timer carry-over passed.")
 
+local function checkWonderCards()
+    local original=GameInfo.Buildings
+    GameInfo.Buildings={}
+    for i,key in ipairs({"PYRAMID","FORBIDDEN_PALACE","GREAT_WALL","PETRA"}) do
+        local row={ID=i,Type="BUILDING_"..key,Description=key,Quote="Quote",Help="Help",WonderSplashImage="Stock.dds"}
+        GameInfo.Buildings[i],GameInfo.Buildings[row.Type]=row,row
+    end
+    local shown,closed={},0
+    Events.SerialEventGameMessagePopupShown.Add(function(info) shown[#shown+1]=info.Data1 end)
+    Events.SerialEventGameMessagePopupProcessed.CallImmediate=function(kind,result)
+        assert(kind==37 and result==0);closed=closed+1
+    end
+    local visible=not Controls.Shade:IsHidden()
+    Controls.Shade:SetHide(false)
+    Events.SerialEventGameMessagePopup({Type=32,Data1=4})
+    for i=1,4 do Events.SerialEventGameMessagePopup({Type=37,Data1=i}) end
+    ContextPtr.update(1)
+    assert(#shown==0,"defer while drafting")
+    Controls.Shade:SetHide(true)
+    assert(panelXml:match('<Box ID="WonderTracker".-<Label ID="WonderTitle"'))
+    assert(panelXml:match('<Box ID="WonderCaption".-<Label ID="WonderName"'))
+    local trackerTitle=Controls.WonderTitle.text
+    for i,name in ipairs({"Pyramids","Palace","Wall"}) do
+        ContextPtr.update(0)
+        local seconds=15
+        assert(shown[i]==i and Controls.WonderKicker.text==CHMStrings.TXT_KEY_CHM_UI_WONDER_COMPLETE)
+        assert(Controls.WonderName.text==Locale.ConvertTextKey(GameInfo.Buildings[i].Description))
+        assert(Controls.WonderTitle.text==trackerTitle)
+        assert(Controls.WonderCaption.alpha==0)
+        assert(Controls.WonderSkipLabel.text==CHMStrings.TXT_KEY_CHM_UI_WONDER_SKIP)
+        for stage=0,15 do
+            if stage>0 then
+                ContextPtr.update(seconds/30)
+                assert(math.abs(Controls.WonderWorks.alpha-0.5)<0.001)
+                ContextPtr.update(seconds/30)
+            end
+            local visibleArt=stage%2==0 and Controls.WonderArt or Controls.WonderWorks
+            assert(Controls.WonderWorks.alpha==stage%2)
+            assert(visibleArt.texture==string.format("CHM_Wonder%s%02d.dds",name,stage))
+            assert(visibleArt.width==960 and visibleArt.height==540)
+        end
+        assert(Controls.WonderCaption.alpha==1 and #shown==i and closed==i-1)
+        ContextPtr.update(0.06)
+        ContextPtr.update(60)
+        assert(closed==i-1 and #shown==i and not Controls.WonderCurtain:IsHidden())
+        assert(Controls.WonderCurtain.alpha==1 and Controls.WonderProgress.width==960)
+        assert(Controls.WonderWorks.alpha==1 and Controls.WonderCaption.alpha==1)
+        assert(Controls.WonderSkipLabel.text==Locale.ConvertTextKey("TXT_KEY_CLOSE"))
+        Controls.WonderSkip.click()
+        assert(closed==i and Controls.WonderCurtain:IsHidden())
+        assert(not Controls.WonderArt.texture and not Controls.WonderWorks.texture)
+    end
+    ContextPtr.update(0)
+    ContextPtr.update(60)
+    assert(closed==3 and shown[4]==4 and Controls.WonderArt.texture=="Stock.dds" and Controls.WonderWorks:IsHidden())
+    Controls.WonderSkip.click()
+    assert(closed==4)
+    -- Check every padded source rectangle and the switch to the high resolution still.
+    -- Use the generated DDS files when a card directory was supplied for this run.
+    local image,overlay=Controls.WonderArt,Controls.WonderWorks
+    local sheets=os.getenv("CHM_UI_TEST_CARDS")
+    local function setSheet(self,value)
+        if sheets then
+            local f=assert(io.open(sheets.."/"..value,"rb"))
+            assert(f:read(4)=="DDS ")
+            f:close()
+        end
+        self.texture=value
+    end
+    local motion=Controls.WonderMotion
+    local setArt,setWorks,setMotion=image.SetTexture,overlay.SetTexture,motion.SetTexture
+    image.SetTexture,overlay.SetTexture,motion.SetTexture=setSheet,setSheet,setSheet
+    CHMWonder.Rendered=true
+    Events.SerialEventGameMessagePopup({Type=37,Data1=1})
+    ContextPtr.update(0)
+    assert(not overlay:IsHidden() and Controls.WonderLight:IsHidden())
+    for index=0,47 do
+        local layer=index%2==0 and image or overlay
+        assert(layer.texture=="CHM_W_PYRAMID.dds")
+        assert(layer.texX==2+index%6*324 and layer.texY==2+math.floor(index/6)*184)
+        assert(layer.texW==320 and layer.texH==180 and layer.width==960 and layer.height==540)
+        assert(math.abs(overlay.alpha-index%2)<0.001)
+        ContextPtr.update(15/96)
+        assert(math.abs(overlay.alpha-0.5)<0.001)
+        ContextPtr.update(15/96)
+    end
+    ContextPtr.update(0.001)
+    assert(Controls.WonderProgress.width==960 and Controls.WonderCurtain.alpha==1)
+    ContextPtr.update(60)
+    assert(closed==4 and image.texture=="CHM_W_PYRAMID_Final.dds" and overlay.alpha==0)
+    assert(image.texX==0 and image.texY==0 and image.texW==960 and image.texH==540)
+    assert(ContextPtr.input(KeyEvents.KeyDown,Keys.VK_ESCAPE))
+    assert(closed==5 and not image.texture and not overlay.texture)
+    speech="de_DE"
+    Events.SerialEventGameMessagePopup({Type=37,Data1=1})
+    ContextPtr.update(0)
+    ContextPtr.update(14.95)
+    assert(closed==5 and Controls.WonderCaption.alpha==1 and overlay.alpha>0)
+    assert(Controls.WonderProgress.width<960)
+    ContextPtr.update(0.06)
+    assert(closed==5 and Controls.WonderProgress.width==960 and overlay.alpha==0)
+    Controls.WonderSkip.click()
+    assert(closed==6 and Controls.WonderCurtain:IsHidden())
+    speech="en_US"
+    -- Two consecutive camera samples pan 32 units right and 16 up.
+    -- At their midpoint both layers must draw a fixed landmark at the same pixel.
+    CHMWonder.Cameras.PETRA={{500,300,960,1056},{532,284,960,1056}}
+    Events.SerialEventGameMessagePopup({Type=37,Data1=4})
+    ContextPtr.update(0)
+    ContextPtr.update(15/96)
+    assert(image.texture=="CHM_W_PETRA.dds" and overlay.alpha==0.5)
+    assert(image.width==1056 and overlay.height==594)
+    assert(image.offsetX==-16 and image.offsetY==8 and overlay.offsetX==16 and overlay.offsetY==-8)
+    assert(ContextPtr.input(KeyEvents.KeyDown,Keys.VK_ESCAPE) and closed==7)
+    CHMWonder.Cameras.PETRA=nil
+    for _,layer in ipairs({image,overlay}) do
+        assert(layer.offsetX==0 and layer.offsetY==0 and layer.width==960 and layer.height==540)
+    end
+    assert(image.texX==0 and image.texY==0 and not image.texture)
+    assert(overlay.texX==0 and overlay.texY==0 and not overlay.texture)
+    assert(ContextPtr.input(KeyEvents.KeyUp,0x57)==devMode)
+    ContextPtr.update(0)
+    assert(#shown==(devMode and 8 or 7))
+    if devMode then
+        ContextPtr.update(60)
+        assert(closed==7 and #shown==8 and shown[8]==1)
+        Events.GameplaySetActivePlayer()
+        ContextPtr.update(1)
+        assert(closed==8 and #shown==8)
+        assert(ContextPtr.input(KeyEvents.KeyUp,0x57))
+        ContextPtr.update(0)
+        assert(shown[9]==2 and image.texture=="CHM_W_FORBIDDEN_PALACE.dds")
+        Controls.WonderSkip.click()
+        ContextPtr.update(1)
+        assert(closed==9 and #shown==9)
+    end
+    if sheets then
+        local camera=io.open(sheets.."/CHM_W_EIFFEL_TOWER.camera","r")
+        if camera then
+            local samples={}
+            for line in camera:lines() do
+                local sample={}
+                for value in line:gmatch("[^,]+") do sample[#sample+1]=tonumber(value) end
+                samples[#samples+1]=sample
+            end
+            camera:close()
+            CHMWonder.Cameras.EIFFEL_TOWER=samples
+        end
+        local count=0
+        for line in io.lines("ui/CHMWonderCompletion.lua") do
+            local key=line:match("^    ([A-Z_]+)=true,")
+            if key then
+                count=count+1
+                local row={ID=100+count,Type="BUILDING_"..key,Description=key,Quote="Quote",Help="Help"}
+                GameInfo.Buildings[row.ID],GameInfo.Buildings[row.Type]=row,row
+                local before=closed
+                Events.SerialEventGameMessagePopup({Type=37,Data1=row.ID})
+                ContextPtr.update(0)
+                local path=CHMWonder.Cameras[key]
+                local site=path and #path==361
+                if site then
+                    assert(image.texture=="CHM_W_"..key.."_Final.dds" and overlay:IsHidden())
+                    -- Sample between frames, including every sheet change.
+                    -- The moving area and the completed base must stay opaque.
+                    ContextPtr.update(0.5/24)
+                    for k=1,300 do
+                        local a=path[k]
+                        local suffix=a[4]==1 and "" or "_"..a[4]
+                        assert(motion.texture=="CHM_W_"..key..suffix..".dds" and not motion:IsHidden())
+                        assert(motion.texX==a[5] and motion.texY==a[6] and motion.texW==a[7] and motion.texH==a[8])
+                        assert(motion.offsetX==image.offsetX and overlay.alpha==1)
+                        assert(overlay:IsHidden()==(a[10]==936))
+                        if k==180 then
+                            ContextPtr.update(0.5/24)
+                            assert(Controls.WonderProgress.width==480 and Controls.WonderCaption.alpha==0)
+                            ContextPtr.update(0.5/24)
+                        else
+                            ContextPtr.update(1/24)
+                        end
+                    end
+                    assert(motion:IsHidden() and overlay:IsHidden() and image.texY==936)
+                    ContextPtr.update(14.99-300.5/24)
+                else
+                    assert(image.texture=="CHM_W_"..key..".dds" and overlay.texture==image.texture)
+                    ContextPtr.update(7.5)
+                    assert(Controls.WonderProgress.width==480 and Controls.WonderCaption.alpha==0)
+                    ContextPtr.update(7.49)
+                    assert(overlay.alpha>0)
+                end
+                assert(Controls.WonderProgress.width<960)
+                ContextPtr.update(0.011)
+                assert(Controls.WonderProgress.width==960 and Controls.WonderCaption.alpha==1)
+                assert(image.texture=="CHM_W_"..key.."_Final.dds")
+                if site then
+                    assert(image.texY==936 and image.width==960 and image.height==540)
+                    assert(overlay:IsHidden() and motion:IsHidden())
+                else
+                    assert(overlay.alpha==0)
+                end
+                ContextPtr.update(60)
+                assert(closed==before and not Controls.WonderCurtain:IsHidden())
+                Controls.WonderSkip.click()
+                assert(closed==before+1 and not image.texture and not overlay.texture and not motion.texture)
+            end
+        end
+        assert(count==47)
+        CHMWonder.Cameras.EIFFEL_TOWER=nil
+    end
+    image.SetTexture,overlay.SetTexture,motion.SetTexture=setArt,setWorks,setMotion
+    CHMWonder.Rendered=nil
+    Controls.Shade:SetHide(not visible)
+    GameInfo.Buildings=original
+    print("Civ V Lua: 48 compact frames and sharp still, painted stages, 15-second timing, final frame hold, draft deferral, FIFO, stock fallback, skip and developer preview passed.")
+end
+checkWonderCards()
 if not devMode then
     assert(Controls.DevTab:IsHidden() and not ContextPtr.input(KeyEvents.KeyUp,0x44))
     return
@@ -981,9 +1223,9 @@ byParent[Controls.DevStages].items[9].Filter.click()
 assert(firstDevCard().Effect.text==CHMStrings.TXT_KEY_CHM_P28_HELP_R8)
 Controls.DevClear.click()
 -- Match localized effect text, even when another language or power is displayed.
-search("HARBOR lighthouse")
+search("COMPASS platform")
 assert(firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_P143_NAME)
-search("港口 燈塔")
+search("羅盤 平台")
 assert(firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_P143_NAME)
 search("S04 starting") -- only the detailed tooltip mentions "starting this turn"
 assert(firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_S04_NAME)

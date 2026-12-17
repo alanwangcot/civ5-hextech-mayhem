@@ -3,6 +3,7 @@
 #include "../effects/CHMEffects.h"
 #include "CvGameCoreUtils.h"
 #include "CvCity.h"
+#include "CvBuildingClasses.h"
 #include "CvPlot.h"
 #include "CvPlayerAI.h"
 #include "CvTreasury.h"
@@ -176,9 +177,18 @@ namespace ChmTerrain
         return 0;
     }
 
-    static bool waterway(const CvPlot& plot)
+    static int waterwayBonus(const Owned& item,const CvPlot& plot,int yield)
     {
-        return !plot.isWater() && plot.isRiver();
+        if((yield!=YIELD_GOLD && yield!=YIELD_PRODUCTION) || plot.isWater() || !plot.isRiver()) return 0;
+        if(yield==YIELD_GOLD) return value(item,"PlotYield");
+
+        const CvCity* city=plot.isCity() ? plot.getPlotCity() : plot.getWorkingCity();
+        if(!city || city->getOwner()!=item.player || !city->plot()->isRiver()) return 0;
+        CvCityBuildings* buildings=city->GetCityBuildings();
+        if(buildings->GetNumBuilding((BuildingTypes)GC.getInfoTypeForString("BUILDING_WATERMILL")) ||
+           buildings->GetNumBuilding((BuildingTypes)GC.getInfoTypeForString("BUILDING_FLOATING_GARDENS")))
+            return value(item,"PlotYield");
+        return 0;
     }
 
     int CityCenterYield(const CvPlot& plot,int owner,int yield)
@@ -189,9 +199,9 @@ namespace ChmTerrain
             const Owned* roads=GC.getGame().GetChmEffects().Find(owner,Roads);
             if(roads) result+=value(*roads,"PlotYield");
         }
-        if((yield==YIELD_GOLD || yield==YIELD_PRODUCTION) && waterway(plot)) {
+        if(yield==YIELD_GOLD || yield==YIELD_PRODUCTION) {
             const Owned* waterways=GC.getGame().GetChmEffects().Find(owner,Waterways);
-            if(waterways) result+=value(*waterways,"PlotYield");
+            if(waterways) result+=waterwayBonus(*waterways,plot,yield);
         }
         return result;
     }
@@ -253,7 +263,7 @@ namespace ChmTerrain
                     result+=value(item,"PlotYield");
                 break;
             case Waterways:
-                if((yield==YIELD_GOLD || yield==YIELD_PRODUCTION) && waterway(plot)) result+=value(item,"PlotYield");
+                result+=waterwayBonus(item,plot,yield);
                 break;
             }
         }

@@ -35,8 +35,8 @@ AND NOT EXISTS (SELECT 1 FROM Improvements WHERE Type='IMPROVEMENT_CHM_ATLANTIS_
 -- Platforms used to borrow the Offshore Platform's art, which BNW draws only on Oil. Landmarks.sql defines their own.
 UPDATE Improvements SET ArtDefineTag='ART_DEF_IMPROVEMENT_CHM_ATLANTIS_PLATFORM' WHERE Type='IMPROVEMENT_CHM_ATLANTIS_PLATFORM';
 INSERT OR REPLACE INTO CHM_ImprovementText VALUES ('IMPROVEMENT_CHM_ATLANTIS_PLATFORM',
-    'Atlantean Platform','亞特蘭蒂斯平台','+1 Production. +1 Food and +1 Production more after Scientific Theory.',
-    '+1 生產力；研究科學理論後再 +1 糧食、+1 生產力。');
+    'Atlantean Platform','亞特蘭蒂斯平台','+1 Production. Gain +1 Food after Scientific Theory.',
+    '+1 生產力，研究科學理論後再 +1 糧食。');
 
 INSERT INTO Improvement_ValidTerrains (ImprovementType,TerrainType)
 SELECT 'IMPROVEMENT_CHM_ATLANTIS_PLATFORM',Type FROM Terrains WHERE Type IN ('TERRAIN_COAST','TERRAIN_OCEAN')
@@ -44,13 +44,10 @@ AND NOT EXISTS (SELECT 1 FROM Improvement_ValidTerrains WHERE ImprovementType='I
 INSERT INTO Improvement_Yields (ImprovementType,YieldType,Yield)
 SELECT 'IMPROVEMENT_CHM_ATLANTIS_PLATFORM','YIELD_PRODUCTION',1
 WHERE NOT EXISTS (SELECT 1 FROM Improvement_Yields WHERE ImprovementType='IMPROVEMENT_CHM_ATLANTIS_PLATFORM' AND YieldType='YIELD_PRODUCTION');
--- The tech that unlocks the Public School adds +1 Food and +1 Production. Earlier versions used Chemistry.
-DELETE FROM Improvement_TechYieldChanges WHERE ImprovementType='IMPROVEMENT_CHM_ATLANTIS_PLATFORM'
-AND TechType<>(SELECT PrereqTech FROM Buildings WHERE Type='BUILDING_PUBLIC_SCHOOL');
+-- Replace the old Chemistry and Scientific Theory bonuses on cache upgrades.
+DELETE FROM Improvement_TechYieldChanges WHERE ImprovementType='IMPROVEMENT_CHM_ATLANTIS_PLATFORM';
 INSERT INTO Improvement_TechYieldChanges (ImprovementType,TechType,YieldType,Yield)
-SELECT 'IMPROVEMENT_CHM_ATLANTIS_PLATFORM',b.PrereqTech,y.Type,1
-FROM Buildings b, (SELECT 'YIELD_FOOD' AS Type UNION SELECT 'YIELD_PRODUCTION') y WHERE b.Type='BUILDING_PUBLIC_SCHOOL'
-AND NOT EXISTS (SELECT 1 FROM Improvement_TechYieldChanges WHERE ImprovementType='IMPROVEMENT_CHM_ATLANTIS_PLATFORM' AND TechType=b.PrereqTech AND YieldType=y.Type);
+VALUES ('IMPROVEMENT_CHM_ATLANTIS_PLATFORM','TECH_SCIENTIFIC_THEORY','YIELD_FOOD',1);
 
 INSERT INTO Builds (Type,Description,Help,Time,Kill,Water,PrereqTech,ImprovementType,EntityEvent,IconIndex,IconAtlas)
 SELECT 'BUILD_CHM_ATLANTIS_PLATFORM','Build Atlantean Platform',Help,Time,Kill,Water,'TECH_COMPASS',

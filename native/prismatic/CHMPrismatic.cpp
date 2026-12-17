@@ -14,6 +14,7 @@
 #include "CvInfos.h"
 #include "CvReligionClasses.h"
 #include "CvBuildingClasses.h"
+#include "ICvDLLUserInterface.h"
 #include "CvMinorCivAI.h"
 #include "CvDiplomacyAI.h"
 #include "CvTradeClasses.h"
@@ -146,6 +147,14 @@ namespace ChmPrismatic
         city.GetCityBuildings()->SetNumFreeBuilding(b,1);
         return true;
     }
+    static void grantWall(CvCity& city,Owned& item) {
+        if(!item.aux) return;
+        item.aux=0;
+        // P32 grants a free copy, bypassing BNW's real building completion.
+        if(!freeBuilding(city,"BUILDING_GREAT_WALL") || city.getOwner()!=GC.getGame().getActivePlayer()) return;
+        CvPopupInfo popup(BUTTONPOPUP_WONDER_COMPLETED_ACTIVE_PLAYER,type("BUILDING_GREAT_WALL"));
+        GC.GetEngineUserInterface()->AddPopup(popup);
+    }
     static void sumSiam(const CvPlayer& p,int& cap,int& other) {
         cap=other=0;
         for(int i=MAX_MAJOR_CIVS;i<MAX_CIV_PLAYERS;++i) {
@@ -254,7 +263,8 @@ namespace ChmPrismatic
                 ChmEffects::ReportReward(p,Wayfinding,ChmEffects::RewardUnit,1,unit->getUnitType());
             }
         }
-        c=held(p.GetID(),Border);if(c && c->aux) {c->aux=0;freeBuilding(*cap,"BUILDING_GREAT_WALL");}
+        c=held(p.GetID(),Border);
+        if(c) grantWall(*cap,*c);
         c=held(p.GetID(),Pearls);if(c && c->aux && port) {c->aux=0;scatter(p,false);}
         c=held(p.GetID(),Bread);if(c && c->aux) {c->aux=0;scatter(p,true);}
         c=held(p.GetID(),Palace);

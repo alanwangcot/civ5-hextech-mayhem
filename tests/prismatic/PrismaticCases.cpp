@@ -52,6 +52,9 @@ static Team teams[3];
 static Team& GET_TEAM(int id) {return teams[id];}
 struct Buildings {
     std::set<int> founded;
+    std::set<int> free;
+    int GetNumFreeBuilding(int id) const {return (int)free.count(id);}
+    void SetNumFreeBuilding(int id,int count) {assert(count==1);free.insert(id);}
     int GetNumBuilding(int id) const {return (int)founded.count(id);}
 };
 struct Majority {
@@ -71,6 +74,7 @@ struct CvCity {
     int getOwner() const {return owner;}
     bool IsRouteToCapitalConnected() const {return connected;}
     const Buildings* GetCityBuildings() const {return &buildings;}
+    Buildings* GetCityBuildings() {return &buildings;}
     Majority* GetCityReligions() {return &majority;}
     void UpdateReligion(int) {++refresh;}
     void CreateBuilding(int id);
@@ -140,7 +144,16 @@ struct CvPlayer {
 static CvPlayer players[3]={{0},{1},{2}};
 static CvPlayer& GET_PLAYER(int p) {return players[p];}
 static int plotDistance(int x,int,int a,int) {return std::abs(x-a);}
+enum { BUTTONPOPUP_WONDER_COMPLETED_ACTIVE_PLAYER=1 };
+struct CvPopupInfo {
+    int building;
+    CvPopupInfo(int kind,int b):building(b) {assert(kind==BUTTONPOPUP_WONDER_COMPLETED_ACTIVE_PLAYER);}
+};
 struct World {
+    std::vector<int> popups;
+    World* GetEngineUserInterface() {return this;}
+    void AddPopup(const CvPopupInfo& popup) {popups.push_back(popup.building);}
+    int getActivePlayer() const {return 0;}
     std::map<std::pair<int,int>,Owned> items;
     bool palace=false;int elapsed=25;
     int getElapsedGameTurns() const {return elapsed;}
@@ -152,7 +165,7 @@ struct World {
         auto found=items.find(std::make_pair(p,card));return found==items.end() ? NULL : &found->second;
     }
     int getInfoTypeForString(const std::string& key) {
-        static const std::map<std::string,int> types={{"BUILDING_HYDRO_PLANT",11},{"BUILDING_SOLAR_PLANT",12},
+        static const std::map<std::string,int> types={{"BUILDING_GREAT_WALL",10},{"BUILDING_HYDRO_PLANT",11},{"BUILDING_SOLAR_PLANT",12},
             {"BUILDING_NUCLEAR_PLANT",13},{"BUILDING_FORBIDDEN_PALACE",14},{"BUILDINGCLASS_FORBIDDEN_PALACE",15},{"FEATURE_OASIS",16},
             {"PROCESS_CHM_ENTERTAINMENT",17},{"UNIT_KOREAN_TURTLE_SHIP",18},{"BUILDING_CIRCUS",19},{"BUILDING_COLOSSEUM",20},{"IMPROVEMENT_FARM",21}};
         return types.at(key);
@@ -196,6 +209,14 @@ int main() {
     assert(!palaceAvailable() && west.buildings.GetNumBuilding(14)==1);
     grantPalace(foreign,late);grantPalace(west,first);
     assert(!late.aux && !first.aux && !foreign.buildings.GetNumBuilding(14));
+
+    Owned& remoteWall=give(1,Border);remoteWall.aux=1;
+    grantWall(foreign,remoteWall);
+    assert(GC.popups.empty() && foreign.buildings.GetNumFreeBuilding(10));
+    Owned& localWall=give(0,Border);localWall.aux=1;
+    grantWall(west,localWall);
+    grantWall(west,localWall);
+    assert(!localWall.aux && west.buildings.GetNumFreeBuilding(10) && GC.popups==std::vector<int>{10});
 
     Owned& echo=give(0,Pantheon);echo.charges=1;
     Owned& other=give(1,Pantheon);other.charges=1;

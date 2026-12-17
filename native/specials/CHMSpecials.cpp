@@ -67,14 +67,14 @@ namespace ChmSpecials
         return true;
     }
 
-    // G27 and P22: English Longbowmen replace Crossbowmen and Roman Legions replace Swordsmen,
-    // in training and upgrades.
+    // G27, P22 and P71 replace the unit for its class. BNW still checks technology and cost.
     int ReplaceUnit(const CvPlayer& p,int unit)
     {
         if(unit==NO_UNIT) return unit;
         const int cls=GC.getUnitInfo((UnitTypes)unit)->GetUnitClassType();
         if(cls==type("UNITCLASS_CROSSBOWMAN") && held(p,Longbow)) return type("UNIT_ENGLISH_LONGBOWMAN");
         if(cls==type("UNITCLASS_SWORDSMAN") && held(p,82)) return type("UNIT_ROMAN_LEGION");
+        if(cls==type("UNITCLASS_CHARIOT_ARCHER") && held(p,671)) return type("UNIT_HUN_HORSE_ARCHER");
         return unit;
     }
     bool CanBorrowBuilding(const CvPlayer& p,int b)

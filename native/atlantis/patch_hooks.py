@@ -1,4 +1,4 @@
-"""Use the stock settle, embark, coastal city, build and yield paths for Atlantis."""
+"""Use the stock settle, embark, coastal city and build paths for Atlantis."""
 
 def apply(edit):
     for file in ("CvSiteEvaluationClasses.cpp", "CvUnit.cpp", "CvPlayer.cpp", "CvPlot.cpp"):
@@ -87,6 +87,15 @@ bool CvPlot::IsAllowsWalkWater() const
                 "return m_bPotentialCityWork || (isWater() && getCityRadiusCount()>0);")
     edit.within("CvPlot.cpp", "void CvPlot::updatePotentialCityWork()", "if(isPotentialCityWork() != bValid)",
                 "if(m_bPotentialCityWork != bValid)")
+    # A water city works its center for free, even under naval blockade.
+    a = "int iBlockadeDistance ="
+    edit.within("CvCityCitizens.cpp", "bool CvCityCitizens::IsPlotBlockaded(", a,
+                "if(pPlot->isWater() && pPlot->isCity()) return false;\n\t" + a)
+    # Older saves may have lost the center. Ordinary citizen assignment skips it.
+    edit.within("CvCityCitizens.cpp", "void CvCityCitizens::DoVerifyWorkingPlots()", "DoVerifyWorkingPlot(pPlot);",
+                "if(iI==CITY_HOME_PLOT && pPlot && pPlot->isWater())\n"
+                "\t\t\tSetWorkingPlot(pPlot,IsCanWork(pPlot),false);\n"
+                "\t\telse\n\t\t\tDoVerifyWorkingPlot(pPlot);")
     a = "CvUnitEntry* pUnitInfoPtr = GC.getUnitInfo(eUnit);"
     edit.within("CvPlayer.cpp", "bool CvPlayer::canTrain(", a,
                 # Workers build the platform. The Atlantean Work Boat stays defined for saves that still hold one.
@@ -99,13 +108,3 @@ bool CvPlot::IsAllowsWalkWater() const
                 "if(ChmAtlantis::IsPlatformBuild(eBuild) && !ChmAtlantis::CanBuildPlatform(*this,GET_PLAYER(ePlayer))) return false;\n\t"
                 # Workers can now stand on the holder's water. Stock refuses land routes there only over an existing route.
                 "if(isWater() && GC.getBuildInfo(eBuild)->getRoute()!=NO_ROUTE && !GC.getBuildInfo(eBuild)->IsWater()) return false;\n\t" + a)
-
-    # Apply after the city-center minimum. The same delta drives the plot and build preview.
-    a = "iYield += GC.getGame().getPlotExtraYield(m_iX, m_iY, eYield);"
-    for signature, owner, city in (
-        ("int CvPlot::calculateYield(", "bDisplay ? getRevealedOwner(GC.getGame().getActiveTeam()) : getOwner()",
-         "bDisplay && pWorkingCity && !pWorkingCity->isRevealed(GC.getGame().getActiveTeam(), false) ? NULL : pWorkingCity"),
-        ("int CvPlot::getYieldWithBuild(", "getOwner()", "getWorkingCity()"),
-    ):
-        bonus = f"ChmAtlantis::WaterYield(*this,{owner},{city},eYield)"
-        edit.within("CvPlot.cpp", signature, a, f"iYield += {bonus};\n\t{a}")

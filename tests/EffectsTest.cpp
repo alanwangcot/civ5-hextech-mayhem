@@ -294,6 +294,63 @@ static void treasureTrove() {
     placed=deposits();
     assert(placed.empty() && old.aux==0);
 }
+#if __has_include("StagedBlockade.inc")
+struct PortCitizens {
+    enum { CITY_HOME_PLOT=0 };
+    CvCity* m_pCity;
+    CvPlot* plots[NUM_CITY_PLOTS];
+    bool m_pabWorkingPlot[NUM_CITY_PLOTS]={};
+    int workers=0,unassigned=1;
+    CvCity* GetCity() const {return m_pCity;}
+    CvPlot* GetCityPlotFromIndex(int i) const {return plots[i];}
+    int GetCityIndexFromPlot(const CvPlot* tile) const {
+        for(int i=0;i<NUM_CITY_PLOTS;++i) if(plots[i]==tile) return i;
+        return -1;
+    }
+    static CvPlot* plotXY(int x,int,int dx,int dy) {return dy ? nullptr : GC.map.plotByIndex(x+dx);}
+    void ChangeNumCitizensWorkingPlots(int n) {workers+=n;}
+    void ChangeNumUnassignedCitizens(int n) {unassigned+=n;}
+    void DoAddBestCitizenFromUnassigned() {}
+#include "StagedBlockade.inc"
+};
+
+static void portBlockade(CvCity& port,CvPlot& ocean,CvPlot& coast) {
+    PortCitizens citizens{&port,{&ocean,&coast}};
+    ocean.m_aiYield[YIELD_FOOD]=2;
+    ocean.m_aiYield[YIELD_PRODUCTION]=1;
+    coast.m_aiYield[YIELD_PRODUCTION]=2;
+    citizens.DoFoundCity();
+    citizens.SetWorkingPlot(&coast,true);
+    assert(port.workedYields[YIELD_PRODUCTION]==3 && citizens.workers==1);
+
+    CvUnit ship;
+    ship.domain=DOMAIN_SEA;
+    ship.owner=1;
+    CvPlot& adjacent=GC.map.plots[9];
+    adjacent.water=true;
+    adjacent.units.push_back(&ship);
+    citizens.DoVerifyWorkingPlots();
+    assert(citizens.IsWorkingPlot(&ocean) && !citizens.IsPlotBlockaded(&ocean));
+    assert(!citizens.IsWorkingPlot(&coast) && citizens.IsPlotBlockaded(&coast));
+    assert(port.workedYields[YIELD_PRODUCTION]==1 && port.workedYields[YIELD_FOOD]==2);
+    adjacent.units.clear();
+    citizens.DoVerifyWorkingPlots();
+    assert(citizens.IsCanWork(&coast) && port.workedYields[YIELD_PRODUCTION]==1);
+
+    // An old save can have an unworked center and its yields already deducted.
+    citizens.SetWorkingPlot(&ocean,false);
+    assert(!port.workedYields[YIELD_PRODUCTION] && !port.workedYields[YIELD_FOOD]);
+    adjacent.units.push_back(&ship);
+    citizens.DoVerifyWorkingPlots();
+    assert(port.workedYields[YIELD_PRODUCTION]==1);
+    adjacent.units.clear();
+    citizens.DoVerifyWorkingPlots();
+    citizens.DoVerifyWorkingPlots();
+    assert(citizens.IsWorkingPlot(&ocean) && citizens.workers==0 && citizens.unassigned==1);
+    assert(port.workedYields[YIELD_PRODUCTION]==1 && port.workedYields[YIELD_FOOD]==2);
+}
+#endif
+
 static void atlantis() {
     reset();
     CvPlayer& owner=players[0];
@@ -344,51 +401,27 @@ static void atlantis() {
 
     CvCity& port=found(owner,2,10);
     assert(!ChmAtlantis::CanFound(ocean,&owner));
-    for(CvPlot* tile:{&ocean,&coast,&lake}) {
-        tile->owner=owner.id;
-        assert(!ChmAtlantis::WaterYield(*tile,owner.id,&port,YIELD_GOLD));
-        assert(ChmAtlantis::WaterYield(*tile,rival.id,&port,YIELD_FOOD)==0);
-        assert(ChmAtlantis::WaterYield(*tile,rival.id,&port,YIELD_PRODUCTION)==0);
-    }
-    const int lighthouse=type("BUILDING_LIGHTHOUSE"),harbor=type("BUILDING_HARBOR");
-    auto checkSea=[&](int food,int production) {
-        for(CvPlot* tile:{&coast,&ocean}) {
-            assert(ChmAtlantis::WaterYield(*tile,owner.id,&port,YIELD_FOOD)==food);
-            assert(ChmAtlantis::WaterYield(*tile,owner.id,&port,YIELD_PRODUCTION)==production);
-        }
-        assert(ChmAtlantis::WaterYield(lake,owner.id,&port,YIELD_FOOD)==0);
-        assert(ChmAtlantis::WaterYield(lake,owner.id,&port,YIELD_PRODUCTION)==0);
-    };
-    checkSea(0,0);
-    port.buildings.SetNumRealBuilding(lighthouse,1);
-    checkSea(1,0);
-    port.buildings.SetNumRealBuilding(harbor,1);
-    checkSea(1,1);
-    port.buildings.SetNumRealBuilding(lighthouse,0);
-    checkSea(0,1);
-    port.buildings.SetNumRealBuilding(harbor,0);
-    port.buildings.SetNumFreeBuilding(harbor,1);
-    checkSea(0,1);
-    port.buildings.SetNumRealBuilding(lighthouse,1);
-    assert(!ChmAtlantis::WaterYield(coast,owner.id,NULL,YIELD_FOOD));
-    assert(!ChmAtlantis::WaterYield(ocean,owner.id,NULL,YIELD_PRODUCTION));
-    CvCity& otherPort=found(rival,1,16);
-    otherPort.buildings.SetNumRealBuilding(harbor,1);
-    assert(!ChmAtlantis::WaterYield(coast,owner.id,&otherPort,YIELD_PRODUCTION));
+    port.buildings.SetNumRealBuilding(type("BUILDING_LIGHTHOUSE"),1);
+    port.buildings.SetNumRealBuilding(type("BUILDING_HARBOR"),1);
     reload();
     assert(ChmAtlantis::Has(owner));
-    checkSea(1,1);
 #if __has_include("StagedAtlantis.inc")
     assert(AtlantisPort{&ocean}.isCoastal(0));
     assert(!AtlantisPort{&lake}.isCoastal(0));
     assert(!site.CanFound(&ocean,&owner,false) && !site.CanFound(&coast,&owner,false));
     ocean.cityRadius=1;
-    ocean.working=&port;
-    assert(ocean.isPotentialCityWork() && ocean.calculateYield(YIELD_FOOD)==1 && ocean.calculateYield(YIELD_PRODUCTION)==1);
+    assert(ocean.isPotentialCityWork());
+    // The staged calculation excludes stock yields. Neither building adds an Atlantis bonus.
+    coast.improvement=NO_IMPROVEMENT;
+    for(CvPlot* tile:{&ocean,&coast}) {
+        tile->owner=owner.id;
+        tile->working=&port;
+        assert(tile->calculateYield(YIELD_FOOD)==0 && tile->calculateYield(YIELD_PRODUCTION)==0);
+    }
+    portBlockade(port,ocean,coast);
 #endif
     GC.game.effects.Remove(owner.id,ChmAtlantis::Card);
-    assert(ChmAtlantis::WaterYield(ocean,owner.id,&port,YIELD_FOOD)==0);
-    assert(ChmAtlantis::WaterYield(coast,owner.id,&port,YIELD_PRODUCTION)==0);
+    assert(!ChmAtlantis::Walks(ocean,owner.id) && !ChmAtlantis::CanBuildPlatform(coast,owner));
 }
 
 static void barbarianCamp() {
@@ -590,6 +623,19 @@ static void borrowedUniques() {
     ranged->type=type("UNITCLASS_MACHINE_GUN");
     ChmEconomy::Trained(ranged);
     assert(!ranged->isHasPromotion(type("PROMOTION_RANGE")));
+    // P71 changes the trainable unit for the holder until the augment is removed.
+    const int chariot=type("UNIT_CHARIOT_ARCHER"), horse=type("UNIT_HUN_HORSE_ARCHER");
+    GC.unitInfo[chariot].cls=type("UNITCLASS_CHARIOT_ARCHER");
+    Owned scourge={};
+    scourge.player=p.id;
+    scourge.card=671;
+    scourge.stage=2;
+    GC.game.effects.Add(scourge);
+    reload();
+    assert(ChmSpecials::ReplaceUnit(p,chariot)==horse && ChmSpecials::ReplaceUnit(q,chariot)==chariot);
+    GC.game.effects.Remove(p.id,671);
+    assert(ChmSpecials::ReplaceUnit(p,chariot)==chariot);
+
     pick(p, 73, 1);
     int terrace = type("IMPROVEMENT_TERRACE_FARM");
     assert(ChmSpecials::CanBorrowImprovement(p, terrace) && !ChmSpecials::CanBorrowImprovement(q, terrace));

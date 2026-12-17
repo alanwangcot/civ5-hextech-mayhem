@@ -367,7 +367,7 @@ namespace ChmEffects
                                                 YIELD_GOLD, Value(card, "Gold", stage));
             break;
         case Engineer: QueueClass(player, "UNITCLASS_ENGINEER"); break;
-        case ChmAtlantis::Card: player.updateYield(); ChmAtlantis::Refresh(player); break;
+        case ChmAtlantis::Card: ChmAtlantis::Refresh(player); break;
         case HolySites:
         {
             player.ChangeFaith(Value(card, "Faith", stage));

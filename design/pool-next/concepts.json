@@ -236,9 +236,9 @@
   "匈奴快遞，使命必達",
   12,
   "軍隊",
-  "Gain 1 Hun Horse Archer.",
-  "獲得 1 支匈奴騎射手。",
+  "Gain 1 Hun Horse Archer immediately. After researching The Wheel, you can train Hun Horse Archers instead of Chariot Archers.",
+  "立即獲得 1 支匈奴騎射手。研發輪子後，可訓練匈奴騎射手取代戰車弓兵。",
   "非匈奴",
-  "T0/T10/T25。优先经验高者，同值按单位 ID。保留生命、经验及兼容晋升，替换不刷新行动。原文明匈奴不发。"
+  "第 3、4 轮出现，匈奴不会抽到。只赠送 1 支匈奴骑射手，不赠送轮子科技，也不转换已有的战车弓兵。"
  ]
 ]
