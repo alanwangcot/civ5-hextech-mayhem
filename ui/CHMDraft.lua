@@ -1129,7 +1129,8 @@ draw=function()
     Controls.OwnedActive:SetHide(currentTab~="owned" and currentTab~="targets")
     Controls.LedgerActive:SetHide(currentTab~="ledger")
     Controls.Subhead:SetText("")
-    Controls.Header:SetToolTipString(Game.ChmGetBuildID())
+    local build=Game.ChmGetBuildID()
+    Controls.Header:SetToolTipString(build=="0.1.0-alpha59" and "Beta 1.0 ("..build..")" or build)
     local displayed
     if currentTab=="draft" then
         displayed=Game.ChmGetDraft(actor,true)

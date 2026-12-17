@@ -25,7 +25,14 @@ namespace ChmLauncher
         public const string Route = "/chm";
 #endif
         public const string Name = "文明海斗启动器" + Edition;
-        public const string Version = "0.4.9";
+        public const string Version = "0.4.10";
+
+        // Keep the signed build ID for downloads, multiplayer checks and rollback.
+        public static string DisplayBuild(string build)
+        {
+            return build == "0.1.0-alpha59" ? "Beta 1.0" : build;
+        }
+
         public const string Repository = "https://github.com/alanwangcot/civ5-hextech-mayhem";
         public static readonly Color Background = Color.FromArgb(13, 23, 33);
         public static readonly Color Panel = Color.FromArgb(20, 34, 46);

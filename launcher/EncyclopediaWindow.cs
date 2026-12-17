@@ -58,7 +58,7 @@ namespace ChmLauncher
             heading.ColumnStyles[0].Width = 55;
             heading.ColumnStyles[1].Width = 45;
             heading.Controls.Add(Brand.Caption(Locale.Text("海克斯百科"), 26, Brand.Text, true), 0, 0);
-            var build = Brand.Caption(Locale.Text("卡文版本 {0}", catalog.buildId), 10, Brand.Muted);
+            var build = Brand.Caption(Locale.Text("卡文版本 {0}", Brand.DisplayBuild(catalog.buildId)), 10, Brand.Muted);
             build.TextAlign = ContentAlignment.MiddleRight;
             heading.Controls.Add(build, 1, 0);
             layout.Controls.Add(heading, 0, 0);
