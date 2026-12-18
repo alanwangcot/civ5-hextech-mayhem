@@ -26,8 +26,8 @@ def main():
         assert any(k.startswith("PROMOTION_CHM_") for k in before)
         old_count=db.execute("SELECT count(*) FROM CHM_Augments").fetchone()[0]
         old_columns=[col[1] for col in db.execute("PRAGMA table_info(CHM_RoundValues)")]
-        assert old_count < 424, "supply a cache from Beta 1.0 or earlier"
-        previous=dict(db.execute("SELECT Code,CardID FROM CHM_Augments")) if old_count==399 else {}
+        assert old_count < 428, "supply a cache from Landfall or earlier"
+        previous=dict(db.execute("SELECT Code,CardID FROM CHM_Augments")) if old_count in (399,424,427) else {}
         with tempfile.TemporaryDirectory() as directory:
             sql_file=Path(directory)/"CHM_Gameplay.sql"
             runpy.run_path(str(ROOT/"tools/package.py"))["make_gameplay_sql"](sql_file,args.game,"test-eight")
@@ -43,8 +43,8 @@ def main():
             assert [col[1] for col in db.execute("PRAGMA table_info(CHM_RoundValues)")]==old_columns
             db.executescript(sql)
             assert db.execute("SELECT BuildID FROM CHM_PackageVersion").fetchone()==("test-eight",)
-            assert db.execute("SELECT count(*) FROM CHM_Augments").fetchone()==(424,)
-            assert db.execute("SELECT count(*) FROM CHM_Augments WHERE RoundMask != 0").fetchone()==(411,)
+            assert db.execute("SELECT count(*) FROM CHM_Augments").fetchone()==(428,)
+            assert db.execute("SELECT count(*) FROM CHM_Augments WHERE RoundMask != 0").fetchone()==(415,)
             assert db.execute("SELECT Domain,PrereqTech FROM Units WHERE Type='UNIT_CHM_ATLANTIS_WORKBOAT'").fetchone()==("DOMAIN_SEA",None)
             platform="IMPROVEMENT_CHM_ATLANTIS_PLATFORM"
             assert db.execute("SELECT YieldType,Yield FROM Improvement_Yields WHERE ImprovementType=?",(platform,)).fetchall()==[("YIELD_PRODUCTION",1)]

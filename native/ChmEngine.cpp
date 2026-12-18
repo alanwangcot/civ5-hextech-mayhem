@@ -519,6 +519,8 @@ bool ChmEngine::removeCard(CvPlayer& owner,int card,int round)
         if(effects_.grants[n-1].player==owner.GetID() && effects_.grants[n-1].sourceCard==card)
             effects_.grants.erase(effects_.grants.begin()+n-1);
     effects_.Remove(owner.GetID(),card);
+    ChmTerrain::AfterRevoke(owner,card);
+    ChmEngineering::AfterRevoke(owner,card);
     ChmPoolCiv::AfterRevoke(owner,card);
     ChmPoolP::AfterRevoke(owner,card);
     ChmHeritage::AfterRevoke(owner,card);

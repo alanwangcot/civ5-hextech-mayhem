@@ -39,7 +39,7 @@ void MigrateAuditRetunes() { ++GC.getGame().auditCount; }
 // The other network and redraw scenarios exercise the full current catalog.
 bool betaStrategyFixture=false;
 bool Implemented(int card) {
-    if(betaStrategyFixture && ((card>=332 && card<=334) || (card>=545 && card<=556) || card>=744)) return false;
+    if(betaStrategyFixture && ((card>=332 && card<=334) || (card>=545 && card<=559) || card>=744)) return false;
     if(GC.getGame().onlyCard) return card==GC.getGame().onlyCard;
     if(GC.getGame().smallPrismPool) return (card>=64 && card<=67) || (card>=71 && card<=75) || card==87;
     if(GC.getGame().regular) return chm::tierOf(card)>=0;
@@ -54,7 +54,7 @@ bool PreviewUse(CvPlayer&,int,int,int,Preview&) {return false;}
 void OnPicked(CvPlayer& p,int card,int stage,int prize) {
     // S21 schedules four future payments; the full effect harness exercises payout turns.
     Owned x;
-    x.player=p.id;x.card=card;x.stage=stage;x.charges=card==88 ? 1 : card==21 ? 4 : 2;x.target=-1;x.aux=prize;x.lastTurn=-1;
+    x.player=p.id;x.card=card;x.stage=stage;x.charges=card==88 ? 1 : card==21 ? 4 : card==559 ? 3 : 2;x.target=-1;x.aux=prize;x.lastTurn=-1;
     GC.getGame().GetChmEffects().Add(x);
 }
 int Remaining(CvPlayer& p,int card) {
@@ -70,6 +70,7 @@ bool CanUse(CvPlayer& p,int card,int target,int option) {
     case ChmSpecials::BarbarianCamp: return target==13 && option==0;
     case 664: return option==0 ? target==7 && own->cityCredits.empty()
                                : option==1 && target==-1 && !own->cityCredits.empty();
+    case 559: return target==314 && option==315; // Plot pair validated in the poolsg fixture.
     case 477: return target==1-p.id && option==0;
     case 670: return target==1-p.id && GC.getGame().chm.draft().owns(target,option);
     case 268: return target==MAX_MAJOR_CIVS && option==0;
@@ -85,6 +86,7 @@ bool Use(CvPlayer& p,int card,int target,int option) {
         return true; // Production assignment and landing legality run in EffectsTest::airlift.
     }
     Owned* own=GC.getGame().GetChmEffects().Find(p.id,card);
+    if(card==559) {--own->charges;return true;}
     if(card==664 && option==0) {own->cityCredits[target]=1;return true;}
     own->charges=0;
     return card!=670 || GC.getGame().chm.removeCard(GET_PLAYER(target),option,own->stage+1);
@@ -95,7 +97,8 @@ bool Eligible(CvPlayer&,int) {return true;}
 int Date(int,int index) {return index ? 48 : 42;}
 }
 namespace ChmEngineering {
-bool Implemented(int card) {return card==545 || card==556 || card==753;}
+bool Implemented(int card) {return card==545 || card==556 || card==753 || card==754;}
+void AfterRevoke(CvPlayer&,int) {}
 bool Eligible(const CvPlayer&,int) {return true;}
 }
 namespace ChmRelations {
@@ -114,7 +117,8 @@ bool Eligible(const CvPlayer&,int) {return true;}
 void AfterRevoke(CvPlayer&,int) {}
 }
 namespace ChmPoolSG {
-bool Implemented(int) {return false;}
+bool Implemented(int card) {return card==559;}
+bool MountainPlan(CvPlayer&,int&,int&) {return false;}
 bool Eligible(const CvPlayer&,int) {return true;}
 int Detail(int,int,int) {return -1;}
 void DraftLocked(int,int,int) {}
@@ -156,7 +160,8 @@ void MigratePrismaticReviews() {++GC.getGame().reviewCount;}
 void RestoreBeaconArt() {}
 }
 namespace ChmTerrain {
-bool Implemented(int card) { return card==13; }
+bool Implemented(int card) { return card==13 || card==557 || card==558; }
+void AfterRevoke(CvPlayer&,int) {}
 void RefreshMigratedPlayers() {
     ChmEffects::Owned* old=GC.getGame().GetChmEffects().Find(0,13);
     if(old) { old->charges=0; ++GC.getGame().migrationCount; }
@@ -532,6 +537,8 @@ static void expiredHumanTurn() {
     guest.reset(coldPeer(host));
     start(host,40);start(*guest,40);same(host,*guest);
     const chm::Seat& restored=seat(*guest,0);
+    check(!host.chm.isComputerSeat(0) && !guest->chm.isComputerSeat(0),
+          "a disconnected human keeps control of irreversible terrain changes");
     check(restored.round==2 && restored.revision==original.revision && restored.owned==original.owned &&
           restored.seen==original.seen && !restored.locked,"temporary AI takeover did not consume an owed human choice");
     for(int i=0;i<3;++i)
@@ -1173,6 +1180,7 @@ static void devProtocol(const char* saveFile) {
     lua_settop(L,0);lua_pushcfunction(L,ChmLua::isDeveloper);
     check(!lua_pcall(L,0,1,0) && (lua_toboolean(L,-1)!=0)==chm::developerBuild(),"Lua reports compiled build mode");
     const FDataStream initial=save(host);
+    const int landfall[]={557,558,754};
     if(!chm::developerBuild()) {
         // Regular and fixed-draft packages never send test changes, but apply, announce and load a developer peer's.
         check(!requestDevGrant(host,21,6) && !requestDevGrant(host,21,6,1) && !requestDevRevoke(host,21) && !devList(host),
@@ -1195,7 +1203,9 @@ static void devProtocol(const char* saveFile) {
         check(!dev.words.empty(),"saved developer fixture exists");
         CvGame reader;reader.init(2);start(reader,0);
         GC.current=&reader;reader.chm.reset();reader.chm.read(dev);
-        check(devList(reader,0)>0,"regular and fixed-draft packages load a developer save with its test grants");
+        for(int i=0;i<3;++i)
+            check(reader.chm.draft().devOwns(0,landfall[i]) && reader.chm.effects().Find(0,landfall[i]),
+                  "regular and fixed-draft packages load the new Gold and Prismatic test grants");
         std::puts("Passed: regular packages never send test changes but apply, announce and load a developer peer's.");
         return;
     }
@@ -1284,11 +1294,26 @@ static void devProtocol(const char* saveFile) {
     check(save(guest).words==saved.words && devList(guest,0)==6 && guest.players[0].treasury.gold==gold,
           "restored developer grants remain idempotent");
     devChanges(host,guest);
+    for(int i=0;i<3;++i) {
+        replay(host,guest,submitDev(host,landfall[i],8));
+        check(lastAccepted(host) && heldRound(guest,0,landfall[i])==8,"new passive card granted on both peers");
+    }
+    replay(host,guest,submitDev(host,559,6));
+    const Message move=submit(host,ChmLua::submitUse,559,314,315,host.chm.useRevision(0));
+    replay(host,guest,move);
+    check(lastAccepted(host) && guest.chm.effects().Find(0,559)->charges==2,"both plots reach the peer in one use");
     const FDataStream changed=save(host);
     rejoin(guest,changed);
+    replay(host,guest,move);
+    check(!lastAccepted(host) && guest.chm.effects().Find(0,559)->charges==2,
+          "a repeated mountain move after rejoin never spends another charge");
     std::ofstream file(saveFile,std::ios::binary);
     file.write((const char*)&changed.words[0],changed.words.size()*sizeof(int));
     check(file.good(),"write developer save for non-developer readers");
+    for(int i=0;i<3;++i) {
+        replay(host,guest,submitRevoke(host,landfall[i]));
+        check(lastAccepted(host) && !guest.chm.effects().Find(0,landfall[i]),"remove the passive after rejoining");
+    }
     std::puts("Passed: developer Lua to two native receivers, card overlap, sampled prize, active powers, public grants and rejoin.");
 }
 

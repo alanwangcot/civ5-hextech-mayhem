@@ -254,8 +254,6 @@ local function event()
 end
 local function events() return setmetatable({},{__index=function(t,k) local v=event();t[k]=v;return v end}) end
 Events=events();GameEvents=events();LuaEvents=events()
-ButtonPopupTypes={BUTTONPOPUP_WONDER_COMPLETED_ACTIVE_PLAYER=37}
-Events.SerialEventGameMessagePopupProcessed.CallImmediate=function() end
 local sounds={}
 Events.AudioPlay2DSound.Add(function(sound) sounds[#sounds+1]=sound end)
 Mouse={eLClick=1};Keys={VK_ESCAPE=27,H=72};KeyEvents={KeyDown=1,KeyUp=3};MouseEvents={LButtonDown=1,LButtonUp=2}
@@ -263,7 +261,7 @@ UIManager={GetControl=function() return false end,GetShift=function() return fal
 function IconHookup() return true end
 function CivIconHookup(id,_,crest) crest.state.crest=id end
 function include(name)
-    if name=="CHMActions" or name=="CHMPoolSGActions" or name=="CHMWonderCompletion" then dofile("ui/"..name..".lua") end
+    if name=="CHMActions" or name=="CHMPoolSGActions" then dofile("ui/"..name..".lua") end
     if name:sub(1,4)=="CHM_" then dofile(assert(os.getenv("CHM_UI_TEST_TEXT")).."/"..name..".lua") end
 end
 function Vector2(x,y) return {x=x,y=y} end
@@ -380,21 +378,6 @@ Game={GetGameSpeedType=function() return 2 end,GetActivePlayer=function() return
 ---------------------------------------------------------------- run the scenario
 dofile("ui/CHMDraft.lua")
 Events.LoadScreenClose()
-if scenario:find("^wonder%-") then
-    local name=scenario:sub(8)
-    local key="BUILDING_"..name
-    local labels=dofile(assert(os.getenv("CHM_PREVIEW_WONDERS")))[key]
-    GameInfo.Buildings[1]={Type=key,Description=labels[1],Quote=labels[2],Help="Effects"}
-    Events.SerialEventGameMessagePopup({Type=37,Data1=1})
-    ContextPtr.update(0)
-    local seconds=tonumber(os.getenv("CHM_PREVIEW_SECONDS"))
-    if seconds then
-        ContextPtr.update(seconds)
-    else
-        repeat ContextPtr.update(0.05) until Controls.WonderCaption.state.alpha==1
-    end
-    assert(Controls.WonderQuote:GetSizeY()<=96,"Wonder quote overflow: "..key)
-end
 if scenario:find("draft") and ContextPtr.update then ContextPtr.update(0);ContextPtr.update(3) end
 if scenario:find("reading") and ContextPtr.update then ContextPtr.update(0);ContextPtr.update(0.6) end
 if Game.ChmIsDeveloper() then

@@ -8,17 +8,28 @@
 
 using PlayerTypes=int; using BuildTypes=int; using ImprovementTypes=int;
 using TechTypes=int; using TeamTypes=int; using DirectionTypes=int; using RouteTypes=int;
+using DomainTypes=int; using byte=unsigned char;
 enum { NO_ROUTE=-1, NO_IMPROVEMENT=-1, NO_PLAYER=-1, NO_TEAM=-1, NO_FEATURE=-1, NO_TECH=-1,
-       DOMAIN_LAND=0, DOMAIN_SEA, DOMAIN_AIR, NUM_DIRECTION_TYPES=6, MAX_MAJOR_CIVS=3 };
+       NO_DIRECTION=-1, NO_DOMAIN=-1, DOMAIN_SEA=0, DOMAIN_LAND, DOMAIN_AIR, DOMAIN_IMMOBILE,
+       NUM_DIRECTION_TYPES=6, MAX_MAJOR_CIVS=3, MAX_PLAYERS=3, BARBARIAN_TEAM=2 };
 #define VALIDATE_OBJECT
 #define CvAssertMsg(c,m)
+#define CvAssert assert
+struct IDInfo { int eOwner=0,iID=0; };
 static int key(const std::string& name) {
     static std::map<std::string,int> ids;
     return ids.emplace(name,int(ids.size())+1).first->second;
 }
-struct CvUnit {
+struct CvUnit : IDInfo {
     int type=0,owner=0,combat=0,m_iExtraRange=0,domain=DOMAIN_LAND;
-    bool dead=false,embarked=false;
+    bool dead=false,embarked=false,military=false,jumped=false,m_bImmobile=false;
+    int m_iCanMoveImpassableCount=0;
+    enum {MOVEFLAG_PRETEND_CORRECT_EMBARK_STATE=1,MOVEFLAG_PRETEND_UNEMBARKED=2,
+          MOVEFLAG_PRETEND_EMBARKED=4,MOVEFLAG_STAY_ON_LAND=8,MOVEFLAG_DECLARE_WAR=16};
+    struct Promotions {
+        bool GetAllowFeaturePassable(int) const {return false;}
+        bool GetAllowTerrainPassable(int) const {return false;}
+    } m_Promotions;
     struct Info {int GetRange() const {return 2;}} info, *m_pUnitInfo=&info;
     CvPlot* where=nullptr;
     int getUnitType() const {return type;} int getOwner() const {return owner;}
@@ -26,33 +37,80 @@ struct CvUnit {
     int getX() const {return 0;} int getY() const {return 0;} CvPlot* plot() const {return where;}
     bool isDelayedDeath() const {return dead;} bool isEmbarked() const {return embarked;}
     bool isCargo() const {return false;} bool canLoad(const CvPlot&) const {return false;}
+    int GetID() const {return iID;} int getTeam() const {return owner;}
+    bool IsCombatUnit() const {return military;} int GetBaseCombatStrength() const {return military?20:0;}
+    bool canMoveAllTerrain() const {return false;} bool IsHoveringUnit() const {return false;}
+    bool isHuman() const {return true;} bool IsIgnoreZOC() const {return false;}
+    bool IsEmbarkAllWater() const {return false;} bool CanEverEmbark() const {return domain==DOMAIN_LAND;}
+    bool canEmbarkOnto(const CvPlot&,const CvPlot&) const {return CanEverEmbark();}
+    bool isTrade() const {return false;} bool isInvisible(int,bool) const {return false;}
+    bool AreUnitsOfSameType(const CvUnit& u,bool) const {return domain==u.domain && military==u.military;}
+    bool IsImmobile() const {return m_bImmobile;} bool flatMovementCost() const {return false;}
+    bool canEnterTerritory(int,bool,bool,int) const {return true;}
+    bool isFeatureImpassable(int) const {return false;} bool isTerrainImpassable(int) const {return false;}
+    bool isNoRevealMap() const {return false;} bool willRevealByMove(const CvPlot&) const {return false;}
+    int getArea() const {return 0;} int baseMoves(int=NO_DOMAIN) const {return 4;} int maxMoves() const {return 240;}
+    bool jumpToNearestValidPlot() {jumped=true;return true;} void kill(bool) {dead=true;}
+    bool canEnterTerrain(const CvPlot&,byte=0) const;
+    bool PlotValid(CvPlot*) const;
+    bool IsCanDefend(const CvPlot*) const;
+    int SearchRange(int) const;
     int cityAttackModifier() const {return 0;}
     int GetRange() const;
     int cityBonus(bool attack=true,bool ranged=true) const;
 };
 struct CvPlot {
     int id=0,owner=0,route=-1,improvement=-1;
-    bool water=false,hill=false,city=false,blocked=false,pillaged=false;
+    bool water=false,hill=false,city=false,blocked=false,pillaged=false,mountain=false,coastal=false,revealed=true;
+    std::set<int> rivers;
     std::vector<CvUnit*> units;
     int getX() const {return id;} int getY() const {return 0;} int getOwner() const {return owner;}
     int getNumUnits() const {return int(units.size());} CvUnit* getUnitByIndex(int i) const {return units.at(i);}
-    bool isCity() const {return city;} bool isWater() const {return water;} bool isMountain() const {return false;}
+    bool isCity() const {return city;} bool isWater() const {return water;} bool isMountain() const {return mountain;}
+    bool isRiverCrossing(int d) const {return rivers.count(d)!=0;}
+    bool isHills() const {return hill;} bool isCoastalLand() const {return coastal;}
+    bool IsAllowsWalkWater(int) const {return false;} bool isRevealed(int) const {return revealed;}
+    int getTeam() const {return owner;} int getArea() const {return water?1:0;}
+    const CvPlot* getPlotCity() const {return city?this:nullptr;}
+    bool isEnemyCity(const CvUnit& u) const {return city && owner!=u.owner;}
+    bool isFriendlyCity(const CvUnit& u,bool) const {return city && owner==u.owner;}
+    bool isVisibleEnemyUnit(const CvUnit*) const {return false;}
+    IDInfo* headUnitNode() const {return units.empty()?nullptr:units[0];}
+    IDInfo* nextUnitNode(const IDInfo*) const {assert(units.size()==1);return nullptr;}
+    int getNumFriendlyUnitsOfType(const CvUnit*,bool=false) const;
+    int movementCost(const CvUnit*, const CvPlot*, int=0) const;
     bool isImpassable() const {return blocked;} bool isFlatlands() const {return !water && !hill;}
     int getImprovementType() const {return improvement;} int getRouteType() const {return route;}
     int getTerrainType() const {return 0;} int getFeatureType() const {return NO_FEATURE;}
     bool IsImprovementPillaged() const {return pillaged;} bool canHaveImprovement(int,int,bool) const {return !blocked;}
     bool canBuild(int b,int p,bool,bool) const {return ChmEngineering::AllowsBuild(*this,p,b);}
-    bool isValidDomainForAction(const CvUnit& u) const {return water && u.domain==DOMAIN_SEA;}
+    bool isValidDomainForAction(const CvUnit&) const;
     bool isValidDomainForLocation(const CvUnit&) const;
     int getBuildTime(int,int) const;
     void changeBuildProgress(int b,int work,int p) {
         assert(b==key("BUILD_ROAD") && work>=getBuildTime(b,p)); route=1;
     }
 } tiles[14];
-CvPlot* plotDirection(int x,int,int d) {return x==0 ? tiles+1+d : nullptr;}
+CvPlot* plotDirection(int x,int,int d) {
+    if(x==0) return tiles+1+d;
+    if(x<=6 && (x+2)%6==d) return tiles;
+    if(x<=6 && (x+1)%6==d) return tiles+1+x%6;
+    return nullptr;
+}
+int directionXY(const CvPlot* a,const CvPlot* b) {
+    for(int d=0;d<6;++d) if(plotDirection(a->id,0,d)==b) return d;
+    return NO_DIRECTION;
+}
+const CvUnit* GetPlayerUnit(const IDInfo& info) {return static_cast<const CvUnit*>(&info);}
 struct CvPlayer {
     int id=0,team=0,deployments=0;
     std::vector<std::string> grants;
+    std::vector<CvUnit*> units;
+    CvUnit* firstUnit(int* i) {*i=-1;return nextUnit(i);}
+    CvUnit* nextUnit(int* i) {return ++*i<int(units.size())?units[*i]:nullptr;}
+    CvUnit* getUnit(int id) {return units.at(id);}
+    CvPlayer* GetPlayerTraits() {return this;}
+    bool IsAbleToCrossMountains() const {return false;} bool IsEmbarkedToLandFlatCost() const {return false;}
     int GetID() const {return id;} int getTeam() const {return team;}
     int GetCurrentEra() const {return 0;} bool isAlive() const {return true;}
     bool canBuild(const CvPlot*,int,bool=false,bool=false,bool=true,bool=true) const;
@@ -60,8 +118,11 @@ struct CvPlayer {
 struct CvTeamTechs {
     std::set<int> known;
     bool HasTech(int tech) const {return known.count(tech)!=0;}
+    bool canEmbarkAllWaterPassage() const {return false;}
+    bool isAtWar(int other) const {return other==1;}
     int getBuildTimeChange(int) const {return 0;} CvTeamTechs* GetTeamTechs() {return this;}
 } teams[MAX_MAJOR_CIVS];
+using CvTeam=CvTeamTechs;
 #define GET_TEAM(x) teams[x]
 #define GET_PLAYER(x) players[x]
 struct CvBuildInfo {
@@ -76,6 +137,8 @@ struct TradeConnection {
 };
 using TradeConnectionList=std::vector<TradeConnection>;
 struct Game {
+    int getMOVE_DENOMINATOR() const {return 60;} int getDEEP_WATER_TERRAIN() const {return 2;}
+    int getZONE_OF_CONTROL_ENABLED() const {return 1;} int getPLOT_UNIT_LIMIT() const {return 1;}
     struct Speed {int percent; int getBuildPercent() const {return percent;}} quick,era;
     int terrain; int getBuildModifier() const {return terrain;} int GetEra() const {return 0;}
     bool IsPermanent() const {return false;} Game* getImprovementInfo(int) {return this;}
@@ -91,6 +154,18 @@ struct Game {
     int numPlots() const {return 14;} CvPlot* plotByIndexUnchecked(int i) {return tiles+i;}
     CvPlot* plot(int x,int) {return tiles+x;}
 } GC;
+namespace CvUnitMovement {
+    void GetCostsForMove(const CvUnit*,const CvPlot*,const CvPlot*,int,int&,int&,int&);
+    bool ConsumesAllMoves(const CvUnit*,const CvPlot*,const CvPlot*);
+    bool CostsOnlyOne(const CvUnit*,const CvPlot*,const CvPlot*);
+    bool IsSlowedByZOC(const CvUnit*,const CvPlot*,const CvPlot*);
+    int MovementCost(const CvUnit*,const CvPlot*,const CvPlot*,int,int,int=0);
+    int MovementCostNoZOC(const CvUnit*,const CvPlot*,const CvPlot*,int,int,int=0);
+}
+namespace ChmSilverGold {
+    bool CrossMountains(const CvPlayer&) {return false;}
+    int MovementCost(const CvUnit&,const CvPlot&,const CvPlot&,int base) {return base;}
+}
 namespace ChmEffects {
     Owned* State::Find(int p,int c) {for (auto& x:owned) if(x.player==p && x.card==c) return &x;return nullptr;}
     void QueueReward(CvPlayer& p,int card,const char* name) {assert(card==556);p.grants.push_back(name);}
@@ -101,7 +176,7 @@ namespace ChmPoolSG {
     bool Has(int p,int c) {return GC.state.Find(p,c)!=nullptr;}
     int FeatureTime(const CvPlot&,int,int,int n) {return n;}
 }
-namespace ChmPoolP {enum {Forts=1};bool has(int,int) {return false;}}
+namespace ChmPoolP {enum {Forts=1,Immunity};bool has(int,int) {return false;}}
 enum {NUM_YIELD_TYPES=6};
 namespace Firaxis {
     template<class T, int N> struct Array {
@@ -118,6 +193,94 @@ static void give(CvPlayer& p,int card) {
     GC.state.owned.push_back({p.id,card});
     Pick(p,GC.state.owned.back());
 }
+
+static void checkLandShips(CvPlayer& p) {
+    assert(LandShips==754 && Implemented(LandShips) && Eligible(p,LandShips));
+    CvPlot& from=tiles[0];
+    CvPlot& to=tiles[2];
+    CvPlot& sea=tiles[7];
+    sea.water=true;
+    CvUnit ship,boat,army;
+    ship.domain=boat.domain=DOMAIN_SEA;
+    ship.military=army.military=true;
+    ship.where=boat.where=&sea;
+    army.where=&from;
+    assert(!ship.canEnterTerrain(from) && !ship.PlotValid(&from) && !ship.IsCanDefend(&from));
+    give(p,LandShips);
+    assert(ship.canEnterTerrain(from,CvUnit::MOVEFLAG_PRETEND_CORRECT_EMBARK_STATE));
+    assert(ship.PlotValid(&from) && from.isValidDomainForLocation(ship) && ship.IsCanDefend(&from));
+    assert(!from.isValidDomainForAction(ship)); // Do not grant torpedoes against land targets.
+    assert(ship.SearchRange(1)==8);
+    assert(!boat.PlotValid(&from) && !from.isValidDomainForLocation(boat));
+    assert(!LandShip(army) && !army.canEnterTerrain(sea));
+    army.embarked=true;
+    assert(!LandShip(army) && !army.canEnterTerrain(from));
+    army.embarked=false;
+    ship.owner=1; assert(!ship.PlotValid(&from)); ship.owner=0;
+    from.mountain=true; assert(!ship.PlotValid(&from) && !from.isValidDomainForLocation(ship)); from.mountain=false;
+    from.blocked=true; assert(!ship.PlotValid(&from) && !from.isValidDomainForLocation(ship)); from.blocked=false;
+
+    // The plot's move and both A* cost paths must agree. Neither disembark
+    // nor embark consumes this naval unit's remaining moves.
+    auto cost=[&](const CvPlot& a,const CvPlot& b,int amount) {
+        assert(b.movementCost(&ship,&a)==amount);
+        assert(CvUnitMovement::MovementCost(&ship,&a,&b,4,240,180)==amount);
+        assert(CvUnitMovement::MovementCostNoZOC(&ship,&a,&b,4,240,180)==amount);
+    };
+    cost(sea,from,60); cost(from,sea,60);
+    ship.where=&from;
+    cost(from,to,60);
+    to.hill=true; cost(from,to,120);
+    from.rivers={0}; to.rivers={5}; cost(from,to,60); cost(to,from,30);
+    to.hill=false; cost(from,to,30);
+    from.rivers={2}; to.rivers={3}; cost(from,to,30);
+    from.rivers={0}; cost(from,to,60); // Unconnected bends.
+    from.rivers={0,1}; to.rivers={5}; cost(from,to,60); // Crosses the river.
+    from.rivers={1}; to.rivers={4}; cost(from,to,60);
+    for(int d=0;d<6;++d) {
+        CvPlot& bank=tiles[d+1];
+        from.rivers={(d+5)%6}; bank.rivers={(d+4)%6};
+        cost(from,bank,30); cost(bank,from,30);
+        bank.rivers.clear(); cost(from,bank,60);
+    }
+    from.rivers={0}; to.rivers={5};
+    to.revealed=false; // human move into fog uses all remaining movement
+    assert(to.movementCost(&ship,&from)==240 && to.movementCost(&ship,&from,180)==180);
+    to.revealed=true;
+    CvUnit enemy;
+    enemy.military=true; enemy.eOwner=enemy.owner=1;
+    players[1].units={&enemy}; tiles[1].units={&enemy};
+    assert(CvUnitMovement::MovementCost(&ship,&from,&to,4,240,180)==180);
+    assert(CvUnitMovement::MovementCostNoZOC(&ship,&from,&to,4,240,180)==30);
+    enemy.embarked=true; cost(from,to,30);
+    players[1].units.clear(); tiles[1].units.clear();
+
+    from.units={&ship};
+    assert(from.getNumFriendlyUnitsOfType(&army)==1);
+    from.units={&army};
+    assert(from.getNumFriendlyUnitsOfType(&ship)==1);
+    army.military=false; assert(from.getNumFriendlyUnitsOfType(&ship)==0); army.military=true;
+    from.city=true; assert(from.getNumFriendlyUnitsOfType(&ship)==0); from.city=false;
+    from.improvement=key("IMPROVEMENT_CHM_CANAL"); assert(from.getNumFriendlyUnitsOfType(&ship)==0);
+    from.pillaged=true; assert(from.getNumFriendlyUnitsOfType(&ship)==1);
+    from.units.clear(); from.pillaged=false; from.improvement=NO_IMPROVEMENT;
+
+    CvUnit inland=ship,atSea=ship,port=ship,canal=ship;
+    inland.where=&to; to.city=true;
+    atSea.where=&sea;
+    port.where=&tiles[3]; tiles[3].city=tiles[3].coastal=true;
+    canal.where=&tiles[4]; tiles[4].improvement=key("IMPROVEMENT_CHM_CANAL");
+    p.units={&ship,&army,&inland,&atSea,&port,&canal};
+    for(int i=0;i<int(p.units.size());++i) p.units[i]->iID=i;
+    AfterRevoke(p,Canals); assert(!ship.jumped);
+    GC.state.owned.pop_back();
+    AfterRevoke(p,LandShips);
+    assert(ship.jumped && inland.jumped && !army.jumped && !atSea.jumped && !port.jumped && !canal.jumped);
+    assert(!ship.PlotValid(&from) && !ship.IsCanDefend(&from) && !from.isValidDomainForLocation(ship));
+    p.units.clear();
+    for(int i=0;i<14;++i) {tiles[i]=CvPlot(); tiles[i].id=i;}
+}
+
 int main(int argc,char** argv) {
     assert(argc==7);
     for (auto load:{loadCvPlayer,loadCvTraitClasses}) {
@@ -135,6 +298,7 @@ int main(int argc,char** argv) {
     for (int i=0;i<14;++i) tiles[i].id=i;
     CvPlayer& p=players[0];
     players[1].id=players[1].team=1; players[2].id=2;
+    checkLandShips(p);
     CvPlot& center=tiles[0];
     tiles[1].water=tiles[6].water=true;
     assert(!Eligible(p,Canals)); // consecutive water across the wrap
@@ -185,5 +349,5 @@ int main(int argc,char** argv) {
     drone.owner=1; assert(siege.GetRange()==2 && siege.cityBonus()==0);
     drone.owner=0; drone.dead=true; assert(siege.GetRange()==2);
     drone.dead=false; siege.combat=key("UNITCOMBAT_ARCHER"); assert(siege.GetRange()==2);
-    std::cout<<"Passed Canal, Quick build time, G94 and Wheel, Caravan, Balloon and Drone cases.\n";
+    std::cout<<"Passed P154 land movement, rivers, defense, stacking, ZOC, revoke, Canal, Quick build time, G94, Caravan and Spotters.\n";
 }

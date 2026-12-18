@@ -65,13 +65,19 @@ function Export-Sheet($source, $columns, $rows, $cellWidth, $cellHeight, $outWid
                     if ($x -eq 2) { $left=626 }
                 }
             }
+            # The river town reaches slightly into the first third.
+            if ($source -eq 'CHM_IconLandfall.png') {
+                if ($x -eq 0) { $right=695 }
+                if ($x -eq 1) { $left=695 }
+            }
             $src=[Drawing.Rectangle]::new($left,$top,($right-$left),($bottom-$top))
             if ($single -ge 0) { $x=0; $y=0 }
             $dst=[Drawing.Rectangle]::new(($x*$cellWidth),($y*$cellHeight),$cellWidth,$cellHeight)
-            if ($source -eq 'CHM_IconStates.png' -and $i -in 11,12) {
+            if (($source -eq 'CHM_IconStates.png' -and $i -in 11,12) -or $source -eq 'CHM_IconLandfall.png') {
                 $back=[Drawing.SolidBrush]::new($image.GetPixel(0,0))
                 try { $graphics.FillRectangle($back,$dst) } finally { $back.Dispose() }
-                $dst.Inflate(-5,-3)
+                if ($source -eq 'CHM_IconLandfall.png') { $dst.Inflate(-8,-8) }
+                else { $dst.Inflate(-5,-3) }
             }
             if ($single -ge 0) {
                 Draw-BuildIcon $graphics $image $src $dst
@@ -90,7 +96,11 @@ if (!$LandscapesOnly) {
     }
     if ($BuildIconsOnly) { return }
     foreach ($source in Get-ChildItem -LiteralPath $art -File -Filter 'CHM_Icon*.png') {
-        if ($source.BaseName -eq 'CHM_IconVoyage') {
+        if ($source.BaseName -eq 'CHM_IconYugong') {
+            Export-Sheet $source.Name 1 1 128 128 128 128 "$($source.BaseName).dds"
+        } elseif ($source.BaseName -eq 'CHM_IconLandfall') {
+            Export-Sheet $source.Name 3 1 128 128 512 128 "$($source.BaseName).dds"
+        } elseif ($source.BaseName -eq 'CHM_IconVoyage') {
             Export-Sheet $source.Name 5 2 128 128 1024 256 "$($source.BaseName).dds"
         } else {
             Export-Sheet $source.Name 5 3 128 128 1024 512 "$($source.BaseName).dds"

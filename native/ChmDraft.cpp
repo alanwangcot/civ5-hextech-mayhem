@@ -95,7 +95,7 @@ const char* aiFlavor(int card) {
     case 546:
         return "FLAVOR_RANGED";
     case 146: case 325:
-    case 548:
+    case 548: case 754:
         return "FLAVOR_NAVAL";
     case 121: case 722:
         return "FLAVOR_RECON";
@@ -107,10 +107,10 @@ const char* aiFlavor(int card) {
     case 277: case 292: case 300: case 534: case 700: case 704: case 705: case 710:
     case 733:
         return "FLAVOR_GROWTH";
-    case 16: case 31: case 73: case 327: case 484: case 531: case 694: case 712:
+    case 16: case 31: case 73: case 327: case 484: case 531: case 559: case 694: case 712:
         return "FLAVOR_TILE_IMPROVEMENT";
     case 319: case 494: case 695:
-    case 545:
+    case 545: case 558:
         return "FLAVOR_INFRASTRUCTURE";
     case 81: case 276: case 480: case 525: case 703: case 715: case 717: case 718:
     case 732: case 734:
@@ -122,6 +122,7 @@ const char* aiFlavor(int card) {
         return "FLAVOR_GOLD";
     case 12: case 60: case 137: case 143: case 149: case 290: case 316: case 485:
     case 512: case 513: case 528: case 533: case 689: case 691: case 696: case 727:
+    case 557:
         return "FLAVOR_SCIENCE";
     case 6: case 37: case 48: case 72: case 101: case 102: case 294: case 303:
     case 308: case 310: case 313: case 517: case 665: case 685: case 690: case 708:

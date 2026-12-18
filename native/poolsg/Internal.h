@@ -28,7 +28,7 @@ namespace ChmPoolSG
         FourthRing,RemovedDelivery,SaveGold,RemovedRadar,Masters,Meet,Unarmed,Library,
         LocalDelivery,Exchange,Spy,Writings,RemovedCurator,Rebase,SiegeLock,Isolate,
         Rebuild,Joint,Avoid,Seats,Delegates,PeaceTreaty,Office,Chop,Informant,
-        Tourist,Corvee,Bloomer,Festival,Toll,Exodus,LendLease };
+        Tourist,Corvee,Bloomer,Festival,Toll,Exodus,LendLease,MovingMountains=559 };
     inline int amount(int quick) {return ChmEffects::SpeedAmount(quick);}
     inline int now() {return GC.getGame().getElapsedGameTurns();}
     inline bool first(Owned& s,int key) {

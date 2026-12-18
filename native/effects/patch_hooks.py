@@ -5,18 +5,6 @@ def apply(edit):
         anchor = '#include "CvGameCoreDLLPCH.h"'
         edit(path, anchor, anchor + '\n#include "effects/CHMEffects.h"\n#include "effects/CHMCities.h"')
 
-    # BNW normally sends only a notification in multiplayer. Send the same local
-    # presentation as single player on first construction (also P11 and P42).
-    # Keep the notification, replay and single-player achievement code intact.
-    anchor = "CvNotifications* pNotifications = GET_PLAYER(m_pCity->getOwner()).GetNotifications();"
-    edit.within("CvBuildingClasses.cpp", "void CvCityBuildings::SetNumRealBuildingTimed(",
-                anchor, """if (m_pCity->getOwner() == GC.getGame().getActivePlayer())
-                            {
-                                CvPopupInfo popup(BUTTONPOPUP_WONDER_COMPLETED_ACTIVE_PLAYER, eIndex);
-                                GC.GetEngineUserInterface()->AddPopup(popup);
-                            }
-                            """ + anchor)
-
     # S04 and G02 change both land sight and transport sight. Stock refreshes only the
     # land field; on a transport its later range refresh would subtract the new
     # radius before that extra ring had ever contributed visibility.

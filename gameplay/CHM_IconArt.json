@@ -207,5 +207,9 @@
   "P150": ["IconVoyage", 6],
   "P151": ["IconVoyage", 7],
   "P152": ["IconVoyage", 8],
-  "P153": ["IconVoyage", 9]
+  "P153": ["IconVoyage", 9],
+  "G157": ["IconLandfall", 0],
+  "G158": ["IconLandfall", 1],
+  "G159": ["IconYugong", 0],
+  "P154": ["IconLandfall", 2]
 }

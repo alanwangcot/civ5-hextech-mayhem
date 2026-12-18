@@ -13,6 +13,11 @@
   ],
   "dev": [
     {
+      "id": "0.1.0-build32-dev", "version": "Dev 32", "date": "2026-12-18",
+      "title": ["愚公移山與陸地行舟", "Moving Mountains and Land Ahoy!"],
+      "sections": ["landfall", "dev32Interface"]
+    },
+    {
       "id": "0.1.0-build31-dev", "version": "Dev 31", "date": "2026-12-18",
       "title": ["選牌與重抽穩定性修正", "Draft and reroll stability"],
       "sections": ["draftButtons"]
@@ -44,6 +49,22 @@
     }
   ],
   "sections": {
+    "landfall": {
+      "heading": ["新增 3 張黃金與 1 張棱彩海克斯", "Three new Gold augments and one Prismatic"],
+      "items": [
+        ["黃金 G159「愚公移山」（第 1–6 輪）可將境內的普通山脈移至相鄰的己方空白平地，原地變為平地。先選山脈，再選目的地。按 Esc 可重選，全局共可移動 3 次。", "Gold G159 Moving Mountains (rounds 1–6) lets you move a Mountain onto an adjacent empty flat tile, leaving flat land behind. You must own both tiles. Choose the Mountain first, then the destination. Press Esc to reselect. You have three moves per game."],
+        ["棱彩 P154「陸地行舟」（第 1–8 輪）讓海軍戰鬥單位在陸地上航行。進入平地消耗 1 點移動力，進入丘陵消耗 2 點。沿同一側河岸移動時消耗減半，渡河時維持原消耗。", "Prismatic P154 Land Ahoy! (rounds 1–8) lets warships travel over land. Flat land costs 1 Movement and hills cost 2. Following the same riverbank halves those costs. Crossing the river gives no discount."],
+        ["黃金 G157「手可摘星辰」（第 1–8 輪）讓所有城市在研發天文學後都能建造天文台，無須緊鄰山脈。", "Gold G157 The Sky’s the Limit (rounds 1–8) lets every city build an Observatory after Astronomy, even without an adjacent Mountain."],
+        ["黃金 G158「城城皆水鄉」（第 1–8 輪）讓所有城市在建造建築與計算城市加成時皆視為臨河。周圍地塊維持原樣。", "Gold G158 A River Runs Through It (rounds 1–8) makes all your cities count as riverside for buildings and city bonuses. Surrounding tiles stay the same."]
+      ]
+    },
+    "dev32Interface": {
+      "heading": ["介面調整", "Interface"],
+      "items": [
+        ["在開發面板切換篩選條件時，搜尋框會保留已輸入的關鍵字。按 × 或「重設篩選」即可清除。", "Changing filters in the developer panel keeps your search text. Use × or Reset filters to clear it."],
+        ["移除自訂奇觀完工卡，恢復《文明 V》原有的完工提示。奇觀效果及「奇觀競速」維持原樣。", "Wonder completion follows Civ V’s original display rules again. Wonder effects and the S69 race remain unchanged."]
+      ]
+    },
     "draftButtons": {
       "heading": ["選牌畫面", "Augment selection"],
       "items": [

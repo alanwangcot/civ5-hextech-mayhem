@@ -106,10 +106,10 @@ def stage(sdk, work):
     shutil.copyfile(sdk / name / config, project / config)
     runpy.run_path(str(ROOT / "native/integration/apply_sdk.py"))["apply"](sdk, project.parent)
 
-    def method(src, sig):
+    def method(src, sig, end="\n}"):
         text = (project / (src + ".cpp")).read_text(encoding="latin1")
         start = text.index(sig)
-        return text[start:text.index("\n}", start) + 2]
+        return text[start:text.index(end, start) + len(end)]
 
     # Use the actual BNW access check, with the fixture providing only clear,
     # no-cost tiles and no civilization-specific improvement restrictions.
@@ -120,6 +120,32 @@ def stage(sdk, work):
     for sig in ("bool CvUnit::CanUpgradeRightNow(", "UnitTypes CvUnit::GetUpgradeUnitType(", "CvUnit* CvUnit::DoUpgrade("):
         assert "canTrain(" not in method("CvUnit", sig)
     assert "ChmEngineering::IsSpotter(eUnit)" in method("CvPlayer", "bool CvPlayer::canTrain(")
+    # Launch both cost paths from the same hooks used for real moves and A*.
+    # The fixture's fallback (for water and unrelated units) is a plain tile.
+    for path in ("PathCost", "PathAdd", "IgnoreUnitsCost", "IgnoreUnitsPathAdd"):
+        cost = "MovementCostNoZOC" if path.startswith("Ignore") else "MovementCost"
+        assert "CvUnitMovement::" + cost + "(" in method("CvAStar", "int " + path + "(")
+    assert "ChmEngineering::LandShip(*pUnit)" in method("CvAStar", "int IgnoreUnitsCost(")
+    assert "pUnit->SearchRange(1)" in method("CvAStar", "bool CanReachInXTurns(")
+    assert "ChmEngineering::SharesLandSlot" in method("CvUnit", "bool CvUnit::CanSwapWithUnitHere(")
+    assert "ChmEngineering::SharesLandSlot" in (project / "CvUnitMission.cpp").read_text(encoding="latin1")
+    price = method("CvUnitMovement", "void CvUnitMovement::GetCostsForMove(")
+    price = price[:price.index("CvPlayerAI& kPlayer")] + "iRegularCost = iRouteCost = iRouteFlatCost = GC.getMOVE_DENOMINATOR();\n}"
+    movement = [
+        price, method("CvUnitMovement", "bool CvUnitMovement::ConsumesAllMoves("),
+        method("CvUnitMovement", "bool CvUnitMovement::CostsOnlyOne("),
+        method("CvUnitMovement", "bool CvUnitMovement::IsSlowedByZOC("),
+        method("CvUnitMovement", "int CvUnitMovement::MovementCost("),
+        method("CvUnitMovement", "int CvUnitMovement::MovementCostNoZOC("),
+        method("CvPlot", "int CvPlot::movementCost("),
+        method("CvPlot", "bool CvPlot::isValidDomainForAction("),
+        method("CvPlot", "int CvPlot::getNumFriendlyUnitsOfType("),
+        method("CvUnit", "bool CvUnit::canEnterTerrain("),
+        method("CvUnit", "bool CvUnit::PlotValid("),
+        method("CvUnit", "bool CvUnit::IsCanDefend("),
+        method("CvUnit", "int CvUnit::SearchRange("),
+    ]
+    river = method("poolsg/World", "bool AlongRiver(", "\n    }")
     # Both the player and trait vectors read Beta 1.0's smaller yield table.
     migrations = []
     for file in ("CvPlayer", "CvTraitClasses"):
@@ -128,12 +154,13 @@ def stage(sdk, work):
         migrations.append(f"void load{file}(YieldTable& m_ppaaiImprovementYieldChange) {{" + code + "}")
     body = (project / "engineering/CHMEngineering.cpp").read_text()
     (work / "actual.inc").write_text("\n".join((
+        "namespace ChmPoolSG {", river, "}",
         "\n".join(line for line in body.splitlines() if not line.startswith("#include")),
         gate, method("CvPlot", "int CvPlot::getBuildTime("),
         method("CvPlot", "bool CvPlot::isValidDomainForLocation("),
         method("CvUnit", "int CvUnit::GetRange() const"),
         "int CvUnit::cityBonus(bool bAttacking, bool bForRangedAttack) const { int iTempModifier, iModifier=0;",
-        city, "return iModifier; }", *migrations)), encoding="ascii")
+        city, "return iModifier; }", *migrations, *movement)), encoding="ascii")
 
 
 def main():

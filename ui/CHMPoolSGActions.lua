@@ -4,6 +4,7 @@ local function L(en,zh) return tw and zh or en end
 CHMPoolSGActions={}
 local A=CHMPoolSGActions
 local prompts={
+ [559]={L("Move a mountain","移山"),L("Choose a Mountain and an adjacent flat tile in your territory. Both must be clear of features, resources, units, improvements, routes and cities.","選擇境內的山脈與相鄰平地。兩格都不能有地貌、資源、單位、改良設施、道路、鐵路或城市。")},
  [747]={L("Patronize","贊助偉人"),L("Choose a city, Great Person and currency. The price covers only the missing points. One purchase per era.","選擇城市、偉人與付款方式。只需補足尚缺的點數，每個時代限購 1 次。")},
  [748]={L("Choose a Great Person","選擇偉人"),L("Choose a Great Person for this Long Count date. The second choice must be a different type.","選擇本次長紀曆週期的偉人。第二次須選擇不同類型。")},
  [752]={L("Combine units","合併部隊"),L("Choose adjacent units of the same type. Keep the veteran and its promotions. The other unit is consumed.","選擇相鄰的同類單位。保留經驗值較高者及其晉升，另一支單位會被併入。")},
@@ -18,6 +19,23 @@ local prompts={
 function A.Has(card) return prompts[card]~=nil end
 function A.Label(card) return prompts[card] and prompts[card][1] end
 function A.Hint(card) return prompts[card] and prompts[card][2] end
+function A.MountainHint(source,available)
+ if source then
+  return L("Choose an outlined flat tile beside the selected Mountain to spend 1 use. Esc to choose another Mountain.","點選所選山脈旁有外框的平地，消耗 1 次機會。按 Esc 可重選山脈。")
+ end
+ if not available then return L("No Mountain in your territory has a valid destination.","境內沒有可移至相鄰平地的山脈。") end
+ return L("Choose an outlined Mountain in your territory to see where it can move.","點選境內有外框的山脈，查看可移往的地塊。")
+end
+-- Preview the same two plot indices the core will receive on the second click.
+function A.MountainDestinations(tile)
+ local found,x,y,source={},tile:GetX(),tile:GetY(),tile:GetPlotIndex()
+ for d=0,5 do
+  local dest=Map.PlotDirection(x,y,d)
+  local index=dest and dest:GetPlotIndex()
+  if index and Game.ChmCanUse(559,source,index) then found[index]=true end
+ end
+ return found
+end
 function A.Draw(card,actor,addTarget,use,mapPick)
  local p=Players[actor]; local count=0
  local function row(t,o,label,detail)
@@ -81,8 +99,8 @@ function A.Draw(card,actor,addTarget,use,mapPick)
    local name=Locale.ConvertTextKey(u:GetNameKey()).." ("..tostring(u:GetCurrHitPoints()).." HP)"
    row(u:GetID(),0,name,{icon=GameInfo.Units[u:GetUnitType()],unit=u})
   end
- elseif card==486 or card==506 then
-  if p:GetNumCities()>0 and Game.ChmGetRemaining(actor,card)>0 then
+ elseif card==486 or card==506 or card==559 then
+  if (card==559 or p:GetNumCities()>0) and Game.ChmGetRemaining(actor,card)>0 then
    addTarget(A.Label(card),L("Select on map","在地圖上點選"),function() mapPick(card) end,A.Hint(card));count=count+1
   end
   if card==486 then row(-1,1,L("Clear the previous era’s marks","清除上一時代的標記")) end

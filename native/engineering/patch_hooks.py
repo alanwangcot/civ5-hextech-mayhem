@@ -3,7 +3,7 @@
 
 def apply(edit):
     inc = '#include "CvGameCoreDLLPCH.h"'
-    for file in ("CvPlayer.cpp", "CvUnit.cpp", "CvPlot.cpp", "CvAStar.cpp"):
+    for file in ("CvPlayer.cpp", "CvUnit.cpp", "CvPlot.cpp", "CvAStar.cpp", "CvUnitMovement.cpp", "CvUnitMission.cpp"):
         edit(file, inc, inc + '\n#include "engineering/CHMEngineering.h"')
 
     # Production costs are used for a normal Gold upgrade. Only the card
@@ -28,12 +28,64 @@ def apply(edit):
     # land for other actions, so the ship can't pillage its own passage.
     w("CvUnit.cpp", "bool CvUnit::canEnterTerrain(",
       "if(!enterPlot.isWater() && !canMoveAllTerrain())",
-      "if(!enterPlot.isWater() && !canMoveAllTerrain() && !ChmEngineering::IsCanal(enterPlot))")
+      "if(!enterPlot.isWater() && !canMoveAllTerrain() && !ChmEngineering::IsCanal(enterPlot) && "
+      "!ChmEngineering::CanSail(*this, enterPlot))")
     w("CvUnit.cpp", "bool CvUnit::PlotValid(",
       "if(pPlot->isWater() || canMoveAllTerrain())",
-      "if(pPlot->isWater() || canMoveAllTerrain() || ChmEngineering::IsCanal(*pPlot))")
+      "if(pPlot->isWater() || canMoveAllTerrain() || ChmEngineering::IsCanal(*pPlot) || "
+      "ChmEngineering::CanSail(*this, *pPlot))")
     w("CvPlot.cpp", "bool CvPlot::isValidDomainForLocation(", "return isCity();",
-      "return isCity() || (unit.getDomainType() == DOMAIN_SEA && ChmEngineering::IsCanal(*this));")
+      "return isCity() || (unit.getDomainType() == DOMAIN_SEA && "
+      "(ChmEngineering::IsCanal(*this) || ChmEngineering::CanSail(unit, *this)));")
+    # P154 ships can fight back on land. Keep the water-only domain checks
+    # for torpedoes, pillaging and other actions separate from movement.
+    w("CvUnit.cpp", "bool CvUnit::IsCanDefend(",
+      "if(!pPlot->isValidDomainForAction(*this))",
+      "if(!pPlot->isValidDomainForAction(*this) && !ChmEngineering::CanSail(*this, *pPlot))")
+    w("CvUnit.cpp", "bool CvUnit::jumpToNearestValidPlot(",
+      "|| pLoopPlot->isWater())", "|| pLoopPlot->isWater() || ChmEngineering::CanSail(*this, *pLoopPlot))")
+    # Apply the same land combat slot to both directions of a move and swap.
+    # Do not change AreUnitsOfSameType globally: it also controls prize ships.
+    a = "pLoopUnit->AreUnitsOfSameType(*pUnit, bPretendEmbarked)"
+    w("CvPlot.cpp", "int CvPlot::getNumFriendlyUnitsOfType(", a,
+      a + " || ChmEngineering::SharesLandSlot(*this, *pLoopUnit, *pUnit)")
+    a = "AreUnitsOfSameType(*pLoopUnit)"
+    w("CvUnit.cpp", "bool CvUnit::CanSwapWithUnitHere(", a,
+      a + " || ChmEngineering::SharesLandSlot(swapPlot, *this, *pLoopUnit)")
+    a = "pUnit2->AreUnitsOfSameType(*(hUnit))"
+    edit("CvUnitMission.cpp", a,
+         "(" + a + " || ChmEngineering::SharesLandSlot(*pTargetPlot, *pUnit2, *hUnit))")
+
+    # Both ordinary A* and ignore-units A* call the movement cost routines.
+    # Stay below the fog and ZOC checks but bypass road and feature pricing.
+    move = "CvUnitMovement.cpp"
+    a = "if(!pToPlot->isValidDomainForAction(*pUnit))"
+    w(move, "bool CvUnitMovement::CostsOnlyOne(", a,
+      "if(ChmEngineering::CanSail(*pUnit, *pToPlot)) return false;\n\t" + a)
+    a = "CvPlayerAI& kPlayer = GET_PLAYER(pUnit->getOwner());"
+    w(move, "void CvUnitMovement::GetCostsForMove(", a, """const int sailing = ChmEngineering::SailingCost(*pUnit, *pFromPlot, *pToPlot);
+    if (sailing > 0)
+    {
+        iRegularCost = iRouteCost = iRouteFlatCost = sailing;
+        return;
+    }
+    """ + a)
+    a = "DomainTypes unit_domain_type = pUnit->getDomainType();"
+    w(move, "bool CvUnitMovement::IsSlowedByZOC(", a, a +
+      "\n\t\tif(ChmEngineering::CanSail(*pUnit, *pToPlot)) unit_domain_type = DOMAIN_LAND;")
+    # Entering the sea again is not an embarkation. A full turn along the
+    # river can cover twice the normal range.
+    a = "!pUnit->canEmbarkOnto(*pFromPlot, *pToPlot, true)"
+    w("CvAStar.cpp", "int IgnoreUnitsCost(", a, "!ChmEngineering::LandShip(*pUnit) && " + a)
+    a = "if(flatMovementCost() || (getDomainType() == DOMAIN_SEA))"
+    w("CvUnit.cpp", "int CvUnit::SearchRange(", a,
+      "if(ChmEngineering::LandShip(*this)) return 2 * iRange * baseMoves();\n\t" + a)
+    # The tactical reach check also discards distant targets before A*.
+    reach = "bool CanReachInXTurns("
+    w("CvAStar.cpp", reach, "if(iTurns == 0 && iDistance >= pUnit->baseMoves())",
+      "const int iRange = ChmEngineering::LandShip(*pUnit) ? pUnit->SearchRange(1) : pUnit->baseMoves();\n\t"
+      "if(iTurns == 0 && iDistance >= iRange)")
+    w("CvAStar.cpp", reach, "iDistance > (pUnit->baseMoves() * iTurns)", "iDistance > (iRange * iTurns)")
     # Route Cargo Ships as through a coastal city, including the exit into a
     # different water area. No change to land trade or the map's area IDs.
     for func, var in (("TradeRouteWaterPathCost", "pToPlot"),

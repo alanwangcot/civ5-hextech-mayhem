@@ -167,6 +167,7 @@ struct CvPlot {
     bool isWater() const { return water; }
     bool isImpassable() const { return blocked; }
     bool isMountain() const { return mountain; }
+    bool IsNaturalWonder() const {return false;}
     bool isRevealed(int) const { return revealed; }
     bool isCity() const { return city != nullptr; }
     CvCity *getPlotCity() const { return city; }
@@ -260,7 +261,8 @@ struct CvCity {
     int GetID() const { return id; }
     bool isCapital() const { return capital; }
     bool coastal=false;
-    bool isCoastal() const {return coastal;}
+    bool isCoastal(int=-1) const {return coastal;}
+    bool isValidBuildingLocation(int building) const;
     CvCityBuildings *GetCityBuildings() const { return &buildings; }
     int getX() const { return x; }
     int getY() const { return 0; }
@@ -528,6 +530,8 @@ struct CvPlayerPolicies {
 struct CvPlayer {
     struct Trade {
         int shipment100=0;
+        int refreshes=0;
+        void UpdateTradeConnectionValues() {++refreshes;}
         int GetTradeConnectionValueTimes100(const struct TradeConnection&,int,bool) {return shipment100;}
         const CvCity* reachable=NULL;
         bool CanCreateTradeRoute(CvCity*,CvCity* dest,DomainTypes,TradeConnectionType,bool) const {
@@ -676,10 +680,13 @@ struct TradeConnection {
     int m_eOriginOwner, m_iOriginX, m_iOriginY, m_iDestX, m_iDestY;
     int m_unitID=-1;
     int m_iID=0,m_eConnectionType=0,m_eDestOwner=0;
+    int m_eDomain=DOMAIN_LAND;
 };
 enum { TRADE_CONNECTION_PRODUCTION=43,TRADE_CONNECTION_FOOD=44,TRADE_CONNECTION_INTERNATIONAL=45 };
 struct CvGameTrade {
     std::vector<TradeConnection> m_aTradeConnections;
+    static CvCity* GetOriginCity(const TradeConnection&);
+    static CvCity* GetDestCity(const TradeConnection&);
     int GetIndexFromUnitID(int unit, int owner) const {
         for(size_t i=0;i<m_aTradeConnections.size();++i)
             if(m_aTradeConnections[i].m_unitID==unit && m_aTradeConnections[i].m_eOriginOwner==owner) return (int)i;
@@ -749,6 +756,17 @@ struct BuildingInfo {
     int GetProductionCost() const {return 100;}
     int GetBuildingClassType() const { return cls; }
     int GetBuildingClassInfo() const { return limit; }
+    bool water=false,river=false,fresh=false,mountain=false,nearbyMountain=false;
+    bool IsWater() const {return water;}
+    int GetMinAreaSize() const {return 1;}
+    bool IsRiver() const {return river;}
+    bool IsFreshWater() const {return fresh;}
+    bool IsMountain() const {return mountain;}
+    bool IsNearbyMountainRequired() const {return nearbyMountain;}
+    bool IsHill() const {return false;}
+    bool IsFlat() const {return false;}
+    int GetProhibitedCityTerrain() const {return NO_TERRAIN;}
+    int GetNearbyTerrainRequired() const {return NO_TERRAIN;}
 };
 typedef BuildingInfo CvBuildingEntry;
 inline bool isLimitedWonderClass(int kind) {

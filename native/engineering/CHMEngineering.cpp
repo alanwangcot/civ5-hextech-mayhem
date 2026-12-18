@@ -1,5 +1,6 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CHMEngineering.h"
+#include "../poolsg/ChmPoolSG.h"
 #include "CvGame.h"
 #include "CvPlayerAI.h"
 #include "CvUnit.h"
@@ -13,7 +14,7 @@ namespace ChmEngineering
 {
     bool Implemented(int card)
     {
-        return card == CaravanRoads || card == Spotters || card == Canals;
+        return card == CaravanRoads || card == Spotters || card == Canals || card == LandShips;
     }
 
     // A gap in the coast must have water on two separate sides. Counting
@@ -59,6 +60,60 @@ namespace ChmEngineering
     {
         static const int canal = GC.getInfoTypeForString("IMPROVEMENT_CHM_CANAL");
         return plot.getImprovementType() == canal && !plot.IsImprovementPillaged();
+    }
+
+    // Keep the unit naval. Changing its domain would also change promotions,
+    // embarked movement, transport and submarine targeting.
+    bool LandShip(const CvUnit& unit)
+    {
+        return unit.getDomainType() == DOMAIN_SEA && unit.IsCombatUnit() && !unit.isEmbarked() &&
+            GC.getGame().GetChmEffects().Find(unit.getOwner(), LandShips);
+    }
+
+    bool CanSail(const CvUnit& unit, const CvPlot& land)
+    {
+        return !land.isWater() && LandShip(unit) && !land.isMountain() && !land.isImpassable();
+    }
+
+    int SailingCost(const CvUnit& unit, const CvPlot& from, const CvPlot& to)
+    {
+        if (!CanSail(unit, to)) return 0;
+        const int cost = GC.getMOVE_DENOMINATOR() * (to.isHills() ? 2 : 1);
+        return ChmPoolSG::AlongRiver(from, to) ? cost / 2 : cost;
+    }
+
+    // On ordinary land a ship takes the military slot. Preserve BNW's
+    // separate naval slot in port and on existing Canal passages.
+    bool SharesLandSlot(const CvPlot& plot, const CvUnit& a, const CvUnit& b)
+    {
+        if (a.getDomainType() == b.getDomainType() || plot.isWater() || plot.isCity() ||
+            a.getOwner() != b.getOwner() || !a.IsCombatUnit() || !b.IsCombatUnit() ||
+            a.isEmbarked() || b.isEmbarked()) return false;
+        return ((a.getDomainType() == DOMAIN_LAND && LandShip(b)) ||
+                (b.getDomainType() == DOMAIN_LAND && LandShip(a))) && !IsCanal(plot);
+    }
+
+    void AfterRevoke(CvPlayer& player, int card)
+    {
+        if (card != LandShips) return;
+        // A ship can also be in an inland city which BNW considers a valid
+        // location, even though it cannot leave. Return it to open water or
+        // a coastal city using the same relocation rule as a closed border.
+        std::vector<int> displaced;
+        int it;
+        for (CvUnit* unit = player.firstUnit(&it); unit; unit = player.nextUnit(&it))
+        {
+            if (unit->getDomainType() != DOMAIN_SEA || !unit->IsCombatUnit() ||
+                unit->isDelayedDeath() || unit->isCargo() || unit->canMoveAllTerrain()) continue;
+            const CvPlot* tile = unit->plot();
+            if (tile && !tile->isWater() && !IsCanal(*tile) && !(tile->isCity() && tile->isCoastalLand()))
+                displaced.push_back(unit->GetID());
+        }
+        for (size_t i = 0; i < displaced.size(); ++i)
+        {
+            CvUnit* unit = player.getUnit(displaced[i]);
+            if (unit && !unit->jumpToNearestValidPlot()) unit->kill(false);
+        }
     }
 
     void Turn(CvPlayer& player)

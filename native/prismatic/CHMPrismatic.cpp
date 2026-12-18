@@ -150,10 +150,7 @@ namespace ChmPrismatic
     static void grantWall(CvCity& city,Owned& item) {
         if(!item.aux) return;
         item.aux=0;
-        // P32 grants a free copy, bypassing BNW's real building completion.
-        if(!freeBuilding(city,"BUILDING_GREAT_WALL") || city.getOwner()!=GC.getGame().getActivePlayer()) return;
-        CvPopupInfo popup(BUTTONPOPUP_WONDER_COMPLETED_ACTIVE_PLAYER,type("BUILDING_GREAT_WALL"));
-        GC.GetEngineUserInterface()->AddPopup(popup);
+        freeBuilding(city,"BUILDING_GREAT_WALL");
     }
     static void sumSiam(const CvPlayer& p,int& cap,int& other) {
         cap=other=0;

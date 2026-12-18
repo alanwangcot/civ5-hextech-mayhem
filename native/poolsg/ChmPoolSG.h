@@ -18,6 +18,7 @@ namespace ChmPoolSG
     int Remaining(CvPlayer& p,int card);
     bool CanUse(CvPlayer& p,int card,int target,int option);
     bool Use(CvPlayer& p,int card,int target,int option);
+    bool MountainPlan(CvPlayer& player,int& from,int& to);
     int Detail(int player,int card,int field);
     int CityYield(const CvCity& c,int yield);
     int PlotYield(const CvPlot& plot,int owner,int improvement,int yield);
@@ -89,6 +90,7 @@ namespace ChmPoolSG
     int Tourism(const CvCity& c);
     void WonderFound(const CvPlot& plot,int team);
     void EmbassyMap(int team,int other);
+    bool AlongRiver(const CvPlot& from,const CvPlot& to);
     bool RiverRoad(const CvUnit& u,const CvPlot& from,const CvPlot& to);
     void Celebrated(const CvCity& c);
     void CitiesDone(CvPlayer& p);

@@ -1,6 +1,7 @@
 #include "CvGameCoreDLLPCH.h"
 #include "SilverGoldInternal.h"
 #include "../heritage/CHMHeritage.h"
+#include "../terrain/CHMTerrain.h"
 #include "CvCityCitizens.h"
 #include "CvCultureClasses.h"
 #include "CvTypes.h"
@@ -193,10 +194,10 @@ namespace ChmSilverGold {
         if(b==NO_BUILDING) return true;
         int r=ReplacedBuilding(c,b);
         if(r==type("BUILDING_FLOATING_GARDENS") && held(c.getOwner(),Gardens) &&
-           !c.plot()->isRiver() && !adjacent(c,NO_TERRAIN,NO_FEATURE,true)) return false;
+           !ChmTerrain::RiverCity(c) && !adjacent(c,NO_TERRAIN,NO_FEATURE,true)) return false;
         return r==b || (continuing && !c.GetCityBuildings()->GetNumBuilding((BuildingTypes)r));
     }
-    bool IgnoresFreshWater(const CvCity& c,int b) {return b==type("BUILDING_FLOATING_GARDENS") && held(c.getOwner(),Gardens) && (c.plot()->isRiver() || adjacent(c,NO_TERRAIN,NO_FEATURE,true));}
+    bool IgnoresFreshWater(const CvCity& c,int b) {return b==type("BUILDING_FLOATING_GARDENS") && held(c.getOwner(),Gardens) && (ChmTerrain::RiverCity(c) || adjacent(c,NO_TERRAIN,NO_FEATURE,true));}
     bool BuildingPrerequisite(const CvCity& c,int b) {
         int r=ReplacedBuilding(c,b);return r!=b && c.GetCityBuildings()->GetNumBuilding((BuildingTypes)r)>0;
     }

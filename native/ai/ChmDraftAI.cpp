@@ -1,6 +1,7 @@
 #include "CvGameCoreDLLPCH.h"
 #include "ChmDraftAI.h"
 #include "../ChmDraft.h"
+#include "../poolsg/ChmPoolSG.h"
 #include "CvGrandStrategyAI.h"
 #include "CvGameCoreUtils.h"
 #include "CvTreasury.h"
@@ -104,7 +105,11 @@ int ChmDraftAI::terrain(int card) const
     case 55: return std::min(10,hillPotential+hillFarms);
     case 73: return hills ? 2*hillPotential : -4;
     case 104: return hills ? std::min(8,2*hills) : -4;
-    case 146: case 156: case 325: return coastal ? 4 : -10;
+    case 559: {
+        int from,to;
+        return ChmPoolSG::MountainPlan(player,from,to) ? 10 : -12;
+    }
+    case 146: case 156: case 325: case 754: return coastal ? 4 : -10;
     default: return 0;
     }
 }

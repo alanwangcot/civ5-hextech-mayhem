@@ -23,13 +23,15 @@ def main():
         "Internal.h":["enum Card {","inline bool first(","inline bool cityFirst("],
         "ChmPoolSG.cpp":["bool Implemented(","bool newer(","CvCity* newest(","bool CapitalAllowsLocal(","static void GrantSpy("],
         "CityYields.cpp":["int BuildModifier(","static int tolls(","int CityStrength(","int FoodDifference("],
-        "Actions.cpp":["static CvCity* buyer(","static bool levyable(","static void levy(","bool SwapsFoodProduction("],
+        "Actions.cpp":["static CvCity* buyer(","static bool levyable(","static void levy(","bool SwapsFoodProduction(",
+                       "int Remaining(","static bool barePlot(","static bool mountainPair(","static void moveMountain(",
+                       "bool MountainPlan(","bool CanUse(","bool Use(","void AutoUse("],
         "Events.cpp":["void Cleansed(","bool Guarded(","void Resettle(","void Celebrated(","void CitiesDone(","void Building(","void Growth(","void Founded(","void DraftLocked(","void Moved(","void JointGreat(",
                       "static int chopBonus(","static int improveTech(","static bool foodResource(","bool ResourceBuild(","bool CanRemoveResource(","static bool scrubs(","bool FalloutSafe(","int FeatureTime(",
                       "int ClearProduction(","void ClearFood(","void RemoveResource(",
                       "bool Apostle(int","static void stopPreaching(","bool ApostleSpent(","bool ApostleAttrition(",
                       "static int bumpTeams[2]","void WarBump(","bool ApostleEntry("],
-        "World.cpp":["static bool sameWonder(","static bool wonderTile(","bool wonderSite(","int Tourism(","void WonderFound(","static void shareMaps(","void EmbassyMap(","void atlasPicked(","static bool alongRiver(","bool RiverRoad("],
+        "World.cpp":["static bool sameWonder(","static bool wonderTile(","bool wonderSite(","int Tourism(","void WonderFound(","static void shareMaps(","void EmbassyMap(","void atlasPicked(","bool AlongRiver(","bool RiverRoad("],
         "Military.cpp":["static bool bomber(","void Rebased(","bool CanRebaseAgain(","bool CanInterceptAfterRebase(","int Intercept(","static int targetIndex(","int FinalDamage(","static void assistHit(","void Hit(","static bool healBlocked(",
                         "bool BlocksHeal(const CvUnit","bool BlocksHeal(const CvCity","void BeginHealing(","void FinishedHealing(","int Plundered(","void Gifted("],
     }
@@ -38,6 +40,7 @@ def main():
         source=[]
         for f,signatures in functions.items():
             for sig in signatures:source.append(body(f,sig)+(";" if sig.startswith(("enum ","static int bumpTeams")) else ""))
+        source.extend(body("ChmPoolSG.cpp",sig) for sig in ("void Pick(","void OnTurn("))
         (work/"actual.inc").write_text("\n".join(source),encoding="utf8")
         exe=work/("mechanics.exe" if os.name=="nt" else "mechanics")
         cpp=HERE/"Mechanics.cpp"

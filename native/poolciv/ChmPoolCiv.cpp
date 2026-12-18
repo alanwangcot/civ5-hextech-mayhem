@@ -1,5 +1,6 @@
 #include "CvGameCoreDLLPCH.h"
 #include "ChmPoolCiv.h"
+#include "../terrain/CHMTerrain.h"
 #include "CvCity.h"
 #include "CvPlot.h"
 #include "CvPlayerAI.h"
@@ -169,7 +170,7 @@ namespace ChmPoolCiv {
     int CaptureChance(const CvUnit& u,int chance) {
         return chance>0 && u.getDomainType()==DOMAIN_SEA && !u.IsCanAttackRanged() && Has(u.getOwner(),Fleet) ? 100:chance;
     }
-    int RiverProduction(const CvCity& c) { return Has(c.getOwner(),Rivers) && c.plot()->isRiver() ? 5:0; }
+    int RiverProduction(const CvCity& c) { return Has(c.getOwner(),Rivers) && ChmTerrain::RiverCity(c) ? 5:0; }
     int FriendshipModifier(const CvPlayer& p,int percent) { return Has(p.GetID(),Nobel) ? 2*percent:percent; }
     int FriendshipCount(const CvPlayer& p,int friends) { return Has(p.GetID(),Nobel) ? std::min(4,friends):friends; }
     void AfterRevoke(CvPlayer& p,int card) {

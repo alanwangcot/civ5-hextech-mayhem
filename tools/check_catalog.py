@@ -62,16 +62,16 @@ def check(stock):
     proposals = [c for c in runpy.run_path(str(design/"build.py"))["read_proposals"]() if c["mask"] or c["withdrawn"]]
     scaled_text = runpy.run_path(str(design/"speed.py"))["scaled_text"]
     pool = {c["id"]:c for c in proposals}
-    assert len(pool)==245 and len(cards)==len(expected_codes)+len(pool)
+    assert len(pool)==249 and len(cards)==len(expected_codes)+len(pool)
     library = {c["CardID"]: c for c in runpy.run_path(str(ROOT/"tools/ui_strings.py"))["read_card_catalog"]()}
-    assert set(library)=={c[0] for c in cards} and sum(bool(c[3]) for c in cards)==411
+    assert set(library)=={c[0] for c in cards} and sum(bool(c[3]) for c in cards)==415
     localized = {(lang,speed):dictionary(lang,speed) for lang in ("en_US","ZH_HANT_HK") for speed in (67,100,150,300)}
     icon_uses = Counter((c["sheet"], c["cell"]) for c in library.values() if c["RoundMask"])
     # New IDs stay clear of every legacy tier swap, including G144 (ID 14).
     for prefix,first,base,masks in (
         ("S",132,200,[7,7,7]),
-        ("G",145,400,[31,7,124,112,240,248,255,255,255,255,30,224]),
-        ("P",144,600,[1,7,255,255,56,120,124,7,248,252]),
+        ("G",145,400,[31,7,124,112,240,248,255,255,255,255,30,224,255,255,63]),
+        ("P",144,600,[1,7,255,255,56,120,124,7,248,252,255]),
     ):
         for number,mask in enumerate(masks,first):
             row=library[base+number]
@@ -163,7 +163,7 @@ def check(stock):
         terrace = conn.execute("SELECT PrereqTech FROM Builds JOIN Unit_Builds ON BuildType=Type "
                                "WHERE Type='BUILD_TERRACE_FARM' AND UnitType='UNIT_WORKER'").fetchone()
         assert terrace == ("TECH_CONSTRUCTION",), "P13 must use the stock Worker build and Construction"
-    print(f"411 active cards and {len(cards)} saved card IDs: English and Traditional Chinese, 4 game speeds, 8 rounds, and {db.execute('SELECT count(*) FROM CHM_Values').fetchone()[0]} effect parameters verified")
+    print(f"415 active cards and {len(cards)} saved card IDs: English and Traditional Chinese, 4 game speeds, 8 rounds, and {db.execute('SELECT count(*) FROM CHM_Values').fetchone()[0]} effect parameters verified")
 
 
 if __name__ == "__main__":

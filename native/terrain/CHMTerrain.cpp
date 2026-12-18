@@ -6,6 +6,7 @@
 #include "CvBuildingClasses.h"
 #include "CvPlot.h"
 #include "CvPlayerAI.h"
+#include "CvTradeClasses.h"
 #include "CvTreasury.h"
 #include "CvInfos.h"
 #include <algorithm>
@@ -15,7 +16,8 @@
 namespace ChmTerrain
 {
     enum Card { Forage=13, Fields=14, Pastures=16, Roads=24, Poetry=48,
-                Hills=55, Forestry=58, Petra=64, Workers=81, Waterways=89, Salt=91 };
+                Hills=55, Forestry=58, Petra=64, Workers=81, Waterways=89, Salt=91,
+                Observatory=557, Riverside=558 };
     using ChmEffects::Owned;
     static int value(const Owned& item,const char* key) { return ChmEffects::Value(item.card,key,item.stage); }
 
@@ -24,13 +26,37 @@ namespace ChmTerrain
         switch(card) {
         case Forage: case Fields: case Pastures: case Roads: case Poetry:
         case Hills: case Forestry: case Petra: case Workers: case Waterways: case Salt: return true;
+        case Observatory: case Riverside: return true;
         default: return false;
         }
+    }
+
+    // Use the current owner, including on founding or capture. This changes
+    // city rules only. Farms and riverside tile bonuses still read CvPlot.
+    bool RiverCity(const CvCity& city)
+    {
+        return city.plot()->isRiver() || GC.getGame().GetChmEffects().Find(city.getOwner(),Riverside);
+    }
+
+    bool IgnoreObservatoryMountain(const CvCity& city,int building)
+    {
+        return building==GC.getInfoTypeForString("BUILDING_OBSERVATORY") &&
+               GC.getGame().GetChmEffects().Find(city.getOwner(),Observatory);
+    }
+
+    void AfterRevoke(CvPlayer& player,int card)
+    {
+        if(card==Riverside) player.GetTrade()->UpdateTradeConnectionValues();
     }
 
     void Pick(CvPlayer& player,Owned& item)
     {
         switch(item.card) {
+        case Observatory: return;
+        case Riverside:
+            player.GetTrade()->UpdateTradeConnectionValues();
+            player.DoUpdateHappiness();
+            break;
         case Poetry: break;
         case Hills: player.DoUpdateHappiness(); break;
         case Petra: ChmEffects::BanWonder(player,"BUILDING_PETRA"); break;
@@ -183,7 +209,7 @@ namespace ChmTerrain
         if(yield==YIELD_GOLD) return value(item,"PlotYield");
 
         const CvCity* city=plot.isCity() ? plot.getPlotCity() : plot.getWorkingCity();
-        if(!city || city->getOwner()!=item.player || !city->plot()->isRiver()) return 0;
+        if(!city || city->getOwner()!=item.player || !RiverCity(*city)) return 0;
         CvCityBuildings* buildings=city->GetCityBuildings();
         if(buildings->GetNumBuilding((BuildingTypes)GC.getInfoTypeForString("BUILDING_WATERMILL")) ||
            buildings->GetNumBuilding((BuildingTypes)GC.getInfoTypeForString("BUILDING_FLOATING_GARDENS")))
