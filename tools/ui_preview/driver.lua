@@ -121,6 +121,7 @@ function Control:IsDisabled() return self.state.disabled or false end
 function Control:RegisterCallback(first,cb)
     if first==Mouse.eLClick or type(first)=="function" then self.click=cb or first end
 end
+function Control:ClearCallback(button) if button==Mouse.eLClick then self.click=nil end end
 function Control:SetTexture(value) self.state.texture=value end
 function Control:SetTextureAndResize(value) self.state.texture=value;self.state.fullTexture=true end
 function Control:UnloadTexture() self.state.texture=nil end
@@ -215,6 +216,7 @@ Controls=scopeFor(staticNodes)
 ContextPtr=newControl(nil,"ContextPtr",nil)
 function ContextPtr:GetID() return "CHMDraft" end
 function ContextPtr:SetUpdate(cb) self.update=cb end
+function ContextPtr:SetShutdown(cb) self.shutdown=cb end
 function ContextPtr:ClearUpdate() self.update=nil end
 local function buildInstance(name)
     local template=assert(templates[name],name)

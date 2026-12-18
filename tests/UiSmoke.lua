@@ -61,6 +61,10 @@ local function control(id)
         elseif cb and first==Mouse.eMouseExit then self.exit=cb
         else self.click=cb or first end
     end
+    function c:ClearCallback(button)
+        assert(button==Mouse.eLClick)
+        self.click=nil
+    end
     function c:SetInputHandler(cb) self.input=cb end
     function c:CalculateSize() end
     function c:DestroyAllChildren() self.children={} end
@@ -76,6 +80,7 @@ Controls=controls();Controls.Shade:SetHide(true)
 ContextPtr=control()
 function ContextPtr:GetID() return "CHMDraft" end
 function ContextPtr:SetUpdate(cb) self.update=cb end
+function ContextPtr:SetShutdown(cb) self.shutdown=cb end
 function ContextPtr:ClearUpdate() self.update=nil end
 local groups={}
 local byParent={}
@@ -294,6 +299,31 @@ groups.CHMCard.items[1].Choose.click()
 assert(draftSubmissions==0 and groups.CHMCard.items[1].Shuffle.disabled)
 ContextPtr.update(0.125)
 assert(not groups.CHMCard.items[1].Choose.disabled and not groups.CHMCard.items[1].Shuffle.disabled)
+-- A map move refreshes the draft, then the player clicks the rightmost reroll.
+-- The same buttons must use the hand now on screen, including its revision.
+do
+    local get, submit = Game.ChmGetDraft, Game.ChmSubmitReroll
+    local right = groups.CHMCard.items[3]
+    local reroll, pick = right.Shuffle.click, right.Choose.click
+    local hand = draft()
+    hand.revision = 7
+    Game.ChmGetDraft = function() return hand end
+    local count = 0
+    Game.ChmSubmitReroll = function(round,slot,revision)
+        assert(round==8 and slot==3 and revision==7)
+        count=count+1
+        return true
+    end
+    Events.SerialEventGameDataDirty()
+    assert(groups.CHMCard.items[3].Shuffle.click==reroll and groups.CHMCard.items[3].Choose.click==pick,
+        "draft refresh replaced live click handlers")
+    reroll()
+    assert(right.Shuffle.disabled and count==1)
+    GameEvents.ChmCommandResult(0,1172,8,3,7,0,false)
+    assert(not right.Shuffle.disabled and right.Shuffle.click==reroll)
+    Game.ChmGetDraft, Game.ChmSubmitReroll = get, submit
+    Events.SerialEventGameDataDirty()
+end
 local notifications={}
 NotificationTypes={NOTIFICATION_GENERIC=1}
 function player:AddNotification(kind,message,title,x,y)
@@ -885,7 +915,12 @@ acknowledged=draft();acknowledged.round=3;acknowledged.slots[3]=nil;acknowledged
 Events.ActivePlayerTurnStart()
 ContextPtr.update(0)
 ContextPtr.update(2)
-assert(#groups.CHMCard.items==2 and not groups.CHMCard.items[2].Choose.disabled and groups.CHMCard.items[2].Shuffle.disabled)
+assert(groups.CHMCard.items[3].Root:IsHidden() and not groups.CHMCard.items[2].Root:IsHidden())
+assert(not groups.CHMCard.items[2].Choose.disabled and groups.CHMCard.items[2].Shuffle.disabled)
+before=draftSubmissions
+groups.CHMCard.items[3].Shuffle.click()
+groups.CHMCard.items[3].Choose.click()
+assert(draftSubmissions==before)
 assert(groups.CHMCard.items[2].Shuffle.alpha<1 and groups.CHMCard.items[2].Choose.alpha==1)
 before=draftSubmissions
 cueCount=#sounds
@@ -1183,7 +1218,14 @@ local function checkWonderCards()
     print("Civ V Lua: 48 compact frames and sharp still, painted stages, 15-second timing, final frame hold, draft deferral, FIFO, stock fallback, skip and developer preview passed.")
 end
 checkWonderCards()
+local function shutdownDraft()
+    ContextPtr.shutdown()
+    for _,view in ipairs(groups.CHMCard.items) do
+        assert(not view.Shuffle.click and not view.Choose.click)
+    end
+end
 if not devMode then
+    shutdownDraft()
     assert(Controls.DevTab:IsHidden() and not ContextPtr.input(KeyEvents.KeyUp,0x44))
     return
 end
@@ -1472,4 +1514,5 @@ assert(Controls.DevSeat:IsHidden())
 assert(ContextPtr.input(KeyEvents.KeyUp,0x44) and not Controls.DevToolbar:IsHidden())
 assert(ContextPtr.input(KeyEvents.KeyUp,0x44) and Controls.Shade:IsHidden())
 assertSoundsDefined()
+shutdownDraft()
 print("Civ V Lua: developer catalog, search, filters, strength, matched network receipts, active effects and public ledger passed.")

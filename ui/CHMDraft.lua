@@ -5,7 +5,7 @@ include("CHMActions")
 include("CHMPoolSGActions")
 print("Hextech Mayhem UI",ContextPtr:GetID(),Game.ChmGetBuildID and Game.ChmGetBuildID())
 
-local cards = InstanceManager:new("CHMCard", "Root", Controls.Cards)
+local cardManager = InstanceManager:new("CHMCard", "Root", Controls.Cards)
 local rows = InstanceManager:new("CHMRow", "Row", Controls.Rows)
 local headers = InstanceManager:new("CHMPlayerHeader","HeaderRow",Controls.Rows)
 local targets = InstanceManager:new("CHMTargetCard","TargetRow",Controls.Rows)
@@ -570,7 +570,31 @@ local function sendDraft(slot,reroll,displayed)
     local submit=reroll and Game.ChmSubmitReroll or Game.ChmSubmitPick
     if not submit(displayed.round,slot,displayed.revision) then pending=nil;notice=ui("REJECTED");draw() end
 end
+-- Own the three pairs of buttons for this UI context's lifetime. A redraw (including
+-- the one inside sendDraft) must not reparent them or replace live callbacks.
+local cards = {}
+for slot=1,3 do
+    local view=cardManager:GetInstance()
+    cards[slot]=view
+    view.Choose:RegisterCallback(Mouse.eLClick,function()
+        if view.hand then sendDraft(slot,false,view.hand) end
+    end)
+    view.Shuffle:RegisterCallback(Mouse.eLClick,function()
+        if not view.hand then return end
+        if view.action then openTargets(view.action) else sendDraft(slot,true,view.hand) end
+    end)
+end
+ContextPtr:SetShutdown(function()
+    for _,view in ipairs(cards) do
+        view.Choose:ClearCallback(Mouse.eLClick)
+        view.Shuffle:ClearCallback(Mouse.eLClick)
+    end
+end)
 local function drawOffers(draft)
+    for slot,view in ipairs(cards) do
+        view.hand=draft and draft.slots[slot] and draft or false
+        view.Root:SetHide(not view.hand)
+    end
     if not draft then Controls.Status:SetText(ui("WAIT")); return end
     local lock=draftLocks[actor]
     if draft.locked==0 and (not lock or lock.round~=draft.round) then
@@ -588,8 +612,7 @@ local function drawOffers(draft)
     local tested={}
     for _,grant in ipairs(Game.ChmGetDevGrants()) do tested[grant.card]=true end
     for slot,entry in ipairs(draft.slots) do
-        local index=slot
-        local view=cards:GetInstance()
+        local view=cards[slot]
         local card=entry.card
         local info=CHMCardCatalog[card]
         local cell=info.cell
@@ -609,8 +632,8 @@ local function drawOffers(draft)
         view.Choose:SetDisabled(reading or not canAct or pending~=nil or draft.locked~=0)
         -- Once a card is chosen, the others step back.
         view.Choose:SetAlpha((draft.locked~=0 and draft.locked~=card) and 0.55 or 1)
-        view.Choose:RegisterCallback(Mouse.eLClick,function() sendDraft(index,false,draft) end)
         local canActivate=draft.locked==card and manualAction(card)
+        view.action=canActivate and card or false
         local shuffleOff=reading or not canAct or pending~=nil or (not canActivate and (not draft.canReroll or entry.rerolled or draft.locked~=0))
         view.Shuffle:SetDisabled(shuffleOff)
         -- An unavailable reroll looks unavailable; the chosen card's label stays bright.
@@ -625,10 +648,7 @@ local function drawOffers(draft)
         view.RerollContent:CalculateSize()
         view.RerollContent:ReprocessAnchoring()
         view.ShuffleText:SetHide(label=="")
-        view.Shuffle:SetToolTipString(label~="" and label or (draft.canReroll and ui("REROLL_SLOT",index) or ui("NO_FRESH_REROLL")))
-        view.Shuffle:RegisterCallback(Mouse.eLClick,function()
-            if canActivate then openTargets(card) else sendDraft(index,true,draft) end
-        end)
+        view.Shuffle:SetToolTipString(label~="" and label or (draft.canReroll and ui("REROLL_SLOT",slot) or ui("NO_FRESH_REROLL")))
     end
     Controls.Cards:CalculateSize()
     Controls.Cards:ReprocessAnchoring()
@@ -1120,7 +1140,7 @@ draw=function()
     actor=Game.GetActivePlayer()
     if actor<0 then hide();return end
     clearStatus()
-    cards:ResetInstances();rows:ResetInstances();headers:ResetInstances();targets:ResetInstances()
+    rows:ResetInstances();headers:ResetInstances();targets:ResetInstances()
     if developer then devRows:ResetInstances() end
     Controls.DevToolbar:SetHide(currentTab~="developer")
     if currentTab~="developer" then Controls.DevCategories:SetHide(true) end

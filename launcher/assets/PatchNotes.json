@@ -13,6 +13,11 @@
   ],
   "dev": [
     {
+      "id": "0.1.0-build31-dev", "version": "Dev 31", "date": "2026-12-18",
+      "title": ["選牌與重抽穩定性修正", "Draft and reroll stability"],
+      "sections": ["draftButtons"]
+    },
+    {
       "id": "0.1.0-build30-dev", "version": "Dev 30", "date": "2026-12-18",
       "title": ["科技樹中的海克斯建造條件", "Augment unlocks in the tech tree"],
       "sections": ["construction"]
@@ -39,6 +44,12 @@
     }
   ],
   "sections": {
+    "draftButtons": {
+      "heading": ["選牌畫面", "Augment selection"],
+      "items": [
+        ["修正選牌畫面重新整理時反覆重設按鈕的問題，降低點選海克斯或重抽時遊戲當機的風險。選牌與重抽規則維持原樣。", "The draft screen now keeps the same buttons when it refreshes. This reduces the risk of a crash when choosing or rerolling an augment. Draft and reroll rules are unchanged."]
+      ]
+    },
     "construction": {
       "heading": ["工人與商隊", "Workers and Caravans"],
       "items": [
