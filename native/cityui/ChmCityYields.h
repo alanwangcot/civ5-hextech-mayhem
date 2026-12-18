@@ -7,6 +7,7 @@ namespace ChmCityYields
     // Only the read-only city breakdown excludes these contributions.
     bool Include();
     int LoadEuiTooltip(lua_State* state);
+    int LoadTechHelp(lua_State* state);
     class Exclude
     {
     public:

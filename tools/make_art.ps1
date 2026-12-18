@@ -1,5 +1,5 @@
 # Slice the original illustrations into pixel-aligned BGRA textures for the BNW UI.
-param([switch]$LandscapesOnly,[switch]$ReviewIconsOnly)
+param([switch]$LandscapesOnly,[switch]$ReviewIconsOnly,[switch]$BuildIconsOnly)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $root = Split-Path -Parent $PSScriptRoot
@@ -23,6 +23,22 @@ function Write-Dds($bitmap, $path) {
             $writer.Write($bytes)
         } finally { $writer.Dispose() }
     } finally { $bitmap.UnlockBits($bits) }
+}
+function Draw-BuildIcon($graphics, $image, $src, $dst) {
+    # BNW technology and improvement portraits use a 172px disc in a 256px
+    # cell. Clip at 4x resolution so the final downsample smooths the rim.
+    $canvas = [Drawing.Bitmap]::new(1024,1024)
+    $g = [Drawing.Graphics]::FromImage($canvas)
+    $clip = [Drawing.Drawing2D.GraphicsPath]::new()
+    try {
+        $disc = [Drawing.Rectangle]::new(168,168,688,688)
+        $clip.AddEllipse($disc)
+        $g.SetClip($clip)
+        $g.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+        $g.PixelOffsetMode = [Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+        $g.DrawImage($image,$disc,$src,[Drawing.GraphicsUnit]::Pixel)
+        $graphics.DrawImage($canvas,$dst)
+    } finally { $clip.Dispose(); $g.Dispose(); $canvas.Dispose() }
 }
 function Export-Sheet($source, $columns, $rows, $cellWidth, $cellHeight, $outWidth, $outHeight, $target, $single = -1) {
     $image = [Drawing.Image]::FromFile((Join-Path $art $source))
@@ -57,12 +73,22 @@ function Export-Sheet($source, $columns, $rows, $cellWidth, $cellHeight, $outWid
                 try { $graphics.FillRectangle($back,$dst) } finally { $back.Dispose() }
                 $dst.Inflate(-5,-3)
             }
-            $graphics.DrawImage($image,$dst,$src,[Drawing.GraphicsUnit]::Pixel)
+            if ($single -ge 0) {
+                Draw-BuildIcon $graphics $image $src $dst
+            } else {
+                $graphics.DrawImage($image,$dst,$src,[Drawing.GraphicsUnit]::Pixel)
+            }
         }
         Write-Dds $bitmap (Join-Path $ui $target)
     } finally { $graphics.Dispose(); $bitmap.Dispose(); $image.Dispose() }
 }
 if (!$LandscapesOnly) {
+    # Active build (EUI), worker actions, technology unlocks and Civilopedia.
+    foreach ($size in 36,45,50,64,256) {
+        Export-Sheet 'CHM_IconVoyage.png' 5 2 $size $size $size $size "CHM_Canal$size.dds" 9
+        Export-Sheet 'CHM_IconSea.png' 5 3 $size $size $size $size "CHM_AtlanteanPlatform$size.dds" 0
+    }
+    if ($BuildIconsOnly) { return }
     foreach ($source in Get-ChildItem -LiteralPath $art -File -Filter 'CHM_Icon*.png') {
         if ($source.BaseName -eq 'CHM_IconVoyage') {
             Export-Sheet $source.Name 5 2 128 128 1024 256 "$($source.BaseName).dds"

@@ -34,14 +34,43 @@ def spotter_bindings(db):
     return units
 
 
+def build_bindings(db):
+    ids = []
+    for action, tech, card, filename in (("CANAL", "MACHINERY", "P153", "Canal"),
+                                          ("ATLANTIS_PLATFORM", "COMPASS", "P143", "AtlanteanPlatform")):
+        row, = db.execute("""
+            SELECT b.ID,i.ID,b.PrereqTech,b.ShowInTechTree,b.Kill,b.Help,b.IconAtlas,b.IconIndex,
+                   i.IconAtlas,i.PortraitIndex,t.EnglishName,t.ChineseName,h.EnglishHelp,h.ChineseHelp
+            FROM Builds b JOIN Improvements i ON i.Type=b.ImprovementType
+            JOIN CHM_BuildText t ON t.Type=b.Type JOIN CHM_ImprovementText h ON h.Type=i.Type
+            WHERE b.Type=?""", ("BUILD_CHM_" + action,))
+        ids.append(row[:2])
+        atlas = f"CHM_{action}_ATLAS"
+        assert row[2:10] == ("TECH_" + tech, 1, 0, None, atlas, 0, atlas, 0), row
+        assert all(card in text for text in row[10:]), row
+        icons = db.execute("""SELECT IconSize,Filename FROM IconTextureAtlases
+                              WHERE Atlas=? ORDER BY IconSize""", (atlas,)).fetchall()
+        assert icons == [(size, f"CHM_{filename}{size}.dds") for size in (36, 45, 50, 64, 256)], icons
+        for size, file in icons:
+            dds = (ROOT / "ui" / file).read_bytes()
+            assert dds[:4] == b"DDS " and dds[12:20] == size.to_bytes(4, "little") * 2, file
+    return ids
+
+
 def stock_values(cache):
     with sqlite3.connect(cache.resolve().as_uri() + "?mode=ro", uri=True) as src, sqlite3.connect(":memory:") as db:
         src.backup(db)
         stock = ROOT / "gameplay/stock"
-        db.executescript((stock / "Atlantis.sql").read_text(encoding="utf8"))
+        atlantis = (stock / "Atlantis.sql").read_text(encoding="utf8")
+        db.executescript(atlantis)
         engineering = (stock / "ZEngineering.sql").read_text(encoding="utf8")
         db.executescript(engineering)
         units = spotter_bindings(db)
+        actions = build_bindings(db)
+        # Reproduce the hidden Dev 29 Canal and the platform's Fishing Boat tooltip.
+        db.execute("UPDATE Builds SET ShowInTechTree=0,IconAtlas='UNIT_ACTION_ATLAS' WHERE Type='BUILD_CHM_CANAL'")
+        db.execute("UPDATE Builds SET Help='TXT_KEY_BUILD_CONSUMED_HELP' WHERE Type='BUILD_CHM_ATLANTIS_PLATFORM'")
+        db.execute("DELETE FROM IconTextureAtlases WHERE Atlas IN ('CHM_CANAL_ATLAS','CHM_ATLANTIS_PLATFORM_ATLAS')")
         # Restore the old airship and helicopter icon bindings in the in-memory cache.
         db.execute("""UPDATE Units SET IconAtlas='EXPANSION_SCEN_UNIT_ATLAS',PortraitIndex=8,
                       UnitFlagAtlas='EXPANSION_SCEN_UNIT_FLAG_ATLAS',UnitFlagIconOffset=8
@@ -53,8 +82,10 @@ def stock_values(cache):
         db.execute("""DELETE FROM IconTextureAtlases WHERE Atlas IN ('CHM_OBSERVATION_BALLOON_ATLAS',
                       'CHM_OBSERVATION_BALLOON_FLAG_ATLAS','CHM_DRONE_ATLAS','CHM_DRONE_FLAG_ATLAS')""")
         for _ in range(2):
+            db.executescript(atlantis)
             db.executescript(engineering)
             assert spotter_bindings(db) == units
+            assert build_bindings(db) == actions
         assert db.execute("SELECT UnitClassType FROM Unit_ClassUpgrades WHERE UnitType='UNIT_CHM_OBSERVATION_BALLOON'").fetchall() == [("UNITCLASS_CHM_DRONE",)]
         assert db.execute("SELECT UnitType FROM Unit_Builds WHERE BuildType='BUILD_CHM_CANAL'").fetchall() == [("UNIT_WORKER",)]
         result = []

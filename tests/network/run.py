@@ -207,6 +207,8 @@ def run(args, temp):
             subprocess.run([str(exe), "tests/UiSmoke.lua"], cwd=ROOT, env=ui_env, check=True)
             subprocess.run([str(exe), "tests/CityYieldTooltip.lua"], cwd=ROOT,
                            env=dict(ui_env, CHM_UI_TEST_GAME=str(game)), check=True)
+            subprocess.run([str(exe), "tests/TechHelp.lua"], cwd=ROOT,
+                           env=dict(ui_env, CHM_UI_TEST_GAME=str(game)), check=True)
             if args.check_dev_panel:
                 subprocess.run([str(exe), "tests/UiSmoke.lua"], cwd=ROOT,
                                env=dict(ui_env, CHM_UI_TEST_DEV="1"), check=True)

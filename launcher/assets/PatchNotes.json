@@ -13,6 +13,11 @@
   ],
   "dev": [
     {
+      "id": "0.1.0-build30-dev", "version": "Dev 30", "date": "2026-12-18",
+      "title": ["科技樹中的海克斯建造條件", "Augment unlocks in the tech tree"],
+      "sections": ["construction"]
+    },
+    {
       "id": "0.1.0-build29-dev", "version": "Dev 29 · Voyage", "date": "2026-12-18",
       "title": ["25 張新海克斯", "25 new augments"],
       "sections": ["voyage", "systems", "cities", "units", "diplomacy", "adjustments", "icons"]
@@ -34,6 +39,14 @@
     }
   ],
   "sections": {
+    "construction": {
+      "heading": ["工人與商隊", "Workers and Caravans"],
+      "items": [
+        ["「機械」下的開鑿運河（P153）和「羅盤」下的建立亞特蘭蒂斯平台（P143）各有專屬圖示。兩者皆需對應的海克斯。修正了建立平台會消耗工人的錯誤提示。", "Look for the new Dig Canal icon under Machinery and the Atlantean Platform icon under Compass. Canals require P153 and platforms require P143. The platform tooltip no longer says the Worker is consumed."],
+        ["將游標移到科技上，即可查看商隊鋪路、梯田、圩田、北非古堡、法國古堡和商站的海克斯條件。G134 可收穫的陸地加成資源列在各自的改良科技下。", "Hover over a technology to see augment requirements for Caravan roads, Terrace Farms, Polders, Kasbahs, Châteaux and Feitorias. Each land bonus resource that G134 lets Workers harvest appears under its improvement tech."],
+        ["「羅盤」的提示也列出海上商路範圍加成。建造條件、工期和產出維持原樣。", "The Compass tooltip also shows the sea trade range bonus. Build requirements, construction times and yields are unchanged."]
+      ]
+    },
     "fox": {
       "heading": ["問題修復", "Fixes"],
       "items": [

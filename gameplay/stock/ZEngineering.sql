@@ -64,22 +64,30 @@ INSERT OR REPLACE INTO CHM_UnitText VALUES ('UNIT_CHM_DRONE','Drone',
 
 -- P153. A Canal occupies the improvement slot, leaving the underlying land
 -- and any Road intact. Use the Polder's waterworks art and the Fort's work.
+INSERT INTO IconTextureAtlases (Atlas,IconSize,Filename,IconsPerRow,IconsPerColumn)
+SELECT 'CHM_CANAL_ATLAS',size,'CHM_Canal' || size || '.dds',1,1
+FROM (SELECT 36 AS size UNION ALL SELECT 45 UNION ALL SELECT 50 UNION ALL SELECT 64 UNION ALL SELECT 256)
+WHERE NOT EXISTS (SELECT 1 FROM IconTextureAtlases WHERE Atlas='CHM_CANAL_ATLAS' AND IconSize=size);
 INSERT INTO Improvements (Type,Description,ArtDefineTag,RequiresFlatlands,BuildableOnResources,
     PortraitIndex,IconAtlas)
 SELECT 'IMPROVEMENT_CHM_CANAL','Canal',ArtDefineTag,1,1,PortraitIndex,IconAtlas
 FROM Improvements WHERE Type='IMPROVEMENT_POLDER'
 AND NOT EXISTS (SELECT 1 FROM Improvements WHERE Type='IMPROVEMENT_CHM_CANAL');
+UPDATE Improvements SET PortraitIndex=0,IconAtlas='CHM_CANAL_ATLAS' WHERE Type='IMPROVEMENT_CHM_CANAL';
 INSERT INTO Improvement_ValidTerrains (ImprovementType,TerrainType)
 SELECT 'IMPROVEMENT_CHM_CANAL',Type FROM Terrains
 WHERE Type IN ('TERRAIN_GRASS','TERRAIN_PLAINS','TERRAIN_DESERT','TERRAIN_TUNDRA','TERRAIN_SNOW')
 AND NOT EXISTS (SELECT 1 FROM Improvement_ValidTerrains
                 WHERE ImprovementType='IMPROVEMENT_CHM_CANAL' AND TerrainType=Terrains.Type);
 INSERT INTO Builds (Type,Description,Time,PrereqTech,ImprovementType,EntityEvent,
-    OrderPriority,IconIndex,IconAtlas,ShowInPedia,ShowInTechTree)
+    OrderPriority,ShowInPedia)
 SELECT 'BUILD_CHM_CANAL','Dig Canal',f.Time,'TECH_MACHINERY','IMPROVEMENT_CHM_CANAL',
-    f.EntityEvent,p.OrderPriority,p.IconIndex,p.IconAtlas,0,0
+    f.EntityEvent,p.OrderPriority,0
 FROM Builds f, Builds p WHERE f.Type='BUILD_FORT' AND p.Type='BUILD_POLDER'
 AND NOT EXISTS (SELECT 1 FROM Builds WHERE Type='BUILD_CHM_CANAL');
+-- Dev 29 caches have the Polder button and explicitly hide it from Machinery.
+UPDATE Builds SET ShowInTechTree=1,IconIndex=0,IconAtlas='CHM_CANAL_ATLAS'
+WHERE Type='BUILD_CHM_CANAL';
 INSERT INTO BuildFeatures (BuildType,FeatureType,PrereqTech,Time,Production,Cost,Remove)
 SELECT 'BUILD_CHM_CANAL',FeatureType,PrereqTech,Time,Production,Cost,Remove
 FROM BuildFeatures WHERE BuildType='BUILD_FARM'
@@ -87,7 +95,8 @@ AND NOT EXISTS (SELECT 1 FROM BuildFeatures WHERE BuildType='BUILD_CHM_CANAL');
 INSERT INTO Unit_Builds (UnitType,BuildType)
 SELECT 'UNIT_WORKER','BUILD_CHM_CANAL'
 WHERE NOT EXISTS (SELECT 1 FROM Unit_Builds WHERE UnitType='UNIT_WORKER' AND BuildType='BUILD_CHM_CANAL');
-INSERT OR REPLACE INTO CHM_BuildText VALUES ('BUILD_CHM_CANAL','Dig Canal','開鑿運河');
+INSERT OR REPLACE INTO CHM_BuildText VALUES ('BUILD_CHM_CANAL',
+    'Dig Canal (Machinery + P153)','開鑿運河（機械 + P153）');
 INSERT OR REPLACE INTO CHM_ImprovementText VALUES ('IMPROVEMENT_CHM_CANAL','Canal','運河',
-    'Ships may cross this tile while the Canal is intact. Build on owned flat land separating two stretches of water.',
-    '運河未遭劫掠時，船艦可從此格通過。須建在己方領土內隔開兩片水域的平地上。');
+    'Requires Machinery and P153 Strait Through. Workers can dig a Canal on a flat tile in your territory between two waterways. Ships can cross while the Canal is intact.',
+    '需要機械與 P153「一鏟通兩海」。工人可在境內隔開兩片水域的平地上開鑿運河。運河未遭劫掠時，船艦可從此格通過。');
