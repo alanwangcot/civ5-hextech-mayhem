@@ -9,7 +9,7 @@
 #include <vector>
 namespace ChmPoolSG {
 typedef int PlayerTypes;
-typedef int BuildingTypes;
+typedef int BuildingTypes,UnitTypes;
 typedef int TeamTypes,BuildTypes,ResourceTypes,ImprovementTypes;
 typedef int TechTypes;
 const int NO_BUILDING=-1,MAX_MAJOR_CIVS=3,NO_PLAYER=-1,NO_RESOURCE=-1,NO_IMPROVEMENT=-1,NO_TECH=-1;
@@ -120,7 +120,14 @@ struct CvResourceInfo {int id;int getResourceUsage()const{return id==IRON?RESOUR
 struct TradeConnectionPlot {int m_iX,m_iY;};
 struct TradeConnection {int m_eOriginOwner=-1;std::vector<TradeConnectionPlot> m_aPlotList;};
 struct CvGameTrade {std::vector<TradeConnection> m_aTradeConnections;};
-struct Globals {CvBuildingEntry* getBuildingInfo(int b){static CvBuildingEntry e[16];e[b].b=b;return &e[b];}
+struct CvUnitEntry {
+    int GetCombat()const{return 0;}int GetRangedCombat()const{return 0;}
+    int GetNukeDamageLevel()const{return -1;}int GetUnitClassType()const{return 0;}
+};
+bool singleOrder(const CvCity&,int,int){return false;}
+struct Globals {
+    CvUnitEntry* getUnitInfo(int){static CvUnitEntry e;return &e;}
+    CvBuildingEntry* getBuildingInfo(int b){static CvBuildingEntry e[16];e[b].b=b;return &e[b];}
     Globals& getGame(){return *this;}Globals& GetChmEngine(){return *this;}Globals& draft(){return *this;}int turnOf(int r){return r==2?10:130;}
     // One tile, or the tiles a test lists in map.
     Globals& getMap(){return *this;}std::vector<CvPlot*> map;CvPlot tile;
@@ -164,6 +171,11 @@ void run(){
     GrantSpy(players[1]);assert(players[1].espionage.spies==1);
     CvCity a,b;a.at.index=10;b.at.index=12;b.id=1;b.turn=b.acquired=4;players[0].cities={&a,&b};
     a.at.city=&a;b.at.city=&b;
+    // S69 affects world wonders, leaving national wonders and ordinary buildings alone.
+    assert(BuildModifier(a,NO_UNIT,11)==0);
+    cards[{0,269}];
+    assert(BuildModifier(a,NO_UNIT,11)==5 && BuildModifier(a,NO_UNIT,10)==0 && BuildModifier(a,NO_UNIT,7)==0);
+    cards.erase({0,269});
     cards[{0,National}];assert(!CapitalAllowsLocal(b,10,7));b.building=7;assert(!CapitalAllowsLocal(b,10,7));
     a.building=7;assert(CapitalAllowsLocal(b,10,7));
     assert(!CapitalAllowsLocal(b,10,8) && !CapitalAllowsLocal(b,9,7));

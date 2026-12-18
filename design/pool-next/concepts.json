@@ -159,8 +159,8 @@
   "奇觀競速",
   255,
   "情報",
-  "+10% Production toward World Wonders. See when each World Wonder you are building will finish and, if another civilization is building it too, whether you are ahead, behind or tied.",
-  "建造世界奇觀時生產力 +10%。可查看你在建奇觀的預計完工時間；若其他文明也在建同一座，還能看到你是領先、落後還是持平。",
+  "+5% Production toward World Wonders. See when each World Wonder you are building will finish and, if another civilization is building it too, whether you are ahead, behind or tied.",
+  "建造世界奇觀時生產力 +5%。可查看你在建奇觀的預計完工時間；若其他文明也在建同一座，還能看到你是領先、落後還是持平。",
   "通用",
   "对每个竞争者比较剩余锤与当前每回合锤，显示同回合/领先/落后；开工、领先方变化时通知，具体差值在详情更新。预测不含未知大工或突发加速。"
  ],

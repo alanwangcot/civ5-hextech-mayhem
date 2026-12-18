@@ -135,6 +135,7 @@ namespace ChmLauncher
         private readonly Button locate = new LauncherButton();
         private readonly Button report = new LauncherButton();
         private readonly Button retry = new LauncherButton { Visible = false };
+        private readonly LinkLabel patchNotes = new LinkLabel();
         private readonly Button encyclopedia = new LauncherButton();
         private readonly Label launcherVersion = Brand.Caption("", 9, Brand.Muted);
         private readonly Button restartUpdate = new LauncherButton { Visible = false };
@@ -185,6 +186,10 @@ namespace ChmLauncher
                 {
                     SetStatus("无法打开 GitHub。{0}", error.Message);
                 }
+            };
+            patchNotes.LinkClicked += delegate {
+                using (var window = new PatchNotesWindow(dlc))
+                    window.ShowDialog(this);
             };
             encyclopedia.Click += delegate {
                 try
@@ -280,7 +285,7 @@ namespace ChmLauncher
             else if (Updates.IsOlder(latest, installed))
                 SetStatus("发布源当前版本较早。可使用当前版本启动。");
             else
-                SetStatus("可安装版本 {0}。", latest);
+                SetStatus("可安装版本 {0}。", Brand.DisplayBuild(latest));
         }
 
         private void ChangeLanguage()
@@ -381,11 +386,11 @@ namespace ChmLauncher
             string previous = dlc == null ? null : dlc.Previous;
             bool pinned = installed != null && settings != null && settings.pinnedBuild == installed;
             game.Text = dlc == null ? Locale.Text("Steam 游戏目录未找到") : dlc.Root;
-            installedVersion.Text = installed ?? Locale.Text("未安装");
-            publishedVersion.Text = latest ?? "—";
+            installedVersion.Text = Brand.DisplayBuild(installed) ?? Locale.Text("未安装");
+            publishedVersion.Text = Brand.DisplayBuild(latest) ?? "—";
             tips.SetToolTip(game, game.Text);
-            tips.SetToolTip(installedVersion, installedVersion.Text);
-            tips.SetToolTip(publishedVersion, publishedVersion.Text);
+            tips.SetToolTip(installedVersion, installed);
+            tips.SetToolTip(publishedVersion, latest);
             play.Text = pinned ? Locale.Text("启动固定版本") :
                 installed != null && installed == latest && dlc.Managed ? Locale.Text("启动游戏") : Locale.Text("安装最新版并启动");
             bool available = !busy && !playing && dlc != null;
@@ -400,7 +405,7 @@ namespace ChmLauncher
             remove.Enabled = available && (dlc.Exists || dlc.RecoveryPending);
             locate.Enabled = !busy && !playing;
             report.Enabled = !busy && settings != null;
-            encyclopedia.Enabled = !busy;
+            patchNotes.Enabled = encyclopedia.Enabled = !busy;
             launcherVersion.Visible = launcherUpdate == null;
             restartUpdate.Visible = launcherUpdate != null;
             restartUpdate.Enabled = !busy && !playing;
@@ -461,7 +466,7 @@ namespace ChmLauncher
                 string file = Path.Combine(data, Guid.NewGuid().ToString("N") + ".zip");
                 try
                 {
-                    SetStatus("正在下载 {0}…", release.buildId);
+                    SetStatus("正在下载 {0}…", Brand.DisplayBuild(release.buildId));
                     await Task.Run(() => Updates.Download(release, file));
                     bool legacy = Steam.HasLegacyMsi();
                     if (legacy && !ConfirmLegacyMigration())
@@ -478,7 +483,7 @@ namespace ChmLauncher
                     }
                     else
                     {
-                        SetStatus("正在安装 {0}…", release.buildId);
+                        SetStatus("正在安装 {0}…", Brand.DisplayBuild(release.buildId));
                         await PerformChange("--install", file, release.buildId, release.signature);
                     }
                 }
@@ -495,7 +500,7 @@ namespace ChmLauncher
             if (launch)
                 await StartCurrent();
             else if (needsInstall)
-                SetStatus("模组已更新至 {0}。", release.buildId);
+                SetStatus("模组已更新至 {0}。", Brand.DisplayBuild(release.buildId));
             else
                 SetStatus("已是最新版，可通过 Steam 启动。");
         }
@@ -507,7 +512,7 @@ namespace ChmLauncher
             await PerformChange("--restore");
             settings.pinnedBuild = dlc.Current;
             SaveSettings();
-            SetStatus("已恢复并固定版本 {0}。", dlc.Current);
+            SetStatus("已恢复并固定版本 {0}。", Brand.DisplayBuild(dlc.Current));
         }
 
         private async Task Remove()
@@ -606,7 +611,7 @@ namespace ChmLauncher
                 if (process != null)
                 {
                     playing = true;
-                    SetStatus(loggingFailed ? "游戏运行中 {0}（无法写入日志设置）" : "游戏运行中 {0}", build);
+                    SetStatus(loggingFailed ? "游戏运行中 {0}（无法写入日志设置）" : "游戏运行中 {0}", Brand.DisplayBuild(build));
                     FollowGame(process, build);
                     return;
                 }

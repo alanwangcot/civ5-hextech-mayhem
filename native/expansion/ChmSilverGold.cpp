@@ -1,5 +1,6 @@
 #include "CvGameCoreDLLPCH.h"
 #include "SilverGoldInternal.h"
+#include "../heritage/CHMHeritage.h"
 #include "CvCityCitizens.h"
 #include "CvPolicyClasses.h"
 #include "../effects/CHMCities.h"
@@ -26,7 +27,8 @@ namespace ChmSilverGold {
     }
     bool hasBuilding(const CvCity& c,const char* name) {
         const BuildingClassTypes cls=(BuildingClassTypes)type(name);
-        BuildingTypes b=(BuildingTypes)GET_PLAYER(c.getOwner()).getCivilizationInfo().getCivilizationBuildings(cls);
+        const CvPlayer& p=GET_PLAYER(c.getOwner());
+        BuildingTypes b=(BuildingTypes)ChmHeritage::ReplaceBuilding(p,p.getCivilizationInfo().getCivilizationBuildings(cls));
         if(b!=NO_BUILDING && c.GetCityBuildings()->GetNumBuilding(b)>0) return true;
         const char* borrowed=NULL;
         if(cls==type("BUILDINGCLASS_LIBRARY")) borrowed="BUILDING_PAPER_MAKER";

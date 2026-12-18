@@ -25,7 +25,7 @@ INSERT OR REPLACE INTO CHM_BuildText VALUES ('BUILD_CHM_REMOVE_RESOURCE','Harves
 -- out of production, Gold purchases and gifted units. The DLL limits Faith purchases to holders,
 -- prices its upgrade as a Longswordsman's, keeps it fighting when its preaching ends and gives it a
 -- Missionary's right of entry, which the ejection at a declaration of war ignores.
--- Its portrait and map flag use Civ VI's Apostle glyph (tools/make_unit_icons.py).
+-- The painted portrait and owner-tinted map flag share the Apostle's winged foot.
 INSERT INTO IconTextureAtlases (Atlas,IconSize,Filename,IconsPerRow,IconsPerColumn)
 SELECT * FROM (
     SELECT 'CHM_FOX_APOSTLE_ATLAS',256,'CHM_FoxApostle256.dds',1,1 UNION ALL

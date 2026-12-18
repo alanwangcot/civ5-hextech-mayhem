@@ -3,6 +3,7 @@ import argparse
 import re
 import runpy
 import sqlite3
+from collections import Counter
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -11,6 +12,25 @@ ROOT = Path(__file__).resolve().parents[1]
 CIV_TABLES = ("Buildings", "BuildingClasses", "Units", "UnitClasses", "Civilizations",
               "Features", "Terrains", "Technologies", "UnitPromotions", "Projects",
               "Resources", "Improvements", "Routes", "Builds", "Eras", "UnitCombatInfos")
+
+
+def check_unit_icons(db):
+    from PIL import Image
+
+    for unit in ("OBSERVATION_BALLOON", "DRONE", "FOX_APOSTLE"):
+        icons = db.execute("""
+            SELECT a.IconSize, a.Filename FROM Units u
+            JOIN IconTextureAtlases a ON a.Atlas IN (u.IconAtlas, u.UnitFlagAtlas)
+            WHERE u.Type=? ORDER BY a.IconSize DESC""", ("UNIT_CHM_" + unit,)).fetchall()
+        assert [size for size, _ in icons] == [256, 128, 80, 64, 45, 32], unit
+        for size, filename in icons:
+            with Image.open(ROOT / "ui" / filename) as icon:
+                assert icon.size == (size, size), filename
+                # Measure the visible symbol, ignoring the antialiased fringe.
+                alpha = icon.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
+                x0, y0, x1, y1 = alpha.getbbox()
+                expected = 22 if size == 32 else round(size * 172 / 256)
+                assert abs(max(x1-x0, y1-y0) - expected) <= 1, filename
 
 
 def check(stock):
@@ -42,10 +62,24 @@ def check(stock):
     proposals = [c for c in runpy.run_path(str(design/"build.py"))["read_proposals"]() if c["mask"] or c["withdrawn"]]
     scaled_text = runpy.run_path(str(design/"speed.py"))["scaled_text"]
     pool = {c["id"]:c for c in proposals}
-    assert len(pool)==220 and len(cards)==len(expected_codes)+len(pool)
+    assert len(pool)==245 and len(cards)==len(expected_codes)+len(pool)
     library = {c["CardID"]: c for c in runpy.run_path(str(ROOT/"tools/ui_strings.py"))["read_card_catalog"]()}
-    assert set(library)=={c[0] for c in cards} and sum(bool(c[3]) for c in cards)==386
+    assert set(library)=={c[0] for c in cards} and sum(bool(c[3]) for c in cards)==411
     localized = {(lang,speed):dictionary(lang,speed) for lang in ("en_US","ZH_HANT_HK") for speed in (67,100,150,300)}
+    icon_uses = Counter((c["sheet"], c["cell"]) for c in library.values() if c["RoundMask"])
+    # New IDs stay clear of every legacy tier swap, including G144 (ID 14).
+    for prefix,first,base,masks in (
+        ("S",132,200,[7,7,7]),
+        ("G",145,400,[31,7,124,112,240,248,255,255,255,255,30,224]),
+        ("P",144,600,[1,7,255,255,56,120,124,7,248,252]),
+    ):
+        for number,mask in enumerate(masks,first):
+            row=library[base+number]
+            assert (row["Code"],row["RoundMask"])==(prefix+str(number),mask)
+            assert icon_uses[row["sheet"], row["cell"]] == 1, row["Code"]
+    assert english["TXT_KEY_CHM_P144_NAME"]=="The Great Voyage"
+    assert traditional["TXT_KEY_CHM_P144_NAME"]=="庫佩的遠行"
+    assert english["TXT_KEY_CHM_P145_NAME"]=="Founding Fathers"
     # Eligibility limits from the augment design.
     barbs = {"S19", "P19"}
     minors = {"S20", "G20", "P20"}
@@ -103,6 +137,7 @@ def check(stock):
         for path in sorted((ROOT/"gameplay/stock").glob("*.sql")):
             stock_copy.executescript(path.read_text(encoding="utf-8-sig"))
         available = {v for t in CIV_TABLES for (v,) in stock_copy.execute(f"SELECT Type FROM {t}")}
+        check_unit_icons(stock_copy)
         # Strategic View can request the icons during loading as well as in the map UI.
         manifest = ElementTree.parse(ROOT / "packaging/CHM.Civ5Pkg")
         for section in ("Gameplay", "UISkin/Skin", "UISkin/GameplaySkin"):
@@ -114,6 +149,9 @@ def check(stock):
             assert icon and (ROOT / "art/improvements" / icon[0]).is_file(), (landmark, icon)
         assert stock_copy.execute("SELECT CombatPercent,LostWithUpgrade,CannotBeChosen FROM UnitPromotions "
                                   "WHERE Type='PROMOTION_CHM_ARMY'").fetchall()==[(20,0,1)]
+        for rank,bonus in (("CORPS",35),("FIELD_ARMY",60)):
+            assert stock_copy.execute("SELECT CombatPercent,LostWithUpgrade,CannotBeChosen FROM UnitPromotions "
+                                      "WHERE Type=?",("PROMOTION_CHM_"+rank,)).fetchall()==[(bonus,0,1)]
         assert stock_copy.execute("SELECT MovesChange,ExtraNavalMovement FROM UnitPromotions WHERE Type='PROMOTION_CHM_BLITZ_DELIVERY'").fetchall()==[(1,1)]
         assert stock_copy.execute("SELECT COUNT(*) FROM Unit_Builds WHERE UnitType='UNIT_WORKBOAT' AND BuildType='BUILD_FEITORIA'").fetchone()==(1,)
         # Some SDK lookups are shared across cards (e.g. strongest-trainable-unit selection).
@@ -125,7 +163,7 @@ def check(stock):
         terrace = conn.execute("SELECT PrereqTech FROM Builds JOIN Unit_Builds ON BuildType=Type "
                                "WHERE Type='BUILD_TERRACE_FARM' AND UnitType='UNIT_WORKER'").fetchone()
         assert terrace == ("TECH_CONSTRUCTION",), "P13 must use the stock Worker build and Construction"
-    print(f"386 active cards and {len(cards)} saved card IDs: English and Traditional Chinese, 4 game speeds, 8 rounds, and {db.execute('SELECT count(*) FROM CHM_Values').fetchone()[0]} effect parameters verified")
+    print(f"411 active cards and {len(cards)} saved card IDs: English and Traditional Chinese, 4 game speeds, 8 rounds, and {db.execute('SELECT count(*) FROM CHM_Values').fetchone()[0]} effect parameters verified")
 
 
 if __name__ == "__main__":

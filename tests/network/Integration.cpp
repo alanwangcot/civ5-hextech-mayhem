@@ -35,7 +35,11 @@ const char* Results::GetText(int n) const {assert(amounts && n==1);return values
 namespace ChmEffects {
 void MigrateEightRoundBonuses() { ++GC.getGame().eightRoundCount; }
 void MigrateAuditRetunes() { ++GC.getGame().auditCount; }
+// Preserve the same six candidates for the two seeded strategy comparisons.
+// The other network and redraw scenarios exercise the full current catalog.
+bool betaStrategyFixture=false;
 bool Implemented(int card) {
+    if(betaStrategyFixture && ((card>=332 && card<=334) || (card>=545 && card<=556) || card>=744)) return false;
     if(GC.getGame().onlyCard) return card==GC.getGame().onlyCard;
     if(GC.getGame().smallPrismPool) return (card>=64 && card<=67) || (card>=71 && card<=75) || card==87;
     if(GC.getGame().regular) return chm::tierOf(card)>=0;
@@ -85,6 +89,24 @@ bool Use(CvPlayer& p,int card,int target,int option) {
     own->charges=0;
     return card!=670 || GC.getGame().chm.removeCard(GET_PLAYER(target),option,own->stage+1);
 }
+}
+namespace ChmVoyage {
+bool Eligible(CvPlayer&,int) {return true;}
+int Date(int,int index) {return index ? 48 : 42;}
+}
+namespace ChmEngineering {
+bool Implemented(int card) {return card==545 || card==556 || card==753;}
+bool Eligible(const CvPlayer&,int) {return true;}
+}
+namespace ChmRelations {
+bool Implemented(int card) {return card==334 || card==547 || (card>=550 && card<=555);}
+bool Eligible(const CvPlayer&,int) {return true;}
+void AfterRevoke(CvPlayer&,int) {}
+}
+namespace ChmHeritage {
+bool Implemented(int card) {return card==333 || card==546 || card==548 || card==549 || (card>=749 && card<=751);}
+bool Eligible(CvPlayer&,int) {return true;}
+void AfterRevoke(CvPlayer&,int) {}
 }
 namespace ChmPoolCiv {
 bool Implemented(int card) {const ChmPoolCatalog::Card* c=ChmPoolCatalog::find(card);return c && c->civ[0];}
@@ -758,6 +780,35 @@ static void verifyRulesHeader(CvGame& game) {
     check(mismatch,"wrong rules reports the originating package");
 }
 
+static void highlandsDraft(const char* script,bool allowed) {
+    CvGame game;
+    game.mapScript=script;
+    game.players[1].human=false;
+    // P13 is the only candidate for the first prismatic deal.
+    game.onlyCard=73;
+    start(game,0);start(game,10);start(game,25);
+    for(int id=0;id<2;++id) {
+        const chm::Seat* hand=game.chm.draft().seat(id);
+        check((hand && hand->slots[0].card==73)==allowed,"Highlands excludes P13 for human and AI seats");
+    }
+    if(allowed) deliver(game,submit(game,ChmLua::submitPick,3,1,seat(game,0).revision));
+    game.chm.closeTurn(game);
+    check(game.chm.draft().owns(1,73)==allowed,"AI cannot acquire P13 on Highlands");
+
+    // Give the player an ordinary gold card, then leave only G33 in the pool.
+    game.onlyCard=42;game.turn=40;game.chm.openTurn(game);
+    check(seat(game,0).slots[0].card==42,"ordinary gold still offered on Highlands");
+    game.onlyCard=124;
+    deliver(game,submit(game,ChmLua::submitReroll,4,1,seat(game,0).revision));
+    check(seat(game,0).slots[0].card==(allowed ? 124 : 42),"Highlands excludes G33 on reroll");
+
+    CvGame solo;
+    solo.networkGame=false;solo.mapScript=script;
+    start(solo,0);
+    solo.onlyCard=124;
+    check(solo.chm.bonus(solo.players[0],1,4)==allowed,"Highlands excludes G33 from single-player random rewards");
+}
+
 static void expansionStateAndEligibility() {
     CvGame host;host.regular=true;GC.current=&host;host.init(125);start(host,0);
     CvGame gates;start(gates,0);gates.onlyCard=261;
@@ -792,7 +843,17 @@ static void expansionStateAndEligibility() {
     deliver(host,submit(host,ChmLua::submitPick,1,slot,seat(host,0).revision));
     ChmEffects::Grant a={0,6,-1,10,selected},b={1,6,-1,10,selected},c={0,6,-1,10,0};
     host.chm.effects().grants.push_back(a);host.chm.effects().grants.push_back(b);host.chm.effects().grants.push_back(c);
+    // A rejoining player has spent the first Long Count choice and still has the second.
+    host.onlyCard=748;
+    check(host.chm.bonus(host.players[0],2,4),"round four Long Count award");
+    host.onlyCard=0;
+    ChmEffects::Owned* dates=host.chm.effects().Find(0,748);
+    dates->lastTurn=42;dates->aux=48;dates->charges=1;dates->usedTargets.push_back(8);
     std::auto_ptr<CvGame> guest(coldPeer(host));
+    const ChmEffects::Owned* restored=guest->chm.effects().Find(0,748);
+    check(restored && restored->lastTurn==42 && restored->aux==48 && restored->charges==1 &&
+          restored->usedTargets==dates->usedTargets && !guest->chm.effects().Find(1,748),
+          "calendar dates, remaining award and excluded first class survive cold join for the correct seat");
     check(guest->chm.poolPWorld().wonderEras==world.wonderEras && guest->chm.poolPWorld().workOrigins==world.workOrigins &&
           guest->chm.effects().lastCapitalYields[1]==host.chm.effects().lastCapitalYields[1],
           "world provenance and previous-turn diplomatic capital output survive a cold join");
@@ -1294,6 +1355,7 @@ static void computerEmpireNeeds() {
     check(game.chm.bonus(p,2,1) && ChmDraftAI(p,draft,1).score(37)>culture,"longer Golden Ages raise value of starting one");
     check(game.chm.removeCard(p,72,1) && ChmDraftAI(p,draft,1).score(37)==culture,"lost card stops contributing to synergy");
 
+    ChmEffects::betaStrategyFixture=true;
     // Seed 14 has Poets of the Grove as its fourth candidate. Only terrain changes.
     CvGame forest;
     forest.regular=true;forest.players[0].human=false;
@@ -1307,10 +1369,12 @@ static void computerEmpireNeeds() {
     check(dry.locked!=48 && seat(forest,0).locked==48 && dry.seen==seat(forest,0).seen,
           "nearby forest reverses the decision without changing the six choices");
     for(int x=1;x<=3;++x) *plotXYWithRangeCheck(0,0,x,0,3)=CvPlot();
+    ChmEffects::betaStrategyFixture=false;
     std::puts("Passed: active secondary priorities, opening and overlapping terrain, economy, owned and lost synergies.");
 }
 
 static void strategicComputerDraft() {
+    ChmEffects::betaStrategyFixture=true;
     CvGame game;
     game.regular=true;
     game.players[0].human=false;
@@ -1384,6 +1448,7 @@ static void strategicComputerDraft() {
     game.onlyCard=513;
     game.chm.closeTurn(game);
     check(seat(game,0).locked==513 && seat(game,0).seen.size()==4,"AI replaces a fully ineligible hand before ranking");
+    ChmEffects::betaStrategyFixture=false;
     std::puts("Passed: six private AI offers, strategy, wartime priorities, seed variation and save/rejoin.");
 }
 
@@ -1462,6 +1527,12 @@ int main(int argc,char** argv) {
     L=luaL_newstate();
     FogTest::checkMemory();
     protectedUpgrade();
+    highlandsDraft("Assets\\Maps\\Highlands.lua",false);
+    highlandsDraft("HIGHLANDS.LUA",false);
+    highlandsDraft("Assets/Maps/Highlands_zhanluepingheng.lua",false);
+    highlandsDraft("Assets/Maps/Pangaea.lua",true);
+    highlandsDraft("Assets/Maps/HighlandSeabattle/Highlands2.lua",true);
+    std::puts("Passed: Highlands P13/G33 exclusions for human and AI drafts, rerolls and random rewards; other maps unchanged.");
     expansionStateAndEligibility();
     speedAndLegacyCalendar();
     savedTurnRedraw();

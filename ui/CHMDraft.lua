@@ -83,7 +83,11 @@ local function offer(card, round, prize, viewer, savedUnit)
         local unit = savedUnit or (viewer and Game.ChmGetInfantry and Game.ChmGetInfantry(viewer,card,round))
         if unit then return tr(cardKey(card).."_PREVIEW_"..stage,tr(GameInfo.Units[unit].Description)) end
     end
-    return tr(cardKey(card).."_HELP_"..stage)
+    local text=tr(cardKey(card).."_HELP_"..stage)
+    if card==748 and actor>=0 and (not viewer or viewer==actor) then
+        return text.."[NEWLINE]"..ui("LONG_COUNT",Game.ChmGetDetail(actor,card,0),Game.ChmGetDetail(actor,card,1))
+    end
+    return text
 end
 local playtestNote=ui("PLAYTEST_NOTE")
 local function withPlaytestNote(card,text)
@@ -699,7 +703,7 @@ local function drawLedger()
     for id=0,GameDefines.MAX_MAJOR_CIVS-1 do if id~=actor then renderPlayer(id) end end
 end
 for _,id in ipairs({4,5,10,15,20,26,27,28,29,
-                    34,40,43,47,50,68,71,75,77,78,80,82,88,165,172,268,322,477,664,670,482,486,498,506,510,515,532}) do active[id]=true end
+                    34,40,43,47,50,68,71,75,77,78,80,82,88,165,172,268,322,477,664,670,482,486,498,506,510,515,532,747,748,752}) do active[id]=true end
 local passiveBalance={
     [1]="PURCHASES",[2]="GROWTHS",[8]="BUILDS",[17]="PURCHASES",[19]="KILLS",
     [22]="UPGRADE_GOLD",[33]="GROWTHS",[54]="NEXT_UNITS",[59]="UPGRADES",[74]="REVIVES",[76]="NEXT_UNITS",[79]="KILLS"
@@ -712,7 +716,8 @@ local function ownedStatus(card,left)
         local turns=Game.ChmGetDetail(actor,card,3)
         if turns>0 then return counted("DRILL_TURNS",turns) end
     end
-    if card==71 then return ui("PER_ERA") end
+    if card==71 or card==747 then return ui("PER_ERA") end
+    if card==752 then return ui("FORMATIONS") end
     if card==75 then return ui("TURN_USES",left) end
     if card==88 and left==0 then return counted("CAMP_COOLDOWN",Game.ChmGetDetail(actor,card,3)) end
     if (card==322 or card==532 or card==477) and left==0 then return counted("CAMP_COOLDOWN",Game.ChmGetDetail(actor,card,0)) end
@@ -1129,7 +1134,8 @@ draw=function()
     Controls.OwnedActive:SetHide(currentTab~="owned" and currentTab~="targets")
     Controls.LedgerActive:SetHide(currentTab~="ledger")
     Controls.Subhead:SetText("")
-    Controls.Header:SetToolTipString(Game.ChmGetBuildID())
+    local build=Game.ChmGetBuildID()
+    Controls.Header:SetToolTipString(build=="0.1.0-alpha59" and "Beta 1.0 ("..build..")" or build)
     local displayed
     if currentTab=="draft" then
         displayed=Game.ChmGetDraft(actor,true)
@@ -1250,7 +1256,7 @@ GameEvents.ChmCommandResult.Add(function(player,command,a,b,c,d,accepted)
         Events.AudioPlay2DSound("AS2D_CHM_PICK")
         local message=ui("PICK_CONFIRMED",name(sent.card))
         if visible and currentTab=="draft" then
-            local later={[40]=true,[71]=true,[73]=true,[75]=true}
+            local later={[40]=true,[71]=true,[73]=true,[75]=true,[747]=true,[752]=true}
             local nextDraft=Game.ChmGetDraft(player)
             if nextDraft and nextDraft.locked==0 and nextDraft.round~=a then
                 showPendingRound(nextDraft)
@@ -1600,7 +1606,7 @@ local function checkReady(starting)
             if not r then
                 seen[e.card]={left=left,since=turn}
             else
-                if starting and left>0 and r.left==0 and turn-r.since>=2 then
+                if starting and left>0 and ((e.card==748 and left>r.left) or (r.left==0 and turn-r.since>=2)) then
                     notifyPlayer(player,ui("READY_AGAIN_TITLE"),ui("READY_AGAIN",name(e.card)))
                 end
                 if left==0 and r.left>0 then r.since=turn end

@@ -64,7 +64,7 @@ namespace ChmEffects
     int Random(int player, int exclusive, const char* label);
     void OnPicked(CvPlayer& player, int cardID, int stage, int prize);
     int Remaining(CvPlayer& player, int cardID);
-    struct Preview { int gold, food, production; };
+    struct Preview { int gold, food, production, faith, unit; };
     bool PreviewUse(CvPlayer& player,int card,int target,int option,Preview& preview);
     bool CanUse(CvPlayer& player, int cardID, int target, int option);
     bool Use(CvPlayer& player, int cardID, int target, int option);

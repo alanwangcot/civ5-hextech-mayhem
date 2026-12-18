@@ -1,0 +1,23 @@
+#pragma once
+#include "../effects/CHMEffects.h"
+
+struct TradeConnection;
+namespace ChmRelations
+{
+    bool Implemented(int card);
+    bool Eligible(const CvPlayer& player,int card);
+    void Pick(CvPlayer& player,ChmEffects::Owned& item);
+    void Turn(CvPlayer& player);
+    void AfterRevoke(CvPlayer& player,int card);
+
+    void FirstContact(CvPlayer& minor,int team);
+    int Combat(const CvUnit& unit,const CvUnit* opponent,const CvCity* city);
+    int SpyRange(const CvPlayer& player,bool diplomat);
+    int SpyRange(const CvPlayer& player,CvCity* city);
+    int Happiness(const CvPlayer& player);
+    int CityModifier(const CvCity& city,int yield);
+    int ProductionModifier(const CvCity& city,int unit);
+    int EmpireBonus(const CvPlayer& player,int yield,int base);
+    int DomesticTrade100(const TradeConnection& route,bool origin,int yield);
+    bool Closed(const CvPlayer& player);
+}

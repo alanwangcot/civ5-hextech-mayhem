@@ -147,7 +147,7 @@ namespace ChmPoolSG
         if(u!=NO_UNIT && Has(c.getOwner(),FirstPromote)){CvUnitEntry* e=GC.getUnitInfo((UnitTypes)u);
             if((e->GetCombat()>0 || e->GetRangedCombat()>0) && e->GetNukeDamageLevel()<0)n+=15;}
         // S69 Wonder Race.
-        if(b!=NO_BUILDING && Has(c.getOwner(),269) && isWorldWonderClass(GC.getBuildingInfo((BuildingTypes)b)->GetBuildingClassInfo()))n+=10;
+        if(b!=NO_BUILDING && Has(c.getOwner(),269) && isWorldWonderClass(GC.getBuildingInfo((BuildingTypes)b)->GetBuildingClassInfo()))n+=5;
         return n;
     }
     int BuyPrice(const CvCity& c,int u,int b,int cost) {

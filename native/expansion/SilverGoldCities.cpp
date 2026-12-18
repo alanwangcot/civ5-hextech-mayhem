@@ -1,5 +1,6 @@
 #include "CvGameCoreDLLPCH.h"
 #include "SilverGoldInternal.h"
+#include "../heritage/CHMHeritage.h"
 #include "CvCityCitizens.h"
 #include "CvCultureClasses.h"
 #include "CvTypes.h"
@@ -178,7 +179,9 @@ namespace ChmSilverGold {
     static int replacement(int cls,const CvPlayer& p) {
         if(cls==type("BUILDINGCLASS_WATERMILL") && held(p.GetID(),Gardens)) return type("BUILDING_FLOATING_GARDENS");
         if(cls==type("BUILDINGCLASS_MARKET") && held(p.GetID(),Bazaar)) return type("BUILDING_BAZAAR");
-        return NO_BUILDING;
+        const int base=p.getCivilizationInfo().getCivilizationBuildings(cls);
+        const int result=ChmHeritage::ReplaceBuilding(p,base);
+        return result==base ? NO_BUILDING:result;
     }
     bool IsBorrowed(const CvPlayer& p,int b) {return b!=NO_BUILDING && replacement(GC.getBuildingInfo((BuildingTypes)b)->GetBuildingClassType(),p)==b;}
     int ReplacedBuilding(const CvCity& c,int b) {

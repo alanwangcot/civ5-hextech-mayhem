@@ -184,6 +184,9 @@ local tile={GetX=function()return 10 end,GetY=function()return 11 end,GetPlotInd
 function city:GetCityIndexPlot(i) if i==0 then return tile end end
 local unit={GetID=function()return 27 end,GetPlot=function()return tile end,GetUnitType=function()return 1 end,GetUnitClassType=function()return 4 end,
     GetOwner=function()return 0 end,IsCombatUnit=function()return true end,IsInvisible=function()return false end}
+function unit:GetX() return 10 end
+function unit:GetY() return 11 end
+function unit:GetExperience() return 5 end
 function unit:GetNameKey() return "TXT_KEY_STOCK" end
 function unit:GetCurrHitPoints() return 25 end
 local equipped=false
@@ -200,12 +203,18 @@ local player={GetCivilizationType=function()return 0 end,IsAlive=function()retur
   Units=function()return iterator(unit)end,Cities=function()return iterator(city)end}
 Players={[0]=player,[1]=player}
 Map={GetPlotByIndex=function()return tile end,GetPlot=function()return tile end,PlotXYWithRangeCheck=function()return tile end}
+function Map.PlotDirection(x,y,d)
+    if d==0 then return {GetNumUnits=function() return 1 end,GetUnit=function()
+        return setmetatable({GetID=function()return 28 end,GetExperience=function()return 15 end,GetX=function()return 11 end},{__index=unit})
+    end} end
+end
 function Map.PlotDistance(x1,y1,x2,y2) return math.abs(x2-x1)+math.abs(y2-y1) end
 local function info()
     local row={Description="TXT_KEY_STOCK",ShortDescription="TXT_KEY_STOCK",ID=1}
     return setmetatable({},{__index=function()return row end,__call=function()return iterator(row)end})
 end
 GameInfo={GameSpeeds={[2]={ResearchPercent=100,TrainPercent=100}},GoodyHuts=info(),Beliefs=info(),Units=info(),Civilizations=info(),Builds=info(),Technologies=info(),Buildings=info(),Terrains=info()}
+GameInfo.Specialists=function() return iterator({ID=4,GreatPeopleUnitClass="UNITCLASS_SCIENTIST"}) end
 GameInfo.Units.UNIT_GREEK_COMPANIONCAVALRY={Description="TXT_KEY_UNIT_GREEK_COMPANIONCAVALRY"}
 local mode=os.getenv("CHM_UI_TEST_LANG") or "DE_DE"
 local speech="en_US"
@@ -229,6 +238,7 @@ local function draft() return {round=8,tier=CHMCardCatalog[current].tier,turn=13
 local sent,submissions,draftSubmissions=nil,0,0
 Game={GetGameSpeedType=function()return 2 end,GetActivePlayer=zero,GetGameTurn=function()return 110 end,GetElapsedGameTurns=function()return 110 end,ChmGetDraft=draft,ChmGetHistory=function()return log end,
  ChmGetPlayerLabel=function(i)return "P"..i end,ChmGetDetail=function(_,card,field)
+    if card==748 then return field==0 and 42 or 48 end
     if card==56 then return 1 end
     if card==88 then return field==0 and 13 or 3 end
     return -1 end,
@@ -237,7 +247,8 @@ Game={GetGameSpeedType=function()return 2 end,GetActivePlayer=zero,GetGameTurn=f
     if card==84 and round==5 then return "UNIT_GREEK_COMPANIONCAVALRY" end
     return "UNIT_WARRIOR" end,
  ChmGetWonderRaces=function()return {} end,ChmGetPendingGrants=function()return {} end,
- ChmGetPreview=function(card)
+ ChmGetPreview=function(card,target,option)
+    if card==747 then return option==8 and {unit=1,gold=50} or {unit=1,faith=40} end
     if card==71 then return {gold=160,food=0,production=0} end
     if card==78 then return {gold=60,food=0,production=0} end
     if card==16 or card==81 then return {gold=5,food=0,production=0} end
@@ -376,6 +387,10 @@ for id,info in pairs(CHMCardCatalog) do
     assert(groups.CHMCard.items[1].PlaytestMarker:IsHidden()==(not info.playtest))
     assert((groups.CHMCard.items[1].Choose.tip:find(playtestNote,1,true)~=nil)==(info.playtest==true))
     assert(groups.CHMCard.items[1].Prism:IsHidden()==(info.tier~=2))
+    if id==748 then
+        local help=groups.CHMCard.items[1].Help.text
+        assert(help:find("42",1,true) and help:find("48",1,true))
+    end
     if id==91 then
         local card=groups.CHMCard.items[1]
         assert(info.code=="G31" and info.tier==1 and card.Family.text==CHMStrings.TXT_KEY_CHM_UI_F6)
@@ -389,6 +404,14 @@ for id,info in pairs(CHMCardCatalog) do
     assert(#groups.CHMRow.items==1)
     assert((groups.CHMRow.items[1].Body.text:find(playtestNote,1,true)~=nil)==(info.playtest==true))
     groups.CHMRow.items[1].Row.click()
+    if id==747 then
+        local targets=groups.CHMTargetCard.items
+        assert(#targets==2 and targets[1].Compare.text=="[ICON_GOLD] 50" and targets[2].Compare.text=="[ICON_PEACE] 40")
+    elseif id==748 then assert(#groups.CHMTargetCard.items==1)
+    elseif id==752 then
+        local targets=groups.CHMTargetCard.items
+        assert(#targets==1 and targets[1].TargetName.text:find("15 XP",1,true) and targets[1].TargetHelp.text:find("5 XP",1,true))
+    end
     local automatic={[13]=true,[14]=true,[16]=true,[18]=true,[24]=true,[48]=true,[54]=true,[55]=true,[57]=true,[58]=true,[64]=true,[73]=true,[76]=true,[81]=true,[84]=true,[89]=true,[91]=true}
     if automatic[id] then
         assert(Controls.Header.text==CHMStrings.TXT_KEY_CHM_OWNED and Controls.MapMode:IsHidden() and not groups.CHMRow.items[1].Lead.text:find("Ctrl",1,true))
@@ -1234,7 +1257,7 @@ assert(firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_P24_NAME)
 search("p24 +20% Keshiks")
 assert(firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_P24_NAME)
 byParent[Controls.DevStages].items[6].Filter.click()
-search(mode=="ZH_HANT_HK" and "夥友騎兵" or "Companion Cavalry")
+search(mode=="ZH_HANT_HK" and "p24 夥友騎兵" or "p24 Companion Cavalry")
 assert(firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_P24_NAME)
 byParent[Controls.DevStages].items[9].Filter.click()
 assert(#groups.CHMDevCard.items==0)

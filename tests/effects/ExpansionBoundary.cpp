@@ -45,6 +45,32 @@ namespace ChmPrismatic {
     bool CanUse(CvPlayer&,const ChmEffects::Owned&,int,int) { assert(false);return false; }
     bool Use(CvPlayer&,ChmEffects::Owned&,int,int) { assert(false);return false; }
 }
+namespace ChmVoyage {
+    void Pick(CvPlayer&,ChmEffects::Owned&) {assert(false);}
+    void Turn(CvPlayer&) {}
+    int Remaining(CvPlayer&,const ChmEffects::Owned&) {return 0;}
+    int SpecialistUnit(CvPlayer&,int) {return NO_UNIT;}
+    int Price(CvPlayer&,int,int) {return 0;}
+    bool CanUse(CvPlayer&,const ChmEffects::Owned&,int,int) {return false;}
+    bool Use(CvPlayer&,ChmEffects::Owned&,int,int) {return false;}
+}
+namespace ChmEngineering {
+    bool Implemented(int) {return false;}
+    void Pick(CvPlayer&,ChmEffects::Owned&) {assert(false);}
+    void Turn(CvPlayer&) {}
+    void OnTech(int,int) {}
+}
+namespace ChmRelations {
+    bool Implemented(int) {return false;}
+    void Pick(CvPlayer&,ChmEffects::Owned&) {assert(false);}
+    void Turn(CvPlayer&) {}
+}
+namespace ChmHeritage {
+    bool Implemented(int) {return false;}
+    void Pick(CvPlayer&,ChmEffects::Owned&) {assert(false);}
+    void Turn(CvPlayer&) {}
+    void Tech(int,int) {}
+}
 namespace ChmPoolCiv {
     bool Implemented(int) {return false;}
     void Pick(CvPlayer&,ChmEffects::Owned&) {assert(false);}

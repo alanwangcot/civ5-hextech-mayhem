@@ -1,0 +1,139 @@
+{
+  "release": [
+    {
+      "id": "0.1.0-alpha59", "version": "Beta 1.0", "date": "2026-12-17",
+      "title": ["聯機穩定版", "Stable multiplayer release"],
+      "sections": ["draft", "balance", "fix", "wonders", "oxford", "betaLabel"]
+    },
+    {
+      "id": "0.1.0-alpha58", "version": "Alpha 58", "date": "2026-12-14",
+      "title": ["文明百科修復", "Civilopedia hotfix"],
+      "sections": ["fox"]
+    }
+  ],
+  "dev": [
+    {
+      "id": "0.1.0-build29-dev", "version": "Dev 29 · Voyage", "date": "2026-12-18",
+      "title": ["25 張新海克斯", "25 new augments"],
+      "sections": ["voyage", "systems", "cities", "units", "diplomacy", "adjustments", "icons"]
+    },
+    {
+      "id": "0.1.0-build28-dev", "version": "Dev 28", "date": "2026-12-17",
+      "title": ["Beta 1.0 聯機測試", "Beta 1.0 multiplayer test"],
+      "sections": ["balance", "fix", "wonders", "oxford"]
+    },
+    {
+      "id": "0.1.0-build27-dev", "version": "Dev 27", "date": "2026-12-14",
+      "title": ["電腦選牌策略", "Smarter AI drafting"],
+      "sections": ["draft"]
+    },
+    {
+      "id": "0.1.0-build26-dev", "version": "Dev 26", "date": "2026-12-14",
+      "title": ["Alpha 58 文明百科修復", "Alpha 58 Civilopedia hotfix"],
+      "sections": ["fox"]
+    }
+  ],
+  "sections": {
+    "fox": {
+      "heading": ["問題修復", "Fixes"],
+      "items": [
+        ["隱藏了 S123「虔信的狐衛兵」的無效晉升條目，修復《文明 V》百科無法開啟的問題。", "Fixed a Fox Apostle promotion entry that prevented the Civilization V Civilopedia from opening. The invalid entry is now hidden."],
+        ["狐衛兵的戰鬥力、傳教次數和購買條件維持原樣。", "S123 Devout Fox Apostles retains the same combat strength, religious spreads and purchase requirements."]
+      ]
+    },
+    "draft": {
+      "heading": ["電腦選牌", "AI drafting"],
+      "items": [
+        ["電腦每輪從最多 6 張不同的候選牌中選 1 張。它會考慮領袖偏好、勝利目標、經濟、軍力、地形、改良設施與已選海克斯。", "AI leaders choose from up to six distinct offers each round. They weigh their goals, economy, military, terrain, improvements and earlier picks."],
+        ["電腦可抽取 179 張海克斯。玩家仍從完整卡池選牌，每輪有 3 張候選牌，每張可重抽一次。", "The AI pool contains 179 augments. Human players still draw three offers from the full pool and can reroll each slot once."]
+      ]
+    },
+    "balance": {
+      "heading": ["平衡調整", "Balance changes"],
+      "items": [
+        ["P14 六位守護天使可復活的陸軍從 3 支增至 6 支。每支以 75 點生命值歸隊，保留經驗與晉升。", "P14 Six Guardian Angels now revives 6 land units, up from 3. Each returns with 75 HP and keeps its XP and promotions."],
+        ["P29 財通四海只在沿河城市建有水磨坊或水上花園時，為該城工作的沿河陸地提供 +1 生產力。每格 +1 金幣和選取時的 30 金幣維持原樣。", "P29 The River Must Flow now requires a riverside city with a Water Mill or Floating Gardens for +1 Production on worked riverside land. The +1 Gold per tile and 30 Gold on pick remain."],
+        ["P71 匈奴快遞，使命必達仍立即贈送 1 支匈奴騎射手。研發輪子後，再次可以訓練匈奴騎射手取代戰車弓兵。", "P71 Scourge on Wheels still grants one Hun Horse Archer immediately. Research The Wheel to train more in place of Chariot Archers."],
+        ["P143 亞特蘭蒂斯保留水上建城與在己方水域行走的能力。燈塔和港口不再提供額外產出。平台提供 +1 生產力，研究科學理論後只再增加 1 糧食。", "P143 Atlantis keeps water settlement and walking on owned water. Lighthouses and Harbors lose their extra yields. Platforms give +1 Production and gain only +1 Food at Scientific Theory."]
+      ]
+    },
+    "fix": {
+      "heading": ["水上城市修復", "Water city fix"],
+      "items": [
+        ["敵艦封鎖不再讓亞特蘭蒂斯的水上城市中心停工。先前因封鎖失去的城市中心產出也會恢復。", "Blockades no longer stop Atlantis city centers from working. Water cities also recover center yields lost to earlier blockades."]
+      ]
+    },
+    "wonders": {
+      "heading": ["奇觀完工", "Wonder completions"],
+      "items": [
+        ["奇觀完工時會顯示可跳過的畫面，搭配原版語音。金字塔、紫禁城和長城有專屬建造動畫。聯機回合倒數照常進行。", "Skippable wonder presentations use the original narration. The Pyramids, Forbidden Palace and Great Wall have construction animations. Multiplayer turn timers keep running."]
+      ]
+    },
+    "betaLabel": {
+      "heading": ["聯機版本核對", "Matching versions in multiplayer"],
+      "items": [
+        ["啟動器 0.4.10 起顯示 Beta 1.0。舊版啟動器顯示的 0.1.0-alpha59 是同一個正式聯機版本。", "Launcher 0.4.10 and later display Beta 1.0. Older launchers show 0.1.0-alpha59 for the same multiplayer release."]
+      ]
+    },
+    "oxford": {
+      "heading": ["已知問題", "Known issue"],
+      "items": [
+        ["G98 另起爐灶新增警告。請勿在牛津大學完工的回合遷都，否則可能觸發遊戲錯誤，失去自選一項免費科技的機會。", "G98 Relocation Package now warns you to avoid moving your capital on the turn Oxford University finishes. A bug can cost you Oxford’s free technology choice."]
+      ]
+    },
+    "voyage": {
+      "heading": ["卡池擴充", "Expanded pool"],
+      "items": [
+        ["新增 3 張白銀、12 張黃金和 10 張棱彩海克斯，卡池從 386 張增至 411 張。", "The pool grows from 386 to 411 augments with 3 Silver, 12 Gold and 10 Prismatic additions."],
+        ["P144 庫佩的遠行只會在第 0 回合建都前出現。P145 開國元勳限前 3 輪，訓練移民時生產力 +30%，接下來建立的 3 座新城各獲得 1 名工人。", "P144 The Great Voyage can appear only on turn 0 before you settle. Draft P145 Founding Fathers in rounds 1–3 for +30% Settler Production and a Worker in each of your next 3 settlements."],
+        ["P147 有錢能使鬼推磨每個時代可用金幣或信仰補足一次偉人點數。", "P147 Everyone Has a Price lets you buy missing Great Person points with Gold or Faith once per era."],
+        ["P148 今日宜出偉人限第 4 至 6 輪且須已研究神學。在接下來兩個馬雅長紀曆獎勵回合各選一位不同類型的偉人。", "P148 Two Dates with Greatness requires Theology and appears in rounds 4–6. Choose different Great People on the next two Maya Long Count award turns."]
+      ]
+    },
+    "units": {
+      "heading": ["特色單位與建築", "Units and buildings"],
+      "items": [
+        ["G146 解鎖巴比倫弓手。G148 贈送 1 艘克拉克帆船並解鎖建造。P149 解鎖納黎萱戰象，並賦予戰象 +15% 側翼攻擊加成。", "G146 unlocks Babylonian Bowmen. G148 grants a Portuguese Nau and lets you build more. P149 unlocks Naresuan’s Elephants with a +15% flanking bonus."],
+        ["P150 提供祖魯戰士與祖魯軍營。P151 提供希臘重裝步兵與馬其頓禁衛騎兵。", "P150 unlocks Impis and Ikandas. P151 unlocks Hoplites and Companion Cavalry."],
+        ["G147 讓你對比你多至少 2 座城市的主要文明單位獲得 +15% 戰鬥力。", "G147 grants +15% Combat Strength against units of major civilizations with at least two more cities than yours."],
+        ["G156 你升空，我開砲在軍事科學解鎖觀測氣球，讓附近攻城單位射程 +1。研究雷達後可升級為無人機。", "G156 You Spot, I Shoot grants an Observation Balloon at Military Science. Nearby siege units gain +1 Range. Upgrade the Balloon to a Drone at Radar."]
+      ]
+    },
+    "systems": {
+      "heading": ["道路、運河與軍團", "Roads, canals and corps"],
+      "items": [
+        ["G145 貨到路通讓商隊每回合沿境內商路鋪設一格道路。P153 一鏟通兩海讓工人在研究機械後開鑿可通航的運河。", "G145 Pave As You Go lets each Caravan build one Road tile per turn along its route in your territory. P153 Strait Through lets Workers dig navigable canals after Machinery."],
+        ["P152 三人成軍讓兩支相鄰的同型陸軍合併成軍團，戰鬥力 +35%。再加入一支可組成集團軍，戰鬥力共 +60%。", "P152 Two’s a Corps, Three’s an Army merges two adjacent matching land units for +35% Combat Strength. Add a third for +60% total."],
+        ["G155 讓國內商路目的地永久獲得 +3 糧食和 +3 生產力，代價是暫時不能建立城市。", "G155 permanently adds +3 Food and +3 Production at domestic trade destinations, but temporarily blocks new settlements."]
+      ]
+    },
+    "cities": {
+      "heading": ["城市與信仰", "Cities and Faith"],
+      "items": [
+        ["S132 讓鄰接未改良森林的城市獲得信仰。S133 將紀念碑改為石碑。G149 將銀行改為漢薩會館。", "S132 rewards cities next to unimproved Forests with Faith. S133 replaces Monuments with Steles. G149 replaces Banks with Hanses."],
+        ["G151 讓娛樂建築為周圍 6 格內的其他己方城市提供幸福度。P146 讓首都 6 格內的其他城市產出 +15%，更遠的城市產出 −10%。", "G151 shares Happiness from entertainment buildings with your other cities within six tiles. P146 boosts yields in other cities within six tiles of the capital by 15% and cuts yields farther away by 10%."]
+      ]
+    },
+    "diplomacy": {
+      "heading": ["城邦與間諜", "City-states and spies"],
+      "items": [
+        ["S134 讓首個遇見城邦的玩家額外獲得 30 點影響力。G154 讓每類同盟城邦各提供一項全國加成。", "S134 grants 30 extra Influence for being first to meet a city-state. G154 gives an empire-wide bonus for each type of allied city-state."],
+        ["G150 讓你對受到監視的文明獲得 +15% 戰鬥力。G152 讓間諜竊取金幣，G153 擴大監視視野。後兩張牌須有玩家進入文藝復興時代才會出現。", "G150 grants +15% Combat Strength against civilizations under surveillance. G152 lets spies steal Gold. G153 extends their sight. The latter two become available when any player reaches the Renaissance."]
+      ]
+    },
+    "adjustments": {
+      "heading": ["平衡與選牌", "Balance and eligibility"],
+      "items": [
+        ["S69 奇觀競速的世界奇觀生產力加成從 10% 降至 5%。", "S69 Wonder Race now gives +5% Production toward World Wonders, down from +10%."],
+        ["S47 海岸警衛隊的說明現已列明自動發放的艦種。拜占庭獲得噴火船，迦太基獲得五列槳戰船，其他文明獲得三列槳戰船。", "S47 Coast Guard clarifies the automatic ship grant. Byzantium gets Dromons, Carthage gets Quinqueremes and other civilizations get Triremes."],
+        ["高地地圖及其戰略平衡版本不再提供 P13 梯田和 G33 翻山能力。", "Highlands and its strategic balance variant exclude P13 Terrace Farms and G33 mountain crossing."]
+      ]
+    },
+    "icons": {
+      "heading": ["美術更新", "Artwork"],
+      "items": [
+        ["25 張新海克斯各有專屬圖示。觀測氣球和無人機新增頭像與地圖旗標，狐衛兵的頭像與旗標也縮至原版尺寸。", "All 25 additions have unique icons. The Observation Balloon and Drone get their own portraits and map flags. The Fox Apostle portrait and flag now match Civ V’s sizing."]
+      ]
+    }
+  }
+}

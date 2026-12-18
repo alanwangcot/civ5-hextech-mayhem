@@ -39,9 +39,24 @@ function Export-Sheet($source, $columns, $rows, $cellWidth, $cellHeight, $outWid
             $top=[math]::Round($image.Height * $y / $rows)
             $right=[math]::Round($image.Width * ($x+1) / $columns)
             $bottom=[math]::Round($image.Height * ($y+1) / $rows)
+            # On States the lower row starts slightly high. The trumpet and
+            # shields meet at x=625, left of the nominal second column break.
+            if ($source -eq 'CHM_IconStates.png') {
+                if ($y -eq 1) { $bottom=633 }
+                if ($y -eq 2) {
+                    $top=633
+                    if ($x -eq 1) { $right=625 }
+                    if ($x -eq 2) { $left=626 }
+                }
+            }
             $src=[Drawing.Rectangle]::new($left,$top,($right-$left),($bottom-$top))
             if ($single -ge 0) { $x=0; $y=0 }
             $dst=[Drawing.Rectangle]::new(($x*$cellWidth),($y*$cellHeight),$cellWidth,$cellHeight)
+            if ($source -eq 'CHM_IconStates.png' -and $i -in 11,12) {
+                $back=[Drawing.SolidBrush]::new($image.GetPixel(0,0))
+                try { $graphics.FillRectangle($back,$dst) } finally { $back.Dispose() }
+                $dst.Inflate(-5,-3)
+            }
             $graphics.DrawImage($image,$dst,$src,[Drawing.GraphicsUnit]::Pixel)
         }
         Write-Dds $bitmap (Join-Path $ui $target)
@@ -49,7 +64,11 @@ function Export-Sheet($source, $columns, $rows, $cellWidth, $cellHeight, $outWid
 }
 if (!$LandscapesOnly) {
     foreach ($source in Get-ChildItem -LiteralPath $art -File -Filter 'CHM_Icon*.png') {
-        Export-Sheet $source.Name 5 3 128 128 1024 512 "$($source.BaseName).dds"
+        if ($source.BaseName -eq 'CHM_IconVoyage') {
+            Export-Sheet $source.Name 5 2 128 128 1024 256 "$($source.BaseName).dds"
+        } else {
+            Export-Sheet $source.Name 5 3 128 128 1024 512 "$($source.BaseName).dds"
+        }
     }
 }
 if ($ReviewIconsOnly) { return }

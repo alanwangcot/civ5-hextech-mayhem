@@ -1,0 +1,19 @@
+#pragma once
+#include "../effects/CHMEffects.h"
+
+namespace ChmHeritage
+{
+    enum Card { Stele=333, Bowman=546, Nau=548, Hanse=549, Elephant=749, Impi=750, Greece=751 };
+
+    bool Implemented(int card);
+    bool Eligible(CvPlayer& player,int card);
+    void Pick(CvPlayer& player,ChmEffects::Owned& item);
+    void AfterRevoke(CvPlayer& player,int card);
+    void Turn(CvPlayer& player);
+    void Tech(int team,int tech);
+
+    int ReplaceUnit(const CvPlayer& player,int unit);
+    bool AdditionalUnit(const CvPlayer& player,int unit);
+    int ReplaceBuilding(const CvPlayer& player,int building);
+    int Flanking(const CvUnit& unit);
+}

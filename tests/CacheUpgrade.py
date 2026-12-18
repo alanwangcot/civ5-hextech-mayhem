@@ -26,7 +26,8 @@ def main():
         assert any(k.startswith("PROMOTION_CHM_") for k in before)
         old_count=db.execute("SELECT count(*) FROM CHM_Augments").fetchone()[0]
         old_columns=[col[1] for col in db.execute("PRAGMA table_info(CHM_RoundValues)")]
-        assert old_count < 380, "supply a cache from before the unified pool update"
+        assert old_count < 424, "supply a cache from Beta 1.0 or earlier"
+        previous=dict(db.execute("SELECT Code,CardID FROM CHM_Augments")) if old_count==399 else {}
         with tempfile.TemporaryDirectory() as directory:
             sql_file=Path(directory)/"CHM_Gameplay.sql"
             runpy.run_path(str(ROOT/"tools/package.py"))["make_gameplay_sql"](sql_file,args.game,"test-eight")
@@ -42,8 +43,8 @@ def main():
             assert [col[1] for col in db.execute("PRAGMA table_info(CHM_RoundValues)")]==old_columns
             db.executescript(sql)
             assert db.execute("SELECT BuildID FROM CHM_PackageVersion").fetchone()==("test-eight",)
-            assert db.execute("SELECT count(*) FROM CHM_Augments").fetchone()==(399,)
-            assert db.execute("SELECT count(*) FROM CHM_Augments WHERE RoundMask != 0").fetchone()==(386,)
+            assert db.execute("SELECT count(*) FROM CHM_Augments").fetchone()==(424,)
+            assert db.execute("SELECT count(*) FROM CHM_Augments WHERE RoundMask != 0").fetchone()==(411,)
             assert db.execute("SELECT Domain,PrereqTech FROM Units WHERE Type='UNIT_CHM_ATLANTIS_WORKBOAT'").fetchone()==("DOMAIN_SEA",None)
             platform="IMPROVEMENT_CHM_ATLANTIS_PLATFORM"
             assert db.execute("SELECT YieldType,Yield FROM Improvement_Yields WHERE ImprovementType=?",(platform,)).fetchall()==[("YIELD_PRODUCTION",1)]
@@ -53,8 +54,10 @@ def main():
                 0,db.execute("SELECT Time FROM Builds WHERE Type='BUILD_FARM'").fetchone()[0])
             assert db.execute("SELECT count(*) FROM Unit_Builds WHERE UnitType='UNIT_WORKER' AND BuildType='BUILD_CHM_ATLANTIS_PLATFORM'").fetchone()==(1,)
             assert db.execute("SELECT R8,SpeedScaled FROM CHM_RoundValues WHERE CardID=71 AND Name='Gold'").fetchone()==(450,1)
-            assert db.execute("SELECT R8,SpeedScaled FROM CHM_RoundValues WHERE CardID=42 AND Name='Gold'").fetchone()==(2,0)
+            assert db.execute("SELECT R8,SpeedScaled FROM CHM_RoundValues WHERE CardID=42 AND Name='Gold'").fetchone()==(1,0)
             assert all(promotions()[key]==value for key,value in before.items())
+            assert all(db.execute("SELECT CardID FROM CHM_Augments WHERE Code=?", (code,)).fetchone()==(card,)
+                       for code,card in previous.items())
             after=promotions()
             # Earlier packages also granted Production at Scientific Theory.
             db.execute("INSERT INTO Improvement_TechYieldChanges (ImprovementType,TechType,YieldType,Yield) VALUES (?,?,?,1)",

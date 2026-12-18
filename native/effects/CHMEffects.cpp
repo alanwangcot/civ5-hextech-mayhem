@@ -2,6 +2,10 @@
 #include "CHMEffects.h"
 #include "../atlantis/Atlantis.h"
 #include "../poolciv/ChmPoolCiv.h"
+#include "../engineering/CHMEngineering.h"
+#include "../heritage/CHMHeritage.h"
+#include "../relations/CHMRelations.h"
+#include "../voyage/CHMVoyage.h"
 #include "../poolp/CHMPoolP.h"
 #include "../poolsg/ChmPoolSG.h"
 #include "../pool/ChmConcept.h"
@@ -53,7 +57,8 @@ namespace ChmEffects
             return true;
         default:
             return ChmTerrain::Implemented(card) || ChmCities::Implemented(card) || ChmSpecials::Implemented(card) || ChmExtra::Implemented(card)
-                || ChmSilverGold::Implemented(card) || ChmPrismatic::Implemented(card) || ChmPoolCiv::Implemented(card) || ChmPoolSG::Implemented(card) || ChmPoolP::Implemented(card) || ChmConcept::Implemented(card);
+                || ChmSilverGold::Implemented(card) || ChmPrismatic::Implemented(card) || ChmPoolCiv::Implemented(card) || ChmPoolSG::Implemented(card) || ChmPoolP::Implemented(card) || ChmConcept::Implemented(card)
+                || ChmVoyage::Implemented(card) || ChmEngineering::Implemented(card) || ChmHeritage::Implemented(card) || ChmRelations::Implemented(card);
         }
     }
 
@@ -319,10 +324,23 @@ namespace ChmEffects
             ReportReward(player,it->first.first,RewardUnit,it->second,it->first.second);
     }
 
-    void OnTurnStart(CvPlayer& player) { ChmCities::OnTurn(player); ChmSpecials::OnTurn(player); ChmSilverGold::OnTurn(player); ChmPoolSG::OnTurn(player); ChmConcept::OnTurn(player); OnCapitalReady(player); }
+    void OnTurnStart(CvPlayer& player)
+    {
+        ChmCities::OnTurn(player);
+        ChmSpecials::OnTurn(player);
+        ChmSilverGold::OnTurn(player);
+        ChmPoolSG::OnTurn(player);
+        ChmConcept::OnTurn(player);
+        ChmEngineering::Turn(player);
+        ChmHeritage::Turn(player);
+        ChmRelations::Turn(player);
+        ChmVoyage::Turn(player);
+        OnCapitalReady(player);
+    }
 
     void OnCityReady(CvPlayer& player)
     {
+        ChmHeritage::Turn(player);
         ChmUnits::OnCapitalReady(player);
         OnCapitalReady(player);
         ChmEconomy::ResolveHunters(player);
@@ -381,6 +399,10 @@ namespace ChmEffects
             if (ChmPoolCiv::Implemented(card)) ChmPoolCiv::Pick(player,state.owned.back());
             else if (ChmPoolSG::Implemented(card)) ChmPoolSG::Pick(player,state.owned.back(),stage+1);
             else if (ChmPoolP::Implemented(card)) ChmPoolP::Pick(player,state.owned.back());
+            else if (ChmEngineering::Implemented(card)) ChmEngineering::Pick(player,state.owned.back());
+            else if (ChmHeritage::Implemented(card)) ChmHeritage::Pick(player,state.owned.back());
+            else if (ChmRelations::Implemented(card)) ChmRelations::Pick(player,state.owned.back());
+            else if (ChmVoyage::Implemented(card)) ChmVoyage::Pick(player,state.owned.back());
             else if (ChmConcept::Implemented(card)) ChmConcept::Pick(player,state.owned.back());
             else if (ChmSilverGold::Implemented(card)) ChmSilverGold::Pick(player,state.owned.back(),stage+1);
             else if (ChmPrismatic::Implemented(card)) ChmPrismatic::Pick(player,state.owned.back());
@@ -397,6 +419,7 @@ namespace ChmEffects
     int Remaining(CvPlayer& player, int card)
     {
         Owned* item = GameState().Find(player.GetID(), card);
+        if(item && ChmVoyage::Implemented(card)) return ChmVoyage::Remaining(player,*item);
         if(ChmPoolSG::Implemented(card)) return ChmPoolSG::Remaining(player,card);
         if(ChmTerrain::Implemented(card)) return 0;
         if(card==ChmSpecials::BarbarianCamp && item) return ChmSpecials::CampCooldown(*item)==0 ? item->charges : 0;
@@ -415,6 +438,7 @@ namespace ChmEffects
         Owned* item = GameState().Find(player.GetID(), card);
         if (!item || ChmTerrain::Implemented(card))
             return false;
+        if(ChmVoyage::Implemented(card)) return ChmVoyage::CanUse(player,*item,target,option);
         if(ChmPoolSG::Implemented(card)) return ChmPoolSG::CanUse(player,card,target,option);
         if(ChmConcept::Implemented(card)) return ChmConcept::CanUse(player,*item,target,option);
         if (ChmPrismatic::Implemented(card)) return ChmPrismatic::CanUse(player,*item,target,option);
@@ -444,7 +468,14 @@ namespace ChmEffects
     {
         const Owned* item=GameState().Find(player.GetID(),card);
         if(!item || item->charges<=0) return false;
-        preview.gold=-1;preview.food=0;preview.production=0;
+        preview.gold=-1;preview.food=0;preview.production=0;preview.faith=0;preview.unit=NO_UNIT;
+        if(card==ChmVoyage::Patronage && ChmVoyage::Remaining(player,*item)) {
+            const int price=ChmVoyage::Price(player,target,option);
+            preview.unit=ChmVoyage::SpecialistUnit(player,option);
+            if(option&1) preview.faith=price;
+            else preview.gold=price;
+            return price>0;
+        }
         if(card==268) { preview.gold=ChmConcept::Quote(player,target);return preview.gold>0; }
         if(card==71 || card==78) {
             preview.gold=ChmEconomy::GoldQuote(player,*item,target,option);
@@ -457,6 +488,7 @@ namespace ChmEffects
     {
         if (!CanUse(player, card, target, option)) return false;
         Owned& item = *GameState().Find(player.GetID(), card);
+        if(ChmVoyage::Implemented(card)) return ChmVoyage::Use(player,item,target,option);
         if(ChmPoolSG::Implemented(card)) return ChmPoolSG::Use(player,card,target,option);
         if(ChmConcept::Implemented(card)) return ChmConcept::Use(player,item,target,option);
         if (ChmPrismatic::Implemented(card)) return ChmPrismatic::Use(player,item,target,option);
@@ -497,6 +529,8 @@ namespace ChmEffects
     void OnTechAcquired(int team, int tech)
     {
         ChmSpecials::OnTech(team);
+        ChmEngineering::OnTech(team,tech);
+        ChmHeritage::Tech(team,tech);
         for(int i=0;i<MAX_MAJOR_CIVS;++i) {
             CvPlayer& owner=GET_PLAYER((PlayerTypes)i);
             if(owner.isAlive() && owner.getTeam()==team) { ChmPrismatic::Refresh(owner);ChmConcept::OnCapital(owner); }
