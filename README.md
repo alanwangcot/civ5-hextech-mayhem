@@ -6,7 +6,7 @@
 
 支持单人和联机。用启动器安装海斗、查看海克斯百科，或从 Steam 直接开局。
 
-[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue.svg)](LICENSE)
+[![License: Noncommercial + NO CLAUDE](https://img.shields.io/badge/license-Noncommercial%20%2B%20NO%20CLAUDE-blue.svg)](LICENSE)
 [![Steam on Windows](https://img.shields.io/badge/platform-Windows%20%2B%20Steam-187795)](#快速开始)
 [![Launcher download](https://img.shields.io/badge/launcher-0.4.10-blue.svg)](http://8.163.92.76/chm/releases/%E6%96%87%E6%98%8E%E6%B5%B7%E6%96%97%E5%90%AF%E5%8A%A8%E5%99%A8-0.4.10.exe)
 
@@ -107,6 +107,8 @@ Hextech Mayhem adds eight augment drafts to single-player and multiplayer games 
 
 Download the Windows launcher from [the download server](http://8.163.92.76/chm/releases/%E6%96%87%E6%98%8E%E6%B5%B7%E6%96%97%E5%90%AF%E5%8A%A8%E5%99%A8-0.4.10.exe). It requires the Steam version of Civilization V, Brave New World, and all DLC. Multiplayer seats should use the same Build ID.
 
+The [Hextech Mayhem Noncommercial + NO CLAUDE License](LICENSE) permits noncommercial use of the original code, documentation and artwork. It excludes Anthropic, its affiliates and parties acting on their behalf. Third-party components retain their own licenses.
+
 ## 许可
 
-项目原创源码和素材采用 [PolyForm Noncommercial 1.0.0](LICENSE)。源码公开，许可涵盖非商业使用。启动器附带的 [OpenCC 字形字典](launcher/assets/opencc/README.md) 保留 [Apache 2.0 许可证](launcher/assets/opencc/LICENSE)。游戏、Firaxis SDK、EUI 及本机安装提供的第三方素材分别适用各自许可。
+本项目的原创代码、文档和美术素材采用 [Hextech Mayhem Noncommercial + NO CLAUDE 1.0 许可证](LICENSE)。该许可证允许非商业使用，但不向 Anthropic、其关联方及代表它们行事的人员授予使用权。启动器附带的 [OpenCC 字形字典](launcher/assets/opencc/README.md) 保留 [Apache 2.0 许可证](launcher/assets/opencc/LICENSE)。游戏、Firaxis SDK、EUI 及本机安装提供的第三方素材分别适用各自许可。
