@@ -1,6 +1,11 @@
 {
   "release": [
     {
+      "id": "0.1.0-alpha61", "version": "Beta 1.0.2", "date": "2026-12-22",
+      "title": ["戰鬥預覽、單位贈送與海克斯平衡調整", "Combat previews, unit gifts and augment balance"],
+      "sections": ["combatSources", "unitGifts", "draftChanges", "terrainChanges", "citySources", "cultureRewards", "launcherWiki"]
+    },
+    {
       "id": "0.1.0-alpha60", "version": "Beta 1.0.1", "date": "2026-12-22",
       "title": ["新增 29 張海克斯與奇觀完工卡調整", "29 new augments and updated wonder cards"],
       "sections": ["beta101", "landfall", "systems", "cities", "units", "diplomacy", "adjustments", "construction", "draftButtons", "beta101Interface"]
@@ -17,6 +22,11 @@
     }
   ],
   "dev": [
+    {
+      "id": "0.1.0-build33-dev", "version": "Dev 33", "date": "2026-12-22",
+      "title": ["戰鬥預覽、單位贈送與海克斯平衡調整", "Combat previews, unit gifts and augment balance"],
+      "sections": ["combatSources", "unitGifts", "draftChanges", "terrainChanges", "citySources", "cultureRewards", "launcherWiki", "devWonderCards"]
+    },
     {
       "id": "0.1.0-build32-dev", "version": "Dev 32", "date": "2026-12-18",
       "title": ["愚公移山與陸地行舟", "Moving Mountains and Land Ahoy!"],
@@ -54,6 +64,72 @@
     }
   ],
   "sections": {
+    "combatSources": {
+      "heading": ["戰鬥預覽與晉升", "Combat previews and promotions"],
+      "items": [
+        ["原版與 EUI 的戰鬥預覽新增「來自海克斯的加成」。攻守雙方各自列出本次生效的海克斯名稱、戰鬥力與傷害修正，預估傷害也會計入相關效果。", "Combat previews in both the standard interface and EUI now list active effects under From Augments. Each side shows the augment names and their Strength and damage modifiers. Damage estimates account for these effects."],
+        ["G24「玻璃大砲」、S28「三環才是本體」等永久效果可在單位晉升中查看。P19、P24 和 P152 的晉升戰鬥力在預覽中單獨列出，避免重複顯示。", "Permanent effects such as G24 Glass Cannon and S28 Third Hit’s the Charm now appear as unit promotions. The preview lists Strength from P19, P24 and P152 promotions separately to avoid showing it twice."],
+        ["P131「封狼居胥」改為最多記錄 4 種陸軍戰鬥單位。每種首次擊殺主要文明的軍事單位時，宮殿每回合 +5 文化值，全體陸軍戰鬥單位 +5% 戰鬥力，合計最多 +20 文化值、+20% 戰鬥力。劍士與羅馬軍團分開計算。晉升與組建軍團不改變兵種，升級後的新兵種須另行擊殺。已持有的海克斯列表會顯示進度及兵種。", "P131 Battle Honours now tracks up to 4 distinct land unit types. Each type’s first kill against a major civilization’s military gives the Palace +5 Culture per turn and all land military units +5% Strength, up to +20 Culture and +20% Strength. Swordsmen and Legions count separately. Promotions and Corps do not change the type. An upgraded type needs its own kill. Check your owned augments for progress and unit types."]
+      ]
+    },
+    "unitGifts": {
+      "heading": ["贈送、升級與獲得單位", "Gifts, upgrades and unit arrivals"],
+      "items": [
+        ["贈送或升級單位時，專屬於該單位的海克斯晉升、攻擊進度和未使用的免費晉升機會會保留。贈送不會重置本回合已用的攻擊次數，剩餘移動力也不會超過新擁有者的上限。", "Unit-specific augment promotions, attack progress and unused free promotion choices carry over through gifts and upgrades. Gifting keeps attacks already spent this turn and caps remaining Movement at the recipient’s maximum."],
+        ["P75「打了就跑」、S87「出門看路」及 G53「順手牽羊」的俘獲敵艦能力依目前擁有者的海克斯生效。G53 新造艦艇獲得的「登船搜查一級」則隨艦保留。", "P75 Shoot and Scoot, S87 Eyes on the Road and the ship capture ability from G53 Prize Crew depend on the current owner’s augments. Boarding Party I earned when a ship is built with G53 stays with that ship."],
+        ["海克斯發放、復活、轉換或徵調單位時，通知會列出來源。S47「海岸警衛隊」的第二艘軍艦若無處停靠，會等到有空位再抵達。", "Notifications name the augment that granted, revived, converted or levied a unit. If there is no room for the second warship from S47 Coast Guard, it arrives once a space opens up."]
+      ]
+    },
+    "draftChanges": {
+      "heading": ["品級、抽取輪次與兵種替換", "Tiers, draft rounds and unit replacements"],
+      "items": [
+        ["「庫佩的遠行」從棱彩 P144 改為黃金 G160，仍只在第 0 回合建都前出現。舊存檔中已發出的棱彩選項保留原品級。", "The Great Voyage moves from Prismatic P144 to Gold G160. It still appears only on turn 0 before you settle. Prismatic offers already dealt in older saves keep their original tier."],
+        ["P07「萬眾一心」與 P117「我的符文會長大」改為第 3–8 輪出現。P42「紫禁之巔」提前至第 4 輪開放，G156「你升空，我開砲」提前至第 5 輪。", "P07 Solidarity Forever and P117 Built Different now appear in rounds 3–8. P42 Atop the Forbidden City opens in round 4, and G156 You Spot, I Shoot opens in round 5."],
+        ["P117 從選中本張起，每次正常選牌使宮殿每回合 +2 糧食、+2 生產力、+1 科技值、+1 文化值。先前選中的牌及額外贈送的牌不計。", "Starting with P117 itself, each regular draft pick gives the Palace +2 Food, +2 Production, +1 Science and +1 Culture per turn. Earlier picks and bonus augments do not count."],
+        ["研發機械後，黃金 P56「萬箭齊發」免費給予 1 支沒有額外晉升的諸葛弩兵。訓練、購買或升級至普通弩兵時，改為獲得諸葛弩兵。中國與英格蘭不會抽到此牌。", "With Machinery, Gold P56 Rain of Bolts grants one free Chu-Ko-Nu with no extra promotions. Training, buying or upgrading to a standard Crossbowman now gives a Chu-Ko-Nu. China and England cannot draw this augment."]
+      ]
+    },
+    "terrainChanges": {
+      "heading": ["地形與資源", "Terrain and resources"],
+      "items": [
+        ["G60「長夜有燈」要求任一己方市中心 10 格內有雪地或凍土。P37「冰上奇蹟」改為第 3–8 輪出現，要求任一己方市中心 10 格內有海冰。兩者都須先建城，地塊可在境外。", "G60 Polar Station requires Snow or Tundra within 10 tiles of any of your City Centers. P37 Miracle on Ice appears in rounds 3–8 and requires sea ice within the same radius. Both require a founded city. Tiles outside your borders count."],
+        ["G60 的科技值加成仍須市中心緊鄰雪地或凍土。P37 讓市民在己方海冰上工作，每格加成調整為 +3 糧食、+2 生產力、+1 文化值、+1 科技值。", "G60 still grants Science only where the City Center borders Snow or Tundra. P37 lets citizens work your sea ice, now with +3 Food, +2 Production, +1 Culture and +1 Science per tile."],
+        ["P38「沙海淘金」的 +2 文化值只適用於境內有可見奢侈、加成或戰略資源的沙漠地塊。", "P38 Desert Caravan now grants +2 Culture only on your Desert tiles with a visible luxury, bonus or strategic resource."],
+        ["P39「天下糧倉」會先在首都 3 格內的己方空地放置小麥並建造農場。位置不足時改試香蕉、野牛或牛，並建好對應的改良設施，合計最多 3 格。", "P39 Breadbasket places Wheat and Farms first on your empty tiles within 3 tiles of the capital. If there are too few suitable sites, it tries Bananas, Bison or Cattle with matching improvements, up to 3 tiles in total."],
+        ["P154「陸地行舟」的海軍戰鬥單位只能駛入沿河或緊鄰湖泊、海岸、綠洲的陸地。沿同一側河岸移動仍只消耗一半移動力。", "With P154 Land Ahoy!, warships can enter only land along a river or next to a lake, Coast or Oasis. Moving along the same riverbank still halves the movement cost."]
+      ]
+    },
+    "citySources": {
+      "heading": ["宮殿、市中心與城市產出", "Palace, City Center and city yields"],
+      "items": [
+        ["首都每回合的固定海克斯加成集中顯示在宮殿。原版與 EUI 的宮殿提示也列出科學家席位及偉人點數。P20「萬邦來朝」和 P62「四海之內皆兄弟」按比例取得的產出直接計入首都。", "The Palace now shows recurring flat capital bonuses from augments. Its tooltip in both the standard interface and EUI also lists Scientist slots and Great Person points. Percentage shares from P20 Congress of Crowns and P62 Letters from a Friend go directly to the capital."],
+        ["S60、G60、S91、S99、S119、S132 和 P107 的地形、邊界或駐軍加成直接顯示在市中心地塊。P53「微笑之國」額外獲得的海洋城邦糧食計入城市，保留地塊原有產出。", "Terrain, border and garrison bonuses from S60, G60, S91, S99, S119, S132 and P107 now appear on the City Center tile. Extra Food from maritime city-states under P53 Siamese Embassy goes to the city, preserving the tile’s own yields."],
+        ["P32「萬里長城永不倒」免費給予長城時，已投入建造長城的生產力會退為等額金幣。", "When P32 The Great Wall Never Falls grants the Great Wall, you receive 1 Gold per Production already invested in building it."]
+      ]
+    },
+    "cultureRewards": {
+      "heading": ["文化值獎勵調整（快速遊戲）", "Culture rewards at Quick speed"],
+      "items": [
+        ["快速速度下，S06「圍爐夜話」第 1 至 8 輪的即時文化值依次為 10、12、16、19、24、30、35、40。S25「我講完了，誰贊成？」改為 20 文化值，另加下一項社會政策文化成本的 10%。", "On Quick speed, S06 Campfire Stories now grants 10, 12, 16, 19, 24, 30, 35 or 40 Culture in rounds 1 through 8, respectively. S25 All in Favor? grants 20 Culture plus 10% of the cost of your next social policy."],
+        ["S48「保留節目」的即時文化值從 35 降至 20，S101「外銷金字招牌」從 20 降至 10。S96「走南闖北」從 15 提至 20，G48「博物館奇妙夜」從 40 提至 60。", "Upfront Culture falls from 35 to 20 for S48 Encore and from 20 to 10 for S101 Export Label. It rises from 15 to 20 for S96 The Long Haul and from 40 to 60 for G48 Night at the Museum."],
+        ["S88「兵種圖鑑」每首次訓練一類軍事單位獲得 10 文化值。S94「號外！號外！」選中時及此後前 6 次有文明建成世界奇觀時，各獲得 10 文化值。", "S88 Collect Them All gives 10 Culture the first time you train each military unit class. S94 Front-Page News gives 10 Culture on selection and 10 for each of the next 6 World Wonders completed by any civilization."],
+        ["S108「舊報不過期」每個已開啟的政策分支給予 12 文化值，至少 24。S110「論功行賞」按最高等級軍事單位每級給予 18 文化值，最少 36、最多 108。", "S108 Back Issues gives 12 Culture per adopted policy branch, with a minimum of 24. S110 Medal Ceremony gives 18 Culture per level of your highest-level military unit, from 36 to 108."]
+      ]
+    },
+    "launcherWiki": {
+      "heading": ["啟動器 0.4.13 的海克斯百科", "Augment encyclopedia in launcher 0.4.13"],
+      "items": [
+        ["改善搜尋、捲動和切換卡牌時的反應速度。完整輸入編號或中英文牌名時，吻合的結果優先顯示。", "Searching, scrolling and switching cards are more responsive. Exact matches for a card code or its Chinese or English name appear first."],
+        ["切換篩選條件或遊戲速度時，卡牌詳情會跟隨目前選取的結果。切換卡牌、輪次或速度時可從頭閱讀效果說明，較小的視窗也更容易看清抽取條件與卡牌效果。", "Card details stay in sync with the selected result when filters or game speed change. Switching cards, rounds or speed returns the effect text to the top. Draw conditions and effects are easier to read in smaller windows."],
+        ["百科補上 P13 與 G33 在高地及其戰略平衡版地圖上的限制，並註明 P58 須啟用科研、P56 不會提供給中國與英格蘭。", "The encyclopedia now lists the Highlands and Highlands (Strategic Balance) restrictions for P13 and G33, the science requirement for P58 and the exclusions for China and England on P56."]
+      ]
+    },
+    "devWonderCards": {
+      "heading": ["奇觀完工卡", "Wonder completion cards"],
+      "items": [
+        ["奇觀完工時再次顯示完工卡，使用《文明 V》原版靜態插圖與旁白，附引文和效果提示。按 Esc 或點擊「關閉」即可返回地圖。", "Wonder completion cards return with Civ V’s still artwork and narration, plus quotes and effect tooltips. Press Esc or click Close to return to the map."]
+      ]
+    },
     "beta101": {
       "heading": ["卡池擴充", "Expanded pool"],
       "items": [
