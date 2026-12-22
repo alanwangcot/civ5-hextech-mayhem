@@ -1,4 +1,5 @@
 #pragma once
+#include "../combat/CombatPreview.h"
 #include "../effects/CHMEffects.h"
 
 struct TradeConnection;
@@ -11,7 +12,7 @@ namespace ChmRelations
     void AfterRevoke(CvPlayer& player,int card);
 
     void FirstContact(CvPlayer& minor,int team);
-    int Combat(const CvUnit& unit,const CvUnit* opponent,const CvCity* city);
+    int Combat(const CvUnit& unit,const CvUnit* opponent,const CvCity* city, ChmCombat::Rows* rows=NULL);
     int SpyRange(const CvPlayer& player,bool diplomat);
     int SpyRange(const CvPlayer& player,CvCity* city);
     int Happiness(const CvPlayer& player);

@@ -33,7 +33,7 @@ namespace ChmSilverGold {
     int PlotYield(const CvPlot&,int,int,int,int) { return 0; }
     bool Implemented(int) { return false; }
     int ForestSight(const CvUnit&) {return 0;}
-    int RangedDamage(const CvUnit*,int damage) {return damage;}
+    int RangedDamage(const CvUnit*,int damage,ChmCombat::Rows*) {return damage;}
     bool BuildingPrerequisite(const CvCity&,int) { return false; }
     void OnCapital(CvPlayer&) {}
     void OnTurn(CvPlayer&) {}
@@ -97,7 +97,7 @@ namespace ChmPoolSG {
     int Remaining(CvPlayer&,int) {return 0;}
     bool CanUse(CvPlayer&,int,int,int) {return false;}
     bool Use(CvPlayer&,int,int,int) {return false;}
-    int FinalDamage(const CvUnit*,const CvUnit*,int damage,bool) {return damage;}
+    int FinalDamage(const CvUnit*,const CvUnit*,int damage,bool,ChmCombat::Rows*,ChmCombat::Rows*) {return damage;}
     bool FreePromotion(CvUnit&,bool) {return false;}
 }
 namespace ChmConcept {

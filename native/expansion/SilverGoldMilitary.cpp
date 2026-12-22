@@ -95,24 +95,26 @@ namespace ChmSilverGold {
     static int ironStrength(const CvUnit& u) {
         return held(u.getOwner(),Iron) && u.getUnitInfo().GetResourceQuantityRequirement((ResourceTypes)type("RESOURCE_IRON"))>0 ? 10:0;
     }
-    int Defense(const CvUnit& u,const CvPlot* pl) {
+    int Defense(const CvUnit& u,const CvPlot* pl, ChmCombat::Rows* rows) {
         if(!pl) pl=u.plot();if(!pl) return 0;
         if(!landArmy(u)) return 0;
         int n=held(u.getOwner(),HillGuard) && pl->isHills()?15:0;
-        return n+ironStrength(u);
+        ChmCombat::bonus(rows,HillGuard,n);
+        return n+ChmCombat::bonus(rows,Iron,ironStrength(u));
     }
-    int Attack(const CvPlot* pl,const CvUnit& attacker) {
+    int Attack(const CvPlot* pl,const CvUnit& attacker, ChmCombat::Rows* rows) {
         const int camp=pl && held(attacker.getOwner(),Camp) && pl->getImprovementType()==type("IMPROVEMENT_BARBARIAN_CAMP")?10:0;
-        return camp+(landArmy(attacker)?ironStrength(attacker):0);
+        ChmCombat::bonus(rows,Camp,camp);
+        return camp+ChmCombat::bonus(rows,Iron,landArmy(attacker)?ironStrength(attacker):0);
     }
-    int RangedDamage(const CvUnit* u,int damage) {
+    int RangedDamage(const CvUnit* u,int damage, ChmCombat::Rows* rows) {
         if(!u || !u->plot() || !held(u->getOwner(),Shields) || !meleeLand(*u)) return damage;
         for(int i=0;i<NUM_DIRECTION_TYPES;++i) {
             CvPlot* pl=plotDirection(u->getX(),u->getY(),(DirectionTypes)i);
             if(!pl) continue;
             for(int j=0;j<pl->getNumUnits();++j) {
                 CvUnit* other=pl->getUnitByIndex(j);
-                if(other && other->getOwner()==u->getOwner() && !other->isDelayedDeath() && meleeLand(*other)) return damage*85/100;
+                if(other && other->getOwner()==u->getOwner() && !other->isDelayedDeath() && meleeLand(*other)) return damage*(100+ChmCombat::bonus(rows,Shields,-15,"received"))/100;
             }
         }
         return damage;
@@ -175,7 +177,7 @@ namespace ChmSilverGold {
         std::map<int,int>::const_iterator it=signal->cityCredits.find(c.GetID());
         return it!=signal->cityCredits.end() && it->second>0?25:0;
     }
-    int CityAttack(const CvCity& c,int base) {return held(c.getOwner(),Signals)?base*115/100:base;}
+    int CityAttack(const CvCity& c,int base, ChmCombat::Rows* rows) {return held(c.getOwner(),Signals)?base*(100+ChmCombat::bonus(rows,Signals,15))/100:base;}
     void CityHit(CvCity& c) {
         Owned* signal=held(c.getOwner(),Signals);if(!signal) return;
         signal->cityCredits[-1-c.GetID()]=3;

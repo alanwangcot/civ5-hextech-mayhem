@@ -69,7 +69,7 @@ namespace ChmRelations
         return spies.GetCityWithSpy(index);
     }
 
-    int Combat(const CvUnit& unit,const CvUnit* opponent,const CvCity* city)
+    int Combat(const CvUnit& unit,const CvUnit* opponent,const CvCity* city, ChmCombat::Rows* rows)
     {
         if(!opponent && !city) return 0;
         const PlayerTypes owner=unit.getOwner();
@@ -78,12 +78,12 @@ namespace ChmRelations
         const CvPlayer& player=GET_PLAYER(owner);
         int bonus=0;
         if(!city && held(owner,Adwa) && GET_PLAYER(enemy).getNumCities()>=player.getNumCities()+2)
-            bonus+=15;
+            bonus+=ChmCombat::bonus(rows,Adwa,15);
         if(held(owner,SpyCombat)) {
             CvPlayerEspionage& spies=*player.GetEspionage();
             for(uint i=0;i<spies.m_aSpyList.size();++i) {
                 CvCity* target=surveillance(spies,i);
-                if(target && target->getOwner()==enemy) return bonus+15;
+                if(target && target->getOwner()==enemy) return bonus+ChmCombat::bonus(rows,SpyCombat,15);
             }
         }
         return bonus;

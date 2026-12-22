@@ -4,6 +4,7 @@ def apply(edit):
     for f in ('CvPlayer.cpp','CvCity.cpp','CvReligionClasses.cpp','CvPolicyClasses.cpp','CvUnit.cpp',
               'CvUnitCombat.cpp','CvUnitMovement.cpp','CvStructs.cpp','CvPlot.cpp','CvTreasury.cpp','CvTeam.cpp'):
         edit(f,inc,inc+'\n#include "pool/ChmConcept.h"')
+    edit('CvStructs.cpp',inc,inc+'\n#include "combat/CombatPreview.h"')
     w=edit.within
     def before(f,sig,anchor,code): w(f,sig,anchor,code+'\n\t'+anchor)
     def after(f,sig,anchor,code): w(f,sig,anchor,anchor+'\n\t'+code)
@@ -116,7 +117,5 @@ def apply(edit):
         CvUnit* target=getUnit(victim);CvCity* city=getCity(victim);
         CvUnit* source=getUnit(unitType);CvCity* sourceCity=getCity(unitType);
         int attacker=source ? source->getOwner() : sourceCity ? sourceCity->getOwner() : NO_PLAYER;
-        if(target && ChmConcept::Shield(*target)) return 0;
-        if((target && ChmConcept::Duel(target->getOwner(),attacker)) || (city && ChmConcept::Duel(city->getOwner(),attacker)))
-            return m_iDamageInflicted[unitType]*75/100;
+        return ChmCombat::Received(target,city,attacker,m_iDamageInflicted[unitType]);
     }''')

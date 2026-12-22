@@ -1,4 +1,5 @@
 #pragma once
+#include "../combat/CombatPreview.h"
 #include "../effects/CHMEffects.h"
 class CvUnit;
 namespace ChmPoolSG
@@ -26,7 +27,7 @@ namespace ChmPoolSG
     void RefreshCenters(const CvPlot& changed,int radius);
     int PlotYield(const CvPlot& plot,int owner,int improvement,int yield);
     bool SwapsFoodProduction(const CvPlot& plot);
-    int CityStrength(const CvCity& c,int base,bool ranged);
+    int CityStrength(const CvCity& c,int base,bool ranged, ChmCombat::Rows* rows=NULL);
     int FoodDifference(const CvCity& c,int base);
     int CityModifier(const CvCity& c,int yield);
     int BuildModifier(const CvCity& c,int unit,int building);
@@ -71,9 +72,9 @@ namespace ChmPoolSG
     void Met(int team1,int team2);
     void CityHit(CvCity& city,int attacker,int damage);
     int FlatProduction(const CvPlot& plot);
-    int Defend(const CvUnit& u,const CvUnit* attacker);
-    int Attack(const CvUnit& u,const CvUnit* opponent,bool ranged);
-    int FinalDamage(const CvUnit* attacker,const CvUnit* defender,int damage,bool ranged);
+    int Defend(const CvUnit& u,const CvUnit* attacker, ChmCombat::Rows* rows=NULL);
+    int Attack(const CvUnit& u,const CvUnit* opponent,bool ranged, ChmCombat::Rows* rows=NULL);
+    int FinalDamage(const CvUnit* attacker,const CvUnit* defender,int damage,bool ranged, ChmCombat::Rows* offense=NULL, ChmCombat::Rows* defense=NULL);
     void Hit(CvUnit* u,CvUnit* defender,CvCity* city);
     bool BlocksHeal(const CvUnit& u);
     bool BlocksHeal(const CvCity& c);
@@ -81,7 +82,7 @@ namespace ChmPoolSG
     bool CanInterceptAfterRebase(const CvUnit& unit);
     bool CanRebaseAgain(const CvUnit& unit);
     int CityAttack(const CvUnit& unit);
-    int Intercept(const CvUnit& u,int damage,bool commit);
+    int Intercept(const CvUnit& u,int damage,bool commit, ChmCombat::Rows* rows=NULL);
     void FinishedHealing(CvPlayer& p,bool cities);
     void BeginHealing(CvPlayer& p);
     bool Has(int player,int card);

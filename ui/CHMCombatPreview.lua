@@ -12,6 +12,7 @@ local labels = {
     received = received, flatReceived = received,
     retaliation = chinese and "受到的反擊傷害" or "Retaliation damage taken",
     remaining = chinese and "按城市剩餘生命值追加傷害" or "Damage as % of city HP left",
+    intercept = chinese and "若攔截成功" or "On interception",
     flank = chinese and "夾擊加成" or "Flanking bonus"
 }
 
@@ -23,10 +24,10 @@ function ChmAttackModifier(rows, card)
     return 0
 end
 
--- P24 and P152 stay with the unit. Both promotions can contribute to the
+-- P19, P24 and P152 stay with the unit. Their promotions can contribute to the
 -- same unit's generic strength, even if its current owner has neither card.
 local function strengthPromotion(row)
-    return row.kind == "strength" and (row.card == 84 or row.card == 752)
+    return row.kind == "strength" and (row.card == 79 or row.card == 84 or row.card == 752)
 end
 
 function ChmPromotionStrength(rows, side)
@@ -39,7 +40,7 @@ end
 
 local function valueText(row, mine)
     local kind, value = row.kind, row.value
-    local flat = kind == "flatStrength" or kind == "flatDamage" or kind == "flatReceived"
+    local flat = kind == "intercept" or kind == "flatStrength" or kind == "flatDamage" or kind == "flatReceived"
     local incoming = kind == "received" or kind == "flatReceived" or kind == "retaliation"
     local good = (value > 0) == mine
     if incoming then good = not good end

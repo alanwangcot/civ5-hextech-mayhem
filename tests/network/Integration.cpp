@@ -198,6 +198,10 @@ static void protectedUpgrade() {
     CvUnit old={0,5,43},veteran={0,6,0};
     veteran.convertWounds(&old,true);
     assert(veteran.damage==43 && ChmConcept::Shield(veteran) && !ChmConcept::Shield(old));
+    ChmCombat::Rows rows;
+    assert(ChmCombat::Received(&veteran,NULL,3,39,&rows)==0);
+    assert(rows.size()==1 && rows[0].card==664 && rows[0].value==-100);
+    rows.clear();
     std::vector<int> marked,shielded;ChmConcept::IronCurtain(0,marked,shielded);
     assert(marked==std::vector<int>(1,7) && shielded==std::vector<int>(1,6));
     assert(game.GetChmEffects().Find(0,268)->usedTargets.front()==6);
@@ -215,6 +219,11 @@ static void protectedUpgrade() {
     marked.clear();shielded.clear();ChmConcept::IronCurtain(0,marked,shielded);
     assert(marked.size()==1 && shielded.empty());
     assert(!ChmConcept::Duel(0,1) && !ChmConcept::Duel(0,2) && ChmConcept::Duel(0,3));
+    assert(ChmCombat::Received(&veteran,NULL,1,39,&rows)==39 && rows.empty());
+    assert(ChmCombat::Received(&veteran,NULL,3,39,&rows)==29);
+    assert(rows.size()==1 && rows[0].card==477 && rows[0].value==-25);
+    CvCity city;city.tile.owner=0;
+    assert(ChmCombat::Received(NULL,&city,3,39)==29 && ChmCombat::Received(NULL,&city,1,39)==39);
     assert(veteran.setDamage(70,2)==27); // Mitigation now happens when calculating combat damage.
     game.turn=13;
     assert(!ChmConcept::Duel(0,3));

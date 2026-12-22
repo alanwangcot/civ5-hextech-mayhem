@@ -22,6 +22,11 @@ def patch_combat_preview(source_text):
     reset = "g_MyCombatDataIM:ResetInstances();"
     replace(reset, "local chmRows;\n\t" + reset, 3)
 
+    for target in ("nil, pCity", "pTheirUnit, nil"):
+        ground = f"pMyUnit:GetRangeCombatDamage({target}, false)"
+        air = f"pMyUnit:GetAirCombatDamage({target}, false)"
+        replace(ground, f"pMyUnit:GetDomainType() == DomainTypes.DOMAIN_AIR and {air} or {ground}")
+
     # Fire support lands before melee. Its owner and rounding can differ from
     # the defender's, so do not apply a second reduction to the combined amount.
     support = "pFireSupportUnit:GetRangeCombatDamage(pMyUnit, nil, false)"

@@ -361,6 +361,7 @@ struct CvUnit {
     bool barbarian = false;
     int getDamage() const { return dmg; }
     int GetCurrHitPoints() const {return 100-dmg;}
+    int GetMaxHitPoints() const {return 100;}
     void setDamage(int n, int=-1, float=0.0f, const char* = NULL, bool=false) { dmg = n; }
     void changeDamage(int n) { dmg = std::max(0, dmg + n); }
     int getExperience() const { return xp; }

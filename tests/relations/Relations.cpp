@@ -167,7 +167,10 @@ int main() {
     auto& spies=owner.spies.m_aSpyList;
     spies={{&a,false,true},{&b,false,true},{&diplomat,true,true},{&traveler,false,false}};
     pick(550);
-    assert(Combat(us,&them,NULL)==30 && Combat(us,NULL,&a)==15);
+    ChmCombat::Rows rows;
+    assert(Combat(us,&them,NULL,&rows)==30 && Combat(us,NULL,&a)==15);
+    assert(rows.size()==2 && rows[0].card==Adwa && rows[0].value==15 &&
+           rows[1].card==SpyCombat && rows[1].value==15);
     assert(Combat(us,NULL,&diplomat)==0);
     players[1].treasury.cash=1105;
     players[2].treasury.cash=2000;

@@ -1,3 +1,4 @@
+#include "../../native/combat/CombatPreview.h"
 #include <algorithm>
 #include <cassert>
 #include <climits>
@@ -386,8 +387,11 @@ void run(){
     engineer.tile=&outside;JointGreat(engineer);assert(a.greatPeople[50]==3000 && a.greatPeople[52]==3000);
     engineer.unitClass=7;JointGreat(engineer);assert(a.greatPeople[50]==3000);
     cards[{0,Rebase}];visitor.tile=&a.at;Rebased(visitor);assert(visitor.activity==ACTIVITY_INTERCEPT && CanInterceptAfterRebase(visitor));
-    visitor.tile=&b.at;assert(Intercept(visitor,25,false)==25 && !CanInterceptAfterRebase(visitor));visitor.tile=&a.at;
-    assert(Intercept(visitor,0,true)==0 && Intercept(visitor,12,false)==32 && Intercept(visitor,12,true)==32 && Intercept(visitor,12,true)==12);
+    visitor.tile=&b.at;assert(Intercept(visitor,25,false,NULL)==25 && !CanInterceptAfterRebase(visitor));visitor.tile=&a.at;
+    ChmCombat::Rows interceptions;
+    assert(Intercept(visitor,0,true,NULL)==0 && Intercept(visitor,12,false,&interceptions)==32);
+    assert(interceptions.size()==1 && interceptions[0].card==Rebase && interceptions[0].value==20);
+    assert(Intercept(visitor,12,true,NULL)==32 && Intercept(visitor,12,false,&interceptions)==12 && interceptions.size()==1);
     assert(CanInterceptAfterRebase(visitor));
     cards[{0,Rebase}].cityCredits.clear();assert(!CanInterceptAfterRebase(visitor));
     // G119 bombers can attack after rebasing to a city, but cannot rebase again that turn.
@@ -418,8 +422,14 @@ void run(){
     cards[{0,NewCity}];a.food=20;Founded(b);assert(a.food==20 && b.food==28 && b.production==15);
     Founded(a);assert(a.food==20 && a.production==15);
     cards[{0,Shelter}];cards[{0,Defense}];cards[{0,Empty}];a.pop=50;a.worked=5;
-    assert(CityStrength(a,1000,false)==7050 && CityStrength(a,1000,true)==4700);
-    a.garrison=&visitor;assert(CityStrength(a,1000,false)==4700);
+    ChmCombat::Rows cityDefense;
+    assert(CityStrength(a,1000,false,&cityDefense)==7050 && CityStrength(a,1000,true,NULL)==4700);
+    assert(cityDefense.size()==3);
+    assert(cityDefense[0].card==Shelter && cityDefense[0].value==25 && std::string(cityDefense[0].kind)=="flatStrength");
+    assert(cityDefense[1].card==Defense && cityDefense[1].value==12 && std::string(cityDefense[1].kind)=="flatStrength");
+    assert(cityDefense[2].card==Empty && cityDefense[2].value==50 && std::string(cityDefense[2].kind)=="strength");
+    cityDefense.clear();
+    a.garrison=&visitor;assert(CityStrength(a,1000,false,&cityDefense)==4700 && cityDefense.size()==2);
     cards[{0,Pantry}];assert(FoodDifference(a,-300)==-100 && FoodDifference(a,-70)==0 && FoodDifference(a,200)==200);
     cards[{0,DraftGold}];int gold=players[0].gold;DraftLocked(0,2,2);DraftLocked(0,2,2);
     assert(players[0].gold==gold+2*(30+10/2));
@@ -427,9 +437,17 @@ void run(){
     assert(players[0].gold==gold+2*(30+10/2)+(30+130/2)+2*(30+130/2)); // the mock schedules later rounds on turn 130
     cards[{0,Assist}];cards[{0,Isolate}];cards[{1,Shield}];cards[{0,SiegeLock}];
     CvUnit one,two,enemy;one.id=4;two.id=5;enemy.id=4;enemy.owner=1;enemy.isolated=true;
-    assert(FinalDamage(&one,&enemy,20,true)==20);Hit(&one,&enemy,NULL);
-    assert(FinalDamage(&one,&enemy,20,true)==30 && FinalDamage(&two,&enemy,20,true)==36);
-    Hit(&two,&enemy,NULL);assert(FinalDamage(&one,&enemy,20,true)==30 && FinalDamage(&two,&enemy,20,true)==36); // G89: every later attack
+    ChmCombat::Rows offense,defense;
+    assert(FinalDamage(&one,&enemy,20,true,&offense,&defense)==20);
+    assert(offense.size()==1 && offense[0].card==Isolate && offense[0].value==50 && std::string(offense[0].kind)=="damage");
+    assert(defense.size()==1 && defense[0].card==Shield && defense[0].value==-10 && std::string(defense[0].kind)=="flatReceived");
+    assert(FinalDamage(&one,&enemy,20,true,NULL,NULL)==20); // Hovering doesn't consume the shield or mark the target.
+    Hit(&one,&enemy,NULL);
+    offense.clear();defense.clear();
+    assert(FinalDamage(&one,&enemy,20,true,NULL,NULL)==30 && FinalDamage(&two,&enemy,20,true,&offense,&defense)==36);
+    assert(defense.empty() && offense.size()==2 && offense[0].card==Isolate);
+    assert(offense[1].card==Assist && offense[1].value==20 && std::string(offense[1].kind)=="damage");
+    Hit(&two,&enemy,NULL);assert(FinalDamage(&one,&enemy,20,true,NULL,NULL)==30 && FinalDamage(&two,&enemy,20,true,NULL,NULL)==36);
     one.siege=true;Hit(&one,&enemy,NULL);a.owner=1;Hit(&one,NULL,&a);
     assert(!BlocksHeal(enemy)&&BlocksHeal(a));FinishedHealing(players[1],false);BeginHealing(players[1]);
     assert(BlocksHeal(enemy));FinishedHealing(players[0],false);assert(BlocksHeal(enemy));

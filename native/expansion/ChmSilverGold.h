@@ -1,4 +1,5 @@
 #pragma once
+#include "../combat/CombatPreview.h"
 #include "../effects/CHMEffects.h"
 class CvUnit;
 namespace ChmSilverGold
@@ -28,11 +29,11 @@ namespace ChmSilverGold
     int TundraCenter(const CvPlot& plot,int owner,int yield);
     void ScoutFeatureSight(CvPlot& plot,bool add);
     int MovementCost(const CvUnit& unit,const CvPlot& from,const CvPlot& to,int base);
-    int Defense(const CvUnit& unit,const CvPlot* plot);
+    int Defense(const CvUnit& unit,const CvPlot* plot, ChmCombat::Rows* rows=NULL);
     bool FreePromotion(CvUnit& unit,bool spend);
     int ReplaceUnit(const CvPlayer& player,int unit);
-    int Attack(const CvPlot* target,const CvUnit& attacker);
-    int RangedDamage(const CvUnit* defender,int damage);
+    int Attack(const CvPlot* target,const CvUnit& attacker, ChmCombat::Rows* rows=NULL);
+    int RangedDamage(const CvUnit* defender,int damage, ChmCombat::Rows* rows=NULL);
     int ForestSight(const CvUnit& unit);
     void Spawned(CvUnit& unit);
     void Trained(CvUnit* unit);
@@ -56,7 +57,7 @@ namespace ChmSilverGold
     bool MaintenanceFree(const CvUnit& unit);
     void CityHit(CvCity& city);
     int SignalProduction(const CvCity& city,int unit);
-    int CityAttack(const CvCity& city,int base);
+    int CityAttack(const CvCity& city,int base, ChmCombat::Rows* rows=NULL);
     void EndTurn(CvPlayer& player);
 }
 

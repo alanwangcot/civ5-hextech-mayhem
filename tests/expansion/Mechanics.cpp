@@ -1,4 +1,5 @@
 #include "../../native/expansion/ChmSilverGold.h"
+#include "../../native/combat/CombatPreview.h"
 #include <algorithm>
 #include <cassert>
 #include <cstdlib>
@@ -159,7 +160,12 @@ int main() {
     pl.imp=4;assert(eligibleSite(p,pl,Polder) && !eligibleSite(p,pl,Hills));pl.imp=-1; // G36 replaces an improvement.
     pl.featureLegal=false;assert(!eligibleSite(p,pl,Polder));pl.city=true;assert(!eligibleSite(p,pl,Hills));
     pick(0,Shields);CvPlot adjacent;CvUnit unit,ally;unit.location=&pl;ally.location=&adjacent;ring[2]=&adjacent;adjacent.units.push_back(&ally);
-    assert(RangedDamage(&unit,41)==34);ally.owner=1;assert(RangedDamage(&unit,41)==41);ally.owner=0;ally.info.ranged=5;assert(RangedDamage(&unit,41)==41);
+    ChmCombat::Rows incoming;
+    assert(RangedDamage(&unit,41,&incoming)==34);
+    assert(incoming.size()==1 && incoming[0].card==Shields && incoming[0].value==-15 && std::string(incoming[0].kind)=="received");
+    incoming.clear();
+    ally.owner=1;assert(RangedDamage(&unit,41,&incoming)==41 && incoming.empty());
+    ally.owner=0;ally.info.ranged=5;assert(RangedDamage(&unit,41,&incoming)==41 && incoming.empty());
     pick(0,Mile);pl.id=2;pl.route=1;adjacent.id=3;adjacent.owner=1;
     assert(MovementCost(unit,pl,adjacent,120)==30 && MovementCost(unit,pl,adjacent,120)==30);
     ++GC.game.turn;pl.owner=1;assert(MovementCost(unit,pl,adjacent,120)==30);pl.pillaged=true;assert(MovementCost(unit,pl,adjacent,120)==120);

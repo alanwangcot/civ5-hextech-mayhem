@@ -146,6 +146,7 @@ struct ReligionFixture {
 class CvCity {
 public:
     CvPlot tile;CvPlot* plot() {return &tile;}
+    int getOwner() const {return tile.owner;}
     ReligionFixture faith;
     ReligionFixture* GetCityReligions() {return &faith;}
     bool IsCanPurchase(bool,bool,int,int,int,int) {return false;}

@@ -1,4 +1,5 @@
 #pragma once
+#include "../combat/CombatPreview.h"
 #include "../effects/CHMEffects.h"
 #include <utility>
 
@@ -67,8 +68,10 @@ namespace ChmPoolP {
     int trade(const TradeConnection&,bool origin,int yield,int base);
     void promote(CvUnit&);
     void upgrade(const CvUnit&,const CvUnit&);
-    int combatBonus(const CvUnit&,const CvPlot*,bool defense);
-    int cityDamage(const CvUnit&,const CvCity&,int base);
+    int combatBonus(const CvUnit&,const CvPlot*,bool defense, ChmCombat::Rows* rows=NULL);
+    int cityDamage(const CvUnit&,const CvCity&,int base, ChmCombat::Rows* rows=NULL);
+    bool doubleFlanking(const CvUnit&);
+    int fortifiedDamage(const CvUnit*,int damage, ChmCombat::Rows* rows=NULL);
     bool noRetaliation(const CvUnit&,const CvUnit&);
     void beforeCombat(const CvCombatInfo&);
     void killed(CvUnit*,CvUnit*);

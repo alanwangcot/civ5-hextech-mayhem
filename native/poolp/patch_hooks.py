@@ -150,12 +150,12 @@ def apply(edit):
     add("CvUnit.cpp","iModifier = getExtraCombatPercent();","iModifier+=ChmPoolP::combatBonus(*this,plot(),!bAttacking);",
         within="int CvUnit::GetMaxRangedCombatStrength(")
     add("CvUnit.cpp","int iFlankModifier = GetFlankAttackModifier();",
-        "if(getDomainType()==DOMAIN_LAND && !isRanged() && ChmPoolP::has(getOwner(),ChmPoolP::Packs)) iTempModifier*=2;")
+        "if(ChmPoolP::doubleFlanking(*this)) iTempModifier*=2;")
     add("CvUnit.cpp","iNewValue = range(iNewValue, 0, GC.getMAX_FORTIFY_TURNS());",
         "if(iNewValue>0 && getDomainType()==DOMAIN_LAND && IsCombatUnit() && ChmPoolP::has(getOwner(),ChmPoolP::Fortify)) iNewValue=GC.getMAX_FORTIFY_TURNS();")
     for sig in ("int CvUnit::GetRangeCombatDamage(", "int CvUnit::GetAirCombatDamage("):
         add("CvUnit.cpp","return iAttackerDamage;",
-            "if(pDefender && pDefender->getDomainType()==DOMAIN_LAND && pDefender->getFortifyTurns()>=GC.getMAX_FORTIFY_TURNS() && ChmPoolP::has(pDefender->getOwner(),ChmPoolP::Fortify)) iAttackerDamage=std::max(1,iAttackerDamage/2);",
+            "iAttackerDamage=ChmPoolP::fortifiedDamage(pDefender,iAttackerDamage);",
             before=True,within=sig)
     for sig in ("int CvUnit::GetRangeCombatDamage(","int CvUnit::GetAirCombatDamage("):
         add("CvUnit.cpp","return iAttackerDamage;","if(pCity) iAttackerDamage=ChmPoolP::cityDamage(*this,*pCity,iAttackerDamage);",before=True,within=sig)
@@ -185,7 +185,7 @@ def apply(edit):
     add("CvUnit.cpp","// Units moving into and out of cities change garrison happiness",
         "ChmPoolP::refreshGarrisons(*this,pOldPlot,pNewPlot);\n\tif(pNewPlot) ChmPoolP::moved(*this);",
         before=True,within="void CvUnit::setXY(")
-    edit("Lua/CvLuaUnit.cpp",inc,inc+'\n#include "CvLuaCity.h"')
+    edit("Lua/CvLuaUnit.cpp",inc,inc+'\n#include "CvLuaCity.h"\n#include "../poolsg/ChmPoolSG.h"')
     sig="int CvLuaUnit::lGetCombatDamage("
     edit.within("Lua/CvLuaUnit.cpp",sig,"const int iResult = pkUnit->getCombatDamage(", "int iResult = pkUnit->getCombatDamage(")
     add("Lua/CvLuaUnit.cpp","lua_pushinteger(L, iResult);","""if(bDefenderIsCity && lua_istable(L,9)) {
@@ -194,4 +194,6 @@ def apply(edit):
     } else if(lua_isboolean(L,9) && lua_toboolean(L,9)) {
         CvUnit* attacker=GetInstance(L,8,false);
         if(attacker && ChmPoolP::noRetaliation(*attacker,*pkUnit)) iResult=0;
+    } else if(!bAttackerIsCity && lua_istable(L,8)) {
+        iResult=ChmPoolSG::FinalDamage(pkUnit,GetInstance(L,8,false),iResult,false);
     }""",before=True,within=sig)

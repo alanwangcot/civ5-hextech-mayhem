@@ -177,4 +177,18 @@ defender.GetExtraCombatPercent=function() return 20 end
 rows={{side=1, card=84, kind="strength", value=20}}
 UpdateCombatOddsCityVsUnit(city,defender)
 assert(not find(theirs,extra) and find(theirs,CHMCombatNames[84]):find("+20%",1,true))
+-- The bonus is only possible on an interception. It is a flat amount
+-- and must not be deducted from the attacking aircraft's health up front.
+ranged=true
+attacker.GetDomainType=function() return DomainTypes.DOMAIN_AIR end
+attacker.GetAirCombatDamage=function(_,unit,cityTarget,random)
+    assert(not random and (unit==defender or cityTarget==city))
+    return 80
+end
+defender.GetAirStrikeDefenseDamage=function() return 12 end
+rows={{side=1,card=519,kind="intercept",value=20}}
+UpdateCombatOddsUnitVsUnit(attacker,defender)
+assert(outgoing==60 and incoming==9 and find(theirs,CHMCombatNames[519]):find("+20[ENDCOLOR]",1,true))
+UpdateCombatOddsUnitVsCity(attacker,city)
+assert(outgoing==60 and incoming==0)
 print("BNW combat modifiers and damage previews passed (" .. (eui and "EUI" or "stock") .. ", " .. lang .. ")")

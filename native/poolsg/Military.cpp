@@ -7,37 +7,37 @@ namespace ChmPoolSG
             for(int n=0;n<pl->getNumUnits();++n){CvUnit* v=pl->getUnitByIndex(n);if(v->getOwner()==u.getOwner()&&isMilitary(*v))return false;}}
         return true;
     }
-    int Attack(const CvUnit& u,const CvUnit* target,bool ranged) {
+    int Attack(const CvUnit& u,const CvUnit* target,bool ranged, ChmCombat::Rows* rows) {
         int out=0;
         if(Has(u.getOwner(),Unarmed) && strategic(GET_PLAYER(u.getOwner()))){
             bool free=true;for(int i=0;i<GC.getNumResourceInfos();++i)if(u.getUnitInfo().GetResourceQuantityRequirement(i)>0){free=false;break;}
-            if(free)out+=15;}
+            if(free)out+=ChmCombat::bonus(rows,Unarmed,15);}
         if(!target || !landArmy(u) || !isMilitary(*target))return out;
-        if(Has(u.getOwner(),Underdog) && target->getUnitInfo().GetCombat()<u.getUnitInfo().GetCombat())out+=33;
-        if(ranged && Has(u.getOwner(),Aim) && target->getDamage()>0)out+=15;
+        if(Has(u.getOwner(),Underdog) && target->getUnitInfo().GetCombat()<u.getUnitInfo().GetCombat())out+=ChmCombat::bonus(rows,Underdog,33);
+        if(ranged && Has(u.getOwner(),Aim) && target->getDamage()>0)out+=ChmCombat::bonus(rows,Aim,15);
         return out;
     }
-    int Defend(const CvUnit& u,const CvUnit* attacker) {
-        int out=Attack(u,NULL,false);
+    int Defend(const CvUnit& u,const CvUnit* attacker, ChmCombat::Rows* rows) {
+        int out=Attack(u,NULL,false,rows);
         // G88: -15% when a military unit with higher base Combat Strength attacks.
         if(attacker && Has(u.getOwner(),Underdog) && landArmy(u) && isMilitary(*attacker) &&
-           attacker->getUnitInfo().GetCombat()>u.getUnitInfo().GetCombat())out-=15;
+           attacker->getUnitInfo().GetCombat()>u.getUnitInfo().GetCombat())out+=ChmCombat::bonus(rows,Underdog,-15);
         return out;
     }
     static int targetIndex(Owned& s,int owner,int unit,bool add) {
         for(size_t i=0;i+2<s.usedTargets.size();i+=3)if(s.usedTargets[i]==owner && s.usedTargets[i+1]==unit)return (int)i;
         if(!add)return -1;int i=(int)s.usedTargets.size();s.usedTargets.push_back(owner);s.usedTargets.push_back(unit);s.usedTargets.push_back(-1);return i;
     }
-    int FinalDamage(const CvUnit* att,const CvUnit* def,int n,bool ranged) {
+    int FinalDamage(const CvUnit* att,const CvUnit* def,int n,bool ranged, ChmCombat::Rows* offense, ChmCombat::Rows* defense) {
         if(!def || n<=0)return n;
         if(att && landArmy(*att)){
-            if(ranged && Has(att->getOwner(),Isolate) && isMilitary(*def) && solo(*def))n=n*150/100;
+            if(ranged && Has(att->getOwner(),Isolate) && isMilitary(*def) && solo(*def))n=n*(100+ChmCombat::bonus(offense,Isolate,50,"damage"))/100;
             Owned* a=held(att->getOwner(),Assist);if(a && isMilitary(*def)){
                 int i=targetIndex(*a,def->getOwner(),def->GetID(),false);
-                if(i>=0 && a->usedTargets[i+2]>=0 && a->usedTargets[i+2]!=att->GetID())n=n*120/100;
+                if(i>=0 && a->usedTargets[i+2]>=0 && a->usedTargets[i+2]!=att->GetID())n=n*(100+ChmCombat::bonus(offense,Assist,20,"damage"))/100;
             }
         }
-        Owned* s=held(def->getOwner(),Shield);if(s && landArmy(*def) && !seen(s->usedTargets,def->GetID()))n=std::max(1,n-10);
+        Owned* s=held(def->getOwner(),Shield);if(s && landArmy(*def) && !seen(s->usedTargets,def->GetID()))n=std::max(1,n+ChmCombat::bonus(defense,Shield,-10,"flatReceived"));
         return n;
     }
     static void assistHit(CvUnit* att,CvUnit* def) {
@@ -108,13 +108,13 @@ namespace ChmPoolSG
         const int baseKey=base->GetPlotIndex()+1;
         return entry!=card->cityCredits.end() && (entry->second==baseKey || entry->second==-baseKey);
     }
-    int Intercept(const CvUnit& u,int n,bool commit) {
+    int Intercept(const CvUnit& u,int n,bool commit, ChmCombat::Rows* rows) {
         if(n<=0 || !CanInterceptAfterRebase(u)) return n;
         int& base=held(u.getOwner(),Rebase)->cityCredits.find(u.GetID())->second;
         if(base<0) return n;
         // Keep the aircraft eligible at this base after the bonus is spent.
         if(commit) base=-base;
-        return n+20;
+        return n+ChmCombat::bonus(rows,Rebase,20,"intercept");
     }
     void CaptureStart(CvPlayer& p,CvCity& c) {
         Owned* s=held(p.GetID(),Rebuild);if(!s || seen(s->usedTargets,c.plot()->GetPlotIndex()))return;

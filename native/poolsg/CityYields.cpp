@@ -143,10 +143,10 @@ namespace ChmPoolSG
             if(other->plot()->isFlatlands() && newer(c,other)) return 1;
         return 2;
     }
-    int CityStrength(const CvCity& c,int base,bool ranged) {
-        if(Has(c.getOwner(),Shelter))base+=100*std::min(25,c.getPopulation()/2);
-        if(Has(c.getOwner(),Defense))base+=100*std::min(12,3*adjacentWorked(c));
-        if(!ranged && Has(c.getOwner(),Empty) && !c.GetGarrisonedUnit())base=base*150/100;
+    int CityStrength(const CvCity& c,int base,bool ranged, ChmCombat::Rows* rows) {
+        if(Has(c.getOwner(),Shelter))base+=100*ChmCombat::bonus(rows,Shelter,std::min(25,c.getPopulation()/2),"flatStrength");
+        if(Has(c.getOwner(),Defense))base+=100*ChmCombat::bonus(rows,Defense,std::min(12,3*adjacentWorked(c)),"flatStrength");
+        if(!ranged && Has(c.getOwner(),Empty) && !c.GetGarrisonedUnit())base=base*(100+ChmCombat::bonus(rows,Empty,50))/100;
         return base;
     }
     int FoodDifference(const CvCity& c,int base) {

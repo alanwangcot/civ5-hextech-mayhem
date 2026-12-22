@@ -12,7 +12,7 @@ struct lua_State {
 static int lua_tointeger(lua_State* l,int index) {return index==2 ? l->damage : 0;}
 static bool lua_toboolean(lua_State* l,int i) {return (i==7 && l->city) || (i==9 && l->retaliation);}
 static bool lua_isboolean(lua_State* l,int i) {return i==9 && l->retaliation;}
-static bool lua_istable(lua_State* l,int i) {return i==9 && l->city;}
+static bool lua_istable(lua_State* l,int i) {return (i==9 && l->city) || (i==8 && l->recipient);}
 static int lua_gettop(lua_State* l) {return l->recipient ? 8 : 7;}
 static void lua_pushinteger(lua_State* l,int value) {l->result=value;}
 struct CvLuaUnit {
@@ -60,6 +60,26 @@ static void poolCombatPreview(CvPlayer& p,CvUnit& attacker,CvUnit& enemy,CvUnit&
     assert(cityFinish(&support,4000)==40);
     assert(rangedFinish(&support,4000)==20);
     assert(airFinish(&support,4000)==20);
+    ChmCombat::Rows rows;
+    assert(ChmPoolP::fortifiedDamage(&support,41,&rows)==20);
+    assert(rows.size()==1 && rows[0].card==ChmPoolP::Fortify && rows[0].value==-50);
+    rows.clear();
+    grant(ChmPoolP::LastStand);
+    grant(ChmPoolP::HomeField);
+    grant(ChmPoolP::Packs);
+    CvPlot road;road.owner=p.GetID();road.route=1;
+    int damage=attacker.dmg;
+    attacker.dmg=50;
+    assert(ChmPoolP::combatBonus(attacker,&road,true,&rows)==35);
+    assert(rows.size()==1 && rows[0].card==ChmPoolP::HomeField && rows[0].value==35);
+    rows.clear();
+    attacker.dmg=51;
+    assert(ChmPoolP::combatBonus(attacker,&road,false,&rows)==75);
+    assert(rows.size()==2 && rows[0].card==ChmPoolP::LastStand && rows[0].value==50 && rows[1].value==25);
+    assert(ChmPoolP::doubleFlanking(attacker) && !ChmPoolP::doubleFlanking(support));
+    rows.clear();
+    attacker.dmg=damage;
+    assert(ChmPoolP::combatBonus(enemy,&road,false,&rows)==0 && rows.empty());
     std::cout<<"Passed: adjacent fire support cancels actual and preview retaliation, first city strike and entrenched ranged/air damage.\n";
 }
 

@@ -85,7 +85,11 @@ def run(args, temp):
     for sig in ("bool Window(", "bool Shield(","bool Shelters(","void IronCurtain(","static int duelTurns(","bool Duel(","void Upgrade("):
         start=concept.index(sig)
         funcs.append(concept[start:concept.index("\n}",start)+2])
+    preview=(ROOT/"native/combat/CombatPreview.cpp").read_text(encoding="utf-8")
+    received=preview[preview.index("    int Received("):]
+    received=received[:received.index("\n    }")+6]
     (temp/"Protection.inc").write_text("namespace ChmConcept {\n"+"\n".join(funcs)+"\n}\n"+
+        "namespace ChmCombat {\n"+received+"\n}\n"+
         "int CvUnit::setDamage(int iNewValue,int ePlayer,float,const char*,bool restoreHealthState){ int iOldValue=getDamage();\n"+
         guard+"\n damage=iNewValue;return damage-iOldValue;}\n"+
         "void CvUnit::convertWounds(CvUnit* pUnit,bool bIsUpgrade){\n"+health+"}\n",encoding="ascii")

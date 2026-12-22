@@ -38,13 +38,14 @@ void unitGrants(CvPlayer& p,Owned& v) {
     if(unit<0) unit=ChmEffects::CivilizationUnit(p,v.card==Fire?"UNITCLASS_CATAPULT":"UNITCLASS_ARCHER");
     ChmEffects::QueueReward(p,v.card,unit);
 }
-int combatBonus(const CvUnit& u,const CvPlot* site,bool defense) {
+int combatBonus(const CvUnit& u,const CvPlot* site,bool defense, ChmCombat::Rows* rows) {
     if(!land(u)) return 0;
-    int n=0,p=u.getOwner();Owned* v=held(p,Honours);if(v) n+=3*(int)v->usedTargets.size();
-    if(has(p,LastStand) && u.GetCurrHitPoints()*2<u.GetMaxHitPoints()) n+=50;
+    int n=0,p=u.getOwner();Owned* v=held(p,Honours);if(v) n+=ChmCombat::bonus(rows,Honours,3*(int)v->usedTargets.size());
+    if(has(p,LastStand) && u.GetCurrHitPoints()*2<u.GetMaxHitPoints()) n+=ChmCombat::bonus(rows,LastStand,50);
     if(!site) site=u.plot();if(!site) return n;
     if(has(p,HomeField) && site->getOwner()==p) {
-        n+=25;if(defense && site->getRouteType()!=NO_ROUTE && !site->IsRoutePillaged()) n+=10;
+        const bool road=defense && site->getRouteType()!=NO_ROUTE && !site->IsRoutePillaged();
+        n+=ChmCombat::bonus(rows,HomeField,road?35:25);
     }
     if(has(p,Formation) && (u.getUnitCombatType()==type("UNITCOMBAT_MELEE") || u.getUnitCombatType()==type("UNITCOMBAT_GUN"))) {
         int adjacent=0;
@@ -52,9 +53,18 @@ int combatBonus(const CvUnit& u,const CvPlot* site,bool defense) {
             for(int i=0;i<t->getNumUnits();++i) {CvUnit* x=t->getUnitByIndex(i);
                 if(x && x!=&u && x->getOwner()==p && x->getUnitClassType()==u.getUnitClassType() && !x->isDelayedDeath()) ++adjacent;}
         }
-        n+=15*std::min(3,adjacent);
+        n+=ChmCombat::bonus(rows,Formation,15*std::min(3,adjacent));
     }
     return n;
+}
+bool doubleFlanking(const CvUnit& u) {
+    return u.getDomainType()==DOMAIN_LAND && !u.isRanged() && has(u.getOwner(),Packs);
+}
+int fortifiedDamage(const CvUnit* u,int damage, ChmCombat::Rows* rows) {
+    if(!u || u->getDomainType()!=DOMAIN_LAND || u->getFortifyTurns()<GC.getMAX_FORTIFY_TURNS() || !has(u->getOwner(),Fortify))
+        return damage;
+    ChmCombat::bonus(rows,Fortify,-50,"received");
+    return std::max(1,damage/2);
 }
 bool noRetaliation(const CvUnit& a,const CvUnit& d) {
     if(!has(a.getOwner(),Arms) || !melee(a) || !d.IsCombatUnit()) return false;
@@ -65,10 +75,10 @@ bool noRetaliation(const CvUnit& a,const CvUnit& d) {
     }
     return false;
 }
-int cityDamage(const CvUnit& a,const CvCity& d,int base) {
+int cityDamage(const CvUnit& a,const CvCity& d,int base, ChmCombat::Rows* rows) {
     if(melee(a)) {
         Owned* ram=held(a.getOwner(),Ram);
-        if(ram && (ram->lastTurn!=GC.getGame().getGameTurn() || !ram->cityCredits.count(a.GetID()))) return base+15;
+        if(ram && (ram->lastTurn!=GC.getGame().getGameTurn() || !ram->cityCredits.count(a.GetID()))) return base+ChmCombat::bonus(rows,Ram,15,"flatDamage");
     }
     Owned* fire=held(a.getOwner(),Fire);
     // P119: every other ranged unit, siege or not, at sea or in the air, adds damage against the marked city.
@@ -76,7 +86,7 @@ int cityDamage(const CvUnit& a,const CvCity& d,int base) {
         std::map<int,int>::const_iterator mark=fire->cityCredits.find(key(d));
         if(mark!=fire->cityCredits.end() && mark->second!=a.GetID()) {
             int hp=std::max(0,d.GetMaxHitPoints()-d.getDamage()-base);
-            return base+hp*5/100;
+            return base+hp*ChmCombat::bonus(rows,Fire,5,"remaining")/100;
         }
     }
     return base;
