@@ -1201,7 +1201,8 @@ draw=function()
     Controls.LedgerActive:SetHide(currentTab~="ledger")
     Controls.Subhead:SetText("")
     local build=Game.ChmGetBuildID()
-    local version=build=="0.1.0-alpha61" and "Beta 1.0.2"
+    local version=build=="0.1.0-alpha62" and "Beta 1.0.3"
+        or build=="0.1.0-alpha61" and "Beta 1.0.2"
         or build=="0.1.0-alpha60" and "Beta 1.0.1" or build=="0.1.0-alpha59" and "Beta 1.0"
     Controls.Header:SetToolTipString(version and version.." ("..build..")" or build)
     local displayed
