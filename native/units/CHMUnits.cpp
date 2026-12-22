@@ -522,7 +522,13 @@ namespace ChmUnits
     void OnUpgrade(const CvUnit& before,CvUnit& after)
     {
         transferProgress(before.getOwner(),before.GetID(),after);
-        if(before.getOwner()!=after.getOwner()) return;
+        if(before.getOwner()!=after.getOwner()) {
+            // BNW copies remaining moves but starts a new attack counter. A gift
+            // must respect the recipient's movement limit and attacks already spent.
+            after.setMoves(std::min(after.getMoves(),after.maxMoves()));
+            after.CopyChmAttackCount(before);
+            return;
+        }
         const int tracked[]={Kitchen,Double};
         for(unsigned i=0;i<sizeof(tracked)/sizeof(tracked[0]);++i) {
             ChmEffects::Owned* item=owned(before.getOwner(),tracked[i]);

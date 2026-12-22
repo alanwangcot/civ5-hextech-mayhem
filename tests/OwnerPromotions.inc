@@ -63,5 +63,25 @@ static void ownerPromotions() {
     assert(!archer.isHasPromotion(scoot) && upgraded.isHasPromotion(move));
     assert(!navy.isHasPromotion(crew) && received.isHasPromotion(ships));
     assert(worker.visibilityRange()==oldRange);
-    std::cout<<"Passed: owner-only P75, G53 and S87 promotions, native abilities, gifts, revocation and old saves.\n";
+    // After conversion, preserve spent moves and attacks. P03 and P12 both
+    // raise the donor's movement limit. The reverse gift must not restore moves.
+    const int infantry=type("UNITCLASS_WARRIOR");
+    GC.unitInfo[infantry].combatType=type("UNITCOMBAT_MELEE");
+    CvUnit& donor=*holder.initUnit(infantry,9,0,0,0,true);
+    CvUnit& receiver=*ally.initUnit(infantry,10,0,0,0,true);
+    give(63);give(72);holder.changeGoldenAgeTurns(3);
+    const int limit=receiver.maxMoves();
+#if __has_include("StagedTravelHooks.inc")
+    assert(donor.maxMoves()==limit+2*GC.getMOVE_DENOMINATOR());
+#endif
+    donor.m_iAttacksMade=1;
+    for(int moves:{limit+120,limit,limit-35,0}) {
+        donor.setMoves(moves);receiver.convert(&donor,false);
+        ChmUnits::OnUpgrade(donor,receiver);
+        assert(receiver.getMoves()==std::min(limit,moves) && receiver.m_iAttacksMade==1);
+    }
+    receiver.setMoves(35);donor.convert(&receiver,false);
+    ChmUnits::OnUpgrade(receiver,donor);
+    assert(donor.getMoves()==35);
+    std::cout<<"Passed: owner-only P75, G53 and S87 promotions, gifts, movement limits, spent attacks and old saves.\n";
 }

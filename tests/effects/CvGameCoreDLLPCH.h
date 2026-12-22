@@ -403,7 +403,10 @@ struct CvUnit {
     void setMadeAttack(bool);
     int getCombatDamage(int base, int, int, bool, bool, bool) const { return base; }
     void CopyChmAttackCount(const CvUnit &u) { m_iAttacksMade = u.m_iAttacksMade; }
-    void convert(CvUnit *u, bool) { promotions = u->promotions; xp = u->xp; level = u->level; dmg = u->dmg; }
+    void convert(CvUnit *u, bool) {
+        promotions=u->promotions;xp=u->xp;level=u->level;dmg=u->dmg;
+        setMoves(u->getMoves());setEmbarked(u->isEmbarked());
+    }
     void kill(bool) {
         dying = true;
         loc->units.erase(std::remove(loc->units.begin(), loc->units.end(), this), loc->units.end());
