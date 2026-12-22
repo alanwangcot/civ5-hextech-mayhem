@@ -115,10 +115,16 @@ int cityYield(const CvCity& c,int y) {
     if(cap && food && has(owner,Breadwinner)) n+=2;
     if(prod || cult) n+=3*std::min(3,records(held(owner,History),key(c)));
     if(cap && (sci || cult || prod || food) && has(owner,Built)) {
-        const std::vector<chm::Event>& events=GC.getGame().GetChmEngine().draft().history();int picked=0;
-        for(size_t i=0;i<events.size();++i)
-            if(events[i].player==owner && (events[i].action==chm::Pick || events[i].action==chm::Auto)) picked|=1<<(events[i].round-1);
-        for(;picked;picked&=picked-1) n+=2;
+        // A bonus can arrive after a regular pick in the same round. Count back to the
+        // acquisition itself, so only a regular pick of Built gives an immediate stack.
+        const std::vector<chm::Event>& events=GC.getGame().GetChmEngine().draft().history();
+        for(size_t i=events.size();i>0;--i) {
+            const chm::Event& e=events[i-1];
+            if(e.player!=owner) continue;
+            const bool regular=e.action==chm::Pick || e.action==chm::Auto;
+            if(regular) n+=(sci || cult) ? 1 : 2;
+            if(e.card==Built && (regular || e.action==chm::Bonus || e.action==chm::DevGrant)) break;
+        }
     }
     if(sci && has(owner,Curriculum) && hasClass(c,"BUILDINGCLASS_LIBRARY") && !hasClass(c,"BUILDINGCLASS_NATIONAL_COLLEGE")) {
         for(CvCity* x=p.firstCity(&it);x;x=p.nextCity(&it)) if(hasClass(*x,"BUILDINGCLASS_NATIONAL_COLLEGE"))

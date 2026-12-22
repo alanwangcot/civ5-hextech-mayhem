@@ -6,7 +6,52 @@ static ChmEffects::Owned& givePool(CvPlayer& player,int card) {
     GC.game.effects.Add(item);
     return *GC.game.effects.Find(item.player,card);
 }
+static void palaceDrafts() {
+    struct Rules : chm::Rules {
+        bool offerBuilt=false;
+        int randomBelow(int player,int) {return player<0 ? 88 : 0;} // All Prismatic.
+        bool eligible(int,int card) const {return (card==ChmPoolP::Built)==offerBuilt;}
+    } rules;
+    assert(rules.roundMask(67)==252 && rules.roundMask(ChmPoolP::Built)==252);
+    for(bool bonus : {false,true}) {
+        reset();
+        CvCity& capital=found(players[0],1,5);
+        CvCity& other=found(players[0],2,8,false);
+        chm::Draft& draft=GC.game.engine.draft();
+        for(int round=1;round<=8;++round) {
+            const int turn=draft.turnOf(round);
+            rules.offerBuilt=round==3 && !bonus;
+            draft.openTurn(turn,{0},rules);
+            const chm::Seat* seat=draft.seat(0);
+            assert(seat && draft.pick(0,round,1,seat->revision,round==4));
+            if(round<3) continue;
+            if(round==3) {
+                if(bonus) {
+                    rules.offerBuilt=true;
+                    assert(draft.bonus(0,2,round,turn,rules)==ChmPoolP::Built);
+                }
+                assert(draft.owns(0,ChmPoolP::Built));
+                givePool(players[0],ChmPoolP::Built);
+            }
+            if(round==4) {
+                assert(draft.bonus(0,0,round,turn,rules));
+                std::vector<int> save;
+                draft.encode(save);draft.reset();
+                assert(draft.decode(save));
+                reload();
+            }
+            const int picks=round-2-int(bonus);
+            assert(ChmPoolP::cityYield(capital,YIELD_FOOD)==2*picks);
+            assert(ChmPoolP::cityYield(capital,YIELD_PRODUCTION)==2*picks);
+            assert(ChmPoolP::cityYield(capital,YIELD_SCIENCE)==picks);
+            assert(ChmPoolP::cityYield(capital,YIELD_CULTURE)==picks);
+            assert(!ChmPoolP::cityYield(other,YIELD_FOOD));
+        }
+    }
+    std::cout<<"Passed: Built Different counts regular picks from acquisition, including automatic picks across reload.\n";
+}
 static void poolEconomyAndArmy() {
+    palaceDrafts();
     reset();
     // BNW deletes the United Nations building while leaving a gap at ID 89.
     GC.missingBuilding = 89;

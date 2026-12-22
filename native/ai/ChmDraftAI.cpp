@@ -145,9 +145,8 @@ int ChmDraftAI::synergy(int card) const
 static int baseValue(int card)
 {
     switch(card) {
-    case 717: return 10; // Built Different counts past and future regular picks.
     // Broad production, research or policy engines, even off strategy.
-    case 480: case 485: case 500: case 690: case 703: case 713: case 727:
+    case 480: case 485: case 500: case 690: case 703: case 713: case 717: case 727:
         return 7;
     // Reliable tempo, empire-wide yields or decisive combat abilities.
     case 6: case 33: case 41: case 45: case 51: case 57: case 72: case 76:
@@ -172,15 +171,15 @@ int ChmDraftAI::timing(int card) const
     switch(card) {
     // Expansion, first improvements and wonder races need time to pay back.
     case 31: case 51: case 52: case 65: case 73: case 271: case 295:
-    case 320: case 484: case 497: case 499: case 712: case 735:
+    case 320: case 484: case 497: case 499: case 712: case 717: case 735:
         return early;
     // Flat early yields and fixed windfalls become small relative to an empire.
     case 6: case 12: case 33: case 270: case 276: case 290:
     case 305: case 307: case 530: case 722:
         return early;
     // Expensive upgrades, established specialists, catch-up buildings and
-    // immediate rewards based on past picks or completed policy trees.
-    case 59: case 83: case 316: case 525: case 528: case 690: case 717:
+    // immediate rewards based on completed policy trees.
+    case 59: case 83: case 316: case 525: case 528: case 690:
     case 718: case 723: case 727:
         return -early;
     default: return 0;

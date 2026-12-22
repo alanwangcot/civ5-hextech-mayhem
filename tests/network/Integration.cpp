@@ -1333,8 +1333,8 @@ static void computerEmpireNeeds() {
     check(opening.score(21)>opening.score(305),"repeated gold beats a small sale refund");
     check(opening.score(65)>middle.score(65) && middle.score(65)>late.score(65),
           "a wonder production bonus has more time to pay back early");
-    check(ChmDraftAI(p,draft,2).score(717)<middle.score(717) && middle.score(717)<late.score(717),
-          "Built Different immediately counts more past picks late");
+    check(ChmDraftAI(p,draft,3).score(717)>middle.score(717) && middle.score(717)>late.score(717),
+          "Built Different has fewer regular picks left to reward late");
     check(opening.score(37)==late.score(37),"unrelated cards retain their normal priorities");
     const int culture=opening.score(37),science=opening.score(513);
     p.flavors.active=GC.getInfoTypeForString("FLAVOR_PRODUCTION");

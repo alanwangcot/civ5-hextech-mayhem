@@ -575,7 +575,7 @@ INSERT INTO CHM_References VALUES (66, 'UNITCLASS_SCIENTIST');
 INSERT INTO CHM_References VALUES (66, 'IMPROVEMENT_ACADEMY');
 
 -- P07  BorrowSolidarity
-INSERT INTO CHM_Augments VALUES (67, 'P07', 'PRISMATIC', 255, 'CIVILIZATION_POLAND', 0, 0, 0, 'BorrowSolidarity');
+INSERT INTO CHM_Augments VALUES (67, 'P07', 'PRISMATIC', 252, 'CIVILIZATION_POLAND', 0, 0, 0, 'BorrowSolidarity');
 INSERT INTO CHM_Values VALUES (67, 'FreePolicies', 1, 1, 2);
 INSERT INTO CHM_Values VALUES (67, 'PoliciesPerEra', 1, 1, 1);
 INSERT INTO CHM_Triggers VALUES (67, 'Picked');
