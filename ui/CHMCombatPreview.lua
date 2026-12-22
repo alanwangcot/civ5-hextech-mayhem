@@ -3,6 +3,7 @@ include("CHMCombatNames")
 local chinese = string.upper(Locale.GetCurrentLanguage().Type) == "ZH_HANT_HK"
 local heading = chinese and "來自海克斯的加成" or "From Augments"
 local strength = chinese and "戰鬥力" or "Strength"
+local promotionStrength = chinese and "晉升戰鬥力" or "Strength (promotion)"
 local damage = chinese and "造成傷害" or "Damage dealt"
 local received = chinese and "受到傷害" or "Damage taken"
 local labels = {
@@ -20,6 +21,20 @@ function ChmAttackModifier(rows, card)
         if row.side == 0 and row.card == card then return row.value end
     end
     return 0
+end
+
+-- P24 and P152 stay with the unit. Both promotions can contribute to the
+-- same unit's generic strength, even if its current owner has neither card.
+local function strengthPromotion(row)
+    return row.kind == "strength" and (row.card == 84 or row.card == 752)
+end
+
+function ChmPromotionStrength(rows, side)
+    local total = 0
+    for _, row in ipairs(rows) do
+        if row.side == side and strengthPromotion(row) then total = total + row.value end
+    end
+    return total
 end
 
 local function valueText(row, mine)
@@ -47,7 +62,8 @@ function ChmShowCombatBonuses(rows, attacker, defender)
             shown[row.side] = true
         end
         local item = stack:GetInstance()
-        item.Text:SetText(CHMCombatNames[row.card] .. " · " .. labels[row.kind])
+        local label = strengthPromotion(row) and promotionStrength or labels[row.kind]
+        item.Text:SetText(CHMCombatNames[row.card] .. " · " .. label)
         item.Value:SetText(valueText(row, mine))
     end
 end

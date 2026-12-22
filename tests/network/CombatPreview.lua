@@ -159,4 +159,22 @@ assert(find(mine,CHMCombatNames[719]):find("+5%",1,true))
 rows={}
 UpdateCombatOddsUnitVsCity(attacker,city)
 assert(outgoing==90 and incoming==0 and not find(mine,heading) and not find(theirs,heading))
+
+-- P24 troops can form a P152 Corps. Deduct both from the generic row on
+-- their side, leaving stock promotions and unrelated conditional effects alone.
+local extra="TXT_KEY_EUPANEL_EXTRA_PERCENT"
+local promotion=zh and "晉升戰鬥力" or "Strength (promotion)"
+attacker.GetExtraCombatPercent=function() return 65 end
+defender.GetExtraCombatPercent=function() return 75 end
+rows={{side=0, card=84, kind="strength", value=20}, {side=0, card=752, kind="strength", value=35},
+      {side=0, card=731, kind="strength", value=3}, {side=1, card=752, kind="strength", value=60}}
+UpdateCombatOddsUnitVsUnit(attacker,defender)
+assert(find(mine,extra):find("+10%",1,true) and find(theirs,extra):find("+15%",1,true))
+assert(find(mine,CHMCombatNames[84].." · "..promotion):find("+20%",1,true))
+assert(find(mine,CHMCombatNames[752].." · "..promotion):find("+35%",1,true))
+assert(find(theirs,CHMCombatNames[752].." · "..promotion):find("+60%",1,true))
+defender.GetExtraCombatPercent=function() return 20 end
+rows={{side=1, card=84, kind="strength", value=20}}
+UpdateCombatOddsCityVsUnit(city,defender)
+assert(not find(theirs,extra) and find(theirs,CHMCombatNames[84]):find("+20%",1,true))
 print("BNW combat modifiers and damage previews passed (" .. (eui and "EUI" or "stock") .. ", " .. lang .. ")")

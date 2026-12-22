@@ -47,6 +47,9 @@ def patch_combat_preview(source_text):
     for getter, card in (("CityAttackModifier", 522), ("FlankAttackModifier", 749)):
         call = f"pMyUnit:{getter}()"
         replace(call, f"{call} - ChmAttackModifier(chmRows, {card})")
+    for unit, side in (("pMyUnit", 0), ("pTheirUnit", 1), ("theirUnit", 1)):
+        call = f"{unit}:GetExtraCombatPercent()"
+        replace(call, f"{call} - ChmPromotionStrength(chmRows, {side})")
     layout = "Controls.MyCombatResultsStack:CalculateSize();"
     replace(layout, "ChmShowCombatBonuses(chmRows, g_MyCombatDataIM, g_TheirCombatDataIM);\n\t" + layout, 3)
     return source_text
