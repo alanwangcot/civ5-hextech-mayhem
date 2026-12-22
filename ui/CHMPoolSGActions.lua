@@ -133,7 +133,7 @@ function A.Draw(card,actor,addTarget,use,mapPick)
  elseif card==532 then
   for c in p:Cities() do row(c:GetID(),0,c:GetName(),{compare="[ICON_CITIZEN] "..c:GetPopulation()}) end
  elseif card==510 then
-  for i,label in ipairs({L("Great Scientist","大科學家"),L("Great Engineer","大工程師"),L("Great Merchant","大商人")}) do row(-1,i,label) end
+  for i,label in ipairs({L("Great Scientist","大科學家"),L("Great Engineer","大工程師"),L("Great Merchant","大商業家")}) do row(-1,i,label) end
  elseif card==515 then
   local cities={}
   for c in p:Cities() do if c:GetProductionBuilding()>=0 then cities[#cities+1]=c end end

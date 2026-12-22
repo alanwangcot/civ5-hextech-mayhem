@@ -61,29 +61,30 @@ def quick_strings(language):
             if preview:
                 strings[f"{prefix}PREVIEW_R{i+1}"] = preview[1 if zh else 0]
         def platoon(number,unit,xp):
-            if zh: return f"{number} 支{unit}" + (f"（每支 {xp} 經驗）" if xp else "")
-            return f"{number} {unit}" + (f" ({xp} XP each)" if xp else "")
-        horse = (("騎手","騎士","近代騎兵") if zh else ("Horseman","Knight","Cavalry"))[0 if i<5 else 1 if i<7 else 2]
+            if zh:
+                each = "每支 " if number > 1 else ""
+                return f"{number} 支{unit}" + (f"（{each}{xp} 點經驗值）" if xp else "")
+            each = " each" if number > 1 else ""
+            return f"{number} {unit}" + (f" ({xp} XP{each})" if xp else "")
+        horse = (("騎手","騎士","騎兵") if zh else ("Horseman","Knight","Cavalry"))[0 if i<5 else 1 if i<7 else 2]
         n = (1,1,1,2,2,1,1,1)[i]
         if not zh and n>1: horse="Horsemen"
         steeds=platoon(n,horse,(0,15,30,0,15,0,15,0)[i])
-        card("G05",f"Gain 2 Horses permanently. Your capital gets {steeds}, or your civilization’s unique replacement.",f"永久獲得 2 匹馬。首都獲得{steeds}，本文明有特色兵種時改發特色兵種。")
+        card("G05",f"Gain 2 Horses permanently. Also gain {steeds}, or your civilization’s unique replacement.",f"永久獲得 2 匹馬。另獲得 {steeds}，本文明有特色兵種時改發特色兵種。")
         n=(1,1,1,1,2,2,2,3)[i]
-        troop=(("勇士","槍兵","長槍兵","火槍兵") if zh else ("Warrior","Spearman","Pikemen","Musketmen"))[0 if i<2 else 1 if i<5 else 2 if i==5 else 3]
+        troop=(("戰士","長矛兵","長槍兵","火槍兵") if zh else ("Warrior","Spearman","Pikemen","Musketmen"))[0 if i<2 else 1 if i<5 else 2 if i==5 else 3]
         if not zh and n==2 and troop=="Spearman": troop="Spearmen"
         force=platoon(n,troop,(0,15,0,15,0,0,0,0)[i])
         def gates(unit,replacement=True):
             return (f"Gain {unit}"+(", or your civilization’s unique replacement" if replacement else "")+". Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.",
-                    f"獲得{unit}"+("，本文明有特色兵種時改發特色兵種" if replacement else "")+"。每回合可兩次將一支陸軍轉移到另一座己方城市，保留剩餘移動力；目的地須有空位，且相鄰沒有敵軍。")
+                    f"獲得 {unit}"+("，本文明有特色兵種時改發特色兵種" if replacement else "")+"。每回合可兩次將一支陸軍轉移到另一座己方城市，保留剩餘移動力；目的地須有空位，且相鄰沒有敵軍。")
         card("P15",*gates(force),preview=gates(platoon(n,"{1_Unit}",(0,15,0,15,0,0,0,0)[i]),False))
         xp=min(TURNS[i],25)
         card("S46", f"Gain an Archer, or your civilization’s unique replacement"+(f", with {xp} XP." if xp else "."),
-             "獲得 1 支"+(f"帶 {xp} 經驗值的" if xp else "")+"弓箭手，本文明有特色兵種時改發特色兵種。")
-        card("S18","Your capital yields +1 Science and +1 Culture, plus another +1 Science with a Library and +1 Culture with an Amphitheater.","首都 +1 科技值、+1 文化值；首都有圖書館再 +1 科技值，有圓形劇場再 +1 文化值。")
+             "獲得 1 支"+(f"帶有 {xp} 點經驗值的" if xp else "")+"弓箭手，本文明有特色兵種時改發特色兵種。")
         card("S21","Gain 50 Gold every 7 turns, four times (200 Gold in total).","每 7 回合獲得 50 金幣，共 4 次，合計 200 金幣。")
         card("G12","Mines and Quarries yield +1 Gold.","礦場與採石場 +1 金幣。")
         card("G25","Farms on Hills yield +1 Food, and you gain +2 Happiness.","丘陵上的農場 +1 糧食。幸福度 +2。")
-        card("P04","Desert other than Flood Plains yields +1 Food and +1 Production, including city centers. You can no longer build Petra; Production already spent on it is refunded as Gold.","泛濫平原以外的沙漠（含市中心）+1 糧食、+1 生產力。你不能再建造佩特拉；已投入的生產力退為等額金幣。")
         gold=(100,130,170,210,250,310,380,450)[i]
         card("P11",f"Gain {gold} Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.",f"獲得 {gold} 金幣。每個時代一次，可按每點剩餘生產力 2 金幣，直接完成正在建造的世界奇觀。")
         card("P13","Gain a Worker. After Construction, Workers can build Incan Terrace Farms on Hills.","獲得 1 名工人。研究「建築學」後，工人可在丘陵建造印加梯田。")

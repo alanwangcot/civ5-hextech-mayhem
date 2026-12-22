@@ -115,8 +115,8 @@
   "Letters from a Friend",
   "四海之內皆兄弟",
   248,
-  "For each active Declaration of Friendship, your capital gains 15% of that friend’s capital’s Food, Production, Faith and Science. Up to 3 friends count, using the highest for each yield.",
-  "每份有效的友好宣言，使你的首都獲得該友邦首都 15% 的糧食、生產力、信仰值與科技值。最多計 3 個友邦，各項產出分別取最高的 3 個。",
+  "Your Palace gains 15% of the Food, Production, Faith and Science your friends’ capitals produced last turn. Only active Declarations of Friendship count. For each yield, use the 3 capitals with the highest output. The bonus is added after modifiers.",
+  "宮殿每回合獲得友邦首都上回合糧食、生產力、信仰值與科技值產量的 15%。只計友好宣言仍有效的文明，各項分別取產量最高的 3 個。此加成在其他產量修正後加入。",
   "按上一完整回合首都毛产出，剔除本卡转入值，防双暹罗互相放大。续约只计一份；友邦换都后按新都。每项产出最多取三个友邦首都中的最高值。只有本方首都获得转入。"
  ],
  [

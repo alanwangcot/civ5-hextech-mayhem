@@ -51,7 +51,7 @@
   [
     "Crop Rotation",
     "乾坤大挪移",
-    "Swap the Food and Production yields of up to 3 land tiles your cities can work, other than city centers. You can pick new tiles in each new era.",
+    "Swap the Food and Production yields of up to 3 land tiles your cities can work, other than City Centers. You can pick new tiles in each new era.",
     "選擇最多 3 格城市可工作的陸地（市中心除外），互換其糧食與生產力產出。每進入新時代可重新選擇。",
     255
   ],
@@ -135,8 +135,8 @@
   [
     "Relocation Package",
     "另起爐灶",
-    "Once every 15 turns, you may move your capital to another of your cities, taking the Palace with it. Your capital also yields +2 Production and +2 Culture. Do not move your capital on the same turn you complete Oxford University. Doing so can trigger a bug that costs you the chance to choose Oxford’s free technology.",
-    "每 15 回合可遷都一次，將宮殿移至另一座己方城市。首都另外 +2 生產力、+2 文化值。請勿在牛津大學完工的回合遷都，否則可能觸發遊戲錯誤，讓你失去自選一項免費科技的機會。",
+    "Once every 15 turns, you may move your capital to another of your cities, taking the Palace with it. Your Palace yields +2 Production and +2 Culture. Do not move your capital on the same turn you complete Oxford University. Doing so can trigger a bug that costs you the chance to choose Oxford’s free technology.",
+    "每 15 回合可遷都一次，將宮殿移至另一座己方城市。宮殿每回合 +2 生產力、+2 文化值。請勿在牛津大學完工的回合遷都，否則可能觸發遊戲錯誤，讓你失去自選一項免費科技的機會。",
     255
   ],
   [
@@ -177,7 +177,7 @@
   [
     "Civil Defense",
     "寓兵於農",
-    "Each citizen working a tile next to the city center gives the city +3 Combat Strength, up to +12.",
+    "Each citizen working a tile next to the City Center gives the city +3 Combat Strength, up to +12.",
     "每名在市中心相鄰地塊工作的市民，使該城的城市戰鬥力 +3，最多 +12。",
     255
   ],
@@ -191,7 +191,7 @@
   [
     "Move the Goalposts",
     "目標管理大師",
-    "Your cities can buy tiles up to 4 tiles away, next to their borders. Fourth-ring tiles provide resources and can be improved, but can’t be worked.",
+    "Each city can buy tiles adjacent to its territory within 4 tiles of its City Center. Fourth-ring tiles provide resources and can be improved, but can’t be worked.",
     "城市可購買市中心 4 格內、與其領土相連的地塊。第 4 環可取得資源、建造改良設施，但市民不能在此工作。",
     255
   ],
@@ -219,8 +219,8 @@
   [
     "Crash Course",
     "師傅領進門",
-    "Choose Great Scientist, Great Engineer or Great Merchant. Your capital generates 3 Great Person points of that type per turn, even without specialists. You can change the type in each new era.",
-    "選大科學家、大工程師或大商人。首都即使沒有專家，每回合也累積 3 點該類偉人點數。每進入新時代可改選類別。",
+    "Choose Great Scientist, Great Engineer or Great Merchant. At the end of each turn, your Palace generates 3 Great Person points of that type, even without specialists. You can change the type in each new era.",
+    "從大科學家、大工程師與大商業家中選擇 1 類。每回合結束時，宮殿產生 3 點該類偉人點數，即使沒有專家也生效。每進入新時代可改選類別。",
     12
   ],
   [
@@ -311,7 +311,7 @@
     "Joint Publication",
     "共同第一作者",
     "Whenever you gain a Great Scientist, Engineer or Merchant, including a free one, the city where it appears gains 30 points toward each of the other two types. If it appears outside your cities, your capital gains them.",
-    "獲得大科學家、大工程師或大商人時（含免費獲得），其出現的城市另外兩類各累積 30 點偉人點數；若不在己方城市出現，改由首都累積。",
+    "獲得大科學家、大工程師或大商業家時（含免費獲得），其出現的城市另外兩類各累積 30 點偉人點數；若不在己方城市出現，改由首都累積。",
     240
   ],
   [

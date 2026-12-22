@@ -80,6 +80,17 @@ def check(stock):
     assert english["TXT_KEY_CHM_P144_NAME"]=="The Great Voyage"
     assert traditional["TXT_KEY_CHM_P144_NAME"]=="庫佩的遠行"
     assert english["TXT_KEY_CHM_P145_NAME"]=="Founding Fathers"
+    # Resolving the actual unit in a preview must not change the ongoing effect.
+    for (lang,speed),table in localized.items():
+        stop = "。" if lang=="ZH_HANT_HK" else ". "
+        for code in ("G19","P03","P15","P24"):
+            for rnd in range(1,9):
+                preview = table[f"TXT_KEY_CHM_{code}_PREVIEW_R{rnd}"]
+                effect = preview.partition(stop)[2]
+                assert "{1_Unit}" in preview and effect, (code,lang,speed,rnd)
+                for kind in ("HELP","DETAIL"):
+                    description = table[f"TXT_KEY_CHM_{code}_{kind}_R{rnd}"]
+                    assert description.partition(stop)[2] == effect, (code,lang,speed,rnd,kind)
     # Eligibility limits from the augment design.
     barbs = {"S19", "P19"}
     minors = {"S20", "G20", "P20"}
