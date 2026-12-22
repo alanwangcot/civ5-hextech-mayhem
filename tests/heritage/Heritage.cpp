@@ -104,6 +104,10 @@ namespace ChmSilverGold {
 }
 namespace ChmEffects {
     int rewards=0,reported=0;
+    std::vector<Grant> grants;
+    void QueueReward(CvPlayer& p,int card,int unit,int promotion,int experience) {
+        grants.push_back({p.GetID(),unit,promotion,experience,card});
+    }
     CvPlot* FindGrantPlot(const CvPlayer&,int,const CvCity* c) {return c->blocked?nullptr:&c->plot;}
     void ReportUnit(const CvUnit& u,int card) {assert(u.finished && card==548);++reported;}
     void ReportReward(const CvPlayer&,int card,RewardKind kind,int count,int unit) {
@@ -121,6 +125,51 @@ static void choose(CvPlayer& p,int card) {
 }
 static void revoke(CvPlayer& p,int card) {p.cards.erase(card);AfterRevoke(p,card);}
 
+static void rainOfBolts() {
+    CvPlayer& p=players[0];CvPlayer& england=players[1];CvPlayer& china=players[2];
+    china.id=2;china.civ=type("CIVILIZATION_CHINA");
+    england.civ=type("CIVILIZATION_ENGLAND");
+    const int cls=type("UNITCLASS_CROSSBOWMAN"),crossbow=type("UNIT_CROSSBOWMAN"),
+              chu=type("UNIT_CHINESE_CHUKONU"),longbow=type("UNIT_ENGLISH_LONGBOWMAN"),machinery=type("TECH_MACHINERY");
+    auto upgrade=[cls](const CvPlayer& owner) {return ReplaceUnit(owner,owner.info.getCivilizationUnits(cls));};
+    auto& grants=ChmEffects::grants;
+    p.info.units[cls]=crossbow;england.info.units[cls]=longbow;china.info.units[cls]=chu;
+    assert(!Eligible(china,Bolts) && Eligible(england,Bolts));
+    auto& city=p.cities.front();
+    city.orders={{ORDER_TRAIN,crossbow},{ORDER_TRAIN,type("UNIT_ARCHER")}};
+    city.progress[crossbow]=1945;city.time[crossbow]=3;
+    assert(upgrade(p)==crossbow);
+    choose(p,Bolts);Turn(p);
+    assert(grants.empty() && upgrade(p)==chu && upgrade(england)==longbow);
+    assert(city.orders[0].iData1==chu && city.orders[1].iData1==type("UNIT_ARCHER"));
+    assert(city.progress[chu]==1945 && !city.progress[crossbow] && city.time[chu]==3);
+    p.techs.insert(machinery);Tech(england.team,machinery);
+    assert(grants.empty());
+    Tech(p.team,machinery);Tech(p.team,machinery);Turn(p);
+    assert(grants.size()==1 && grants[0].player==0 && grants[0].sourceCard==Bolts);
+    assert(grants[0].unit==chu && grants[0].promotion==-1 && !grants[0].experience);
+    auto& london=england.cities.front();
+    london.orders={{ORDER_TRAIN,longbow}};london.progress[longbow]=907;
+    england.techs.insert(machinery);choose(england,Bolts);
+    assert(grants.size()==2 && grants[1].player==1 && grants[1].unit==chu && grants[1].promotion==-1 && !grants[1].experience);
+    assert(upgrade(england)==longbow && london.orders[0].iData1==longbow && london.progress[longbow]==907);
+    revoke(england,Bolts);
+    assert(upgrade(england)==longbow && london.orders[0].iData1==longbow);
+
+    // Saved production and a blocked pair from the former version. A holder
+    // who already collected the reward must not receive it a second time.
+    city.orders[0].iData1=crossbow;city.progress[crossbow]=36;
+    grants={{0,chu,99,15,Bolts},{1,chu,17,30,42},{0,chu,99,15,Bolts}};
+    RestoreBolts(grants);RestoreBolts(grants);
+    assert(city.orders[0].iData1==chu && city.progress[chu]==1981);
+    assert(grants.size()==2 && grants[0].promotion==-1 && !grants[0].experience);
+    assert(grants[1].sourceCard==42 && grants[1].promotion==17 && grants[1].experience==30);
+    grants.clear();RestoreBolts(grants);Turn(p);
+    assert(grants.empty());
+    revoke(p,Bolts);
+    assert(upgrade(p)==crossbow && city.orders[0].iData1==crossbow && city.progress[crossbow]==1981);
+}
+
 int main() {
     CvPlayer& p=players[0];
     CvPlayer& other=players[1];
@@ -136,6 +185,7 @@ int main() {
                       {type("BUILDINGCLASS_BARRACKS"),barracks}};
     p.info.units={{type("UNITCLASS_ARCHER"),archer},{type("UNITCLASS_PIKEMAN"),pike},
                   {type("UNITCLASS_KNIGHT"),knight},{type("UNITCLASS_HORSEMAN"),horse},
+                  {type("UNITCLASS_CROSSBOWMAN"),type("UNIT_CROSSBOWMAN")},
                   {type("UNITCLASS_SPEARMAN"),spear}};
     // Round zero is legal. Any conflicting native replacement excludes its whole card.
     for(const Swap* s=swaps();s->card;++s) {
@@ -200,5 +250,6 @@ int main() {
     other.cities.resize(1);other.cities.front().coastal=true;other.techs.insert(astronomy);
     choose(other,Nau);assert(other.units.size()==1);
     assert(ChmEffects::rewards==2 && ChmEffects::reported==2);
-    std::cout<<"Heritage eligibility, production, conversions, flanking and Nau grants passed.\n";
+    rainOfBolts();
+    std::cout<<"Heritage eligibility, production, conversions, flanking, Nau grants and Rain of Bolts upgrades passed.\n";
 }

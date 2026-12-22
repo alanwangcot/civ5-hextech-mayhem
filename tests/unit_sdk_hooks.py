@@ -21,6 +21,14 @@ def write_unit_hooks(sdk, scratch):
         start = src.index(signature)
         return src[start:src.index("\n}", start) + 2] + "\n"
 
+    # P56 must use the same per-player class replacement for training,
+    # purchases, unit upgrades and the city's obsolescence checks.
+    assert "ChmHeritage::ReplaceUnit(*this,eThisPlayersUnitType)" in method("CvPlayer.cpp", "bool CvPlayer::canTrain(")
+    upgrade = method("CvUnit.cpp", "UnitTypes CvUnit::GetUpgradeUnitType()")
+    assert upgrade.index("ChmHeritage::ReplaceUnit(GET_PLAYER(getOwner()),eUpgradeUnitType)") < upgrade.index("CanHaveUpgrade")
+    assert "ChmHeritage::ReplaceUnit(GET_PLAYER(getOwner()),thisCiv.getCivilizationUnits(iI))" in method(
+        "CvCity.cpp", "UnitTypes CvCity::allUpgradesAvailable(")
+
     # Run the full BNW location and river-trade methods, including the G40
     # Floating Gardens checks that apply before the native location rule.
     cities = (project / "expansion/SilverGoldCities.cpp").read_text(encoding="utf-8")

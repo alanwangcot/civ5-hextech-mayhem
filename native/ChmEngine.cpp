@@ -466,7 +466,7 @@ bool ChmEngine::pick(int player, int round, int slot, int revision, bool automat
     const chm::Seat* current=draft_.seat(player);
     if(current && current->round==round && !current->locked && current->revision==revision && slot>=1 && slot<=3) {
         const int offered=current->slots[slot-1].card;
-        if(offered && (isComputerSeat(player) || offered==64 || offered==152 || offered==162 || ChmPoolCatalog::find(offered)) && !eligible(player,offered)) {
+        if(offered && (isComputerSeat(player) || offered==64 || offered==152 || offered==162 || offered==ChmHeritage::Bolts || ChmPoolCatalog::find(offered)) && !eligible(player,offered)) {
             const size_t before=draft_.history().size();
             draft_.replaceOffer(player,slot,elapsed,*this,true);
             if(draft_.seat(player)->locked==-1) draft_.dealNext(player,elapsed,*this);
@@ -641,7 +641,7 @@ bool ChmEngine::applyCommand(int player, int command, int a, int b, int c, int d
             round=b ? 0 : ownedRound(c,a);
             if(!round || !removeCard(seat,a,round)) return false;
         } else {
-            if((a==64 || a==152 || a==162) && !eligible(c,a)) return false;
+            if((a==64 || a==152 || a==162 || a==ChmHeritage::Bolts) && !eligible(c,a)) return false;
             if(!draft_.devGrant(c,a,b,GC.getGame().getElapsedGameTurns(),*this)) return false;
             const size_t index=draft_.history().size()-1;
             recordOfferUnits(index);
@@ -847,6 +847,7 @@ void ChmEngine::finishLoadedMigration()
     if(pendingLoadRedraw_) {
         pendingLoadRedraw_=false;
         ChmUnits::RestorePromotions();
+        ChmHeritage::RestoreBolts(effects_.grants);
         // Older saves stored Masterwork's bonus in city yields rather than plot yields, and still hold
         // former plot yields: Mad Scientist's +3 Science on Academies, Country Campus (693) on resource
         // tiles, Mixed-Use Zoning's (694) +2 and The Outer Ring's (695) +1 Science.

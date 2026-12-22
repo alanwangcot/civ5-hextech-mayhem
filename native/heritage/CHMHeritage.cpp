@@ -24,6 +24,7 @@ namespace ChmHeritage
             {Hanse,false,type("BUILDINGCLASS_BANK"),type("BUILDING_BANK"),type("BUILDING_HANSE")},
             {Impi,false,type("BUILDINGCLASS_BARRACKS"),type("BUILDING_BARRACKS"),type("BUILDING_IKANDA")},
             {Bowman,true,type("UNITCLASS_ARCHER"),type("UNIT_ARCHER"),type("UNIT_BABYLONIAN_BOWMAN")},
+            {Bolts,true,type("UNITCLASS_CROSSBOWMAN"),type("UNIT_CROSSBOWMAN"),type("UNIT_CHINESE_CHUKONU")},
             {Elephant,true,type("UNITCLASS_KNIGHT"),type("UNIT_KNIGHT"),type("UNIT_SIAMESE_WARELEPHANT")},
             {Impi,true,type("UNITCLASS_PIKEMAN"),type("UNIT_PIKEMAN"),type("UNIT_ZULU_IMPI")},
             {Greece,true,type("UNITCLASS_SPEARMAN"),type("UNIT_SPEARMAN"),type("UNIT_GREEK_HOPLITE")},
@@ -35,7 +36,7 @@ namespace ChmHeritage
 
     bool Implemented(int card)
     {
-        return card==Stele || card==Bowman || card==Nau || card==Hanse ||
+        return card==Bolts || card==Stele || card==Bowman || card==Nau || card==Hanse ||
                card==Elephant || card==Impi || card==Greece;
     }
 
@@ -49,6 +50,8 @@ namespace ChmHeritage
         if(card==Hanse && GC.getGame().GetNumMinorCivsEver()==0) return false;
         if(card==Bowman && tech(p,"TECH_CONSTRUCTION")) return false;
         const CvCivilizationInfo& civ=p.getCivilizationInfo();
+        // England still gets the free unit and retains its Longbowman.
+        if(card==Bolts) return civ.getCivilizationUnits(type("UNITCLASS_CROSSBOWMAN"))!=type("UNIT_CHINESE_CHUKONU");
         for(const Swap* s=swaps();s->card;++s)
             if(s->card==card && (s->unit ? civ.getCivilizationUnits(s->cls) :
                      civ.getCivilizationBuildings(s->cls))!=s->ordinary) return false;
@@ -134,8 +137,17 @@ namespace ChmHeritage
         }
     }
 
+    static void grantBolts(CvPlayer& p)
+    {
+        ChmEffects::Owned* item=held(p.GetID(),Bolts);
+        if(!item || !item->aux || !tech(p,"TECH_MACHINERY")) return;
+        item->aux=0;
+        ChmEffects::QueueReward(p,Bolts,type("UNIT_CHINESE_CHUKONU"));
+    }
+
     void Turn(CvPlayer& p)
     {
+        grantBolts(p);
         ChmEffects::Owned* item=held(p.GetID(),Nau);
         if(!item || !item->aux || !tech(p,"TECH_ASTRONOMY")) return;
         const UnitTypes nau=(UnitTypes)type("UNIT_PORTUGUESE_NAU");
@@ -157,7 +169,7 @@ namespace ChmHeritage
 
     void Tech(int team,int acquired)
     {
-        if(acquired!=type("TECH_ASTRONOMY")) return;
+        if(acquired!=type("TECH_ASTRONOMY") && acquired!=type("TECH_MACHINERY")) return;
         for(int i=0;i<MAX_MAJOR_CIVS;++i)
         {
             CvPlayer& p=GET_PLAYER((PlayerTypes)i);
@@ -165,11 +177,41 @@ namespace ChmHeritage
         }
     }
 
+    static void swapOrders(CvPlayer& p,int card,bool revoke)
+    {
+        for(const Swap* s=swaps();s->card;++s) {
+            if(s->card!=card) continue;
+            if(card==Bolts && p.getCivilizationInfo().getCivilizationUnits(s->cls)!=s->ordinary) continue;
+            changeCities(p,s->unit,revoke?s->unique:s->ordinary,revoke?s->ordinary:s->unique,
+                         card==Elephant ? (revoke?1:-1):0);
+        }
+    }
+
+    void RestoreBolts(std::vector<ChmEffects::Grant>& grants)
+    {
+        for(int player=0;player<MAX_MAJOR_CIVS;++player) {
+            if(!held(player,Bolts)) continue;
+            swapOrders(GET_PLAYER((PlayerTypes)player),Bolts,false);
+            // Old games may have a blocked pair in the queue. Preserve one
+            // pending reward without replaying a pick or touching deployed units.
+            bool pending=false;
+            for(size_t n=0;n<grants.size();) {
+                ChmEffects::Grant& grant=grants[n];
+                if(grant.player!=player || grant.sourceCard!=Bolts) {++n;continue;}
+                if(pending) {grants.erase(grants.begin()+n);continue;}
+                grant.promotion=-1;
+                grant.experience=0;
+                pending=true;
+                ++n;
+            }
+        }
+    }
+
     void Pick(CvPlayer& p,ChmEffects::Owned& item)
     {
         if(item.card==Nau) {item.aux=1;Turn(p);return;}
-        for(const Swap* s=swaps();s->card;++s)
-            if(s->card==item.card) changeCities(p,s->unit,s->ordinary,s->unique,item.card==Elephant ? -1:0);
+        if(item.card==Bolts) {item.aux=1;grantBolts(p);}
+        swapOrders(p,item.card,false);
     }
 
     void AfterRevoke(CvPlayer& p,int card)
@@ -181,7 +223,6 @@ namespace ChmHeritage
             changeCities(p,true,type("UNIT_PORTUGUESE_NAU"),nativeShip,0);
             return;
         }
-        for(const Swap* s=swaps();s->card;++s)
-            if(s->card==card) changeCities(p,s->unit,s->unique,s->ordinary,card==Elephant ? 1:0);
+        swapOrders(p,card,true);
     }
 }

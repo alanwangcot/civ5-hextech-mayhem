@@ -34,7 +34,8 @@ DRAFT = ROOT / "native/ChmDraft.cpp"
 CIVS = {
     "AMERICA": ("美國", "America"), "ARABIA": ("阿拉伯", "Arabia"), "ASSYRIA": ("亞述", "Assyria"),
     "AUSTRIA": ("奧地利", "Austria"), "AZTEC": ("阿茲特克", "the Aztecs"), "BABYLON": ("巴比倫", "Babylon"),
-    "BRAZIL": ("巴西", "Brazil"), "ENGLAND": ("英格蘭", "England"), "FRANCE": ("法國", "France"),
+    "BRAZIL": ("巴西", "Brazil"), "CHINA": ("中國", "China"),
+    "ENGLAND": ("英格蘭", "England"), "FRANCE": ("法國", "France"),
     "GERMANY": ("德國", "Germany"), "HUNS": ("匈奴", "the Huns"), "INCA": ("印加", "the Inca"),
     "IROQUOIS": ("易洛魁", "the Iroquois"), "JAPAN": ("日本", "Japan"), "MAYA": ("馬雅", "the Maya"),
     "MOROCCO": ("摩洛哥", "Morocco"), "NETHERLANDS": ("荷蘭", "the Netherlands"),

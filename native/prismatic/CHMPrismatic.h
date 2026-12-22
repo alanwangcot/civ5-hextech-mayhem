@@ -5,7 +5,7 @@ namespace ChmPrismatic
 {
     enum Card { Wayfinding=151, Border, Alpine, Harbor, Pearls, Silk, Ice, Caravan, Bread, Masterwork,
         Canal, Palace, Circus, Leap, Pantheon, FaithTour, Music, Theme, Writer, Dig, Academy, Siam,
-        Panzer, Turtle, Bolts, Rail, Review, Parade, Grid };
+        Panzer, Turtle, Rail=176, Review, Parade, Grid };
     bool Implemented(int card);
     bool Eligible(const CvPlayer& player,int card);
     void Pick(CvPlayer& player,ChmEffects::Owned& item);

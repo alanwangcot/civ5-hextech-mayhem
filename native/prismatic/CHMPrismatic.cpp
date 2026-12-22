@@ -28,7 +28,7 @@ namespace ChmPrismatic
     static int type(const char* key) { return GC.getInfoTypeForString(key); }
     static Owned* held(int p,int card) { return GC.getGame().GetChmEffects().Find(p,card); }
     bool Has(int player,int card) { return player>=0 && held(player,card)!=NULL; }
-    bool Implemented(int card) { return card>=Wayfinding && card<=Grid; }
+    bool Implemented(int card) { return (card>=Wayfinding && card<=Turtle) || (card>=Rail && card<=Grid); }
     static bool palaceAvailable() {
         return !GC.getGame().isBuildingClassMaxedOut((BuildingClassTypes)type("BUILDINGCLASS_FORBIDDEN_PALACE"));
     }
@@ -243,7 +243,7 @@ namespace ChmPrismatic
             c.aux=1;
             ChmEffects::QueueType(p,type("UNIT_COMPOSITE_BOWMAN"));
             break;
-        case Pearls: case Bread: case Palace: case Dig: case Panzer: case Bolts: c.aux=1;break;
+        case Pearls: case Bread: case Palace: case Dig: case Panzer: c.aux=1;break;
         case Pantheon: c.charges=1;break;
         case Music:
             ChmEffects::QueueClass(p,"UNITCLASS_MUSICIAN");
@@ -302,10 +302,6 @@ namespace ChmPrismatic
         if(c && c->aux && tech(p,"TECH_COMBINED_ARMS")) {
             c->aux=0;p.changeNumResourceTotal((ResourceTypes)type("RESOURCE_OIL"),5);
             for(int i=0;i<3;++i) ChmEffects::QueueReward(p,Panzer,type("UNIT_GERMAN_PANZER"),-1,15);
-        }
-        c=held(p.GetID(),Bolts);
-        if(c && c->aux && tech(p,"TECH_MACHINERY")) {
-            c->aux=0;for(int i=0;i<2;++i) ChmEffects::QueueReward(p,Bolts,type("UNIT_CHINESE_CHUKONU"),type("PROMOTION_RANGE"),15);
         }
         c=held(p.GetID(),Turtle);
         if(c && c->aux && port && tech(p,"TECH_ASTRONOMY")) {

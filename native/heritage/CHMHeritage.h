@@ -3,12 +3,13 @@
 
 namespace ChmHeritage
 {
-    enum Card { Stele=333, Bowman=546, Nau=548, Hanse=549, Elephant=749, Impi=750, Greece=751 };
+    enum Card { Bolts=175, Stele=333, Bowman=546, Nau=548, Hanse=549, Elephant=749, Impi=750, Greece=751 };
 
     bool Implemented(int card);
     bool Eligible(CvPlayer& player,int card);
     void Pick(CvPlayer& player,ChmEffects::Owned& item);
     void AfterRevoke(CvPlayer& player,int card);
+    void RestoreBolts(std::vector<ChmEffects::Grant>& grants);
     void Turn(CvPlayer& player);
     void Tech(int team,int tech);
 
