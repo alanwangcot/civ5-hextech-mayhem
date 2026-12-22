@@ -38,23 +38,6 @@ void unitGrants(CvPlayer& p,Owned& v) {
     if(unit<0) unit=ChmEffects::CivilizationUnit(p,v.card==Fire?"UNITCLASS_CATAPULT":"UNITCLASS_ARCHER");
     ChmEffects::QueueReward(p,v.card,unit);
 }
-void upgradeUnitPromos(CvUnit& u) {
-    if(!has(u.getOwner(),Skirmish) || !ChmUnits::IsArcheryLine(u)) return;
-    PromotionTypes move=(PromotionTypes)type("PROMOTION_CAN_MOVE_AFTER_ATTACKING");
-    if(!u.isHasPromotion(move)) {
-        Owned* item=held(u.getOwner(),Skirmish);
-        if(!seen(*item,u.GetID())) item->usedTargets.push_back(u.GetID());
-        u.setHasPromotion(move,true);
-    }
-}
-void unitCreated(CvUnit& u) {
-    Owned* v=held(u.getOwner(),Skirmish);
-    if(v && seen(*v,u.GetID()) && !ChmUnits::IsArcheryLine(u)) {
-        u.setHasPromotion((PromotionTypes)type("PROMOTION_CAN_MOVE_AFTER_ATTACKING"),false);
-        v->usedTargets.erase(std::remove(v->usedTargets.begin(),v->usedTargets.end(),u.GetID()),v->usedTargets.end());
-    }
-    upgradeUnitPromos(u);
-}
 int combatBonus(const CvUnit& u,const CvPlot* site,bool defense) {
     if(!land(u)) return 0;
     int n=0,p=u.getOwner();Owned* v=held(p,Honours);if(v) n+=3*(int)v->usedTargets.size();
@@ -168,14 +151,6 @@ void upgrade(const CvUnit& old,const CvUnit& next) {
     if(old.getOwner()!=next.getOwner()) return;
     const int cards[]={Honours,Songs,Ram};
     for(int i=0;i<3;++i) {Owned* v=held(old.getOwner(),cards[i]);if(v && v->cityCredits.erase(old.GetID())) v->cityCredits[next.GetID()]=1;}
-    Owned* v=held(old.getOwner(),Skirmish);
-    if(v) {
-        const PromotionTypes move=(PromotionTypes)type("PROMOTION_CAN_MOVE_AFTER_ATTACKING");
-        bool inherited=old.isHasPromotion(move) && !seen(*v,old.GetID());
-        if(inherited || GC.getUnitInfo(next.getUnitType())->GetFreePromotions(move))
-            v->usedTargets.erase(std::remove(v->usedTargets.begin(),v->usedTargets.end(),next.GetID()),v->usedTargets.end());
-        else if(!seen(*v,next.GetID())) std::replace(v->usedTargets.begin(),v->usedTargets.end(),old.GetID(),next.GetID());
-    }
 }
 void experience(CvUnit& u,int amount) {
     if(amount<=0 || !has(u.getOwner(),Manual) || !land(u)) return;

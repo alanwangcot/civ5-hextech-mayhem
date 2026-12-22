@@ -75,7 +75,6 @@ void Pick(CvPlayer& p,Owned& v) {
     if(k==Rent || k==Standard || k==Loot) p.GetTreasury()->ChangeGold(k==Loot ? speed(120) :
         k==Rent ? speed(60)+p.GetCurrentEra()*speed(10) : speed(100)+p.GetCurrentEra()*speed(25));
     if(k==Blueprint) for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it)) if(military(u->getUnitType())) v.cityCredits[u->getUnitType()]=1;
-    if(k==Skirmish) for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it)) upgradeUnitPromos(*u);
     if(k==Forts || k==Zoning || k==Placement) {
         ChmEffects::QueueClass(p,"UNITCLASS_WORKER");
     }
@@ -109,13 +108,6 @@ void Pick(CvPlayer& p,Owned& v) {
     p.DoUpdateHappiness();
 }
 void Revoke(CvPlayer& p,Owned& item) {
-    if(item.card==Skirmish) {
-        PromotionTypes move=(PromotionTypes)type("PROMOTION_CAN_MOVE_AFTER_ATTACKING");
-        for(size_t i=0;i<item.usedTargets.size();++i) {
-            CvUnit* unit=p.getUnit(item.usedTargets[i]);
-            if(unit) unit->setHasPromotion(move,false);
-        }
-    }
     if(item.card!=Specialize && item.card!=Curriculum) return;
     int cls=type(item.card==Specialize?"BUILDINGCLASS_PALACE":"BUILDINGCLASS_NATIONAL_COLLEGE");
     BuildingTypes b=(BuildingTypes)p.getCivilizationInfo().getCivilizationBuildings((BuildingClassTypes)cls);

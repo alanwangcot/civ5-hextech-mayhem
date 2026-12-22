@@ -25,6 +25,7 @@ def main():
            ROOT / "native/extra/CHMExtra.cpp", ROOT / "native/extra/CHMEconomy.cpp",
            ROOT / "native/terrain/CHMTerrain.cpp",
            ROOT / "native/units/CHMUnits.cpp", ROOT / "native/units/CHMUnitState.cpp",
+           ROOT / "native/units/OwnerPromotions.cpp",
            ROOT / "native/nuclear/CHMNuclear.cpp", ROOT / "native/atlantis/Atlantis.cpp"]
     includes = [ROOT / "tests/effects", ROOT / "native", ROOT / "native/effects",
                 ROOT / "native/specials", ROOT / "native/extra", ROOT / "native/units", ROOT / "native/nuclear", ROOT / "native/terrain"]
@@ -45,11 +46,18 @@ def main():
         db = sqlite3.connect(":memory:")
         db.executescript((ROOT / "gameplay/CHM_Rules.sql").read_text(encoding="utf-8"))
         db.execute("CREATE TABLE UnitPromotions(Type,Description,Help,CannotBeChosen,LostWithUpgrade,"
-                   "MovesChange,VisibilityChange,PortraitIndex,IconAtlas,ExtraNavalMovement,EmbarkExtraVisibility,CombatPercent)")
+                   "MovesChange,VisibilityChange,PortraitIndex,IconAtlas,ExtraNavalMovement,EmbarkExtraVisibility,CombatPercent,"
+                   "CanMoveAfterAttacking,CaptureDefeatedEnemy)")
+        db.execute("CREATE TABLE CHM_PromotionText(Type PRIMARY KEY,EnglishName,EnglishHelp,ChineseName,ChineseHelp)")
+        db.executescript((ROOT/"gameplay/stock/ZZOwnerPromotions.sql").read_text(encoding="utf-8"))
+        for promo,ability in (("PRIZE_CREW","CaptureDefeatedEnemy"),("SHOOT_AND_SCOOT","CanMoveAfterAttacking"),
+                              ("EYES_ON_THE_ROAD","VisibilityChange")):
+            assert db.execute(f"SELECT LostWithUpgrade,CannotBeChosen,{ability} FROM UnitPromotions WHERE Type=?",
+                              ("PROMOTION_CHM_"+promo,)).fetchall()==[(1,1,1)]
         for path in sorted((ROOT/"gameplay").glob("*Promotions.sql")):
             db.executescript(path.read_text(encoding="utf-8"))
         travel_rows=[]
-        for name, key in (("trailblazer","TRAILBLAZER"),("agileWorker","AGILE_WORKER"),("scoutSight","SCOUT_SIGHT")):
+        for name, key in (("ownerSight","EYES_ON_THE_ROAD"),("trailblazer","TRAILBLAZER"),("agileWorker","AGILE_WORKER"),("scoutSight","SCOUT_SIGHT")):
             travel = db.execute("SELECT MovesChange,VisibilityChange,ExtraNavalMovement,EmbarkExtraVisibility,"
                                 "LostWithUpgrade FROM UnitPromotions WHERE Type=?", ("PROMOTION_CHM_"+key,)).fetchone()
             travel_rows.append("static const TravelInfo %s={%s};" % (name,",".join(str(n or 0) for n in travel)))

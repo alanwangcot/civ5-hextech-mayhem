@@ -148,6 +148,8 @@ namespace ChmPrismatic { bool Eligible(const CvPlayer&,int){return true;} }
 namespace ChmSilverGold { bool Eligible(const CvPlayer&,int){return true;} }
 namespace ChmAtlantis { void Refresh(CvPlayer&) {} }
 namespace ChmUnits {
+void OwnerCardChanged(CvPlayer&,int) {}
+void RestorePromotions() {}
 int GateTroop(CvPlayer&,int) {return GC.getGame().infantry;}
 int Infantry(CvPlayer&) {return GC.getGame().infantry;}
 int WorldInfantry(CvPlayer&) {return GC.getGame().infantry;}

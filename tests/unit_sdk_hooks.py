@@ -105,6 +105,11 @@ def write_unit_hooks(sdk, scratch):
     disembark = method("CvUnit.cpp", "void CvUnit::disembark(")
     travel.append("inline "+disembark[:disembark.index("auto_ptr<ICvUnit1>")]+ "}")
     transfer = method("CvUnit.cpp", "void CvUnit::convert(")
+    owner = "ChmUnits::ApplyOwnerPromotions(*this);"
+    assert transfer.index("setHasPromotion(ePromotion, bGivePromotion);") < transfer.index(owner) < transfer.index("pUnit->kill(true);")
+    assert "pGiftUnit->convert(this, false);" in method("CvUnit.cpp","void CvUnit::gift(")
+    for init in ("CvUnit* CvPlayer::initUnit(", "CvUnit* CvPlayer::initUnitWithNameOffset("):
+        assert "ChmUnits::ApplyOwnerPromotions(*pUnit);" in method("CvPlayer.cpp",init)
     start = transfer.index("if(pUnit->isHasPromotion(ePromotion)")
     end = transfer.index("// New unit gets promotion for free",start)
     moves = transfer[transfer.index("setMoves(pUnit->getMoves());"):transfer.index("setFacingDirection(")]

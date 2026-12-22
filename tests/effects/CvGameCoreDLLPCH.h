@@ -901,6 +901,8 @@ inline void CvUnit::setHasPromotion(int n,bool v) {
         m_iNumAttacks+=v?1:-1;
         moveAfterAttack+=v?1:-1;
     }
+    if(n==GC.getInfoTypeForString("PROMOTION_CHM_SHOOT_AND_SCOOT"))moveAfterAttack+=v?1:-1;
+    if(n==GC.getInfoTypeForString("PROMOTION_CHM_EYES_ON_THE_ROAD")) applyTravelStats(n,v?1:-1,ownerSight);
     if(n==GC.getInfoTypeForString("PROMOTION_CHM_TRAILBLAZER")) applyTravelStats(n,v?1:-1,trailblazer);
     else if(n==GC.getInfoTypeForString("PROMOTION_CHM_AGILE_WORKER")) applyTravelStats(n,v?1:-1,agileWorker);
     else if(n==GC.getInfoTypeForString("PROMOTION_CHM_SCOUT_SIGHT")) applyTravelStats(n,v?1:-1,scoutSight);
@@ -914,6 +916,7 @@ inline void CvUnit::setHasPromotion(int n,bool v) {
 #undef CvAssert
 #undef VALIDATE_OBJECT
 #else
+inline void CvUnit::changeExtraVisibilityRange(int delta){m_iExtraVisibilityRange+=delta;}
 inline int CvUnit::maxMoves()const{return (embarked?3+m_iExtraNavalMoves:2+m_iExtraMoves)*GC.getMOVE_DENOMINATOR();}
 inline int CvUnit::visibilityRange()const{return embarked?1+m_iEmbarkExtraVisibility:2+m_iExtraVisibilityRange;}
 inline void CvUnit::applyTravelStats(int,int direction,const TravelInfo& promotion) {

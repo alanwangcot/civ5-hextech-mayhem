@@ -6,6 +6,12 @@ def apply(edit):
         anchor="CvUnitEntry* pkUnitDef = GC.getUnitInfo(eUnit);"
         edit.within("CvPlayer.cpp",sig,anchor,
             'if(eUnit==GC.getInfoTypeForString("UNIT_GREAT_GENERAL") && GC.getGame().GetChmEffects().Find(GetID(),84)) eUnit=(UnitTypes)GC.getInfoTypeForString("UNIT_MONGOLIAN_KHAN");\n\t'+anchor)
+        edit.within("CvPlayer.cpp",sig,"return pUnit;","if(pUnit) ChmUnits::ApplyOwnerPromotions(*pUnit);\n\treturn pUnit;")
+    # A gift creates the recipient's unit, then BNW replaces its promotions from the donor.
+    for file in ("CvPlayer.cpp","CvUnit.cpp"):
+        edit(file,'#include "units/CHMUnits.h"','#include "units/CHMUnits.h"\n#include "units/OwnerPromotions.h"')
+    anchor = "setGameTurnCreated(pUnit->getGameTurnCreated());"
+    edit.within("CvUnit.cpp","void CvUnit::convert(",anchor,"ChmUnits::ApplyOwnerPromotions(*this);\n\t"+anchor)
     anchor = "ChmEffects::OnTurnStart(*this);"
     edit("CvPlayer.cpp",anchor,"ChmUnits::OnTurn(*this);\n\t"+anchor)
     anchor = "GC.getEMBARKED_UNIT_MOVEMENT() + getExtraNavalMoves()"

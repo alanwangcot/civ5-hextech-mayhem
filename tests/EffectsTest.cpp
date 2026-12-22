@@ -788,7 +788,10 @@ static void rewardsAtEachSpeed() {
     }
 }
 
+#include "OwnerPromotions.inc"
+
 int main() {
+    ownerPromotions();
     rewardsAtEachSpeed();
     interestCapAtEachSpeed();
     unitRewardNotices();

@@ -8,6 +8,7 @@
 #include "poolsg/ChmPoolSG.h"
 #include "pool/ChmConcept.h"
 #include "units/CHMUnits.h"
+#include "units/OwnerPromotions.h"
 #include "effects/CHMCities.h"
 #include "specials/CHMSpecials.h"
 #include "terrain/CHMTerrain.h"
@@ -519,6 +520,7 @@ bool ChmEngine::removeCard(CvPlayer& owner,int card,int round)
         if(effects_.grants[n-1].player==owner.GetID() && effects_.grants[n-1].sourceCard==card)
             effects_.grants.erase(effects_.grants.begin()+n-1);
     effects_.Remove(owner.GetID(),card);
+    ChmUnits::OwnerCardChanged(owner,card);
     ChmTerrain::AfterRevoke(owner,card);
     ChmEngineering::AfterRevoke(owner,card);
     ChmPoolCiv::AfterRevoke(owner,card);

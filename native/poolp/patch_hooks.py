@@ -171,10 +171,7 @@ def apply(edit):
     add("CvUnit.cpp","setExperience((getExperience() + iUnitExperience), iMax);","if(bFromCombat) ChmPoolP::experience(*this,getExperience()-poolOldXP);")
     add("CvUnit.cpp","setHasPromotion(ePromotion, true);","ChmPoolP::promote(*this);",within="void CvUnit::promote(")
     add("CvUnit.cpp","void CvUnit::convert(CvUnit* pUnit, bool bIsUpgrade)\n{","if(bIsUpgrade) ChmPoolP::upgrade(*pUnit,*this);")
-    add("CvUnit.cpp","setGameTurnCreated(pUnit->getGameTurnCreated());","ChmPoolP::unitCreated(*this);",before=True)
     add("CvPlayer.cpp","pLoopUnit->SetIgnoreDangerWakeup(false);","ChmPoolP::unitTurn(*pLoopUnit);")
-    for sig in ("CvUnit* CvPlayer::initUnit(", "CvUnit* CvPlayer::initUnitWithNameOffset("):
-        add("CvPlayer.cpp","return pUnit;","if(pUnit) ChmPoolP::unitCreated(*pUnit);",before=True,within=sig)
     add("CvUnit.cpp","if(kMyTeam.isFriendlyTerritory(eTeam))",
         "if(!bIsCity && ChmPoolP::passage(*this,eTeam)) return true;",before=True,within="bool CvUnit::canEnterTerritory(")
     add("CvMinorCivAI.cpp","if(!GET_PLAYER(pLoopUnit->getOwner()).GetPlayerTraits()->IsAngerFreeIntrusionOfCityStates())",

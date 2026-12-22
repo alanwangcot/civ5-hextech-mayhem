@@ -9,8 +9,6 @@ namespace ChmSilverGold {
     static bool meleeLand(const CvUnit& u) {return landArmy(u) && u.getUnitInfo().GetRangedCombat()==0;}
     static bool coastalShip(const CvUnit& u) {return u.getUnitCombatType()==type("UNITCOMBAT_NAVALMELEE");}
     void Spawned(CvUnit& u) {
-        if(held(u.getOwner(),PrizeCrew) && coastalShip(u))
-            u.setHasPromotion((PromotionTypes)type("PROMOTION_PRIZE_SHIPS"),true);
         Owned* a=held(u.getOwner(),Alps);
         if(a && u.getUnitClassType()==type("UNITCLASS_GREAT_GENERAL")) a->aux=1;
     }

@@ -50,8 +50,6 @@ namespace ChmPoolSG
         CvCity* cap=GET_PLAYER(city.getOwner()).getCapitalCity();
         return cap && (cap->GetCityBuildings()->GetNumBuilding((BuildingTypes)prerequisite)>0 || CapitalPrerequisite(*cap,prerequisite));
     }
-    static bool civilianSight(const CvUnit& u){return u.getUnitClassType()==type("UNITCLASS_WORKER") || u.getUnitClassType()==type("UNITCLASS_SETTLER");}
-    void Spawned(CvUnit& u){if(Has(u.getOwner(),Eyes) && civilianSight(u))u.changeExtraVisibilityRange(1);JointGreat(u);}
     void WorkersChanged(CvCity& c){
         if(!Has(c.getOwner(),OneTile) && !Has(c.getOwner(),Swap))return;
         for(int i=1;i<NUM_CITY_PLOTS;++i){CvPlot* pl=c.GetCityCitizens()->GetCityPlotFromIndex(i);if(pl)pl->updateYield();}
@@ -87,7 +85,6 @@ namespace ChmPoolSG
         int it;
         if(s.card==Payroll)p.changeBaseFreeUnits(-2);
         if(s.card==Watch)for(int i=0;i<GC.getMap().numPlots();++i){CvPlot* pl=GC.getMap().plotByIndexUnchecked(i);if(pl->getOwner()==p.GetID())TileSight(*pl,p.GetID(),false);}
-        if(s.card==Eyes)for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it))if(civilianSight(*u))u->changeExtraVisibilityRange(-1);
         if(s.card==PalaceScientist){BuildingTypes b=(BuildingTypes)type("BUILDING_CHM_PALACE_SCIENCE");
             for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it))if(c->GetCityBuildings()->GetNumFreeBuilding(b))c->GetCityBuildings()->SetNumFreeBuilding(b,0);}
         if(s.card==Swap){std::vector<int> old=s.usedTargets;s.usedTargets.clear();for(size_t i=0;i<old.size();++i)GC.getMap().plotByIndexUnchecked(old[i])->updateYield();}
@@ -124,10 +121,7 @@ namespace ChmPoolSG
         case Payroll:gold=20;p.changeBaseFreeUnits(2);break;
         case Stamps:case Supply:gold=15;break;
         case Salvage:gold=50;break;
-        case Eyes:
-            for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it))
-                if(u->getUnitClassType()==type("UNITCLASS_WORKER") || u->getUnitClassType()==type("UNITCLASS_SETTLER"))u->changeExtraVisibilityRange(1);
-            gold=12;break;
+        case Eyes:gold=12;break;
         case Watch:
             for(int i=0;i<GC.getMap().numPlots();++i) {
                 CvPlot* pl=GC.getMap().plotByIndexUnchecked(i);

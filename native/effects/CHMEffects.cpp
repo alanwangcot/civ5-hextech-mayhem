@@ -15,6 +15,7 @@
 #include "../extra/CHMEconomy.h"
 #include "../specials/CHMSpecials.h"
 #include "../units/CHMUnits.h"
+#include "../units/OwnerPromotions.h"
 #include "../expansion/ChmSilverGold.h"
 #include "../prismatic/CHMPrismatic.h"
 #include "CvGame.h"
@@ -430,6 +431,7 @@ namespace ChmEffects
             break;
         }
         }
+        ChmUnits::OwnerCardChanged(player,card);
         OnCapitalReady(player);
     }
 

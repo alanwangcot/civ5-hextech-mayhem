@@ -10,7 +10,6 @@ namespace ChmPoolSG
     void Revoke(CvPlayer& p,ChmEffects::Owned& item);
     bool CapitalPrerequisite(const CvCity& c,int b);
     bool CapitalAllowsLocal(const CvCity& city,int building,int prerequisite);
-    void Spawned(CvUnit& u);
     void WorkersChanged(CvCity& c);
     int RoadCost100(const CvPlayer& p,int maintenance);
     void SpyArrived(CvPlayer& p);

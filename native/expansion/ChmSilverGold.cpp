@@ -111,7 +111,7 @@ namespace ChmSilverGold {
         if(item.card==Archers) {static const int turns[]={0,10,25,40,60,85,110,130};item.aux=std::min(25,turns[round-1]);}
         if(item.card==Polar) item.aux=(int)p.GetCurrentEra();
         if(item.card==America || item.card==Scouts) updateSight(p,item.card);
-        if(item.card==Alps || item.card==PrizeCrew) {int it;for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it)) Spawned(*u);}
+        if(item.card==Alps) {int it;for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it)) Spawned(*u);}
         p.updateYield();p.DoUpdateHappiness();
     }
     void OnCapital(CvPlayer& p) {

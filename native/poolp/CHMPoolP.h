@@ -66,7 +66,6 @@ namespace ChmPoolP {
     bool oldBuilding(const CvCity&,int building);
     int trade(const TradeConnection&,bool origin,int yield,int base);
     void promote(CvUnit&);
-    void unitCreated(CvUnit&);
     void upgrade(const CvUnit&,const CvUnit&);
     int combatBonus(const CvUnit&,const CvPlot*,bool defense);
     int cityDamage(const CvUnit&,const CvCity&,int base);

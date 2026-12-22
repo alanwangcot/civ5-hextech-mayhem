@@ -22,5 +22,4 @@ namespace ChmPoolP {
     bool nearbyGeneral(const CvCity&);
     int workers(const CvCity&);
     void unitGrants(CvPlayer&,Owned&);
-    void upgradeUnitPromos(CvUnit&);
 }

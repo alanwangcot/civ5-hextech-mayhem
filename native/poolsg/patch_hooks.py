@@ -162,7 +162,7 @@ def apply(edit):
     a="GET_PLAYER(getOwner()).GetTreasury()->ChangeGold(-iGoldCost);"
     after("CvCity","void CvCity::Purchase(",a,"if(iGoldCost>0) ChmPoolSG::Spent(kPlayer);")
     for sig in ("CvUnit* CvPlayer::initUnit(","CvUnit* CvPlayer::initUnitWithNameOffset("):
-        before("CvPlayer",sig,"return pUnit;","if(pUnit) ChmPoolSG::Spawned(*pUnit);")
+        before("CvPlayer",sig,"return pUnit;","if(pUnit) ChmPoolSG::JointGreat(*pUnit);")
     before("CvCityCitizens","void CvCityCitizens::SetWorkingPlot(","if(GetCity()->isCitySelected())","ChmPoolSG::WorkersChanged(*GetCity());")
     a="return iMaintenance;"
     w("CvTreasury","int CvTreasury::GetImprovementGoldMaintenance(",a,"return ChmPoolSG::RoadCost100(*m_pPlayer,iMaintenance)/100;")
