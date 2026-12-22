@@ -1,5 +1,4 @@
 #include "CvGameCoreDLLPCH.h"
-#include "cityui/ChmCityYields.h"
 #include "CHMPrismatic.h"
 #include "../effects/CHMCities.h"
 #include "CvPlayerAI.h"
@@ -182,36 +181,42 @@ namespace ChmPrismatic
         CvPopupInfo popup(BUTTONPOPUP_WONDER_COMPLETED_ACTIVE_PLAYER,type("BUILDING_GREAT_WALL"));
         GC.GetEngineUserInterface()->AddPopup(popup);
     }
-    static void sumSiam(const CvPlayer& p,int& cap,int& other) {
-        cap=other=0;
-        for(int i=MAX_MAJOR_CIVS;i<MAX_CIV_PLAYERS;++i) {
-            CvPlayer& minor=GET_PLAYER((PlayerTypes)i);
-            if(!minor.isAlive() || !minor.isMinorCiv() || minor.GetMinorCivAI()->GetTrait()!=MINOR_CIV_TRAIT_MARITIME) continue;
-            cap+=minor.GetMinorCivAI()->GetCurrentCapitalFoodBonus(p.GetID());
-            other+=minor.GetMinorCivAI()->GetCurrentOtherCityFoodBonus(p.GetID());
-        }
-    }
     int SiamBonus(int player) {
         Owned* item=held(player,Siam);
-        return item && item->aux ? std::max(0,50-GET_PLAYER((PlayerTypes)player).GetPlayerTraits()->GetCityStateBonusModifier()) : 0;
+        return item && !item->aux ? std::max(0,50-GET_PLAYER((PlayerTypes)player).GetPlayerTraits()->GetCityStateBonusModifier()) : 0;
     }
-    int SiamCityFood100(const CvCity& city) {
-        const CvPlayer& player=GET_PLAYER(city.getOwner());
-        int boostedCapital, boostedOther, normalCapital, normalOther;
-        {
-            ChmCityYields::Exclude includeCards(false);
-            if(!SiamBonus(player.GetID())) return 0;
-            sumSiam(player,boostedCapital,boostedOther);
+    static int maritimeFood100(const CvPlayer& p,bool capital) {
+        const int percent=SiamBonus(p.GetID());
+        if(!percent) return 0;
+        int food=0;
+        for(int i=MAX_MAJOR_CIVS;i<MAX_CIV_PLAYERS;++i) {
+            CvPlayer& minor=GET_PLAYER((PlayerTypes)i);
+            if(!minor.isAlive() || !minor.isMinorCiv()) continue;
+            food+=capital ? minor.GetMinorCivAI()->GetCurrentCapitalFoodBonus(p.GetID())
+                          : minor.GetMinorCivAI()->GetCurrentOtherCityFoodBonus(p.GetID());
         }
-        ChmCityYields::Exclude withoutCards;
-        sumSiam(player,normalCapital,normalOther);
-        return city.isCapital() ? boostedCapital-normalCapital : boostedOther-normalOther;
+        return food*percent/100;
     }
-    static void grantSiam(CvPlayer& p,Owned& c) {
-        int c0,o0,c1,o1;sumSiam(p,c0,o0);c.aux=1;sumSiam(p,c1,o1);
-        p.ChangeCapitalYieldChange(YIELD_FOOD,c1-c0-(o1-o0));
-        p.ChangeCityYieldChange(YIELD_FOOD,o1-o0);
-        c.charges=1;
+    int SiamCityFood(const CvCity& city) {
+        const CvPlayer& p=GET_PLAYER(city.getOwner());
+        const bool capital=city.isCapital();
+        const int extra=maritimeFood100(p,capital);
+        if(!extra) return 0;
+        // BNW rounds all city and capital aid together, including half-Food from allies.
+        const int base=p.GetCityYieldChange(YIELD_FOOD)+(capital ? p.GetCapitalYieldChange(YIELD_FOOD) : 0);
+        return (base+extra)/100-base/100;
+    }
+    void MigrateSiamFood() {
+        // Old P53 saves marked the boosted city-center counters with aux=1.
+        for(int i=0;i<MAX_MAJOR_CIVS;++i) {
+            Owned* item=held(i,Siam);
+            if(!item || !item->aux) continue;
+            item->aux=0;
+            CvPlayer& p=GET_PLAYER((PlayerTypes)i);
+            const int other=maritimeFood100(p,false);
+            p.ChangeCapitalYieldChange(YIELD_FOOD,other-maritimeFood100(p,true));
+            p.ChangeCityYieldChange(YIELD_FOOD,-other);
+        }
     }
     bool LocalResourceWaived(const CvCity& c,int building) {
         return Has(c.getOwner(),Circus) && building==type("BUILDING_CIRCUS");
@@ -220,11 +225,6 @@ namespace ChmPrismatic
         if(c.card==Wayfinding) {
             GET_TEAM(p.getTeam()).changeCanEmbarkCount(-1);
             GET_TEAM(p.getTeam()).changeEmbarkedAllWaterPassage(-1);
-        }
-        if(c.card==Siam && c.aux) {
-            int oldCap,oldOther,cap,other;sumSiam(p,oldCap,oldOther);c.aux=0;sumSiam(p,cap,other);
-            p.ChangeCapitalYieldChange(YIELD_FOOD,cap-oldCap-(other-oldOther));
-            p.ChangeCityYieldChange(YIELD_FOOD,other-oldOther);
         }
     }
     void Pick(CvPlayer& p,Owned& c) {
@@ -244,7 +244,7 @@ namespace ChmPrismatic
             ChmEffects::QueueType(p,type("UNIT_COMPOSITE_BOWMAN"));
             break;
         case Pearls: case Bread: case Palace: case Dig: case Panzer: c.aux=1;break;
-        case Pantheon: c.charges=1;break;
+        case Pantheon: case Siam: c.charges=1;break;
         case Music:
             ChmEffects::QueueClass(p,"UNITCLASS_MUSICIAN");
             ChmEffects::QueueClass(p,"UNITCLASS_WRITER");
@@ -254,7 +254,6 @@ namespace ChmPrismatic
         case Theme: for(int i=0;i<2;++i) ChmEffects::QueueClass(p,"UNITCLASS_ARTIST");break;
         case Writer: ChmEffects::QueueClass(p,"UNITCLASS_WRITER");break;
         case Silk: ChmEffects::QueueClass(p,"UNITCLASS_CARGO_SHIP");break;
-        case Siam: grantSiam(p,c);break;
         case Turtle: c.aux=2;break;
         }
         Refresh(p);p.updateYield();

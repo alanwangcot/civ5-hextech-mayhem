@@ -150,7 +150,10 @@ namespace ChmPrismatic
             if(ports && !c.isCapital() && std::find(ports->usedTargets.begin(),ports->usedTargets.end(),c.GetID())!=ports->usedTargets.end()) n+=3;
         }
         n+=turtleYield(c,y);
-        if(y==YIELD_FOOD && Has(p,Circus)) n+=2*buildings(c,"BUILDING_CIRCUS");
+        if(y==YIELD_FOOD) {
+            if(Has(p,Circus)) n+=2*buildings(c,"BUILDING_CIRCUS");
+            n+=SiamCityFood(c);
+        }
         return n;
     }
     static CvCity* ownerCity(CvPlot& t) {

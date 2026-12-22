@@ -146,7 +146,10 @@ bool Eligible(const CvPlayer&,int) {return true;}
 void Revoke(CvPlayer&,int) {}
 int Detail(int,int,int) {return -1;}
 }
-namespace ChmPrismatic { bool Eligible(const CvPlayer&,int){return true;} }
+namespace ChmPrismatic {
+bool Eligible(const CvPlayer&,int){return true;}
+void MigrateSiamFood() {}
+}
 namespace ChmSilverGold { bool Eligible(const CvPlayer&,int){return true;} }
 namespace ChmAtlantis { void Refresh(CvPlayer&) {} }
 namespace ChmUnits {

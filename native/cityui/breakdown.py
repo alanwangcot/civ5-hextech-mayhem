@@ -52,23 +52,11 @@ def apply(edit):
     call = "ChmPoolSG::FoodDifference(*this,iDifference)"
     edit(city, call, enabled + " ? " + call + " : iDifference")
 
-    # Maritime city-state food is physically carried by the city center's
-    # yield in BNW. Only remove the extra aid, including BNW's rounding.
+    # P53 Food is part of CityYield. Culture and Faith use the minor's own getters.
     minor = "CvMinorCivAI.cpp"
     edit(minor, include, include + '\n#include "cityui/ChmCityYields.h"')
     call = "ChmPrismatic::SiamBonus(ePlayer)"
-    edit(minor, call, "(" + enabled + " ? " + call + " : 0)", 7)
-    edit.within(city, "int CvCity::GetBaseYieldRateFromTerrain(",
-                "return m_aiBaseYieldRateFromTerrain[eIndex];", f"""int terrain = m_aiBaseYieldRateFromTerrain[eIndex];
-    if (!{enabled} && eIndex == YIELD_FOOD)
-    {{
-        const CvPlayer& owner = GET_PLAYER(getOwner());
-        int cityFood100 = owner.GetCityYieldChange(eIndex);
-        if (isCapital())
-            cityFood100 += owner.GetCapitalYieldChange(eIndex);
-        terrain -= cityFood100 / 100 - (cityFood100 - ChmPrismatic::SiamCityFood100(*this)) / 100;
-    }}
-    return terrain;""")
+    edit(minor, call, "(" + enabled + " ? " + call + " : 0)", 3)
 
     def tourism(source):
         pattern = r"(Chm\w+::(?:Tourism|tourism)\(\*m_pCity\))"
@@ -164,8 +152,7 @@ int CvLuaCity::lChmGetYieldBreakdown(lua_State* L)
     lua_pushinteger(L, city->getYieldRate(YIELD_FOOD, false));
     lua_pushinteger(L, city->getYieldRate(YIELD_FOOD, true));
     lua_pushinteger(L, city->foodConsumption(true));
-    lua_pushinteger(L, city->GetBaseYieldRateFromTerrain(YIELD_FOOD));
-    return 7;
+    return 6;
 }
 
 """ + signature)

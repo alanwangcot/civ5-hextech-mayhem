@@ -10,7 +10,7 @@ end
 local function wrap(original, yieldID, icon)
     return function(city, ...)
         if not city.ChmGetYieldBreakdown then return original(city, ...) end
-        local amount, source, base, detail, foodWithoutTrade, foodEaten, foodTerrain =
+        local amount, source, base, detail, foodWithoutTrade, foodEaten =
             city:ChmGetYieldBreakdown(yieldID)
         if not amount then return original(city, ...) end
 
@@ -42,12 +42,6 @@ local function wrap(original, yieldID, icon)
                 return city:GetYieldRate(id, ignoreTrade)
             end
             function overrides.FoodConsumption() return foodEaten end
-        end
-        if foodTerrain ~= nil then
-            function overrides:GetBaseYieldRateFromTerrain(id)
-                if id == yield.YIELD_FOOD then return foodTerrain end
-                return city:GetBaseYieldRateFromTerrain(id)
-            end
         end
 
         local view = setmetatable(overrides, {

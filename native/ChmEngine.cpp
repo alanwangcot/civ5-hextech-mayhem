@@ -846,6 +846,7 @@ void ChmEngine::finishLoadedMigration()
     }
     if(pendingLoadRedraw_) {
         pendingLoadRedraw_=false;
+        ChmPrismatic::MigrateSiamFood();
         ChmUnits::RestorePromotions();
         ChmHeritage::RestoreBolts(effects_.grants);
         // Older saves stored Masterwork's bonus in city yields rather than plot yields, and still hold

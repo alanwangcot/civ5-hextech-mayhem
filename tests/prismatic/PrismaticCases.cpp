@@ -11,7 +11,7 @@
 
 using ChmEffects::Owned;
 typedef int BuildingClassTypes,BuildingTypes,PlayerTypes,BeliefTypes,ReligionTypes;
-const int RELIGION_PANTHEON=0,DOMAIN_LAND=0,DOMAIN_SEA=1,MAX_MAJOR_CIVS=2,MAX_CIV_PLAYERS=3,NUM_DIRECTION_TYPES=6,NO_ROUTE=-1;
+const int RELIGION_PANTHEON=0,DOMAIN_LAND=0,DOMAIN_SEA=1,MAX_MAJOR_CIVS=2,MAX_CIV_PLAYERS=4,NUM_DIRECTION_TYPES=6,NO_ROUTE=-1;
 const int YIELD_FOOD=0,YIELD_PRODUCTION=1,YIELD_GOLD=2,YIELD_SCIENCE=3,YIELD_CULTURE=4;
 typedef int DirectionTypes,ResourceTypes,ImprovementTypes,BuildTypes,UnitTypes,PromotionTypes;
 const int NO_RESOURCE=-1,NO_FEATURE=-1,NO_IMPROVEMENT=-1,NO_PLAYER=-1;
@@ -71,7 +71,7 @@ struct Team {
     void changeCanEmbarkCount(int) {assert(false);}
     void changeEmbarkedAllWaterPassage(int) {assert(false);}
 };
-static Team teams[3];
+static Team teams[MAX_CIV_PLAYERS];
 static Team& GET_TEAM(int id) {return teams[id];}
 enum {ORDER_TRAIN, ORDER_CONSTRUCT};
 struct OrderData {int eOrderType,iData1;};
@@ -104,6 +104,7 @@ struct CvCity {
     int getX() const {return x;}
     int getY() const {return 0;}
     int getOwner() const {return owner;}
+    bool isCapital() const;
     bool IsRouteToCapitalConnected() const {return connected;}
     const CvCityBuildings* GetCityBuildings() const {return &buildings;}
     CvCityBuildings* GetCityBuildings() {return &buildings;}
@@ -150,6 +151,15 @@ struct CvGameReligions {
 };
 struct CvPlayer {
     int id,refresh=0,culture=0,gold100=0;
+    int trait=0,cityFood=0,capitalFood=0;
+    CvPlayer* GetPlayerTraits() {return this;}
+    int GetCityStateBonusModifier() const {return trait;}
+    int GetCurrentCapitalFoodBonus(int) const {return capitalFood+cityFood;}
+    int GetCurrentOtherCityFoodBonus(int) const {return cityFood;}
+    int GetCityYieldChange(int y) const {assert(y==YIELD_FOOD);return cityFood;}
+    int GetCapitalYieldChange(int y) const {assert(y==YIELD_FOOD);return capitalFood;}
+    void ChangeCapitalYieldChange(int y,int n) {assert(y==YIELD_FOOD);capitalFood+=n;}
+    void ChangeCityYieldChange(int y,int n) {assert(y==YIELD_FOOD);cityFood+=n;}
     CvPlayer* GetTreasury() {return this;}
     void ChangeGoldTimes100(int n) {gold100+=n;}
     void changeJONSCulture(int n) {culture+=n;}
@@ -184,8 +194,9 @@ struct CvPlayer {
     void changeNumResourceTotal(int,int) {assert(false);}
     void UpdateReligion() {++refresh;}
 };
-static CvPlayer players[3]={{0},{1},{2}};
+static CvPlayer players[MAX_CIV_PLAYERS]={{0},{1},{2},{3}};
 static CvPlayer& GET_PLAYER(int p) {return players[p];}
+bool CvCity::isCapital() const {return GET_PLAYER(owner).getCapitalCity()==this;}
 static int plotDistance(int x,int,int a,int) {return std::abs(x-a);}
 enum { BUTTONPOPUP_WONDER_COMPLETED_ACTIVE_PLAYER=1 };
 struct CvPopupInfo {
@@ -253,7 +264,7 @@ static bool coast(const CvCity&) {return true;}
 static bool older(const CvCity& a,const CvCity& b) {return a.GetID()<b.GetID();}
 static bool tech(const CvPlayer&,const char* name) {return archaeology && std::string(name)=="TECH_ARCHAEOLOGY";}
 static bool spawnAt(CvPlayer&,int,CvCity&,UnitTypes,CvUnit*&) {assert(false);return false;}
-static void grantSiam(CvPlayer&,Owned&) {assert(false);}
+static int followers(const CvCity&,bool) {assert(false);return 0;}
 #include "PrismaticRules.inc"
 }
 #include "PantheonHook.inc"
@@ -395,11 +406,42 @@ int main() {
     assert(inheritPantheon(1,3,12).m_Beliefs.choices==std::vector<int>({3,12}));
 
     // P53 spends its Influence on any met city-state, once.
-    Owned& siam=give(0,Siam);siam.charges=1;players[2].minor=true;teams[0].met=false;
+    CvPlayer& major=players[0];CvPlayer& maritime=players[2];
+    maritime.minor=true;teams[0].met=false;
+    // An allied maritime state supplies +2 Food for the capital and +1 everywhere.
+    major.capitalFood=maritime.capitalFood=200;
+    major.cityFood=maritime.cityFood=100;
+    assert(!CityYield(west,YIELD_FOOD) && !CityYield(middle,YIELD_FOOD));
+    Owned& siam=give(0,Siam);Pick(major,siam);
+    assert(siam.charges==1 && !siam.aux && SiamBonus(0)==50);
+    assert(major.capitalFood==200 && major.cityFood==100);
+    assert(CityYield(west,YIELD_FOOD)==1 && !CityYield(middle,YIELD_FOOD)); // 4.5 and 1.5 round down.
+    // Half-Food from two allied city-states combines before rounding.
+    CvPlayer& second=players[3];second.minor=true;
+    second.capitalFood=200;second.cityFood=100;
+    major.capitalFood=400;major.cityFood=200;
+    assert(CityYield(west,YIELD_FOOD)==3 && CityYield(middle,YIELD_FOOD)==1);
+    second.alive=false;
+    major.capitalFood=200;major.cityFood=100;
+    maritime.alive=false;
+    assert(!CityYield(west,YIELD_FOOD));
+    maritime.alive=true;
+    major.trait=50;
+    assert(!SiamBonus(0) && !CityYield(west,YIELD_FOOD)); // No stacking with Siam.
+    major.trait=0;
+    // A legacy save includes the boost in both counters. Conversion is one-time.
+    siam.aux=1;major.capitalFood=300;major.cityFood=150;
+    assert(!CityYield(west,YIELD_FOOD));
+    MigrateSiamFood();MigrateSiamFood();
+    assert(!siam.aux && major.capitalFood==200 && major.cityFood==100);
+    assert(CityYield(west,YIELD_FOOD)==1 && !CityYield(middle,YIELD_FOOD));
     assert(!CanUse(players[0],siam,2,0));teams[0].met=true;
     assert(!CanUse(players[0],siam,1,0) && !CanUse(players[0],siam,2,1) && CanUse(players[0],siam,2,0));
     players[2].alive=false;assert(!CanUse(players[0],siam,2,0));players[2].alive=true;
     assert(Use(players[0],siam,2,0) && players[2].friendship==40 && !siam.charges && !CanUse(players[0],siam,2,0));
+    assert(CityYield(west,YIELD_FOOD)==1); // Spending Influence does not remove the passive.
+    GC.items.erase(std::make_pair(0,Siam));
+    assert(!CityYield(west,YIELD_FOOD) && major.capitalFood==200 && major.cityFood==100);
     teams[0].met=false;
 
     give(0,Leap);give(0,FaithTour);
@@ -453,5 +495,5 @@ int main() {
     assert(turtleYield(middle,YIELD_PRODUCTION)==4 && turtleYield(middle,YIELD_SCIENCE)==4 && turtleYield(middle,YIELD_CULTURE)==4);
     assert(turtleYield(distant,YIELD_SCIENCE)==2 && !turtleYield(middle,YIELD_GOLD) && !turtleYield(east,YIELD_CULTURE));
     assert(!turtleYield(foreign,YIELD_PRODUCTION));
-    std::puts("P32 Great Wall refund, P34 sea supply, P35 pearls, P38 desert resources, P39 food, P41 fresh water Farms, P42 wonder, P43 process, P53 influence, P44/P46 faith, P45 pantheon, P55 turtle kills and P60 power passed.");
+    std::puts("P32 Great Wall refund, P34 sea supply, P35 pearls, P38 desert resources, P39 food, P41 fresh water Farms, P42 wonder, P43 process, P53 Influence and maritime Food, P44/P46 faith, P45 pantheon, P55 turtle kills and P60 power passed.");
 }

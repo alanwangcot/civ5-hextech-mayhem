@@ -134,8 +134,18 @@ def apply(edit):
     after("CvPlot.cpp","ImprovementTypes eOldImprovement = getImprovementType();",
           'if(eOldImprovement!=eNewValue && eOldImprovement==GC.getInfoTypeForString("IMPROVEMENT_LANDMARK")) ChmPrismatic::LandmarkRemoved(*this);')
     after("CvPlot.cpp","setImprovementType(eImprovement, ePlayer);", "ChmPrismatic::NewImprovement(*this,ePlayer,eImprovement);")
-    edit("CvMinorCivAI.cpp","int iModifier = GET_PLAYER(ePlayer).GetPlayerTraits()->GetCityStateBonusModifier();",
-         "int iModifier = GET_PLAYER(ePlayer).GetPlayerTraits()->GetCityStateBonusModifier()+ChmPrismatic::SiamBonus(ePlayer);",7)
+    # Food's raw benefits feed BNW's saved city-center counters. P53 supplies
+    # its extra Food via CityYield instead, keeping the other two bonuses here.
+    trait = "GET_PLAYER(ePlayer).GetPlayerTraits()->GetCityStateBonusModifier()"
+    for getter in ("GetCurrentCultureFlatBonus", "GetCurrentCulturePerBuildingBonus", "GetCurrentFaithFlatBonus"):
+        edit.within("CvMinorCivAI.cpp", "int CvMinorCivAI::" + getter + "(", trait,
+                    trait + "+ChmPrismatic::SiamBonus(ePlayer)")
+    # The city-state diplomacy tooltip still shows the full amount it provides.
+    edit("Lua/CvLuaPlayer.cpp", '#include "../CvMinorCivAI.h"',
+         '#include "../CvMinorCivAI.h"\n#include "../prismatic/CHMPrismatic.h"')
+    for getter in ("GetCurrentCapitalFoodBonus", "GetCurrentOtherCityFoodBonus"):
+        amount = "pkPlayer->GetMinorCivAI()->" + getter + "(ePlayer)"
+        edit("Lua/CvLuaPlayer.cpp", amount, amount + "*(100+ChmPrismatic::SiamBonus(ePlayer))/100")
     after("CvUnitCombat.cpp","void CvUnitCombat::ApplyPostCombatTraitEffects(CvUnit* pkWinner, CvUnit* pkLoser)\n{",
           "ChmPrismatic::Killed(pkWinner,pkLoser);")
     after("CvPlayer.cpp","pLoopUnit->SetIgnoreDangerWakeup(false);","ChmPrismatic::RailTurn(*pLoopUnit);")

@@ -89,8 +89,8 @@ local city = setmetatable({
     IsResistance = no,
     IsRazing = no,
     ChmGetYieldBreakdown = function(_, id)
-        if id == 0 then return 200, 9, 13, 13, 13, 3, 4 end
-        if id == 1 then return 700, 2, 6, 13, 13, 3, 4 end
+        if id == 0 then return 200, 9, 13, 13, 13, 3 end
+        if id == 1 then return 700, 2, 6, 13, 13, 3 end
         if id == 4 then return 700, 2, 6, 3 end
         if id == 5 or id == 6 then return 250 end
         return 700, 2, 6
@@ -114,6 +114,7 @@ assert(science:find("TXT_KEY_YIELD_FROM_POP(2", 1, true), science)
 assert(science:find("TXT_KEY_YIELD_TOTAL(13", 1, true), science)
 assert(not science:find("MERGED CARD MODIFIER", 1, true), science)
 local food = GetFoodTooltip(city)
+assert(food:find("TXT_KEY_YIELD_FROM_TERRAIN(4", 1, true), food)
 assert(not food:find("TXT_KEY_FOOD_FROM_TRADE_ROUTES", 1, true), food)
 assert(food:find("TXT_KEY_YIELD_TOTAL(12", 1, true), food)
 local culture = GetCultureTooltip(city)

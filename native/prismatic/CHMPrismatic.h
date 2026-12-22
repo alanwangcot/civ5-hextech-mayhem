@@ -24,7 +24,8 @@ namespace ChmPrismatic
     int PalaceTourism(const CvCity& city);
     int Tourism(const CvCity& city);
     int SiamBonus(int player);
-    int SiamCityFood100(const CvCity& city);
+    int SiamCityFood(const CvCity& city);
+    void MigrateSiamFood();
     void FaithPurchase(CvCity& city,int cost);
     void Writing(CvPlayer& player);
     void Excavation(CvPlayer& player,CvPlot* plot,int choice);

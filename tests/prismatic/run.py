@@ -40,12 +40,13 @@ def main():
         signatures = ("static int type(", "static Owned* held(", "bool Has(", "static bool power(",
                       "int ProductionModifier(", "static bool palaceAvailable(", "static bool mayClaimPalace(", "static void grantPalace(",
                       "static bool freeBuilding(", "static void grantWall(",
+                      "int SiamBonus(", "static int maritimeFood100(", "int SiamCityFood(", "void MigrateSiamFood(",
                       "bool CanUse(", "bool Use(", "int SecondBelief(", "void Killed(", "bool LocalResourceWaived(")
         code = [function(core, sig) for sig in signatures]
         code.append(core[core.index("enum ResourcePass {"):core.index("bool Eligible(")])
         code += [function(core, sig) for sig in ("void Pick(", "void Refresh(")]
         code += [function(yields, sig) for sig in ("static Owned* owned(", "static int id(", "bool IceWork(", "int PlotYield(", "void UpdateSeaConnections(", "bool CanMaintain(", "static void influence(", "void FaithPurchase(",
-                 "static int turtleYield(")]
+                 "static int turtleYield(", "static int buildings(", "int CityYield(")]
         (scratch / "PrismaticRules.inc").write_text("\n".join(code))
         effects = (ROOT / "native/effects/CHMEffects.cpp").read_text(encoding="utf-8")
         (scratch / "WonderRefund.inc").write_text(function(effects, "void BanWonder("))
