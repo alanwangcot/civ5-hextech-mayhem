@@ -103,7 +103,8 @@ local function events() return setmetatable({},{__index=function(t,k) local v=ev
 GameEvents=events();LuaEvents=events()
 -- The game creates GameEvents and LuaEvents on first use but has a fixed set of engine Events:
 -- a name missing from stock Civilization V scripts fails here as it fails in game.
-local engineEvents={
+ButtonPopupTypes={BUTTONPOPUP_WONDER_COMPLETED_ACTIVE_PLAYER=69,BUTTONPOPUP_NATURAL_WONDER_REWARD=56}
+local engineEvents={"SerialEventGameMessagePopup","SerialEventGameMessagePopupShown","SerialEventGameMessagePopupProcessed",
     "ActivePlayerTurnEnd","ActivePlayerTurnStart","AddPopupTextEvent","AudioPlay2DSound","ClearHexHighlightStyle",
     "GameplayAlertMessage","GameplayFX","GameplaySetActivePlayer","LoadScreenClose","LocalMachineUnitPositionChanged",
     "SequenceGameInitComplete","SerialEventCityInfoDirty","SerialEventGameDataDirty","SerialEventHexHighlight",
@@ -125,7 +126,7 @@ UIManager={GetControl=function()return true end,GetShift=function()return true e
 function IconHookup() return false end
 function CivIconHookup(id,_,crest) crest.player=id end
 function include(name)
-    if name=="CHMActions" or name=="CHMPoolSGActions" then dofile("ui/"..name..".lua") end
+    if name=="CHMActions" or name=="CHMPoolSGActions" or name=="CHMWonderCompletion" then dofile("ui/"..name..".lua") end
     if eui and (name=="InstanceManager" or name=="StackInstanceManager") then
         dofile(eui.."/zEUI/"..name..".lua")
         if name=="InstanceManager" then
@@ -1062,8 +1063,180 @@ assertSoundsDefined()
 print("Civ V Lua: unified entrance, dedicated action shortcuts, Chronoshift unit selection and city transfer and automatic cards passed.")
 print("Civ V Lua: card catalog, two-second draft lock, partial hands, first-city assignment and turn timer carry-over passed.")
 
-assert(not panelXml:find('ID="WonderCurtain"',1,true))
-assert(not ContextPtr.input(KeyEvents.KeyUp,0x57))
+do
+    local getBuild=Game.ChmGetBuildID
+    for build,tooltip in pairs({
+        ["0.1.0-alpha59"]="Beta 1.0 (0.1.0-alpha59)",
+        ["0.1.0-alpha60"]="Beta 1.0.1 (0.1.0-alpha60)",
+        ["0.1.0-build32-dev"]="0.1.0-build32-dev"
+    }) do
+        Game.ChmGetBuildID=function() return build end
+        Controls.OwnedTab.click()
+        assert(Controls.Header.tip==tooltip,Controls.Header.tip)
+    end
+    Game.ChmGetBuildID=getBuild
+end
+local function checkWonderCards()
+    -- BNW Buildings rows. Keep the original filenames, even where the game spells a name differently.
+    local wonders={
+        {63,"GREAT_LIGHTHOUSE","WonderConceptGreatLighthouse.dds"},
+        {64,"STONEHENGE","WonderConceptStonehedge.dds"},
+        {65,"GREAT_LIBRARY","WonderConceptGreatLibrary.dds"},
+        {66,"PYRAMID","WonderConceptPyramids.dds"},
+        {67,"COLOSSUS","WonderConceptColossus.dds"},
+        {68,"ORACLE","WonderConceptOracle.dds"},
+        {69,"HANGING_GARDEN","WonderConceptHangingGardens.dds"},
+        {70,"GREAT_WALL","WonderConceptGreatWall.dds"},
+        {71,"ANGKOR_WAT","WonderConceptAngkorWat.dds"},
+        {72,"HAGIA_SOPHIA","WonderConceptHagiaSophia.dds"},
+        {73,"CHICHEN_ITZA","WonderConceptChichenItza.dds"},
+        {74,"MACHU_PICHU","WonderConceptMachuPicchu.dds"},
+        {75,"NOTRE_DAME","WonderConceptNotreDame.dds"},
+        {76,"PORCELAIN_TOWER","WonderConceptPorcelainTower.dds"},
+        {77,"HIMEJI_CASTLE","WonderConceptHimejiCastle.dds"},
+        {78,"SISTINE_CHAPEL","WonderConceptSistineChapel.dds"},
+        {79,"KREMLIN","WonderConceptKremlin.dds"},
+        {80,"FORBIDDEN_PALACE","WonderConceptForbiddenPalace.dds"},
+        {81,"TAJ_MAHAL","WonderConceptTajMahal.dds"},
+        {82,"BIG_BEN","WonderConceptBigBen.dds"},
+        {83,"LOUVRE","WonderConceptLouvre.dds"},
+        {84,"BRANDENBURG_GATE","WonderConceptBrandenburg.dds"},
+        {85,"STATUE_OF_LIBERTY","WonderConceptStatueLiberty.dds"},
+        {86,"CRISTO_REDENTOR","WonderConceptChristoRedentor.dds"},
+        {87,"EIFFEL_TOWER","WonderConceptEiffelTower.dds"},
+        {88,"PENTAGON","WonderConceptPentagon.dds"},
+        {90,"SYDNEY_OPERA_HOUSE","WonderConceptSydneyOperaHouse.dds"},
+        {93,"STATUE_ZEUS","WonderConceptTempleZues.dds"},
+        {94,"TEMPLE_ARTEMIS","WonderTempleArtemis.dds"},
+        {95,"MAUSOLEUM_HALICARNASSUS","WonderMosuleumHalicarnassus.dds"},
+        {128,"ALHAMBRA","WonderConceptAlahambra.dds"},
+        {129,"CN_TOWER","WonderConceptCNTower.dds"},
+        {130,"HUBBLE","WonderConceptHubble.dds"},
+        {131,"LEANING_TOWER","WonderConceptLeaningTower.dds"},
+        {132,"MOSQUE_OF_DJENNE","WonderConceptDjennie.dds"},
+        {133,"NEUSCHWANSTEIN","WonderConceptNeuschwanstein.dds"},
+        {134,"PETRA","WonderConceptPetra.dds"},
+        {135,"TERRACOTTA_ARMY","WonderConceptTerracottaArmy.dds"},
+        {136,"GREAT_FIREWALL","WonderConceptGreatFirewall.dds"},
+        {154,"UFFIZI","WonderConceptUffizi.dds"},
+        {155,"GLOBE_THEATER","WonderConceptGlobe.dds"},
+        {156,"BROADWAY","WonderConceptBroadway.dds"},
+        {157,"RED_FORT","WonderConceptRedFort.dds"},
+        {158,"PRORA_RESORT","WonderConceptProra.dds"},
+        {159,"BOROBUDUR","WonderConceptBorobudur.dds"},
+        {160,"PARTHENON","WonderConceptParthenon.dds"},
+        {161,"INTERNATIONAL_SPACE_STATION","WonderConceptSpaceStation.dds"},
+    }
+    assert(#wonders==47)
+    local original=GameInfo.Buildings
+    GameInfo.Buildings={}
+    for _,entry in ipairs(wonders) do
+        local id,key,image=unpack(entry)
+        local row={ID=id,Type="BUILDING_"..key,Description="TXT_KEY_BUILDING_"..key,
+            Quote="[NEWLINE][TAB]"..key.."[NEWLINE]",WonderSplashImage=image}
+        if key~="STONEHENGE" and key~="NOTRE_DAME" then row.Help="Help "..key end
+        GameInfo.Buildings[id],GameInfo.Buildings[row.Type]=row,row
+    end
+    function GetHelpTextForBuilding(id) return "Generated help "..id end
+    assert(panelXml:match('<Box ID="WonderTracker".-<Label ID="WonderTitle"'))
+    assert(panelXml:match('<Box ID="WonderCaption".-<Label ID="WonderName"'))
+    assert(panelXml:match('<Box ID="WonderCurtain".-<Image ID="WonderArt".-<Button ID="WonderSkip"'))
+    for _,id in ipairs({"WonderMotion","WonderWorks","WonderLight","WonderProgress"}) do
+        assert(not panelXml:find('ID="'..id..'"',1,true))
+    end
+    local trackerTitle=Controls.WonderTitle.text
+    local image=Controls.WonderArt
+    function image:SetTextureAndResize(path)
+        assert(not self.texture,"wonder art reloaded before dismissal")
+        self.texture=path
+        self:SetSizeVal(1024,576)
+    end
+    function image:UnloadTexture() self.texture=nil end
+    local function pauseTimer() error("Wonder cards must leave the multiplayer timer running") end
+    UI.incTurnTimerSemaphore,UI.decTurnTimerSemaphore=pauseTimer,pauseTimer
+    local kind=ButtonPopupTypes.BUTTONPOPUP_WONDER_COMPLETED_ACTIVE_PLAYER
+    local shown,closed={},0
+    Events.SerialEventGameMessagePopupShown.Add(function(info)
+        assert(info.Type==kind and #shown==closed)
+        shown[#shown+1]=info
+    end)
+    Events.SerialEventGameMessagePopupProcessed.CallImmediate=function(typeID,result)
+        assert(typeID==kind and result==0 and #shown==closed+1)
+        closed=closed+1
+    end
+    local function complete(id)
+        local info={Type=kind,Data1=id}
+        Events.SerialEventGameMessagePopup(info)
+        return info
+    end
+    local function checkShown(id)
+        local row=GameInfo.Buildings[id]
+        assert(#shown==closed+1 and shown[#shown].Data1==id)
+        assert(not Controls.WonderCurtain:IsHidden() and image.texture==row.WonderSplashImage)
+        assert(not Controls.WonderCaption:IsHidden() and (Controls.WonderCaption.alpha or 1)==1)
+        assert(image.width==960 and image.height==540 and Controls.WonderTitle.text==trackerTitle)
+        assert(Controls.WonderKicker.text==CHMStrings.TXT_KEY_CHM_UI_WONDER_COMPLETE)
+        assert(Controls.WonderName.text==Locale.ConvertTextKey(row.Description))
+        assert(Controls.WonderSkipLabel.text==Locale.ConvertTextKey("TXT_KEY_CLOSE"))
+        assert(Controls.WonderCaption.tip==(row.Help and Locale.ConvertTextKey(row.Help) or GetHelpTextForBuilding(id)))
+    end
+    -- Defer until the panel releases focus. Natural wonder rewards belong to another popup.
+    local visible=not Controls.Shade:IsHidden()
+    Controls.Shade:SetHide(false)
+    Events.SerialEventGameMessagePopup({Type=ButtonPopupTypes.BUTTONPOPUP_NATURAL_WONDER_REWARD,Data1=66})
+    local queued={}
+    for i,wonder in ipairs(wonders) do queued[i]=complete(wonder[1]) end
+    ContextPtr.update(1)
+    assert(#shown==0)
+    Controls.Shade:SetHide(true)
+    for i,wonder in ipairs(wonders) do
+        ContextPtr.update(0)
+        checkShown(wonder[1])
+        assert(shown[i]==queued[i] and Controls.WonderQuote.text==wonder[2])
+        -- Both dismissals work on the first frame. A long wait never advances the queue.
+        if i>2 then ContextPtr.update(120);checkShown(wonder[1]) end
+        if i==1 then assert(ContextPtr.input(KeyEvents.KeyDown,Keys.VK_ESCAPE))
+        else Controls.WonderSkip.click() end
+        assert(closed==i and Controls.WonderCurtain:IsHidden() and not image.texture)
+        assert(not CHMWonder.Skip())
+    end
+    -- A new draft interrupts the current card. Only the next card waits behind it.
+    complete(66)
+    complete(80)
+    ContextPtr.update(0)
+    checkShown(66)
+    local previousDraft=Game.ChmGetDraft
+    local hand=draft()
+    hand.round=4
+    Game.ChmGetDraft=function() return hand end
+    Events.ActivePlayerTurnStart()
+    ContextPtr.update(0)
+    assert(not Controls.Shade:IsHidden() and Controls.WonderCurtain:IsHidden() and closed==#wonders+1)
+    Game.ChmGetDraft=previousDraft
+    Controls.Close.click()
+    ContextPtr.update(0)
+    checkShown(80)
+    complete(70)
+    Events.GameplaySetActivePlayer()
+    ContextPtr.update(1)
+    assert(not image.texture and closed==#wonders+2 and #shown==closed,"discard previous player's queue")
+    -- Developer previews cycle once per key press. The normal build ignores the shortcut.
+    for _,id in ipairs({66,80,70,66}) do
+        assert(ContextPtr.input(KeyEvents.KeyUp,0x57)==devMode)
+        ContextPtr.update(0)
+        if devMode then
+            checkShown(id)
+            Controls.WonderSkip.click()
+        end
+        assert(#shown==closed)
+    end
+    Controls.Shade:SetHide(not visible)
+    GameInfo.Buildings=original
+    GetHelpTextForBuilding=nil
+    UI.incTurnTimerSemaphore,UI.decTurnTimerSemaphore=nil,nil
+    print("Civ V Lua: 47 static wonder splashes, stock popup events, dismissal, draft and player changes, and developer previews passed.")
+end
+checkWonderCards()
 local function shutdownDraft()
     ContextPtr.shutdown()
     for _,view in ipairs(groups.CHMCard.items) do

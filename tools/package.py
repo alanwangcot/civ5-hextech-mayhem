@@ -124,7 +124,7 @@ def make_package(args):
         make_gameplay_sql(dest / "CHM_Gameplay.sql", args.game, version)
 
         ui = ROOT / "ui"
-        for required in ["CHMDraft.lua", "CHMDraft.xml", "CHMActions.lua"]:
+        for required in ["CHMDraft.lua", "CHMDraft.xml", "CHMActions.lua", "CHMWonderCompletion.lua"]:
             if not (ui / required).is_file():
                 raise ValueError(f"Missing UI entry {required}")
         panel_fonts = {node.attrib["Font"] for node in ET.parse(ui / "CHMDraft.xml").iter() if "Font" in node.attrib}
@@ -140,11 +140,14 @@ def make_package(args):
         for path in (ROOT / "art/improvements").iterdir():
             if path.suffix.lower() in (".fxsxml", ".gr2", ".dds"):
                 shutil.copy2(path, dest / "Art" / path.name)
-        # Add the draft context without changing the original game popups.
+        # CHMDraft handles the same completion event as WonderPopup. Keep
+        # NaturalWonderPopup and all other stock contexts in place.
         origin = args.game / "Assets/DLC/Expansion2/UI/InGame/InGame.xml"
         original = origin.read_bytes()
-        if original.count(b"</Context>") != 1:
+        wonder = b'<LuaContext FileName="Assets/UI/InGame/Popups/WonderPopup" ID="WonderPopup" Hidden="True"/>'
+        if original.count(b"</Context>") != 1 or original.count(wonder) != 1:
             raise ValueError(f"Unrecognized BNW context XML at {origin}")
+        original = original.replace(wonder, b"")
         child = b'<LuaContext FileName="Assets/DLC/HextechMayhem/UI/CHMDraft" ID="CHMDraft"/>'
         (dest / "UI/InGame.xml").write_bytes(original.replace(b"</Context>", child + b"\n</Context>"))
         shutil.copyfile(origin.with_name("InfoTooltipInclude.lua"), dest / "UI/CHMStockInfoTooltip.lua")

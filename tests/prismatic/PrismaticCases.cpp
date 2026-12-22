@@ -144,7 +144,16 @@ struct CvPlayer {
 static CvPlayer players[3]={{0},{1},{2}};
 static CvPlayer& GET_PLAYER(int p) {return players[p];}
 static int plotDistance(int x,int,int a,int) {return std::abs(x-a);}
+enum { BUTTONPOPUP_WONDER_COMPLETED_ACTIVE_PLAYER=1 };
+struct CvPopupInfo {
+    int building;
+    CvPopupInfo(int kind,int b):building(b) {assert(kind==BUTTONPOPUP_WONDER_COMPLETED_ACTIVE_PLAYER);}
+};
 struct World {
+    std::vector<int> popups;
+    World* GetEngineUserInterface() {return this;}
+    void AddPopup(const CvPopupInfo& popup) {popups.push_back(popup.building);}
+    int getActivePlayer() const {return 0;}
     std::map<std::pair<int,int>,Owned> items;
     bool palace=false;int elapsed=25;
     int getElapsedGameTurns() const {return elapsed;}
@@ -203,11 +212,14 @@ int main() {
 
     Owned& remoteWall=give(1,Border);remoteWall.aux=1;
     grantWall(foreign,remoteWall);
-    assert(!remoteWall.aux && foreign.buildings.GetNumFreeBuilding(10));
+    assert(!remoteWall.aux && foreign.buildings.GetNumFreeBuilding(10) && GC.popups.empty());
     Owned& localWall=give(0,Border);localWall.aux=1;
     grantWall(west,localWall);
     grantWall(west,localWall);
-    assert(!localWall.aux && west.buildings.GetNumFreeBuilding(10));
+    assert(!localWall.aux && west.buildings.GetNumFreeBuilding(10) && GC.popups==std::vector<int>{10});
+    localWall.aux=1; // Granting an already-present free copy cannot replay its card.
+    grantWall(west,localWall);
+    assert(!localWall.aux && GC.popups.size()==1);
 
     Owned& echo=give(0,Pantheon);echo.charges=1;
     Owned& other=give(1,Pantheon);other.charges=1;

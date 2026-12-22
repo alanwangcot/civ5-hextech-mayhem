@@ -53,6 +53,7 @@ local function tr(key, ...)
     return Locale.LookupLanguage(language,key)
 end
 local function ui(key, ...) return tr("TXT_KEY_CHM_UI_"..key, ...) end
+include("CHMWonderCompletion")
 Controls.MapHint:SetText(ui("SELECT_PLOT"))
 Controls.DraftLabel:SetText(tr("TXT_KEY_CHM_DRAFT"))
 Controls.OwnedLabel:SetText(tr("TXT_KEY_CHM_OWNED"))
@@ -1191,7 +1192,8 @@ draw=function()
     Controls.LedgerActive:SetHide(currentTab~="ledger")
     Controls.Subhead:SetText("")
     local build=Game.ChmGetBuildID()
-    Controls.Header:SetToolTipString(build=="0.1.0-alpha59" and "Beta 1.0 ("..build..")" or build)
+    local version=build=="0.1.0-alpha60" and "Beta 1.0.1" or build=="0.1.0-alpha59" and "Beta 1.0"
+    Controls.Header:SetToolTipString(version and version.." ("..build..")" or build)
     local displayed
     if currentTab=="draft" then
         displayed=Game.ChmGetDraft(actor,true)
@@ -1591,7 +1593,12 @@ if developer then
 end
 Events.WorldMouseOver.Add(function(isOver) overWorld=isOver end)
 ContextPtr:SetInputHandler(function(msg,key)
+    if msg==KeyEvents.KeyDown and key==Keys.VK_ESCAPE and CHMWonder.Skip() then return true end
     if (msg==KeyEvents.KeyUp or msg==KeyEvents.KeyDown) and UIManager:GetControl() and UIManager:GetShift() then
+        if developer and key==0x57 then
+            if msg==KeyEvents.KeyUp and not mapCard and Controls.Shade:IsHidden() then CHMWonder.Preview() end
+            return true
+        end
         if developer and key==0x44 then
             if msg==KeyEvents.KeyUp then toggleDeveloper() end
             return true
@@ -1719,5 +1726,6 @@ ContextPtr:SetUpdate(function(delta)
     if dev.pendingEmpty or dev.filterClicked then dev.finishEdit() end
     if next(popups) then popups={} end
     stepDraftLocks(delta)
+    CHMWonder.Update(loadScreenClosed and not mapCard and Controls.Shade:IsHidden())
 end)
 onDirty()

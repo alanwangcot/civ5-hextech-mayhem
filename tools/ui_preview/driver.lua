@@ -2,7 +2,8 @@
 -- tools/ui_preview/run.py sets the environment and runs this with Lua 5.1 from the repo root:
 --   CHM_UI_TEST_TEXT     folder with the generated CHM_English.lua / CHM_TraditionalChinese.lua
 --   CHM_UI_TEST_LANG     EN_US or ZH_HANT_HK
---   CHM_PREVIEW          draft-0 | draft-1 | draft-2 | reading-2 | owned | ledger | targets | map
+--   CHM_PREVIEW          draft-0 | draft-1 | draft-2 | reading-2 | owned | ledger | targets | map | wonder-PYRAMID
+--   CHM_PREVIEW_WONDER   installed wonder data for the selected screen and language
 --   CHM_PREVIEW_OUT      JSON output path
 --   CHM_PREVIEW_METRICS  metrics.lua with the game's Tw Cen MT glyph advances
 local scenario=os.getenv("CHM_PREVIEW") or "draft-2"
@@ -129,6 +130,7 @@ function Control:SetTextureOffsetVal(x,y) self.state.texX,self.state.texY=x,y en
 function Control:SetSizeY(v) self.state.sizeY=v end
 function Control:SetSizeX(v) self.state.sizeX=v end
 function Control:SetSizeVal(x,y) self.state.sizeX,self.state.sizeY=x,y end
+function Control:GetSizeVal() return self:GetSizeX(),self:GetSizeY() end
 function Control:SetOffsetY(v) self.state.offsetY=v end
 function Control:SetOffsetX(v) self.state.offsetX=v end
 function Control:SetOffsetVal(x,y) self.state.offsetX,self.state.offsetY=x,y end
@@ -254,6 +256,8 @@ local function event()
 end
 local function events() return setmetatable({},{__index=function(t,k) local v=event();t[k]=v;return v end}) end
 Events=events();GameEvents=events();LuaEvents=events()
+ButtonPopupTypes={BUTTONPOPUP_WONDER_COMPLETED_ACTIVE_PLAYER=37}
+Events.SerialEventGameMessagePopupProcessed.CallImmediate=function() end
 local sounds={}
 Events.AudioPlay2DSound.Add(function(sound) sounds[#sounds+1]=sound end)
 Mouse={eLClick=1};Keys={VK_ESCAPE=27,H=72};KeyEvents={KeyDown=1,KeyUp=3};MouseEvents={LButtonDown=1,LButtonUp=2}
@@ -261,7 +265,7 @@ UIManager={GetControl=function() return false end,GetShift=function() return fal
 function IconHookup() return true end
 function CivIconHookup(id,_,crest) crest.state.crest=id end
 function include(name)
-    if name=="CHMActions" or name=="CHMPoolSGActions" then dofile("ui/"..name..".lua") end
+    if name=="CHMActions" or name=="CHMPoolSGActions" or name=="CHMWonderCompletion" then dofile("ui/"..name..".lua") end
     if name:sub(1,4)=="CHM_" then dofile(assert(os.getenv("CHM_UI_TEST_TEXT")).."/"..name..".lua") end
 end
 function Vector2(x,y) return {x=x,y=y} end
@@ -378,6 +382,22 @@ Game={GetGameSpeedType=function() return 2 end,GetActivePlayer=function() return
 ---------------------------------------------------------------- run the scenario
 dofile("ui/CHMDraft.lua")
 Events.LoadScreenClose()
+if scenario:find("^wonder%-") then
+    local title,quote,help,splash,index,atlas,columns,close,w,h=dofile(assert(os.getenv("CHM_PREVIEW_WONDER")))
+    words.TXT_KEY_CLOSE={close,close}
+    GameInfo.Buildings[1]={Type="BUILDING_"..scenario:sub(8),Description=title,Quote=quote,Help=help,
+                           WonderSplashImage=splash,PortraitIndex=index,IconAtlas=atlas}
+    Controls.WonderArt:SetSizeVal(w,h)
+    function IconHookup(i,size,name,control)
+        control:SetTexture(name)
+        control:SetTextureOffsetVal(i%columns*size,math.floor(i/columns)*size)
+    end
+    Events.SerialEventGameMessagePopup({Type=ButtonPopupTypes.BUTTONPOPUP_WONDER_COMPLETED_ACTIVE_PLAYER,Data1=1})
+    ContextPtr.update(0)
+    assert(not Controls.WonderCurtain:IsHidden() and Controls.WonderArt.state.texture==splash)
+    assert(Controls.WonderSkipLabel:GetText()==close)
+    assert(Controls.WonderQuote:GetSizeY()<=96,"Wonder quote overflow: "..scenario)
+end
 if scenario:find("draft") and ContextPtr.update then ContextPtr.update(0);ContextPtr.update(3) end
 if scenario:find("reading") and ContextPtr.update then ContextPtr.update(0);ContextPtr.update(0.6) end
 if Game.ChmIsDeveloper() then
