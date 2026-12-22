@@ -125,6 +125,7 @@ CONDITIONS = {
     "P46": [RELIGION],
     "P53": [("須已結識城邦", "Requires a met city-state")],
     "P55": [COAST],
+    "P56": [("英格蘭不會抽到", "Not offered to England")],
     "P58": [("須有生效中的研究協定，或已與某文明滿足簽訂研究協定的條件",
              "Requires an active Research Agreement, or a civilization you meet the conditions to sign one with")],
     "P60": [("須有城市已建成水力、太陽能或核能發電廠", "Requires a city with a Hydro, Solar or Nuclear Plant")],

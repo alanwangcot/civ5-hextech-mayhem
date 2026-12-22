@@ -50,8 +50,6 @@ namespace ChmHeritage
         if(card==Hanse && GC.getGame().GetNumMinorCivsEver()==0) return false;
         if(card==Bowman && tech(p,"TECH_CONSTRUCTION")) return false;
         const CvCivilizationInfo& civ=p.getCivilizationInfo();
-        // England still gets the free unit and retains its Longbowman.
-        if(card==Bolts) return civ.getCivilizationUnits(type("UNITCLASS_CROSSBOWMAN"))!=type("UNIT_CHINESE_CHUKONU");
         for(const Swap* s=swaps();s->card;++s)
             if(s->card==card && (s->unit ? civ.getCivilizationUnits(s->cls) :
                      civ.getCivilizationBuildings(s->cls))!=s->ordinary) return false;

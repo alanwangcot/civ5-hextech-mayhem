@@ -503,7 +503,7 @@
       <Text>Rain of Bolts</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P56_HELP">
-      <Text>After Machinery, gain 1 free Chu-Ko-Nu. Chu-Ko-Nus replace standard Crossbowmen for training, purchases and upgrades. England keeps its Longbowmen. Unavailable to China.</Text>
+      <Text>After Machinery, gain 1 free Chu-Ko-Nu. Chu-Ko-Nus replace standard Crossbowmen for training, purchases and upgrades. Unavailable to China and England.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P57_NAME">
       <Text>Red Ball Express</Text>
@@ -1033,7 +1033,7 @@
       <Text>萬箭齊發</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P56_HELP">
-      <Text>研發機械後，免費獲得 1 支諸葛弩兵。訓練、購買或升級至普通弩兵時，改為獲得諸葛弩兵。英格蘭仍保留長弓兵。中國不會抽到此海克斯。</Text>
+      <Text>研發機械後，免費獲得 1 支諸葛弩兵。訓練、購買或升級至普通弩兵時，改為獲得諸葛弩兵。中國與英格蘭不會抽到此海克斯。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P57_NAME">
       <Text>後勤才是本體</Text>

@@ -217,7 +217,8 @@ function detail(id, opening=false){
   view.open=id;const r=records.get(id)||emptyRecord(id), d=getDraft(id), chosen=effectiveTier(c), stage=view.stage;
   const isProposal=Boolean(r.proposal);
   const tags=isProposal?[]:[t("turns")+" "+c.turns.map(actualTurn).join(" / "),...c.requires.map(k=>t("requires")+" "+t(k))];
-  if(c.native)tags.push(t("except")+" · "+(civNames[c.native]?.[lang==="zh"?1:0]||c.native));
+  const excluded=c.id==="P56"?[c.native,"ENGLAND"]:[c.native];
+  for(const civ of excluded)if(civ)tags.push(t("except")+" · "+(civNames[civ]?.[lang==="zh"?1:0]||civ));
   if(c.onlyCiv)tags.push(exclusiveLabel(c));
   if(gateNames[c.gate])tags.push(gateNames[c.gate][lang==="zh"?1:0]);
   const left='<section class="detailside"><div class="section-title"><h3>'+t(isProposal?"proposed":"effect")+'</h3></div>'+

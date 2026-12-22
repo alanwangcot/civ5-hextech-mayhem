@@ -134,7 +134,7 @@ static void rainOfBolts() {
     auto upgrade=[cls](const CvPlayer& owner) {return ReplaceUnit(owner,owner.info.getCivilizationUnits(cls));};
     auto& grants=ChmEffects::grants;
     p.info.units[cls]=crossbow;england.info.units[cls]=longbow;china.info.units[cls]=chu;
-    assert(!Eligible(china,Bolts) && Eligible(england,Bolts));
+    assert(Eligible(p,Bolts) && !Eligible(china,Bolts) && !Eligible(england,Bolts));
     auto& city=p.cities.front();
     city.orders={{ORDER_TRAIN,crossbow},{ORDER_TRAIN,type("UNIT_ARCHER")}};
     city.progress[crossbow]=1945;city.time[crossbow]=3;
@@ -150,11 +150,9 @@ static void rainOfBolts() {
     assert(grants[0].unit==chu && grants[0].promotion==-1 && !grants[0].experience);
     auto& london=england.cities.front();
     london.orders={{ORDER_TRAIN,longbow}};london.progress[longbow]=907;
-    england.techs.insert(machinery);choose(england,Bolts);
-    assert(grants.size()==2 && grants[1].player==1 && grants[1].unit==chu && grants[1].promotion==-1 && !grants[1].experience);
+    england.techs.insert(machinery);Tech(england.team,machinery);Turn(england);
+    assert(!Eligible(england,Bolts) && grants.size()==1);
     assert(upgrade(england)==longbow && london.orders[0].iData1==longbow && london.progress[longbow]==907);
-    revoke(england,Bolts);
-    assert(upgrade(england)==longbow && london.orders[0].iData1==longbow);
 
     // Saved production and a blocked pair from the former version. A holder
     // who already collected the reward must not receive it a second time.
@@ -168,6 +166,8 @@ static void rainOfBolts() {
     assert(grants.empty());
     revoke(p,Bolts);
     assert(upgrade(p)==crossbow && city.orders[0].iData1==crossbow && city.progress[crossbow]==1981);
+    choose(p,Bolts);
+    assert(grants.size()==1 && grants[0].player==0 && grants[0].unit==chu && grants[0].promotion==-1 && !grants[0].experience);
 }
 
 int main() {
