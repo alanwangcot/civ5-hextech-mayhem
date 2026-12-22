@@ -70,7 +70,7 @@ def check(stock):
     # New IDs stay clear of every legacy tier swap, including G144 (ID 14).
     for prefix,first,base,masks in (
         ("S",132,200,[7,7,7]),
-        ("G",145,400,[31,7,124,112,240,248,255,255,255,255,30,224,255,255,63]),
+        ("G",145,400,[31,7,124,112,240,248,255,255,255,255,30,240,255,255,63]),
         ("P",144,600,[1,7,255,255,56,120,124,7,248,252,255]),
     ):
         for number,mask in enumerate(masks,first):
