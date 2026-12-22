@@ -23,7 +23,7 @@
   ],
   "dev": [
     {
-      "id": "0.1.0-build33-dev", "version": "Dev 33", "date": "2026-12-22",
+      "id": "0.1.0-build34-dev", "version": "Dev 34", "date": "2026-12-22",
       "title": ["戰鬥預覽、單位贈送與海克斯平衡調整", "Combat previews, unit gifts and augment balance"],
       "sections": ["combatSources", "unitGifts", "draftChanges", "terrainChanges", "citySources", "cultureRewards", "launcherWiki", "devWonderCards"]
     },
