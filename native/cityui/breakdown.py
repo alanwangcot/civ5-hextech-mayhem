@@ -21,11 +21,16 @@ def apply(edit):
          '\n    RegisterMethod(L, ChmCityYields::LoadEuiTooltip, "ChmLoadEuiTooltip");'
          '\n    RegisterMethod(L, ChmCityYields::LoadTechHelp, "ChmLoadTechHelp");')
 
+    edit(lua, '#include "CvLuaCity.h"', '#include "CvLuaCity.h"\n#include "../poolciv/ChmPoolCiv.h"'
+         '\n#include "../poolsg/ChmPoolSG.h"\n#include "../poolp/CHMPoolP.h"\n#include "../prismatic/CHMPrismatic.h"')
+
+    # Like a worked tile, the Palace is already itemized in both readings.
+    # Counting it in the residual Hextech line as well would duplicate the grant.
     enabled = "ChmCityYields::Include()"
 
     def bonuses(source):
         functions = (
-            "CityYield|cityYield|PalaceCulture|FriendshipYield100|WorldWonderProduction|"
+            "CityYield|cityYield|FriendshipYield100|WorldWonderProduction|"
             "DrillModifier|BuildingProductionModifier|SignalProduction|unitProduction|buildingProduction|"
             "BuildModifier|ProductionModifier|Factory|RiverProduction|SoloCapitalModifier|CityModifier|yieldModifier"
         )
@@ -93,10 +98,10 @@ def apply(edit):
     edit.within(lua, signature, "CvString toolTip;",
                 "ChmCityYields::Exclude withoutCards(lua_toboolean(L, 3) != 0);\n\tCvString toolTip;")
     edit(lua, "\tMethod(GetYieldModifierTooltip);",
-         "\tMethod(GetYieldModifierTooltip);\n\tMethod(ChmGetYieldBreakdown);")
+         "\tMethod(GetYieldModifierTooltip);\n\tMethod(ChmGetYieldBreakdown);\n\tMethod(ChmGetPalaceBonuses);")
     header = "Lua/CvLuaCity.h"
     edit(header, "static int lGetYieldModifierTooltip(lua_State* L);",
-         "static int lGetYieldModifierTooltip(lua_State* L);\n\tstatic int lChmGetYieldBreakdown(lua_State* L);")
+         "static int lGetYieldModifierTooltip(lua_State* L);\n\tstatic int lChmGetYieldBreakdown(lua_State* L);\n\tstatic int lChmGetPalaceBonuses(lua_State* L);")
     edit(lua, signature, """namespace
 {
     int CityOutput100(CvCity& city, int yield)
@@ -111,6 +116,31 @@ def apply(edit):
         default: return city.getYieldRateTimes100((YieldTypes)yield, false);
         }
     }
+}
+
+int CvLuaCity::lChmGetPalaceBonuses(lua_State* L)
+{
+    CvCity* city = GetInstance(L);
+    if (city->getOwner() != GC.getGame().getActivePlayer() || !ChmEffects::HasPalace(*city))
+        return 0;
+
+    lua_createtable(L, NUM_YIELD_TYPES, 0);
+    lua_createtable(L, NUM_YIELD_TYPES, 0);
+    for (int y = 0; y < NUM_YIELD_TYPES; ++y)
+    {
+        lua_pushinteger(L, ChmEffects::PalaceYield(*city, y));
+        lua_rawseti(L, -3, y);
+        // P62 is paid after modifiers. Faith uses the whole-number BNW getter.
+        int friends = ChmPoolCiv::FriendshipYield100(*city, y);
+        lua_pushinteger(L, y == YIELD_FAITH ? friends / 100 * 100 : friends);
+        lua_rawseti(L, -2, y);
+    }
+    lua_pushinteger(L, ChmPoolSG::Tourism(*city) + ChmPrismatic::PalaceTourism(*city));
+    lua_pushinteger(L, ChmPoolP::PalaceHappiness(*city));
+    int specialist = -1;
+    lua_pushinteger(L, ChmPoolSG::PalaceGreatPersonPoints(*city, specialist));
+    lua_pushinteger(L, specialist);
+    return 6;
 }
 
 int CvLuaCity::lChmGetYieldBreakdown(lua_State* L)

@@ -8,6 +8,7 @@ function include(name)
     if name == "CHMStockInfoTooltip" then
         dofile(dlc .. "Expansion2/UI/InGame/InfoTooltipInclude.lua")
     elseif name == "CHMCityYieldTooltips" then
+        GetHelpTextForBuilding = function() return "Base building" end
         dofile("ui/CHMCityYieldTooltips.lua")
     end
 end
@@ -123,4 +124,34 @@ city.ChmGetYieldBreakdown = function() return 0, 9, 13 end
 assert(not GetScienceTooltip(city):find(label, 1, true))
 city.ChmGetYieldBreakdown = function() return -150, 9, 13 end
 assert(GetScienceTooltip(city):find("-1.5 [ICON_RESEARCH]", 1, true))
-print("City yield tooltips passed (" .. (eui and "EUI" or "stock") .. ", " .. language .. ")")
+
+-- Keep the stock or EUI city yield functions above. Isolate the Palace suffix
+-- from both interfaces' unrelated building costs and Civilopedia lookups.
+GameInfo.Buildings = {[1]={BuildingClass="BUILDINGCLASS_PALACE"},[2]={BuildingClass="BUILDINGCLASS_MONUMENT"}}
+GameInfoTypes = {BUILDING_CHM_PALACE_SCIENCE = 3}
+local function palaceTip(id, selected)
+    return GetHelpTextForBuilding(id, false, false, false, selected)
+end
+local base = {[0]=2,3,0,1,1,0}
+local friends = {[0]=0,0,0,155,0,0}
+GameInfo.Specialists = {[4]={GreatPeopleUnitClass="UNITCLASS_SCIENTIST"}}
+GameInfo.UnitClasses = {UNITCLASS_SCIENTIST={Description="TXT_KEY_UNIT_GREAT_SCIENTIST"}}
+city.ChmGetPalaceBonuses = function() return base, friends, 3, 4, 3, 4 end
+city.GetNumSpecialistsAllowedByBuilding = function(_, id) return id==1 and 1 or 2 end
+city.GetNumBuilding = number(1)
+assert(palaceTip(2, city) == "Base building" and palaceTip(1) == "Base building")
+local palace = palaceTip(1, city)
+local chinese = language == "ZH_HANT_HK"
+for _, part in ipairs({"+2 [ICON_FOOD]","+3 [ICON_PRODUCTION]","+1.55 [ICON_RESEARCH]",
+        "+3 TXT_KEY_UNIT_GREAT_SCIENTIST", "+3 [ICON_TOURISM]", "+4 [ICON_HAPPINESS_1]", chinese and "友邦提供" or "From friends",
+        chinese and "宮殿科學家席位合計  3" or "Total Palace Scientist slots  3"}) do
+    assert(palace:find(part,1,true), palace)
+end
+assert(not palace:find("[ICON_GOLD]",1,true))
+city.ChmGetPalaceBonuses = function() end
+assert(palaceTip(1, city) == "Base building")
+local none = {[0]=0,0,0,0,0,0}
+city.ChmGetPalaceBonuses = function() return none, none, 0, 0, 0, -1 end
+city.GetNumSpecialistsAllowedByBuilding = zero
+assert(palaceTip(1, city) == "Base building")
+print("City and Palace yield tooltips passed (" .. (eui and "EUI" or "stock") .. ", " .. language .. ")")
