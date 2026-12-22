@@ -8,9 +8,6 @@ import re
 import sqlite3
 import zipfile
 
-from PIL import Image
-
-
 CATALOG = "CHM_Encyclopedia.json"
 ICONS = "CHM_EncyclopediaIcons.png"
 NOTES = "CHM_PatchNotes.json"
@@ -47,6 +44,7 @@ CIVS = {
 COAST = ("須有沿海城市", "Requires a coastal city")
 RELIGION = ("須啟用宗教", "Requires religion")
 ESPIONAGE = ("須啟用間諜", "Requires espionage")
+NO_HIGHLANDS = ("高地地圖（含戰略平衡版）不會抽到", "Not offered on Highlands or Highlands (Strategic Balance)")
 # Card-specific draft checks from the native Eligible functions, as players see them.
 # Rounds, civilizations and the barbarian, city-state and nuclear rules come from the card data.
 RENAISSANCE = ("至少有一位玩家進入文藝復興時代", "At least one player must have reached the Renaissance")
@@ -79,6 +77,7 @@ CONDITIONS = {
     "S118": [ESPIONAGE, ("須有存活的間諜", "Requires a living Spy")],
     "S123": [RELIGION, ("須已建立萬神殿", "Requires a Pantheon")],
     "G32": [("城市或初始開拓者 3 格內須有無森林的凍土", "Requires non-forested Tundra within three tiles of a city or your starting Settler")],
+    "G33": [NO_HIGHLANDS],
     "G45": [RELIGION, ("首都須有主流宗教，且有空間放置傳教士", "Requires a majority religion in the capital and room to place a Missionary")],
     "G48": [("須有收藏文物的博物館", "Requires a Museum containing an Artifact")],
     "G60": [("任一己方市中心 10 格內須有雪地或凍土", "Requires Snow or Tundra within 10 tiles of one of your City Centers")],
@@ -109,6 +108,7 @@ CONDITIONS = {
     "G137": [("須已發現一處無人佔有或屬於你的自然奇觀", "Requires a natural wonder you have found that is unclaimed or yours")],
     "P04": [("擁有佩特拉時不會抽到", "Not offered if you own Petra"),
             ("城市或初始開拓者 3 格內須有至少 3 格非氾濫平原的沙漠", "Requires at least three Desert tiles without Flood Plains within three tiles of a city or your starting Settler")],
+    "P13": [NO_HIGHLANDS],
     "P31": [COAST],
     "P32": [("擁有長城時不會抽到", "Not offered if you own the Great Wall")],
     "P34": [COAST],
@@ -126,7 +126,8 @@ CONDITIONS = {
     "P53": [("須已結識城邦", "Requires a met city-state")],
     "P55": [COAST],
     "P56": [("英格蘭不會抽到", "Not offered to England")],
-    "P58": [("須有生效中的研究協定，或已與某文明滿足簽訂研究協定的條件",
+    "P58": [("須啟用科研", "Requires science"),
+            ("須有生效中的研究協定，或已與某文明滿足簽訂研究協定的條件",
              "Requires an active Research Agreement, or a civilization you meet the conditions to sign one with")],
     "P60": [("須有城市已建成水力、太陽能或核能發電廠", "Requires a city with a Hydro, Solar or Nuclear Plant")],
 }
@@ -183,6 +184,8 @@ def card_limits(card_id, code, native_civ, only_civs):
 
 def icon_atlas(references, read):
     """Pack shared thumbnails from the exact tiles the in-game card panel uses."""
+    from PIL import Image
+
     sheets = {}
     rows = (len(references) + ICON_COLUMNS - 1) // ICON_COLUMNS
     atlas = Image.new("RGBA", (ICON_COLUMNS * ICON_SIZE, rows * ICON_SIZE))

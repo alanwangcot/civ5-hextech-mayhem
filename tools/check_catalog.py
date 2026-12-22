@@ -33,6 +33,22 @@ def check_unit_icons(db):
                 assert abs(max(x1-x0, y1-y0) - expected) <= 1, filename
 
 
+def check_launcher_limits(db):
+    card_limits = runpy.run_path(str(ROOT / "tools/launcher_catalog.py"))["card_limits"]
+    highlands = [("高地", "Highlands"), ("戰略平衡", "Strategic Balance")]
+    required = {
+        "G33": highlands,
+        "P13": [("印加", "Inca"), *highlands],
+        "P56": [("中國", "China"), ("英格蘭", "England")],
+        "P58": [("科研", "science"), ("研究協定", "Research Agreement")],
+    }
+    for code, terms in required.items():
+        row = db.execute("SELECT CardID, Code, NativeCiv FROM CHM_Augments WHERE Code=?", (code,)).fetchone()
+        limits = card_limits(*row, {})
+        for zh, en in terms:
+            assert any(zh in limit["text"] and en in limit["english"] for limit in limits), (code, zh, en)
+
+
 def check(stock):
     db = sqlite3.connect(":memory:")
     db.execute("PRAGMA foreign_keys = ON")
@@ -46,6 +62,7 @@ def check(stock):
         if locale not in ("Language_ZH_HANT_HK", "Language_en_US"):
             assert translations == english, f"{locale} has diverged from the English fallback"
     db.executescript((ROOT / "gameplay/CHM_YPools.sql").read_text(encoding="utf-8"))
+    check_launcher_limits(db)
     cards = db.execute("SELECT * FROM CHM_Augments ORDER BY CardID").fetchall()
     db.executescript((ROOT/"gameplay/CHM_ZRoundValues.sql").read_text(encoding="utf-8"))
     dictionary=runpy.run_path(str(ROOT/"tools/round_text.py"))["dictionaries"]
