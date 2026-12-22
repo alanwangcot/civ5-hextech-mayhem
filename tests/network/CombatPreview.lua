@@ -1,14 +1,47 @@
--- Run the packaged BNW script with the stock or EUI instance manager.
+-- Exercise the packaged BNW script with reused combat rows.
 local game = assert(os.getenv("CHM_UI_TEST_GAME"))
 local generated = assert(os.getenv("CHM_UI_TEST_TEXT"))
 local eui = os.getenv("CHM_UI_TEST_EUI")
 local lang = assert(os.getenv("CHM_UI_TEST_LANG"))
 local zh = lang == "ZH_HANT_HK"
+local manager = eui and "EUI" or "stock"
+
+-- The release runner has EnemyUnitPanel.lua but no stock InstanceManager.lua.
+-- Reuse the same rows without clearing their text so stale labels fail the test.
+local function rowPool(_, key, root, parent)
+    local rows, used = {}, 0
+    return {
+        ResetInstances=function()
+            for i=1,used do rows[i][root]:SetHide(true) end
+            used=0
+        end,
+        GetInstance=function()
+            used=used+1
+            if not rows[used] then
+                rows[used]={}
+                ContextPtr:BuildInstanceForControl(key, rows[used], parent)
+            end
+            rows[used][root]:SetHide(false)
+            return rows[used]
+        end
+    }
+end
+
 function include(name)
     if name == "CHMCombatNames" then dofile(generated .. "/" .. name .. ".lua")
     elseif name == "CHMCombatPreview" then dofile("ui/CHMCombatPreview.lua")
     elseif name ~= "IconSupport" then
-        dofile((eui and eui .. "/zEUI/" or game .. "/Assets/UI/") .. name .. ".lua")
+        local path=(eui and eui .. "/zEUI/" or game .. "/Assets/UI/") .. name .. ".lua"
+        if name=="InstanceManager" and not eui then
+            local file=io.open(path,"r")
+            if not file then
+                manager="pooled test rows"
+                InstanceManager={new=rowPool}
+                return
+            end
+            file:close()
+        end
+        dofile(path)
     end
 end
 
@@ -192,4 +225,4 @@ UpdateCombatOddsUnitVsUnit(attacker,defender)
 assert(outgoing==60 and incoming==9 and find(theirs,CHMCombatNames[519]):find("+20[ENDCOLOR]",1,true))
 UpdateCombatOddsUnitVsCity(attacker,city)
 assert(outgoing==60 and incoming==0)
-print("BNW combat modifiers and damage previews passed (" .. (eui and "EUI" or "stock") .. ", " .. lang .. ")")
+print("BNW combat modifiers and damage previews passed (" .. manager .. ", " .. lang .. ")")
