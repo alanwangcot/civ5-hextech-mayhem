@@ -424,17 +424,16 @@ namespace ChmCities
             giveLibrary(p,*c,city);
     }
 
-    int CityYield(const CvCity& city,int y)
+    int PalaceYield(const CvCity& city,int y)
     {
         CvPlayer& p=GET_PLAYER(city.getOwner());
         int result=0;
-        if(city.isCapital())
-        {
-            Owned* c=get(p,Light); if(c && y==YIELD_FAITH) result+=val(*c,"CapitalFaith");
-            c=get(p,Growth); if(c && y==YIELD_FOOD) result+=val(*c,"Food");
-        }
-        Owned* c=get(p,Books);
-        if(c && city.isCapital() && (y==YIELD_SCIENCE || y==YIELD_CULTURE))
+        Owned* c=get(p,Light);
+        if(c && y==YIELD_FAITH) result+=val(*c,"CapitalFaith");
+        c=get(p,Growth);
+        if(c && y==YIELD_FOOD) result+=val(*c,"Food");
+        c=get(p,Books);
+        if(c && (y==YIELD_SCIENCE || y==YIELD_CULTURE))
         {
             BuildingTypes type=building(p,y==YIELD_SCIENCE ? "BUILDINGCLASS_LIBRARY" : "BUILDINGCLASS_AMPHITHEATER");
             result+=val(*c,y==YIELD_SCIENCE ? "Science" : "Culture");
@@ -445,7 +444,14 @@ namespace ChmCities
             }
             if(hasBuilding) result+=val(*c,"BuildingBonus");
         }
-        c=get(p,Clinic);
+        return result;
+    }
+
+    int CityYield(const CvCity& city,int y)
+    {
+        CvPlayer& p=GET_PLAYER(city.getOwner());
+        int result=0;
+        Owned* c=get(p,Clinic);
         if(c && c->target==city.GetID() && (y==YIELD_FOOD || y==YIELD_PRODUCTION || y==YIELD_CULTURE))
             result+=val(*c,y==YIELD_FOOD ? "Food" : y==YIELD_PRODUCTION ? "Production" : "Culture");
         c=get(p,Basics);

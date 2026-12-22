@@ -60,6 +60,8 @@ struct CvCity {
     bool CanBuyPlot(int,int,bool)const{return canBuy;}int GetBuyPlotCost(int,int)const{return price;}
     const CvCity* GetCityBuildings()const{return this;}int building=-1;int GetNumBuilding(int b)const{return building==b;}
     int featureProduction=0;int getX()const{return at.x;}int getY()const{return at.y;}void changeFeatureProduction(int n){featureProduction+=n;}
+    int scientists=0;
+    const CvCity* GetCityCitizens()const{return this;}int GetNumSpecialistsInBuilding(int)const{return scientists;}
     std::map<int,int> greatPeople;CvCity* GetCityCitizens(){return this;}void ChangeSpecialistGreatPersonProgressTimes100(int s,int n){greatPeople[s]+=n;}
     bool observatoryAnywhere=false;int reassigned=0;
     bool isValidBuildingLocation(int)const;
@@ -80,7 +82,9 @@ struct CvPlayerEspionage {int spies=0;int GetNumSpies()const{return spies;}void 
 struct CvPlayerTraits {int extraSpies=0;int GetExtraSpies()const{return extraSpies;}};
 struct CvPlayer {int id=0,culture=0,gold=0,sc=0,faith=0;bool alive=true;std::vector<CvCity*> cities;
     int era=0;int GetCurrentEra()const{return era;}int getNumCities()const{return int(cities.size());}
-    int opened=0;
+    int opened=0,research=NO_TECH,exports=0;
+    const CvPlayer* GetPlayerTechs()const{return this;}int GetCurrentResearch()const{return research;}
+    int getResourceExport(int r)const{return r==SILK?exports:0;}
     std::vector<CvUnit*> units;
     CvUnit* firstUnit(int* it){*it=0;return nextUnit(it);}CvUnit* nextUnit(int* it){return *it<(int)units.size()?units[(*it)++]:nullptr;}CvUnit* getUnit(int){return nullptr;}
     CvCity* getCity(int i){for(auto* c:cities)if(c->id==i)return c;return nullptr;}
@@ -136,7 +140,10 @@ int plotDistance(int x1,int y1,int x2,int y2){return std::max(abs(x1-x2),abs(y1-
 std::vector<std::pair<int,int>> known;
 struct CvTeamTechs {int id;bool HasTech(int t)const{return std::find(known.begin(),known.end(),std::make_pair(id,t))!=known.end();}};
 const int MAX_CIV_TEAMS=6;std::vector<std::pair<int,int>> embassies;
+bool atWar=false;
 struct CvTeam {CvTeamTechs techs;const CvTeamTechs* GetTeamTechs()const{return &techs;}bool isMinorCiv()const{return techs.id>=MAX_MAJOR_CIVS;}bool isAlive()const{return true;}
+    bool isAtWar(int team)const{return atWar && team!=techs.id;}
+    bool isHasMet(int t)const{return t!=techs.id;}bool IsAllowsOpenBordersToTeam(int)const{return false;}
     bool HasEmbassyAtTeam(int t)const{return std::find(embassies.begin(),embassies.end(),std::make_pair(techs.id,t))!=embassies.end();}};
 CvTeam GET_TEAM(int t){return CvTeam{{t}};}
 // BNW's rows: Forest 400 time and 20 Production, Jungle 700, Marsh 600. A Farm clears all three.
@@ -175,6 +182,7 @@ struct Globals {
     CvPlot* plotByIndex(int i){return i>=0 && i<numPlots()?plotByIndexUnchecked(i):nullptr;}
     CvBuildInfo build;CvBuildInfo* getBuildInfo(int b){build.id=b;return &build;}int getNumBuildInfos()const{return PASTURE_BUILD+1;}
     CvImprovementEntry improvement;CvImprovementEntry* getImprovementInfo(int i){improvement.id=i;return &improvement;}
+    int getNumResourceInfos()const{return SILK+1;}
     CvResourceInfo resourceInfo;CvResourceInfo* getResourceInfo(int r){resourceInfo.id=r;return &resourceInfo;}
     Globals& getGameSpeedInfo(){return *this;}int getFeatureProductionPercent()const{return 67;}   // Quick
     int getDIFFERENT_TEAM_FEATURE_PRODUCTION_PERCENT()const{return 67;}
@@ -205,8 +213,9 @@ bool CvCity::isValidBuildingLocation(int)const{
     return observatoryAnywhere;
 }
 int withdrawCost(const CvUnit&){return 0;}CvPlot* retreat(CvPlayer&,CvUnit&){return nullptr;}
-bool markable(CvPlayer&,int){return false;}void OnCapital(CvPlayer&){}int branches(CvPlayer& p){return p.opened;}
+bool markable(CvPlayer&,int){return false;}void OnCapital(CvPlayer&){}int branches(const CvPlayer& p){return p.opened;}
 void TileSight(CvPlot&,int,bool){}void updateContacts(CvPlayer&){}void SpyArrived(CvPlayer&){}
+namespace ChmEffects{bool HasPalace(const CvCity& c){return c.isCapital();}}
 namespace ChmEffects{void QueueClass(CvPlayer&,const char*){}}
 int amount(int n){return n;}void cash(CvPlayer& p,int n){p.gold+=n;}void science(CvPlayer& p,int n){p.sc+=n;}
 namespace ChmCities{void GrantProduction(CvCity& c,int n){c.production+=n;}}
@@ -301,6 +310,25 @@ void silverCulture() {
     Trained(city,&veteran);Trained(city,&veteran);Trained(city,&recruit);
     assert(p.culture==30);
     assert(grant(News)==10);
+    p.cities={&city};city.capital=true;
+    // S108 requires a capital Monument. S101 counts distinct exported luxuries.
+    assert(!PalaceYield(city,YIELD_GOLD));
+    city.building=7;p.exports=2;
+    assert(PalaceYield(city,YIELD_GOLD)==4 && PalaceYield(city,YIELD_CULTURE)==1);
+    cards[{0,Table}];cards[{0,Home}];cards[{0,Relocate}];cards[{0,PalaceScientist}];
+    assert(PalaceYield(city,YIELD_CULTURE)==5 && PalaceYield(city,YIELD_FOOD)==2);
+    city.scientists=2;city.pop=20;atWar=true;
+    assert(PalaceYield(city,YIELD_PRODUCTION)==4 && PalaceYield(city,YIELD_CULTURE)==3 && PalaceYield(city,YIELD_FOOD)==7);
+    atWar=false;
+    cards[{0,CatchUp}];p.research=42;known.push_back({1,42});
+    assert(PalaceYield(city,YIELD_SCIENCE)==2);
+    known.pop_back();
+    cards[{0,Masters}].target=1;
+    EndTurn(p);
+    assert(city.greatPeople[type("SPECIALIST_SCIENTIST")]==300);
+    cards[{0,Masters}].target=3;
+    EndTurn(p);
+    assert(city.greatPeople[type("SPECIALIST_MERCHANT")]==300 && city.greatPeople[type("SPECIALIST_SCIENTIST")]==300);
     cards.clear();p=CvPlayer();
 }
 void run(){

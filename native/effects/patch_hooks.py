@@ -50,8 +50,12 @@ def apply(edit):
     anchor = "void CvPlayer::doTurn()\n{"
     edit("CvPlayer.cpp", anchor, anchor + "\n\tChmEffects::OnTurnStart(*this);")
 
-    anchor = "return m_iJONSCulturePerTurnFromBuildings;"
-    edit("CvCity.cpp", anchor, "return m_iJONSCulturePerTurnFromBuildings + ChmEffects::PalaceCulture(*this);")
+    # Report Palace grants through BNW's actual building totals. Culture and
+    # Faith have dedicated getters and do not pass through the normal four.
+    for field, y in (("m_iJONSCulturePerTurnFromBuildings", "YIELD_CULTURE"),
+                     ("m_iFaithPerTurnFromBuildings", "YIELD_FAITH"),
+                     ("m_aiBaseYieldRateFromBuildings[eIndex]", "eIndex")):
+        edit("CvCity.cpp", f"return {field};", f"return {field} + ChmEffects::PalaceYield(*this,{y});")
     anchor = "iTempMod = GetWonderProductionModifier();"
     edit("CvCity.cpp", anchor, anchor +
          "\n\t\tif (::isWorldWonderClass(kBuildingClassInfo))"

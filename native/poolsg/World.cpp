@@ -18,7 +18,7 @@ namespace ChmPoolSG
         return false;
     }
     int Tourism(const CvCity& c) {
-        if(!c.isCapital() || !Has(c.getOwner(),Tourist))return 0;
+        if(!Has(c.getOwner(),Tourist) || !ChmEffects::HasPalace(c))return 0;
         int n=0;
         for(int i=0;i<GC.getMap().numPlots();++i){const CvPlot* pl=GC.getMap().plotByIndexUnchecked(i);
             if(pl->getOwner()==c.getOwner() && wonderTile(*pl))++n;}

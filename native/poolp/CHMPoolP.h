@@ -50,6 +50,8 @@ namespace ChmPoolP {
     void capture(CvPlayer&,CvCity&);
     void placeWork(CvCity&,int work);
     void builtWonder(CvCity&,int building);
+    int PalaceHappiness(const CvCity& city);
+    int PalaceYield(const CvCity& city, int yield);
     int cityYield(const CvCity&,int yield);
     int plotYield(const CvPlot&,int owner,int improvement,int yield);
     int centerYield(const CvPlot&,int owner,int yield);

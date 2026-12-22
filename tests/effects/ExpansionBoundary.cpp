@@ -28,6 +28,7 @@ int ChmEffects::Random(int,int exclusive,const char* label) {
 void ChmAtlantis::Refresh(CvPlayer&) {}
 
 namespace ChmSilverGold {
+    int PalaceYield(const CvCity&,int) {return 0;}
     bool FreePromotion(const CvUnit&,bool) {return false;}
     int PlotYield(const CvPlot&,int,int,int,int) { return 0; }
     bool Implemented(int) { return false; }
@@ -39,6 +40,7 @@ namespace ChmSilverGold {
     void Pick(CvPlayer&,ChmEffects::Owned&,int) { assert(false); }
 }
 namespace ChmPrismatic {
+    int PalaceYield(const CvCity&,int) {return 0;}
     int PlotYield(const CvPlot&,int,int,int,int) { return 0; }
     bool Implemented(int) { return false; }
     void Refresh(CvPlayer&) {}
@@ -82,10 +84,12 @@ namespace ChmPoolP {
     bool Implemented(int) {return false;}
     void Pick(CvPlayer&,ChmEffects::Owned&) {assert(false);}
 #if !__has_include("PoolCombatRules.inc")
+    int PalaceYield(const CvCity&,int) {return 0;}
     int plotYield(const CvPlot&,int,int,int) {return 0;}
 #endif
 }
 namespace ChmPoolSG {
+    int PalaceYield(const CvCity&,int) {return 0;}
     bool Implemented(int) {return false;}
     void Pick(CvPlayer&,ChmEffects::Owned&,int) {assert(false);}
     void OnCapital(CvPlayer&) {}

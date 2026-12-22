@@ -78,14 +78,22 @@ namespace ChmEffects
         return Passive(player, Housing, "Happiness") + ChmCities::EmpireHappiness(player);
     }
 
-    int PalaceCulture(const CvCity& city)
+    bool HasPalace(const CvCity& city)
     {
-        if (!city.isCapital()) return 0;
-        int value = Passive(city.getOwner(), Palace, "PalaceCulture");
-        if (!value) return 0;
-        const int palaceClass = GC.getInfoTypeForString("BUILDINGCLASS_PALACE");
+        if (city.getOwner() >= MAX_MAJOR_CIVS || !city.isCapital()) return false;
+        static const int palaceClass = GC.getInfoTypeForString("BUILDINGCLASS_PALACE");
         BuildingTypes palace = (BuildingTypes)GET_PLAYER(city.getOwner()).getCivilizationInfo().getCivilizationBuildings(palaceClass);
-        return palace != NO_BUILDING && city.GetCityBuildings()->GetNumBuilding(palace) ? value : 0;
+        return palace != NO_BUILDING && city.GetCityBuildings()->GetNumBuilding(palace) > 0;
+    }
+
+    // Dynamic building yields follow the Palace, even when it moves in the middle of a turn.
+    int PalaceYield(const CvCity& city, int yield)
+    {
+        if (!HasPalace(city)) return 0;
+        const int stories = yield == YIELD_CULTURE ? Passive(city.getOwner(), Palace, "PalaceCulture") : 0;
+        return stories + ChmCities::PalaceYield(city,yield) + ChmEconomy::PalaceYield(city,yield)
+            + ChmSilverGold::PalaceYield(city,yield) + ChmPrismatic::PalaceYield(city,yield)
+            + ChmPoolSG::PalaceYield(city,yield) + ChmPoolP::PalaceYield(city,yield);
     }
 
     int WorldWonderProduction(const CvCity& city)

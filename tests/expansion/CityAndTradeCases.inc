@@ -15,6 +15,9 @@ static void cityAndTradeCases() {
     GC.game.noBarb=true;assert(!Eligible(p,Camp));GC.game.noBarb=false;
     farJungle.feat=type("FEATURE_JUNGLE");farJungle.purchaseOwner=0;farJungle.purchaseID=cap.id;GC.map.tile={&farJungle};
     assert(!Eligible(p,Jungle));p.edu=true;assert(Eligible(p,Jungle));farJungle.owner=1;assert(!Eligible(p,Jungle));
+    pick(0,Notes);cap.buildings.insert("BUILDINGCLASS_MONUMENT");
+    assert(PalaceYield(cap,YIELD_CULTURE)==1 && !CityYield(cap,YIELD_CULTURE) && CityYield(cap,YIELD_SCIENCE)==1);
+    cap.buildings.clear();
     pick(0,Granary);cap.buildings.insert("BUILDINGCLASS_GRANARY");
     assert(CityYield(cap,YIELD_FOOD)==1 && CityYield(cap,YIELD_FAITH)==1);cap.religion.majority=0;assert(!CityYield(cap,YIELD_FOOD));cap.religion.majority=2;
     pick(0,Seats);cap.buildings.insert("BUILDINGCLASS_LIBRARY");assert(!CityYield(cap,YIELD_SCIENCE));
@@ -29,20 +32,20 @@ static void cityAndTradeCases() {
     assert(CityYield(cap,YIELD_FOOD)==5 && CityYield(cap,YIELD_CULTURE)==4 && LocalHappiness(cap)==2);
     pick(0,Workshop);assert(CityYield(cap,YIELD_GOLD)==6);
     pick(0,Temples);cap.buildings.insert("BUILDINGCLASS_TEMPLE");cap.religion.followers=19;assert(CityYield(cap,YIELD_SCIENCE)==8);
-    pick(0,Roads);p.roads={second.id,third.id};assert(CityYield(cap,YIELD_PRODUCTION)==3 && CityYield(second,YIELD_FOOD)==1);
+    pick(0,Roads);p.roads={second.id,third.id};assert(PalaceYield(cap,YIELD_PRODUCTION)==1 && CityYield(cap,YIELD_PRODUCTION)==2 && CityYield(second,YIELD_FOOD)==1);
     pick(0,Polar);held(0,Polar)->aux=1;p.era=3;cap.adjacency[type("TERRAIN_SNOW")]=1;cap.adjacency[type("TERRAIN_TUNDRA")]=2;
     assert(CityYield(cap,YIELD_SCIENCE)==8 && CenterYield(cap,YIELD_SCIENCE)==10); // (+3+2*2) snow + (+1+2) tundra, plus the library and temple.
     pick(0,Jungle);cap.buildings.insert("BUILDINGCLASS_UNIVERSITY");j1.feat=j2.feat=type("FEATURE_JUNGLE");GC.map.tile={&j1,&j2};
-    cap.citizens.worked.insert(&j1);assert(CityYield(cap,YIELD_PRODUCTION)==3);cap.citizens.worked.insert(&j2);assert(CityYield(cap,YIELD_PRODUCTION)==4);
+    cap.citizens.worked.insert(&j1);assert(CityYield(cap,YIELD_PRODUCTION)==2);cap.citizens.worked.insert(&j2);assert(CityYield(cap,YIELD_PRODUCTION)==3);
     owned.clear();pick(0,Winds);pick(0,Business);
     assert(TradeRange(p,DOMAIN_SEA,20)==25 && TradeRange(p,DOMAIN_LAND,20)==20);
     GC.game.trade.m_aTradeConnections={{0,0,cap.position,0,second.position,0,DOMAIN_SEA},{1,0,foreign.position,0,cap.position,0,DOMAIN_SEA}};
     assert(CityYield(cap,YIELD_GOLD)==4 && CityYield(cap,YIELD_SCIENCE)==2 && tradeYield(cap,-1,true)==2);
     GC.game.trade.m_aTradeConnections.push_back(GC.game.trade.m_aTradeConnections[1]);
     assert(CityYield(cap,YIELD_GOLD)==7 && CityYield(cap,YIELD_CULTURE)==4 && tradeYield(cap,-1,true)==4);
-    pick(0,Neighbors);p.diplomacy.friends.insert(1);assert(CityYield(cap,YIELD_GOLD)==9 && !CityYield(second,YIELD_GOLD));
+    pick(0,Neighbors);p.diplomacy.friends.insert(1);assert(PalaceYield(cap,YIELD_GOLD)==2 && CityYield(cap,YIELD_GOLD)==7 && !CityYield(second,YIELD_GOLD));
     p.diplomacy.friends.insert(2);p.diplomacy.friends.insert(3);
-    assert(CityYield(cap,YIELD_GOLD)==11);
+    assert(PalaceYield(cap,YIELD_GOLD)==4 && CityYield(cap,YIELD_GOLD)==7);
     // S48: +2 Culture per Great Work of Music and per Musician, besides the guild.
     cap.data.music=2;cap.citizens.jobs[type("SPECIALIST_MUSICIAN")]=1;const int culture=CityYield(cap,YIELD_CULTURE);
     pick(0,Concerts);assert(CityYield(cap,YIELD_CULTURE)==culture+6);

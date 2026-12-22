@@ -205,30 +205,31 @@ void RestoreStrandedCaravans(CvPlayer& player)
         unit->setMoves(unit->maxMoves());
     }
 }
-int CityYield(const CvCity& city,int yield) {
+int PalaceYield(const CvCity& city,int yield) {
     if(yield!=YIELD_PRODUCTION && yield!=YIELD_SCIENCE && yield!=YIELD_CULTURE) return 0;
+    Owned* item=owned(city.getOwner(),80);
+    if(!item) return 0;
+    int totalTimes100=0;
+    for(int id=MAX_MAJOR_CIVS;id<MAX_CIV_PLAYERS;++id) {
+        CvPlayer& minor=GET_PLAYER((PlayerTypes)id);
+        if(!minor.isAlive() || !minor.isMinorCiv() || minor.GetMinorCivAI()->GetAlly()!=city.getOwner()) continue;
+        if(yield==YIELD_CULTURE) totalTimes100+=100*minor.GetTotalJONSCulturePerTurn();
+        else if(yield==YIELD_SCIENCE) totalTimes100+=minor.GetScienceTimes100();
+        else {
+            int iter;
+            for(CvCity* c=minor.firstCity(&iter);c;c=minor.nextCity(&iter))
+                totalTimes100+=c->getYieldRateTimes100(YIELD_PRODUCTION,false);
+        }
+    }
+    return totalTimes100*value(*item,"YieldPercent")/10000;
+}
+int CityYield(const CvCity& city,int yield) {
+    if(yield!=YIELD_PRODUCTION) return 0;
     int bonus=0;
     Owned* twin=owned(city.getOwner(),77);
-    if(yield==YIELD_PRODUCTION && twin && twin->usedTargets.size()==2 &&
+    if(twin && twin->usedTargets.size()==2 &&
        std::find(twin->usedTargets.begin(),twin->usedTargets.end(),city.GetID())!=twin->usedTargets.end())
         bonus+=value(*twin,"Production");
-    if(city.isCapital()) {
-        Owned* item=owned(city.getOwner(),80);
-        int totalTimes100=0;
-        if(item) for(int id=MAX_MAJOR_CIVS;id<MAX_CIV_PLAYERS;++id) {
-            CvPlayer& minor=GET_PLAYER((PlayerTypes)id);
-            if(!minor.isAlive() || !minor.isMinorCiv() || minor.GetMinorCivAI()->GetAlly()!=city.getOwner()) continue;
-            if(yield==YIELD_CULTURE) totalTimes100+=100*minor.GetTotalJONSCulturePerTurn();
-            else if(yield==YIELD_SCIENCE) totalTimes100+=minor.GetScienceTimes100();
-            else {
-                int iter;
-                for(CvCity* c=minor.firstCity(&iter);c;c=minor.nextCity(&iter))
-                    totalTimes100+=c->getYieldRateTimes100(YIELD_PRODUCTION,false);
-            }
-        }
-        if(item) bonus+=totalTimes100*value(*item,"YieldPercent")/10000;
-    }
-    if(yield!=YIELD_PRODUCTION) return bonus;
     CvGameTrade* trade=GC.getGame().GetGameTrade();
     if(!trade) return bonus;
     for(size_t i=0;i<trade->m_aTradeConnections.size();++i) {

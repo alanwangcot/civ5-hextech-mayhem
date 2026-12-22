@@ -284,17 +284,24 @@ static void cityTargetsAndYields() {
     CvPlayer &p = players[0];
     auto &cap = found(p, 1, 1);
     auto &other = found(p, 2, 9, false);
+    const int palace=type("BUILDINGCLASS_PALACE");
+    cap.buildings.real[palace]=1;
     pick(p, 7, 1);
-    assert(p.faith == 25 && ChmCities::CityYield(cap, YIELD_FAITH) == 1 &&
-           !ChmCities::CityYield(other, YIELD_FAITH));
+    assert(p.faith == 25 && PalaceYield(cap, YIELD_FAITH) == 1 &&
+           !PalaceYield(other, YIELD_FAITH) && !ChmCities::CityYield(cap,YIELD_FAITH));
+    cap.capital=false;other.capital=true;p.capital=other.id;
+    assert(!PalaceYield(cap,YIELD_FAITH) && !PalaceYield(other,YIELD_FAITH));
+    other.buildings.real[palace]=1;
+    assert(PalaceYield(other,YIELD_FAITH)==1 && !PalaceYield(cap,YIELD_FAITH));
+    other.buildings.real[palace]=0;cap.capital=true;other.capital=false;p.capital=cap.id;
     pick(p, 12, 1);
     assert(p.overflow == 48);
     pick(p, 18, 2);
-    assert(!Use(p,18,2,0) && !ChmCities::CityYield(other,YIELD_SCIENCE) && ChmCities::CityYield(cap,YIELD_SCIENCE)==1);
+    assert(!Use(p,18,2,0) && !PalaceYield(other,YIELD_SCIENCE) && PalaceYield(cap,YIELD_SCIENCE)==1);
     cap.buildings.real[type("BUILDINGCLASS_LIBRARY")]=1;
-    assert(ChmCities::CityYield(cap,YIELD_SCIENCE)==2 && ChmCities::CityYield(cap,YIELD_CULTURE)==1);
+    assert(PalaceYield(cap,YIELD_SCIENCE)==2 && PalaceYield(cap,YIELD_CULTURE)==1);
     cap.buildings.real[type("BUILDINGCLASS_AMPHITHEATER")]=1;
-    assert(ChmCities::CityYield(cap,YIELD_CULTURE)==2);
+    assert(PalaceYield(cap,YIELD_CULTURE)==2);
     cap.buildings.real.erase(type("BUILDINGCLASS_LIBRARY"));
     cap.buildings.real.erase(type("BUILDINGCLASS_AMPHITHEATER"));
     pick(p, 21, 1);
@@ -318,7 +325,7 @@ static void cityTargetsAndYields() {
     pick(p,30,1);
     assert(!Use(p,30,-1,1) && p.faith==125);
     pick(p, 33, 0);
-    assert(ChmCities::CityYield(cap, YIELD_FOOD) == 2);
+    assert(PalaceYield(cap, YIELD_FOOD) == 2 && !ChmCities::CityYield(cap,YIELD_FOOD));
     ChmCities::OnGrowth(cap);
     assert(Remaining(p, 33) == 5);
     cap.building = 7;
@@ -336,7 +343,7 @@ static void cityTargetsAndYields() {
     ChmCities::OnBuildingCompleted(other,built);
     reload();OnCapitalReady(p);ChmCities::OnBuildingCompleted(other,paper);
     assert(p.treasury.gold==openingGold+60 && other.buildings.real[paper]==1);
-    assert(ChmCities::CityYield(cap,YIELD_SCIENCE)==2 && !ChmCities::CityYield(other,YIELD_SCIENCE));
+    assert(PalaceYield(cap,YIELD_SCIENCE)==2 && !PalaceYield(other,YIELD_SCIENCE));
     // Last copy sold: a genuine rebuild can pay again even in the same turn. A surviving free copy cannot.
     other.buildings.real[paper]=0;other.buildings.free[paper]=1;
     ChmCities::ClearAbsentPaperMaker(other,paper);ChmCities::OnBuildingCompleted(other,paper);

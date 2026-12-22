@@ -106,19 +106,36 @@ namespace ChmSilverGold {
         }
         return false;
     }
+    int PalaceYield(const CvCity& c,int y) {
+        const int id=c.getOwner();
+        CvPlayer& p=GET_PLAYER(c.getOwner());
+        int out=0;
+        if(y==YIELD_CULTURE && held(id,Notes) && hasBuilding(c,"BUILDINGCLASS_MONUMENT")) ++out;
+        if(y==YIELD_CULTURE && held(id,Arena) && p.GetExcessHappiness()>0) ++out;
+        if(y==YIELD_GOLD) {
+            if(held(id,Writing) && !c.GetCityBuildings()->GetNumGreatWorks(CvTypes::getGREAT_WORK_SLOT_LITERATURE())) out+=2;
+            for(int i=0;i<MAX_MAJOR_CIVS;++i)
+                if(i!=id && (paysFriend(id,i) || paysFriend(i,id))) out+=2;
+        }
+        if(y==YIELD_PRODUCTION && held(id,Roads)) {
+            int it,n=0;
+            for(CvCity* s=p.firstCity(&it);s;s=p.nextCity(&it)) if(connected(p,*s)) ++n;
+            out+=n/2;
+        }
+        return out;
+    }
     int CityYield(const CvCity& c,int y) {
         int id=c.getOwner(),out=tradeYield(c,y,false);
         CvPlayer& p=GET_PLAYER(c.getOwner());
         if(held(id,Shrine) && y==YIELD_GOLD && hasBuilding(c,"BUILDINGCLASS_SHRINE")) out+=2;
         if(held(id,Granary) && (y==YIELD_FAITH || y==YIELD_FOOD) && hasBuilding(c,"BUILDINGCLASS_GRANARY") && c.GetCityReligions()->GetReligiousMajority()>RELIGION_PANTHEON) ++out;
-        if(held(id,Arena) && y==YIELD_CULTURE && c.isCapital() && p.GetExcessHappiness()>0) ++out;
         if(held(id,Writing) && y==YIELD_GOLD) {
             int works=c.GetCityBuildings()->GetNumGreatWorks(CvTypes::getGREAT_WORK_SLOT_LITERATURE());
-            out+=works ? 5*works : c.isCapital()?2:0;
+            out+=5*works;
         }
         Owned* first=held(id,Theater);
         if(first && y==YIELD_CULTURE && first->target==c.GetID() && hasBuilding(c,"BUILDINGCLASS_AMPHITHEATER")) out+=3;
-        if(held(id,Notes) && (y==YIELD_SCIENCE || (c.isCapital() && y==YIELD_CULTURE)) && hasBuilding(c,"BUILDINGCLASS_MONUMENT")) ++out;
+        if(held(id,Notes) && y==YIELD_SCIENCE && hasBuilding(c,"BUILDINGCLASS_MONUMENT")) ++out;
         if(held(id,Concerts) && y==YIELD_CULTURE) {
             if(hasBuilding(c,"BUILDINGCLASS_MUSICIANS_GUILD")) out+=2;
             out+=2*(c.GetCityBuildings()->GetNumGreatWorks(CvTypes::getGREAT_WORK_SLOT_MUSIC())+
@@ -126,18 +143,10 @@ namespace ChmSilverGold {
         }
         if(held(id,Lighthouse) && y==YIELD_SCIENCE && hasBuilding(c,"BUILDINGCLASS_LIGHTHOUSE")) ++out;
         if(held(id,Markets) && (y==YIELD_FOOD || y==YIELD_GOLD) && c.isCoastal(GC.getMIN_WATER_SIZE_FOR_OCEAN()) && hasBuilding(c,"BUILDINGCLASS_MARKET")) ++out;
-        if(c.isCapital() && y==YIELD_GOLD) for(int i=0;i<MAX_MAJOR_CIVS;++i) {
-            if(i!=id && (paysFriend(id,i) || paysFriend(i,id))) out+=2;
-        }
         if(held(id,Seats) && y==YIELD_SCIENCE && hasBuilding(c,"BUILDINGCLASS_LIBRARY")) {
             for(int i=0;i<GC.getNumSpecialistInfos();++i) if(c.GetCityCitizens()->GetSpecialistCount((SpecialistTypes)i)>0) {out+=2;break;}
         }
-        if(held(id,Roads)) {
-            if(y==YIELD_FOOD && connected(p,c)) ++out;
-            if(c.isCapital() && y==YIELD_PRODUCTION) {
-                int it,n=0;for(CvCity* s=p.firstCity(&it);s;s=p.nextCity(&it)) if(connected(p,*s)) ++n;out+=n/2;
-            }
-        }
+        if(y==YIELD_FOOD && held(id,Roads) && connected(p,c)) ++out;
         if(held(id,Faiths) && (y==YIELD_FAITH || y==YIELD_CULTURE) && c.GetCityReligions()->GetNumReligionsWithFollowers()>=2) out+=(y==YIELD_FAITH?2:1);
         if(held(id,Temples) && y==YIELD_SCIENCE && hasBuilding(c,"BUILDINGCLASS_TEMPLE")) {
             ReligionTypes rel=c.GetCityReligions()->GetReligiousMajority();

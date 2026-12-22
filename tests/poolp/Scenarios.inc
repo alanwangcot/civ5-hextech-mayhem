@@ -16,6 +16,7 @@ static void palaceDrafts() {
     for(bool bonus : {false,true}) {
         reset();
         CvCity& capital=found(players[0],1,5);
+        capital.buildings.real[type("BUILDINGCLASS_PALACE")]=1;
         CvCity& other=found(players[0],2,8,false);
         chm::Draft& draft=GC.game.engine.draft();
         for(int round=1;round<=8;++round) {
@@ -41,11 +42,11 @@ static void palaceDrafts() {
                 reload();
             }
             const int picks=round-2-int(bonus);
-            assert(ChmPoolP::cityYield(capital,YIELD_FOOD)==2*picks);
-            assert(ChmPoolP::cityYield(capital,YIELD_PRODUCTION)==2*picks);
-            assert(ChmPoolP::cityYield(capital,YIELD_SCIENCE)==picks);
-            assert(ChmPoolP::cityYield(capital,YIELD_CULTURE)==picks);
-            assert(!ChmPoolP::cityYield(other,YIELD_FOOD));
+            assert(ChmEffects::PalaceYield(capital,YIELD_FOOD)==2*picks);
+            assert(ChmEffects::PalaceYield(capital,YIELD_PRODUCTION)==2*picks);
+            assert(ChmEffects::PalaceYield(capital,YIELD_SCIENCE)==picks);
+            assert(ChmEffects::PalaceYield(capital,YIELD_CULTURE)==picks);
+            assert(!ChmEffects::PalaceYield(other,YIELD_FOOD) && !ChmPoolP::cityYield(capital,YIELD_FOOD));
         }
     }
     std::cout<<"Passed: Built Different counts regular picks from acquisition, including automatic picks across reload.\n";
@@ -64,12 +65,13 @@ static void poolEconomyAndArmy() {
     CvCity& nearOld=found(p,2,8,false);
     CvCity& nearNew=found(p,3,2,false);
     CvCity& distant=found(p,4,18,false);
+    capital.buildings.real[type("BUILDINGCLASS_PALACE")]=1;
     givePool(p,ChmPoolP::Breadwinner);
     CvPlot ring;ring.owner=0;ring.index=6;ring.working=&capital;
     assert(!ring.worked && !ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_FOOD)); // Yields nothing on its own, like flat Desert.
     ring.nature[YIELD_PRODUCTION]=1;
     assert(ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_FOOD)==1 && !ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_PRODUCTION));
-    assert(ChmPoolP::cityYield(capital,YIELD_FOOD)==2 && !ChmPoolP::cityYield(nearOld,YIELD_FOOD));
+    assert(ChmEffects::PalaceYield(capital,YIELD_FOOD)==2 && !ChmPoolP::cityYield(nearOld,YIELD_FOOD));
     ring.working=&nearOld;assert(!ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_FOOD));
     ring.working=&capital;ring.index=7;assert(!ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_FOOD));
     capital.capital=false;nearOld.capital=true;ring.working=&nearOld;

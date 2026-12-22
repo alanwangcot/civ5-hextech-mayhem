@@ -83,7 +83,8 @@ namespace ChmEffects
     void MigrateEightRoundBonuses();
     void MigrateAuditRetunes();
     int Happiness(int player);
-    int PalaceCulture(const CvCity& city);
+    bool HasPalace(const CvCity& city);
+    int PalaceYield(const CvCity& city, int yield);
     int WorldWonderProduction(const CvCity& city);
     void OnTechAcquired(int team, int tech);
     void OnEraEntered(int team);

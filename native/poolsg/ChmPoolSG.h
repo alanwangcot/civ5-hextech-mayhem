@@ -20,6 +20,8 @@ namespace ChmPoolSG
     bool Use(CvPlayer& p,int card,int target,int option);
     bool MountainPlan(CvPlayer& player,int& from,int& to);
     int Detail(int player,int card,int field);
+    int PalaceGreatPersonPoints(const CvCity& city,int& specialist);
+    int PalaceYield(const CvCity& city, int yield);
     int CityYield(const CvCity& c,int yield);
     int CenterYield(const CvCity& c,int yield);
     void RefreshCenters(const CvPlot& changed,int radius);

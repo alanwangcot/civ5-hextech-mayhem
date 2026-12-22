@@ -22,11 +22,11 @@ def main():
     functions={
         "Internal.h":["enum Card {","inline bool first(","inline bool cityFirst("],
         "ChmPoolSG.cpp":["bool Implemented(","bool newer(","CvCity* newest(","bool CapitalAllowsLocal(","static void GrantSpy("],
-        "CityYields.cpp":["int CenterYield(","void RefreshCenters(","int BuildModifier(","static int tolls(","int CityStrength(","int FoodDifference("],
+        "CityYields.cpp":["int CenterYield(","void RefreshCenters(","int BuildModifier(","static int tolls(","static bool majorWar(","int PalaceYield(","int CityStrength(","int FoodDifference("],
         "Actions.cpp":["static CvCity* buyer(","static bool levyable(","static void levy(","bool SwapsFoodProduction(",
                        "int Remaining(","static bool barePlot(","static bool mountainPair(","static void moveMountain(",
                        "bool MountainPlan(","bool CanUse(","bool Use(","void AutoUse("],
-        "Events.cpp":["void Cleansed(","bool Guarded(","void Resettle(","void Celebrated(","void CitiesDone(","void Building(","void Trained(","void Growth(","void Founded(","void DraftLocked(","void Moved(","void JointGreat(",
+        "Events.cpp":["int PalaceGreatPersonPoints(","void EndTurn(","void Cleansed(","bool Guarded(","void Resettle(","void Celebrated(","void CitiesDone(","void Building(","void Trained(","void Growth(","void Founded(","void DraftLocked(","void Moved(","void JointGreat(",
                       "static int chopBonus(","static int improveTech(","static bool foodResource(","bool ResourceBuild(","bool CanRemoveResource(","static bool scrubs(","bool FalloutSafe(","int FeatureTime(",
                       "int ClearProduction(","void ClearFood(","void RemoveResource(",
                       "bool Apostle(int","static void stopPreaching(","bool ApostleSpent(","bool ApostleAttrition(",

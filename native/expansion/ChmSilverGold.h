@@ -15,6 +15,7 @@ namespace ChmSilverGold
     void OnCapital(CvPlayer& player);
     void OnTurn(CvPlayer& player);
     int PlotYield(const CvPlot& plot,int owner,int feature,int improvement,int yield);
+    int PalaceYield(const CvCity& city, int yield);
     int CityYield(const CvCity& city,int yield);
     int CenterYield(const CvCity& city,int yield);
     int LocalHappiness(const CvCity& city);

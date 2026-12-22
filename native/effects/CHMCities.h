@@ -30,6 +30,7 @@ namespace ChmCities
     void OnResearchCompleted(CvPlayer& player, int tech, int cost);
     void OnBuildingCompleted(CvCity& city, int building);
     void ClearAbsentPaperMaker(const CvCity& city,int building);
+    int PalaceYield(const CvCity& city, int yield);
     int CityYield(const CvCity& city, int yield);
     int EmpireHappiness(int player);
     int SoloCapitalModifier(const CvCity& city, int yield);

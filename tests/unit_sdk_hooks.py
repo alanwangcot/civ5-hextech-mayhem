@@ -86,7 +86,7 @@ def write_unit_hooks(sdk, scratch):
     pool.extend(extract(economy,sig) for sig in ("bool hasClass(", "bool worked("))
     pool.extend(extract(yields,sig) for sig in ("bool inTopThree(", "int spareLux(", "int barracksCount(",
                                                "static int resources(", "static int countBuilding(", "static int records(",
-                                               "static int sinceMoved(", "static int wonderYields(", "int cityYield(", "int centerYield(",
+                                               "static int sinceMoved(", "static int wonderYields(", "int PalaceYield(", "int cityYield(", "int centerYield(",
                                                "static bool mixedUse(", "static int zoningYield(", "static bool baseYield(", "int plotYield("))
     (scratch/"PoolCombatRules.inc").write_text("\n".join(pool))
 

@@ -18,8 +18,10 @@ namespace ChmPrismatic
     bool MasterworkDoubles(CvPlot& plot);
     void RefreshMasterwork(CvCity* city);
     void UpdateSeaConnections(CvPlayer& player);
+    int PalaceYield(const CvCity& city, int yield);
     int CityYield(const CvCity& city,int yield);
     int ProductionModifier(const CvCity& city);
+    int PalaceTourism(const CvCity& city);
     int Tourism(const CvCity& city);
     int SiamBonus(int player);
     int SiamCityFood100(const CvCity& city);

@@ -126,27 +126,31 @@ namespace ChmPrismatic
         std::map<int,int>::const_iterator kills=turtle->cityCredits.find(c.GetID());
         return kills==turtle->cityCredits.end() ? 0 : 2*kills->second;
     }
-    int CityYield(const CvCity& c,int y) {
-        int p=c.getOwner();if(p<0 || p>=MAX_MAJOR_CIVS) return 0;
-        int n=0;
-        if(y==YIELD_CULTURE && Has(p,Pantheon)) n+=2*followers(c,false);
-        if((y==YIELD_CULTURE || y==YIELD_PRODUCTION) && c.isCapital() && Has(p,Palace))
+    int PalaceYield(const CvCity& c,int y) {
+        int p=c.getOwner(),n=0;
+        if((y==YIELD_CULTURE || y==YIELD_PRODUCTION) && Has(p,Palace))
             n+=std::min(12,std::max(0,GET_PLAYER((PlayerTypes)p).GetExcessHappiness())/2);
-        if(y==YIELD_PRODUCTION) {
-            Owned* ports=owned(p,Harbor);
-            if(ports && !c.isCapital() && std::find(ports->usedTargets.begin(),ports->usedTargets.end(),c.GetID())!=ports->usedTargets.end()) n+=3;
-            if(c.isCapital() && Has(p,Parade))
-                n+=2*c.GetCityBuildings()->GetNumGreatWorks(CvTypes::getGREAT_WORK_SLOT_ART_ARTIFACT());
-        }
-        n+=turtleYield(c,y);
-        if(y==YIELD_FOOD && Has(p,Circus)) n+=2*buildings(c,"BUILDING_CIRCUS");
-        if(y==YIELD_SCIENCE && c.isCapital()) {
+        if(y==YIELD_PRODUCTION && Has(p,Parade))
+            n+=2*c.GetCityBuildings()->GetNumGreatWorks(CvTypes::getGREAT_WORK_SLOT_ART_ARTIFACT());
+        if(y==YIELD_SCIENCE) {
             for(int i=0;i<MAX_MAJOR_CIVS;++i) {
                 CvPlayer& other=GET_PLAYER((PlayerTypes)i);
                 if(other.isAlive() && other.getTeam()!=c.getTeam() && GET_TEAM(c.getTeam()).IsHasResearchAgreement(other.getTeam()) &&
                     (Has(p,Review) || Has(i,Review))) n+=4;
             }
         }
+        return n;
+    }
+    int CityYield(const CvCity& c,int y) {
+        int p=c.getOwner();if(p<0 || p>=MAX_MAJOR_CIVS) return 0;
+        int n=0;
+        if(y==YIELD_CULTURE && Has(p,Pantheon)) n+=2*followers(c,false);
+        if(y==YIELD_PRODUCTION) {
+            Owned* ports=owned(p,Harbor);
+            if(ports && !c.isCapital() && std::find(ports->usedTargets.begin(),ports->usedTargets.end(),c.GetID())!=ports->usedTargets.end()) n+=3;
+        }
+        n+=turtleYield(c,y);
+        if(y==YIELD_FOOD && Has(p,Circus)) n+=2*buildings(c,"BUILDING_CIRCUS");
         return n;
     }
     static CvCity* ownerCity(CvPlot& t) {
@@ -156,10 +160,14 @@ namespace ChmPrismatic
         CvCity* c=t.GetCityPurchaseID()>=0 ? GET_PLAYER(t.getOwner()).getCity(t.GetCityPurchaseID()) : NULL;
         return c ? c : working;
     }
+    int PalaceTourism(const CvCity& c) {
+        if(!Has(c.getOwner(),Music) || !ChmEffects::HasPalace(c)) return 0;
+        return 2*c.GetCityBuildings()->GetNumGreatWorks(CvTypes::getGREAT_WORK_SLOT_MUSIC());
+    }
     int Tourism(const CvCity& c) {
         int p=c.getOwner(),n=0;
         if(Has(p,Pantheon)) n+=2*followers(c,true);
-        if(c.isCapital() && Has(p,Music)) n+=2*c.GetCityBuildings()->GetNumGreatWorks(CvTypes::getGREAT_WORK_SLOT_MUSIC());
+        n+=PalaceTourism(c);
         for(int i=0;i<MAX_MAJOR_CIVS;++i) {
             Owned* item=owned(i,Dig);if(!item) continue;
             for(size_t j=0;j<item->usedTargets.size();++j) {

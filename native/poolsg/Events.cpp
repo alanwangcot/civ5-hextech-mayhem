@@ -238,12 +238,21 @@ namespace ChmPoolSG
         const int mine=u.getTeam();
         return !((mine==bumpTeams[0] && team==bumpTeams[1]) || (mine==bumpTeams[1] && team==bumpTeams[0]));
     }
+    int PalaceGreatPersonPoints(const CvCity& city,int& specialist) {
+        const Owned* s=held(city.getOwner(),Masters);
+        if(!s || s->target<1 || s->target>3 || !ChmEffects::HasPalace(city)) return 0;
+        const char* jobs[]={"SPECIALIST_SCIENTIST","SPECIALIST_ENGINEER","SPECIALIST_MERCHANT"};
+        specialist=type(jobs[s->target-1]);
+        return 3;
+    }
     void EndTurn(CvPlayer& p) {
         Owned* s=held(p.GetID(),SaveGold);CvCity* cap=p.getCapitalCity();
         if(s && cap && s->lastTurn!=now() && s->aux!=now()+1){s->aux=now()+1;ChmCities::GrantProduction(*cap,std::min(10,2*p.getNumCities()));}
-        s=held(p.GetID(),Masters);if(cap && s && s->target>=1 && s->target<=3){
-            int jobs[]={type("SPECIALIST_SCIENTIST"),type("SPECIALIST_ENGINEER"),type("SPECIALIST_MERCHANT")};
-            cap->GetCityCitizens()->ChangeSpecialistGreatPersonProgressTimes100((SpecialistTypes)jobs[s->target-1],300);}
+        if(cap) {
+            int job=-1;
+            int points=PalaceGreatPersonPoints(*cap,job);
+            if(points) cap->GetCityCitizens()->ChangeSpecialistGreatPersonProgressTimes100((SpecialistTypes)job,points*100);
+        }
     }
     void TileSight(CvPlot& pl,int owner,bool add) {
         if(owner==NO_PLAYER || !Has(owner,Watch))return;
