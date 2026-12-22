@@ -30,6 +30,7 @@ namespace ChmLauncher
         // Keep the signed build ID for downloads, multiplayer checks and rollback.
         public static string DisplayBuild(string build)
         {
+            if (build == "0.1.0-alpha60") return "Beta 1.0.1";
             return build == "0.1.0-alpha59" ? "Beta 1.0" : build;
         }
 

@@ -1,6 +1,11 @@
 {
   "release": [
     {
+      "id": "0.1.0-alpha60", "version": "Beta 1.0.1", "date": "2026-12-22",
+      "title": ["新增 29 張海克斯與奇觀完工卡調整", "29 new augments and updated wonder cards"],
+      "sections": ["beta101", "landfall", "systems", "cities", "units", "diplomacy", "adjustments", "construction", "draftButtons", "beta101Interface"]
+    },
+    {
       "id": "0.1.0-alpha59", "version": "Beta 1.0", "date": "2026-12-17",
       "title": ["聯機穩定版", "Stable multiplayer release"],
       "sections": ["draft", "balance", "fix", "wonders", "oxford", "betaLabel"]
@@ -49,6 +54,22 @@
     }
   ],
   "sections": {
+    "beta101": {
+      "heading": ["卡池擴充", "Expanded pool"],
+      "items": [
+        ["卡池從 386 張擴充至 415 張，新增 3 張白銀、15 張黃金與 11 張棱彩海克斯，每張都有專屬圖示。", "The pool grows from 386 to 415 augments. All 3 new Silver, 15 Gold and 11 Prismatic augments have their own icons."],
+        ["P144「庫佩的遠行」只會在第 0 回合建都前出現。P145「開國元勳」讓訓練移民的生產力提高 30%，接下來建立的 3 座新城各獲得 1 名工人。", "P144 The Great Voyage can appear only on turn 0 before you settle. P145 Founding Fathers grants +30% Production toward Settlers and a Worker in each of your next three settlements."],
+        ["P147 讓你每個時代可用金幣或信仰補足一次偉人點數。研究神學後，第 4–6 輪可抽到 P148，在接下來兩個馬雅長紀曆獎勵回合各選一位不同類型的偉人。", "P147 lets you buy missing Great Person points once per era with Gold or Faith. P148 appears in rounds 4–6 after Theology and lets you choose different Great People on the next two Maya Long Count award turns."]
+      ]
+    },
+    "beta101Interface": {
+      "heading": ["奇觀、圖示與啟動器", "Wonders, icons and launcher"],
+      "items": [
+        ["金字塔、紫禁城和長城的完工卡改用原版靜態插圖，移除建造動畫。保留旁白、引文與效果提示，按 Esc 或點擊關閉即可返回地圖。", "The Pyramids, Forbidden Palace and Great Wall completion cards now show Civ V’s still artwork in place of the construction animations. Narration, quotes and effect tooltips remain. Press Esc or click Close to return to the map."],
+        ["觀測氣球和無人機有專屬頭像與旗標。狐衛兵的頭像與旗標也已縮至原版尺寸。", "The Observation Balloon and Drone have distinct portraits and map flags. The Fox Apostle portrait and flag now match Civ V’s sizing."],
+        ["啟動器 0.4.12 可查閱自 Alpha 58 起的更新記錄。舊版啟動器顯示的 0.1.0-alpha60 與 Beta 1.0.1 是同一個聯機版本。", "Launcher 0.4.12 includes patch notes going back to Alpha 58. Older launchers display 0.1.0-alpha60 for the same Beta 1.0.1 multiplayer build."]
+      ]
+    },
     "landfall": {
       "heading": ["新增 3 張黃金與 1 張棱彩海克斯", "Three new Gold augments and one Prismatic"],
       "items": [
