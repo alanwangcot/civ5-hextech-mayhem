@@ -98,8 +98,9 @@ namespace ChmSilverGold {
                 item.usedTargets.push_back(i);
         }
         if(item.card==Iron) updateIron(p);
-        if(item.card==Writing || item.card==Museum) p.changeJONSCulture(ChmEffects::SpeedAmount(40));
-        if(item.card==Concerts) p.changeJONSCulture(ChmEffects::SpeedAmount(35));
+        if(item.card==Writing) p.changeJONSCulture(ChmEffects::SpeedAmount(40));
+        if(item.card==Museum) p.changeJONSCulture(ChmEffects::SpeedAmount(60));
+        if(item.card==Concerts) p.changeJONSCulture(ChmEffects::SpeedAmount(20));
         if(item.card==Markets) p.GetTreasury()->ChangeGold(ChmEffects::SpeedAmount(35));
         if(item.card==Lighthouse) {
             int n=ChmEffects::SpeedAmount(20);

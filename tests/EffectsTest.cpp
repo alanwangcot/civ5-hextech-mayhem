@@ -171,13 +171,13 @@ static void grantsAndStocks() {
     assert(GC.game.effects.PendingGrants(0,0,GC.game.engine.units()).empty());
     assert(p.improvements[std::make_pair(type("IMPROVEMENT_HOLY_SITE"), YIELD_PRODUCTION)] == 3);
     pick(p, 6, 1);
-    assert(p.culture == 32 && PalaceCulture(capital) == 0);
+    assert(p.culture == 24 && PalaceCulture(capital) == 0);
     capital.buildings.real[type("BUILDINGCLASS_PALACE")] = 1;
     assert(PalaceCulture(capital) == 1);
     pick(p, 9, 2);
     assert(p.treasury.gold == Value(9, "Gold", 7) && Happiness(0) == Value(9, "Happiness", 7));
     pick(p, 37, 1);
-    assert(p.culture == 32 + Value(37, "Culture", 4) && p.getGoldenAgeTurns() == p.getGoldenAgeLength());
+    assert(p.culture == 24 + Value(37, "Culture", 4) && p.getGoldenAgeTurns() == p.getGoldenAgeLength());
     pick(p, 42, 2);
     assert(p.improvements[std::make_pair(type("IMPROVEMENT_MINE"), YIELD_GOLD)] == 1 &&
            p.improvements[std::make_pair(type("IMPROVEMENT_QUARRY"), YIELD_GOLD)] == 1);

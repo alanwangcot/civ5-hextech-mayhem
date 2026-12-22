@@ -71,7 +71,7 @@ INSERT INTO CHM_Triggers VALUES (5, 'Use');
 
 -- S06  PalaceCulture
 INSERT INTO CHM_Augments VALUES (6, 'S06', 'SILVER', 255, NULL, 0, 0, 0, 'PalaceCulture');
-INSERT INTO CHM_Values VALUES (6, 'Culture', 10, 32, 75);
+INSERT INTO CHM_Values VALUES (6, 'Culture', 10, 24, 40);
 INSERT INTO CHM_Values VALUES (6, 'PalaceCulture', 1, 1, 1);
 INSERT INTO CHM_Triggers VALUES (6, 'Picked');
 INSERT INTO CHM_Triggers VALUES (6, 'BuildingYield');
@@ -208,8 +208,8 @@ INSERT INTO CHM_References VALUES (24, 'ROUTE_RAILROAD');
 
 -- S25  NextPolicyCulture
 INSERT INTO CHM_Augments VALUES (25, 'S25', 'SILVER', 255, NULL, 0, 0, 0, 'NextPolicyCulture');
-INSERT INTO CHM_Values VALUES (25, 'PolicyCostPercent', 15, 15, 15);
-INSERT INTO CHM_Values VALUES (25, 'BaseCulture', 15, 15, 15);
+INSERT INTO CHM_Values VALUES (25, 'PolicyCostPercent', 10, 10, 10);
+INSERT INTO CHM_Values VALUES (25, 'BaseCulture', 20, 20, 20);
 INSERT INTO CHM_Triggers VALUES (25, 'Picked');
 
 -- S26  RestoreAndFortifyCity

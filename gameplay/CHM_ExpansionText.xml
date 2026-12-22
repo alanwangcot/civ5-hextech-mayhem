@@ -107,7 +107,7 @@
       <Text>Encore</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S48_HELP">
-      <Text>Requires a Musicians’ Guild. Gain 35 Culture. Your Musicians’ Guild yields +2 Culture. Each Great Work of Music and each Musician specialist in your cities yields +2 Culture. Each Concert Tour grants another 40 Culture.</Text>
+      <Text>Requires a Musicians’ Guild. Gain 20 Culture. Your Musicians’ Guild yields +2 Culture. Each Great Work of Music and each Musician specialist in your cities yields +2 Culture. Each Concert Tour grants another 40 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S49_NAME">
       <Text>Spice Cabinet</Text>
@@ -185,7 +185,7 @@
       <Text>Night at the Museum</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G48_HELP">
-      <Text>Requires a Museum containing an Artifact. Gain 40 Culture. Each Artifact in a Museum yields +2 Tourism. A Museum with two Artifacts also grants +2 Happiness.</Text>
+      <Text>Requires a Museum containing an Artifact. Gain 60 Culture. Each Artifact in a Museum yields +2 Tourism. A Museum with two Artifacts also grants +2 Happiness.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G32_NAME">
       <Text>Hearth of the North</Text>
@@ -637,7 +637,7 @@
       <Text>保留節目</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S48_HELP">
-      <Text>須擁有音樂家公會。立即獲得 35 文化值。音樂家公會 +2 文化值。己方城市每件音樂巨作、每名音樂家專家各 +2 文化值。每完成一次大音樂家的巡迴演出，首都再獲得 40 文化值。</Text>
+      <Text>須擁有音樂家公會。立即獲得 20 文化值。音樂家公會 +2 文化值。己方城市每件音樂巨作、每名音樂家專家各 +2 文化值。每完成一次大音樂家的巡迴演出，首都再獲得 40 文化值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S49_NAME">
       <Text>香料共和國</Text>
@@ -715,7 +715,7 @@
       <Text>博物館奇妙夜</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G48_HELP">
-      <Text>須有收藏文物的博物館。立即獲得 40 文化值。博物館每放入一件文物，該城每回合 +2 旅遊業績；放滿兩件文物另 +2 幸福度。</Text>
+      <Text>須有收藏文物的博物館。立即獲得 60 文化值。博物館每放入一件文物，該城每回合 +2 旅遊業績；放滿兩件文物另 +2 幸福度。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G32_NAME">
       <Text>北境炊煙</Text>

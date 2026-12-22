@@ -47,13 +47,13 @@ struct Plot {int index=0,x=0,y=0,owner=0,feature=-1,resource=-1,improvement=-1;b
 typedef Plot CvPlot;
 int distance(const CvPlot& a,const CvPlot& b){int dx=a.x-b.x,dy=a.y-b.y;return std::max(abs(dx+dy),std::max(abs(dx),abs(dy)));}
 struct CvCity {
-    int id=0,owner=0,pop=1,turn=0,acquired=0,worked=0,culture=0,food=0,production=0,price=50;bool garrison=false,canBuy=true,capital=false,razing=false;Plot at;
+    int id=0,owner=0,pop=1,turn=0,acquired=0,worked=0,culture=0,food=0,production=0,price=50;CvUnit* garrison=nullptr;bool canBuy=true,capital=false,razing=false;Plot at;
     bool isCapital()const{return capital;}bool IsRazing()const{return razing;}void changePopulation(int n,bool){pop+=n;}
     int otherFollowers=0;CvCity* GetCityReligions(){return this;}int GetFollowersOtherReligions(int)const{return otherFollowers;}
     int wltkd=0;int GetWeLoveTheKingDayCounter()const{return wltkd;}void SetWeLoveTheKingDayCounter(int n){wltkd=n;}
     int GetID()const{return id;}int getOwner()const{return owner;}int getPopulation()const{return pop;}
     int getGameTurnFounded()const{return turn;}int getGameTurnAcquired()const{return acquired;}
-    const Plot* plot()const{return &at;}bool GetGarrisonedUnit()const{return garrison;}
+    const Plot* plot()const{return &at;}CvUnit* GetGarrisonedUnit()const{return garrison;}
     void changeFood(int n){food+=n;}void changeFoodTimes100(int n){food+=n/100;}
     int getFood()const{return food;}int getFoodTimes100()const{return food*100;}void ChangeJONSCultureStored(int n){culture+=n;}
     bool CanBuyPlot(int,int,bool)const{return canBuy;}int GetBuyPlotCost(int,int)const{return price;}
@@ -79,7 +79,9 @@ struct CvPlayerEspionage {int spies=0;int GetNumSpies()const{return spies;}void 
 struct CvPlayerTraits {int extraSpies=0;int GetExtraSpies()const{return extraSpies;}};
 struct CvPlayer {int id=0,culture=0,gold=0,sc=0,faith=0;bool alive=true;std::vector<CvCity*> cities;
     int era=0;int GetCurrentEra()const{return era;}int getNumCities()const{return int(cities.size());}
-    CvUnit* firstUnit(int*){return nullptr;}CvUnit* nextUnit(int*){return nullptr;}CvUnit* getUnit(int){return nullptr;}
+    int opened=0;
+    std::vector<CvUnit*> units;
+    CvUnit* firstUnit(int* it){*it=0;return nextUnit(it);}CvUnit* nextUnit(int* it){return *it<(int)units.size()?units[(*it)++]:nullptr;}CvUnit* getUnit(int){return nullptr;}
     CvCity* getCity(int i){for(auto* c:cities)if(c->id==i)return c;return nullptr;}
     CvPlayer* GetTreasury(){return this;}int GetGold()const{return gold;}void updateYield(){}
     CvPlayer& getCivilizationInfo(){return *this;}int getCivilizationBuildings(int)const{return 0;}
@@ -101,7 +103,8 @@ struct CvUnitReligion {int religion=NO_RELIGION,strength=0,spreads=0;
     int GetReligion()const{return religion;}int GetReligiousStrength()const{return strength;}
     void SetReligion(int r){religion=r;}void SetReligiousStrength(int n){strength=n;}void SetSpreadsLeft(int n){spreads=n;}};
 struct CvUnit {int owner=0,id=0,damage=0,activity=0,unitType=0,moves=0,unitClass=-1;bool land=true,mil=true,siege=false,ranged=false,bomber=false,isolated=false,canIntercept=true;
-    int GetCurrHitPoints()const{return 100-damage;}int getLevel()const{return 1;}void changeExtraVisibilityRange(int){}
+    int level=1;int GetCurrHitPoints()const{return 100-damage;}int getLevel()const{return level;}void changeExtraVisibilityRange(int){}
+    void testPromotionReady(){}
     void ClearMissionQueue(){}void setXY(int,int,bool,bool,bool){}void finishMoves(){}
     mutable CvUnitReligion faith;int getUnitType()const{return unitType;}CvUnitReligion* GetReligionData()const{return &faith;}
     int GetReligiousStrength()const{return 1000;}int getTeam()const{return owner;}
@@ -197,7 +200,7 @@ bool CvCity::isValidBuildingLocation(int)const{
     return observatoryAnywhere;
 }
 int withdrawCost(const CvUnit&){return 0;}CvPlot* retreat(CvPlayer&,CvUnit&){return nullptr;}
-bool markable(CvPlayer&,int){return false;}void OnCapital(CvPlayer&){}int branches(CvPlayer&){return 0;}
+bool markable(CvPlayer&,int){return false;}void OnCapital(CvPlayer&){}int branches(CvPlayer& p){return p.opened;}
 void TileSight(CvPlot&,int,bool){}void updateContacts(CvPlayer&){}void SpyArrived(CvPlayer&){}
 namespace ChmEffects{void QueueClass(CvPlayer&,const char*){}}
 int amount(int n){return n;}void cash(CvPlayer& p,int n){p.gold+=n;}void science(CvPlayer& p,int n){p.sc+=n;}
@@ -270,10 +273,36 @@ void movingMountains() {
     p.era=3;OnTurn(p);assert(!Use(p,559,2,0) && Remaining(p,559)==0);
     cards.erase({0,MovingMountains});GC.map.clear();p.cities.clear();p.era=0;
 }
+void silverCulture() {
+    CvPlayer& p=players[0];
+    auto grant=[&](int card){
+        Owned& pick=cards[{0,card}];pick.card=card;
+        p.culture=0;Pick(p,pick,4);
+        return p.culture;
+    };
+    assert(grant(Haul)==20 && grant(Export)==10 && grant(Open)==15 && grant(Upgrade)==20);
+    assert(grant(Issues)==24);
+    p.opened=4;
+    assert(grant(Issues)==48 && grant(Medals)==36);
+    CvUnit civilian,veteran,recruit;
+    civilian.mil=false;civilian.level=10;veteran.level=4;
+    p.units={&civilian,&veteran,&recruit};
+    assert(grant(Medals)==72);
+    veteran.level=7;
+    assert(grant(Medals)==108);
+    CvCity city;
+    assert(grant(Collection)==10);
+    veteran.unitClass=41;recruit.unitClass=42;
+    Trained(city,&veteran);Trained(city,&veteran);Trained(city,&recruit);
+    assert(p.culture==30);
+    assert(grant(News)==10);
+    cards.clear();p=CvPlayer();
+}
 void run(){
     for(int i=0;i<3;++i)players[i].id=i;
     int count=0;for(int i=0;i<800;++i)if(Implemented(i))++count;
     assert(count==113 && Implemented(559) && !Implemented(558) && Implemented(327) && Implemented(537) && Implemented(535) && !Implemented(322) && Implemented(531) && !Implemented(487) && !Implemented(507) && !Implemented(509) && !Implemented(518));
+    silverCulture();
     movingMountains();
     // G136: a first Spy from the card brings England's extra Spy, as BNW's first Spy does. Later grants add one.
     players[2].traits.extraSpies=1;GrantSpy(players[2]);assert(players[2].espionage.spies==2);
@@ -325,10 +354,9 @@ void run(){
     Building(a,7);Building(a,7);Building(b,7);
     assert(players[0].gold==39 && players[0].culture==24 && a.food==18 && b.food==18 && players[0].sc==40);
     cards[{1,News}];Building(a,10);Building(b,10);Building(a,11);
-    assert(players[0].sc==70 && players[1].culture==15 && a.food==18);
+    assert(players[0].sc==70 && players[1].culture==10 && a.food==18);
     for(int i=0;i<6;++i)Building(b,11); // S94 pays for six wonders in total.
-    assert(players[1].culture==15*6);
-    players[1].culture=15;
+    assert(players[1].culture==10*6);
     CvCity replacement;replacement.at.index=a.at.index;replacement.turn=50;Building(replacement,7);
     assert(players[0].culture==36 && players[0].sc==90 && replacement.food==18);
     cards[{0,Child}];Growth(a);assert(a.food==18 && !a.culture);Growth(b);assert(b.food==28 && b.culture==5);b.food=18; // G102: newest city
@@ -336,7 +364,7 @@ void run(){
     Founded(a);assert(a.food==20 && a.production==15);
     cards[{0,Shelter}];cards[{0,Defense}];cards[{0,Empty}];a.pop=50;a.worked=5;
     assert(CityStrength(a,1000,false)==7050 && CityStrength(a,1000,true)==4700);
-    a.garrison=true;assert(CityStrength(a,1000,false)==4700);
+    a.garrison=&visitor;assert(CityStrength(a,1000,false)==4700);
     cards[{0,Pantry}];assert(FoodDifference(a,-300)==-100 && FoodDifference(a,-70)==0 && FoodDifference(a,200)==200);
     cards[{0,DraftGold}];int gold=players[0].gold;DraftLocked(0,2,2);DraftLocked(0,2,2);
     assert(players[0].gold==gold+2*(30+10/2));

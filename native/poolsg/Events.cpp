@@ -7,7 +7,7 @@ namespace ChmPoolSG
         CvPlayer& p=GET_PLAYER(c.getOwner());int id=p.GetID();
         CvBuildingEntry* info=GC.getBuildingInfo((BuildingTypes)b);
         if(isWorldWonderClass(info->GetBuildingClassInfo()))for(int i=0;i<MAX_MAJOR_CIVS;++i){
-            CvPlayer& o=GET_PLAYER((PlayerTypes)i);Owned* news=held(i,News);if(o.isAlive() && news && news->aux<6){++news->aux;o.changeJONSCulture(amount(15));}}
+            CvPlayer& o=GET_PLAYER((PlayerTypes)i);Owned* news=held(i,News);if(o.isAlive() && news && news->aux<6){++news->aux;o.changeJONSCulture(amount(10));}}
         Owned* s=held(id,Archive);if(s && s->charges && isNationalWonderClass(info->GetBuildingClassInfo())){s->charges=0;science(p,amount(30));}
         s=held(id,Library);if(s && info->GetBuildingClassType()==type("BUILDINGCLASS_LIBRARY") && cityFirst(*s,c))science(p,amount(20));
         if(!organic(c,b))return;
@@ -19,7 +19,7 @@ namespace ChmPoolSG
         if(!u)return;CvPlayer& p=GET_PLAYER(c.getOwner());int id=p.GetID();
         if(Has(id,Lunch) && u->getUnitClassType()==type("UNITCLASS_SETTLER"))c.changeFood(amount(15));
         if(!isMilitary(*u))return;
-        Owned* s=held(id,Collection);if(s && first(*s,u->getUnitClassType()))p.changeJONSCulture(amount(8));
+        Owned* s=held(id,Collection);if(s && first(*s,u->getUnitClassType()))p.changeJONSCulture(amount(10));
         // P139: every military unit trained after the pick may take one free promotion.
         s=held(id,FirstPromote);if(s){s->usedTargets.push_back(u->GetID());u->testPromotionReady();}
         if(!landArmy(*u))return;

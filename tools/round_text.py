@@ -93,8 +93,8 @@ def quick_strings(language):
 # an entire sequence in its card; another number that happens to match in one round
 # retains its own meaning. Percentages, resource counts and passive yields stay literal.
 FIXED_REWARDS = {
-    "P02": (10,), "P26": (60,), "P28": (15,), "S33": (15,), "S35": (12,), "S37": (12,), "S40": (40,), "S48": (35,40), "S50": (20,), "S51": (35,),
-    "S55": (20,), "G45": (25,), "G48": (40,), "G55": (10,), "G60": (30,), "P50": (60,250),
+    "P02": (10,), "P26": (60,), "P28": (15,), "S33": (15,), "S35": (12,), "S37": (12,), "S40": (40,), "S48": (20,40), "S50": (20,), "S51": (35,),
+    "S55": (20,), "G45": (25,), "G48": (60,), "G55": (10,), "G60": (30,), "P50": (60,250),
     "P46": (35,), "P49": (30,), "P52": (50,), "P59": (60,),
 }
 ROUND_KEY = re.compile(r"TXT_KEY_CHM_([SGP]\d+)_(.+)_R1$")

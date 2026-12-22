@@ -206,16 +206,16 @@
       <Text>Campfire Stories</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP">
-      <Text>Gain 10 / 32 / 75 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 10 / 24 / 40 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_EARLY">
       <Text>Gain 10 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_MID">
-      <Text>Gain 32 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 24 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_LATE">
-      <Text>Gain 75 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 40 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S07_NAME">
       <Text>Do You Believe in the Light?</Text>
@@ -491,16 +491,16 @@
       <Text>All in Favor?</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_EARLY">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_MID">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_LATE">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S26_NAME">
       <Text>Pop-up Clinic</Text>
@@ -1649,10 +1649,10 @@
       <Text>Gain 10 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_DETAIL_MID">
-      <Text>Gain 32 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 24 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_DETAIL_LATE">
-      <Text>Gain 75 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 40 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S07_DETAIL_EARLY">
       <Text>Gain 10 Faith. Your capital yields +1 Faith.</Text>
@@ -1817,13 +1817,13 @@
       <Text>Tiles belonging to your capital that have a Road or Railroad yield +1 Gold, including the city center. Gain 12 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_EARLY">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_MID">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_LATE">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S26_DETAIL_EARLY">
       <Text>Once, at any time, heal one of your cities for 75 HP. That city permanently yields +1 Food, +1 Production and +1 Culture.</Text>
@@ -2718,16 +2718,16 @@
       <Text>Campfire Stories</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP">
-      <Text>Gain 10 / 32 / 75 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 10 / 24 / 40 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_EARLY">
       <Text>Gain 10 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_MID">
-      <Text>Gain 32 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 24 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_LATE">
-      <Text>Gain 75 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 40 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S07_NAME">
       <Text>Do You Believe in the Light?</Text>
@@ -3003,16 +3003,16 @@
       <Text>All in Favor?</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_EARLY">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_MID">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_LATE">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S26_NAME">
       <Text>Pop-up Clinic</Text>
@@ -4161,10 +4161,10 @@
       <Text>Gain 10 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_DETAIL_MID">
-      <Text>Gain 32 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 24 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_DETAIL_LATE">
-      <Text>Gain 75 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 40 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S07_DETAIL_EARLY">
       <Text>Gain 10 Faith. Your capital yields +1 Faith.</Text>
@@ -4329,13 +4329,13 @@
       <Text>Tiles belonging to your capital that have a Road or Railroad yield +1 Gold, including the city center. Gain 12 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_EARLY">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_MID">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_LATE">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S26_DETAIL_EARLY">
       <Text>Once, at any time, heal one of your cities for 75 HP. That city permanently yields +1 Food, +1 Production and +1 Culture.</Text>
@@ -5230,16 +5230,16 @@
       <Text>Campfire Stories</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP">
-      <Text>Gain 10 / 32 / 75 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 10 / 24 / 40 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_EARLY">
       <Text>Gain 10 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_MID">
-      <Text>Gain 32 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 24 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_LATE">
-      <Text>Gain 75 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 40 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S07_NAME">
       <Text>Do You Believe in the Light?</Text>
@@ -5515,16 +5515,16 @@
       <Text>All in Favor?</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_EARLY">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_MID">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_LATE">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S26_NAME">
       <Text>Pop-up Clinic</Text>
@@ -6673,10 +6673,10 @@
       <Text>Gain 10 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_DETAIL_MID">
-      <Text>Gain 32 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 24 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_DETAIL_LATE">
-      <Text>Gain 75 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 40 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S07_DETAIL_EARLY">
       <Text>Gain 10 Faith. Your capital yields +1 Faith.</Text>
@@ -6841,13 +6841,13 @@
       <Text>Tiles belonging to your capital that have a Road or Railroad yield +1 Gold, including the city center. Gain 12 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_EARLY">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_MID">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_LATE">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S26_DETAIL_EARLY">
       <Text>Once, at any time, heal one of your cities for 75 HP. That city permanently yields +1 Food, +1 Production and +1 Culture.</Text>
@@ -7742,16 +7742,16 @@
       <Text>Campfire Stories</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP">
-      <Text>Gain 10 / 32 / 75 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 10 / 24 / 40 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_EARLY">
       <Text>Gain 10 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_MID">
-      <Text>Gain 32 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 24 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_LATE">
-      <Text>Gain 75 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 40 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S07_NAME">
       <Text>Do You Believe in the Light?</Text>
@@ -8027,16 +8027,16 @@
       <Text>All in Favor?</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_EARLY">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_MID">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_LATE">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S26_NAME">
       <Text>Pop-up Clinic</Text>
@@ -9185,10 +9185,10 @@
       <Text>Gain 10 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_DETAIL_MID">
-      <Text>Gain 32 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 24 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_DETAIL_LATE">
-      <Text>Gain 75 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 40 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S07_DETAIL_EARLY">
       <Text>Gain 10 Faith. Your capital yields +1 Faith.</Text>
@@ -9353,13 +9353,13 @@
       <Text>Tiles belonging to your capital that have a Road or Railroad yield +1 Gold, including the city center. Gain 12 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_EARLY">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_MID">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_LATE">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S26_DETAIL_EARLY">
       <Text>Once, at any time, heal one of your cities for 75 HP. That city permanently yields +1 Food, +1 Production and +1 Culture.</Text>
@@ -10254,16 +10254,16 @@
       <Text>Campfire Stories</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP">
-      <Text>Gain 10 / 32 / 75 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 10 / 24 / 40 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_EARLY">
       <Text>Gain 10 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_MID">
-      <Text>Gain 32 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 24 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_LATE">
-      <Text>Gain 75 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 40 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S07_NAME">
       <Text>Do You Believe in the Light?</Text>
@@ -10539,16 +10539,16 @@
       <Text>All in Favor?</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_EARLY">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_MID">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_LATE">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S26_NAME">
       <Text>Pop-up Clinic</Text>
@@ -11697,10 +11697,10 @@
       <Text>Gain 10 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_DETAIL_MID">
-      <Text>Gain 32 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 24 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_DETAIL_LATE">
-      <Text>Gain 75 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 40 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S07_DETAIL_EARLY">
       <Text>Gain 10 Faith. Your capital yields +1 Faith.</Text>
@@ -11865,13 +11865,13 @@
       <Text>Tiles belonging to your capital that have a Road or Railroad yield +1 Gold, including the city center. Gain 12 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_EARLY">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_MID">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_LATE">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S26_DETAIL_EARLY">
       <Text>Once, at any time, heal one of your cities for 75 HP. That city permanently yields +1 Food, +1 Production and +1 Culture.</Text>
@@ -12766,16 +12766,16 @@
       <Text>Campfire Stories</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP">
-      <Text>Gain 10 / 32 / 75 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 10 / 24 / 40 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_EARLY">
       <Text>Gain 10 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_MID">
-      <Text>Gain 32 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 24 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_LATE">
-      <Text>Gain 75 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 40 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S07_NAME">
       <Text>Do You Believe in the Light?</Text>
@@ -13051,16 +13051,16 @@
       <Text>All in Favor?</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_EARLY">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_MID">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_LATE">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S26_NAME">
       <Text>Pop-up Clinic</Text>
@@ -14209,10 +14209,10 @@
       <Text>Gain 10 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_DETAIL_MID">
-      <Text>Gain 32 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 24 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_DETAIL_LATE">
-      <Text>Gain 75 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 40 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S07_DETAIL_EARLY">
       <Text>Gain 10 Faith. Your capital yields +1 Faith.</Text>
@@ -14377,13 +14377,13 @@
       <Text>Tiles belonging to your capital that have a Road or Railroad yield +1 Gold, including the city center. Gain 12 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_EARLY">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_MID">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_LATE">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S26_DETAIL_EARLY">
       <Text>Once, at any time, heal one of your cities for 75 HP. That city permanently yields +1 Food, +1 Production and +1 Culture.</Text>
@@ -15278,16 +15278,16 @@
       <Text>Campfire Stories</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP">
-      <Text>Gain 10 / 32 / 75 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 10 / 24 / 40 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_EARLY">
       <Text>Gain 10 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_MID">
-      <Text>Gain 32 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 24 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_LATE">
-      <Text>Gain 75 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 40 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S07_NAME">
       <Text>Do You Believe in the Light?</Text>
@@ -15563,16 +15563,16 @@
       <Text>All in Favor?</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_EARLY">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_MID">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_LATE">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S26_NAME">
       <Text>Pop-up Clinic</Text>
@@ -16721,10 +16721,10 @@
       <Text>Gain 10 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_DETAIL_MID">
-      <Text>Gain 32 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 24 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_DETAIL_LATE">
-      <Text>Gain 75 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 40 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S07_DETAIL_EARLY">
       <Text>Gain 10 Faith. Your capital yields +1 Faith.</Text>
@@ -16889,13 +16889,13 @@
       <Text>Tiles belonging to your capital that have a Road or Railroad yield +1 Gold, including the city center. Gain 12 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_EARLY">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_MID">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_LATE">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S26_DETAIL_EARLY">
       <Text>Once, at any time, heal one of your cities for 75 HP. That city permanently yields +1 Food, +1 Production and +1 Culture.</Text>
@@ -17790,16 +17790,16 @@
       <Text>Campfire Stories</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP">
-      <Text>Gain 10 / 32 / 75 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 10 / 24 / 40 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_EARLY">
       <Text>Gain 10 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_MID">
-      <Text>Gain 32 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 24 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_LATE">
-      <Text>Gain 75 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 40 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S07_NAME">
       <Text>Do You Believe in the Light?</Text>
@@ -18075,16 +18075,16 @@
       <Text>All in Favor?</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_EARLY">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_MID">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_LATE">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S26_NAME">
       <Text>Pop-up Clinic</Text>
@@ -19233,10 +19233,10 @@
       <Text>Gain 10 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_DETAIL_MID">
-      <Text>Gain 32 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 24 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_DETAIL_LATE">
-      <Text>Gain 75 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 40 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S07_DETAIL_EARLY">
       <Text>Gain 10 Faith. Your capital yields +1 Faith.</Text>
@@ -19401,13 +19401,13 @@
       <Text>Tiles belonging to your capital that have a Road or Railroad yield +1 Gold, including the city center. Gain 12 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_EARLY">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_MID">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_LATE">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S26_DETAIL_EARLY">
       <Text>Once, at any time, heal one of your cities for 75 HP. That city permanently yields +1 Food, +1 Production and +1 Culture.</Text>
@@ -20302,16 +20302,16 @@
       <Text>Campfire Stories</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP">
-      <Text>Gain 10 / 32 / 75 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 10 / 24 / 40 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_EARLY">
       <Text>Gain 10 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_MID">
-      <Text>Gain 32 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 24 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_LATE">
-      <Text>Gain 75 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 40 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S07_NAME">
       <Text>Do You Believe in the Light?</Text>
@@ -20587,16 +20587,16 @@
       <Text>All in Favor?</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_EARLY">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_MID">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_LATE">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S26_NAME">
       <Text>Pop-up Clinic</Text>
@@ -21745,10 +21745,10 @@
       <Text>Gain 10 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_DETAIL_MID">
-      <Text>Gain 32 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 24 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_DETAIL_LATE">
-      <Text>Gain 75 Culture. Your Palace yields +1 Culture.</Text>
+      <Text>Gain 40 Culture. Your Palace yields +1 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S07_DETAIL_EARLY">
       <Text>Gain 10 Faith. Your capital yields +1 Faith.</Text>
@@ -21913,13 +21913,13 @@
       <Text>Tiles belonging to your capital that have a Road or Railroad yield +1 Gold, including the city center. Gain 12 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_EARLY">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_MID">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_LATE">
-      <Text>Gain 15 Culture, plus 15% of the Culture cost of your next Social Policy.</Text>
+      <Text>Gain 20 Culture, plus 10% of the Culture cost of your next Social Policy.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S26_DETAIL_EARLY">
       <Text>Once, at any time, heal one of your cities for 75 HP. That city permanently yields +1 Food, +1 Production and +1 Culture.</Text>
@@ -22814,16 +22814,16 @@
       <Text>圍爐夜話</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP">
-      <Text>獲得 10/32/75 文化值。宮殿每回合 +1 文化值。</Text>
+      <Text>獲得 10/24/40 文化值。宮殿每回合 +1 文化值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_EARLY">
       <Text>獲得 10 文化值。宮殿每回合 +1 文化值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_MID">
-      <Text>獲得 32 文化值。宮殿每回合 +1 文化值。</Text>
+      <Text>獲得 24 文化值。宮殿每回合 +1 文化值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_HELP_LATE">
-      <Text>獲得 75 文化值。宮殿每回合 +1 文化值。</Text>
+      <Text>獲得 40 文化值。宮殿每回合 +1 文化值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S07_NAME">
       <Text>你相信光嗎？</Text>
@@ -23099,16 +23099,16 @@
       <Text>我講完了，誰贊成？</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP">
-      <Text>獲得 15 文化值，外加下一項社會政策文化成本的 15%。</Text>
+      <Text>獲得 20 文化值，外加下一項社會政策文化成本的 10%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_EARLY">
-      <Text>獲得 15 文化值，外加下一項社會政策文化成本的 15%。</Text>
+      <Text>獲得 20 文化值，外加下一項社會政策文化成本的 10%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_MID">
-      <Text>獲得 15 文化值，外加下一項社會政策文化成本的 15%。</Text>
+      <Text>獲得 20 文化值，外加下一項社會政策文化成本的 10%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_HELP_LATE">
-      <Text>獲得 15 文化值，外加下一項社會政策文化成本的 15%。</Text>
+      <Text>獲得 20 文化值，外加下一項社會政策文化成本的 10%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S26_NAME">
       <Text>妙手回春</Text>
@@ -24257,10 +24257,10 @@
       <Text>獲得 10 文化值。宮殿每回合 +1 文化值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_DETAIL_MID">
-      <Text>獲得 32 文化值。宮殿每回合 +1 文化值。</Text>
+      <Text>獲得 24 文化值。宮殿每回合 +1 文化值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S06_DETAIL_LATE">
-      <Text>獲得 75 文化值。宮殿每回合 +1 文化值。</Text>
+      <Text>獲得 40 文化值。宮殿每回合 +1 文化值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S07_DETAIL_EARLY">
       <Text>獲得 10 信仰值。首都每回合 +1 信仰值。</Text>
@@ -24425,13 +24425,13 @@
       <Text>首都所屬且有道路或鐵路的地塊（含市中心）+1 金幣。獲得 12 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_EARLY">
-      <Text>獲得 15 文化值，外加下一項社會政策文化成本的 15%。</Text>
+      <Text>獲得 20 文化值，外加下一項社會政策文化成本的 10%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_MID">
-      <Text>獲得 15 文化值，外加下一項社會政策文化成本的 15%。</Text>
+      <Text>獲得 20 文化值，外加下一項社會政策文化成本的 10%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S25_DETAIL_LATE">
-      <Text>獲得 15 文化值，外加下一項社會政策文化成本的 15%。</Text>
+      <Text>獲得 20 文化值，外加下一項社會政策文化成本的 10%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S26_DETAIL_EARLY">
       <Text>可隨時對一座城市使用一次：恢復 75 點生命值，並永久 +1 糧食、+1 生產力、+1 文化值。</Text>

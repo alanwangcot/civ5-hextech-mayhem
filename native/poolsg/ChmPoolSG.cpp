@@ -135,11 +135,11 @@ namespace ChmPoolSG
             }
             break;
         case Medic:s.charges=2;break;
-        case Collection:culture=10;break;
+        case Collection:case News:case Export:culture=10;break;
         case Jobs:gold=12;break;
-        case News:case Haul:case Open:culture=15;break;
+        case Open:culture=15;break;
         case Postcards:research=10;updateContacts(p);break;
-        case Export:case Upgrade:culture=20;break;
+        case Haul:case Upgrade:culture=20;break;
         case Lessons:research=12;break;
         case Parade:p.ChangeGoldenAgeProgressMeter(amount(15));break;
         case Sale:case Insurance:gold=50;break;
@@ -147,11 +147,11 @@ namespace ChmPoolSG
             int food=0;
             for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it))food+=c->getFood();
             cash(p,std::min(amount(120),std::max(amount(75),food/2)));break;}
-        case Issues:p.changeJONSCulture(std::max(amount(45),branches(p)*amount(18)));break;
+        case Issues:p.changeJONSCulture(std::max(amount(24),branches(p)*amount(12)));break;
         case Shelter:for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it))c->changeDamage(-10);break;
         case Medals:{
             int level=0;for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it))if(isMilitary(*u))level=std::max(level,u->getLevel());
-            p.changeJONSCulture(std::max(amount(24),std::min(amount(72),amount(12)*level)));break;}
+            p.changeJONSCulture(std::max(amount(36),std::min(amount(108),amount(18)*level)));break;}
         case Archive:{
             int n=0;for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it))for(int b=0;b<GC.getNumBuildingInfos();++b) {
                 CvBuildingEntry* e=GC.getBuildingInfo((BuildingTypes)b);

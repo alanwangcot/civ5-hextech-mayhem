@@ -307,8 +307,9 @@ static void cityTargetsAndYields() {
         assert(p.treasury.gold==50*std::min(delay/7,4));
         if(delay==13) reload();
     }
+    p.policyCost = 350;
     pick(p, 25, 1);
-    assert(p.culture == 30);
+    assert(p.culture == 55); // 20 up front plus 10% of the next policy.
     pick(p, 26, 1);
     other.damage = 60;
     assert(Use(p,26,2,0) && !other.damage && ChmCities::CityYield(other,YIELD_FOOD)==1 && ChmCities::CityYield(other,YIELD_CULTURE)==1);
