@@ -36,7 +36,11 @@ namespace ChmPrismatic
         }
         if((y==YIELD_FOOD || y==YIELD_PRODUCTION || y==YIELD_SCIENCE || y==YIELD_CULTURE) && Has(owner,Ice) &&
            t.isWater() && feature==id("FEATURE_ICE")) n+=(y==YIELD_FOOD || y==YIELD_PRODUCTION) ? 4 : 2;
-        if(y==YIELD_CULTURE && Has(owner,Caravan) && t.getTerrainType()==id("TERRAIN_DESERT")) n+=2;
+        if(y==YIELD_CULTURE && Has(owner,Caravan) && t.getTerrainType()==id("TERRAIN_DESERT")) {
+            // BNW stores both kinds of antiquity site in the resource slot.
+            const int r=t.getResourceType(GET_PLAYER((PlayerTypes)owner).getTeam());
+            if(r!=NO_RESOURCE && r!=GC.getARTIFACT_RESOURCE() && r!=GC.getHIDDEN_ARTIFACT_RESOURCE()) n+=2;
+        }
         if(y==YIELD_PRODUCTION && improvement==id("IMPROVEMENT_FARM") && Has(owner,Canal) && t.isFreshWater()) ++n;
         return n;
     }

@@ -14,6 +14,7 @@ typedef int BuildingClassTypes,BuildingTypes,PlayerTypes,BeliefTypes,ReligionTyp
 const int RELIGION_PANTHEON=0,DOMAIN_LAND=0,DOMAIN_SEA=1,MAX_MAJOR_CIVS=2,MAX_CIV_PLAYERS=3,NUM_DIRECTION_TYPES=6,NO_ROUTE=-1;
 const int YIELD_FOOD=0,YIELD_PRODUCTION=1,YIELD_GOLD=2,YIELD_SCIENCE=3,YIELD_CULTURE=4;
 typedef int DirectionTypes;
+const int NO_RESOURCE=-1;
 typedef unsigned int uint;
 struct CvPlot {
     int owner;
@@ -22,8 +23,9 @@ struct CvPlot {
     bool isRiver() const {return river;}
     bool isFreshWater() const {return river;}
     bool isWater() const {return lake;}
-    int getTerrainType() const {return -1;}
-    int getResourceType() const {return -1;}
+    int terrain=-1,resource=NO_RESOURCE,hiddenFrom=-1;
+    int getTerrainType() const {return terrain;}
+    int getResourceType(int team=-1) const {return team>=0 && team==hiddenFrom ? NO_RESOURCE : resource;}
     int getOwner() const {return owner;}
     int getTeam() const {return owner;}
     CvCity* getPlotCity() const {return city;}
@@ -164,10 +166,13 @@ struct World {
     Owned* Find(int p,int card) {
         auto found=items.find(std::make_pair(p,card));return found==items.end() ? NULL : &found->second;
     }
+    int getARTIFACT_RESOURCE() const {return 23;}
+    int getHIDDEN_ARTIFACT_RESOURCE() const {return 24;}
     int getInfoTypeForString(const std::string& key) {
         static const std::map<std::string,int> types={{"BUILDING_GREAT_WALL",10},{"BUILDING_HYDRO_PLANT",11},{"BUILDING_SOLAR_PLANT",12},
             {"BUILDING_NUCLEAR_PLANT",13},{"BUILDING_FORBIDDEN_PALACE",14},{"BUILDINGCLASS_FORBIDDEN_PALACE",15},{"FEATURE_OASIS",16},
-            {"PROCESS_CHM_ENTERTAINMENT",17},{"UNIT_KOREAN_TURTLE_SHIP",18},{"BUILDING_CIRCUS",19},{"BUILDING_COLOSSEUM",20},{"IMPROVEMENT_FARM",21}};
+            {"PROCESS_CHM_ENTERTAINMENT",17},{"UNIT_KOREAN_TURTLE_SHIP",18},{"BUILDING_CIRCUS",19},{"BUILDING_COLOSSEUM",20},{"IMPROVEMENT_FARM",21},
+            {"TERRAIN_DESERT",22},{"RESOURCE_SALT",25},{"RESOURCE_WHEAT",26},{"RESOURCE_OIL",27}};
         return types.at(key);
     }
     bool isBuildingClassMaxedOut(int id) const {assert(id==15);return palace;}
@@ -262,6 +267,19 @@ int main() {
     farm.river=true;
     assert(PlotYield(farm,0,-1,improvement,YIELD_PRODUCTION)==1);
     assert(!PlotYield(farm,0,-1,-1,YIELD_PRODUCTION) && !PlotYield(farm,1,-1,improvement,YIELD_PRODUCTION));
+    give(0,Caravan);
+    CvPlot desert{0};
+    desert.terrain=type("TERRAIN_DESERT");
+    auto culture=[&](){return PlotYield(desert,0,-1,-1,YIELD_CULTURE);};
+    for(int r:{NO_RESOURCE,GC.getARTIFACT_RESOURCE(),GC.getHIDDEN_ARTIFACT_RESOURCE()}) {
+        desert.resource=r;assert(culture()==0);
+    }
+    for(int r:{type("RESOURCE_SALT"),type("RESOURCE_WHEAT"),type("RESOURCE_OIL")}) {
+        desert.resource=r;assert(culture()==2);
+        assert(!PlotYield(desert,1,-1,-1,YIELD_CULTURE) && !PlotYield(desert,0,-1,-1,YIELD_GOLD));
+    }
+    desert.hiddenFrom=0;assert(culture()==0); // Oil before Biology.
+    desert.hiddenFrom=-1;desert.terrain=-1;assert(culture()==0);
     Owned& sea=give(0,Harbor);
     players[0].cities={&west,&middle,&east,&distant};
     players[0].connections.routes[{20,10}].m_cRouteState=CvCityConnections::HAS_WATER_ROUTE;
@@ -284,5 +302,5 @@ int main() {
     assert(turtleYield(middle,YIELD_PRODUCTION)==4 && turtleYield(middle,YIELD_SCIENCE)==4 && turtleYield(middle,YIELD_CULTURE)==4);
     assert(turtleYield(distant,YIELD_SCIENCE)==2 && !turtleYield(middle,YIELD_GOLD) && !turtleYield(east,YIELD_CULTURE));
     assert(!turtleYield(foreign,YIELD_PRODUCTION));
-    std::puts("P34 sea supply, P41 fresh water Farms, P42 wonder, P43 process, P53 influence, P44/P46 faith, P45 pantheon, P55 turtle kills and P60 power passed.");
+    std::puts("P34 sea supply, P38 desert resources, P41 fresh water Farms, P42 wonder, P43 process, P53 influence, P44/P46 faith, P45 pantheon, P55 turtle kills and P60 power passed.");
 }

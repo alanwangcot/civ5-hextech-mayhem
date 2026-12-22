@@ -401,7 +401,7 @@
       <Text>Desert Caravan</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P38_HELP">
-      <Text>Gain 2 trade route slots. Workers can build Moroccan Kasbahs. Desert cities get a free Caravansary, and their land trade routes yield +3 Gold. Desert tiles yield +2 Culture.</Text>
+      <Text>Gain 2 trade route slots. Workers can build Moroccan Kasbahs. Desert cities get a free Caravansary, and their land trade routes yield +3 Gold. Desert tiles with a visible Luxury, Bonus or Strategic Resource yield +2 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P39_NAME">
       <Text>Breadbasket</Text>
@@ -931,7 +931,7 @@
       <Text>沙海淘金</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P38_HELP">
-      <Text>商路上限 +2。工人可建造摩洛哥古堡。沙漠城市免費獲得驛站，從該城出發的陸上商路 +3 金幣。境內沙漠 +2 文化值。</Text>
+      <Text>商路上限 +2。工人可建造摩洛哥古堡。沙漠城市免費獲得驛站，從該城出發的陸上商路 +3 金幣。境內有可見奢侈、加成或戰略資源的沙漠地塊 +2 文化值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P39_NAME">
       <Text>天下糧倉</Text>
