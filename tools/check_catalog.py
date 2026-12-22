@@ -71,14 +71,17 @@ def check(stock):
     for prefix,first,base,masks in (
         ("S",132,200,[7,7,7]),
         ("G",145,400,[31,7,124,112,240,248,255,255,255,255,30,240,255,255,63]),
-        ("P",144,600,[1,7,255,255,56,120,124,7,248,252,255]),
+        ("P",145,600,[7,255,255,56,120,124,7,248,252,255]),
     ):
         for number,mask in enumerate(masks,first):
             row=library[base+number]
             assert (row["Code"],row["RoundMask"])==(prefix+str(number),mask)
             assert icon_uses[row["sheet"], row["cell"]] == 1, row["Code"]
-    assert english["TXT_KEY_CHM_P144_NAME"]=="The Great Voyage"
-    assert traditional["TXT_KEY_CHM_P144_NAME"]=="庫佩的遠行"
+    voyage=library[744]
+    assert (voyage["Code"],voyage["RoundMask"],pool[744]["t"])==("G160",1,"G")
+    assert icon_uses[voyage["sheet"],voyage["cell"]]==1
+    assert english["TXT_KEY_CHM_G160_NAME"]=="The Great Voyage"
+    assert traditional["TXT_KEY_CHM_G160_NAME"]=="庫佩的遠行"
     assert english["TXT_KEY_CHM_P145_NAME"]=="Founding Fathers"
     # Resolving the actual unit in a preview must not change the ongoing effect.
     for (lang,speed),table in localized.items():

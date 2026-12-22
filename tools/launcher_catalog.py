@@ -61,7 +61,7 @@ CONDITIONS = {
     "G152": [ESPIONAGE, RENAISSANCE],
     "G153": [ESPIONAGE, RENAISSANCE],
     "G155": [("須有至少 2 座城市", "Requires at least two cities")],
-    "P144": [("僅限第 0 回合且尚未建立首都", "Only on turn 0 before founding your capital")],
+    "G160": [("僅限第 0 回合且尚未建立首都", "Only on turn 0 before founding your capital")],
     "P145": [("威尼斯不會抽到", "Not offered to Venice")],
     "P148": [("須已研發神學。馬雅不會抽到", "Requires Theology. Excludes the Maya")],
     "P149": [("阿拉伯、蒙古、暹羅、桑海與西班牙不會抽到", "Excludes Arabia, Mongolia, Siam, Songhai and Spain")],

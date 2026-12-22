@@ -209,12 +209,11 @@ void movedToSilver() {
     std::vector<int> saved;
     d.encode(saved);assert(d.decode(saved) && d.owns(0,486) && d.history().back().tier==1);
 }
-// After the 2026-12-11 audit, S14 (ID 14) became gold G144 and G138 (ID 532) became silver S131.
-// Hands that dealt them at their old tiers still load.
+// Old hands retain their original tier after S14 -> G144, G138 -> S131 and P144 -> G160.
 void auditTierMoves() {
-    assert(chm::tierOf(14)==1 && chm::tierOf(532)==0);
-    const int moved[]={14,532}, oldTier[]={0,1};
-    for(int i=0;i<2;++i) {
+    assert(chm::tierOf(14)==1 && chm::tierOf(532)==0 && chm::tierOf(744)==1);
+    const int moved[]={14,532,744}, oldTier[]={0,1,2};
+    for(int i=0;i<3;++i) {
         const int t=oldTier[i];
         const int old[]={4,1,0,8,t,t,t,t,t,t,t,t,0,
             0,1,0,t,chm::Deal,1,moved[i],0,0,1,

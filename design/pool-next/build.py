@@ -20,7 +20,8 @@ RECODED = {'S106':'G130','P109':'G131','P110':'G132','P130':'G133','P132':'G129'
            'G101':'S121','G104':'S122','G103':'P139','G120':'P140',
            # A later addition whose review code a recoded card already shows takes the next free code.
            'G129':'G134','P139':'P141','P140':'P142','P141':'P143','S121':'S123','S122':'S124',
-           'G86':'S125','G130':'G136','G131':'G137','S123':'S126','S124':'S127','G132':'S131','G133':'G139','G134':'G140','G135':'G141','S125':'S128','S126':'S129','G136':'G142','S127':'S130','G137':'G143'}
+           'G86':'S125','G130':'G136','G131':'G137','S123':'S126','S124':'S127','G132':'S131','G133':'G139','G134':'G140','G135':'G141','S125':'S128','S126':'S129','G136':'G142','S127':'S130','G137':'G143',
+           'P144':'G160'}
 # Exclude both successful and failed branches of these situation-dependent
 # eligibility checks for a lower bound. Also omit purely religious rewards
 # in the religion-off stress case, even where alpha21 still deals them.
@@ -56,11 +57,11 @@ def read_proposals():
         for en,zh,ent,zht,mask in read(name):
             add(t,en,zh,ent,zht,mask,'原创通用')
     for code,art,en,zh,ent,zht,mask in read('additions'):
-        # New cards use their displayed number directly, past the early tier swaps.
-        if int(code[1:]) >= {'S':132, 'G':145, 'P':144}[code[0]]:
-            next_num[code[0]]=int(code[1:])
-        # An addition that later changed tier keeps its review tier, and so its ID.
-        add(next((r[0] for r,c in RECODED.items() if c==code),code[0]),en,zh,ent,zht,mask,'原创通用')
+        # Keep the original review ID across tier changes, including P144 -> G160.
+        review=next((r for r,c in RECODED.items() if c==code),code)
+        if int(review[1:]) >= {'S':132, 'G':145, 'P':144}[review[0]]:
+            next_num[review[0]]=int(review[1:])
+        add(review[0],en,zh,ent,zht,mask,'原创通用')
         assert proposals[-1]['code']==code
         proposals[-1]['art']=art
     assert len({p['code'] for p in proposals})==len(proposals) and len({p['id'] for p in proposals})==len(proposals)

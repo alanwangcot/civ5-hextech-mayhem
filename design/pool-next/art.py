@@ -49,7 +49,7 @@ def art_for(proposals):
         11: "S134 G154 G126",
         12: "S115",
         13: "P147 P148 S103 P123",
-        15: "G153 P144",
+        15: "G153 G160",
     }
     families = {code: family for family, codes in family_codes.items() for code in codes.split()}
     return refs, families

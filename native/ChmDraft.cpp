@@ -570,7 +570,7 @@ bool Draft::decode(const std::vector<int>& in) {
         // original grade, including a later confirmation of that saved hand.
         const bool historicalTier=e.tier==tierOf(e.card) || (e.card==16 && e.tier==0) || (e.card==486 && e.tier==1) ||
             (e.card==14 && e.tier==0) || (e.card==532 && e.tier==1) ||
-            ((e.card==165 || e.card==173 || e.card==175 || e.card==176) && e.tier==2);
+            ((e.card==165 || e.card==173 || e.card==175 || e.card==176 || e.card==744) && e.tier==2);
         if(e.action==DevGrant) {
             if(!devFormat || e.player<0 || stageOfRound(e.round)<0 || tierOf(e.card)<0 ||
                !historicalTier || restored.owns(e.player,e.card)) return false;
