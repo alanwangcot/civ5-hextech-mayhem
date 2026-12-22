@@ -55,7 +55,6 @@ struct CvCity {
     int getRawProductionDifferenceTimes100(bool,bool)const{return getYieldRateTimes100(YIELD_PRODUCTION,false);}
     int GetFaithPerTurn()const{return getYieldRateTimes100(YIELD_FAITH,false)/100;}
 };
-bool ChmEffects::HasPalace(const CvCity& c){return c.isCapital();}
 struct Diplomacy {std::set<int> friends;bool IsDoFAccepted(int p)const{return friends.count(p)!=0;}};
 struct Minor {int id=-1;int GetMinorCivType()const{return id;}};
 struct CvPlayer {

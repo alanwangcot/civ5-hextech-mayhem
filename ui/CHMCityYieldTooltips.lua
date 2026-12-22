@@ -94,23 +94,18 @@ function GetHelpTextForBuilding(id, noName, noHeader, free, city)
     if not city or not city.ChmGetPalaceBonuses then return tip end
     local building = GameInfo.Buildings[id]
     if not building or building.BuildingClass ~= "BUILDINGCLASS_PALACE" then return tip end
-    local base, friends, tourism, happiness, points, specialist = city:ChmGetPalaceBonuses()
+    local base, tourism, happiness, points, specialist = city:ChmGetPalaceBonuses()
     if not base then return tip end
 
-    local palace, imported = {}, {}
+    local palace = {}
     for _, pair in ipairs(icons) do
         addBonus(palace, 100 * base[pair[1]], pair[2])
-        addBonus(imported, friends[pair[1]], pair[2])
     end
     addBonus(palace, 100 * tourism, "[ICON_TOURISM]")
     addBonus(palace, 100 * happiness, "[ICON_HAPPINESS_1]")
     if #palace > 0 then
         tip = tip .. "[NEWLINE][ICON_BULLET]" .. (chinese and "海克斯宮殿加成  " or "Palace bonuses from Hextech Augments  ")
             .. table.concat(palace, "  ")
-    end
-    if #imported > 0 then
-        tip = tip .. "[NEWLINE][ICON_BULLET]" .. (chinese and "友邦提供（加成後計入）  " or "From friends after modifiers  ")
-            .. table.concat(imported, "  ")
     end
     if points > 0 then
         local class = GameInfo.Specialists[specialist].GreatPeopleUnitClass

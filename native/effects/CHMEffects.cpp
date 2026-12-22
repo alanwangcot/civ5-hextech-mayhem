@@ -92,7 +92,7 @@ namespace ChmEffects
     {
         if (!HasPalace(city)) return 0;
         const int stories = yield == YIELD_CULTURE ? Passive(city.getOwner(), Palace, "PalaceCulture") : 0;
-        return stories + ChmCities::PalaceYield(city,yield) + ChmEconomy::PalaceYield(city,yield)
+        return stories + ChmCities::PalaceYield(city,yield)
             + ChmSilverGold::PalaceYield(city,yield) + ChmPrismatic::PalaceYield(city,yield)
             + ChmPoolSG::PalaceYield(city,yield) + ChmPoolP::PalaceYield(city,yield);
     }

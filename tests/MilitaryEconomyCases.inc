@@ -126,18 +126,21 @@ static void diplomacyAndProduction() {
     players[4].currentScience100=2300;players[5].currentScience100=2599;
     players[4].currentCulture=6;players[5].currentCulture=7;
     found(players[4],1,20).rate=1800;found(players[5],1,24).rate=3099;
+    // The allied city-state share follows the capital independently of the Palace.
+    assert(ChmEconomy::CityYield(cap,YIELD_CULTURE)==3);
+    assert(ChmEconomy::CityYield(cap,YIELD_SCIENCE)==12 && !ChmEconomy::CityYield(copy,YIELD_SCIENCE));
     cap.buildings.real[type("BUILDINGCLASS_PALACE")]=1;
-    assert(PalaceYield(cap,YIELD_CULTURE)==3 && !ChmEconomy::CityYield(cap,YIELD_CULTURE));
-    assert(PalaceYield(cap, YIELD_SCIENCE) == 12 && !PalaceYield(copy,YIELD_SCIENCE));
+    assert(!PalaceYield(cap,YIELD_CULTURE) && !PalaceYield(cap,YIELD_SCIENCE));
+    assert(ChmEconomy::CityYield(cap,YIELD_PRODUCTION)==12);
     pick(p, 46, 1);
     assert(ChmEconomy::ExtraRoutes(0) == 1 && p.units.at(1).type == type("UNITCLASS_CARAVAN"));
     GC.game.trade.m_aTradeConnections.push_back({0, 1, 0, 12, 0});
-    assert(PalaceYield(cap, YIELD_PRODUCTION) == 12 && ChmEconomy::CityYield(cap, YIELD_PRODUCTION) == 1 &&
+    assert(!PalaceYield(cap, YIELD_PRODUCTION) && ChmEconomy::CityYield(cap, YIELD_PRODUCTION) == 13 &&
            ChmEconomy::CityYield(foreign, YIELD_PRODUCTION) == 0);
     p.diplomacy.friends.insert(1);
     assert(ChmEconomy::CityYield(foreign, YIELD_PRODUCTION) == 1);
     GC.game.trade.m_aTradeConnections.push_back({0,1,0,5,0});
-    assert(PalaceYield(cap,YIELD_PRODUCTION)==12 && ChmEconomy::CityYield(cap,YIELD_PRODUCTION)==2 && ChmEconomy::CityYield(copy,YIELD_PRODUCTION)==1);
+    assert(!PalaceYield(cap,YIELD_PRODUCTION) && ChmEconomy::CityYield(cap,YIELD_PRODUCTION)==14 && ChmEconomy::CityYield(copy,YIELD_PRODUCTION)==1);
     GC.game.trade.m_aTradeConnections.pop_back();
     pick(p, 78, 1);
     teams[1].techs.known.insert(30);

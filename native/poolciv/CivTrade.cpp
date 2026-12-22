@@ -30,7 +30,7 @@ namespace ChmPoolCiv {
     }
     int FriendshipYield100(const CvCity& c,int yield) {
         // Only the receiver's capital gains the friends' output.
-        if(snapshotting || !Has(c.getOwner(),Letters) || !ChmEffects::HasPalace(c)) return 0;
+        if(snapshotting || !c.isCapital() || !Has(c.getOwner(),Letters)) return 0;
         int slot=0;
         while(slot<4 && snapshotYields[slot]!=yield) ++slot;
         if(slot==4) return 0;

@@ -21,7 +21,7 @@ def apply(edit):
          '\n    RegisterMethod(L, ChmCityYields::LoadEuiTooltip, "ChmLoadEuiTooltip");'
          '\n    RegisterMethod(L, ChmCityYields::LoadTechHelp, "ChmLoadTechHelp");')
 
-    edit(lua, '#include "CvLuaCity.h"', '#include "CvLuaCity.h"\n#include "../poolciv/ChmPoolCiv.h"'
+    edit(lua, '#include "CvLuaCity.h"', '#include "CvLuaCity.h"'
          '\n#include "../poolsg/ChmPoolSG.h"\n#include "../poolp/CHMPoolP.h"\n#include "../prismatic/CHMPrismatic.h"')
 
     # Like a worked tile, the Palace is already itemized in both readings.
@@ -125,14 +125,9 @@ int CvLuaCity::lChmGetPalaceBonuses(lua_State* L)
         return 0;
 
     lua_createtable(L, NUM_YIELD_TYPES, 0);
-    lua_createtable(L, NUM_YIELD_TYPES, 0);
     for (int y = 0; y < NUM_YIELD_TYPES; ++y)
     {
         lua_pushinteger(L, ChmEffects::PalaceYield(*city, y));
-        lua_rawseti(L, -3, y);
-        // P62 is paid after modifiers. Faith uses the whole-number BNW getter.
-        int friends = ChmPoolCiv::FriendshipYield100(*city, y);
-        lua_pushinteger(L, y == YIELD_FAITH ? friends / 100 * 100 : friends);
         lua_rawseti(L, -2, y);
     }
     lua_pushinteger(L, ChmPoolSG::Tourism(*city) + ChmPrismatic::PalaceTourism(*city));
@@ -140,7 +135,7 @@ int CvLuaCity::lChmGetPalaceBonuses(lua_State* L)
     int specialist = -1;
     lua_pushinteger(L, ChmPoolSG::PalaceGreatPersonPoints(*city, specialist));
     lua_pushinteger(L, specialist);
-    return 6;
+    return 5;
 }
 
 int CvLuaCity::lChmGetYieldBreakdown(lua_State* L)

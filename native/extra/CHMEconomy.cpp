@@ -193,7 +193,7 @@ void RestoreStrandedCaravans(CvPlayer& player)
         unit->setMoves(unit->maxMoves());
     }
 }
-int PalaceYield(const CvCity& city,int yield) {
+static int alliedCityStateYield(const CvCity& city,int yield) {
     if(yield!=YIELD_PRODUCTION && yield!=YIELD_SCIENCE && yield!=YIELD_CULTURE) return 0;
     Owned* item=owned(city.getOwner(),80);
     if(!item) return 0;
@@ -212,8 +212,8 @@ int PalaceYield(const CvCity& city,int yield) {
     return totalTimes100*value(*item,"YieldPercent")/10000;
 }
 int CityYield(const CvCity& city,int yield) {
-    if(yield!=YIELD_PRODUCTION) return 0;
-    int bonus=0;
+    int bonus=city.isCapital() ? alliedCityStateYield(city,yield) : 0;
+    if(yield!=YIELD_PRODUCTION) return bonus;
     Owned* twin=owned(city.getOwner(),77);
     if(twin && twin->usedTargets.size()==2 &&
        std::find(twin->usedTargets.begin(),twin->usedTargets.end(),city.GetID())!=twin->usedTargets.end())

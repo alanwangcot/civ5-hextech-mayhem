@@ -19,7 +19,6 @@ namespace ChmEconomy {
     bool FreePromotion(const CvUnit& unit,bool spend);
     int ExtraRoutes(int owner);
     void RestoreStrandedCaravans(CvPlayer& player);
-    int PalaceYield(const CvCity& city, int yield);
     int CityYield(const CvCity&, int yield);
     void BuildingFinished(CvCity&, int building);
 }
