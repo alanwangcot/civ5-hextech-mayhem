@@ -219,7 +219,7 @@ namespace ChmCities
             p.ChangeFaith(std::max(val(*c,"MinPayout"),std::min(val(*c,"MaxPayout"),LastYield(p.GetID(),YIELD_SCIENCE))));
         }
         c=get(p,Settler);
-        if(c && c->charges>0) { c->charges=0; ChmEffects::QueueClass(p,"UNITCLASS_SETTLER"); }
+        if(c && c->charges>0) { c->charges=0; ChmEffects::QueueReward(p,Settler,"UNITCLASS_SETTLER"); }
         c=get(p,Pandora);
         if(c && c->charges>0) {
             const int prize=std::abs(c->aux);
@@ -735,13 +735,16 @@ namespace ChmCities
         int iter;
         for(CvUnit* u=p.firstUnit(&iter);u;u=p.nextUnit(&iter))
             if(u->getUnitClassType()==sword && u->getUnitType()!=legion && !u->isDelayedDeath()) old.push_back(u);
+        int converted=0;
         for(size_t i=0;i<old.size();++i) {
             CvUnit* replacement=p.initUnit(legion,old[i]->getX(),old[i]->getY(),NO_UNITAI,NO_DIRECTION,false);
             if(!replacement) continue;
             replacement->convert(old[i],true);
             old[i]->kill(true);
             ChmEffects::ReportUnit(*replacement,card);
+            ++converted;
         }
+        if(converted) ChmEffects::ReportReward(p,card,ChmEffects::RewardUnit,converted,legion);
     }
 
     void Pick(CvPlayer& p,Owned& c,int prize)

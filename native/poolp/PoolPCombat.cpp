@@ -15,7 +15,7 @@ static void newTurn(Owned& v) {
 }
 void unitGrants(CvPlayer& p,Owned& v) {
     if(v.card==Packs) {
-        int t=ChmUnits::Infantry(p);ChmEffects::QueueType(p,t);ChmEffects::QueueType(p,t);return;
+        int t=ChmUnits::Infantry(p);ChmEffects::QueueReward(p,v.card,t);ChmEffects::QueueReward(p,v.card,t);return;
     }
     int strength=-1,unit=-1;
     for(int i=0;i<GC.getNumUnitClassInfos();++i) {
@@ -36,7 +36,7 @@ void unitGrants(CvPlayer& p,Owned& v) {
         unit=candidate;strength=score;
     }
     if(unit<0) unit=ChmEffects::CivilizationUnit(p,v.card==Fire?"UNITCLASS_CATAPULT":"UNITCLASS_ARCHER");
-    ChmEffects::QueueType(p,unit,-1,0);
+    ChmEffects::QueueReward(p,v.card,unit);
 }
 void upgradeUnitPromos(CvUnit& u) {
     if(!has(u.getOwner(),Skirmish) || !ChmUnits::IsArcheryLine(u)) return;

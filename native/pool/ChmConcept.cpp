@@ -226,10 +226,16 @@ bool Use(CvPlayer& p,Owned& item,int target,int option) {
         CvPlayer& minor=GET_PLAYER((PlayerTypes)target);std::vector<int> ids;int i;
         for(CvUnit* u=minor.firstUnit(&i);u;u=minor.nextUnit(&i)) if(army(*u)) ids.push_back(u->GetID());
         p.GetTreasury()->ChangeGold(-price);
+        std::map<int,int> levied;
         for(size_t n=0;n<ids.size();++n) {
             CvUnit* old=minor.getUnit(ids[n]);CvUnit* u=convert(*old,p,old->getUnitType());
-            if(u) {item.usedTargets.push_back(u->GetID());ChmEffects::ReportUnit(*u,c);}
+            if(u) {
+                item.usedTargets.push_back(u->GetID());
+                ChmEffects::ReportUnit(*u,c);
+                ++levied[u->getUnitType()];
+            }
         }
+        ChmEffects::ReportUnits(p,c,levied);
     }
     return true;
 }

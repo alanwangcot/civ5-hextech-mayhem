@@ -301,15 +301,15 @@ namespace ChmPrismatic
         c=held(p.GetID(),Palace);
         if(c) grantPalace(*cap,*c);
         c=held(p.GetID(),Dig);
-        if(c && c->aux && tech(p,"TECH_ARCHAEOLOGY")) {c->aux=0;for(int i=0;i<2;++i) ChmEffects::QueueClass(p,"UNITCLASS_ARCHAEOLOGIST");}
+        if(c && c->aux && tech(p,"TECH_ARCHAEOLOGY")) {c->aux=0;for(int i=0;i<2;++i) ChmEffects::QueueReward(p,Dig,"UNITCLASS_ARCHAEOLOGIST");}
         c=held(p.GetID(),Panzer);
         if(c && c->aux && tech(p,"TECH_COMBINED_ARMS")) {
             c->aux=0;p.changeNumResourceTotal((ResourceTypes)type("RESOURCE_OIL"),5);
-            for(int i=0;i<3;++i) ChmEffects::QueueType(p,type("UNIT_GERMAN_PANZER"),-1,15);
+            for(int i=0;i<3;++i) ChmEffects::QueueReward(p,Panzer,type("UNIT_GERMAN_PANZER"),-1,15);
         }
         c=held(p.GetID(),Bolts);
         if(c && c->aux && tech(p,"TECH_MACHINERY")) {
-            c->aux=0;for(int i=0;i<2;++i) ChmEffects::QueueType(p,type("UNIT_CHINESE_CHUKONU"),type("PROMOTION_RANGE"),15);
+            c->aux=0;for(int i=0;i<2;++i) ChmEffects::QueueReward(p,Bolts,type("UNIT_CHINESE_CHUKONU"),type("PROMOTION_RANGE"),15);
         }
         c=held(p.GetID(),Turtle);
         if(c && c->aux && port && tech(p,"TECH_ASTRONOMY")) {

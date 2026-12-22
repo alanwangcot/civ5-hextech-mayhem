@@ -3,8 +3,21 @@
 
 def apply(edit):
     inc = '#include "CvGameCoreDLLPCH.h"'
-    for path in ("CvCity.cpp", "CvPlayer.cpp", "CvTraitClasses.cpp"):
+    for path in ("CvCity.cpp", "CvPlayer.cpp", "CvTraitClasses.cpp", "CvCityCitizens.cpp"):
         edit(path, inc, inc+'\n#include "voyage/CHMVoyage.h"')
+
+    # An augment birth uses the same accounting as a normal specialist birth.
+    # Replace only its notification, after BNW has chosen the final spawn tile.
+    args = "DoSpawnGreatPerson(UnitTypes eUnit, bool bIncrementCount, bool bCountAsProphet"
+    edit("CvCityCitizens.h", args + ");", args + ", int chmCard = 0);")
+    edit("CvCityCitizens.cpp", args + ")", args + ", int chmCard)")
+    edit.within("CvCityCitizens.cpp", "void CvCityCitizens::DoSpawnGreatPerson(",
+                "if(GET_PLAYER(GetOwner()).GetNotifications())", """if(chmCard)
+    {
+        ChmEffects::ReportUnit(*newUnit,chmCard);
+        ChmEffects::ReportReward(kPlayer,chmCard,ChmEffects::RewardUnit,1,newUnit->getUnitType());
+    }
+    else if(GET_PLAYER(GetOwner()).GetNotifications())""")
 
     def after(path, anchor, call):
         edit(path, anchor, anchor+'\n\t'+call)

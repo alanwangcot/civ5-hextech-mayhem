@@ -440,8 +440,10 @@ static void constructionAndSupply() {
     const int swordClass=type("UNITCLASS_SWORDSMAN"),legion=type("UNIT_ROMAN_LEGION"),swordsman=type("UNIT_SWORDSMAN");
     GC.unitInfo[swordsman].cls=swordClass;
     CvUnit* sword=p.initUnit(swordClass,9,0,0,0,true);sword->xp=12;
+    unitNotifications.clear();
     pick(p, 82, 1);
     CvUnit& converted=p.units.at(p.nextID-1);
+    assert(unitNotifications==std::vector<std::vector<int> >({{0,82,1,legion}}));
     assert(sword->isDelayedDeath() && converted.type==legion && converted.xp==12);
     assert(reportedUnits.back()==std::make_pair(82,converted.GetID())); // The Legion is shown on the map.
     assert(ChmSpecials::ReplaceUnit(p,swordsman)==legion && ChmSpecials::ReplaceUnit(players[1],swordsman)==swordsman);

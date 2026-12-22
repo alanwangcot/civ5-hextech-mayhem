@@ -122,6 +122,10 @@ def write_reward_hooks(staged, sdk, scratch):
     assert not re.search(r"increment\w+(?:Created|FromFaith)\(|ChangeNumProphetsSpawned|createGreatGeneral|"
                          r"changeGreatGeneralsThresholdModifier", alloc+unit_init+setup)
     natal = method("CvCityCitizens.cpp", "void CvCityCitizens::DoSpawnGreatPerson(")
+    assert "int chmCard = 0" in source("CvCityCitizens.h")
+    assert natal.index("kPlayer.initUnit(") < natal.index("if(chmCard)") < natal.index(
+        "ChmEffects::ReportReward(kPlayer,chmCard,ChmEffects::RewardUnit,1,newUnit->getUnitType())"
+    ) < natal.index("else if(GET_PLAYER(GetOwner()).GetNotifications())")
     assert natal.index("kPlayer.initUnit(") < natal.index("if(bIncrementCount && !bCountAsProphet)")
     assert "IncrementChmBirthCount(newUnit->getUnitClassType())" in natal and "ChangeNumProphetsSpawned(1)" in natal
     assert "incrementGreatWritersCreated()" in natal and "incrementGreatArtistsCreated()" in natal

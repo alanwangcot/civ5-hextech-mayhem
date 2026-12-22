@@ -100,16 +100,21 @@ namespace ChmEffects
         GrantScope(int card):previous(grantingCard){grantingCard=card;}
         ~GrantScope(){grantingCard=previous;}
     };
-    void QueueType(CvPlayer& player, int unit, int promotion, int experience)
+    void QueueReward(CvPlayer& player, int card, int unit, int promotion, int experience)
     {
         Grant grant;
-        grant.sourceCard=grantingCard;
+        grant.sourceCard=card;
         grant.unit = unit;
         grant.player = player.GetID();
         grant.promotion = promotion;
         grant.experience = experience;
         if (grant.unit != NO_UNIT)
             GameState().grants.push_back(grant);
+    }
+
+    void QueueType(CvPlayer& player, int unit, int promotion, int experience)
+    {
+        QueueReward(player, grantingCard, unit, promotion, experience);
     }
 
     int CivilizationUnit(CvPlayer& player, const char* unitClass)
@@ -119,8 +124,7 @@ namespace ChmEffects
 
     void QueueReward(CvPlayer& player, int card, const char* unitClass)
     {
-        GrantScope grant(card);
-        QueueClass(player,unitClass);
+        QueueReward(player, card, CivilizationUnit(player,unitClass));
     }
 
     void QueueClass(CvPlayer& player, const char* unitClass, const char* promotion)
@@ -293,6 +297,12 @@ namespace ChmEffects
         return true;
     }
 
+    void ReportUnits(const CvPlayer& player, int card, const std::map<int,int>& counts)
+    {
+        for (std::map<int,int>::const_iterator it=counts.begin();it!=counts.end();++it)
+            ReportReward(player,card,RewardUnit,it->second,it->first);
+    }
+
     void OnCapitalReady(CvPlayer& player)
     {
         ChmEconomy::RestoreStrandedCaravans(player);
@@ -306,22 +316,21 @@ namespace ChmEffects
         Owned* people=GameState().Find(player.GetID(),GreatPeople);
         if(people && people->charges>0) {
             people->charges=0;
-            GrantScope grant(GreatPeople);
-            QueueClass(player,"UNITCLASS_SCIENTIST");
-            QueueClass(player,"UNITCLASS_ENGINEER");
+            QueueReward(player,GreatPeople,"UNITCLASS_SCIENTIST");
+            QueueReward(player,GreatPeople,"UNITCLASS_ENGINEER");
         }
         std::vector<Grant>& grants = GameState().grants;
-        std::map<std::pair<int,int>,int> deployed;
+        std::map<int,std::map<int,int> > deployed;
         for (size_t i = 0; i < grants.size();)
         {
             if (grants[i].player == player.GetID() && GiveUnit(player, grants[i])) {
-                ++deployed[std::make_pair(grants[i].sourceCard, grants[i].unit)];
+                ++deployed[grants[i].sourceCard][grants[i].unit];
                 grants.erase(grants.begin() + i);
             } else
                 ++i;
         }
-        for (std::map<std::pair<int,int>,int>::const_iterator it=deployed.begin();it!=deployed.end();++it)
-            ReportReward(player,it->first.first,RewardUnit,it->second,it->first.second);
+        for (std::map<int,std::map<int,int> >::const_iterator it=deployed.begin();it!=deployed.end();++it)
+            ReportUnits(player,it->first,it->second);
     }
 
     void OnTurnStart(CvPlayer& player)

@@ -470,6 +470,7 @@ static void barbarianCamp() {
 }
 
 extern std::vector<std::pair<int,int> > reportedUnits;
+extern std::vector<std::vector<int> > unitNotifications;
 static void airlift() {
     reset();
     CvPlayer& p=players[0];
@@ -647,6 +648,25 @@ static void borrowedUniques() {
 }
 #include "CityEffectsCases.inc"
 #include "MilitaryEconomyCases.inc"
+static void unitRewardNotices() {
+    reset();
+    CvPlayer& p=players[0];
+    int soldier=stockArmy(p);
+    unitNotifications.clear();
+    pick(p,51,1);
+    assert(unitNotifications.empty()); // A Settler is pending until the first city.
+    found(p,1,4);
+    assert(unitNotifications==std::vector<std::vector<int> >({{0,51,1,type("UNITCLASS_SETTLER")}}));
+
+    // The same unit from two cards should have two distinct notices.
+    unitNotifications.clear();
+    QueueReward(p,63,soldier);
+    QueueReward(p,75,soldier);
+    QueueReward(p,75,soldier);
+    OnCapitalReady(p);
+    OnCapitalReady(p);
+    assert(unitNotifications==std::vector<std::vector<int> >({{0,63,1,soldier},{0,75,2,soldier}}));
+}
 static void eightRoundRewards() {
     const char* classes[]={"HORSEMAN","HORSEMAN","HORSEMAN","HORSEMAN","HORSEMAN","KNIGHT","KNIGHT","CAVALRY"};
     const int counts[]={1,1,1,2,2,1,1,1}, experience[]={0,15,30,0,15,0,15,0};
@@ -688,11 +708,14 @@ static void eightRoundRewards() {
     {ChmUnits::CombatScope combat(nullptr);ChmUnits::CombatDeath(*unit);}
     unit->kill(false);
     reload();
+    unitNotifications.clear();
     ++GC.game.turn;
     ChmUnits::OnTurn(p);
     auto* revived=p.getUnit(p.nextID-1);
     assert(revived->plot()==colony.plot() && revived->getDamage()==25);
     assert(reportedUnits.back()==std::make_pair(74,revived->GetID()));
+    ChmUnits::OnTurn(p);
+    assert(unitNotifications==std::vector<std::vector<int> >({{0,74,1,soldier}}));
 }
 #if __has_include("StagedRewardThresholds.inc")
 #include "StagedRewardThresholds.inc"
@@ -768,6 +791,7 @@ static void rewardsAtEachSpeed() {
 int main() {
     rewardsAtEachSpeed();
     interestCapAtEachSpeed();
+    unitRewardNotices();
     eightRoundRewards();
 #ifdef CHM_DEV_PANEL
     allDeveloperGrants();

@@ -129,7 +129,7 @@ namespace ChmUnits
         if(item.target==NO_UNIT) return;
         const int count=item.card==Gate ? value(item,"Infantry") : 1;
         const int xp=item.card==Gate ? value(item,"Experience") : 0;
-        for(int i=0;i<count;++i) ChmEffects::QueueType(player,item.target,NO_PROMOTION,xp);
+        for(int i=0;i<count;++i) ChmEffects::QueueReward(player,item.card,item.target,NO_PROMOTION,xp);
     }
 
     void OnCapitalReady(CvPlayer& player)
@@ -142,6 +142,7 @@ namespace ChmUnits
         ChmEffects::Owned* revive=owned(player.GetID(),Revival);
         if(!revive) return;
         std::vector<Fallen>& queue=state().fallen;
+        std::map<int,int> revived;
         for(size_t i=0;i<queue.size();) {
             const Fallen& f=queue[i];
             if(f.owner!=player.GetID() || f.turn>GC.getGame().getElapsedGameTurns()) {++i;continue;}
@@ -162,7 +163,9 @@ namespace ChmUnits
             for(size_t j=0;j<f.promotions.size();++j)u->setHasPromotion((PromotionTypes)f.promotions[j],true);
             u->setDamage(25);u->testPromotionReady();u->finishMoves();--revive->charges;queue.erase(queue.begin()+i);
             ChmEffects::ReportUnit(*u,Revival);
+            ++revived[u->getUnitType()];
         }
+        ChmEffects::ReportUnits(player,Revival,revived);
     }
 
     void OnTurn(CvPlayer& player)
@@ -379,7 +382,9 @@ namespace ChmUnits
             melee->setMoves(std::max(0,melee->maxMoves()-spent));melee->CopyChmAttackCount(*u);
             ChmConcept::Upgrade(*u,*melee);
             u->kill(false);item.usedTargets.push_back(melee->GetID());
-            ChmEffects::ReportUnit(*melee,item.card);break;
+            ChmEffects::ReportUnit(*melee,item.card);
+            ChmEffects::ReportReward(player,item.card,ChmEffects::RewardUnit,1,melee->getUnitType());
+            break;
         }
         case Experience: {
             u->changeExperience(value(item,"Experience")); u->testPromotionReady();

@@ -56,6 +56,7 @@ namespace ChmEffects
     int Value(int cardID, const char* name, int stage);
     enum RewardKind { RewardUnit, RewardGold };
     void ReportReward(const CvPlayer& player, int card, RewardKind kind, int amount, int unit = -1);
+    void ReportUnits(const CvPlayer& player, int card, const std::map<int,int>& counts);
     // Tells the owner's panel that card chose, created or moved this unit, so the map can show it.
     void ReportUnit(const CvUnit& unit, int card);
     // An accepted action that targets one of the player's own units reports that unit.
@@ -75,6 +76,7 @@ namespace ChmEffects
     void QueueClass(CvPlayer& player, const char* unitClass, const char* promotion = NULL);
     // A unit that arrives later, reported as the card's reward when it is placed.
     void QueueReward(CvPlayer& player, int card, const char* unitClass);
+    void QueueReward(CvPlayer& player, int card, int unit, int promotion = -1, int experience = 0);
     void QueueType(CvPlayer& player, int unit, int promotion = -1, int experience = 0);
     CvPlot* FindGrantPlot(const CvPlayer& player, int unit, const CvCity* origin = 0);
     void BanWonder(CvPlayer& player,const char* buildingType);

@@ -35,12 +35,12 @@ struct Globals {
 } GC;
 struct CvCityCitizens {
     int progress[3]={0,6050,7000};
-    std::vector<int> born;
+    std::vector<int> born,sourceCards;
     int GetSpecialistUpgradeThreshold(int cls) {return cls==Merchant ? 100 : 67;}
     int GetSpecialistGreatPersonProgress(int n) {return progress[n]/100;}
     void DoResetSpecialistGreatPersonProgressTimes100(int n) {progress[n]=0;}
-    void DoSpawnGreatPerson(int unit,bool count,bool prophet) {
-        assert(count && !prophet);born.push_back(unit);
+    void DoSpawnGreatPerson(int unit,bool count,bool prophet,int card) {
+        assert(count && !prophet);born.push_back(unit);sourceCards.push_back(card);
     }
 };
 class CvCity {
@@ -120,6 +120,7 @@ int main() {
     assert(!CanUse(p,dates,Scientist,0) && dates.charges==1);
     assert(CanUse(p,dates,VenetianMerchant,0) && Use(p,dates,VenetianMerchant,0));
     assert(!dates.charges && dates.usedTargets[1]==Merchant && city.born.size()==4);
+    assert(city.sourceCards==std::vector<int>({Patronage,Patronage,LongCount,LongCount}));
 
     ChmEffects::Owned formation={1,Corps};
     CvUnit& a=p.units[0];CvUnit& b=p.units[1];CvUnit& c=p.units[2];CvUnit& d=p.units[3];

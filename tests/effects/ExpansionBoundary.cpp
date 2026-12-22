@@ -6,7 +6,9 @@
 #include "../../native/atlantis/Atlantis.h"
 
 int mealNotifications=0, mealNotifiedGold=0, scientistNotifications=0;
-void ChmEffects::ReportReward(const CvPlayer&,int card,RewardKind kind,int amount,int) {
+std::vector<std::vector<int> > unitNotifications;
+void ChmEffects::ReportReward(const CvPlayer& player,int card,RewardKind kind,int amount,int unit) {
+    if (kind==RewardUnit && amount>0) unitNotifications.push_back({player.GetID(),card,amount,unit});
     if (card==66 && kind==RewardUnit) scientistNotifications+=amount;
     if (card==21 && kind==RewardGold) {
         ++mealNotifications;

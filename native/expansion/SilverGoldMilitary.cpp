@@ -34,7 +34,7 @@ namespace ChmSilverGold {
             ChmEffects::ReportReward(p,c.card,ChmEffects::RewardUnit,1,boat->getUnitType());
             break;
         }
-        case Archers:ChmEffects::QueueType(p,ChmEffects::CivilizationUnit(p,"UNITCLASS_ARCHER"),NO_PROMOTION,c.aux);break;
+        case Archers:ChmEffects::QueueReward(p,c.card,ChmEffects::CivilizationUnit(p,"UNITCLASS_ARCHER"),NO_PROMOTION,c.aux);break;
         case CoastGuard: {
             // Two Triremes, each with one free promotion of the player's choice.
             const int trireme=ChmEffects::CivilizationUnit(p,"UNITCLASS_TRIREME");
@@ -48,17 +48,17 @@ namespace ChmSilverGold {
             break;
         }
         case Legion:
-            for(int i=0;i<2;++i) ChmEffects::QueueType(p,type("UNIT_FRENCH_FOREIGNLEGION"));
+            for(int i=0;i<2;++i) ChmEffects::QueueReward(p,c.card,type("UNIT_FRENCH_FOREIGNLEGION"));
             break;
         case Impi:
             if(!tech(p,"TECH_CIVIL_SERVICE")) return;
-            for(int i=0;i<3;++i) ChmEffects::QueueType(p,type("UNIT_ZULU_IMPI"),type("PROMOTION_BUFFALO_HORNS"));
+            for(int i=0;i<3;++i) ChmEffects::QueueReward(p,c.card,type("UNIT_ZULU_IMPI"),type("PROMOTION_BUFFALO_HORNS"));
             break;
         case Broadside:
             if(!tech(p,"TECH_NAVIGATION")) return;
             p.changeNumResourceTotal((ResourceTypes)type("RESOURCE_IRON"),1);
-            ChmEffects::QueueType(p,type("UNIT_ENGLISH_SHIPOFTHELINE"),-1,15);
-            ChmEffects::QueueType(p,ChmEffects::CivilizationUnit(p,"UNITCLASS_PRIVATEER"),-1,15);break;
+            ChmEffects::QueueReward(p,c.card,type("UNIT_ENGLISH_SHIPOFTHELINE"),-1,15);
+            ChmEffects::QueueReward(p,c.card,ChmEffects::CivilizationUnit(p,"UNITCLASS_PRIVATEER"),-1,15);break;
         case Missionary:{
             ReligionTypes rel=p.getCapitalCity()->GetCityReligions()->GetReligiousMajority();
             if(rel<=RELIGION_PANTHEON) return;
@@ -68,8 +68,8 @@ namespace ChmSilverGold {
             ChmEffects::ReportReward(p,c.card,ChmEffects::RewardUnit,1,u->getUnitType());
             break;
         }
-        case Standard:ChmEffects::QueueClass(p,"UNITCLASS_GREAT_GENERAL");break;
-        case Merchant:ChmEffects::QueueClass(p,"UNITCLASS_MERCHANT");break;
+        case Standard:ChmEffects::QueueReward(p,c.card,"UNITCLASS_GREAT_GENERAL");break;
+        case Merchant:ChmEffects::QueueReward(p,c.card,"UNITCLASS_MERCHANT");break;
         default:return;
         }
         c.charges=0;

@@ -223,6 +223,13 @@ int ChmEffects::Random(int who,int limit,const char*) {assert(who==0 && limit>0)
 // Neither Desert Caravan nor Breadbasket should queue or directly spawn a unit.
 void ChmEffects::QueueType(CvPlayer&,int,int,int) {assert(false);}
 void ChmEffects::QueueClass(CvPlayer&,const char*,const char*) {assert(false);}
+void ChmEffects::QueueReward(CvPlayer&,int,int,int,int) {assert(false);}
+static bool archaeology=false;
+static int archaeologists=0;
+void ChmEffects::QueueReward(CvPlayer& p,int card,const char* cls) {
+    assert(p.GetID()==0 && card==ChmPrismatic::Dig && std::string(cls)=="UNITCLASS_ARCHAEOLOGIST");
+    ++archaeologists;
+}
 int ChmEffects::CivilizationUnit(CvPlayer&,const char*) {assert(false);return -1;}
 void ChmEffects::ReportReward(const CvPlayer&,int,RewardKind,int,int) {assert(false);}
 namespace ChmCities { void GrantProduction(CvCity& c,int n) {c.production+=n;} }
@@ -230,7 +237,7 @@ void CvCity::CreateBuilding(int id) {assert(id==14 && !GC.palace);GC.palace=true
 namespace ChmPrismatic {
 static bool coast(const CvCity&) {return true;}
 static bool older(const CvCity& a,const CvCity& b) {return a.GetID()<b.GetID();}
-static bool tech(const CvPlayer&,const char*) {return false;}
+static bool tech(const CvPlayer&,const char* name) {return archaeology && std::string(name)=="TECH_ARCHAEOLOGY";}
 static bool spawnAt(CvPlayer&,int,CvCity&,UnitTypes,CvUnit*&) {assert(false);return false;}
 static void grantSiam(CvPlayer&,Owned&) {assert(false);}
 #include "PrismaticRules.inc"
@@ -301,6 +308,11 @@ int main() {
     improvedResources();
     CvCity west{20,0}, middle{10,2}, east{30,4}, distant{6,12},foreign{4,1,1};
     players[0].cities={&west,&middle,&east,&distant};players[1].cities={&foreign};
+    Pick(players[0],give(0,Dig));
+    assert(archaeologists==0);
+    archaeology=true;
+    Refresh(players[0]);Refresh(players[0]);
+    assert(archaeologists==2);
     west.buildings.founded={11,12};east.buildings.founded={13};
     assert(ProductionModifier(middle)==0);
     give(0,Grid);

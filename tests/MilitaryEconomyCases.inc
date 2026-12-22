@@ -411,6 +411,7 @@ static void recruitsAndCombat() {
     }
     ChmUnits::AfterAttack(0, mate->id, true, false);
     assert(!ChmUnits::AttackBonus(*mate, barb, false));
+    unitNotifications.clear();
     pick(p, 40, 1);
     CvUnit *bow = p.getUnit(p.nextID-1);
     assert(bow->type == archer);
@@ -419,6 +420,7 @@ static void recruitsAndCombat() {
     assert(Use(p, 40, bow->id, 0));
     CvUnit *converted = p.getUnit(p.nextID-1);
     assert(converted->xp == 30 && converted->dmg == 34 && converted->type == infantry);
+    assert(unitNotifications==std::vector<std::vector<int> >({{0,40,1,archer},{0,40,1,infantry}}));
     ChmUnits::AfterAttack(0, converted->id, true, true);
     ChmUnits::AfterAttack(0, converted->id, true, true);
     assert(converted->dmg == 24);

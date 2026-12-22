@@ -78,7 +78,7 @@ bool Use(CvPlayer& p,Owned& card,int target,int option) {
         if(!c) return false;
         --card.charges;
         card.usedTargets.push_back(GC.getUnitInfo((UnitTypes)target)->GetUnitClassType());
-        c->GetCityCitizens()->DoSpawnGreatPerson((UnitTypes)target,true,false);
+        c->GetCityCitizens()->DoSpawnGreatPerson((UnitTypes)target,true,false,card.card);
         return true;
     }
     if(card.card==Patronage) {
@@ -90,7 +90,7 @@ bool Use(CvPlayer& p,Owned& card,int target,int option) {
         if(option&1) p.ChangeFaith(-price);
         else p.GetTreasury()->ChangeGold(-price);
         c->GetCityCitizens()->DoResetSpecialistGreatPersonProgressTimes100(spec);
-        c->GetCityCitizens()->DoSpawnGreatPerson(unit,true,false);
+        c->GetCityCitizens()->DoSpawnGreatPerson(unit,true,false,card.card);
         ChmPoolSG::SpawnGreat(*c,spec);
         return true;
     }
