@@ -116,7 +116,30 @@ static void battleHonours() {
     tally(20);
     std::cout<<"Passed: Battle Honours exact types, upgrade, repeats, promotion food and legacy cap.\n";
 }
+static void mintCondition() {
+    reset();
+    CvCity& city=found(players[0],1,5);
+    city.process=type("PROCESS_WEALTH");
+    city.m_aiProductionToYieldModifier[YIELD_GOLD]=25;
+    city.rate=4000;
+    assert(!ChmPoolP::wealthScience100(city));
+    givePool(players[0],ChmPoolP::Wealth);
+    // Keep stock process percentages intact. Only the extra Science uses hundredths.
+    assert(city.getProductionToYieldModifier(YIELD_GOLD)==25);
+    assert(city.getProductionToYieldModifier(YIELD_SCIENCE)==0);
+    assert(ChmPoolP::wealthScience100(city)==500);
+    city.rate=900;
+    assert(ChmPoolP::wealthScience100(city)==112); // 2.25 Gold, truncated to 1.12 Science.
+    city.rate=1000;
+    assert(ChmPoolP::wealthScience100(city)==125);
+    city.m_aiProductionToYieldModifier[YIELD_GOLD]=20;
+    assert(ChmPoolP::wealthScience100(city)==100);
+    city.process=type("PROCESS_RESEARCH");
+    assert(!ChmPoolP::wealthScience100(city));
+    std::cout<<"Passed: P82 keeps Wealth Gold and grants half as Science in hundredths.\n";
+}
 static void poolEconomyAndArmy() {
+    mintCondition();
     battleHonours();
     palaceDrafts();
     reset();

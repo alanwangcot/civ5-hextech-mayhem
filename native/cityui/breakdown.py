@@ -30,7 +30,7 @@ def apply(edit):
 
     def bonuses(source):
         functions = (
-            "CityYield|cityYield|FriendshipYield100|WorldWonderProduction|"
+            "CityYield|cityYield|FriendshipYield100|wealthScience100|WorldWonderProduction|"
             "DrillModifier|BuildingProductionModifier|SignalProduction|unitProduction|buildingProduction|"
             "BuildModifier|ProductionModifier|Factory|RiverProduction|SoloCapitalModifier|CityModifier|yieldModifier"
         )
@@ -43,7 +43,6 @@ def apply(edit):
         "if(ChmConcept::WarProduction",
         "if(ChmConcept::Has(getOwner(),668)",
         "if(ChmPoolP::has(getOwner(),ChmPoolP::Board))",
-        "if((eIndex==YIELD_GOLD || eIndex==YIELD_SCIENCE) && getProductionProcess()",
     ):
         if condition.startswith("if("):
             edit(city, condition, "if(" + enabled + " && " + condition[3:])

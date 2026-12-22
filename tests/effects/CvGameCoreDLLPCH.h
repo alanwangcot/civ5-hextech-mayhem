@@ -240,7 +240,8 @@ struct CvCity {
     std::map<int, int> workedYields;
     int getBaseYieldRate(int yield) const {auto it=workedYields.find(yield);return it==workedYields.end()?0:it->second;}
     void ChangeBaseYieldRateFromTerrain(int y, int n) { workedYields[y] += n; }
-    bool process = false, constructible = true;
+    bool constructible = true;
+    int process = -1, m_aiProductionToYieldModifier[NUM_YIELD_TYPES] = {};
     int overflowProd = 0, rate = 300, completed = 0;
     void popOrder(int i, bool finish, bool) {
         if(!finish) { if(i>=0 && i<(int)orders.size()) orders.erase(orders.begin()+i); return; }
@@ -280,8 +281,10 @@ struct CvCity {
     const OrderData *getOrderFromQueue(int i) const { return &orders[i]; }
     int getDamage() const { return damage; }
     int GetMaxHitPoints() const { return 200; }
-    bool isProductionProcess() const { return process; }
-    bool isProduction() const { return process || building != -1 || unit != -1; }
+    int getProductionProcess() const { return process; }
+    int getProductionToYieldModifier(YieldTypes) const;
+    bool isProductionProcess() const { return process != -1; }
+    bool isProduction() const { return isProductionProcess() || building != -1 || unit != -1; }
     int getProductionUnit() const { return unit; }
     int culturePerTurn = 0;
     int getJONSCulturePerTurn() const { return culturePerTurn; }

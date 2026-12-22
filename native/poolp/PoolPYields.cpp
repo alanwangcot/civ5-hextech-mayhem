@@ -99,6 +99,13 @@ int PalaceYield(const CvCity& c,int y) {
     }
     return n;
 }
+int wealthScience100(const CvCity& c) {
+    const int goldRate=c.getProductionToYieldModifier(YIELD_GOLD);
+    if(!goldRate || c.getProductionProcess()!=type("PROCESS_WEALTH") || !has(c.getOwner(),Wealth)) return 0;
+    // Match BNW's process Gold in hundredths before taking half.
+    const int gold100=c.getYieldRateTimes100(YIELD_PRODUCTION,false)*goldRate/100;
+    return gold100/2;
+}
 int cityYield(const CvCity& c,int y) {
     const int owner=c.getOwner();if(owner<0 || owner>=MAX_MAJOR_CIVS) return 0;
     CvPlayer& p=GET_PLAYER(c.getOwner());const bool cap=c.isCapital();

@@ -62,6 +62,7 @@ def write_unit_hooks(sdk, scratch):
     samples = [method("CvUnit.cpp", sig) for sig in (
         "void CvUnit::setMadeAttack(", "bool CvUnit::isOutOfAttacks(", "bool CvUnit::canMoveAfterAttacking(")]
     samples.append(method("Lua/CvLuaUnit.cpp", "int CvLuaUnit::lGetCombatDamage("))
+    samples.append(method("CvCity.cpp", "int CvCity::getProductionToYieldModifier("))
 
     # Anchor on Firaxis' vanilla preparation and settlement. This region executes
     # the inserted damage hook with each combatant, even if the hook is removed
@@ -96,7 +97,7 @@ def write_unit_hooks(sdk, scratch):
     pool.extend(extract(economy,sig) for sig in ("bool hasClass(", "bool worked("))
     pool.extend(extract(yields,sig) for sig in ("bool inTopThree(", "int spareLux(", "int barracksCount(",
                                                "static int resources(", "static int countBuilding(", "static int records(",
-                                               "static int sinceMoved(", "static int wonderYields(", "int PalaceYield(", "int cityYield(", "int centerYield(",
+                                               "static int sinceMoved(", "static int wonderYields(", "int PalaceYield(", "int wealthScience100(", "int cityYield(", "int centerYield(",
                                                "static bool mixedUse(", "static int zoningYield(", "static bool baseYield(", "int plotYield("))
     (scratch/"PoolCombatRules.inc").write_text("\n".join(pool))
 
