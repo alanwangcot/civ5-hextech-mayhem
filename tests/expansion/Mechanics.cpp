@@ -13,7 +13,7 @@ typedef int PlayerTypes;
 enum { DOMAIN_SEA=1, NO_OWNER=-1,NO_PLAYER=-1,NO_TEAM=-1,NO_FEATURE=-1,NO_RESOURCE=-1,NO_IMPROVEMENT=-1,NO_ROUTE=-1,NO_TERRAIN=-1,
        MAX_MAJOR_CIVS=8,NUM_DIRECTION_TYPES=6,DOMAIN_LAND=0,RELIGION_PANTHEON=0,YIELD_FOOD=0,YIELD_GOLD,YIELD_PRODUCTION,YIELD_CULTURE,YIELD_FAITH,YIELD_SCIENCE };
 using DirectionTypes=int;using PolicyTypes=int;using SpecialistTypes=int;using ReligionTypes=int;using BuildingTypes=int;
-const int GAMEOPTION_NO_BARBARIANS=9,GAMEOPTION_NO_RELIGION=10,NO_UNIT=-1;
+const int GAMEOPTION_NO_BARBARIANS=9,GAMEOPTION_NO_RELIGION=10,NO_UNIT=-1,NO_PROMOTION=-1;
 const int NUM_CITY_PLOTS=37;
 struct CvTypes {static int getGREAT_WORK_SLOT_LITERATURE(){return 1;}static int getGREAT_WORK_SLOT_MUSIC(){return 2;}};
 struct Religion {int majority=2,followers=0,religions=1;int GetReligiousMajority()const{return majority;}int GetNumFollowers(int)const{return followers;}int GetNumReligionsWithFollowers()const{return religions;}};
@@ -38,7 +38,7 @@ struct CvCity {
     int getPopulation()const{return pop;}void changeFood(int n){food+=n;}
     const Religion* GetCityReligions()const{return &religion;}
 };
-struct Entry {int ranged=0;int GetRangedCombat()const{return ranged;}};
+struct Entry {int ranged=0;int GetRangedCombat()const{return ranged;}int GetReligiousStrength()const{return 0;}};
 struct CvPlayer {
     int id=0;bool civil=false,edu=false,banana=false,oasis=false,alive=true;std::vector<CvCity*> cities;int era=1,happy=1;
     Policies policy;Diplomacy diplomacy;std::set<int> roads;
@@ -46,6 +46,7 @@ struct CvPlayer {
     int GetExcessHappiness()const{return happy;}int GetCurrentEra()const{return era;}bool isAlive()const{return alive;}
     CvCity* getCity(int id)const{for(auto c:cities)if(c->id==id)return c;return nullptr;}
     int GetID()const{return id;}int getTeam()const{return id;}
+    void changeNumResourceTotal(int,int){assert(false);}
     CvCity* getCapitalCity()const {for(auto c:cities) if(c->capital)return c;return nullptr;}
     CvCity* firstCity(int* i) const {*i=0;return cities.empty()?nullptr:cities[0];}
     CvCity* nextCity(int* i) const {return ++(*i)<(int)cities.size()?cities[*i]:nullptr;}
@@ -54,6 +55,13 @@ CvPlayer& GET_PLAYER(int id){return players[id];}
 namespace ChmEffects {
     int CivilizationUnit(CvPlayer&,const char*){return 1;}
     CvPlot* FindGrantPlot(CvPlayer& p,int,const CvCity*){return p.getCapitalCity()->plot();}
+    std::vector<int> arrivals;
+    void ReportReward(const CvPlayer& p,int card,RewardKind kind,int amount,int unit){
+        assert(!p.GetID() && card==ChmSilverGold::CoastGuard && kind==RewardUnit && unit==1);
+        arrivals.push_back(amount);
+    }
+    void QueueReward(CvPlayer&,int,int,int,int){assert(false);}
+    void QueueReward(CvPlayer&,int,const char*){assert(false);}
 }
 struct CvPlot {
     int id=0,owner=0,feat=-1,imp=-1,res=-1,terrain=0,route=-1;bool hill=false,water=false,lake=false,coast=false,mountain=false,city=false,
@@ -76,6 +84,8 @@ struct CvUnit {
     int getX()const{return location->id;}int getY()const{return 0;}int getDomainType()const{return DOMAIN_LAND;}
     CvPlot* plot()const{return location;}bool isDelayedDeath()const{return dead;}
     const Entry& getUnitInfo()const{return info;}
+    int getUnitType()const{return 1;}void testPromotionReady(){}
+    CvUnit* GetReligionData(){return this;}void SetReligion(int){}void SetReligiousStrength(int){}void SetSpreadsLeft(int){}
 };
 struct CvGameTrade {
     struct Route {int m_eOriginOwner,m_eDestOwner,m_iOriginX,m_iOriginY,m_iDestX,m_iDestY,m_eDomain=0;};
@@ -102,6 +112,13 @@ namespace ChmSilverGold {
     bool hasBananaSite(const CvPlayer& p){return p.banana;}
     bool hasOasisSite(const CvPlayer& p){return p.oasis;}
     CvCity* firstCity(const CvPlayer& p,bool coast){for(auto c:p.cities) if(!coast || c->coastal)return c;return nullptr;}
+    CvUnit triremes[2];int berths=0,launched=0;
+    CvUnit* deploy(CvPlayer&,int card,int unit,const CvCity* port=nullptr){
+        assert(card==CoastGuard && unit==1 && port && port->coastal);
+        if(!berths)return nullptr;
+        --berths;assert(launched<2);triremes[launched].id=launched+1;
+        return &triremes[launched++];
+    }
     bool connected(CvPlayer& p,const CvCity& c){return !c.capital && p.roads.count(c.id)!=0;}
     int adjacent(const CvCity& c,int terrain,int feat,bool=false,bool bare=false){
         const std::map<int,int>& m=bare?c.unimproved:c.adjacency;auto i=m.find(terrain==-1?feat:terrain);return i==m.end()?0:i->second;}
@@ -150,9 +167,16 @@ int main() {
     p.cities={&a,&b,&c};Policy(p);assert(b.food==10 && c.production==10 && !a.food);
     p.cities={&a};Policy(p);assert(a.food==10 && a.production==10);
     // S47 gives each of its Triremes one free promotion. G34 replaces only the ordinary Musketman.
-    pick(0,CoastGuard);held(0,CoastGuard)->usedTargets={1,2};CvUnit boat;boat.id=2;
+    pick(0,CoastGuard);Owned& guard=*held(0,CoastGuard);guard.card=CoastGuard;guard.charges=1;
+    a.coastal=true;berths=1;militaryGrant(p,guard);
+    assert(guard.charges && ChmEffects::arrivals==std::vector<int>{1});
+    CvUnit& boat=triremes[0];
     assert(FreePromotion(boat,false) && FreePromotion(boat,true) && !FreePromotion(boat,false));
-    boat.id=1;assert(FreePromotion(boat,false));boat.owner=1;assert(!FreePromotion(boat,false));
+    militaryGrant(p,guard); // Still blocked, no second notice.
+    assert(guard.charges && ChmEffects::arrivals==std::vector<int>{1});
+    berths=2;militaryGrant(p,guard);
+    assert(!guard.charges && launched==2 && ChmEffects::arrivals==std::vector<int>({1,1}));
+    assert(FreePromotion(triremes[1],false));triremes[1].owner=1;assert(!FreePromotion(triremes[1],false));
     const int musket=type("UNIT_MUSKETMAN"),musketeer=type("UNIT_FRENCH_MUSKETEER");
     assert(ReplaceUnit(p,musket)==musket);pick(0,America);
     assert(ReplaceUnit(p,musket)==type("UNIT_AMERICAN_MINUTEMAN") && ReplaceUnit(p,musketeer)==musketeer);

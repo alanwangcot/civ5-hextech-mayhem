@@ -38,13 +38,17 @@ namespace ChmSilverGold {
         case CoastGuard: {
             // Two Triremes, each with one free promotion of the player's choice.
             const int trireme=ChmEffects::CivilizationUnit(p,"UNITCLASS_TRIREME");
-            for(int i=0;i<2;++i) {
+            // Spending the first promotion removes that ship from usedTargets.
+            // Track actual arrivals separately while a crowded harbor waits.
+            const int before=c.aux;
+            while(c.aux<2) {
                 CvUnit* u=deploy(p,c.card,trireme,firstCity(p,true));
                 if(!u) break;
+                ++c.aux;
                 c.usedTargets.push_back(u->GetID());u->testPromotionReady();
             }
-            if(c.usedTargets.empty()) return;
-            ChmEffects::ReportReward(p,c.card,ChmEffects::RewardUnit,(int)c.usedTargets.size(),trireme);
+            if(c.aux>before) ChmEffects::ReportReward(p,c.card,ChmEffects::RewardUnit,c.aux-before,trireme);
+            if(c.aux<2) return;
             break;
         }
         case Legion:
