@@ -1,6 +1,11 @@
 {
   "release": [
     {
+      "id": "0.1.0-alpha62", "version": "Beta 1.0.3", "date": "2026-12-22",
+      "title": ["P82「鑄幣自由」平衡調整", "P82 Mint Condition balance update"],
+      "sections": ["mintCondition"]
+    },
+    {
       "id": "0.1.0-alpha61", "version": "Beta 1.0.2", "date": "2026-12-22",
       "title": ["戰鬥預覽、單位贈送與海克斯平衡調整", "Combat previews, unit gifts and augment balance"],
       "sections": ["combatSources", "unitGifts", "draftChanges", "terrainChanges", "citySources", "cultureRewards", "launcherWiki"]
@@ -22,6 +27,11 @@
     }
   ],
   "dev": [
+    {
+      "id": "0.1.0-build35-dev", "version": "Dev 35", "date": "2026-12-22",
+      "title": ["P82「鑄幣自由」平衡調整", "P82 Mint Condition balance update"],
+      "sections": ["mintCondition"]
+    },
     {
       "id": "0.1.0-build34-dev", "version": "Dev 34", "date": "2026-12-22",
       "title": ["戰鬥預覽、單位贈送與海克斯平衡調整", "Combat previews, unit gifts and augment balance"],
@@ -64,6 +74,13 @@
     }
   ],
   "sections": {
+    "mintCondition": {
+      "heading": ["「財富」的金幣與科技值", "Gold and Science from Wealth"],
+      "items": [
+        ["P82 仍會立即解鎖「財富」。城市生產財富時，每回合恢復按原版比例將 25% 生產力轉為金幣，並額外獲得相當於這筆金幣 50% 的科技值（即生產力的 12.5%）。", "P82 still unlocks Wealth immediately. Cities producing Wealth now use the standard conversion rate of 25% of Production into Gold each turn. They also gain Science equal to 50% of that Gold (12.5% of Production)."],
+        ["例如，城市每回合有 40 生產力時，生產財富可獲得 10 金幣和 5 科技值，原為 20 金幣和 20 科技值。", "A city with 40 Production per turn now earns 10 Gold and 5 Science from Wealth, down from 20 Gold and 20 Science."]
+      ]
+    },
     "combatSources": {
       "heading": ["戰鬥預覽與晉升", "Combat previews and promotions"],
       "items": [
