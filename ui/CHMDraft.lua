@@ -5,7 +5,7 @@ include("CHMActions")
 include("CHMPoolSGActions")
 print("Hextech Mayhem UI",ContextPtr:GetID(),Game.ChmGetBuildID and Game.ChmGetBuildID())
 
-local cards = InstanceManager:new("CHMCard", "Root", Controls.Cards)
+local cardManager = InstanceManager:new("CHMCard", "Root", Controls.Cards)
 local rows = InstanceManager:new("CHMRow", "Row", Controls.Rows)
 local headers = InstanceManager:new("CHMPlayerHeader","HeaderRow",Controls.Rows)
 local targets = InstanceManager:new("CHMTargetCard","TargetRow",Controls.Rows)
@@ -83,7 +83,11 @@ local function offer(card, round, prize, viewer, savedUnit)
         local unit = savedUnit or (viewer and Game.ChmGetInfantry and Game.ChmGetInfantry(viewer,card,round))
         if unit then return tr(cardKey(card).."_PREVIEW_"..stage,tr(GameInfo.Units[unit].Description)) end
     end
-    return tr(cardKey(card).."_HELP_"..stage)
+    local text=tr(cardKey(card).."_HELP_"..stage)
+    if card==748 and actor>=0 and (not viewer or viewer==actor) then
+        return text.."[NEWLINE]"..ui("LONG_COUNT",Game.ChmGetDetail(actor,card,0),Game.ChmGetDetail(actor,card,1))
+    end
+    return text
 end
 local playtestNote=ui("PLAYTEST_NOTE")
 local function withPlaytestNote(card,text)
@@ -254,18 +258,24 @@ local mapColors={candidate=Vector4(0.42,0.86,0.8,1),valid=Vector4(1,0.84,0.38,1)
     marked=Vector4(0.6,0.66,0.76,1),shielded=Vector4(0.86,0.93,1,1)}
 -- candidates: the tiles a pick may choose; in a unit pick, the units there that may be chosen.
 local candidates,hovered,hoverColor,rowHover,mapBack,mapUnits={},nil,nil,nil,nil,false
+local mountainSource
 local curtain,curtainUnits={},{}
 local function mapOption(card) return card==88 and -1 or 0 end
--- The tile under the cursor wins, then a hovered unit row, a pick's candidates and Iron Curtain.
+-- Keep a selected mountain gold. Elsewhere the cursor takes precedence over other outlines.
 local function outline(index)
     local tile=Map.GetPlotByIndex(index)
-    local color=index==hovered and hoverColor or index==rowHover and mapColors.valid
+    local color=index==mountainSource and mapColors.valid or index==hovered and hoverColor
+        or index==rowHover and mapColors.valid
         or candidates[index] and mapColors.candidate or curtain[index]
     Events.SerialEventHexHighlight(ToHexFromGrid(Vector2(tile:GetX(),tile:GetY())),color~=nil,color or mapColors.valid,mapStyle)
 end
 local function leaveMap()
     local repaint=mapCard or rowHover
     if repaint then Events.ClearHexHighlightStyle(mapStyle) end
+    if mountainSource then
+        mountainSource=nil
+        Controls.MapCancelLabel:SetText(ui("MAP_CANCEL"))
+    end
     mapCard,mapBack,candidates,hovered,rowHover,mapUnits=nil,nil,{},nil,nil,false
     if repaint then for index in pairs(curtain) do outline(index) end end
     Controls.MapMode:SetHide(true)
@@ -362,7 +372,12 @@ local function unitOnTile(ids)
     return ids[1]
 end
 -- fromList: the pick was started from a target list, so cancelling returns to that list.
-local function mapPick(card,fromList)
+local function mapPick(card,fromList,source)
+    local destinations=source and CHMPoolSGActions.MountainDestinations(Map.GetPlotByIndex(source))
+    if source and not next(destinations) and not mountainSource then
+        setMapHint(CHMActions.InvalidTile().."  "..CHMPoolSGActions.MountainHint(nil,next(candidates)))
+        return
+    end
     leaveMap()
     currentTab,actionCard,mapCard,mapBack="targets",card,card,fromList and card or nil
     notice=nil
@@ -372,6 +387,24 @@ local function mapPick(card,fromList)
     local family=CHMCardCatalog[card].family
     Controls.MapEmblem:SetTextureOffsetVal((family%4)*32,math.floor(family/4)*32)
     Controls.MapTitle:SetText(CHMActions.Label(card).."  ·  "..name(card))
+    if card==559 then
+        if source and next(destinations) then
+            mountainSource,candidates=source,destinations
+            Controls.MapCancelLabel:SetText(ui("BACK"))
+            outline(source)
+        else
+            -- Mountain ownership can extend beyond a city's workable radius.
+            for i=0,Map.GetNumPlots()-1 do
+                local tile=Map.GetPlotByIndex(i)
+                if tile:GetOwner()==actor and tile:IsMountain() and next(CHMPoolSGActions.MountainDestinations(tile)) then
+                    candidates[i]=true
+                end
+            end
+        end
+        for i in pairs(candidates) do outline(i) end
+        setMapHint(CHMPoolSGActions.MountainHint(mountainSource,next(candidates)))
+        return
+    end
     setMapHint(CHMActions.MapHint(card))
     if CHMActions.UnitPick[card] then
         mapUnits=true
@@ -392,6 +425,13 @@ local function mapPick(card,fromList)
             end
         end end
     end
+end
+local function rejectMapPick(card,message)
+    if card==559 then
+        -- Recheck all six neighbors. If none remain, return to choosing a mountain.
+        mapPick(card,true,mountainSource)
+        setMapHint(message.."  "..CHMPoolSGActions.MountainHint(mountainSource,next(candidates)))
+    else setMapHint(message.."  "..CHMActions.MapHint(card)) end
 end
 local function markedDrop(card)
     return card==88 and Game.ChmGetDetail(actor,88,0)>=0
@@ -517,6 +557,7 @@ local focusUnit
 local function use(card,target,option,label,step,plot)
     if pending then return end
     if not Game.ChmCanUse(card,target,option) then
+        if card==559 and mapCard==card then rejectMapPick(card,CHMActions.InvalidTile());return end
         draw()
         Controls.Status:SetText(ui("REJECTED").."  "..CHMActions.Empty(card))
         return
@@ -533,7 +574,7 @@ local function use(card,target,option,label,step,plot)
     if not Game.ChmSubmitUse(card,target,option,revision) then
         pending=nil
         notice=ui("REJECTED")
-        if mapCard==card then setMapHint(notice.."  "..CHMActions.MapHint(card)) end
+        if mapCard==card then rejectMapPick(card,notice) end
         draw()
     end
 end
@@ -566,7 +607,31 @@ local function sendDraft(slot,reroll,displayed)
     local submit=reroll and Game.ChmSubmitReroll or Game.ChmSubmitPick
     if not submit(displayed.round,slot,displayed.revision) then pending=nil;notice=ui("REJECTED");draw() end
 end
+-- Own the three pairs of buttons for this UI context's lifetime. A redraw (including
+-- the one inside sendDraft) must not reparent them or replace live callbacks.
+local cards = {}
+for slot=1,3 do
+    local view=cardManager:GetInstance()
+    cards[slot]=view
+    view.Choose:RegisterCallback(Mouse.eLClick,function()
+        if view.hand then sendDraft(slot,false,view.hand) end
+    end)
+    view.Shuffle:RegisterCallback(Mouse.eLClick,function()
+        if not view.hand then return end
+        if view.action then openTargets(view.action) else sendDraft(slot,true,view.hand) end
+    end)
+end
+ContextPtr:SetShutdown(function()
+    for _,view in ipairs(cards) do
+        view.Choose:ClearCallback(Mouse.eLClick)
+        view.Shuffle:ClearCallback(Mouse.eLClick)
+    end
+end)
 local function drawOffers(draft)
+    for slot,view in ipairs(cards) do
+        view.hand=draft and draft.slots[slot] and draft or false
+        view.Root:SetHide(not view.hand)
+    end
     if not draft then Controls.Status:SetText(ui("WAIT")); return end
     local lock=draftLocks[actor]
     if draft.locked==0 and (not lock or lock.round~=draft.round) then
@@ -584,8 +649,7 @@ local function drawOffers(draft)
     local tested={}
     for _,grant in ipairs(Game.ChmGetDevGrants()) do tested[grant.card]=true end
     for slot,entry in ipairs(draft.slots) do
-        local index=slot
-        local view=cards:GetInstance()
+        local view=cards[slot]
         local card=entry.card
         local info=CHMCardCatalog[card]
         local cell=info.cell
@@ -605,8 +669,8 @@ local function drawOffers(draft)
         view.Choose:SetDisabled(reading or not canAct or pending~=nil or draft.locked~=0)
         -- Once a card is chosen, the others step back.
         view.Choose:SetAlpha((draft.locked~=0 and draft.locked~=card) and 0.55 or 1)
-        view.Choose:RegisterCallback(Mouse.eLClick,function() sendDraft(index,false,draft) end)
         local canActivate=draft.locked==card and manualAction(card)
+        view.action=canActivate and card or false
         local shuffleOff=reading or not canAct or pending~=nil or (not canActivate and (not draft.canReroll or entry.rerolled or draft.locked~=0))
         view.Shuffle:SetDisabled(shuffleOff)
         -- An unavailable reroll looks unavailable; the chosen card's label stays bright.
@@ -621,10 +685,7 @@ local function drawOffers(draft)
         view.RerollContent:CalculateSize()
         view.RerollContent:ReprocessAnchoring()
         view.ShuffleText:SetHide(label=="")
-        view.Shuffle:SetToolTipString(label~="" and label or (draft.canReroll and ui("REROLL_SLOT",index) or ui("NO_FRESH_REROLL")))
-        view.Shuffle:RegisterCallback(Mouse.eLClick,function()
-            if canActivate then openTargets(card) else sendDraft(index,true,draft) end
-        end)
+        view.Shuffle:SetToolTipString(label~="" and label or (draft.canReroll and ui("REROLL_SLOT",slot) or ui("NO_FRESH_REROLL")))
     end
     Controls.Cards:CalculateSize()
     Controls.Cards:ReprocessAnchoring()
@@ -699,7 +760,7 @@ local function drawLedger()
     for id=0,GameDefines.MAX_MAJOR_CIVS-1 do if id~=actor then renderPlayer(id) end end
 end
 for _,id in ipairs({4,5,10,15,20,26,27,28,29,
-                    34,40,43,47,50,68,71,75,77,78,80,82,88,165,172,268,322,477,664,670,482,486,498,506,510,515,532}) do active[id]=true end
+                    34,40,43,47,50,68,71,75,77,78,80,82,88,165,172,268,322,477,664,670,482,486,498,506,510,515,532,559,747,748,752}) do active[id]=true end
 local passiveBalance={
     [1]="PURCHASES",[2]="GROWTHS",[8]="BUILDS",[17]="PURCHASES",[19]="KILLS",
     [22]="UPGRADE_GOLD",[33]="GROWTHS",[54]="NEXT_UNITS",[59]="UPGRADES",[74]="REVIVES",[76]="NEXT_UNITS",[79]="KILLS"
@@ -712,7 +773,8 @@ local function ownedStatus(card,left)
         local turns=Game.ChmGetDetail(actor,card,3)
         if turns>0 then return counted("DRILL_TURNS",turns) end
     end
-    if card==71 then return ui("PER_ERA") end
+    if card==71 or card==747 then return ui("PER_ERA") end
+    if card==752 then return ui("FORMATIONS") end
     if card==75 then return ui("TURN_USES",left) end
     if card==88 and left==0 then return counted("CAMP_COOLDOWN",Game.ChmGetDetail(actor,card,3)) end
     if (card==322 or card==532 or card==477) and left==0 then return counted("CAMP_COOLDOWN",Game.ChmGetDetail(actor,card,0)) end
@@ -724,7 +786,7 @@ local function ownedStatus(card,left)
         local turn=Game.ChmGetDetail(actor,88,1)
         return Game.GetGameTurn()<turn and ui("DROP_READY",turn) or ui("DROP_WAITING")
     end
-    return left>0 and active[card] and ui("CREDITS",left) or ui("GAINED")
+    return (card==559 or left>0 and active[card]) and ui("CREDITS",left) or ui("GAINED")
 end
 local function shortcut(round) return "Ctrl+Shift+"..tostring(round) end
 local function updateLauncher()
@@ -1115,7 +1177,7 @@ draw=function()
     actor=Game.GetActivePlayer()
     if actor<0 then hide();return end
     clearStatus()
-    cards:ResetInstances();rows:ResetInstances();headers:ResetInstances();targets:ResetInstances()
+    rows:ResetInstances();headers:ResetInstances();targets:ResetInstances()
     if developer then devRows:ResetInstances() end
     Controls.DevToolbar:SetHide(currentTab~="developer")
     if currentTab~="developer" then Controls.DevCategories:SetHide(true) end
@@ -1130,7 +1192,8 @@ draw=function()
     Controls.LedgerActive:SetHide(currentTab~="ledger")
     Controls.Subhead:SetText("")
     local build=Game.ChmGetBuildID()
-    Controls.Header:SetToolTipString(build=="0.1.0-alpha59" and "Beta 1.0 ("..build..")" or build)
+    local version=build=="0.1.0-alpha60" and "Beta 1.0.1" or build=="0.1.0-alpha59" and "Beta 1.0"
+    Controls.Header:SetToolTipString(version and version.." ("..build..")" or build)
     local displayed
     if currentTab=="draft" then
         displayed=Game.ChmGetDraft(actor,true)
@@ -1246,12 +1309,12 @@ GameEvents.ChmCommandResult.Add(function(player,command,a,b,c,d,accepted)
     local visible=not Controls.Shade:IsHidden()
     if not accepted then
         notice=ui("REJECTED")
-        if command==USE and mapCard==a then setMapHint(notice.."  "..CHMActions.MapHint(a)) end
+        if command==USE and mapCard==a then rejectMapPick(a,notice) end
     elseif command==PICK then
         Events.AudioPlay2DSound("AS2D_CHM_PICK")
         local message=ui("PICK_CONFIRMED",name(sent.card))
         if visible and currentTab=="draft" then
-            local later={[40]=true,[71]=true,[73]=true,[75]=true}
+            local later={[40]=true,[71]=true,[73]=true,[75]=true,[747]=true,[752]=true}
             local nextDraft=Game.ChmGetDraft(player)
             if nextDraft and nextDraft.locked==0 and nextDraft.round~=a then
                 showPendingRound(nextDraft)
@@ -1308,6 +1371,7 @@ Controls.Close:RegisterCallback(Mouse.eLClick,hide)
 Controls.Back:RegisterCallback(Mouse.eLClick,function() show("owned") end)
 -- Cancelling a map pick returns to the list it was started from, or else to My augments.
 local function cancelMap()
+    if mountainSource and not pending then mapPick(559,true);return end
     local back=mapBack
     if back then openTargets(back) else show("owned") end
 end
@@ -1323,7 +1387,9 @@ Events.SerialEventMouseOverHex.Add(function(x,y)
     if old then outline(old) end
     if not index then return end
     local valid
-    if mapUnits then valid=candidates[index]~=nil else valid=Game.ChmCanUse(mapCard,index,mapOption(mapCard)) end
+    if mountainSource then valid=Game.ChmCanUse(559,mountainSource,index)
+    elseif mapCard==559 then valid=next(CHMPoolSGActions.MountainDestinations(tile))~=nil
+    elseif mapUnits then valid=candidates[index]~=nil else valid=Game.ChmCanUse(mapCard,index,mapOption(mapCard)) end
     hoverColor=valid and mapColors.valid or mapColors.invalid
     outline(index)
 end)
@@ -1350,10 +1416,25 @@ if developer then
     Controls.DevClear:SetToolTipString(ui("DEV_CLEAR"))
     Controls.DevTierLabel:SetText(ui("DEV_TIER"))
     Controls.DevStageLabel:SetText(ui("DEV_STAGE"))
-    local function refreshCatalog()
+    local box=Controls.DevSearch
+    local function writeSearch(text)
+        dev.writing=true
+        -- Reset the native cursor before SetText, including on an explicit clear.
+        box:ClearString()
+        box:SetText(text)
+        dev.writing=false
+    end
+    local function redrawCatalog()
         notice=nil
         draw()
         Controls.Scroll:SetScrollValue(0)
+    end
+    local function refreshCatalog()
+        -- A toolbar click can clear the native edit without an edit callback.
+        -- Keep the query through both the click and the ensuing focus change.
+        dev.filterClicked=dev.text~=""
+        redrawCatalog()
+        if dev.filterClicked and box:GetText()~=dev.text then writeSearch(dev.text) end
     end
     local function filters(parent,labels,field,tips)
         local manager=InstanceManager:new(field=="stage" and "CHMDevRoundFilter" or "CHMDevFilter","Filter",parent)
@@ -1462,15 +1543,7 @@ if developer then
         if query==dev.query then return end
         dev.query,dev.terms,dev.page=query,{},1
         for term in query:gmatch("%S+") do dev.terms[#dev.terms+1]=term end
-        refreshCatalog()
-    end
-    local box=Controls.DevSearch
-    local function writeSearch(text)
-        dev.writing=true
-        -- Reset the native cursor before SetText, including on an explicit clear.
-        box:ClearString()
-        box:SetText(text)
-        dev.writing=false
+        redrawCatalog()
     end
     box:RegisterCallback(function()
         if dev.writing then return end
@@ -1478,12 +1551,14 @@ if developer then
         -- Civ V can send a transient empty edit before focus moves to the clicked row.
         -- Check the settled focus next frame instead of guessing from the old string length.
         dev.pendingEmpty=text=="" and dev.text~=""
-        if not dev.pendingEmpty then setQuery(text) end
+        if not dev.pendingEmpty then dev.filterClicked=false;setQuery(text) end
     end)
     function dev.finishEdit()
-        dev.pendingEmpty=false
+        local keep=dev.filterClicked
+        dev.pendingEmpty,dev.filterClicked=false,false
         local text=box:GetText()
-        if text=="" and not box:HasFocus() then writeSearch(dev.text)
+        if keep or (text=="" and not box:HasFocus()) then
+            if text~=dev.text then writeSearch(dev.text) end
         else setQuery(text) end
     end
     function dev.clearSearch()
@@ -1560,7 +1635,17 @@ ContextPtr:SetInputHandler(function(msg,key)
         if pending then return true end
         local tile=Map.GetPlot(UI.GetMouseOverHex())
         local ids=tile and mapUnits and candidates[tile:GetPlotIndex()]
-        if ids and mapCard==75 then
+        if tile and mapCard==559 then
+            local index=tile:GetPlotIndex()
+            if mountainSource then
+                local first=Map.GetPlotByIndex(mountainSource)
+                local label=ui("PLOT",first:GetX(),first:GetY()).." → "..ui("PLOT",tile:GetX(),tile:GetY())
+                setMapHint(ui("SENDING"))
+                use(559,mountainSource,index,label,nil,index)
+            else
+                mapPick(559,true,index)
+            end
+        elseif ids and mapCard==75 then
             openTargets(75,unitOnTile(ids))
         elseif ids then
             local id=unitOnTile(ids)
@@ -1601,7 +1686,7 @@ local function checkReady(starting)
             if not r then
                 seen[e.card]={left=left,since=turn}
             else
-                if starting and left>0 and r.left==0 and turn-r.since>=2 then
+                if starting and left>0 and ((e.card==748 and left>r.left) or (r.left==0 and turn-r.since>=2)) then
                     notifyPlayer(player,ui("READY_AGAIN_TITLE"),ui("READY_AGAIN",name(e.card)))
                 end
                 if left==0 and r.left>0 then r.since=turn end
@@ -1638,9 +1723,9 @@ GameEvents.ChmPickRequired.Add(function(id)
 end)
 ContextPtr:SetUpdate(function(delta)
     uiClock=uiClock+delta
-    if dev.pendingEmpty then dev.finishEdit() end
+    if dev.pendingEmpty or dev.filterClicked then dev.finishEdit() end
     if next(popups) then popups={} end
     stepDraftLocks(delta)
-    CHMWonder.Update(delta,loadScreenClosed and not mapCard and Controls.Shade:IsHidden())
+    CHMWonder.Update(loadScreenClosed and not mapCard and Controls.Shade:IsHidden())
 end)
 onDirty()

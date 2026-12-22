@@ -13,6 +13,7 @@ from PIL import Image
 
 CATALOG = "CHM_Encyclopedia.json"
 ICONS = "CHM_EncyclopediaIcons.png"
+NOTES = "CHM_PatchNotes.json"
 ICON_SIZE = 96
 ICON_COLUMNS = 10
 TIERS = ("SILVER", "GOLD", "PRISMATIC")
@@ -47,7 +48,25 @@ RELIGION = ("須啟用宗教", "Requires religion")
 ESPIONAGE = ("須啟用間諜", "Requires espionage")
 # Card-specific draft checks from the native Eligible functions, as players see them.
 # Rounds, civilizations and the barbarian, city-state and nuclear rules come from the card data.
+RENAISSANCE = ("至少有一位玩家進入文藝復興時代", "At least one player must have reached the Renaissance")
 CONDITIONS = {
+    "S132": [RELIGION, ("凱爾特不會抽到。城市或初始移民須鄰接未改良的森林", "Requires an unimproved Forest adjacent to a city or your starting Settler. Excludes the Celts")],
+    "S133": [RELIGION, ("衣索比亞不會抽到", "Not offered to Ethiopia")],
+    "S134": [("須有尚未與任何主要文明見面的城邦", "Requires a living city-state unknown to all major civilizations")],
+    "G146": [("尚未研發建築學。巴比倫、印加與馬雅不會抽到", "Before Construction. Excludes Babylon, the Inca and the Maya")],
+    "G148": [COAST, ("尚未研發蒸汽動力。葡萄牙不會抽到", "Before Steam Power. Excludes Portugal")],
+    "G149": [("德國與波斯不會抽到", "Not offered to Germany or Persia")],
+    "G150": [ESPIONAGE],
+    "G152": [ESPIONAGE, RENAISSANCE],
+    "G153": [ESPIONAGE, RENAISSANCE],
+    "G155": [("須有至少 2 座城市", "Requires at least two cities")],
+    "P144": [("僅限第 0 回合且尚未建立首都", "Only on turn 0 before founding your capital")],
+    "P145": [("威尼斯不會抽到", "Not offered to Venice")],
+    "P148": [("須已研發神學。馬雅不會抽到", "Requires Theology. Excludes the Maya")],
+    "P149": [("阿拉伯、蒙古、暹羅、桑海與西班牙不會抽到", "Excludes Arabia, Mongolia, Siam, Songhai and Spain")],
+    "P150": [("祖魯與俄羅斯不會抽到", "Not offered to the Zulu or Russia")],
+    "P151": [("拜占庭、迦太基、凱爾特、希臘、匈人與波斯不會抽到", "Excludes Byzantium, Carthage, the Celts, Greece, the Huns and Persia")],
+    "P153": [("境內須有可開鑿運河的平地", "Requires a suitable flat canal site in your territory")],
     "S30": [RELIGION, ("第5輪起須已創立宗教、有城市信奉宗教，或有可用信仰購買的單位或建築",
                         "From round 5, requires a founded religion, a city with a majority religion, or an available Faith purchase")],
     "S31": [("城市或初始移民三格內須有沼澤", "Requires Marsh within three tiles of a city or your starting Settler")],
@@ -227,10 +246,21 @@ def encode(build_id, read):
     return catalog.encode("utf-8"), icon_atlas(references, read)
 
 
+def write_patch_notes(directory, build_id):
+    # Resolve shared sections once. Only the selected channel travels in the ZIP and EXE.
+    history = json.loads((ROOT / "launcher/assets/PatchNotes.json").read_text(encoding="utf-8"))
+    entries = history["dev" if build_id.endswith("-dev") else "release"]
+    for entry in entries:
+        entry["sections"] = [history["sections"][name] for name in entry["sections"]]
+    data = {"buildId": build_id, "entries": entries}
+    (directory / NOTES).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
 def write_package_catalog(directory, build_id):
     catalog, icons = encode(build_id, lambda name: (directory / name).read_bytes())
     (directory / CATALOG).write_bytes(catalog)
     (directory / ICONS).write_bytes(icons)
+    write_patch_notes(directory, build_id)
 
 
 def from_archive(archive, dev=False):
@@ -263,6 +293,7 @@ if __name__ == "__main__":
     args.directory.mkdir(parents=True, exist_ok=True)
     (args.directory / CATALOG).write_bytes(catalog)
     (args.directory / ICONS).write_bytes(icons)
+    write_patch_notes(args.directory, json.loads(catalog)["buildId"])
     if args.previous_archive:
         previous_catalog, previous_icons = from_archive(args.previous_archive, dev)
         previous = args.directory / "previous"

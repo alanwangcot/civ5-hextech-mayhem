@@ -1,0 +1,13 @@
+-- Append after shipped promotion IDs. A merger replaces the previous rank.
+INSERT INTO UnitPromotions (Type, Description, Help, CannotBeChosen, LostWithUpgrade, CombatPercent, PortraitIndex, IconAtlas)
+SELECT 'PROMOTION_CHM_CORPS', 'TXT_KEY_CHM_CORPS_NAME', 'TXT_KEY_CHM_CORPS_HELP', 1, 0, 35, 0, 'PROMOTION_ATLAS'
+WHERE NOT EXISTS (SELECT 1 FROM UnitPromotions WHERE Type='PROMOTION_CHM_CORPS');
+INSERT OR REPLACE INTO CHM_PromotionText VALUES ('PROMOTION_CHM_CORPS','Corps',
+    '+35% Combat Strength. Combine with one more unit of this type to form an Army.',
+    '軍團','戰鬥力 +35%。再合併 1 支同類單位可組成集團軍。');
+
+INSERT INTO UnitPromotions (Type, Description, Help, CannotBeChosen, LostWithUpgrade, CombatPercent, PortraitIndex, IconAtlas)
+SELECT 'PROMOTION_CHM_FIELD_ARMY', 'TXT_KEY_CHM_FIELD_ARMY_NAME', 'TXT_KEY_CHM_FIELD_ARMY_HELP', 1, 0, 60, 1, 'PROMOTION_ATLAS'
+WHERE NOT EXISTS (SELECT 1 FROM UnitPromotions WHERE Type='PROMOTION_CHM_FIELD_ARMY');
+INSERT OR REPLACE INTO CHM_PromotionText VALUES ('PROMOTION_CHM_FIELD_ARMY','Army',
+    '+60% Combat Strength.','集團軍','戰鬥力 +60%。');

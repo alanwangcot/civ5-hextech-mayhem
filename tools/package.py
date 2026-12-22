@@ -2,9 +2,7 @@
 
 import argparse
 from pathlib import Path
-import re
 import runpy
-import struct
 import shutil
 import sqlite3
 import tempfile
@@ -104,62 +102,6 @@ def make_gameplay_sql(target, game, build_id="dev"):
     target.write_bytes("\n".join(statements).encode("utf-8"))
 
 
-def site_textures(rows, path):
-    """Derive the BC1 page extents from the padded cells in the camera track."""
-    sizes = {}
-    for index, row in enumerate(rows):
-        if not re.fullmatch(r"[0-9]+[.][0-9]+(,[0-9]+[.][0-9]+){2}(,[0-9]+){7}", row):
-            raise ValueError(f"Invalid construction frame {index} at {path}")
-        page, x, y, w, h, top, finished = map(int, row.split(",")[3:])
-        if index >= 300 and page == 0:
-            continue
-        if (not page or min(x, y, w, h) < 4 or max(x+w, y+h) > 2044
-                or w > 1664 or top+h > 936 or finished not in (top+h, 936)):
-            raise ValueError(f"Invalid construction cell {index} at {path}")
-        width, height = sizes.get(page, (0, 0))
-        sizes[page] = max(width, x+w+4), max(height, y+h+4)
-    yield "_Final", 1664, 1872
-    for page, (width, height) in sizes.items():
-        yield "" if page == 1 else f"_{page}", width, height
-
-
-def add_wonder_cards(source, ui):
-    """Include the motion sheets and finished view for each spoken wonder."""
-    popup = ui / "CHMWonderCompletion.lua"
-    keys = re.findall(r"^    ([A-Z_]+)=true,", popup.read_text(encoding="utf-8"), re.M)
-    if len(set(keys)) != 47 or len(keys) != 47:
-        raise ValueError("Expected 47 unique wonder keys")
-    assets = []
-    cameras = []
-    for key in keys:
-        textures = [("", 1944, 1472), ("_Final", 960, 540)]
-        path = source / f"CHM_W_{key}.camera"
-        if path.is_file():
-            rows = path.read_text(encoding="ascii").splitlines()
-            if len(rows) == 361:
-                textures = site_textures(rows, path)
-            elif len(rows) != 49 or any(not re.fullmatch(r"[0-9]+[.][0-9]+(,[0-9]+[.][0-9]+){3}", row) for row in rows):
-                raise ValueError(f"Expected 49 or 361 camera samples at {path}")
-            cameras.append(f"CHMWonder.Cameras.{key}=" + "{{" + "},{".join(rows) + "}}")
-        for suffix, width, height in textures:
-            path = source / f"CHM_W_{key}{suffix}.dds"
-            with path.open("rb") as stream:
-                header = stream.read(128)
-            if (header[:4] != b"DDS " or header[84:88] != b"DXT1"
-                    or struct.unpack_from("<II", header, 12) != (height, width)
-                    or path.stat().st_size != 128 + width * height // 2):
-                raise ValueError(f"Expected a {width} x {height} BC1 texture at {path}")
-            assets.append(path)
-    if sum(path.stat().st_size for path in assets) > 100_000_000:
-        raise ValueError("Combined wonder textures exceed 100 MB")
-    for path in assets:
-        shutil.copy2(path, ui)
-    with popup.open("ab") as stream:
-        stream.write(b"\nCHMWonder.Rendered=true\n")
-        for camera in cameras:
-            stream.write((camera + "\n").encode("ascii"))
-
-
 def make_package(args):
     flavor = args.flavor
     folder = ROOT / "build" / flavor
@@ -189,12 +131,7 @@ def make_package(args):
         game_fonts = {font.stem for font in (args.game / "Assets/UI/Fonts").rglob("*.ggxml")}
         if panel_fonts - game_fonts:
             raise ValueError(f"BNW cannot load panel fonts {sorted(panel_fonts - game_fonts)}")
-        omitted = ["CHM_UI_Text.xml", "__pycache__"]
-        if args.wonders:
-            omitted.append("CHM_Wonder*.dds")
-        shutil.copytree(ui, dest / "UI", ignore=shutil.ignore_patterns(*omitted))
-        if args.wonders:
-            add_wonder_cards(args.wonders, dest / "UI")
+        shutil.copytree(ui, dest / "UI", ignore=shutil.ignore_patterns("CHM_UI_Text.xml", "__pycache__"))
         runpy.run_path(str(ROOT / "tools/ui_strings.py"))["write_ui_strings"](dest / "UI")
         runpy.run_path(str(ROOT / "tools/launcher_catalog.py"))["write_package_catalog"](dest, version)
         write_audio(args.game, dest)
@@ -203,8 +140,8 @@ def make_package(args):
         for path in (ROOT / "art/improvements").iterdir():
             if path.suffix.lower() in (".fxsxml", ".gr2", ".dds"):
                 shutil.copy2(path, dest / "Art" / path.name)
-        # CHMDraft now handles BNW's wonder popup alongside the draft. Leave
-        # natural wonders and the active client's InGame.lua untouched.
+        # CHMDraft handles the same completion event as WonderPopup. Keep
+        # NaturalWonderPopup and all other stock contexts in place.
         origin = args.game / "Assets/DLC/Expansion2/UI/InGame/InGame.xml"
         original = origin.read_bytes()
         wonder = b'<LuaContext FileName="Assets/UI/InGame/Popups/WonderPopup" ID="WonderPopup" Hidden="True"/>'
@@ -225,8 +162,7 @@ def make_package(args):
             if item.is_dir() and any(f.is_file() for f in item.iterdir()):
                 ET.SubElement(skin, "Directory").text = item.relative_to(dest).as_posix()
         write_xml(manifest, dest / "CHM.Civ5Pkg")
-        suffix = "-wonders" if args.wonders else ""
-        archive = Path(temp) / f"HextechMayhem-{version}{suffix}.zip"
+        archive = Path(temp) / f"HextechMayhem-{version}.zip"
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zf:
             for path in sorted(dest.rglob("*")):
                 if path.is_file():
@@ -239,7 +175,6 @@ def make_package(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--game", type=Path, required=True, help="Installed BNW game directory (read-only)")
-    parser.add_argument("--wonders", type=Path, help="Include all 47 rendered wonder cards from this directory")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--fixture", dest="flavor", action="store_const", const="fixture", help="Package the fixed T0 fixture")
     modes.add_argument("--dev-panel", dest="flavor", action="store_const", const="dev", help="Package the developer panel with normal random drafts")

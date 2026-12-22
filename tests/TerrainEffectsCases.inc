@@ -5,6 +5,95 @@ static int tileBonus(const CvPlot& plot,int yield) {
         plot.IsRoutePillaged()?NO_ROUTE:plot.getRouteType(),yield);
 }
 
+#if __has_include("StagedSites.inc")
+namespace ChmSilverGold {
+    static Owned* held(int id,int card) {return GC.game.effects.Find(id,card);}
+    static bool adjacent(const CvCity& city,int,int,bool lake) {
+        return lake && GC.map.plots[city.getX()+1].isLake();
+    }
+    int ReplacedBuilding(const CvCity&,int b) {return b;}
+}
+CvCity* CvGameTrade::GetOriginCity(const TradeConnection& t) {return GC.map.plots[t.m_iOriginX].city;}
+CvCity* CvGameTrade::GetDestCity(const TradeConnection& t) {return GC.map.plots[t.m_iDestX].city;}
+enum { NO_YIELD=-1 };
+#define VALIDATE_OBJECT
+#define CvAssert(x) assert(x)
+#include "StagedSites.inc"
+#undef CvAssert
+#undef VALIDATE_OBJECT
+
+static void cityBuildingSites() {
+    reset();
+    CvPlayer& p=players[0];
+    CvCity& city=found(p,1,7);
+    CvCity& foreign=found(players[1],1,12);
+    const int observatory=type("BUILDING_OBSERVATORY"),other=type("OTHER_MOUNTAIN_BUILDING");
+    const int machu=type("BUILDING_MACHU_PICHU"),mill=type("BUILDING_WATERMILL");
+    const int hydro=type("BUILDING_HYDRO_PLANT"),garden=type("BUILDING_GARDEN"),floating=type("BUILDING_FLOATING_GARDENS");
+    GC.buildings[observatory].mountain=GC.buildings[other].mountain=true;
+    GC.buildings[machu].nearbyMountain=true;
+    GC.buildings[mill].river=GC.buildings[hydro].river=true;
+    GC.buildings[garden].fresh=GC.buildings[floating].fresh=true;
+    assert(!city.isValidBuildingLocation(observatory));
+    GC.map.plots[8].mountain=true;
+    assert(city.isValidBuildingLocation(observatory));
+    GC.map.plots[8].mountain=false;
+    pick(p,557,1);
+    assert(city.isValidBuildingLocation(observatory) && !foreign.isValidBuildingLocation(observatory));
+    assert(!city.isValidBuildingLocation(other) && !city.isValidBuildingLocation(machu));
+    GC.buildings[observatory].water=true;
+    assert(!city.isValidBuildingLocation(observatory));
+    GC.buildings[observatory].water=false;
+    assert(!city.isValidBuildingLocation(mill) && !city.isValidBuildingLocation(hydro));
+    assert(!city.isValidBuildingLocation(garden) && !city.isValidBuildingLocation(floating));
+    Owned gardens={};
+    gardens.player=p.id;
+    gardens.card=ChmSilverGold::Gardens;
+    GC.game.effects.Add(gardens);
+    assert(!ChmSilverGold::CanConstruct(city,floating,false));
+    GC.map.plots[8].lake=true;
+    assert(ChmSilverGold::CanConstruct(city,floating,false) && city.isValidBuildingLocation(floating));
+    GC.map.plots[8].lake=false;
+    TradeConnection route={0,7,0,12,0};
+    assert(!riverTradeModifier(route,YIELD_GOLD,true));
+    pick(p,558,1);
+    assert(p.trade.refreshes==1 && !city.plot()->isFreshWater() && !city.plot()->isRiver());
+    assert(city.isValidBuildingLocation(mill) && city.isValidBuildingLocation(hydro));
+    assert(city.isValidBuildingLocation(garden) && city.isValidBuildingLocation(floating));
+    assert(ChmSilverGold::CanConstruct(city,floating,false));
+    assert(!foreign.isValidBuildingLocation(mill) && !foreign.isValidBuildingLocation(garden));
+    assert(riverTradeModifier(route,YIELD_GOLD,true)==25 && !riverTradeModifier(route,YIELD_GOLD,false));
+    std::swap(route.m_iOriginX,route.m_iDestX);
+    assert(!riverTradeModifier(route,YIELD_GOLD,true) && riverTradeModifier(route,YIELD_GOLD,false)==25);
+    route.m_eDomain=DOMAIN_SEA;
+    assert(!riverTradeModifier(route,YIELD_GOLD,false));
+    CvCity& later=found(p,2,16,false);
+    assert(later.isValidBuildingLocation(mill) && later.isValidBuildingLocation(observatory));
+    // Ownership changes must switch the conditions immediately in either direction.
+    foreign.owner=0;
+    city.owner=1;
+    assert(foreign.isValidBuildingLocation(mill) && foreign.isValidBuildingLocation(observatory));
+    assert(!city.isValidBuildingLocation(mill) && !city.isValidBuildingLocation(observatory));
+    GC.game.effects.Remove(0,558);
+    ChmTerrain::AfterRevoke(p,558);
+    assert(p.trade.refreshes==2 && !later.isValidBuildingLocation(mill));
+    assert(later.isValidBuildingLocation(observatory));
+    std::cout<<"Passed: SDK Observatory, river and freshwater sites, city ownership and river trade endpoints.\n";
+}
+#endif
+
+static void unlandedCitySites() {
+    reset();
+    CvPlayer& p=players[0];
+    pick(p,557,0);
+    pick(p,558,0);
+    reload();
+    CvCity& capital=found(p,1,7);
+    assert(ChmTerrain::IgnoreObservatoryMountain(capital,type("BUILDING_OBSERVATORY")));
+    assert(!ChmTerrain::IgnoreObservatoryMountain(capital,type("BUILDING_MACHU_PICHU")));
+    assert(ChmTerrain::RiverCity(capital) && !capital.plot()->isRiver());
+}
+
 static void riverMillYields() {
     reset();
     CvPlayer& p=players[0];
@@ -39,11 +128,23 @@ static void riverMillYields() {
     assert(!tileBonus(tile,YIELD_PRODUCTION) && tileBonus(tile,YIELD_GOLD)==1);
     other.plot()->river=true;
     assert(tileBonus(tile,YIELD_PRODUCTION)==1);
+    other.plot()->river=false;
+    pick(p,558,1);
+    assert(ChmTerrain::RiverCity(other) && !other.plot()->isRiver());
+    assert(tileBonus(tile,YIELD_PRODUCTION)==1 && !tileBonus(*other.plot(),YIELD_GOLD));
+    other.buildings.real[type("BUILDING_FLOATING_GARDENS")]=0;
+    assert(!tileBonus(tile,YIELD_PRODUCTION));
+    other.buildings.real[mill]=1;
+    assert(tileBonus(tile,YIELD_PRODUCTION)==1);
     tile.river=false;
     assert(!tileBonus(tile,YIELD_GOLD) && !tileBonus(tile,YIELD_PRODUCTION));
 }
 
 static void automaticPlotYields() {
+    unlandedCitySites();
+#if __has_include("StagedSites.inc")
+    cityBuildingSites();
+#endif
     riverMillYields();
     reset();
     CvPlayer& p=players[0];

@@ -2,7 +2,8 @@
 -- tools/ui_preview/run.py sets the environment and runs this with Lua 5.1 from the repo root:
 --   CHM_UI_TEST_TEXT     folder with the generated CHM_English.lua / CHM_TraditionalChinese.lua
 --   CHM_UI_TEST_LANG     EN_US or ZH_HANT_HK
---   CHM_PREVIEW          draft-0 | draft-1 | draft-2 | reading-2 | owned | ledger | targets | map
+--   CHM_PREVIEW          draft-0 | draft-1 | draft-2 | reading-2 | owned | ledger | targets | map | wonder-PYRAMID
+--   CHM_PREVIEW_WONDER   installed wonder data for the selected screen and language
 --   CHM_PREVIEW_OUT      JSON output path
 --   CHM_PREVIEW_METRICS  metrics.lua with the game's Tw Cen MT glyph advances
 local scenario=os.getenv("CHM_PREVIEW") or "draft-2"
@@ -121,6 +122,7 @@ function Control:IsDisabled() return self.state.disabled or false end
 function Control:RegisterCallback(first,cb)
     if first==Mouse.eLClick or type(first)=="function" then self.click=cb or first end
 end
+function Control:ClearCallback(button) if button==Mouse.eLClick then self.click=nil end end
 function Control:SetTexture(value) self.state.texture=value end
 function Control:SetTextureAndResize(value) self.state.texture=value;self.state.fullTexture=true end
 function Control:UnloadTexture() self.state.texture=nil end
@@ -128,6 +130,7 @@ function Control:SetTextureOffsetVal(x,y) self.state.texX,self.state.texY=x,y en
 function Control:SetSizeY(v) self.state.sizeY=v end
 function Control:SetSizeX(v) self.state.sizeX=v end
 function Control:SetSizeVal(x,y) self.state.sizeX,self.state.sizeY=x,y end
+function Control:GetSizeVal() return self:GetSizeX(),self:GetSizeY() end
 function Control:SetOffsetY(v) self.state.offsetY=v end
 function Control:SetOffsetX(v) self.state.offsetX=v end
 function Control:SetOffsetVal(x,y) self.state.offsetX,self.state.offsetY=x,y end
@@ -215,6 +218,7 @@ Controls=scopeFor(staticNodes)
 ContextPtr=newControl(nil,"ContextPtr",nil)
 function ContextPtr:GetID() return "CHMDraft" end
 function ContextPtr:SetUpdate(cb) self.update=cb end
+function ContextPtr:SetShutdown(cb) self.shutdown=cb end
 function ContextPtr:ClearUpdate() self.update=nil end
 local function buildInstance(name)
     local template=assert(templates[name],name)
@@ -379,19 +383,20 @@ Game={GetGameSpeedType=function() return 2 end,GetActivePlayer=function() return
 dofile("ui/CHMDraft.lua")
 Events.LoadScreenClose()
 if scenario:find("^wonder%-") then
-    local name=scenario:sub(8)
-    local key="BUILDING_"..name
-    local labels=dofile(assert(os.getenv("CHM_PREVIEW_WONDERS")))[key]
-    GameInfo.Buildings[1]={Type=key,Description=labels[1],Quote=labels[2],Help="Effects"}
-    Events.SerialEventGameMessagePopup({Type=37,Data1=1})
-    ContextPtr.update(0)
-    local seconds=tonumber(os.getenv("CHM_PREVIEW_SECONDS"))
-    if seconds then
-        ContextPtr.update(seconds)
-    else
-        repeat ContextPtr.update(0.05) until Controls.WonderCaption.state.alpha==1
+    local title,quote,help,splash,index,atlas,columns,close,w,h=dofile(assert(os.getenv("CHM_PREVIEW_WONDER")))
+    words.TXT_KEY_CLOSE={close,close}
+    GameInfo.Buildings[1]={Type="BUILDING_"..scenario:sub(8),Description=title,Quote=quote,Help=help,
+                           WonderSplashImage=splash,PortraitIndex=index,IconAtlas=atlas}
+    Controls.WonderArt:SetSizeVal(w,h)
+    function IconHookup(i,size,name,control)
+        control:SetTexture(name)
+        control:SetTextureOffsetVal(i%columns*size,math.floor(i/columns)*size)
     end
-    assert(Controls.WonderQuote:GetSizeY()<=96,"Wonder quote overflow: "..key)
+    Events.SerialEventGameMessagePopup({Type=ButtonPopupTypes.BUTTONPOPUP_WONDER_COMPLETED_ACTIVE_PLAYER,Data1=1})
+    ContextPtr.update(0)
+    assert(not Controls.WonderCurtain:IsHidden() and Controls.WonderArt.state.texture==splash)
+    assert(Controls.WonderSkipLabel:GetText()==close)
+    assert(Controls.WonderQuote:GetSizeY()<=96,"Wonder quote overflow: "..scenario)
 end
 if scenario:find("draft") and ContextPtr.update then ContextPtr.update(0);ContextPtr.update(3) end
 if scenario:find("reading") and ContextPtr.update then ContextPtr.update(0);ContextPtr.update(0.6) end

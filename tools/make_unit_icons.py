@@ -1,67 +1,66 @@
-"""Build the Fox Apostle's unit portrait and map flag from Civ VI's Apostle glyph.
+"""Pack the painted unit portraits and owner-tinted flags as BGRA DDS textures.
 
-art/Civ6_Apostle.png is Civilization VI's icon_unit_apostle.png (Firaxis Games),
-as published at https://static.civilopedia.net/images/core/icon_unit_apostle.png.
-Run with Pillow; it writes ui/CHM_FoxApostle*.dds.
+The Fox Apostle flag retains the supplied Civilization VI Apostle silhouette
+(Firaxis Games, https://static.civilopedia.net/images/core/icon_unit_apostle.png).
+Run with Pillow from any working directory.
 """
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageChops
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PORTRAIT_SIZES = (256, 128, 80, 64, 45)  # BNW's unit portrait atlas sizes
+ART = ROOT / "art/units"
+PORTRAIT_SIZES = (256, 128, 80, 64, 45)
+UNITS = ("ObservationBalloon", "Drone", "FoxApostle")
 
 
-def glyph():
-    # The source is a white silhouette; use its brightness as coverage.
-    source = Image.open(ROOT / "art/Civ6_Apostle.png").convert("RGBA")
-    alpha = ImageChops.multiply(source.getchannel("A"), source.convert("L"))
-    return alpha.crop(alpha.getbbox())
+def bounds(mask):
+    # Measure the opaque edge rather than the very faint antialiasing fringe.
+    return mask.point(lambda alpha: 255 if alpha >= 128 else 0).getbbox()
 
 
-def fitted(mask, box):
-    scale = box / max(mask.size)
-    return mask.resize((round(mask.width * scale), round(mask.height * scale)), Image.Resampling.LANCZOS)
-
-
-def portrait(mask):
-    # A faith-violet disc lit from above, with the white glyph and a soft shadow, at 4x before scaling.
-    size = 1024
-    image = Image.new("RGBA", (size, size))
-    # Crop a larger gradient so its brightest point sits above the centre.
-    light = Image.radial_gradient("L").resize((size + 180, size + 180)).crop((90, 180, size + 90, size + 180))
-    centre, edge = (104, 74, 150), (28, 18, 50)
-    disc = Image.merge("RGB", [light.point(lambda v, a=a, b=b: round(a + (b - a) * v / 255)) for a, b in zip(centre, edge)])
-    circle = Image.new("L", (size, size))
-    ImageDraw.Draw(circle).ellipse((24, 24, size - 24, size - 24), fill=255)
-    image.paste(disc, (0, 0), circle)
-    ImageDraw.Draw(image).ellipse((24, 24, size - 24, size - 24), outline=(214, 190, 126, 255), width=14)
-    mark = fitted(mask, 600)
-    at = ((size - mark.width) // 2, (size - mark.height) // 2)
-    shadow = Image.new("L", (size, size))
-    shadow.paste(mark, (at[0] + 14, at[1] + 18))
-    shadow = shadow.filter(ImageFilter.GaussianBlur(18)).point(lambda v: v * 3 // 5)
-    image.paste((8, 4, 16, 255), (0, 0), ImageChops.multiply(shadow, circle))
-    image.paste((255, 255, 255, 255), at, mark)
+def portrait(name):
+    # The native 256px cells have a disc radius of about 86px. Pack the
+    # source on a 4x canvas so even the 45px edition stays centered.
+    source = Image.open(ART / (name + ".png")).convert("RGBA")
+    disc = source.crop(bounds(source.getchannel("A")))
+    side = 172 * 4
+    image = Image.new("RGBA", (256 * 4, 256 * 4))
+    image.paste(disc.resize((side, side), Image.Resampling.LANCZOS), (42 * 4, 42 * 4))
     return image
 
 
+def flag_masks():
+    # The two spotters are laid out left to right. The Apostle's original
+    # glyph has a black outline so its brightness also controls coverage.
+    sheet = Image.open(ART / "SpotterFlags.png").getchannel("A")
+    half = sheet.width // 2
+    yield sheet.crop((0, 0, half, sheet.height))
+    yield sheet.crop((half, 0, sheet.width, sheet.height))
+    apostle = Image.open(ROOT / "art/Civ6_Apostle.png").convert("RGBA")
+    yield ImageChops.multiply(apostle.getchannel("A"), apostle.convert("L"))
+
+
 def flag(mask):
-    # BNW tints a white 32px glyph with the owner's colour.
-    image = Image.new("RGBA", (32, 32))
-    # Strengthen the thin wing feathers so they survive at 32px.
-    mark = fitted(mask, 28).point(lambda v: min(255, v * 3 // 2))
-    image.paste((255, 255, 255, 255), ((32 - mark.width) // 2, (32 - mark.height) // 2), mark)
+    # The game adds the badge, tint and shadow. Leave five pixels of clearance.
+    mask = mask.crop(bounds(mask))
+    factor = 22 / max(mask.size)
+    dimensions = (round(mask.width * factor), round(mask.height * factor))
+    mark = mask.resize(dimensions, Image.Resampling.LANCZOS)
+    coverage = Image.new("L", (32, 32))
+    coverage.paste(mark, ((32 - mark.width) // 2, (32 - mark.height) // 2))
+    image = Image.new("RGBA", coverage.size, "white")
+    image.putalpha(coverage)
     return image
 
 
 def main():
-    mask = glyph()
-    large = portrait(mask)
-    for size in PORTRAIT_SIZES:
-        large.resize((size, size), Image.Resampling.LANCZOS).save(ROOT / f"ui/CHM_FoxApostle{size}.dds")
-    flag(mask).save(ROOT / "ui/CHM_FoxApostleFlag32.dds")
+    for name, mask in zip(UNITS, flag_masks()):
+        large = portrait(name)
+        for size in PORTRAIT_SIZES:
+            large.resize((size, size), Image.Resampling.LANCZOS).save(ROOT / f"ui/CHM_{name}{size}.dds")
+        flag(mask).save(ROOT / f"ui/CHM_{name}Flag32.dds")
 
 
 if __name__ == "__main__":

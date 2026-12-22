@@ -83,6 +83,7 @@ switch ($Action) {
         $manifest = Join-Path $launcher 'launcher.manifest'
         $encyclopedia = Join-Path $buildDir 'CHM_Encyclopedia.json'
         $encyclopediaIcons = Join-Path $buildDir 'CHM_EncyclopediaIcons.png'
+        $notes = Join-Path $buildDir 'CHM_PatchNotes.json'
         $variants = Join-Path $launcher 'assets/opencc/TSCharacters.txt'
         $traditionalVariants = Join-Path $launcher 'assets/opencc/STCharacters.txt'
         $translations = Join-Path $launcher 'assets/LauncherEnglish.tsv'
@@ -104,7 +105,7 @@ switch ($Action) {
             "/out:$executable", "/win32manifest:$manifest", "/win32icon:$icon", "/resource:$icon,hextech.ico",
             "/resource:$art,campaign.jpg", "/resource:$originFile,origin.txt", "/resource:$publicPath,release-key.xml",
             "/resource:$encyclopedia,CHM_Encyclopedia.json", "/resource:$encyclopediaIcons,CHM_EncyclopediaIcons.png",
-            "/resource:$variants,TSCharacters.txt",
+            "/resource:$notes,CHM_PatchNotes.json", "/resource:$variants,TSCharacters.txt",
             "/resource:$traditionalVariants,STCharacters.txt", "/resource:$translations,LauncherEnglish.tsv",
             "/resource:$variantsLicense,OpenCC-LICENSE", "/resource:$license,LICENSE")
         if ($dev) { $flags += '/define:CHM_DEV' }

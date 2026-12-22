@@ -1,5 +1,7 @@
 #include "CvGameCoreDLLPCH.h"
 #include "SilverGoldInternal.h"
+#include "../heritage/CHMHeritage.h"
+#include "../terrain/CHMTerrain.h"
 #include "CvCityCitizens.h"
 #include "CvCultureClasses.h"
 #include "CvTypes.h"
@@ -178,7 +180,9 @@ namespace ChmSilverGold {
     static int replacement(int cls,const CvPlayer& p) {
         if(cls==type("BUILDINGCLASS_WATERMILL") && held(p.GetID(),Gardens)) return type("BUILDING_FLOATING_GARDENS");
         if(cls==type("BUILDINGCLASS_MARKET") && held(p.GetID(),Bazaar)) return type("BUILDING_BAZAAR");
-        return NO_BUILDING;
+        const int base=p.getCivilizationInfo().getCivilizationBuildings(cls);
+        const int result=ChmHeritage::ReplaceBuilding(p,base);
+        return result==base ? NO_BUILDING:result;
     }
     bool IsBorrowed(const CvPlayer& p,int b) {return b!=NO_BUILDING && replacement(GC.getBuildingInfo((BuildingTypes)b)->GetBuildingClassType(),p)==b;}
     int ReplacedBuilding(const CvCity& c,int b) {
@@ -190,10 +194,10 @@ namespace ChmSilverGold {
         if(b==NO_BUILDING) return true;
         int r=ReplacedBuilding(c,b);
         if(r==type("BUILDING_FLOATING_GARDENS") && held(c.getOwner(),Gardens) &&
-           !c.plot()->isRiver() && !adjacent(c,NO_TERRAIN,NO_FEATURE,true)) return false;
+           !ChmTerrain::RiverCity(c) && !adjacent(c,NO_TERRAIN,NO_FEATURE,true)) return false;
         return r==b || (continuing && !c.GetCityBuildings()->GetNumBuilding((BuildingTypes)r));
     }
-    bool IgnoresFreshWater(const CvCity& c,int b) {return b==type("BUILDING_FLOATING_GARDENS") && held(c.getOwner(),Gardens) && (c.plot()->isRiver() || adjacent(c,NO_TERRAIN,NO_FEATURE,true));}
+    bool IgnoresFreshWater(const CvCity& c,int b) {return b==type("BUILDING_FLOATING_GARDENS") && held(c.getOwner(),Gardens) && (ChmTerrain::RiverCity(c) || adjacent(c,NO_TERRAIN,NO_FEATURE,true));}
     bool BuildingPrerequisite(const CvCity& c,int b) {
         int r=ReplacedBuilding(c,b);return r!=b && c.GetCityBuildings()->GetNumBuilding((BuildingTypes)r)>0;
     }

@@ -9,23 +9,29 @@
 #include <vector>
 namespace ChmPoolSG {
 typedef int PlayerTypes;
-typedef int BuildingTypes;
+typedef int BuildingTypes,UnitTypes;
 typedef int TeamTypes,BuildTypes,ResourceTypes,ImprovementTypes;
 typedef int TechTypes;
 const int NO_BUILDING=-1,MAX_MAJOR_CIVS=3,NO_PLAYER=-1,NO_RESOURCE=-1,NO_IMPROVEMENT=-1,NO_TECH=-1;
+enum {NO_ROUTE=-1, NO_FEATURE=-1, PLOT_LAND, PLOT_HILLS, PLOT_MOUNTAIN, NUM_CITY_PLOTS=37, ACTIVITY_AWAKE, CityInfo_DIRTY_BIT};
 enum {RESOURCEUSAGE_BONUS,RESOURCEUSAGE_STRATEGIC,RESOURCEUSAGE_LUXURY};
 enum YieldTypes {YIELD_FOOD,YIELD_PRODUCTION,YIELD_GOLD,YIELD_SCIENCE,YIELD_CULTURE,YIELD_FAITH,NUM_YIELD_TYPES};
 // Map types used by the G134 chop rules. Each removal build clears the feature numbered 100 below it.
 // Build POLDER (civ-specific) also improves Cows; the generic Pasture decides the technology.
 enum {FOREST=101,JUNGLE,MARSH,REMOVE_FOREST=201,REMOVE_JUNGLE,REMOVE_MARSH,TRADING_POST,FARM,REMOVE_RESOURCE,POLDER_BUILD,PASTURE_BUILD,
       WHEAT=301,COW,IRON,SILK,SHEEP,BANANA,STONE,PASTURE=401,FARM_IMPROVEMENT,POLDER,QUARRY,AGRICULTURE=501,HUSBANDRY,GUILDS};
-struct Owned{int charges=0,target=-1,lastTurn=-1,aux=0;std::map<int,int> cityCredits;std::vector<int> usedTargets;};
+struct Owned{int charges=0,target=-1,lastTurn=-1,aux=0,card=0;std::map<int,int> cityCredits;std::vector<int> usedTargets;};
 struct CvCity;
 typedef int DirectionTypes;typedef int ReligionTypes;typedef int PromotionTypes;const int NUM_DIRECTION_TYPES=6,NO_DIRECTION=-1,DOMAIN_LAND=0,DOMAIN_SEA=1;
 struct CvUnit;
 struct Plot {int index=0,x=0,y=0,owner=0,feature=-1,resource=-1,improvement=-1;bool water=false,hidden=false,wonder=false;CvCity* city=nullptr;CvCity* working=nullptr;
+    int terrain=0,kind=PLOT_LAND,route=NO_ROUTE,refreshes=0;bool worked=false,locked=false;
+    bool isMountain()const{return kind==PLOT_MOUNTAIN;}bool isFlatlands()const{return kind==PLOT_LAND && !water;}
+    int getRouteType()const{return route;}bool isBeingWorked()const{return worked;}CvCity* GetAdjacentCity()const;
+    void updateYield(){++refreshes;}void setPlotType(int value){kind=value;updateYield();}
     std::vector<int> revealed;bool isRevealed(int team)const{return std::find(revealed.begin(),revealed.end(),team)!=revealed.end();}
     std::vector<CvUnit*> units;int getNumUnits()const{return (int)units.size();}CvUnit* getUnitByIndex(int i)const{return units[i];}
+    int extraUnits=0;int getNumLayerUnits()const{return getNumUnits()+extraUnits;}
     std::vector<int> rivers;bool isRiverCrossing(int d)const{return std::find(rivers.begin(),rivers.end(),d)!=rivers.end();}
     std::vector<std::pair<int,int>> shared;void setRevealed(int team,bool,bool,int from){revealed.push_back(team);shared.push_back({team,from});}bool IsNaturalWonder()const{return wonder;}
     int GetPlotIndex()const{return index;}int getX()const{return x;}int getY()const{return y;}
@@ -39,7 +45,7 @@ struct Plot {int index=0,x=0,y=0,owner=0,feature=-1,resource=-1,improvement=-1;b
     int bare[NUM_YIELD_TYPES]={},withResource[NUM_YIELD_TYPES]={},withImprovement[NUM_YIELD_TYPES]={};
     int getYield(int y)const{return bare[y]+(resource!=NO_RESOURCE?withResource[y]:0)+(improvement!=NO_IMPROVEMENT?withImprovement[y]:0);}CvCity* getWorkingCity()const{return working;}};
 typedef Plot CvPlot;
-int distance(const CvPlot& a,const CvPlot& b){return std::max(abs(a.x-b.x),abs(a.y-b.y));}
+int distance(const CvPlot& a,const CvPlot& b){int dx=a.x-b.x,dy=a.y-b.y;return std::max(abs(dx+dy),std::max(abs(dx),abs(dy)));}
 struct CvCity {
     int id=0,owner=0,pop=1,turn=0,acquired=0,worked=0,culture=0,food=0,production=0,price=50;bool garrison=false,canBuy=true,capital=false,razing=false;Plot at;
     bool isCapital()const{return capital;}bool IsRazing()const{return razing;}void changePopulation(int n,bool){pop+=n;}
@@ -49,16 +55,35 @@ struct CvCity {
     int getGameTurnFounded()const{return turn;}int getGameTurnAcquired()const{return acquired;}
     const Plot* plot()const{return &at;}bool GetGarrisonedUnit()const{return garrison;}
     void changeFood(int n){food+=n;}void changeFoodTimes100(int n){food+=n/100;}
-    int getFoodTimes100()const{return food*100;}void ChangeJONSCultureStored(int n){culture+=n;}
+    int getFood()const{return food;}int getFoodTimes100()const{return food*100;}void ChangeJONSCultureStored(int n){culture+=n;}
     bool CanBuyPlot(int,int,bool)const{return canBuy;}int GetBuyPlotCost(int,int)const{return price;}
     const CvCity* GetCityBuildings()const{return this;}int building=-1;int GetNumBuilding(int b)const{return building==b;}
     int featureProduction=0;int getX()const{return at.x;}int getY()const{return at.y;}void changeFeatureProduction(int n){featureProduction+=n;}
     std::map<int,int> greatPeople;CvCity* GetCityCitizens(){return this;}void ChangeSpecialistGreatPersonProgressTimes100(int s,int n){greatPeople[s]+=n;}
+    bool observatoryAnywhere=false;int reassigned=0;
+    bool isValidBuildingLocation(int)const;
+    bool IsCanWork(Plot* tile)const{return !tile->isMountain() && tile->getYield(YIELD_FOOD)>0;}
+    void SetForcedWorkingPlot(Plot* tile,bool value){tile->locked=value;}
+    void DoVerifyWorkingPlot(Plot* tile){if(tile->worked && !IsCanWork(tile)){assert(!tile->locked);tile->worked=false;++reassigned;}}
+    bool IsWorkingPlot(Plot* tile)const{return tile->worked;}Plot* GetCityPlotFromIndex(int){return nullptr;}
+    CvCity* GetCityBuildings(){return this;}void SetNumRealBuilding(int,int){}void SetNumFreeBuilding(int,int){}
+    int getProductionBuilding()const{return building;}int getProductionUnit()const{return -1;}
+    int getProductionTimes100()const{return production*100;}int getProduction()const{return production;}int getProductionNeeded()const{return 100;}
+    void changeProductionTimes100(int){}void changeOverflowProductionTimes100(int){}void BuyPlot(int,int){}
+    int getDamage()const{return 0;}void changeDamage(int){}
 };
+using CvCityCitizens=CvCity;
+bool hasBuilding(const CvCity& city,const char*){return city.building==7;}
 typedef int SpecialistTypes;
 struct CvPlayerEspionage {int spies=0;int GetNumSpies()const{return spies;}void CreateSpy(){++spies;}};
 struct CvPlayerTraits {int extraSpies=0;int GetExtraSpies()const{return extraSpies;}};
 struct CvPlayer {int id=0,culture=0,gold=0,sc=0,faith=0;bool alive=true;std::vector<CvCity*> cities;
+    int era=0;int GetCurrentEra()const{return era;}int getNumCities()const{return int(cities.size());}
+    CvUnit* firstUnit(int*){return nullptr;}CvUnit* nextUnit(int*){return nullptr;}CvUnit* getUnit(int){return nullptr;}
+    CvCity* getCity(int i){for(auto* c:cities)if(c->id==i)return c;return nullptr;}
+    CvPlayer* GetTreasury(){return this;}int GetGold()const{return gold;}void updateYield(){}
+    CvPlayer& getCivilizationInfo(){return *this;}int getCivilizationBuildings(int)const{return 0;}
+    void setCapitalCity(CvCity*){}void ChangeGoldenAgeProgressMeter(int){}void changeBaseFreeUnits(int){}
     CvPlayerEspionage espionage;CvPlayerTraits traits;
     CvPlayerEspionage* GetEspionage(){return &espionage;}CvPlayerTraits* GetPlayerTraits(){return &traits;}
     int GetID()const{return id;}void changeJONSCulture(int n){culture+=n;}void ChangeFaith(int n){faith+=n;}bool isAlive()const{return alive;}
@@ -76,9 +101,12 @@ struct CvUnitReligion {int religion=NO_RELIGION,strength=0,spreads=0;
     int GetReligion()const{return religion;}int GetReligiousStrength()const{return strength;}
     void SetReligion(int r){religion=r;}void SetReligiousStrength(int n){strength=n;}void SetSpreadsLeft(int n){spreads=n;}};
 struct CvUnit {int owner=0,id=0,damage=0,activity=0,unitType=0,moves=0,unitClass=-1;bool land=true,mil=true,siege=false,ranged=false,bomber=false,isolated=false,canIntercept=true;
+    int GetCurrHitPoints()const{return 100-damage;}int getLevel()const{return 1;}void changeExtraVisibilityRange(int){}
+    void ClearMissionQueue(){}void setXY(int,int,bool,bool,bool){}void finishMoves(){}
     mutable CvUnitReligion faith;int getUnitType()const{return unitType;}CvUnitReligion* GetReligionData()const{return &faith;}
     int GetReligiousStrength()const{return 1000;}int getTeam()const{return owner;}
     CvPlot* tile=nullptr;CvPlot* plot()const{return tile;}int getDamage()const{return damage;}
+    int getX()const{return tile->x;}int getY()const{return tile->y;}
     int xp=0;void changeExperience(int n){xp+=n;}
     std::set<int> promotions;bool isHasPromotion(int p)const{return promotions.count(p)>0;}void setHasPromotion(int p,bool on){if(on)promotions.insert(p);else promotions.erase(p);}
     void changeDamage(int n){damage=std::max(0,damage+n);}void SetActivityType(int a){activity=a;}bool canAirDefend()const{return canIntercept;}
@@ -120,11 +148,26 @@ struct CvResourceInfo {int id;int getResourceUsage()const{return id==IRON?RESOUR
 struct TradeConnectionPlot {int m_iX,m_iY;};
 struct TradeConnection {int m_eOriginOwner=-1;std::vector<TradeConnectionPlot> m_aPlotList;};
 struct CvGameTrade {std::vector<TradeConnection> m_aTradeConnections;};
-struct Globals {CvBuildingEntry* getBuildingInfo(int b){static CvBuildingEntry e[16];e[b].b=b;return &e[b];}
+struct CvUnitEntry {
+    int GetCombat()const{return 0;}int GetRangedCombat()const{return 0;}
+    int GetNukeDamageLevel()const{return -1;}int GetUnitClassType()const{return 0;}
+};
+bool singleOrder(const CvCity&,int,int){return false;}
+struct Globals {
+    bool delegate=false,computer=false;bool delegatesCardActions(int)const{return delegate;}
+    bool isComputerSeat(int)const{return computer;}
+    int getNumBuildingInfos()const{return 0;}int getCAPITAL_BUILDINGCLASS()const{return 0;}
+    int pathResets=0;void ForceReset(){++pathResets;}
+    Globals& getPathFinder(){return *this;}Globals& getInterfacePathFinder(){return *this;}
+    Globals& getIgnoreUnitsPathFinder(){return *this;}Globals& GetTacticalAnalysisMapFinder(){return *this;}
+    Globals* GetEngineUserInterface(){return this;}void setDirty(int,bool){}
+    CvUnitEntry* getUnitInfo(int){static CvUnitEntry e;return &e;}
+    CvBuildingEntry* getBuildingInfo(int b){static CvBuildingEntry e[16];e[b].b=b;return &e[b];}
     Globals& getGame(){return *this;}Globals& GetChmEngine(){return *this;}Globals& draft(){return *this;}int turnOf(int r){return r==2?10:130;}
     // One tile, or the tiles a test lists in map.
     Globals& getMap(){return *this;}std::vector<CvPlot*> map;CvPlot tile;
     int numPlots()const{return map.empty()?1:(int)map.size();}CvPlot* plotByIndexUnchecked(int i){return map.empty()?&tile:map[i];}
+    CvPlot* plotByIndex(int i){return i>=0 && i<numPlots()?plotByIndexUnchecked(i):nullptr;}
     CvBuildInfo build;CvBuildInfo* getBuildInfo(int b){build.id=b;return &build;}int getNumBuildInfos()const{return PASTURE_BUILD+1;}
     CvImprovementEntry improvement;CvImprovementEntry* getImprovementInfo(int i){improvement.id=i;return &improvement;}
     CvResourceInfo resourceInfo;CvResourceInfo* getResourceInfo(int r){resourceInfo.id=r;return &resourceInfo;}
@@ -145,6 +188,18 @@ DirectionTypes directionXY(const CvPlot* a,const CvPlot* b){
     for(int d=0;d<6;++d)if(b->x==a->x+hexX[d] && b->y==a->y+hexY[d])return d;
     return NO_DIRECTION;
 }
+CvCity* Plot::GetAdjacentCity()const{
+    for(int d=0;d<6;++d){CvPlot* p=plotDirection(x,y,d);if(p && p->city)return p->city;}
+    return nullptr;
+}
+bool CvCity::isValidBuildingLocation(int)const{
+    for(int d=0;d<6;++d){CvPlot* p=plotDirection(at.x,at.y,d);if(p && p->isMountain())return true;}
+    return observatoryAnywhere;
+}
+int withdrawCost(const CvUnit&){return 0;}CvPlot* retreat(CvPlayer&,CvUnit&){return nullptr;}
+bool markable(CvPlayer&,int){return false;}void OnCapital(CvPlayer&){}int branches(CvPlayer&){return 0;}
+void TileSight(CvPlot&,int,bool){}void updateContacts(CvPlayer&){}void SpyArrived(CvPlayer&){}
+namespace ChmEffects{void QueueClass(CvPlayer&,const char*){}}
 int amount(int n){return n;}void cash(CvPlayer& p,int n){p.gold+=n;}void science(CvPlayer& p,int n){p.sc+=n;}
 namespace ChmCities{void GrantProduction(CvCity& c,int n){c.production+=n;}}
 // The listed rolls stand in for each holder's own CHM stream.
@@ -154,16 +209,83 @@ Owned* held(int p,int c){auto it=cards.find({p,c});return it==cards.end()?NULL:&
 bool Has(int p,int c){return held(p,c)!=NULL;}
 bool seen(const std::vector<int>& v,int a){return std::find(v.begin(),v.end(),a)!=v.end();}
 #include "actual.inc"
+void movingMountains() {
+    CvPlayer& p=players[0];CvCity city;CvUnit unit;
+    p.cities={&city};city.at.city=&city;
+    // A peak two hexes from the city can move to either of two adjacent
+    // city tiles. Each has a separate neighbouring Terrace Farm.
+    Plot peak,rich,poor,oldFarm,newFarm,far;
+    peak.x=1;peak.y=1;peak.kind=PLOT_MOUNTAIN;peak.terrain=3;peak.working=&city;
+    rich.x=1;rich.bare[YIELD_FOOD]=3;
+    poor.y=1;poor.bare[YIELD_FOOD]=1;poor.terrain=1;poor.working=&city;
+    oldFarm.x=2;oldFarm.y=1;oldFarm.owner=1;oldFarm.improvement=10;
+    newFarm.x=-1;newFarm.y=2;newFarm.improvement=10;
+    far.x=5;
+    GC.map={&peak,&rich,&poor,&city.at,&oldFarm,&newFarm,&far};
+    for(int i=0;i<GC.numPlots();++i)GC.map[i]->index=i;
+    int from=-1,to=-1;
+    assert(MountainPlan(p,from,to) && from==0 && to==2); // Useful before drafting.
+    assert(!Use(p,559,0,2)); // Cannot act without the card.
+    Owned& grant=cards[{0,MovingMountains}];grant.card=MovingMountains;
+    Pick(p,grant,1);assert(Remaining(p,559)==3);
+    auto reject=[&](int a,int b) {
+        assert(!CanUse(p,559,a,b) && !Use(p,559,a,b));
+        assert(Remaining(p,559)==3 && !peak.refreshes && !poor.refreshes);
+    };
+    for(int bad:{-1,7,INT_MIN,INT_MAX}){reject(0,bad);reject(bad,2);}
+    reject(0,0);reject(0,6);reject(2,0);
+    far.x=far.y=2;reject(0,6);far.x=5;far.y=0; // (1,1) is two steps in axial coordinates.
+    peak.kind=PLOT_HILLS;reject(0,2);peak.kind=PLOT_MOUNTAIN;
+    poor.water=true;reject(0,2);poor.water=false;
+    for(int kind:{PLOT_HILLS,PLOT_MOUNTAIN}){poor.kind=kind;reject(0,2);}poor.kind=PLOT_LAND;
+    for(Plot* tile:{&peak,&poor}) {
+        tile->owner=1;reject(0,2);tile->owner=NO_PLAYER;reject(0,2);tile->owner=0;
+        tile->city=&city;reject(0,2);tile->city=nullptr;
+        tile->feature=FOREST;reject(0,2);tile->wonder=true;tile->feature=700;reject(0,2);
+        tile->wonder=false;tile->feature=NO_FEATURE;
+        tile->resource=IRON;reject(0,2);tile->hidden=true;reject(0,2);tile->hidden=false;tile->resource=NO_RESOURCE;
+        tile->improvement=PASTURE;reject(0,2);tile->improvement=NO_IMPROVEMENT;
+        tile->route=0;reject(0,2);tile->route=NO_ROUTE;
+        assert(CanUse(p,559,0,2));
+        tile->units={&unit};reject(0,2);tile->units.clear(); // Moved after preview.
+        tile->extraUnits=1;reject(0,2);tile->extraUnits=0; // Non-default layer, e.g. a Caravan.
+    }
+    assert(!CanUse(players[1],559,0,2));
+    poor.worked=poor.locked=true;
+    assert(MountainPlan(p,from,to) && to==1); // Leave the staffed plot alone.
+    OnTurn(p);assert(Remaining(p,559)==3); // No automatic action for a human.
+    assert(Use(p,559,0,2) && Remaining(p,559)==2);
+    assert(peak.isFlatlands() && peak.terrain==3 && poor.isMountain() && poor.terrain==1);
+    assert(!poor.worked && !poor.locked && city.reassigned==1);
+    assert(oldFarm.refreshes && newFarm.refreshes && GC.pathResets>0);
+    assert(!MountainPlan(p,from,to) && !Use(p,559,0,2)); // Already moved.
+    p.era=2;OnTurn(p);assert(Remaining(p,559)==2);
+    assert(Use(p,559,2,0) && Remaining(p,559)==1); // Plot 0 as destination.
+    city.observatoryAnywhere=true;assert(!MountainPlan(p,from,to));city.observatoryAnywhere=false;
+    oldFarm.city=&city;assert(!MountainPlan(p,from,to));oldFarm.city=nullptr;
+    GC.delegate=true;OnTurn(p);GC.delegate=false;
+    assert(peak.isMountain() && Remaining(p,559)==1); // S66 regency leaves human terrain alone.
+    GC.computer=true;OnTurn(p);GC.computer=false;
+    assert(poor.isMountain() && peak.isFlatlands() && Remaining(p,559)==0);
+    p.era=3;OnTurn(p);assert(!Use(p,559,2,0) && Remaining(p,559)==0);
+    cards.erase({0,MovingMountains});GC.map.clear();p.cities.clear();p.era=0;
+}
 void run(){
     for(int i=0;i<3;++i)players[i].id=i;
     int count=0;for(int i=0;i<800;++i)if(Implemented(i))++count;
-    assert(count==112 && Implemented(327) && Implemented(537) && Implemented(535) && !Implemented(322) && Implemented(531) && !Implemented(487) && !Implemented(507) && !Implemented(509) && !Implemented(518));
+    assert(count==113 && Implemented(559) && !Implemented(558) && Implemented(327) && Implemented(537) && Implemented(535) && !Implemented(322) && Implemented(531) && !Implemented(487) && !Implemented(507) && !Implemented(509) && !Implemented(518));
+    movingMountains();
     // G136: a first Spy from the card brings England's extra Spy, as BNW's first Spy does. Later grants add one.
     players[2].traits.extraSpies=1;GrantSpy(players[2]);assert(players[2].espionage.spies==2);
     GrantSpy(players[2]);assert(players[2].espionage.spies==3);
     GrantSpy(players[1]);assert(players[1].espionage.spies==1);
     CvCity a,b;a.at.index=10;b.at.index=12;b.id=1;b.turn=b.acquired=4;players[0].cities={&a,&b};
     a.at.city=&a;b.at.city=&b;
+    // S69 affects world wonders, leaving national wonders and ordinary buildings alone.
+    assert(BuildModifier(a,NO_UNIT,11)==0);
+    cards[{0,269}];
+    assert(BuildModifier(a,NO_UNIT,11)==5 && BuildModifier(a,NO_UNIT,10)==0 && BuildModifier(a,NO_UNIT,7)==0);
+    cards.erase({0,269});
     cards[{0,National}];assert(!CapitalAllowsLocal(b,10,7));b.building=7;assert(!CapitalAllowsLocal(b,10,7));
     a.building=7;assert(CapitalAllowsLocal(b,10,7));
     assert(!CapitalAllowsLocal(b,10,8) && !CapitalAllowsLocal(b,9,7));
@@ -424,4 +546,4 @@ void run(){
     Gifted(loan);Gifted(returned);assert(players[2].gold==coffers+32 && players[0].gold==lender);
 }
 }
-int main(){ChmPoolSG::run();std::cout<<"PoolSG production logic: pass (112 registered, spy grants, city credit, food, combat, healing, draft rewards, clearing, Fox Apostles, natural wonders, shared maps, river movement, corvée, festivals, tolls, plunder, inquisitions, resettlement, Fallout and gifts)\n";}
+int main(){ChmPoolSG::run();std::cout<<"PoolSG production logic: pass (113 registered, Moving Mountains, spy grants, city credit, food, combat, healing, draft rewards, clearing, Fox Apostles, natural wonders, shared maps, river movement, corvée, festivals, tolls, plunder, inquisitions, resettlement, Fallout and gifts)\n";}

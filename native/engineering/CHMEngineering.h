@@ -1,0 +1,23 @@
+#pragma once
+#include "../effects/CHMEffects.h"
+
+namespace ChmEngineering
+{
+    enum Card { CaravanRoads = 545, Spotters = 556, Canals = 753, LandShips = 754 };
+    bool Implemented(int card);
+    bool Eligible(const CvPlayer& player, int card);
+    void Pick(CvPlayer& player, ChmEffects::Owned& item);
+    void AfterRevoke(CvPlayer& player, int card);
+    void Turn(CvPlayer& player);
+    void OnTech(int team, int tech);
+
+    bool IsSpotter(int unit);
+    enum Support { None, Balloon, Drone };
+    Support SiegeSupport(const CvUnit& siege);
+    bool IsCanal(const CvPlot& plot);
+    bool AllowsBuild(const CvPlot& plot, int player, int build);
+    bool LandShip(const CvUnit& unit);
+    bool CanSail(const CvUnit& unit, const CvPlot& land);
+    int SailingCost(const CvUnit& unit, const CvPlot& from, const CvPlot& to);
+    bool SharesLandSlot(const CvPlot& plot, const CvUnit& a, const CvUnit& b);
+}

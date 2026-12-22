@@ -1,0 +1,67 @@
+using System;
+using System.IO;
+using System.Linq;
+
+namespace ChmLauncher
+{
+    internal sealed class PatchNotes
+    {
+        public const string FileName = "CHM_PatchNotes.json";
+        public string buildId { get; set; }
+        public Entry[] entries { get; set; }
+
+        internal sealed class Entry
+        {
+            public string id { get; set; }
+            public string version { get; set; }
+            public string date { get; set; }
+            public bool preview { get; set; }
+            public string[] title { get; set; }
+            public Section[] sections { get; set; }
+
+            public override string ToString()
+            {
+                return preview ? version + " · " + Locale.Text("开发预览") : version;
+            }
+        }
+
+        internal sealed class Section
+        {
+            public string[] heading { get; set; }
+            public string[][] items { get; set; }
+        }
+
+        public static PatchNotes Open(string installed, string path)
+        {
+            var bundled = Updates.Json.Deserialize<PatchNotes>(Updates.Resource(FileName));
+            // Both editions share one game folder. Keep our own history after a channel switch or rollback.
+            if (!Updates.IsOlder(bundled.buildId, installed) || !File.Exists(path))
+                return bundled;
+
+            try
+            {
+                var local = Updates.Json.Deserialize<PatchNotes>(File.ReadAllText(path));
+                if (local != null && local.buildId == installed && local.entries != null &&
+                    local.entries.Length > 0 && local.entries.All(Readable))
+                    return local;
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            catch (ArgumentException) { }
+            catch (InvalidOperationException) { }
+            return bundled;
+        }
+
+        private static bool Readable(Entry entry)
+        {
+            return entry != null && !String.IsNullOrEmpty(entry.version) && IsPair(entry.title) &&
+                entry.sections != null && entry.sections.Length > 0 &&
+                entry.sections.All(s => s != null && IsPair(s.heading) && s.items != null && s.items.All(IsPair));
+        }
+
+        private static bool IsPair(string[] text)
+        {
+            return text != null && text.Length == 2 && text.All(value => !String.IsNullOrEmpty(value));
+        }
+    }
+}

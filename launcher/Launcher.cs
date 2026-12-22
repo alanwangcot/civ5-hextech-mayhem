@@ -135,6 +135,7 @@ namespace ChmLauncher
         private readonly Button locate = new LauncherButton();
         private readonly Button report = new LauncherButton();
         private readonly Button retry = new LauncherButton { Visible = false };
+        private readonly LinkLabel patchNotes = new LinkLabel();
         private readonly Button encyclopedia = new LauncherButton();
         private readonly Label launcherVersion = Brand.Caption("", 9, Brand.Muted);
         private readonly Button restartUpdate = new LauncherButton { Visible = false };
@@ -185,6 +186,10 @@ namespace ChmLauncher
                 {
                     SetStatus("无法打开 GitHub。{0}", error.Message);
                 }
+            };
+            patchNotes.LinkClicked += delegate {
+                using (var window = new PatchNotesWindow(dlc))
+                    window.ShowDialog(this);
             };
             encyclopedia.Click += delegate {
                 try
@@ -400,7 +405,7 @@ namespace ChmLauncher
             remove.Enabled = available && (dlc.Exists || dlc.RecoveryPending);
             locate.Enabled = !busy && !playing;
             report.Enabled = !busy && settings != null;
-            encyclopedia.Enabled = !busy;
+            patchNotes.Enabled = encyclopedia.Enabled = !busy;
             launcherVersion.Visible = launcherUpdate == null;
             restartUpdate.Visible = launcherUpdate != null;
             restartUpdate.Enabled = !busy && !playing;

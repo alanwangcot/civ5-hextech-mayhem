@@ -18,7 +18,8 @@ def apply(edit):
         edit(name, include, include + f'\n#include "{prefix}cityui/ChmCityYields.h"')
     register = "void CvLuaGame::RegisterMembers(lua_State* L)\n{"
     edit(lua_game, register, register +
-         '\n    RegisterMethod(L, ChmCityYields::LoadEuiTooltip, "ChmLoadEuiTooltip");')
+         '\n    RegisterMethod(L, ChmCityYields::LoadEuiTooltip, "ChmLoadEuiTooltip");'
+         '\n    RegisterMethod(L, ChmCityYields::LoadTechHelp, "ChmLoadTechHelp");')
 
     enabled = "ChmCityYields::Include()"
 

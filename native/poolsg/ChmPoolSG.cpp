@@ -6,7 +6,8 @@
 namespace ChmPoolSG
 {
     bool Implemented(int k) {
-        return (k>=Table && k<=Apostles) || (k>=Atlas && k<=Hazmat) || (k>=Buy && k<=LendLease && k!=RemovedBaton && k!=RemovedDelivery && k!=RemovedRadar && k!=RemovedCurator);
+        return (k>=Table && k<=Apostles) || (k>=Atlas && k<=Hazmat) || k==MovingMountains ||
+            (k>=Buy && k<=LendLease && k!=RemovedBaton && k!=RemovedDelivery && k!=RemovedRadar && k!=RemovedCurator);
     }
     bool Eligible(const CvPlayer& p,int k) {
         int it;
@@ -160,7 +161,7 @@ namespace ChmPoolSG
         case Studies:research=15;break;
         case Brief:research=60;break;
         case Masters:case Spy:s.charges=1;break;
-        case Swap:s.charges=3;break;
+        case Swap:case MovingMountains:s.charges=3;break;
         case Meet:updateContacts(p);break;
         case Writings:case PeaceTreaty:culture=30;break;
         case Chop:ChmEffects::QueueClass(p,"UNITCLASS_WORKER");break;
@@ -230,6 +231,10 @@ namespace ChmPoolSG
         Owned* s;
         for(int i=0;i<2;++i){s=held(id,i?Masters:Swap);if(s && s->lastTurn!=(int)p.GetCurrentEra()){
             s->lastTurn=(int)p.GetCurrentEra();s->charges=i?1:3;}}
+        // Permanent terrain changes are never delegated by a human seat.
+        int from,to;
+        if(Remaining(p,MovingMountains)>0 && GC.getGame().GetChmEngine().isComputerSeat(id) &&
+           MountainPlan(p,from,to))Use(p,MovingMountains,from,to);
         if(GC.getGame().GetChmEngine().delegatesCardActions(id))AutoUse(p);
     }
 }

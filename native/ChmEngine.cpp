@@ -1,5 +1,9 @@
 #include "CvGameCoreDLLPCH.h"
 #include "ChmEngine.h"
+#include "engineering/CHMEngineering.h"
+#include "heritage/CHMHeritage.h"
+#include "relations/CHMRelations.h"
+#include "voyage/CHMVoyage.h"
 #include "poolciv/ChmPoolCiv.h"
 #include "poolsg/ChmPoolSG.h"
 #include "pool/ChmConcept.h"
@@ -33,6 +37,15 @@ namespace
     const int rulesVersion = 15;
 
     bool isMajor(int player) { return player >= 0 && player < MAX_MAJOR_CIVS; }
+
+    bool isHighlands()
+    {
+        // Each peer resolves its own map path. Only the script filename is shared.
+        const std::string& path = CvPreGame::mapScriptName();
+        const size_t slash = path.find_last_of("/\\");
+        const char* name = path.c_str() + (slash == std::string::npos ? 0 : slash + 1);
+        return !_stricmp(name, "Highlands.lua") || !_stricmp(name, "Highlands_zhanluepingheng.lua");
+    }
 
     // Marks each event whose card that seat lost later. A card can be removed and granted again in
     // developer packages, so the lists show only the acquisition that the seat still holds.
@@ -294,6 +307,8 @@ bool ChmEngine::eligible(int seat, int card) const
         return false;
     if (isComputerSeat(seat) && !chm::allowedForAI(card))
         return false;
+    if ((card == 73 || card == 124) && isHighlands()) // P13 Terrace Farms, G33 mountain crossing
+        return false;
     if (card != 11 && !ChmEffects::Implemented(card))
         return false;
     CvGame& game = GC.getGame();
@@ -307,6 +322,10 @@ bool ChmEngine::eligible(int seat, int card) const
        (game.getElapsedGameTurns()>=draft_.turnOf(5,game.getGameSpeedInfo().getResearchPercent()) && !faithOutlet(owner)))) return false;
     if((card==64 || card==92 || card==93 || card==94 || card==110 || card==123 || card==149 || card==467) &&
        !hasOfferSite(owner,card)) return false;
+    if(ChmEngineering::Implemented(card) && !ChmEngineering::Eligible(owner,card)) return false;
+    if(ChmHeritage::Implemented(card) && !ChmHeritage::Eligible(owner,card)) return false;
+    if(ChmRelations::Implemented(card) && !ChmRelations::Eligible(owner,card)) return false;
+    if(ChmVoyage::Implemented(card) && !ChmVoyage::Eligible(owner,card)) return false;
     if(ChmPoolCiv::Implemented(card) && !ChmPoolCiv::Eligible(owner,card)) return false;
     if(ChmPoolSG::Implemented(card) && !ChmPoolSG::Eligible(owner,card)) return false;
     if(ChmConcept::Implemented(card) && !ChmConcept::Eligible(owner,card)) return false;
@@ -500,8 +519,12 @@ bool ChmEngine::removeCard(CvPlayer& owner,int card,int round)
         if(effects_.grants[n-1].player==owner.GetID() && effects_.grants[n-1].sourceCard==card)
             effects_.grants.erase(effects_.grants.begin()+n-1);
     effects_.Remove(owner.GetID(),card);
+    ChmTerrain::AfterRevoke(owner,card);
+    ChmEngineering::AfterRevoke(owner,card);
     ChmPoolCiv::AfterRevoke(owner,card);
     ChmPoolP::AfterRevoke(owner,card);
+    ChmHeritage::AfterRevoke(owner,card);
+    ChmRelations::AfterRevoke(owner,card);
     if(card==474 && owner.getCapitalCity())owner.getCapitalCity()->plot()->updateFog();
     if(card==ChmAtlantis::Card) ChmAtlantis::Refresh(owner);
     owner.updateYield();owner.DoUpdateHappiness();owner.DoUpdateNextPolicyCost();
@@ -1006,7 +1029,8 @@ int getDetail(lua_State* L)
             (card==88 && (fieldID==0 || fieldID==1));
         if(!publicValue) return 0;
     }
-    lua_pushinteger(L,ChmPoolSG::Implemented(card) ? ChmPoolSG::Detail(player,card,fieldID) :
+    lua_pushinteger(L,card==ChmVoyage::LongCount ? ChmVoyage::Date(player,fieldID) :
+                      ChmPoolSG::Implemented(card) ? ChmPoolSG::Detail(player,card,fieldID) :
                       ChmConcept::Implemented(card) ? ChmConcept::Detail(player,card,fieldID) : ChmSpecials::Detail(player,card,fieldID));
     return 1;
 }
@@ -1057,11 +1081,13 @@ int getRemaining(lua_State* L)
 int getPreview(lua_State* L)
 {
     const PlayerTypes player=GC.getGame().getActivePlayer();
-    ChmEffects::Preview preview;
+    ChmEffects::Preview preview={0};
     if(!isMajor(player) || !ChmEffects::PreviewUse(GET_PLAYER(player),luaL_checkint(L,1),
         luaL_checkint(L,2),luaL_checkint(L,3),preview)) return 0;
     lua_createtable(L,0,3);
     if(preview.gold>=0) field(L,"gold",preview.gold);
+    if(preview.faith>0) field(L,"faith",preview.faith);
+    if(preview.unit!=NO_UNIT) field(L,"unit",preview.unit);
     field(L,"food",preview.food);
     field(L,"production",preview.production);
     return 1;

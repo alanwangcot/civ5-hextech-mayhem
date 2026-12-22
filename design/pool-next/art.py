@@ -35,19 +35,21 @@ def art_for(proposals):
     # A reused illustration can depict the right object but belong to an unrelated
     # category in the live pool (for example, a library book on a culture card).
     family_codes = {
-        0: "S83 S89 S91 S107 P92 P111",
-        1: "S71 G97",
-        2: "S63 S90 S98 S102 G112 P128",
+        0: "G152 S83 S89 S91 S107 P92 P111",
+        1: "G155 S71 G97",
+        2: "G157 S63 S90 S98 S102 G112 P128",
         3: "S61 S88 S101 S110 P65",
-        5: "S111 S119 G93 G108 G114 G124 P83 P107",
-        6: "S62 G64 G66 G70 G81 S125 G94 P78 P93 P95",
-        7: "S66 S122 G122 P99 P117",
-        8: "G68 G83 G92 G119 P72 P102 P120",
-        9: "S81 S93 P139",
-        10: "P74",
-        11: "G126",
+        4: "S132 S133",
+        5: "G149 P145 S111 S119 G93 G108 G114 G124 P83 P107",
+        6: "G159 P153 S62 G64 G66 G70 G81 S125 G94 P78 P93 P95",
+        7: "G158 G151 P146 S66 S122 G122 P99 P117",
+        8: "G147 G150 P152 G68 G83 G92 G119 P72 P102 P120",
+        9: "G146 G148 G156 P149 P150 P151 S81 S93 P139",
+        10: "P154 G145 P74",
+        11: "S134 G154 G126",
         12: "S115",
-        13: "S103 P123",
+        13: "P147 P148 S103 P123",
+        15: "G153 P144",
     }
     families = {code: family for family, codes in family_codes.items() for code in codes.split()}
     return refs, families

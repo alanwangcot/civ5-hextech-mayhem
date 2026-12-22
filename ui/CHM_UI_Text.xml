@@ -2,7 +2,6 @@
 <GameData>
   <Language_en_US>
     <Row Tag="TXT_KEY_CHM_UI_WONDER_COMPLETE"><Text>WORLD WONDER COMPLETED</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_WONDER_SKIP"><Text>Skip  (Esc)</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CAMP_PLACED"><Text>{1_Civ} activated “{2_Augment}” and established a Barbarian Camp at ({3_X}, {4_Y}).</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CAMP_COOLDOWN"><Text>Ready in {1_Count} turns</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CAMP_COOLDOWN_ONE"><Text>Ready in {1_Count} turn</Text></Row>
@@ -496,6 +495,8 @@
     <Row Tag="TXT_KEY_CHM_UI_CHRONO_REMOVE"><Text>Deselect</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CHRONO_ADD"><Text>Select</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/4 selected for Chronoshift</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_LONG_COUNT"><Text>Long Count turns {1_First} and {2_Second}</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_FORMATIONS"><Text>Adjacent units</Text></Row>
   </Language_en_US>
   <Language_DE_DE>
     <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
@@ -4411,7 +4412,6 @@
   </Language_KO_KR>
   <Language_ZH_HANT_HK>
     <Row Tag="TXT_KEY_CHM_UI_WONDER_COMPLETE"><Text>世界奇觀落成</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_WONDER_SKIP"><Text>略過（Esc）</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CAMP_PLACED"><Text>「{1_Civ}」發動「{2_Augment}」，在（{3_X}, {4_Y}）建立了野蠻人營地。</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CAMP_COOLDOWN"><Text>還需冷卻 {1_Count} 回合</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CAMP_COOLDOWN_ONE"><Text>還需冷卻 {1_Count} 回合</Text></Row>
@@ -4905,5 +4905,7 @@
     <Row Tag="TXT_KEY_CHM_UI_CHRONO_REMOVE"><Text>取消選取</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CHRONO_ADD"><Text>選取</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>超时空传送已選取 {1_Count}/4 支部隊</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_LONG_COUNT"><Text>長紀曆獎勵在第 {1_First}、{2_Second} 回合</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_FORMATIONS"><Text>相鄰部隊</Text></Row>
   </Language_ZH_HANT_HK>
 </GameData>

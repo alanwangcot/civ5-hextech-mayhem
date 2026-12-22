@@ -1,5 +1,6 @@
 #include "CvGameCoreDLLPCH.h"
 #include "Internal.h"
+#include "CvAStar.h"
 namespace ChmPoolSG
 {
     static CvPlot* retreat(const CvPlayer& p,const CvUnit& u) {
@@ -22,7 +23,7 @@ namespace ChmPoolSG
         switch(k){
         case Withdraw:return s->lastTurn!=now();
         case Swap:return s->charges>0? s->charges:0;
-        case Masters:return s->charges;
+        case Masters:case MovingMountains:return s->charges;
         case Relocate:return s->lastTurn<0 || now()-s->lastTurn>=amount(15);
         case Corvee:return s->lastTurn<0 || now()-s->lastTurn>=amount(8);
         case Exchange:return s->lastTurn!=(int)p.GetCurrentEra();
@@ -43,8 +44,76 @@ namespace ChmPoolSG
             if(cost<price || (cost==price && best && c->GetID()<best->GetID())){best=c;price=cost;}}
         return best;
     }
+    // G159. Check the actual resource, including deposits not yet revealed
+    // by technology. NO_FEATURE also excludes every natural wonder.
+    static bool barePlot(const CvPlayer& p,const CvPlot& tile) {
+        return tile.getOwner()==p.GetID() && !tile.isCity() && !tile.getNumLayerUnits() &&
+            tile.getResourceType()==NO_RESOURCE && tile.getFeatureType()==NO_FEATURE &&
+            tile.getImprovementType()==NO_IMPROVEMENT && tile.getRouteType()==NO_ROUTE;
+    }
+    static bool mountainPair(const CvPlayer& p,const CvPlot* from,const CvPlot* to) {
+        return from && to && from->isMountain() && to->isFlatlands() && distance(*from,*to)==1 &&
+            barePlot(p,*from) && barePlot(p,*to);
+    }
+    static void moveMountain(CvPlot& from,CvPlot& to) {
+        // BNW keeps each tile's underlying terrain, updates sight and yield
+        // and dirties its layout. Raise first to avoid briefly opening sight.
+        to.setPlotType(PLOT_MOUNTAIN);
+        from.setPlotType(PLOT_LAND);
+
+        // Land-to-land changes don't refresh adjacent Terrace Farms in BNW.
+        CvPlot* ends[]={&from,&to};
+        for(int i=0;i<2;++i) {
+            CvPlot& tile=*ends[i];
+            for(int d=0;d<NUM_DIRECTION_TYPES;++d) {
+                CvPlot* nearTile=plotDirection(tile.getX(),tile.getY(),(DirectionTypes)d);
+                if(nearTile)nearTile->updateYield();
+            }
+        }
+        for(int i=0;i<2;++i) {
+            CvCity* city=ends[i]->getWorkingCity();
+            if(!city)continue;
+            CvCityCitizens* citizens=city->GetCityCitizens();
+            if(!citizens->IsCanWork(ends[i])) {
+                citizens->SetForcedWorkingPlot(ends[i],false);
+                citizens->DoVerifyWorkingPlot(ends[i]);
+            }
+        }
+        GC.getPathFinder().ForceReset();
+        GC.getInterfacePathFinder().ForceReset();
+        GC.getIgnoreUnitsPathFinder().ForceReset();
+        GC.GetTacticalAnalysisMapFinder().ForceReset();
+        GC.GetEngineUserInterface()->setDirty(CityInfo_DIRTY_BIT,true);
+    }
+    // Look for a new Observatory site without removing another city's
+    // mountain. The stock location check also accounts for G157.
+    bool MountainPlan(CvPlayer& player,int& from,int& to) {
+        const BuildingTypes observatory=(BuildingTypes)type("BUILDING_OBSERVATORY");
+        int best=INT_MAX,it;
+        for(CvCity* c=player.firstCity(&it);c;c=player.nextCity(&it)) {
+            if(c->IsRazing() || c->isValidBuildingLocation(observatory) ||
+               hasBuilding(*c,"BUILDINGCLASS_OBSERVATORY"))continue;
+            for(int d=0;d<NUM_DIRECTION_TYPES;++d) {
+                CvPlot* site=plotDirection(c->getX(),c->getY(),(DirectionTypes)d);
+                if(!site || !site->isFlatlands() || site->isBeingWorked())continue;
+                int value=0;
+                for(int y=0;y<NUM_YIELD_TYPES;++y)value+=site->getYield((YieldTypes)y);
+                if(value>=best)continue;
+                for(int n=0;n<NUM_DIRECTION_TYPES;++n) {
+                    CvPlot* peak=plotDirection(site->getX(),site->getY(),(DirectionTypes)n);
+                    if(!mountainPair(player,peak,site) || peak->GetAdjacentCity())continue;
+                    from=peak->GetPlotIndex();
+                    to=site->GetPlotIndex();
+                    best=value;
+                    break;
+                }
+            }
+        }
+        return best!=INT_MAX;
+    }
     bool CanUse(CvPlayer& p,int k,int t,int o) {
         Owned* s=held(p.GetID(),k);if(!s || Remaining(p,k)<=0)return false;
+        if(k==MovingMountains)return mountainPair(p,GC.getMap().plotByIndex(t),GC.getMap().plotByIndex(o));
         if(k==Withdraw){CvUnit* u=p.getUnit(t);return u && landArmy(*u) && u->getUnitInfo().GetNukeDamageLevel()<0 &&
             u->GetCurrHitPoints()<=30 && p.GetTreasury()->GetGold()>=withdrawCost(*u) && retreat(p,*u)!=NULL;}
         if(k==Swap){
@@ -63,7 +132,11 @@ namespace ChmPoolSG
     bool Use(CvPlayer& p,int k,int t,int o) {
         if(!CanUse(p,k,t,o))return false;
         Owned* s=held(p.GetID(),k);
-        if(k==Withdraw){CvUnit* u=p.getUnit(t);CvPlot* dest=retreat(p,*u);cash(p,-withdrawCost(*u));
+        if(k==MovingMountains){
+            --s->charges;
+            moveMountain(*GC.getMap().plotByIndexUnchecked(t),*GC.getMap().plotByIndexUnchecked(o));
+        }
+        else if(k==Withdraw){CvUnit* u=p.getUnit(t);CvPlot* dest=retreat(p,*u);cash(p,-withdrawCost(*u));
             if(s->lastTurn!=now()){s->lastTurn=now();s->charges=0;}++s->charges;
             u->ClearMissionQueue();u->SetActivityType(ACTIVITY_AWAKE);u->setXY(dest->getX(),dest->getY(),false,true,false);u->finishMoves();}
         else if(k==Swap){

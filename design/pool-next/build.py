@@ -56,6 +56,9 @@ def read_proposals():
         for en,zh,ent,zht,mask in read(name):
             add(t,en,zh,ent,zht,mask,'原创通用')
     for code,art,en,zh,ent,zht,mask in read('additions'):
+        # New cards use their displayed number directly, past the early tier swaps.
+        if int(code[1:]) >= {'S':132, 'G':145, 'P':144}[code[0]]:
+            next_num[code[0]]=int(code[1:])
         # An addition that later changed tier keeps its review tier, and so its ID.
         add(next((r[0] for r,c in RECODED.items() if c==code),code[0]),en,zh,ent,zht,mask,'原创通用')
         assert proposals[-1]['code']==code

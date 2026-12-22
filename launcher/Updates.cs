@@ -158,7 +158,7 @@ namespace ChmLauncher
             }
         }
 
-        private static string Resource(string name)
+        internal static string Resource(string name)
         {
             using (var reader = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream(name)))
                 return reader.ReadToEnd();
@@ -191,6 +191,7 @@ namespace ChmLauncher
         public bool Managed { get { return File.Exists(Path.Combine(active, Marker)); } }
         public bool Exists { get { return Directory.Exists(active); } }
         public bool RecoveryPending { get { return Directory.Exists(displaced); } }
+        public string PatchNotesFile { get { return Path.Combine(active, PatchNotes.FileName); } }
         public string EncyclopediaFile { get { return Path.Combine(active, EncyclopediaCatalog.FileName); } }
         public string EncyclopediaIcons { get { return Path.Combine(active, EncyclopediaCatalog.IconsName); } }
 

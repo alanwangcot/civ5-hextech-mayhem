@@ -50,18 +50,19 @@ namespace ChmPoolSG
     void atlasPicked(const CvPlayer& p) {
         for(int t=0;t<MAX_CIV_TEAMS;++t)if(GET_TEAM(p.getTeam()).HasEmbassyAtTeam((TeamTypes)t))EmbassyMap(p.getTeam(),t);
     }
-    // S127 Down the River. Two neighbouring tiles share two neighbours, at the source's directions d-1
+    // S127 and P154. Two neighbouring tiles share two neighbours, at the source's directions d-1
     // and d+1. The move follows the river when it runs along both tiles' edges with one shared
     // neighbour, so it reaches the corner where the three tiles meet, and does not cross between them.
-    static bool alongRiver(const CvPlot& from,const CvPlot& to,int d) {
+    bool AlongRiver(const CvPlot& from,const CvPlot& to) {
+        if(from.isWater() || to.isWater())return false;
+        const DirectionTypes d=directionXY(&from,&to);
+        if(d==NO_DIRECTION)return false;
         const int back=(d+3)%6;
         return !from.isRiverCrossing((DirectionTypes)d) &&
             ((from.isRiverCrossing((DirectionTypes)((d+5)%6)) && to.isRiverCrossing((DirectionTypes)((back+1)%6))) ||
              (from.isRiverCrossing((DirectionTypes)((d+1)%6)) && to.isRiverCrossing((DirectionTypes)((back+5)%6))));
     }
     bool RiverRoad(const CvUnit& u,const CvPlot& from,const CvPlot& to) {
-        if(!Has(u.getOwner(),River) || u.getDomainType()!=DOMAIN_LAND || from.isWater() || to.isWater())return false;
-        const DirectionTypes d=directionXY(&from,&to);
-        return d!=NO_DIRECTION && alongRiver(from,to,d);
+        return Has(u.getOwner(),River) && u.getDomainType()==DOMAIN_LAND && AlongRiver(from,to);
     }
 }

@@ -1,0 +1,126 @@
+"""Use BNW's unit commands, Worker builds, ship movement and trade pathfinder."""
+
+
+def apply(edit):
+    inc = '#include "CvGameCoreDLLPCH.h"'
+    for file in ("CvPlayer.cpp", "CvUnit.cpp", "CvPlot.cpp", "CvAStar.cpp", "CvUnitMovement.cpp", "CvUnitMission.cpp"):
+        edit(file, inc, inc + '\n#include "engineering/CHMEngineering.h"')
+
+    # Production costs are used for a normal Gold upgrade. Only the card
+    # grants a Balloon or Drone, and moving either changes the aura immediately.
+    w = edit.within
+    a = "CvUnitEntry* pUnitInfoPtr = GC.getUnitInfo(eUnit);"
+    w("CvPlayer.cpp", "bool CvPlayer::canTrain(", a,
+      "if (ChmEngineering::IsSpotter(eUnit)) return false;\n\t" + a)
+    w("CvUnit.cpp", "int CvUnit::GetRange() const",
+      "return (m_pUnitInfo->GetRange() + m_iExtraRange);",
+      "return m_pUnitInfo->GetRange() + m_iExtraRange + "
+      "((m_iExtraRange == 0 && ChmEngineering::SiegeSupport(*this) != ChmEngineering::None) ? 1 : 0);")
+    a = "iTempModifier = cityAttackModifier();"
+    w("CvUnit.cpp", "int CvUnit::GetMaxRangedCombatStrength(", a, a +
+      "\n\t\tif (bAttacking && bForRangedAttack && ChmEngineering::SiegeSupport(*this) == ChmEngineering::Drone) iTempModifier += 10;")
+
+    # Keep normal terrain, technology, ownership, feature and Worker checks.
+    a = "CvBuildInfo& thisBuildInfo = *GC.getBuildInfo(eBuild);"
+    w("CvPlot.cpp", "bool CvPlot::canBuild(", a,
+      "if (!ChmEngineering::AllowsBuild(*this, ePlayer, eBuild)) return false;\n\t" + a)
+    # A ship can rest on a Canal as it can in a coastal city. The plot stays
+    # land for other actions, so the ship can't pillage its own passage.
+    w("CvUnit.cpp", "bool CvUnit::canEnterTerrain(",
+      "if(!enterPlot.isWater() && !canMoveAllTerrain())",
+      "if(!enterPlot.isWater() && !canMoveAllTerrain() && !ChmEngineering::IsCanal(enterPlot) && "
+      "!ChmEngineering::CanSail(*this, enterPlot))")
+    w("CvUnit.cpp", "bool CvUnit::PlotValid(",
+      "if(pPlot->isWater() || canMoveAllTerrain())",
+      "if(pPlot->isWater() || canMoveAllTerrain() || ChmEngineering::IsCanal(*pPlot) || "
+      "ChmEngineering::CanSail(*this, *pPlot))")
+    w("CvPlot.cpp", "bool CvPlot::isValidDomainForLocation(", "return isCity();",
+      "return isCity() || (unit.getDomainType() == DOMAIN_SEA && "
+      "(ChmEngineering::IsCanal(*this) || ChmEngineering::CanSail(unit, *this)));")
+    # P154 ships can fight back on land. Keep the water-only domain checks
+    # for torpedoes, pillaging and other actions separate from movement.
+    w("CvUnit.cpp", "bool CvUnit::IsCanDefend(",
+      "if(!pPlot->isValidDomainForAction(*this))",
+      "if(!pPlot->isValidDomainForAction(*this) && !ChmEngineering::CanSail(*this, *pPlot))")
+    w("CvUnit.cpp", "bool CvUnit::jumpToNearestValidPlot(",
+      "|| pLoopPlot->isWater())", "|| pLoopPlot->isWater() || ChmEngineering::CanSail(*this, *pLoopPlot))")
+    # Apply the same land combat slot to both directions of a move and swap.
+    # Do not change AreUnitsOfSameType globally: it also controls prize ships.
+    a = "pLoopUnit->AreUnitsOfSameType(*pUnit, bPretendEmbarked)"
+    w("CvPlot.cpp", "int CvPlot::getNumFriendlyUnitsOfType(", a,
+      a + " || ChmEngineering::SharesLandSlot(*this, *pLoopUnit, *pUnit)")
+    a = "AreUnitsOfSameType(*pLoopUnit)"
+    w("CvUnit.cpp", "bool CvUnit::CanSwapWithUnitHere(", a,
+      a + " || ChmEngineering::SharesLandSlot(swapPlot, *this, *pLoopUnit)")
+    a = "pUnit2->AreUnitsOfSameType(*(hUnit))"
+    edit("CvUnitMission.cpp", a,
+         "(" + a + " || ChmEngineering::SharesLandSlot(*pTargetPlot, *pUnit2, *hUnit))")
+
+    # Both ordinary A* and ignore-units A* call the movement cost routines.
+    # Stay below the fog and ZOC checks but bypass road and feature pricing.
+    move = "CvUnitMovement.cpp"
+    a = "if(!pToPlot->isValidDomainForAction(*pUnit))"
+    w(move, "bool CvUnitMovement::CostsOnlyOne(", a,
+      "if(ChmEngineering::CanSail(*pUnit, *pToPlot)) return false;\n\t" + a)
+    a = "CvPlayerAI& kPlayer = GET_PLAYER(pUnit->getOwner());"
+    w(move, "void CvUnitMovement::GetCostsForMove(", a, """const int sailing = ChmEngineering::SailingCost(*pUnit, *pFromPlot, *pToPlot);
+    if (sailing > 0)
+    {
+        iRegularCost = iRouteCost = iRouteFlatCost = sailing;
+        return;
+    }
+    """ + a)
+    a = "DomainTypes unit_domain_type = pUnit->getDomainType();"
+    w(move, "bool CvUnitMovement::IsSlowedByZOC(", a, a +
+      "\n\t\tif(ChmEngineering::CanSail(*pUnit, *pToPlot)) unit_domain_type = DOMAIN_LAND;")
+    # Entering the sea again is not an embarkation. A full turn along the
+    # river can cover twice the normal range.
+    a = "!pUnit->canEmbarkOnto(*pFromPlot, *pToPlot, true)"
+    w("CvAStar.cpp", "int IgnoreUnitsCost(", a, "!ChmEngineering::LandShip(*pUnit) && " + a)
+    a = "if(flatMovementCost() || (getDomainType() == DOMAIN_SEA))"
+    w("CvUnit.cpp", "int CvUnit::SearchRange(", a,
+      "if(ChmEngineering::LandShip(*this)) return 2 * iRange * baseMoves();\n\t" + a)
+    # The tactical reach check also discards distant targets before A*.
+    reach = "bool CanReachInXTurns("
+    w("CvAStar.cpp", reach, "if(iTurns == 0 && iDistance >= pUnit->baseMoves())",
+      "const int iRange = ChmEngineering::LandShip(*pUnit) ? pUnit->SearchRange(1) : pUnit->baseMoves();\n\t"
+      "if(iTurns == 0 && iDistance >= iRange)")
+    w("CvAStar.cpp", reach, "iDistance > (pUnit->baseMoves() * iTurns)", "iDistance > (iRange * iTurns)")
+    # Route Cargo Ships as through a coastal city, including the exit into a
+    # different water area. No change to land trade or the map's area IDs.
+    for func, var in (("TradeRouteWaterPathCost", "pToPlot"),
+                      ("TradeRouteWaterValid", "pNewPlot"),
+                      ("TradeRouteWaterValid", "pParentPlot")):
+        w("CvAStar.cpp", f"int {func}(", f"!{var}->isCity()",
+          f"!{var}->isCity() && !ChmEngineering::IsCanal(*{var})")
+    a = "SetImprovedByGiftFromMajor(bGiftFromMajor);"
+    w("CvPlot.cpp", "void CvPlot::setImprovementType(", a, a +
+      '\n\t\tif (eOldImprovement == GC.getInfoTypeForString("IMPROVEMENT_CHM_CANAL")) verifyUnitValidPlot();')
+    w("CvPlot.cpp", "void CvPlot::SetImprovementPillaged(", "setLayoutDirty(true);",
+      'setLayoutDirty(true);\n\t\tif (bPillaged && getImprovementType() == GC.getInfoTypeForString("IMPROVEMENT_CHM_CANAL")) verifyUnitValidPlot();')
+
+    # Unlike the hashed build/unit arrays, these vectors load with the exact
+    # length written by Beta 1.0. Append zero entries for the two spotter
+    # classes and Canal so a resumed match can use them without changing format.
+    for file, field, kind, anchor in (
+        ("CvPlayer", "m_paiUnitClassCount", "UnitClass", ""),
+        ("CvPlayer", "m_paiUnitClassMaking", "UnitClass", ""),
+        ("CvUnit", "m_unitClassModifier", "UnitClass", "kStream >> m_syncArchive;"),
+        ("CvTraitClasses", "m_abNoTrain", "UnitClass", "m_abNoTrain.push_back(bValue);\n\t}"),
+        ("CvCity", "m_paiImprovementFreeSpecialists", "Improvement", ""),
+        ("CvPlayer", "m_paiImprovementCount", "Improvement", ""),
+    ):
+        a = anchor or f"kStream >> {field};"
+        count = f"GC.getNum{kind}Infos()"
+        edit(file + ".cpp", a, a + f"\n\tif ({field}.size() < (size_t){count}) {field}.resize({count});")
+
+    # Firaxis::Array has no constructor that initializes its individual yields.
+    a = "kStream >> m_ppaaiImprovementYieldChange;"
+    for file in ("CvPlayer.cpp", "CvTraitClasses.cpp"):
+        edit(file, a, a + """
+    if (m_ppaaiImprovementYieldChange.size() < (size_t)GC.getNumImprovementInfos())
+    {
+        Firaxis::Array<int, NUM_YIELD_TYPES> emptyYields;
+        memset(&emptyYields, 0, sizeof(emptyYields));
+        m_ppaaiImprovementYieldChange.resize(GC.getNumImprovementInfos(), emptyYields);
+    }""")

@@ -566,6 +566,8 @@ static void randomRewardsSurviveReload() {
     assert(read.pick(0,1,2,3));
 }
 static void computerCardPool() {
+    assert(chm::allowedForAI(557) && chm::allowedForAI(558) && chm::allowedForAI(754));
+    assert(chm::allowedForAI(559) && chm::tierOf(559)==1 && ChmPoolCatalog::find(559)->mask==63);
     class ComputerRules : public TestRules {
     public:
         ComputerRules(unsigned seed,int mode) : TestRules(seed), firstRoll(mode==100 ? 0 : mode), goldRun(mode==100 ? 8 : 0) {

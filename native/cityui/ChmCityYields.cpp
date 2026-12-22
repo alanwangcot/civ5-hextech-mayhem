@@ -13,22 +13,22 @@ namespace ChmCityYields
         return !excluded;
     }
 
-    int LoadEuiTooltip(lua_State* state)
+    // Lua includes resolve by basename. Read the original script by its
+    // fixed game-relative path so each wrapper can call the original once.
+    static int LoadTooltip(lua_State* state, const wchar_t* file, const char* source)
     {
-        // The engine resolves Lua includes by basename. Reading this fixed
-        // path keeps the two InfoTooltipInclude files distinct.
         wchar_t executable[MAX_PATH];
         const DWORD size = GetModuleFileNameW(NULL, executable, MAX_PATH);
         if (!size || size >= MAX_PATH)
             return 0;
         std::wstring path(executable, size);
         path.erase(path.find_last_of(L"\\/") + 1);
-        path += L"Assets/DLC/UI_bc1/ToolTips/InfoTooltipInclude.lua";
+        path += file;
         std::ifstream input(path.c_str(), std::ios::binary);
         if (!input)
             return 0;
         const std::string script((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
-        if (luaL_loadbuffer(state, script.data(), script.size(), "@UI_bc1/ToolTips/InfoTooltipInclude.lua") != 0)
+        if (luaL_loadbuffer(state, script.data(), script.size(), source) != 0)
         {
             lua_pushnil(state);
             lua_insert(state, -2);
@@ -42,6 +42,18 @@ namespace ChmCityYields
             lua_setfenv(state, -2);
         }
         return 1;
+    }
+
+    int LoadEuiTooltip(lua_State* state)
+    {
+        return LoadTooltip(state, L"Assets/DLC/UI_bc1/ToolTips/InfoTooltipInclude.lua",
+            "@UI_bc1/ToolTips/InfoTooltipInclude.lua");
+    }
+
+    int LoadTechHelp(lua_State* state)
+    {
+        return LoadTooltip(state, L"Assets/DLC/Expansion2/UI/InGame/TechTree/TechHelpInclude.lua",
+            "@Expansion2/UI/InGame/TechTree/TechHelpInclude.lua");
     }
 
     Exclude::Exclude(bool exclude) : previous_(excluded)

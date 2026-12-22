@@ -25,6 +25,7 @@ public:
     bool blockLocalEndTurn() const;
     bool hasPendingLocalPick() const;
     bool canReroll(int player);
+    bool isComputerSeat(int player) const;
     bool delegatesCardActions(int player) const;
     const chm::Draft& draft() const { return draft_; }
     ChmEffects::State& effects() { return effects_; }
@@ -66,7 +67,6 @@ private:
     bool loadDefinitions();
     int randomBelow(int player, int exclusive);
     bool eligible(int player, int card) const;
-    bool isComputerSeat(int player) const;
     int roundMask(int card) const;
     void pickLeft(int player);
     bool pick(int player, int round, int slot, int revision, bool automatic);

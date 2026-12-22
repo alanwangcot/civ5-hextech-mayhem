@@ -90,6 +90,10 @@ static CvPlayer players[MAX_CIV_PLAYERS];static Team teams[MAX_CIV_PLAYERS];
 #define GET_PLAYER(p) players[(p)]
 bool CvCity::isCapital()const{return players[owner].getCapitalCity()==this;}
 #define GET_TEAM(t) teams[(t)]
+namespace ChmTerrain {
+    bool virtualRiver=false;
+    bool RiverCity(const CvCity& c) {return virtualRiver || c.plot()->isRiver();}
+}
 #include "Rules.inc"
 
 using namespace ChmPoolCiv;
@@ -132,6 +136,11 @@ int main() {
     give(0,Fleet);u.domain=DOMAIN_SEA;assert(CaptureChance(u,25)==100 && CaptureChance(u,0)==0);
     u.ranged=true;assert(CaptureChance(u,25)==25);
     give(0,Rivers);home.tile.river=true;assert(RiverProduction(home)==5 && plot(nullptr,nullptr,YIELD_FOOD)==1 && plot(nullptr,nullptr,YIELD_GOLD)==0);
+    home.tile.river=tile.river=false;
+    assert(!RiverProduction(home));
+    ChmTerrain::virtualRiver=true;
+    assert(RiverProduction(home)==5 && !plot(nullptr,nullptr,YIELD_FOOD));
+    ChmTerrain::virtualRiver=false;
     give(0,Nobel);assert(FriendshipModifier(p,10)==20 && FriendshipModifier(players[1],10)==10);
     assert(FriendshipCount(p,6)==4 && FriendshipCount(p,3)==3 && FriendshipCount(players[1],6)==6);
     give(0,Library);int lib=key("BUILDING_ROYAL_LIBRARY");home.buildings.built.insert(lib);

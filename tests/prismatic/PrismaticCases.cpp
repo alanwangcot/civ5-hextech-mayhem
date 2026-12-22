@@ -212,11 +212,14 @@ int main() {
 
     Owned& remoteWall=give(1,Border);remoteWall.aux=1;
     grantWall(foreign,remoteWall);
-    assert(GC.popups.empty() && foreign.buildings.GetNumFreeBuilding(10));
+    assert(!remoteWall.aux && foreign.buildings.GetNumFreeBuilding(10) && GC.popups.empty());
     Owned& localWall=give(0,Border);localWall.aux=1;
     grantWall(west,localWall);
     grantWall(west,localWall);
     assert(!localWall.aux && west.buildings.GetNumFreeBuilding(10) && GC.popups==std::vector<int>{10});
+    localWall.aux=1; // Granting an already-present free copy cannot replay its card.
+    grantWall(west,localWall);
+    assert(!localWall.aux && GC.popups.size()==1);
 
     Owned& echo=give(0,Pantheon);echo.charges=1;
     Owned& other=give(1,Pantheon);other.charges=1;

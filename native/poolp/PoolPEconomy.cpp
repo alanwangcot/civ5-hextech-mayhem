@@ -53,8 +53,12 @@ bool military(int unit) {
     return (i->GetCombat()>0 || i->GetRangedCombat()>0) && i->GetNukeDamageLevel()<0;
 }
 bool hasClass(const CvCity& c,const char* cls) {
-    int b=GET_PLAYER(c.getOwner()).getCivilizationInfo().getCivilizationBuildings((BuildingClassTypes)type(cls));
-    return b>=0 && c.GetCityBuildings()->GetNumBuilding((BuildingTypes)b)>0;
+    const int id=type(cls);
+    const int b=GET_PLAYER(c.getOwner()).getCivilizationInfo().getCivilizationBuildings(id);
+    if(b>=0 && c.GetCityBuildings()->GetNumBuilding((BuildingTypes)b)>0) return true;
+    if(id==type("BUILDINGCLASS_BARRACKS")) return c.GetCityBuildings()->GetNumBuilding((BuildingTypes)type("BUILDING_IKANDA"))>0;
+    if(id==type("BUILDINGCLASS_BANK")) return c.GetCityBuildings()->GetNumBuilding((BuildingTypes)type("BUILDING_HANSE"))>0;
+    return false;
 }
 bool worked(const CvCity& c,const CvPlot* t) {return t && t!=c.plot() && c.GetCityCitizens()->IsWorkingPlot(t);}
 void science(CvPlayer& p,int n) {
@@ -64,7 +68,7 @@ void science(CvPlayer& p,int n) {
 }
 static void freeClass(CvCity& c,const char* cls) {
     BuildingTypes b=(BuildingTypes)GET_PLAYER(c.getOwner()).getCivilizationInfo().getCivilizationBuildings((BuildingClassTypes)type(cls));
-    if(b!=NO_BUILDING && !c.GetCityBuildings()->GetNumBuilding(b)) c.GetCityBuildings()->SetNumFreeBuilding(b,1);
+    if(b!=NO_BUILDING && !hasClass(c,cls)) c.GetCityBuildings()->SetNumFreeBuilding(b,1);
 }
 void Pick(CvPlayer& p,Owned& v) {
     int it,k=v.card;

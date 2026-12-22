@@ -125,7 +125,24 @@ namespace ChmLauncher
             value.Dock = DockStyle.Fill;
             value.TextAlign = ContentAlignment.MiddleLeft;
             value.Margin = Padding.Empty;
-            cell.Controls.Add(HomeCaption(title, 9, Brand.Muted), 0, 0);
+            var caption = HomeCaption(title, 9, Brand.Muted);
+            if (value == publishedVersion)
+            {
+                var row = Grid(2, 1);
+                row.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+                row.ColumnStyles[1] = new ColumnStyle(SizeType.AutoSize);
+                patchNotes.AutoSize = true;
+                patchNotes.Anchor = AnchorStyles.Right;
+                patchNotes.Margin = new Padding(0, 0, 5, 0);
+                patchNotes.Font = Brand.Type(9, true);
+                patchNotes.LinkColor = patchNotes.VisitedLinkColor = Brand.Gold;
+                patchNotes.ActiveLinkColor = Brand.Aqua;
+                row.Controls.Add(caption, 0, 0);
+                row.Controls.Add(patchNotes, 1, 0);
+                cell.Controls.Add(row, 0, 0);
+            }
+            else
+                cell.Controls.Add(caption, 0, 0);
             cell.Controls.Add(value, 0, 1);
             return cell;
         }
@@ -293,6 +310,7 @@ namespace ChmLauncher
             locate.AccessibleName = Locale.Text("选择 Steam 游戏目录");
             report.Text = Locale.Text("报告问题");
             retry.Text = Locale.Text("重试发送报告");
+            patchNotes.Text = Locale.Text("更新记录");
             encyclopedia.Text = Locale.Text("海克斯百科");
             launcherVersion.Text = Locale.Text("启动器 {0}", Brand.Version);
             languagePicker.AccessibleName = Locale.Text("语言");

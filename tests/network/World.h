@@ -235,6 +235,7 @@ public:
     Culture culture;
     League leagues;
     GameSpeed speed;
+    std::string mapScript;
     const GameSpeed& getGameSpeedInfo() const {return speed;}
     int active, turn, roll;
     bool regular, smallPrismPool;int onlyCard;bool banNukes; int infantry;
@@ -319,6 +320,9 @@ struct Globals {
     UnitInfo* getUnitInfo(int) {return &unit;}
 };
 extern Globals GC;
+namespace CvPreGame {
+inline const std::string& mapScriptName() {return GC.getGame().mapScript;}
+}
 #define GET_PLAYER(seat) (GC.getGame().players[(seat)])
 inline CvTeam& GET_TEAM(int team) {return GET_PLAYER(team).team;}
 struct ICvEngineScriptSystem1 {};
