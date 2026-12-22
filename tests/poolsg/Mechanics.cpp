@@ -27,6 +27,7 @@ struct CvUnit;
 struct Plot {int index=0,x=0,y=0,owner=0,feature=-1,resource=-1,improvement=-1;bool water=false,hidden=false,wonder=false;CvCity* city=nullptr;CvCity* working=nullptr;
     int terrain=0,kind=PLOT_LAND,route=NO_ROUTE,refreshes=0;bool worked=false,locked=false;
     bool isMountain()const{return kind==PLOT_MOUNTAIN;}bool isFlatlands()const{return kind==PLOT_LAND && !water;}
+    bool pillaged=false;bool IsImprovementPillaged()const{return pillaged;}bool IsRoutePillaged()const{return pillaged;}
     int getRouteType()const{return route;}bool isBeingWorked()const{return worked;}CvCity* GetAdjacentCity()const;
     void updateYield(){++refreshes;}void setPlotType(int value){kind=value;updateYield();}
     std::vector<int> revealed;bool isRevealed(int team)const{return std::find(revealed.begin(),revealed.end(),team)!=revealed.end();}
@@ -166,6 +167,7 @@ struct Globals {
     Globals* GetEngineUserInterface(){return this;}void setDirty(int,bool){}
     CvUnitEntry* getUnitInfo(int){static CvUnitEntry e;return &e;}
     CvBuildingEntry* getBuildingInfo(int b){static CvBuildingEntry e[16];e[b].b=b;return &e[b];}
+    bool isFinalInitialized()const{return true;}
     Globals& getGame(){return *this;}Globals& GetChmEngine(){return *this;}Globals& draft(){return *this;}int turnOf(int r){return r==2?10:130;}
     // One tile, or the tiles a test lists in map.
     Globals& getMap(){return *this;}std::vector<CvPlot*> map;CvPlot tile;
@@ -183,6 +185,9 @@ struct Globals {
 } GC;
 // Axial hex neighbours in BNW's order: northeast, east, southeast, southwest, west, northwest.
 const int hexX[]={1,1,0,-1,-1,0},hexY[]={-1,0,1,1,0,-1};
+CvPlot* plotXYWithRangeCheck(int x,int y,int dx,int dy,int radius){
+    return std::max(abs(dx+dy),std::max(abs(dx),abs(dy)))<=radius?GC.plot(x+dx,y+dy):nullptr;
+}
 CvPlot* plotDirection(int x,int y,DirectionTypes d){
     for(CvPlot* p:GC.map)if(p->x==x+hexX[d] && p->y==y+hexY[d])return p;
     return nullptr;
@@ -302,6 +307,22 @@ void run(){
     for(int i=0;i<3;++i)players[i].id=i;
     int count=0;for(int i=0;i<800;++i)if(Implemented(i))++count;
     assert(count==113 && Implemented(559) && !Implemented(558) && Implemented(327) && Implemented(537) && Implemented(535) && !Implemented(322) && Implemented(531) && !Implemented(487) && !Implemented(507) && !Implemented(509) && !Implemented(518));
+    {
+        CvCity town;town.at.city=&town;Plot east,west,north,border;
+        east.x=1;west.x=-1;north.y=1;border.x=3;border.owner=NO_PLAYER;
+        GC.map={&town.at,&east,&west,&north,&border};
+        for(Plot* p:{&east,&west,&north}){p->route=0;p->improvement=FARM_IMPROVEMENT;}
+        cards[{0,Shop}];cards[{0,Roads}];cards[{0,Quiet}];
+        assert(CenterYield(town,YIELD_GOLD)==2 && CenterYield(town,YIELD_PRODUCTION)==2);
+        assert(CenterYield(town,YIELD_FOOD)==1 && CenterYield(town,YIELD_CULTURE)==1);
+        east.pillaged=true;west.owner=NO_PLAYER;border.owner=1;
+        RefreshCenters(east,1);RefreshCenters(border,1);
+        assert(town.at.refreshes==1 && !west.refreshes);
+        RefreshCenters(border,3);assert(town.at.refreshes==2);
+        assert(CenterYield(town,YIELD_GOLD)==1 && CenterYield(town,YIELD_PRODUCTION)==1);
+        assert(!CenterYield(town,YIELD_FOOD) && !CenterYield(town,YIELD_CULTURE));
+        GC.map.clear();cards.clear();
+    }
     silverCulture();
     movingMountains();
     // G136: a first Spy from the card brings England's extra Spy, as BNW's first Spy does. Later grants add one.

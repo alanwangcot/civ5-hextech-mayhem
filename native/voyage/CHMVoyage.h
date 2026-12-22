@@ -11,7 +11,7 @@ namespace ChmVoyage {
     void Founded(CvCity&);
     void EndTurn(CvPlayer&);
     void Turn(CvPlayer&);
-    int CityYield(const CvCity&,int yield);
+    int CenterYield(const CvCity&,int yield);
     int CityModifier(const CvCity&,int yield);
     int unitProduction(const CvCity&,int unit);
     int Baktun(int year);

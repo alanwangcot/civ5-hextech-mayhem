@@ -16,7 +16,13 @@ def apply(edit):
     a="iYield = calculateNatureYield(eYield, ((ePlayer != NO_PLAYER) ? GET_PLAYER(ePlayer).getTeam() : NO_TEAM));"
     append("CvPlot",a,"iYield += ChmPoolSG::PlotYield(*this,bDisplay ? getRevealedOwner(GC.getGame().getActiveTeam()) : getOwner(),IsImprovementPillaged()?NO_IMPROVEMENT:eImprovement,eYield);")
     a="iYield = std::max(iYield, kYield.getMinCity());"
-    append("CvPlot",a,"if(eYield==YIELD_PRODUCTION) iYield+=ChmPoolSG::FlatProduction(*this);",2)
+    append("CvPlot",a,"iYield+=ChmPoolSG::CenterYield(*pCity,eYield);\n\t\tif(eYield==YIELD_PRODUCTION) iYield+=ChmPoolSG::FlatProduction(*this);",2)
+    # Nearby terrain, improvements and routes affect adjacent centers. A new
+    # border can also end S99 up to three tiles away. Route changes clear pillage.
+    append("CvPlot","ChmSilverGold::PlotChanged(*this,eOldOwner);","ChmPoolSG::RefreshCenters(*this,3);")
+    append("CvPlot","ChmSilverGold::PlotChanged(*this,getOwner());","ChmPoolSG::RefreshCenters(*this,1);",2)
+    for assignment in ("m_eFeatureType = eNewValue;", "m_eTerrainType = eNewValue;", "m_bRoutePillaged = bPillaged;"):
+        append("CvPlot",assignment,"ChmPoolSG::RefreshCenters(*this,1);")
     for signature in ("int CvPlot::calculateYield(YieldTypes eYield, bool bDisplay)",
                       "int CvPlot::getYieldWithBuild(BuildTypes eBuild, YieldTypes eYield, bool bWithUpgrade, PlayerTypes ePlayer) const"):
         a=signature+"\n{"

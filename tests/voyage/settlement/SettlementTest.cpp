@@ -166,18 +166,18 @@ static void forests() {
     p.cities={&distant};
     assert(!Eligible(p,332));
     p.cities.push_back(&home);
-    assert(CityYield(home,YIELD_FAITH)==0);
+    assert(CenterYield(home,YIELD_FAITH)==0);
     pick(332);
-    assert(p.updates==1 && CityYield(home,YIELD_FAITH)==1);
-    assert(!CityYield(foreign,YIELD_FAITH) && !CityYield(home,YIELD_CULTURE));
+    assert(p.updates==1 && CenterYield(home,YIELD_FAITH)==1);
+    assert(!CenterYield(foreign,YIELD_FAITH) && !CenterYield(home,YIELD_CULTURE));
     neighbors[1].feature=FOREST;
-    assert(CityYield(home,YIELD_FAITH)==1);
+    assert(CenterYield(home,YIELD_FAITH)==1);
     neighbors[2].feature=FOREST;
-    assert(CityYield(home,YIELD_FAITH)==2);
+    assert(CenterYield(home,YIELD_FAITH)==2);
     for(auto& tile:neighbors) tile.feature=FOREST;
-    assert(CityYield(home,YIELD_FAITH)==2);
+    assert(CenterYield(home,YIELD_FAITH)==2);
     for(auto& tile:neighbors) tile.improvement=5;
-    assert(!CityYield(home,YIELD_FAITH));
+    assert(!CenterYield(home,YIELD_FAITH));
 }
 
 static void settlement() {

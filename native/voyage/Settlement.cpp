@@ -38,7 +38,7 @@ bool Eligible(CvPlayer& p,int card) {
     return true;
 }
 
-int CityYield(const CvCity& c,int y) {
+int CenterYield(const CvCity& c,int y) {
     return y==YIELD_FAITH && held(c.getOwner(),DruidicLore) ? faith(*c.plot()) : 0;
 }
 

@@ -167,6 +167,20 @@ static void poolEconomyAndArmy() {
     capital.plot()->terrain=GC.getInfoTypeForString("TERRAIN_PLAINS");
     assert(ChmPoolP::centerYield(*capital.plot(),0,YIELD_FOOD)==2);
     assert(!ChmPoolP::centerYield(*capital.plot(),1,YIELD_FOOD));
+    const int baseProduction=ChmPoolP::cityYield(distant,YIELD_PRODUCTION);
+    givePool(p,ChmPoolP::BarracksTown);
+    assert(ChmPoolP::cityYield(distant,YIELD_PRODUCTION)==baseProduction);
+    distant.plot()->terrain=GC.getInfoTypeForString("TERRAIN_GRASS");
+    CvPlot& center=*distant.plot();
+    center.working=&distant;center.worked=true;center.updateYield();
+    assert(center.getYield(YIELD_PRODUCTION)==2+3); // P100 plus guards at 15, 16, 17.
+    assert(distant.workedYields[YIELD_PRODUCTION]==5);
+    CvPlot* old=middle.plot();middle.setXY(13,0);
+    ChmPoolP::refreshGarrisons(middle,old,middle.plot());
+    assert(center.getYield(YIELD_PRODUCTION)==4 && distant.workedYields[YIELD_PRODUCTION]==4);
+    old=middle.plot();middle.setXY(15,0);
+    ChmPoolP::refreshGarrisons(middle,old,middle.plot());
+    assert(center.getYield(YIELD_PRODUCTION)==5 && distant.workedYields[YIELD_PRODUCTION]==5);
 
     // A swapped work keeps its first city; a destroyed city and a later
     // settlement on the same hex are different places.

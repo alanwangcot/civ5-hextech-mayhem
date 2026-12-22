@@ -186,7 +186,8 @@ def apply(edit):
     add("CvUnit.cpp","bSuccessfulNonRoadPillage = true;","ChmPoolP::pillage(*this);")
     add("CvUnit.cpp","if(isEmbarked())",'if(pPlot->getTeam()!=NO_TEAM && pPlot->getTeam()!=getTeam() && !GET_TEAM(getTeam()).isAtWar(pPlot->getTeam()) && getUnitCombatType()==GC.getInfoTypeForString("UNITCOMBAT_RECON") && ChmPoolP::has(getOwner(),ChmPoolP::Immunity)) return false;',before=True,within="bool CvUnit::canPillage(")
     add("CvUnit.cpp","// Units moving into and out of cities change garrison happiness",
-        "if(pNewPlot) ChmPoolP::moved(*this);",before=True,within="void CvUnit::setXY(")
+        "ChmPoolP::refreshGarrisons(*this,pOldPlot,pNewPlot);\n\tif(pNewPlot) ChmPoolP::moved(*this);",
+        before=True,within="void CvUnit::setXY(")
     edit("Lua/CvLuaUnit.cpp",inc,inc+'\n#include "CvLuaCity.h"')
     sig="int CvLuaUnit::lGetCombatDamage("
     edit.within("Lua/CvLuaUnit.cpp",sig,"const int iResult = pkUnit->getCombatDamage(", "int iResult = pkUnit->getCombatDamage(")

@@ -80,7 +80,7 @@ def write_unit_hooks(sdk, scratch):
     pool=[extract(economy,sig) for sig in ("Owned* held(", "bool has(", "int type(", "int speed(", "int key(", "int distance(", "bool national(", "bool worldWonder(", "bool ordinary(", "bool military(", "void growth(", "void credits(", "void policy(", "int imports(", "int researchCost(")]
     pool.extend(extract(combat,sig) for sig in ("static bool land(", "static bool melee(", "static bool major(", "static bool beside(", "bool noRetaliation(", "int cityDamage(", "void endTurn(", "void experience("))
     events=(ROOT/"native/poolp/PoolPEvents.cpp").read_text()
-    pool.extend(extract(events,sig) for sig in ("static bool claimCity(", "int trade("))
+    pool.extend(extract(events,sig) for sig in ("static bool claimCity(", "int trade(", "void refreshGarrisons("))
     pool.extend(extract(economy,sig) for sig in ("void placeWork(", "void builtWonder(", "void razed("))
     yields=(ROOT/"native/poolp/PoolPYields.cpp").read_text()
     pool.extend(extract(economy,sig) for sig in ("bool hasClass(", "bool worked("))
@@ -135,11 +135,15 @@ def write_unit_hooks(sdk, scratch):
     terrain = next(line for line in calc.splitlines() if "ChmTerrain::PlotYield(" in line)
     terrain = terrain.replace("bDisplay ? getRevealedOwner(GC.getGame().getActiveTeam()) : getOwner()", "getOwner()")
     center = next(line for line in calc.splitlines() if "ChmTerrain::CityCenterYield(" in line)
+    center += next(line for line in calc.splitlines() if "ChmPoolP::centerYield(" in line)
+    assert "ChmPoolP::refreshGarrisons(*this,pOldPlot,pNewPlot);" in method("CvUnit.cpp", "void CvUnit::setXY(")
     build = method("CvPlot.cpp", "int CvPlot::getYieldWithBuild(")
     for calculation in (calc, build):
         center_start = calculation.index("if(bCity)\n\t{\n\t\tiYield = std::max(iYield, kYield.getMinCity());")
         center_end = calculation.index("\n\t}",center_start)
-        assert "ChmTerrain::CityCenterYield(" in calculation[center_start:center_end]
+        for bonus in ("ChmTerrain::CityCenterYield(", "ChmPoolP::centerYield(", "ChmSilverGold::CenterYield(",
+                      "ChmPoolSG::CenterYield(", "ChmVoyage::CenterYield("):
+            assert calculation[center_start:center_end].count(bonus)==1
         assert "ChmAtlantis::" not in calculation
     # Run the game's proposed feature, improvement and route selection through
     # the same augment calculation used for collection and map display.

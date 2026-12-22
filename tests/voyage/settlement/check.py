@@ -15,7 +15,7 @@ def rules():
     # The game builds Baktun alongside the Maya trait to use its calendar constants.
     calendar = []
 
-    def edit(file, anchor, replacement):
+    def edit(file, anchor, replacement, count=1):
         if file == "CvTraitClasses.cpp" and "ChmVoyage::Baktun" in replacement:
             calendar.append(replacement.replace(anchor, ""))
 

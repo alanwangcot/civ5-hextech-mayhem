@@ -61,16 +61,6 @@ namespace ChmPoolSG
         }
         if(y==YIELD_PRODUCTION && Has(id,Jobs) && c.GetCityCitizens()->GetNumDefaultSpecialists()>0) ++n;
         if(Has(id,Jobs) && (y==YIELD_FOOD || y==YIELD_GOLD))n+=c.GetCityCitizens()->GetNumDefaultSpecialists();
-        if((y==YIELD_GOLD && Has(id,Shop))||(y==YIELD_PRODUCTION && Has(id,Roads))){
-            int count=0;for(int d=0;d<6;++d){CvPlot* pl=plotDirection(c.getX(),c.getY(),(DirectionTypes)d);
-                if(pl && pl->getOwner()==id && (y==YIELD_GOLD?(pl->getImprovementType()!=NO_IMPROVEMENT && !pl->IsImprovementPillaged()):(pl->getRouteType()!=NO_ROUTE && !pl->IsRoutePillaged())))++count;}n+=std::min(2,count);
-        }
-        if((y==YIELD_FOOD || y==YIELD_CULTURE) && Has(id,Quiet)){
-            bool alone=true;
-            for(int dx=-3;dx<=3 && alone;++dx)for(int dy=-3;dy<=3;++dy){CvPlot* pl=plotXYWithRangeCheck(c.getX(),c.getY(),dx,dy,3);
-                if(pl && pl->isOwned() && pl->getOwner()!=id){alone=false;break;}}
-            if(alone)++n;
-        }
         const bool fallowFood=y==YIELD_FOOD && Has(id,Fallow),lumber=(y==YIELD_FOOD || y==YIELD_CULTURE) && Has(id,Lumber);
         bool fallowWorked=false,lumberWorked=false;
         if(fallowFood || lumber)
@@ -112,6 +102,27 @@ namespace ChmPoolSG
                     if(v && c->GetCityCitizens()->IsWorkingPlot(v))++k;}if(k==1)n+=y==YIELD_FOOD?2:1;}
         }
         return n;
+    }
+    int CenterYield(const CvCity& c,int y) {
+        const int id=c.getOwner();int n=0;
+        if((y==YIELD_GOLD && Has(id,Shop))||(y==YIELD_PRODUCTION && Has(id,Roads))){
+            int count=0;for(int d=0;d<6;++d){CvPlot* pl=plotDirection(c.getX(),c.getY(),(DirectionTypes)d);
+                if(pl && pl->getOwner()==id && (y==YIELD_GOLD?(pl->getImprovementType()!=NO_IMPROVEMENT && !pl->IsImprovementPillaged()):(pl->getRouteType()!=NO_ROUTE && !pl->IsRoutePillaged())))++count;}n+=std::min(2,count);
+        }
+        if((y==YIELD_FOOD || y==YIELD_CULTURE) && Has(id,Quiet)){
+            bool alone=true;
+            for(int dx=-3;dx<=3 && alone;++dx)for(int dy=-3;dy<=3;++dy){CvPlot* pl=plotXYWithRangeCheck(c.getX(),c.getY(),dx,dy,3);
+                if(pl && pl->isOwned() && pl->getOwner()!=id){alone=false;break;}}
+            if(alone)++n;
+        }
+        return n;
+    }
+    void RefreshCenters(const CvPlot& changed,int radius) {
+        if(!GC.getGame().isFinalInitialized()) return;
+        for(int dx=-radius;dx<=radius;++dx) for(int dy=-radius;dy<=radius;++dy) {
+            CvPlot* plot=plotXYWithRangeCheck(changed.getX(),changed.getY(),dx,dy,radius);
+            if(plot && plot!=&changed && plot->isCity()) plot->updateYield();
+        }
     }
     int FlatProduction(const CvPlot& plot) {
         const CvCity* c=plot.getPlotCity();

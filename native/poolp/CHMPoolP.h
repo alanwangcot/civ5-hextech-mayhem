@@ -86,4 +86,5 @@ namespace ChmPoolP {
     int faithPrice(CvCity&,int unit,int building,int cost);
     bool passage(const CvUnit&,int team);
     void refreshNeighbors(const CvPlot&);
+    void refreshGarrisons(const CvUnit&,const CvPlot* from,const CvPlot* to);
 }

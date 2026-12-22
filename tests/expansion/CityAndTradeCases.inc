@@ -20,8 +20,8 @@ static void cityAndTradeCases() {
     pick(0,Seats);cap.buildings.insert("BUILDINGCLASS_LIBRARY");assert(!CityYield(cap,YIELD_SCIENCE));
     cap.citizens.jobs[type("SPECIALIST_ENGINEER")]=2;assert(CityYield(cap,YIELD_SCIENCE)==2);
     const int production=CityYield(cap,YIELD_PRODUCTION);pick(0,Scouts);cap.adjacency[type("FEATURE_FOREST")]=2;
-    cap.unimproved[type("FEATURE_FOREST")]=1;assert(CityYield(cap,YIELD_PRODUCTION)==production);
-    cap.unimproved[type("FEATURE_FOREST")]=2;assert(CityYield(cap,YIELD_PRODUCTION)==production+2);
+    cap.unimproved[type("FEATURE_FOREST")]=1;assert(CityYield(cap,YIELD_PRODUCTION)==production && !CenterYield(cap,YIELD_PRODUCTION));
+    cap.unimproved[type("FEATURE_FOREST")]=2;assert(CityYield(cap,YIELD_PRODUCTION)==production && CenterYield(cap,YIELD_PRODUCTION)==2);
     cap.adjacency.clear();cap.unimproved.clear();
     const int science=CityYield(cap,YIELD_SCIENCE);pick(0,Lighthouse);cap.light=true; // S50 and a Lighthouse.
     assert(CityYield(cap,YIELD_SCIENCE)==science+1);cap.light=false;
@@ -31,7 +31,7 @@ static void cityAndTradeCases() {
     pick(0,Temples);cap.buildings.insert("BUILDINGCLASS_TEMPLE");cap.religion.followers=19;assert(CityYield(cap,YIELD_SCIENCE)==8);
     pick(0,Roads);p.roads={second.id,third.id};assert(CityYield(cap,YIELD_PRODUCTION)==3 && CityYield(second,YIELD_FOOD)==1);
     pick(0,Polar);held(0,Polar)->aux=1;p.era=3;cap.adjacency[type("TERRAIN_SNOW")]=1;cap.adjacency[type("TERRAIN_TUNDRA")]=2;
-    assert(CityYield(cap,YIELD_SCIENCE)==18); // (+3+2*2) snow + (+1+2) tundra, plus the library and temple.
+    assert(CityYield(cap,YIELD_SCIENCE)==8 && CenterYield(cap,YIELD_SCIENCE)==10); // (+3+2*2) snow + (+1+2) tundra, plus the library and temple.
     pick(0,Jungle);cap.buildings.insert("BUILDINGCLASS_UNIVERSITY");j1.feat=j2.feat=type("FEATURE_JUNGLE");GC.map.tile={&j1,&j2};
     cap.citizens.worked.insert(&j1);assert(CityYield(cap,YIELD_PRODUCTION)==3);cap.citizens.worked.insert(&j2);assert(CityYield(cap,YIELD_PRODUCTION)==4);
     owned.clear();pick(0,Winds);pick(0,Business);

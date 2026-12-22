@@ -14,9 +14,16 @@ def apply(edit):
     a='if(eRoute != NO_ROUTE)\n\t{\n\t\teImprovement = getImprovementType();'
     place("CvPlot.cpp",a,'iYield += ChmSilverGold::PlotYield(*this,getOwner(),bIgnoreFeature?NO_FEATURE:getFeatureType(),eImprovement,eYield);',True)
     a='iYield = std::max(iYield, kYield.getMinCity());'
-    edit("CvPlot.cpp",a,a+'\n\t\tiYield += ChmSilverGold::TundraCenter(*this,getOwner(),eYield);',2)
+    edit("CvPlot.cpp",a,a+'\n\t\tiYield += ChmSilverGold::TundraCenter(*this,getOwner(),eYield);\n\t\tiYield += ChmSilverGold::CenterYield(*pCity,eYield);',2)
     a='return m_aiBaseYieldRateFromMisc[eIndex]'
     edit("CvCity.cpp",a,a+' + ChmSilverGold::CityYield(*this,eIndex)')
+    # G60 scales with the owner's era. This loop runs after the new era is assigned.
+    add("CvTeam.cpp","void CvTeam::SetCurrentEra(","gDLL->GameplayEraChanged(ePlayer, eNewValue);",
+        """if(GC.getGame().GetChmEffects().Find(ePlayer,ChmSilverGold::Polar)) {
+            int it;
+            for(CvCity* city=kPlayer.firstCity(&it);city;city=kPlayer.nextCity(&it))
+                city->plot()->updateYield();
+        }""",True)
     # G34: Minutemen replace an ordinary Musketman in training and upgrades.
     a='UnitTypes eThisPlayersUnitType = (UnitTypes) getCivilizationInfo().getCivilizationUnits(eUnitClass);'
     place("CvPlayer.cpp",a,'eThisPlayersUnitType=(UnitTypes)ChmSilverGold::ReplaceUnit(*this,eThisPlayersUnitType);')

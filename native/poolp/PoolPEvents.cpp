@@ -113,6 +113,16 @@ int trade(const TradeConnection& route,bool origin,int y,int base) {
     }
     return base;
 }
+void refreshGarrisons(const CvUnit& u,const CvPlot* from,const CvPlot* to) {
+    if(!has(u.getOwner(),BarracksTown) || u.getDomainType()!=DOMAIN_LAND || !u.IsCombatUnit()) return;
+    CvPlayer& p=GET_PLAYER(u.getOwner());int it;
+    for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it)) {
+        CvPlot* center=c->plot();
+        // A spawn or death has one null endpoint. Movement within range keeps the same count.
+        if((from && distance(*from,*center)<=3)!=(to && distance(*to,*center)<=3))
+            center->updateYield();
+    }
+}
 void refreshNeighbors(const CvPlot& t) {
     for(int i=0;i<6;++i) {CvPlot* x=plotDirection(t.getX(),t.getY(),(DirectionTypes)i);
         if(x && has(x->getOwner(),Zoning)) x->updateYield();}

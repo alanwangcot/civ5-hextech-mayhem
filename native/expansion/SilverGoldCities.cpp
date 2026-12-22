@@ -139,7 +139,6 @@ namespace ChmSilverGold {
             }
         }
         if(held(id,Faiths) && (y==YIELD_FAITH || y==YIELD_CULTURE) && c.GetCityReligions()->GetNumReligionsWithFollowers()>=2) out+=(y==YIELD_FAITH?2:1);
-        if(held(id,Scouts) && y==YIELD_PRODUCTION && adjacent(c,NO_TERRAIN,type("FEATURE_FOREST"),false,true)>=2) out+=2;
         if(held(id,Temples) && y==YIELD_SCIENCE && hasBuilding(c,"BUILDINGCLASS_TEMPLE")) {
             ReligionTypes rel=c.GetCityReligions()->GetReligiousMajority();
             if(rel>RELIGION_PANTHEON) out+=std::min(6,c.GetCityReligions()->GetNumFollowers(rel)/2);
@@ -154,9 +153,14 @@ namespace ChmSilverGold {
                 if(pl && pl->getFeatureType()==type("FEATURE_JUNGLE") && c.GetCityCitizens()->IsWorkingPlot(pl)) ++n;}
             out+=n/2;
         }
+        return out;
+    }
+    int CenterYield(const CvCity& c,int y) {
+        const int id=c.getOwner();int out=0;
+        if(held(id,Scouts) && y==YIELD_PRODUCTION && adjacent(c,NO_TERRAIN,type("FEATURE_FOREST"),false,true)>=2) out+=2;
         Owned* polar=held(id,Polar);
         if(polar && y==YIELD_SCIENCE) {
-            int eras=std::max(0,(int)p.GetCurrentEra()-polar->aux);
+            int eras=std::max(0,(int)GET_PLAYER(c.getOwner()).GetCurrentEra()-polar->aux);
             if(adjacent(c,type("TERRAIN_SNOW"),NO_FEATURE)) out+=3+2*eras;
             if(adjacent(c,type("TERRAIN_TUNDRA"),NO_FEATURE)) out+=1+eras;
         }

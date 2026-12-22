@@ -834,7 +834,12 @@ void ChmEngine::finishLoadedMigration()
         // tiles, Mixed-Use Zoning's (694) +2 and The Outer Ring's (695) +1 Science.
         for(int p=0;p<MAX_MAJOR_CIVS;++p) {
             if(effects_.Find(p,ChmPrismatic::Masterwork) || effects_.Find(p,66) || effects_.Find(p,693) ||
-               effects_.Find(p,694) || effects_.Find(p,695)) GET_PLAYER((PlayerTypes)p).updateYield();
+               effects_.Find(p,694) || effects_.Find(p,695) ||
+               // These bonuses moved from city output into the saved center plot's yields.
+               effects_.Find(p,ChmSilverGold::Scouts) || effects_.Find(p,ChmSilverGold::Polar) ||
+               effects_.Find(p,291) || effects_.Find(p,299) || effects_.Find(p,319) ||
+               effects_.Find(p,ChmVoyage::DruidicLore) || effects_.Find(p,ChmPoolP::BarracksTown))
+                GET_PLAYER((PlayerTypes)p).updateYield();
         }
         ChmCities::RestoreBeaconArt();
         CvGame& game=GC.getGame();

@@ -21,6 +21,8 @@ namespace ChmPoolSG
     bool MountainPlan(CvPlayer& player,int& from,int& to);
     int Detail(int player,int card,int field);
     int CityYield(const CvCity& c,int yield);
+    int CenterYield(const CvCity& c,int yield);
+    void RefreshCenters(const CvPlot& changed,int radius);
     int PlotYield(const CvPlot& plot,int owner,int improvement,int yield);
     bool SwapsFoodProduction(const CvPlot& plot);
     int CityStrength(const CvCity& c,int base,bool ranged);

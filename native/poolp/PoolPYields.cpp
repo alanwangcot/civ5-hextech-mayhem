@@ -103,13 +103,6 @@ int cityYield(const CvCity& c,int y) {
     if((food || prod) && records(held(owner,NewGame),key(c))) n+=2;
     if(cap && prod && has(owner,Standard)) n+=std::min(18,p.GetTreasury()->GetGold()/speed(27));
     if(food && has(owner,Feast)) {std::set<int> types;n+=2*std::min(4,resources(c,types,true));}
-    if(prod && has(owner,BarracksTown)) {
-        int total=0;for(CvUnit* u=p.firstUnit(&it);u&&total<5;u=p.nextUnit(&it)) {
-            const CvPlot* plot=u->plot();
-            if(plot && u->getDomainType()==DOMAIN_LAND && u->IsCombatUnit() && distance(*plot,*c.plot())<=3) ++total;
-        }
-        n+=total;
-    }
     if((prod || sci) && has(owner,ArtTour)) n+=3*sinceMoved(c);
     if(cap && gold && has(owner,RedInk)) n+=4;
     if(cap && food && has(owner,Breadwinner)) n+=2;
@@ -196,9 +189,19 @@ int plotYield(const CvPlot& t,int owner,int improvement,int y) {
     return n;
 }
 int centerYield(const CvPlot& t,int owner,int y) {
-    if(!has(owner,Living) || (y!=YIELD_FOOD && y!=YIELD_PRODUCTION)) return 0;
-    return (t.getTerrainType()==type("TERRAIN_GRASS") && y==YIELD_PRODUCTION) ||
-           (t.getTerrainType()==type("TERRAIN_PLAINS") && y==YIELD_FOOD) ? 2:1;
+    if(y!=YIELD_FOOD && y!=YIELD_PRODUCTION) return 0;
+    int n=0;
+    if(y==YIELD_PRODUCTION && has(owner,BarracksTown)) {
+        CvPlayer& p=GET_PLAYER((PlayerTypes)owner);int it;
+        for(CvUnit* u=p.firstUnit(&it);u&&n<5;u=p.nextUnit(&it)) {
+            const CvPlot* plot=u->plot();
+            if(plot && u->getDomainType()==DOMAIN_LAND && u->IsCombatUnit() && distance(*plot,t)<=3) ++n;
+        }
+    }
+    if(has(owner,Living))
+        n+=((t.getTerrainType()==type("TERRAIN_GRASS") && y==YIELD_PRODUCTION) ||
+            (t.getTerrainType()==type("TERRAIN_PLAINS") && y==YIELD_FOOD)) ? 2:1;
+    return n;
 }
 int happy(CvPlayer& p) {
     int n=0,it,owner=p.GetID();

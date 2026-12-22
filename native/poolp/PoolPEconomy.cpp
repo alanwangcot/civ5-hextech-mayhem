@@ -104,7 +104,7 @@ void Pick(CvPlayer& p,Owned& v) {
         k==Fire || k==Packs || ((k==NewGame || k==Builders) && !p.getCapitalCity())) ? 1 : 0;
     capital(p);
     if(k==Sprawl) v.aux=std::max(0,p.GetNumCitiesFounded()-1);
-    if(k==Campus || k==Zoning || k==OuterRing || k==Breadwinner || k==Living) p.updateYield();
+    if(k==Campus || k==Zoning || k==OuterRing || k==Breadwinner || k==Living || k==BarracksTown) p.updateYield();
     if(k==HomeRule || k==Sprawl || k==Finish) p.DoUpdateNextPolicyCost();
     p.DoUpdateHappiness();
 }

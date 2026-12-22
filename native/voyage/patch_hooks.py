@@ -33,8 +33,9 @@ def apply(edit):
     edit.within("CvCity.cpp", "int CvCity::getJONSCulturePerTurn() const",
                 "iModifier += getCultureRateModifier();",
                 "iModifier += getCultureRateModifier() + ChmVoyage::CityModifier(*this,YIELD_CULTURE);")
-    after("CvCity.cpp", "iFaith += GetFaithPerTurnFromTraits();",
-          "iFaith += ChmVoyage::CityYield(*this,YIELD_FAITH);")
+    edit("CvPlot.cpp", inc, inc+'\n#include "voyage/CHMVoyage.h"')
+    floor = "iYield = std::max(iYield, kYield.getMinCity());"
+    edit("CvPlot.cpp", floor, floor + "\n\t\tiYield += ChmVoyage::CenterYield(*pCity,eYield);", 2)
     edit.within("CvCity.cpp", "int CvCity::GetFaithPerTurn() const",
                 """int iModifier = 0;
 \tif(IsPuppet())
