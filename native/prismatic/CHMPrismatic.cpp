@@ -182,7 +182,10 @@ namespace ChmPrismatic
         if(!item.aux) return;
         item.aux=0;
         // P32 grants a free copy, bypassing BNW's real building completion.
-        if(!freeBuilding(city,"BUILDING_GREAT_WALL") || city.getOwner()!=GC.getGame().getActivePlayer()) return;
+        if(!freeBuilding(city,"BUILDING_GREAT_WALL")) return;
+        // Refund the owner's unfinished orders before the local-only popup.
+        ChmEffects::BanWonder(GET_PLAYER(city.getOwner()),"BUILDING_GREAT_WALL");
+        if(city.getOwner()!=GC.getGame().getActivePlayer()) return;
         CvPopupInfo popup(BUTTONPOPUP_WONDER_COMPLETED_ACTIVE_PLAYER,type("BUILDING_GREAT_WALL"));
         GC.GetEngineUserInterface()->AddPopup(popup);
     }

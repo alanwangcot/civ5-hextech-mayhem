@@ -73,7 +73,12 @@ struct Team {
 };
 static Team teams[3];
 static Team& GET_TEAM(int id) {return teams[id];}
-struct Buildings {
+enum {ORDER_TRAIN, ORDER_CONSTRUCT};
+struct OrderData {int eOrderType,iData1;};
+struct CvCityBuildings {
+    std::map<int,int> invested;
+    int GetBuildingProductionTimes100(int id) {return invested[id];}
+    void SetBuildingProductionTimes100(int id,int value) {invested[id]=value;}
     std::set<int> founded;
     std::set<int> free;
     int GetNumFreeBuilding(int id) const {return (int)free.count(id);}
@@ -87,7 +92,11 @@ struct Majority {
 struct CvCity {
     int index,x,owner=0,refresh=0,production=0;
     bool connected=false;
-    Buildings buildings;
+    CvCityBuildings buildings;
+    std::vector<OrderData> orders;
+    int getOrderQueueLength() const {return (int)orders.size();}
+    const OrderData* getOrderFromQueue(int i) const {return &orders[i];}
+    void popOrder(int i,bool finish,bool choose) {assert(!finish && choose);orders.erase(orders.begin()+i);}
     Majority majority;
     CvPlot site{0};
     CvPlot* plot() const {return const_cast<CvPlot*>(&site);}
@@ -96,8 +105,8 @@ struct CvCity {
     int getY() const {return 0;}
     int getOwner() const {return owner;}
     bool IsRouteToCapitalConnected() const {return connected;}
-    const Buildings* GetCityBuildings() const {return &buildings;}
-    Buildings* GetCityBuildings() {return &buildings;}
+    const CvCityBuildings* GetCityBuildings() const {return &buildings;}
+    CvCityBuildings* GetCityBuildings() {return &buildings;}
     Majority* GetCityReligions() {return &majority;}
     void UpdateReligion(int) {++refresh;}
     void CreateBuilding(int id);
@@ -140,7 +149,9 @@ struct CvGameReligions {
     void UpdateAllCitiesThisReligion(int religion) {refreshed.push_back(religion);}
 };
 struct CvPlayer {
-    int id,refresh=0,culture=0;
+    int id,refresh=0,culture=0,gold100=0;
+    CvPlayer* GetTreasury() {return this;}
+    void ChangeGoldTimes100(int n) {gold100+=n;}
     void changeJONSCulture(int n) {culture+=n;}
     std::vector<CvCity*> cities;
     std::map<int,int> influence;
@@ -217,6 +228,9 @@ struct World {
     }
     bool isBuildingClassMaxedOut(int id) const {assert(id==15);return palace;}
 } GC;
+namespace ChmEffects {
+#include "WonderRefund.inc"
+}
 int ChmEffects::SpeedAmount(int n) {return n;}
 static int roll=0,draws=0;
 int ChmEffects::Random(int who,int limit,const char*) {assert(who==0 && limit>0);++draws;return roll%limit;}
@@ -332,16 +346,27 @@ int main() {
     grantPalace(foreign,late);grantPalace(west,first);
     assert(!late.aux && !first.aux && !foreign.buildings.GetNumBuilding(14));
 
+    // P32 refunds active and banked Great Wall production once, for its owner only.
+    const int wall=type("BUILDING_GREAT_WALL");
+    foreign.orders={{ORDER_CONSTRUCT,wall}};
+    foreign.buildings.invested[wall]=725;
+    west.orders={{ORDER_CONSTRUCT,11},{ORDER_CONSTRUCT,wall},{ORDER_TRAIN,wall}};
+    west.buildings.invested[wall]=1325;
+    middle.buildings.invested[wall]=750;
     Owned& remoteWall=give(1,Border);remoteWall.aux=1;
     grantWall(foreign,remoteWall);
-    assert(!remoteWall.aux && foreign.buildings.GetNumFreeBuilding(10) && GC.popups.empty());
+    assert(!remoteWall.aux && foreign.buildings.GetNumFreeBuilding(wall) && GC.popups.empty());
+    assert(players[1].gold100==725 && foreign.orders.empty() && !foreign.buildings.invested[wall]);
+    assert(!players[0].gold100 && west.buildings.invested[wall]==1325);
     Owned& localWall=give(0,Border);localWall.aux=1;
     grantWall(west,localWall);
-    grantWall(west,localWall);
-    assert(!localWall.aux && west.buildings.GetNumFreeBuilding(10) && GC.popups==std::vector<int>{10});
+    assert(players[0].gold100==2075 && !west.buildings.invested[wall] && !middle.buildings.invested[wall]);
+    assert(west.orders.size()==2 && west.orders[0].iData1==11 && west.orders[1].eOrderType==ORDER_TRAIN);
+    Refresh(players[0]);
+    assert(!localWall.aux && west.buildings.GetNumFreeBuilding(wall) && GC.popups==std::vector<int>{wall});
     localWall.aux=1; // Granting an already-present free copy cannot replay its card.
     grantWall(west,localWall);
-    assert(!localWall.aux && GC.popups.size()==1);
+    assert(!localWall.aux && GC.popups.size()==1 && players[0].gold100==2075 && players[1].gold100==725);
 
     Owned& echo=give(0,Pantheon);echo.charges=1;
     Owned& other=give(1,Pantheon);other.charges=1;
@@ -419,5 +444,5 @@ int main() {
     assert(turtleYield(middle,YIELD_PRODUCTION)==4 && turtleYield(middle,YIELD_SCIENCE)==4 && turtleYield(middle,YIELD_CULTURE)==4);
     assert(turtleYield(distant,YIELD_SCIENCE)==2 && !turtleYield(middle,YIELD_GOLD) && !turtleYield(east,YIELD_CULTURE));
     assert(!turtleYield(foreign,YIELD_PRODUCTION));
-    std::puts("P34 sea supply, P35 pearls, P38 desert resources, P39 food, P41 fresh water Farms, P42 wonder, P43 process, P53 influence, P44/P46 faith, P45 pantheon, P55 turtle kills and P60 power passed.");
+    std::puts("P32 Great Wall refund, P34 sea supply, P35 pearls, P38 desert resources, P39 food, P41 fresh water Farms, P42 wonder, P43 process, P53 influence, P44/P46 faith, P45 pantheon, P55 turtle kills and P60 power passed.");
 }

@@ -47,6 +47,8 @@ def main():
         code += [function(yields, sig) for sig in ("static Owned* owned(", "static int id(", "int PlotYield(", "void UpdateSeaConnections(", "bool CanMaintain(", "static void influence(", "void FaithPurchase(",
                  "static int turtleYield(")]
         (scratch / "PrismaticRules.inc").write_text("\n".join(code))
+        effects = (ROOT / "native/effects/CHMEffects.cpp").read_text(encoding="utf-8")
+        (scratch / "WonderRefund.inc").write_text(function(effects, "void BanWonder("))
         masterwork = ["static bool calculatingMasterwork = false;", "static bool refreshingMasterwork = false;"]
         masterwork += [function(yields, sig) for sig in ("bool MasterworkDoubles(", "void RefreshMasterwork(")]
         (scratch / "MasterworkRules.inc").write_text("\n".join(masterwork))

@@ -365,7 +365,7 @@
       <Text>The Great Wall Never Falls</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P32_HELP">
-      <Text>Your capital receives the Great Wall even if another civilization has built it. Gain an ordinary Composite Bowman. Unavailable if you already own the Great Wall.</Text>
+      <Text>Your capital gains the Great Wall for free, even if another civilization has built it. Production already spent on it is refunded as Gold. Gain an ordinary Composite Bowman. Unavailable if you already own the Great Wall.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P33_NAME">
       <Text>Sure-Footed</Text>
@@ -895,7 +895,7 @@
       <Text>萬里長城永不倒</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P32_HELP">
-      <Text>即使其他文明已建造長城，你的首都仍可獲得長城。另獲得 1 支普通複合弓手。已擁有長城時不會出現。</Text>
+      <Text>即使其他文明已建造長城，你的首都仍免費獲得長城。已投入建造長城的生產力退為等額金幣。另獲得 1 支普通複合弓手。已擁有長城時不會出現。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P33_NAME">
       <Text>如履平地</Text>
