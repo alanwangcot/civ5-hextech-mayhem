@@ -29,7 +29,7 @@ namespace ChmSilverGold
     void ScoutFeatureSight(CvPlot& plot,bool add);
     int MovementCost(const CvUnit& unit,const CvPlot& from,const CvPlot& to,int base);
     int Defense(const CvUnit& unit,const CvPlot* plot);
-    bool FreePromotion(const CvUnit& unit,bool spend);
+    bool FreePromotion(CvUnit& unit,bool spend);
     int ReplaceUnit(const CvPlayer& player,int unit);
     int Attack(const CvPlot* target,const CvUnit& attacker);
     int RangedDamage(const CvUnit* defender,int damage);

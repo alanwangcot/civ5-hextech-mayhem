@@ -831,6 +831,7 @@ void ChmEngine::finishLoadedMigration()
     }
     if(pendingLoadRedraw_) {
         pendingLoadRedraw_=false;
+        ChmUnits::RestorePromotions();
         // Older saves stored Masterwork's bonus in city yields rather than plot yields, and still hold
         // former plot yields: Mad Scientist's +3 Science on Academies, Country Campus (693) on resource
         // tiles, Mixed-Use Zoning's (694) +2 and The Outer Ring's (695) +1 Science.

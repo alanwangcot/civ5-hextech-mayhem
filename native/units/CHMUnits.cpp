@@ -1,5 +1,6 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CHMUnits.h"
+#include "OwnerPromotions.h"
 #include "../pool/ChmConcept.h"
 #include "../extra/CHMEconomy.h"
 #include "CvGameCoreUtils.h"
@@ -10,7 +11,7 @@ namespace ChmUnits
 {
     enum Card { Experience=15, ThirdHit=28, Scouts=32, Cavalry=35,
                 Sword=40, Kitchen=45, Glass=54, Fleet=63, Copy=68, Revival=74,
-                Gate=75, Double=76, Army=84 };
+                Gate=75, Double=76, Hunter=79, Army=84, CoastGuard=108, FirstPromote=503 };
 
     static State& state() { return GC.getGame().GetChmEngine().units(); }
     static bool battle=false, support=false;
@@ -54,10 +55,86 @@ namespace ChmUnits
         return unit.getDomainType()==DOMAIN_LAND && unit.getUnitInfo().GetRangedCombat()>0 &&
                unit.getUnitInfo().GetNukeDamageLevel()<0;
     }
-    static const ChmEffects::Owned* marked(const CvUnit& unit,int card)
+    static PromotionTypes promotion(const char* name)
     {
-        ChmEffects::Owned* item=owned(unit.getOwner(),card);
-        return item && used(*item,unit.GetID()) ? item : NULL;
+        return (PromotionTypes)GC.getInfoTypeForString(name);
+    }
+
+    // A pair of P19 hunters shares the original card's quota even after a gift.
+    // Each G10 or P19 record holds current owner, current unit ID, and that
+    // unit's last healing turn or unspent promotion count.
+    void TrackUnit(ChmEffects::Owned& source,const CvUnit& unit,int progress)
+    {
+        source.usedTargets.push_back(unit.getOwner());
+        source.usedTargets.push_back(unit.GetID());
+        source.usedTargets.push_back(progress);
+    }
+
+    ChmEffects::Owned* FindTrackedUnit(int card,int player,int id,int& index)
+    {
+        for(int p=0;p<MAX_MAJOR_CIVS;++p) {
+            ChmEffects::Owned* item=owned(p,card);
+            if(!item) continue;
+            for(index=0;index+2<(int)item->usedTargets.size();index+=3)
+                if(item->usedTargets[index]==player && item->usedTargets[index+1]==id) return item;
+        }
+        return NULL;
+    }
+
+    void RestorePromotions()
+    {
+        RestoreOwnerPromotions();
+        std::vector<ChmEffects::Owned>& cards=GC.getGame().GetChmEffects().owned;
+        for(size_t i=0;i<cards.size();++i) {
+            ChmEffects::Owned& c=cards[i];
+            if(c.usedTargets.empty()) continue;
+            const char* name;
+            switch(c.card) {
+            case ThirdHit: name="PROMOTION_CHM_THIRD_HIT"; break;
+            case Sword: name="PROMOTION_CHM_DRAW_SWORD"; break;
+            case Hunter: name="PROMOTION_CHM_HUNTER"; break;
+            case CoastGuard: name="PROMOTION_CHM_COAST_GUARD"; break;
+            case FirstPromote: name="PROMOTION_CHM_FRONT_DESK"; break;
+            default: continue;
+            }
+            // Older saves contain at most two hunter IDs or one swordsman ID.
+            if((c.card==Hunter || c.card==Sword) && c.usedTargets.size()>=3) continue;
+            std::vector<int> old;
+            old.swap(c.usedTargets);
+            for(size_t j=0;j<old.size();++j) {
+                CvUnit* unit=GET_PLAYER((PlayerTypes)c.player).getUnit(old[j]);
+                if(!unit) continue;
+                unit->setHasPromotion(promotion(name),true);
+                if(c.card==Sword || c.card==Hunter) TrackUnit(c,*unit,c.card==Sword ? c.target : c.cityCredits[old[j]]);
+                if(c.card==CoastGuard || c.card==FirstPromote || c.card==Hunter) unit->testPromotionReady();
+            }
+            if(c.card==Hunter) c.cityCredits.clear();
+        }
+    }
+
+    static void transferProgress(int player,int id,CvUnit& unit)
+    {
+        if(unit.isHasPromotion(promotion("PROMOTION_CHM_THIRD_HIT"))) {
+            std::map<std::pair<int,int>,int>& attacks=state().attacks;
+            std::map<std::pair<int,int>,int>::iterator it=attacks.find(std::make_pair(player,id));
+            if(it!=attacks.end()) {
+                int n=it->second;
+                attacks.erase(it);
+                attacks[std::make_pair((int)unit.getOwner(),unit.GetID())]=n;
+            }
+        }
+        const int card=unit.isHasPromotion(promotion("PROMOTION_CHM_HUNTER")) ? Hunter :
+                       unit.isHasPromotion(promotion("PROMOTION_CHM_DRAW_SWORD")) ? Sword : 0;
+        if(card) {
+            int index;
+            ChmEffects::Owned* source=FindTrackedUnit(card,player,id,index);
+            if(source) {
+                source->usedTargets[index]=unit.getOwner();
+                source->usedTargets[index+1]=unit.GetID();
+            }
+        }
+        if(card==Hunter || unit.isHasPromotion(promotion("PROMOTION_CHM_COAST_GUARD")) ||
+           unit.isHasPromotion(promotion("PROMOTION_CHM_FRONT_DESK"))) unit.testPromotionReady();
     }
 
     static int strongestInfantry(CvPlayer& player, bool worldEra)
@@ -161,6 +238,8 @@ namespace ChmUnits
             if(!u){++i;continue;}
             u->setLevel(f.level);u->setExperience(f.xp);
             for(size_t j=0;j<f.promotions.size();++j)u->setHasPromotion((PromotionTypes)f.promotions[j],true);
+            ApplyOwnerPromotions(*u);
+            transferProgress(f.owner,f.previousID,*u);
             u->setDamage(25);u->testPromotionReady();u->finishMoves();--revive->charges;queue.erase(queue.begin()+i);
             ChmEffects::ReportUnit(*u,Revival);
             ++revived[u->getUnitType()];
@@ -241,24 +320,37 @@ namespace ChmUnits
         unit.setHasPromotion((PromotionTypes)GC.getInfoTypeForString("PROMOTION_LOGISTICS"),true);
     }
 
+    // The attack and damage amounts are identical at every draft round.
+    int GlassAttack(const CvUnit& attacker,bool ranged)
+    {
+        return ranged && isLandRanged(attacker) && attacker.isHasPromotion(promotion("PROMOTION_CHM_GLASS_CANNON")) ?
+            ChmEffects::Value(Glass,"AttackPercent",0) : 0;
+    }
+
+    int ThirdAttack(const CvUnit& attacker,const CvUnit* defender)
+    {
+        if(support || !military(defender) || !attacker.isHasPromotion(promotion("PROMOTION_CHM_THIRD_HIT"))) return 0;
+        const std::map<std::pair<int,int>,int>& attacks=state().attacks;
+        std::map<std::pair<int,int>,int>::const_iterator it=attacks.find(std::make_pair((int)attacker.getOwner(),attacker.GetID()));
+        return it!=attacks.end() && it->second==ChmEffects::Value(ThirdHit,"EveryNthAttack",0)-1 ?
+            ChmEffects::Value(ThirdHit,"AttackPercent",0) : 0;
+    }
+
     int AttackBonus(const CvUnit& attacker,const CvUnit* defender,bool ranged)
     {
-        int bonus=0;
-        const ChmEffects::Owned* glass=ranged && isLandRanged(attacker) ? marked(attacker,Glass) : NULL;
-        if(glass) bonus+=value(*glass,"AttackPercent");
-        const ChmEffects::Owned* third=!support && military(defender) ? marked(attacker,ThirdHit) : NULL;
-        if(third) {
-            const std::map<std::pair<int,int>,int>& attacks=state().attacks;
-            std::map<std::pair<int,int>,int>::const_iterator it=attacks.find(std::make_pair((int)attacker.getOwner(),attacker.GetID()));
-            if(it!=attacks.end() && it->second==value(*third,"EveryNthAttack")-1) bonus+=value(*third,"AttackPercent");
-        }
-        return bonus;
+        return GlassAttack(attacker,ranged)+ThirdAttack(attacker,defender);
+    }
+
+    int GlassIncoming(const CvUnit& unit)
+    {
+        return unit.isHasPromotion(promotion("PROMOTION_CHM_GLASS_CANNON")) ?
+            ChmEffects::Value(Glass,"DamageTakenPercent",0) : 0;
     }
 
     int IncomingDamage(const CvUnit* unit,int damage)
     {
-        const ChmEffects::Owned* glass=unit ? marked(*unit,Glass) : NULL;
-        return glass ? damage*(100+value(*glass,"DamageTakenPercent"))/100 : damage;
+        const int penalty=unit ? GlassIncoming(*unit) : 0;
+        return penalty ? damage*(100+penalty)/100 : damage;
     }
 
     void AfterAttack(int player,int id,bool targetedMilitary,bool melee)
@@ -266,14 +358,17 @@ namespace ChmUnits
         if(support || player<0 || id<0) return;
         CvUnit* attacker=GET_PLAYER((PlayerTypes)player).getUnit(id);
         if(!military(attacker)) return;
-        const ChmEffects::Owned* third=targetedMilitary ? marked(*attacker,ThirdHit) : NULL;
-        if(third) {
+        if(targetedMilitary && attacker->isHasPromotion(promotion("PROMOTION_CHM_THIRD_HIT"))) {
             int& tally=state().attacks[std::make_pair(player,id)];
-            tally=(tally+1)%value(*third,"EveryNthAttack");
+            tally=(tally+1)%ChmEffects::Value(ThirdHit,"EveryNthAttack",0);
         }
-        ChmEffects::Owned* sword=owned(player,Sword);
-        if(melee && sword && used(*sword,id) && sword->target!=GC.getGame().getElapsedGameTurns()) {
-            sword->target=GC.getGame().getElapsedGameTurns();attacker->changeDamage(-value(*sword,"HitPoints"));
+        if(melee && attacker->isHasPromotion(promotion("PROMOTION_CHM_DRAW_SWORD"))) {
+            int index;
+            ChmEffects::Owned* sword=FindTrackedUnit(Sword,player,id,index);
+            if(sword && sword->usedTargets[index+2]!=GC.getGame().getElapsedGameTurns()) {
+                sword->usedTargets[index+2]=GC.getGame().getElapsedGameTurns();
+                attacker->changeDamage(-value(*sword,"HitPoints"));
+            }
         }
     }
 
@@ -351,7 +446,7 @@ namespace ChmUnits
         if(item.card==Experience) return option==0;
         if(u->getDomainType()!=DOMAIN_LAND) return false;
         switch(item.card) {
-        case ThirdHit: return !used(item,target);
+        case ThirdHit: return !u->isHasPromotion(promotion("PROMOTION_CHM_THIRD_HIT"));
         case Sword: return u->getUnitInfo().GetUnitCombatType()==GC.getInfoTypeForString("UNITCOMBAT_ARCHER") &&
                     !u->plot()->isWater() && !u->plot()->isMountain() && !u->isCargo() && Infantry(player)!=NO_UNIT;
         case Copy: return !used(item,u->getUnitInfo().GetUnitClassType()) && copyAllowed(player,*u);
@@ -371,7 +466,7 @@ namespace ChmUnits
         CvUnit* u=player.getUnit(target);
         switch(item.card) {
         case ThirdHit:
-            item.usedTargets.push_back(target);
+            u->setHasPromotion(promotion("PROMOTION_CHM_THIRD_HIT"),true);
             break;
         case Sword: {
             const int type=Infantry(player);
@@ -381,7 +476,9 @@ namespace ChmUnits
             melee->setExperience(u->getExperience());melee->testPromotionReady();melee->setDamage(u->getDamage(),NO_PLAYER,0.0f,NULL,true);
             melee->setMoves(std::max(0,melee->maxMoves()-spent));melee->CopyChmAttackCount(*u);
             ChmConcept::Upgrade(*u,*melee);
-            u->kill(false);item.usedTargets.push_back(melee->GetID());
+            u->kill(false);
+            melee->setHasPromotion(promotion("PROMOTION_CHM_DRAW_SWORD"),true);
+            TrackUnit(item,*melee,-1);
             ChmEffects::ReportUnit(*melee,item.card);
             ChmEffects::ReportReward(player,item.card,ChmEffects::RewardUnit,1,melee->getUnitType());
             break;
@@ -422,18 +519,14 @@ namespace ChmUnits
         return true;
     }
 
-    void OnUpgrade(const CvUnit& before,const CvUnit& after)
+    void OnUpgrade(const CvUnit& before,CvUnit& after)
     {
+        transferProgress(before.getOwner(),before.GetID(),after);
         if(before.getOwner()!=after.getOwner()) return;
-        ChmEconomy::OnUpgrade(before,after);
-        const int tracked[]={Kitchen,ThirdHit,Glass,Double,Sword};
+        const int tracked[]={Kitchen,Double};
         for(unsigned i=0;i<sizeof(tracked)/sizeof(tracked[0]);++i) {
             ChmEffects::Owned* item=owned(before.getOwner(),tracked[i]);
             if(item) std::replace(item->usedTargets.begin(),item->usedTargets.end(),before.GetID(),after.GetID());
         }
-        std::map<std::pair<int,int>,int>& attacks=state().attacks;
-        std::pair<int,int> key=std::make_pair((int)before.getOwner(),before.GetID());
-        std::map<std::pair<int,int>,int>::iterator it=attacks.find(key);
-        if(it!=attacks.end()){const int n=it->second;attacks.erase(it);attacks[std::make_pair((int)after.getOwner(),after.GetID())]=n;}
     }
 }

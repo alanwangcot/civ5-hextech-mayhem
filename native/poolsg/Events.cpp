@@ -21,16 +21,19 @@ namespace ChmPoolSG
         if(!isMilitary(*u))return;
         Owned* s=held(id,Collection);if(s && first(*s,u->getUnitClassType()))p.changeJONSCulture(amount(10));
         // P139: every military unit trained after the pick may take one free promotion.
-        s=held(id,FirstPromote);if(s){s->usedTargets.push_back(u->GetID());u->testPromotionReady();}
+        if(Has(id,FirstPromote)){
+            u->setHasPromotion((PromotionTypes)type("PROMOTION_CHM_FRONT_DESK"),true);
+            u->testPromotionReady();
+        }
         if(!landArmy(*u))return;
         s=held(id,Medic);if(s && s->charges && c.isCapital()){--s->charges;u->setHasPromotion((PromotionTypes)type("PROMOTION_MEDIC"),true);u->changeExperience(10);}
         CvUnit* g=c.GetGarrisonedUnit();if(g && g!=u && Has(id,Mentor)){u->changeExperience(6);g->changeExperience(2);}
     }
     bool FreePromotion(CvUnit& u,bool consume) {
-        Owned* s=held(u.getOwner(),FirstPromote);if(!s)return false;
-        std::vector<int>::iterator it=std::find(s->usedTargets.begin(),s->usedTargets.end(),u.GetID());
-        if(it==s->usedTargets.end())return false;
-        if(consume)s->usedTargets.erase(it);return true;
+        const PromotionTypes mark=(PromotionTypes)type("PROMOTION_CHM_FRONT_DESK");
+        if(!u.isHasPromotion(mark))return false;
+        if(consume)u.setHasPromotion(mark,false);
+        return true;
     }
     void Promotion(CvUnit& u,bool heal) {
         CvPlayer& p=GET_PLAYER(u.getOwner());

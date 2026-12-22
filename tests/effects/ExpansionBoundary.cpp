@@ -29,7 +29,7 @@ void ChmAtlantis::Refresh(CvPlayer&) {}
 
 namespace ChmSilverGold {
     int PalaceYield(const CvCity&,int) {return 0;}
-    bool FreePromotion(const CvUnit&,bool) {return false;}
+    bool FreePromotion(CvUnit&,bool) {return false;}
     int PlotYield(const CvPlot&,int,int,int,int) { return 0; }
     bool Implemented(int) { return false; }
     int ForestSight(const CvUnit&) {return 0;}

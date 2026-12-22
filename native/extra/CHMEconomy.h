@@ -17,7 +17,6 @@ namespace ChmEconomy {
     int GoldQuote(CvPlayer& player,const ChmEffects::Owned& item,int target,int option);
     void OnKill(CvUnit& winner,CvUnit& loser);
     bool FreePromotion(const CvUnit& unit,bool spend);
-    void OnUpgrade(const CvUnit& oldUnit,const CvUnit& newUnit);
     int ExtraRoutes(int owner);
     void RestoreStrandedCaravans(CvPlayer& player);
     int PalaceYield(const CvCity& city, int yield);

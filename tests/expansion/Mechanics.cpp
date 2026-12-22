@@ -9,6 +9,7 @@
 namespace ChmEffects { int SpeedAmount(int quick) {return quick;} }
 typedef int FeatureTypes;
 typedef int ResourceTypes;
+typedef int PromotionTypes;
 typedef int PlayerTypes;
 enum { DOMAIN_SEA=1, NO_OWNER=-1,NO_PLAYER=-1,NO_TEAM=-1,NO_FEATURE=-1,NO_RESOURCE=-1,NO_IMPROVEMENT=-1,NO_ROUTE=-1,NO_TERRAIN=-1,
        MAX_MAJOR_CIVS=8,NUM_DIRECTION_TYPES=6,DOMAIN_LAND=0,RELIGION_PANTHEON=0,YIELD_FOOD=0,YIELD_GOLD,YIELD_PRODUCTION,YIELD_CULTURE,YIELD_FAITH,YIELD_SCIENCE };
@@ -85,6 +86,9 @@ struct CvUnit {
     CvPlot* plot()const{return location;}bool isDelayedDeath()const{return dead;}
     const Entry& getUnitInfo()const{return info;}
     int getUnitType()const{return 1;}void testPromotionReady(){}
+    std::set<int> promotions;
+    bool isHasPromotion(int id)const{return promotions.count(id)>0;}
+    void setHasPromotion(int id,bool on){if(on)promotions.insert(id);else promotions.erase(id);}
     CvUnit* GetReligionData(){return this;}void SetReligion(int){}void SetReligiousStrength(int){}void SetSpreadsLeft(int){}
 };
 struct CvGameTrade {
@@ -176,7 +180,9 @@ int main() {
     assert(guard.charges && ChmEffects::arrivals==std::vector<int>{1});
     berths=2;militaryGrant(p,guard);
     assert(!guard.charges && launched==2 && ChmEffects::arrivals==std::vector<int>({1,1}));
-    assert(FreePromotion(triremes[1],false));triremes[1].owner=1;assert(!FreePromotion(triremes[1],false));
+    assert(FreePromotion(triremes[1],false));
+    triremes[1].owner=1;triremes[1].id=17;
+    assert(FreePromotion(triremes[1],true) && !FreePromotion(triremes[1],false));
     const int musket=type("UNIT_MUSKETMAN"),musketeer=type("UNIT_FRENCH_MUSKETEER");
     assert(ReplaceUnit(p,musket)==musket);pick(0,America);
     assert(ReplaceUnit(p,musket)==type("UNIT_AMERICAN_MINUTEMAN") && ReplaceUnit(p,musketeer)==musketeer);

@@ -88,8 +88,6 @@ namespace ChmPoolSG
         if(s.card==PalaceScientist){BuildingTypes b=(BuildingTypes)type("BUILDING_CHM_PALACE_SCIENCE");
             for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it))if(c->GetCityBuildings()->GetNumFreeBuilding(b))c->GetCityBuildings()->SetNumFreeBuilding(b,0);}
         if(s.card==Swap){std::vector<int> old=s.usedTargets;s.usedTargets.clear();for(size_t i=0;i<old.size();++i)GC.getMap().plotByIndexUnchecked(old[i])->updateYield();}
-        if(s.card==FirstPromote){std::vector<int> old=s.usedTargets;s.usedTargets.clear();for(size_t i=0;i<old.size();++i){
-            CvUnit* u=p.getUnit(old[i]);if(u)u->testPromotionReady();}}
     }
     bool strategic(const CvPlayer& p) {
         for(int i=0;i<GC.getNumResourceInfos();++i) if(GC.getResourceInfo((ResourceTypes)i)->getResourceUsage()==RESOURCEUSAGE_STRATEGIC &&

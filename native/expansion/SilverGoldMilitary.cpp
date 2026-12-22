@@ -36,14 +36,14 @@ namespace ChmSilverGold {
         case CoastGuard: {
             // Two Triremes, each with one free promotion of the player's choice.
             const int trireme=ChmEffects::CivilizationUnit(p,"UNITCLASS_TRIREME");
-            // Spending the first promotion removes that ship from usedTargets.
-            // Track actual arrivals separately while a crowded harbor waits.
+            // Track arrivals independently of the ship's unspent promotion.
             const int before=c.aux;
             while(c.aux<2) {
                 CvUnit* u=deploy(p,c.card,trireme,firstCity(p,true));
                 if(!u) break;
                 ++c.aux;
-                c.usedTargets.push_back(u->GetID());u->testPromotionReady();
+                u->setHasPromotion((PromotionTypes)type("PROMOTION_CHM_COAST_GUARD"),true);
+                u->testPromotionReady();
             }
             if(c.aux>before) ChmEffects::ReportReward(p,c.card,ChmEffects::RewardUnit,c.aux-before,trireme);
             if(c.aux<2) return;
@@ -76,11 +76,10 @@ namespace ChmSilverGold {
         }
         c.charges=0;
     }
-    bool FreePromotion(const CvUnit& u,bool spend) {
-        Owned* c=held(u.getOwner(),CoastGuard);if(!c) return false;
-        std::vector<int>::iterator it=std::find(c->usedTargets.begin(),c->usedTargets.end(),u.GetID());
-        if(it==c->usedTargets.end()) return false;
-        if(spend) c->usedTargets.erase(it);
+    bool FreePromotion(CvUnit& u,bool spend) {
+        const PromotionTypes mark=(PromotionTypes)type("PROMOTION_CHM_COAST_GUARD");
+        if(!u.isHasPromotion(mark)) return false;
+        if(spend) u.setHasPromotion(mark,false);
         return true;
     }
     // G34 trains Minutemen in place of the ordinary Musketman. A civilization's own Musketman replacement stays.

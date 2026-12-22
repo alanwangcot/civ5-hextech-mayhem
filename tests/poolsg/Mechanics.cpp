@@ -131,7 +131,7 @@ int type(const char* t){
     static const std::map<std::string,int> chop={{"FEATURE_FOREST",FOREST},{"FEATURE_FALLOUT",150},{"FEATURE_JUNGLE",JUNGLE},{"FEATURE_MARSH",MARSH},
         {"BUILD_REMOVE_FOREST",REMOVE_FOREST},{"BUILD_CHM_REMOVE_RESOURCE",REMOVE_RESOURCE},
         {"RESOURCE_SHEEP",SHEEP},{"RESOURCE_WHEAT",WHEAT},{"RESOURCE_BANANA",BANANA},{"UNIT_CHM_FOX_APOSTLE",FOX_APOSTLE},
-        {"UNITCLASS_SCIENTIST",40},{"UNITCLASS_ENGINEER",41},{"UNITCLASS_MERCHANT",42},
+        {"UNITCLASS_SCIENTIST",40},{"UNITCLASS_ENGINEER",41},{"UNITCLASS_MERCHANT",42},{"PROMOTION_CHM_FRONT_DESK",43},
         {"SPECIALIST_SCIENTIST",50},{"SPECIALIST_ENGINEER",51},{"SPECIALIST_MERCHANT",52}};
     auto it=chop.find(t);return it!=chop.end()?it->second:std::string(t)=="UNITCOMBAT_SIEGE"?9:7;
 }
@@ -309,6 +309,12 @@ void silverCulture() {
     veteran.unitClass=41;recruit.unitClass=42;
     Trained(city,&veteran);Trained(city,&veteran);Trained(city,&recruit);
     assert(p.culture==30);
+    cards[{0,FirstPromote}];
+    assert(!FreePromotion(veteran,false));
+    Trained(city,&recruit);assert(FreePromotion(recruit,false));
+    recruit.owner=1;recruit.id=21;
+    assert(FreePromotion(recruit,true) && !FreePromotion(recruit,false));
+    recruit.owner=0;assert(!FreePromotion(recruit,false));
     assert(grant(News)==10);
     p.cities={&city};city.capital=true;
     // S108 requires a capital Monument. S101 counts distinct exported luxuries.

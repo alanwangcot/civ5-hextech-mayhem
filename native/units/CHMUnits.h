@@ -54,7 +54,13 @@ namespace ChmUnits
     bool LandInfantry(const CvUnit& unit);
     int ExtraHealing(const CvUnit& unit);
     void OnBattleKill(CvUnit* winner, CvUnit* loser);
-    void OnUpgrade(const CvUnit& oldUnit, const CvUnit& newUnit);
+    void RestorePromotions();
+    void TrackUnit(ChmEffects::Owned& source,const CvUnit& unit,int progress);
+    ChmEffects::Owned* FindTrackedUnit(int card,int player,int id,int& index);
+    void OnUpgrade(const CvUnit& oldUnit, CvUnit& newUnit);
+    int GlassAttack(const CvUnit& unit,bool ranged);
+    int GlassIncoming(const CvUnit& unit);
+    int ThirdAttack(const CvUnit& attacker,const CvUnit* defender);
     int AttackBonus(const CvUnit& attacker,const CvUnit* defender,bool ranged);
     int IncomingDamage(const CvUnit* unit,int damage);
     void CombatDeath(const CvUnit& unit);

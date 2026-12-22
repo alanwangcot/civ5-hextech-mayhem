@@ -84,7 +84,6 @@ void Trained(CvUnit* unit) {
     ChmUnits::OnTrained(*unit);
     Owned* glass=owned(unit->getOwner(),54);
     if(glass && glass->charges>0 && unit->getUnitInfo().GetRangedCombat()>0 && unit->getUnitInfo().GetNukeDamageLevel()<0) {
-        glass->usedTargets.push_back(unit->GetID());
         --glass->charges;
         unit->setHasPromotion((PromotionTypes)GC.getInfoTypeForString("PROMOTION_CHM_GLASS_CANNON"),true);
     }
@@ -130,7 +129,7 @@ void ResolveHunters(CvPlayer& player) {
             }
             if(card==79) {
                 recruit->setHasPromotion((PromotionTypes)GC.getInfoTypeForString("PROMOTION_CHM_HUNTER"),true);
-                item->usedTargets.push_back(recruit->GetID());
+                ChmUnits::TrackUnit(*item,*recruit,0);
             }
             --item->aux;
         }
@@ -145,32 +144,21 @@ void OnKill(CvUnit& winner,CvUnit& loser) {
         if(!strength) strength=loser.getUnitInfo().GetRangedCombat();
         GET_PLAYER(winner.getOwner()).GetTreasury()->ChangeGold(strength*value(*bounty,"GoldPercent")/100);
     }
-    if(!loser.isBarbarian()) return;
-    Owned* item=owned(winner.getOwner(),79);
-    if(!item || item->charges<=0 ||
-       std::find(item->usedTargets.begin(),item->usedTargets.end(),winner.GetID())==item->usedTargets.end()) return;
+    if(!loser.isBarbarian() || !winner.isHasPromotion((PromotionTypes)GC.getInfoTypeForString("PROMOTION_CHM_HUNTER"))) return;
+    int index;
+    Owned* item=ChmUnits::FindTrackedUnit(79,winner.getOwner(),winner.GetID(),index);
+    if(!item || item->charges<=0) return;
     --item->charges;
-    ++item->cityCredits[winner.GetID()];
+    ++item->usedTargets[index+2];
     winner.testPromotionReady();
 }
 bool FreePromotion(const CvUnit& unit,bool spend) {
-    Owned* item=owned(unit.getOwner(),79);
-    if(!item) return false;
-    std::map<int,int>::iterator credit=item->cityCredits.find(unit.GetID());
-    if(credit==item->cityCredits.end()) return false;
-    if(spend && --credit->second==0) item->cityCredits.erase(credit);
+    if(!unit.isHasPromotion((PromotionTypes)GC.getInfoTypeForString("PROMOTION_CHM_HUNTER"))) return false;
+    int index;
+    Owned* item=ChmUnits::FindTrackedUnit(79,unit.getOwner(),unit.GetID(),index);
+    if(!item || !item->usedTargets[index+2]) return false;
+    if(spend) --item->usedTargets[index+2];
     return true;
-}
-void OnUpgrade(const CvUnit& before,const CvUnit& after) {
-    if(before.getOwner()!=after.getOwner()) return;
-    Owned* item=owned(before.getOwner(),79);
-    if(!item) return;
-    std::replace(item->usedTargets.begin(),item->usedTargets.end(),before.GetID(),after.GetID());
-    std::map<int,int>::iterator credit=item->cityCredits.find(before.GetID());
-    if(credit!=item->cityCredits.end()) {
-        item->cityCredits[after.GetID()]=credit->second;
-        item->cityCredits.erase(credit);
-    }
 }
 void BarbarianKilled(int owner) {
     // Rules 9 and older did not store which unit G19 granted. Honor the

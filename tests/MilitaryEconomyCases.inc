@@ -541,7 +541,86 @@ static void nuclear() {
 #include "UnitHookProbe.h"
 #endif
 
+static void giftedUnitPromotions() {
+    reset();
+    CvPlayer& p=players[0];CvPlayer& q=players[1];
+    const int infantry=stockArmy(p),archer=type("UNITCLASS_ARCHER");
+    q.civ=p.civ;
+    for(int i=20;i<32;++i) GC.map.plots[i].owner=q.id;
+    found(p,1,4);found(q,1,26);
+    auto gift=[](CvUnit& old,CvPlayer& recipient) {
+        CvUnit* unit=recipient.initUnit(old.type,old.getX(),0,0,0,true);
+        unit->convert(&old,false);
+        ChmUnits::OnUpgrade(old,*unit);
+        old.kill(false);
+        return unit;
+    };
+    // The same numerical unit ID on the other team is unrelated.
+    CvUnit* original=p.initUnit(archer,7,0,0,0,true);
+    CvUnit* other=q.initUnit(archer,21,0,0,0,true);
+    assert(original->id==other->id);
+    pick(p,54,1);ChmEconomy::Trained(original);
+    pick(p,28,1);assert(Use(p,28,original->id,0));
+    ChmUnits::AfterAttack(p.id,original->id,true,false);
+    ChmUnits::AfterAttack(p.id,original->id,true,false);
+    CvUnit* gifted=gift(*original,q);
+    reload();ChmUnits::RestorePromotions();
+    assert(!ChmUnits::GlassAttack(*other,true) && !ChmUnits::GlassIncoming(*other));
+    assert(ChmUnits::GlassAttack(*gifted,true)==100 && !ChmUnits::GlassAttack(*gifted,false));
+    assert(ChmUnits::GlassIncoming(*gifted)==50 && ChmUnits::IncomingDamage(gifted,40)==60);
+    assert(ChmUnits::ThirdAttack(*gifted,other)==25 && ChmUnits::AttackBonus(*gifted,other,true)==125);
+    pick(q,28,1);assert(!Use(q,28,gifted->id,0));
+    ChmUnits::AfterAttack(q.id,gifted->id,true,false);
+    assert(!ChmUnits::ThirdAttack(*gifted,other));
+    CvUnit* returned=gift(*gifted,p);
+    assert(ChmUnits::AttackBonus(*returned,other,true)==100);
+
+    // A gift cannot refresh the once-per-turn healing or spend the recipient's own card.
+    pick(p,40,1);assert(Use(p,40,p.nextID-1,0));
+    CvUnit* sword=p.getUnit(p.nextID-1);sword->dmg=60;
+    ChmUnits::AfterAttack(p.id,sword->id,true,true);
+    sword=gift(*sword,q);
+    pick(q,40,1);assert(Use(q,40,q.nextID-1,0));
+    CvUnit* ownSword=q.getUnit(q.nextID-1);ownSword->dmg=60;
+    ChmUnits::AfterAttack(q.id,sword->id,true,true);
+    ChmUnits::AfterAttack(q.id,ownSword->id,true,true);
+    assert(sword->dmg==50 && ownSword->dmg==50);
+    ++GC.game.turn;
+    ChmUnits::AfterAttack(q.id,sword->id,true,true);
+    assert(sword->dmg==40);
+
+    // P19's unspent picks travel with the killer. The original pair still shares three kills.
+    pick(p,79,1);pick(q,79,1);
+    CvUnit* hunter=p.getUnit(p.nextID-1);CvUnit* partner=p.getUnit(p.nextID-2);
+    assert(hunter->isHasPromotion(type("PROMOTION_CHM_HUNTER")) && partner->isHasPromotion(type("PROMOTION_CHM_HUNTER")));
+    CvUnit* barb=players[2].initUnit(infantry,16,0,0,0,true);barb->barbarian=true;
+    ChmEconomy::OnKill(*hunter,*barb);
+    hunter=gift(*hunter,q);
+    reload();ChmUnits::RestorePromotions();
+    assert(ChmEconomy::FreePromotion(*hunter,true) && !ChmEconomy::FreePromotion(*hunter,false));
+    ChmEconomy::OnKill(*hunter,*barb);ChmEconomy::OnKill(*partner,*barb);ChmEconomy::OnKill(*hunter,*barb);
+    assert(Remaining(p,79)==0 && Remaining(q,79)==3);
+    assert(ChmEconomy::FreePromotion(*partner,true) && ChmEconomy::FreePromotion(*hunter,true));
+    assert(!ChmEconomy::FreePromotion(*hunter,false));
+
+    // Old saves recorded source-owner IDs. Restoring twice must not recreate spent choices.
+    reset();stockArmy(p);
+    CvUnit* veteran=p.initUnit(infantry,7,0,0,0,true);
+    legacyReward(28,0).usedTargets.push_back(veteran->id);
+    legacyReward(108,0).usedTargets.push_back(veteran->id);
+    legacyReward(503,0).usedTargets.push_back(veteran->id);
+    Owned& hunters=legacyReward(79,1);hunters.usedTargets.push_back(veteran->id);hunters.cityCredits[veteran->id]=2;
+    reload();ChmUnits::RestorePromotions();
+    assert(veteran->isHasPromotion(type("PROMOTION_CHM_THIRD_HIT")) && veteran->isHasPromotion(type("PROMOTION_CHM_COAST_GUARD")));
+    assert(veteran->isHasPromotion(type("PROMOTION_CHM_FRONT_DESK")) && ChmEconomy::FreePromotion(*veteran,true));
+    veteran->setHasPromotion(type("PROMOTION_CHM_FRONT_DESK"),false);
+    reload();ChmUnits::RestorePromotions();
+    assert(!veteran->isHasPromotion(type("PROMOTION_CHM_FRONT_DESK")));
+    assert(ChmEconomy::FreePromotion(*veteran,true) && !ChmEconomy::FreePromotion(*veteran,false));
+}
+
 static void unitUpgradeAndAttackCases() {
+    giftedUnitPromotions();
     reset();
     CvPlayer &p = players[0];
     int infantry = stockArmy(p), archer = type("UNITCLASS_ARCHER");
@@ -553,6 +632,7 @@ static void unitUpgradeAndAttackCases() {
     ChmUnits::AfterAttack(p.id, scout->id, true, true);
     ChmUnits::AfterAttack(p.id, scout->id, true, true);
     CvUnit *upgraded = p.initUnit(infantry, 4, 0, 0, 0, true);
+    upgraded->convert(scout,true); // The SDK copies persistent promotions before moving the counter.
     ChmUnits::OnUpgrade(*scout, *upgraded);
     reload();
     assert(!ChmUnits::AttackBonus(*scout, foe, false));

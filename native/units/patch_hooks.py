@@ -22,8 +22,9 @@ def apply(edit):
     edit("CvUnit.cpp",anchor,"changeDamage(-(healRate(plot()) / (hasMoved() && !isAlwaysHeal() && ChmPoolSG::CanHealMoved(*this) ? 2 : 1) + ChmUnits::ExtraHealing(*this)));")
     anchor = "void CvUnitCombat::ApplyPostCombatTraitEffects(CvUnit* pkWinner, CvUnit* pkLoser)\n{"
     edit("CvUnitCombat.cpp",anchor,anchor+"\n\tChmUnits::OnBattleKill(pkWinner,pkLoser);")
-    anchor = "void CvUnit::convert(CvUnit* pUnit, bool bIsUpgrade)\n{"
-    edit("CvUnit.cpp",anchor,anchor+"\n\tif (bIsUpgrade) ChmUnits::OnUpgrade(*pUnit,*this);")
+    # Both upgrades and gifts copy persistent promotions before retiring the source unit.
+    edit.within("CvUnit.cpp","void CvUnit::convert(CvUnit* pUnit, bool bIsUpgrade)",
+                "pUnit->kill(true);","ChmUnits::OnUpgrade(*pUnit,*this);\n\tpUnit->kill(true);")
     anchor = "void setMadeAttack(bool bNewValue);"
     edit("CvUnit.h",anchor,anchor+"\n    void CopyChmAttackCount(const CvUnit& other) { m_iAttacksMade=other.m_iAttacksMade; }")
     anchor="iCombat = GetBaseCombatStrength(bIsEmbarkedAttackingLand) * (iModifier + 100);"
