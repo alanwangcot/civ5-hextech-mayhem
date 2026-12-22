@@ -53,36 +53,70 @@ namespace ChmPrismatic
         for(int i=0;i<3;++i) if(city.GetCityBuildings()->GetNumBuilding((BuildingTypes)type(names[i]))) return true;
         return false;
     }
+    enum ResourcePass { SeaPearls, Wheat, OtherFood };
+    struct Food {const char* resource;const char* improvement;};
+    static std::vector<Food> foodChoices(const CvPlot& tile) {
+        static const Food alternatives[]={
+            {"RESOURCE_BANANA","IMPROVEMENT_PLANTATION"},
+            {"RESOURCE_BISON","IMPROVEMENT_CAMP"},
+            {"RESOURCE_COW","IMPROVEMENT_PASTURE"}
+        };
+        std::vector<Food> choices;
+        for(int i=0;i<3;++i)
+            if(tile.canHaveResource((ResourceTypes)type(alternatives[i].resource))) choices.push_back(alternatives[i]);
+        return choices;
+    }
     // Open tiles within 3 of the city held by owner: its player, or NO_PLAYER for unclaimed tiles.
-    static void resourceSites(const CvCity& city,bool wheat,int owner,std::set<int>& out) {
-        ResourceTypes r=(ResourceTypes)type(wheat ? "RESOURCE_WHEAT" : "RESOURCE_PEARLS");
+    static void resourceSites(const CvCity& city,ResourcePass pass,int owner,std::set<int>& out) {
+        ResourceTypes r=(ResourceTypes)type(pass==SeaPearls ? "RESOURCE_PEARLS" : "RESOURCE_WHEAT");
         for(int dx=-3;dx<=3;++dx) for(int dy=-3;dy<=3;++dy) {
             CvPlot* tile=plotXYWithRangeCheck(city.getX(),city.getY(),dx,dy,3);
             if(!tile || tile->getOwner()!=owner || tile->isCity() || tile->isImpassable() ||
                tile->getImprovementType()!=NO_IMPROVEMENT || tile->getResourceType()!=NO_RESOURCE ||
-               tile->isWater()==wheat || tile->IsNaturalWonder() || tile->getNumUnits() || !tile->canHaveResource(r)) continue;
+               tile->isWater()!=(pass==SeaPearls) || tile->IsNaturalWonder() || tile->getNumUnits()) continue;
             if(tile->getFeatureType()!=NO_FEATURE && GC.getFeatureInfo(tile->getFeatureType())->isNoImprovement()) continue;
+            if(pass==OtherFood ? foodChoices(*tile).empty() : !tile->canHaveResource(r)) continue;
             bool inProgress=false;
             for(int i=0;i<GC.getNumBuildInfos();++i)
                 if(tile->getBuildProgress((BuildTypes)i)>0) {inProgress=true;break;}
             if(!inProgress) out.insert(tile->GetPlotIndex());
         }
     }
-    static void scatter(CvPlayer& p,bool wheat) {
-        CvCity* cap=p.getCapitalCity();
-        int left=wheat ? 3 : 4;
-        // P35 places the rest on unclaimed tiles near coastal cities once the player's own tiles run out.
-        for(int pass=0;pass<(wheat ? 1 : 2) && left>0;++pass) {
+    static bool breadAvailable(const CvPlayer& p) {
+        const CvCity* cap=p.getCapitalCity();
+        if(!cap) return true;
+        std::set<int> sites;
+        resourceSites(*cap,Wheat,p.GetID(),sites);
+        if(sites.empty()) resourceSites(*cap,OtherFood,p.GetID(),sites);
+        return !sites.empty();
+    }
+    static void scatter(CvPlayer& p,bool bread) {
+        int left=bread ? 3 : 4;
+        // P35 expands to unclaimed water. P39 changes resources but stays inside our borders.
+        for(int pass=0;pass<2 && left>0;++pass) {
             std::set<int> tiles;
-            int iter;
-            for(CvCity* c=p.firstCity(&iter);c;c=p.nextCity(&iter))
-                if(wheat ? c==cap : coast(*c)) resourceSites(*c,wheat,pass ? NO_PLAYER : p.GetID(),tiles);
+            if(bread) resourceSites(*p.getCapitalCity(),pass ? OtherFood : Wheat,p.GetID(),tiles);
+            else {
+                int iter;
+                for(CvCity* c=p.firstCity(&iter);c;c=p.nextCity(&iter))
+                    if(coast(*c)) resourceSites(*c,SeaPearls,pass ? NO_PLAYER : p.GetID(),tiles);
+            }
             std::vector<int> pool(tiles.begin(),tiles.end());
             for(;left>0 && !pool.empty();--left) {
                 int pos=ChmEffects::Random(p.GetID(),(int)pool.size(),"CHM improved resource");
                 CvPlot* tile=GC.getMap().plotByIndexUnchecked(pool[pos]);
-                tile->setResourceType((ResourceTypes)type(wheat ? "RESOURCE_WHEAT" : "RESOURCE_PEARLS"),1);
-                tile->setImprovementType((ImprovementTypes)type(wheat ? "IMPROVEMENT_FARM" : "IMPROVEMENT_FISHING_BOATS"),p.GetID());
+                const char* resource=bread ? "RESOURCE_WHEAT" : "RESOURCE_PEARLS";
+                const char* improvement=bread ? "IMPROVEMENT_FARM" : "IMPROVEMENT_FISHING_BOATS";
+                if(bread && pass) {
+                    const std::vector<Food> choices=foodChoices(*tile);
+                    // Cattle and Bison share Grassland. Give both a chance on the selected tile.
+                    const Food& food=choices[choices.size()==1 ? 0 : ChmEffects::Random(p.GetID(),(int)choices.size(),"CHM Breadbasket")];
+                    resource=food.resource;
+                    improvement=food.improvement;
+                }
+                tile->setResourceType((ResourceTypes)type(resource),1);
+                if(bread && pass && tile->getFeatureType()==type("FEATURE_JUNGLE")) tile->setFeatureType(NO_FEATURE);
+                tile->setImprovementType((ImprovementTypes)type(improvement),p.GetID());
                 pool[pos]=pool.back();pool.pop_back();
             }
         }
@@ -102,10 +136,7 @@ namespace ChmPrismatic
                 religions->CanCreatePantheon(p.GetID(),false)==CvGameReligions::FOUNDING_OK &&
                 religions->GetAvailablePantheonBeliefs().size()>=2u;
         }
-        case Bread: {
-            if(!p.getCapitalCity()) return true;
-            std::set<int> sites;resourceSites(*p.getCapitalCity(),true,p.GetID(),sites);return !sites.empty();
-        }
+        case Bread: return breadAvailable(p);
         case Review:
             if(GC.getGame().isOption(GAMEOPTION_NO_SCIENCE)) return false;
             for(i=0;i<MAX_MAJOR_CIVS;++i) {
@@ -126,7 +157,7 @@ namespace ChmPrismatic
                 if(card==Grid) { if(power(*c)) return true;continue; }
                 if(!coast(*c)) continue;
                 if(card==Pearls) {
-                    std::set<int> sites;resourceSites(*c,false,p.GetID(),sites);resourceSites(*c,false,NO_PLAYER,sites);
+                    std::set<int> sites;resourceSites(*c,SeaPearls,p.GetID(),sites);resourceSites(*c,SeaPearls,NO_PLAYER,sites);
                     if(!sites.empty()) return true;
                 }
                 else if(card==Ice) {

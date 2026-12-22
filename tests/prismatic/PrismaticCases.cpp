@@ -13,8 +13,8 @@ using ChmEffects::Owned;
 typedef int BuildingClassTypes,BuildingTypes,PlayerTypes,BeliefTypes,ReligionTypes;
 const int RELIGION_PANTHEON=0,DOMAIN_LAND=0,DOMAIN_SEA=1,MAX_MAJOR_CIVS=2,MAX_CIV_PLAYERS=3,NUM_DIRECTION_TYPES=6,NO_ROUTE=-1;
 const int YIELD_FOOD=0,YIELD_PRODUCTION=1,YIELD_GOLD=2,YIELD_SCIENCE=3,YIELD_CULTURE=4;
-typedef int DirectionTypes;
-const int NO_RESOURCE=-1;
+typedef int DirectionTypes,ResourceTypes,ImprovementTypes,BuildTypes,UnitTypes,PromotionTypes;
+const int NO_RESOURCE=-1,NO_FEATURE=-1,NO_IMPROVEMENT=-1,NO_PLAYER=-1;
 typedef unsigned int uint;
 struct CvPlot {
     int owner;
@@ -31,8 +31,26 @@ struct CvPlot {
     CvCity* getPlotCity() const {return city;}
     bool isMountain() const {return false;}
     bool isLake() const {return lake;}
-    int getFeatureType() const {return -1;}
+    int index=0,feature=NO_FEATURE,improvement=NO_IMPROVEMENT,units=0,progress=0;
+    std::set<int> allowed;
+    int GetPlotIndex() const {return index;}
+    int getFeatureType() const {return feature;}
+    int getImprovementType() const {return improvement;}
+    int getBuildProgress(int) const {return progress;}
+    int getNumUnits() const {return units;}
+    bool isCity() const {return city!=NULL;}
+    bool IsNaturalWonder() const {return false;}
+    bool isImpassable() const {return false;}
+    bool canHaveResource(int r) const {return allowed.count(r)>0;}
+    void setFeatureType(int f) {feature=f;}
+    void setResourceType(int r,int qty) {assert(resource==NO_RESOURCE && qty==1 && canHaveResource(r));resource=r;}
+    void setImprovementType(int i,int builder) {assert(improvement==NO_IMPROVEMENT && builder==0);improvement=i;}
 };
+static CvPlot plots[10];
+static CvPlot* plotXYWithRangeCheck(int x,int,int dx,int dy,int range) {
+    assert(range==3);
+    return !dy && x+dx>=0 && x+dx<10 ? &plots[x+dx] : NULL;
+}
 static CvPlot* neighbors[6]={NULL,NULL,NULL,NULL,NULL,NULL};
 static CvPlot* plotDirection(int,int,int d) {return neighbors[d];}
 struct CvUnit {
@@ -41,6 +59,7 @@ struct CvUnit {
     int getTeam() const {return owner;}
     int getDomainType() const {return domain;}
     int getUnitType() const {return unitType;}
+    void setHasPromotion(int,bool) {assert(false);}
     int getX() const {return x;}
     int getY() const {return 0;}
     int GetID() const {return id;}
@@ -49,6 +68,8 @@ struct Team {
     bool war=false,met=false;
     bool isAtWar(int) const {return war;}
     bool isHasMet(int) const {return met;}
+    void changeCanEmbarkCount(int) {assert(false);}
+    void changeEmbarkedAllWaterPassage(int) {assert(false);}
 };
 static Team teams[3];
 static Team& GET_TEAM(int id) {return teams[id];}
@@ -92,6 +113,7 @@ struct Religion {
 };
 typedef std::vector<Religion> ReligionList;
 struct CvCityConnections {
+    void Update() {}
     enum {HAS_WATER_ROUTE=2};
     struct RouteInfo {int m_cRouteState=0;};
     std::map<std::pair<int,int>,RouteInfo> routes;
@@ -141,6 +163,14 @@ struct CvPlayer {
         assert(ignoreHarbors);return connectedByRoad.count(target->GetID())!=0;
     }
     CvCity* nextCity(int* it) {return ++*it<(int)cities.size() ? cities[*it]:NULL;}
+    CvUnit* firstUnit(int*) {return NULL;}
+    CvUnit* nextUnit(int*) {return NULL;}
+    int getCivilizationType() const {return -1;}
+    int GetEmbarkationPromotion() const {return -1;}
+    void updateYield() {}
+    CvPlayer* GetTrade() {return this;}
+    void UpdateTradeConnectionValues() {}
+    void changeNumResourceTotal(int,int) {assert(false);}
     void UpdateReligion() {++refresh;}
 };
 static CvPlayer players[3]={{0},{1},{2}};
@@ -168,19 +198,41 @@ struct World {
     }
     int getARTIFACT_RESOURCE() const {return 23;}
     int getHIDDEN_ARTIFACT_RESOURCE() const {return 24;}
+    int getPROMOTION_OCEAN_IMPASSABLE() const {return -1;}
+    int getPROMOTION_OCEAN_IMPASSABLE_UNTIL_ASTRONOMY() const {return -1;}
+    World& getMap() {return *this;}
+    CvPlot* plotByIndexUnchecked(int i) {return &plots[i];}
+    World* getFeatureInfo(int) {return this;}
+    bool isNoImprovement() const {return false;}
+    int getNumBuildInfos() const {return 1;}
     int getInfoTypeForString(const std::string& key) {
         static const std::map<std::string,int> types={{"BUILDING_GREAT_WALL",10},{"BUILDING_HYDRO_PLANT",11},{"BUILDING_SOLAR_PLANT",12},
             {"BUILDING_NUCLEAR_PLANT",13},{"BUILDING_FORBIDDEN_PALACE",14},{"BUILDINGCLASS_FORBIDDEN_PALACE",15},{"FEATURE_OASIS",16},
             {"PROCESS_CHM_ENTERTAINMENT",17},{"UNIT_KOREAN_TURTLE_SHIP",18},{"BUILDING_CIRCUS",19},{"BUILDING_COLOSSEUM",20},{"IMPROVEMENT_FARM",21},
-            {"TERRAIN_DESERT",22},{"RESOURCE_SALT",25},{"RESOURCE_WHEAT",26},{"RESOURCE_OIL",27}};
+            {"TERRAIN_DESERT",22},{"RESOURCE_SALT",25},{"RESOURCE_WHEAT",26},{"RESOURCE_OIL",27},
+            {"RESOURCE_BANANA",28},{"RESOURCE_BISON",29},{"RESOURCE_COW",30},{"RESOURCE_PEARLS",31},
+            {"IMPROVEMENT_PLANTATION",32},{"IMPROVEMENT_CAMP",33},{"IMPROVEMENT_PASTURE",34},
+            {"IMPROVEMENT_FISHING_BOATS",35},{"FEATURE_JUNGLE",36},{"BUILDING_CARAVANSARY",37}};
         return types.at(key);
     }
     bool isBuildingClassMaxedOut(int id) const {assert(id==15);return palace;}
 } GC;
 int ChmEffects::SpeedAmount(int n) {return n;}
+static int roll=0,draws=0;
+int ChmEffects::Random(int who,int limit,const char*) {assert(who==0 && limit>0);++draws;return roll%limit;}
+// Neither Desert Caravan nor Breadbasket should queue or directly spawn a unit.
+void ChmEffects::QueueType(CvPlayer&,int,int,int) {assert(false);}
+void ChmEffects::QueueClass(CvPlayer&,const char*,const char*) {assert(false);}
+int ChmEffects::CivilizationUnit(CvPlayer&,const char*) {assert(false);return -1;}
+void ChmEffects::ReportReward(const CvPlayer&,int,RewardKind,int,int) {assert(false);}
 namespace ChmCities { void GrantProduction(CvCity& c,int n) {c.production+=n;} }
 void CvCity::CreateBuilding(int id) {assert(id==14 && !GC.palace);GC.palace=true;buildings.founded.insert(id);}
 namespace ChmPrismatic {
+static bool coast(const CvCity&) {return true;}
+static bool older(const CvCity& a,const CvCity& b) {return a.GetID()<b.GetID();}
+static bool tech(const CvPlayer&,const char*) {return false;}
+static bool spawnAt(CvPlayer&,int,CvCity&,UnitTypes,CvUnit*&) {assert(false);return false;}
+static void grantSiam(CvPlayer&,Owned&) {assert(false);}
 #include "PrismaticRules.inc"
 }
 #include "PantheonHook.inc"
@@ -192,8 +244,61 @@ static Religion inheritPantheon(int ePlayer,int eBelief,int eBelief1) {
 static Owned& give(int p,int card) {
     Owned& item=GC.items[std::make_pair(p,card)];item.player=p;item.card=card;item.target=-1;item.lastTurn=-1;return item;
 }
+static void improvedResources() {
+    using namespace ChmPrismatic;
+    CvPlayer p{0};CvCity cap{1,4},other{2,8};
+    assert(Caravan==158 && Bread==159 && breadAvailable(p));
+    Pick(p,give(0,Caravan));
+    Pick(p,give(0,Bread));
+    assert(held(0,Bread)->aux==1); // The capital can be founded after the pick.
+    cap.site.terrain=type("TERRAIN_DESERT");
+    p.cities={&cap,&other};
+    const int wheat=type("RESOURCE_WHEAT"),banana=type("RESOURCE_BANANA"),bison=type("RESOURCE_BISON"),cow=type("RESOURCE_COW");
+    auto reset=[&](){
+        for(int i=0;i<10;++i) {plots[i]=CvPlot{0};plots[i].index=i;}
+        plots[4].city=&cap;plots[8].city=&other;draws=0;roll=0;
+    };
+    reset();
+    for(int i:{1,2,3,5}) plots[i].allowed={wheat,bison};
+    plots[6].allowed={cow,bison};
+    assert(breadAvailable(p) && draws==0);
+    Refresh(p);Refresh(p);
+    const int inn=type("BUILDING_CARAVANSARY");
+    assert(cap.buildings.GetNumFreeBuilding(inn) && !other.buildings.GetNumFreeBuilding(inn));
+    assert(!held(0,Bread)->aux && draws==3);
+    int farms=0;
+    for(auto& tile:plots) if(tile.resource!=NO_RESOURCE) {
+        assert(tile.resource==wheat && tile.improvement==type("IMPROVEMENT_FARM"));++farms;
+    }
+    assert(farms==3);
+    for(int i=0;i<2;++i) {
+        reset();roll=i;
+        plots[1].allowed={bison,cow};plots[2].allowed={banana};plots[2].feature=type("FEATURE_JUNGLE");
+        plots[3].allowed={wheat,bison};
+        scatter(p,true);
+        assert(plots[3].resource==wheat && plots[3].improvement==type("IMPROVEMENT_FARM"));
+        assert(plots[2].resource==banana && plots[2].improvement==type("IMPROVEMENT_PLANTATION") && plots[2].feature==NO_FEATURE);
+        assert(plots[1].resource==(i?cow:bison) && plots[1].improvement==type(i?"IMPROVEMENT_PASTURE":"IMPROVEMENT_CAMP"));
+    }
+    reset();
+    for(auto& tile:plots) tile.allowed={cow,bison};
+    plots[1].owner=NO_PLAYER;plots[2].owner=1;plots[3].units=1;
+    plots[5].improvement=99;plots[6].resource=type("RESOURCE_OIL");plots[6].hiddenFrom=0;plots[7].progress=1;
+    assert(!breadAvailable(p)); // No eligible tile within three of the capital.
+    plots[7].progress=0;
+    assert(breadAvailable(p) && draws==0); // A fallback alone suffices.
+    scatter(p,true);
+    assert(plots[7].resource==bison && draws==2);
+    reset();
+    for(int i:{1,2,3,5,6}) {
+        plots[i].lake=true;plots[i].allowed={type("RESOURCE_PEARLS")};plots[i].owner=i==5?0:NO_PLAYER;
+    }
+    scatter(p,false); // P35 still favors owned water, then unclaimed water.
+    assert(plots[5].improvement==type("IMPROVEMENT_FISHING_BOATS") && draws==4);
+}
 int main() {
     using namespace ChmPrismatic;
+    improvedResources();
     CvCity west{20,0}, middle{10,2}, east{30,4}, distant{6,12},foreign{4,1,1};
     players[0].cities={&west,&middle,&east,&distant};players[1].cities={&foreign};
     west.buildings.founded={11,12};east.buildings.founded={13};
@@ -302,5 +407,5 @@ int main() {
     assert(turtleYield(middle,YIELD_PRODUCTION)==4 && turtleYield(middle,YIELD_SCIENCE)==4 && turtleYield(middle,YIELD_CULTURE)==4);
     assert(turtleYield(distant,YIELD_SCIENCE)==2 && !turtleYield(middle,YIELD_GOLD) && !turtleYield(east,YIELD_CULTURE));
     assert(!turtleYield(foreign,YIELD_PRODUCTION));
-    std::puts("P34 sea supply, P38 desert resources, P41 fresh water Farms, P42 wonder, P43 process, P53 influence, P44/P46 faith, P45 pantheon, P55 turtle kills and P60 power passed.");
+    std::puts("P34 sea supply, P35 pearls, P38 desert resources, P39 food, P41 fresh water Farms, P42 wonder, P43 process, P53 influence, P44/P46 faith, P45 pantheon, P55 turtle kills and P60 power passed.");
 }

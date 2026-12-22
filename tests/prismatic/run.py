@@ -42,6 +42,8 @@ def main():
                       "static bool freeBuilding(", "static void grantWall(",
                       "bool CanUse(", "bool Use(", "int SecondBelief(", "void Killed(", "bool LocalResourceWaived(")
         code = [function(core, sig) for sig in signatures]
+        code.append(core[core.index("enum ResourcePass {"):core.index("bool Eligible(")])
+        code += [function(core, sig) for sig in ("void Pick(", "void Refresh(")]
         code += [function(yields, sig) for sig in ("static Owned* owned(", "static int id(", "int PlotYield(", "void UpdateSeaConnections(", "bool CanMaintain(", "static void influence(", "void FaithPurchase(",
                  "static int turtleYield(")]
         (scratch / "PrismaticRules.inc").write_text("\n".join(code))

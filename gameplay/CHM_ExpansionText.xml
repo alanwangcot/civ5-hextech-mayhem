@@ -407,7 +407,7 @@
       <Text>Breadbasket</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P39_HELP">
-      <Text>Create up to 3 Wheat tiles with Farms near your capital. Domestic Food routes from the capital deliver double Food.</Text>
+      <Text>Gain up to 3 improved resources on your land within 3 tiles of the capital. Place Wheat first, then fill any remaining slots with Bananas, Bison or Cattle where possible. Domestic Food routes from the capital deliver double Food.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P40_NAME">
       <Text>Masterwork</Text>
@@ -937,7 +937,7 @@
       <Text>天下糧倉</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P39_HELP">
-      <Text>首都附近最多 3 格空地長出小麥並建好農場。從首都出發的國內糧食商路，運送的糧食加倍。</Text>
+      <Text>在首都三格內的己方空地放置資源並建好對應的改良設施，最多 3 格。優先放置小麥，不足時嘗試以香蕉、野牛或牛補足。從首都出發的國內糧食商路，運送的糧食加倍。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P40_NAME">
       <Text>巧奪天工</Text>
