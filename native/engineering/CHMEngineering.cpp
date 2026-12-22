@@ -72,7 +72,18 @@ namespace ChmEngineering
 
     bool CanSail(const CvUnit& unit, const CvPlot& land)
     {
-        return !land.isWater() && LandShip(unit) && !land.isMountain() && !land.isImpassable();
+        if (land.isWater() || !LandShip(unit) || land.isMountain() || land.isImpassable()) return false;
+        // A river borders the destination itself. Lakes, Coast and Oases occupy adjacent hexes.
+        if (land.isRiver()) return true;
+        static const int oasis = GC.getInfoTypeForString("FEATURE_OASIS");
+        for (int d = 0; d < NUM_DIRECTION_TYPES; ++d)
+        {
+            const CvPlot* side = plotDirection(land.getX(), land.getY(), (DirectionTypes)d);
+            if (!side) continue;
+            if (side->getFeatureType() == oasis) return true;
+            if (side->isWater() && (side->getTerrainType() == GC.getSHALLOW_WATER_TERRAIN() || side->isLake())) return true;
+        }
+        return false;
     }
 
     int SailingCost(const CvUnit& unit, const CvPlot& from, const CvPlot& to)

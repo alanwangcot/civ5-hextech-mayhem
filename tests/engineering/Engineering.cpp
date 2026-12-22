@@ -61,6 +61,8 @@ struct CvUnit : IDInfo {
 };
 struct CvPlot {
     int id=0,owner=0,route=-1,improvement=-1;
+    int terrain=0,feature=NO_FEATURE;
+    bool lake=false;
     bool water=false,hill=false,city=false,blocked=false,pillaged=false,mountain=false,coastal=false,revealed=true;
     std::set<int> rivers;
     std::vector<CvUnit*> units;
@@ -68,6 +70,7 @@ struct CvPlot {
     int getNumUnits() const {return int(units.size());} CvUnit* getUnitByIndex(int i) const {return units.at(i);}
     bool isCity() const {return city;} bool isWater() const {return water;} bool isMountain() const {return mountain;}
     bool isRiverCrossing(int d) const {return rivers.count(d)!=0;}
+    bool isRiver() const {return !rivers.empty();} bool isLake() const {return lake;}
     bool isHills() const {return hill;} bool isCoastalLand() const {return coastal;}
     bool IsAllowsWalkWater(int) const {return false;} bool isRevealed(int) const {return revealed;}
     int getTeam() const {return owner;} int getArea() const {return water?1:0;}
@@ -81,7 +84,7 @@ struct CvPlot {
     int movementCost(const CvUnit*, const CvPlot*, int=0) const;
     bool isImpassable() const {return blocked;} bool isFlatlands() const {return !water && !hill;}
     int getImprovementType() const {return improvement;} int getRouteType() const {return route;}
-    int getTerrainType() const {return 0;} int getFeatureType() const {return NO_FEATURE;}
+    int getTerrainType() const {return terrain;} int getFeatureType() const {return feature;}
     bool IsImprovementPillaged() const {return pillaged;} bool canHaveImprovement(int,int,bool) const {return !blocked;}
     bool canBuild(int b,int p,bool,bool) const {return ChmEngineering::AllowsBuild(*this,p,b);}
     bool isValidDomainForAction(const CvUnit&) const;
@@ -138,6 +141,7 @@ struct TradeConnection {
 using TradeConnectionList=std::vector<TradeConnection>;
 struct Game {
     int getMOVE_DENOMINATOR() const {return 60;} int getDEEP_WATER_TERRAIN() const {return 2;}
+    int getSHALLOW_WATER_TERRAIN() const {return 1;}
     int getZONE_OF_CONTROL_ENABLED() const {return 1;} int getPLOT_UNIT_LIMIT() const {return 1;}
     struct Speed {int percent; int getBuildPercent() const {return percent;}} quick,era;
     int terrain; int getBuildModifier() const {return terrain;} int GetEra() const {return 0;}
@@ -207,6 +211,29 @@ static void checkLandShips(CvPlayer& p) {
     army.where=&from;
     assert(!ship.canEnterTerrain(from) && !ship.PlotValid(&from) && !ship.IsCanDefend(&from));
     give(p,LandShips);
+    assert(ship.canEnterTerrain(sea) && ship.PlotValid(&sea));
+    assert(!ship.canEnterTerrain(from) && !ship.PlotValid(&from));
+    assert(!from.isValidDomainForLocation(ship) && !ship.IsCanDefend(&from));
+    assert(!SailingCost(ship,sea,from));
+    from.city=from.coastal=true;
+    assert(ship.canEnterTerrain(from) && ship.PlotValid(&from) && !CanSail(ship,from));
+    from.city=from.coastal=false;
+    from.improvement=key("IMPROVEMENT_CHM_CANAL");
+    assert(ship.canEnterTerrain(from) && ship.PlotValid(&from) && !CanSail(ship,from));
+    from.improvement=NO_IMPROVEMENT;
+
+    // A river must touch the destination. An oasis must be on a neighboring tile.
+    from.rivers={2};
+    assert(ship.PlotValid(&from) && !ship.canEnterTerrain(to));
+    from.rivers.clear();
+    from.feature=key("FEATURE_OASIS");
+    assert(!ship.canEnterTerrain(from) && ship.PlotValid(&to));
+    from.feature=NO_FEATURE;
+    CvPlot& shore=tiles[3]; // adjacent to both from and to
+    shore.water=true; shore.terrain=GC.getDEEP_WATER_TERRAIN();
+    assert(!ship.canEnterTerrain(from));
+    shore.lake=true; assert(ship.PlotValid(&from)); shore.lake=false;
+    shore.terrain=GC.getSHALLOW_WATER_TERRAIN();
     assert(ship.canEnterTerrain(from,CvUnit::MOVEFLAG_PRETEND_CORRECT_EMBARK_STATE));
     assert(ship.PlotValid(&from) && from.isValidDomainForLocation(ship) && ship.IsCanDefend(&from));
     assert(!from.isValidDomainForAction(ship)); // Do not grant torpedoes against land targets.
@@ -231,6 +258,7 @@ static void checkLandShips(CvPlayer& p) {
     ship.where=&from;
     cost(from,to,60);
     to.hill=true; cost(from,to,120);
+    shore.water=false; shore.terrain=0;
     from.rivers={0}; to.rivers={5}; cost(from,to,60); cost(to,from,30);
     to.hill=false; cost(from,to,30);
     from.rivers={2}; to.rivers={3}; cost(from,to,30);
@@ -241,7 +269,7 @@ static void checkLandShips(CvPlayer& p) {
         CvPlot& bank=tiles[d+1];
         from.rivers={(d+5)%6}; bank.rivers={(d+4)%6};
         cost(from,bank,30); cost(bank,from,30);
-        bank.rivers.clear(); cost(from,bank,60);
+        bank.rivers.clear(); assert(!ship.canEnterTerrain(bank));
     }
     from.rivers={0}; to.rivers={5};
     to.revealed=false; // human move into fog uses all remaining movement
