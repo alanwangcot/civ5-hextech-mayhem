@@ -16,7 +16,7 @@
   ["Called Shot","專點殘血","Your ranged land units gain +15% ranged attack strength against military units that have already lost HP.","己方陸上遠程單位對已受傷的軍事單位發動遠程攻擊時，戰鬥力 +15%。",255],
   ["Buddy Aid","戰友，抬我一手","At the start of your turn, each wounded land military unit heals 5 HP for every other wounded land military unit of yours next to it.","回合開始時，受傷的陸軍每鄰接 1 支同樣受傷的己方陸軍，便恢復 5 點生命。",255],
   ["Room on the Roster","再添三雙草鞋","Gain 15 Gold. Your unit supply limit rises by 3.","獲得 15 金幣。單位補給上限 +3。",255],
-  ["Eyes on the Road","出門看路","Your Workers and Settlers have +1 Sight. Gain 12 Gold immediately.","己方工人與開拓者的視野 +1 格。立即獲得 12 金幣。",15],
+  ["Eyes on the Road","出門看路","Workers and Settlers have +1 Sight on land while you own them. Gain 12 Gold immediately.","你擁有的工人與開拓者在陸地上視野 +1 格。立即獲得 12 金幣。",15],
   ["Collect Them All","兵種圖鑑","Gain 10 Culture, plus 10 Culture the first time you train each class of military unit. Unique units count as the class they replace.","獲得 10 文化值。此後每訓練出一個新兵種的第一支軍事單位，獲得 10 文化值。特色單位與其取代的兵種算同一類。",255],
   ["Ribbon Cutting","剪綵有禮","Each ordinary building you complete with Production earns Gold equal to its city’s population, from 5 to 15 Gold.","以生產力建成一般建築時，獲得等同該城人口的金幣（5 至 15）。",255],
   ["Catch-Up Class","後進先修班","Your Palace yields +1 Science. Each major civilization you have met that knows the technology you are researching adds +1 Science to your Palace.","宮殿每回合 +1 科技值。已接觸的主要文明中，每有 1 個已掌握你正在研究的科技，宮殿再 +1 科技值。",15],

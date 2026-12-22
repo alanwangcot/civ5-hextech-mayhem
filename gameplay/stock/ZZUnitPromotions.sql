@@ -28,6 +28,14 @@ UPDATE CHM_PromotionText SET
     ChineseHelp='遠程戰鬥力 +100%，受到的傷害 +50%。此單位升級或贈送後保留兩項效果。'
 WHERE Type='PROMOTION_CHM_GLASS_CANNON';
 UPDATE CHM_PromotionText SET
+    EnglishHelp='+1 Movement and +1 Sight. Both bonuses stay with this unit through upgrades and gifts.',
+    ChineseHelp='移動力 +1、視野 +1。此單位升級或贈送後保留兩項效果。'
+WHERE Type='PROMOTION_CHM_TRAILBLAZER';
+UPDATE CHM_PromotionText SET
+    EnglishHelp='+1 Movement. This Worker keeps the bonus when gifted.',
+    ChineseHelp='移動力 +1。此工人贈送後保留加成。'
+WHERE Type='PROMOTION_CHM_AGILE_WORKER';
+UPDATE CHM_PromotionText SET
     EnglishHelp='+20% Combat Strength. The original pair shares 3 free promotions for killing barbarian military units. Each promotion goes to the unit that made the kill.',
     ChineseHelp='戰鬥力 +20%。原本的兩支獵人部隊合計前 3 次擊殺蠻族軍事單位時，由擊殺者各獲得 1 次免費晉升。'
 WHERE Type='PROMOTION_CHM_HUNTER';

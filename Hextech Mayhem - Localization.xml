@@ -176,7 +176,7 @@
       <Text>Boots of Swiftness</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_HELP">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_HELP_EARLY">
       <Text>Choose a land military unit. It gains +1 Movement and +1 Sight, kept through upgrades.</Text>
@@ -926,16 +926,16 @@
       <Text>Glass Cannon</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_EARLY">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_MID">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_LATE">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_NAME">
       <Text>Hillside Feast</Text>
@@ -1256,16 +1256,16 @@
       <Text>Double Tap</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_NAME">
       <Text>Twin Cities</Text>
@@ -1376,19 +1376,19 @@
       <Text>Spring Offensive</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP">
-      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PROMOTION">
-      <Text>+20% Combat Strength. Kept through upgrades.</Text>
+      <Text>+20% Combat Strength. This bonus stays with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_EARLY">
-      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_MID">
-      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_LATE">
-      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_NAME">
       <Text>Metropolis</Text>
@@ -1628,13 +1628,13 @@
       <Text>Your capital banks 20 Production for any build.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_EARLY">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_MID">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_LATE">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S05_DETAIL_EARLY">
       <Text>Bank 1 land claims. Each claims one unowned land tile within three tiles of your capital that borders your territory.</Text>
@@ -2096,13 +2096,13 @@
       <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_EARLY">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_MID">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_LATE">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_DETAIL_EARLY">
       <Text>Farms on Hills yield +1 Food, and you gain +2 Happiness.</Text>
@@ -2312,13 +2312,13 @@
       <Text>Gain 3 Musketmen, or your civilization’s unique replacement. Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
       <Text>Link 2 of your cities permanently. Each gains +3 Production. When one completes an ordinary building, the other starts at 50% progress if eligible. Existing progress above 50% is kept.</Text>
@@ -2393,22 +2393,22 @@
       <Text>Gain a Great Scientist and a Great Engineer.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_EARLY">
-      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_EARLY">
-      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_MID">
-      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_MID">
-      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_LATE">
-      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_LATE">
-      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
       <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
@@ -2688,7 +2688,7 @@
       <Text>Boots of Swiftness</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_HELP">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_HELP_EARLY">
       <Text>Choose a land military unit. It gains +1 Movement and +1 Sight, kept through upgrades.</Text>
@@ -3438,16 +3438,16 @@
       <Text>Glass Cannon</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_EARLY">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_MID">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_LATE">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_NAME">
       <Text>Hillside Feast</Text>
@@ -3768,16 +3768,16 @@
       <Text>Double Tap</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_NAME">
       <Text>Twin Cities</Text>
@@ -3888,19 +3888,19 @@
       <Text>Spring Offensive</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP">
-      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PROMOTION">
-      <Text>+20% Combat Strength. Kept through upgrades.</Text>
+      <Text>+20% Combat Strength. This bonus stays with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_EARLY">
-      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_MID">
-      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_LATE">
-      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_NAME">
       <Text>Metropolis</Text>
@@ -4140,13 +4140,13 @@
       <Text>Your capital banks 20 Production for any build.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_EARLY">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_MID">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_LATE">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S05_DETAIL_EARLY">
       <Text>Bank 1 land claims. Each claims one unowned land tile within three tiles of your capital that borders your territory.</Text>
@@ -4608,13 +4608,13 @@
       <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_EARLY">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_MID">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_LATE">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_DETAIL_EARLY">
       <Text>Farms on Hills yield +1 Food, and you gain +2 Happiness.</Text>
@@ -4824,13 +4824,13 @@
       <Text>Gain 3 Musketmen, or your civilization’s unique replacement. Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
       <Text>Link 2 of your cities permanently. Each gains +3 Production. When one completes an ordinary building, the other starts at 50% progress if eligible. Existing progress above 50% is kept.</Text>
@@ -4905,22 +4905,22 @@
       <Text>Gain a Great Scientist and a Great Engineer.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_EARLY">
-      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_EARLY">
-      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_MID">
-      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_MID">
-      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_LATE">
-      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_LATE">
-      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
       <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
@@ -5200,7 +5200,7 @@
       <Text>Boots of Swiftness</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_HELP">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_HELP_EARLY">
       <Text>Choose a land military unit. It gains +1 Movement and +1 Sight, kept through upgrades.</Text>
@@ -5950,16 +5950,16 @@
       <Text>Glass Cannon</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_EARLY">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_MID">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_LATE">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_NAME">
       <Text>Hillside Feast</Text>
@@ -6280,16 +6280,16 @@
       <Text>Double Tap</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_NAME">
       <Text>Twin Cities</Text>
@@ -6400,19 +6400,19 @@
       <Text>Spring Offensive</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP">
-      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PROMOTION">
-      <Text>+20% Combat Strength. Kept through upgrades.</Text>
+      <Text>+20% Combat Strength. This bonus stays with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_EARLY">
-      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_MID">
-      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_LATE">
-      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_NAME">
       <Text>Metropolis</Text>
@@ -6652,13 +6652,13 @@
       <Text>Your capital banks 20 Production for any build.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_EARLY">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_MID">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_LATE">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S05_DETAIL_EARLY">
       <Text>Bank 1 land claims. Each claims one unowned land tile within three tiles of your capital that borders your territory.</Text>
@@ -7120,13 +7120,13 @@
       <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_EARLY">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_MID">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_LATE">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_DETAIL_EARLY">
       <Text>Farms on Hills yield +1 Food, and you gain +2 Happiness.</Text>
@@ -7336,13 +7336,13 @@
       <Text>Gain 3 Musketmen, or your civilization’s unique replacement. Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
       <Text>Link 2 of your cities permanently. Each gains +3 Production. When one completes an ordinary building, the other starts at 50% progress if eligible. Existing progress above 50% is kept.</Text>
@@ -7417,22 +7417,22 @@
       <Text>Gain a Great Scientist and a Great Engineer.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_EARLY">
-      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_EARLY">
-      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_MID">
-      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_MID">
-      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_LATE">
-      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_LATE">
-      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
       <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
@@ -7712,7 +7712,7 @@
       <Text>Boots of Swiftness</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_HELP">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_HELP_EARLY">
       <Text>Choose a land military unit. It gains +1 Movement and +1 Sight, kept through upgrades.</Text>
@@ -8462,16 +8462,16 @@
       <Text>Glass Cannon</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_EARLY">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_MID">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_LATE">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_NAME">
       <Text>Hillside Feast</Text>
@@ -8792,16 +8792,16 @@
       <Text>Double Tap</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_NAME">
       <Text>Twin Cities</Text>
@@ -8912,19 +8912,19 @@
       <Text>Spring Offensive</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP">
-      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PROMOTION">
-      <Text>+20% Combat Strength. Kept through upgrades.</Text>
+      <Text>+20% Combat Strength. This bonus stays with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_EARLY">
-      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_MID">
-      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_LATE">
-      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_NAME">
       <Text>Metropolis</Text>
@@ -9164,13 +9164,13 @@
       <Text>Your capital banks 20 Production for any build.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_EARLY">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_MID">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_LATE">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S05_DETAIL_EARLY">
       <Text>Bank 1 land claims. Each claims one unowned land tile within three tiles of your capital that borders your territory.</Text>
@@ -9632,13 +9632,13 @@
       <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_EARLY">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_MID">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_LATE">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_DETAIL_EARLY">
       <Text>Farms on Hills yield +1 Food, and you gain +2 Happiness.</Text>
@@ -9848,13 +9848,13 @@
       <Text>Gain 3 Musketmen, or your civilization’s unique replacement. Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
       <Text>Link 2 of your cities permanently. Each gains +3 Production. When one completes an ordinary building, the other starts at 50% progress if eligible. Existing progress above 50% is kept.</Text>
@@ -9929,22 +9929,22 @@
       <Text>Gain a Great Scientist and a Great Engineer.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_EARLY">
-      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_EARLY">
-      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_MID">
-      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_MID">
-      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_LATE">
-      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_LATE">
-      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
       <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
@@ -10224,7 +10224,7 @@
       <Text>Boots of Swiftness</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_HELP">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_HELP_EARLY">
       <Text>Choose a land military unit. It gains +1 Movement and +1 Sight, kept through upgrades.</Text>
@@ -10974,16 +10974,16 @@
       <Text>Glass Cannon</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_EARLY">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_MID">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_LATE">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_NAME">
       <Text>Hillside Feast</Text>
@@ -11304,16 +11304,16 @@
       <Text>Double Tap</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_NAME">
       <Text>Twin Cities</Text>
@@ -11424,19 +11424,19 @@
       <Text>Spring Offensive</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP">
-      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PROMOTION">
-      <Text>+20% Combat Strength. Kept through upgrades.</Text>
+      <Text>+20% Combat Strength. This bonus stays with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_EARLY">
-      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_MID">
-      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_LATE">
-      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_NAME">
       <Text>Metropolis</Text>
@@ -11676,13 +11676,13 @@
       <Text>Your capital banks 20 Production for any build.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_EARLY">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_MID">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_LATE">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S05_DETAIL_EARLY">
       <Text>Bank 1 land claims. Each claims one unowned land tile within three tiles of your capital that borders your territory.</Text>
@@ -12144,13 +12144,13 @@
       <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_EARLY">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_MID">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_LATE">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_DETAIL_EARLY">
       <Text>Farms on Hills yield +1 Food, and you gain +2 Happiness.</Text>
@@ -12360,13 +12360,13 @@
       <Text>Gain 3 Musketmen, or your civilization’s unique replacement. Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
       <Text>Link 2 of your cities permanently. Each gains +3 Production. When one completes an ordinary building, the other starts at 50% progress if eligible. Existing progress above 50% is kept.</Text>
@@ -12441,22 +12441,22 @@
       <Text>Gain a Great Scientist and a Great Engineer.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_EARLY">
-      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_EARLY">
-      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_MID">
-      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_MID">
-      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_LATE">
-      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_LATE">
-      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
       <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
@@ -12736,7 +12736,7 @@
       <Text>Boots of Swiftness</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_HELP">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_HELP_EARLY">
       <Text>Choose a land military unit. It gains +1 Movement and +1 Sight, kept through upgrades.</Text>
@@ -13486,16 +13486,16 @@
       <Text>Glass Cannon</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_EARLY">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_MID">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_LATE">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_NAME">
       <Text>Hillside Feast</Text>
@@ -13816,16 +13816,16 @@
       <Text>Double Tap</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_NAME">
       <Text>Twin Cities</Text>
@@ -13936,19 +13936,19 @@
       <Text>Spring Offensive</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP">
-      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PROMOTION">
-      <Text>+20% Combat Strength. Kept through upgrades.</Text>
+      <Text>+20% Combat Strength. This bonus stays with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_EARLY">
-      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_MID">
-      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_LATE">
-      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_NAME">
       <Text>Metropolis</Text>
@@ -14188,13 +14188,13 @@
       <Text>Your capital banks 20 Production for any build.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_EARLY">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_MID">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_LATE">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S05_DETAIL_EARLY">
       <Text>Bank 1 land claims. Each claims one unowned land tile within three tiles of your capital that borders your territory.</Text>
@@ -14656,13 +14656,13 @@
       <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_EARLY">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_MID">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_LATE">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_DETAIL_EARLY">
       <Text>Farms on Hills yield +1 Food, and you gain +2 Happiness.</Text>
@@ -14872,13 +14872,13 @@
       <Text>Gain 3 Musketmen, or your civilization’s unique replacement. Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
       <Text>Link 2 of your cities permanently. Each gains +3 Production. When one completes an ordinary building, the other starts at 50% progress if eligible. Existing progress above 50% is kept.</Text>
@@ -14953,22 +14953,22 @@
       <Text>Gain a Great Scientist and a Great Engineer.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_EARLY">
-      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_EARLY">
-      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_MID">
-      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_MID">
-      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_LATE">
-      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_LATE">
-      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
       <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
@@ -15248,7 +15248,7 @@
       <Text>Boots of Swiftness</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_HELP">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_HELP_EARLY">
       <Text>Choose a land military unit. It gains +1 Movement and +1 Sight, kept through upgrades.</Text>
@@ -15998,16 +15998,16 @@
       <Text>Glass Cannon</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_EARLY">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_MID">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_LATE">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_NAME">
       <Text>Hillside Feast</Text>
@@ -16328,16 +16328,16 @@
       <Text>Double Tap</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_NAME">
       <Text>Twin Cities</Text>
@@ -16448,19 +16448,19 @@
       <Text>Spring Offensive</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP">
-      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PROMOTION">
-      <Text>+20% Combat Strength. Kept through upgrades.</Text>
+      <Text>+20% Combat Strength. This bonus stays with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_EARLY">
-      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_MID">
-      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_LATE">
-      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_NAME">
       <Text>Metropolis</Text>
@@ -16700,13 +16700,13 @@
       <Text>Your capital banks 20 Production for any build.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_EARLY">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_MID">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_LATE">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S05_DETAIL_EARLY">
       <Text>Bank 1 land claims. Each claims one unowned land tile within three tiles of your capital that borders your territory.</Text>
@@ -17168,13 +17168,13 @@
       <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_EARLY">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_MID">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_LATE">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_DETAIL_EARLY">
       <Text>Farms on Hills yield +1 Food, and you gain +2 Happiness.</Text>
@@ -17384,13 +17384,13 @@
       <Text>Gain 3 Musketmen, or your civilization’s unique replacement. Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
       <Text>Link 2 of your cities permanently. Each gains +3 Production. When one completes an ordinary building, the other starts at 50% progress if eligible. Existing progress above 50% is kept.</Text>
@@ -17465,22 +17465,22 @@
       <Text>Gain a Great Scientist and a Great Engineer.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_EARLY">
-      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_EARLY">
-      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_MID">
-      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_MID">
-      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_LATE">
-      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_LATE">
-      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
       <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
@@ -17760,7 +17760,7 @@
       <Text>Boots of Swiftness</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_HELP">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_HELP_EARLY">
       <Text>Choose a land military unit. It gains +1 Movement and +1 Sight, kept through upgrades.</Text>
@@ -18510,16 +18510,16 @@
       <Text>Glass Cannon</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_EARLY">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_MID">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_LATE">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_NAME">
       <Text>Hillside Feast</Text>
@@ -18840,16 +18840,16 @@
       <Text>Double Tap</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_NAME">
       <Text>Twin Cities</Text>
@@ -18960,19 +18960,19 @@
       <Text>Spring Offensive</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP">
-      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PROMOTION">
-      <Text>+20% Combat Strength. Kept through upgrades.</Text>
+      <Text>+20% Combat Strength. This bonus stays with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_EARLY">
-      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_MID">
-      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_LATE">
-      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_NAME">
       <Text>Metropolis</Text>
@@ -19212,13 +19212,13 @@
       <Text>Your capital banks 20 Production for any build.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_EARLY">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_MID">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_LATE">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S05_DETAIL_EARLY">
       <Text>Bank 1 land claims. Each claims one unowned land tile within three tiles of your capital that borders your territory.</Text>
@@ -19680,13 +19680,13 @@
       <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_EARLY">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_MID">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_LATE">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_DETAIL_EARLY">
       <Text>Farms on Hills yield +1 Food, and you gain +2 Happiness.</Text>
@@ -19896,13 +19896,13 @@
       <Text>Gain 3 Musketmen, or your civilization’s unique replacement. Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
       <Text>Link 2 of your cities permanently. Each gains +3 Production. When one completes an ordinary building, the other starts at 50% progress if eligible. Existing progress above 50% is kept.</Text>
@@ -19977,22 +19977,22 @@
       <Text>Gain a Great Scientist and a Great Engineer.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_EARLY">
-      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_EARLY">
-      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_MID">
-      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_MID">
-      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_LATE">
-      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_LATE">
-      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
       <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
@@ -20272,7 +20272,7 @@
       <Text>Boots of Swiftness</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_HELP">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_HELP_EARLY">
       <Text>Choose a land military unit. It gains +1 Movement and +1 Sight, kept through upgrades.</Text>
@@ -21022,16 +21022,16 @@
       <Text>Glass Cannon</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_EARLY">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_MID">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_LATE">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_NAME">
       <Text>Hillside Feast</Text>
@@ -21352,16 +21352,16 @@
       <Text>Double Tap</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_NAME">
       <Text>Twin Cities</Text>
@@ -21472,19 +21472,19 @@
       <Text>Spring Offensive</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP">
-      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PROMOTION">
-      <Text>+20% Combat Strength. Kept through upgrades.</Text>
+      <Text>+20% Combat Strength. This bonus stays with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_EARLY">
-      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_MID">
-      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_LATE">
-      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_NAME">
       <Text>Metropolis</Text>
@@ -21724,13 +21724,13 @@
       <Text>Your capital banks 20 Production for any build.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_EARLY">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_MID">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_LATE">
-      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both carry over when it upgrades.</Text>
+      <Text>Choose a land military unit. It gains +1 Movement, starting this turn, and +1 Sight. Both bonuses stay with the unit through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S05_DETAIL_EARLY">
       <Text>Bank 1 land claims. Each claims one unowned land tile within three tiles of your capital that borders your territory.</Text>
@@ -22192,13 +22192,13 @@
       <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_EARLY">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_MID">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_LATE">
-      <Text>Your next 3 land ranged, mounted ranged or siege units gain the Glass Cannon promotion: +100% Ranged Strength, but they take 50% more damage. They keep it after upgrading.</Text>
+      <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_DETAIL_EARLY">
       <Text>Farms on Hills yield +1 Food, and you gain +2 Happiness.</Text>
@@ -22408,13 +22408,13 @@
       <Text>Gain 3 Musketmen, or your civilization’s unique replacement. Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics, kept through upgrades. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
       <Text>Link 2 of your cities permanently. Each gains +3 Production. When one completes an ordinary building, the other starts at 50% progress if eligible. Existing progress above 50% is kept.</Text>
@@ -22489,22 +22489,22 @@
       <Text>Gain a Great Scientist and a Great Engineer.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_EARLY">
-      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_EARLY">
-      <Text>Gain a Khan and 2 Egyptian War Chariots. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Egyptian War Chariots. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_MID">
-      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_MID">
-      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Horsemen (or your civilization’s replacement). Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_LATE">
-      <Text>Gain a Khan and 2 {1_Unit}. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 {1_Unit}. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_LATE">
-      <Text>Gain a Khan and 2 Keshiks. Both troops keep +20% Combat Strength through upgrades. All future Great Generals are Khans.</Text>
+      <Text>Gain a Khan and 2 Keshiks. Both units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
       <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
@@ -22784,16 +22784,16 @@
       <Text>疾行之靴</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_HELP">
-      <Text>選一支陸上軍事單位穿上靴子：移動力 +1（當回合即生效）、視野 +1，升級後保留。</Text>
+      <Text>選一支陸上軍事單位穿上靴子：移動力 +1（當回合即生效）、視野 +1，升級或贈送後保留。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_HELP_EARLY">
-      <Text>選一支陸上軍事單位穿上靴子：移動力 +1、視野 +1，升級後保留。</Text>
+      <Text>選一支陸上軍事單位穿上靴子：移動力 +1、視野 +1，升級或贈送後保留。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_HELP_MID">
-      <Text>選一支陸上軍事單位穿上靴子：移動力 +1、視野 +1，升級後保留。</Text>
+      <Text>選一支陸上軍事單位穿上靴子：移動力 +1、視野 +1，升級或贈送後保留。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_HELP_LATE">
-      <Text>選一支陸上軍事單位穿上靴子：移動力 +1、視野 +1，升級後保留。</Text>
+      <Text>選一支陸上軍事單位穿上靴子：移動力 +1、視野 +1，升級或贈送後保留。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S05_NAME">
       <Text>自古以來</Text>
@@ -23534,16 +23534,16 @@
       <Text>玻璃大砲</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP">
-      <Text>接下來訓練的 3 支陸上遠程、騎射或攻城單位獲得「玻璃大砲」晉升：遠程攻擊戰鬥力 +100%，受到的傷害也提高 50%，升級後保留。</Text>
+      <Text>接下來訓練的 3 支陸上遠程、騎射或攻城單位獲得「玻璃大砲」晉升：遠程攻擊戰鬥力 +100%，受到的傷害 +50%。升級或贈送後保留兩項效果。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_EARLY">
-      <Text>接下來訓練的 3 支陸上遠程、騎射或攻城單位獲得「玻璃大砲」晉升：遠程攻擊戰鬥力 +100%，受到的傷害也提高 50%，升級後保留。</Text>
+      <Text>接下來訓練的 3 支陸上遠程、騎射或攻城單位獲得「玻璃大砲」晉升：遠程攻擊戰鬥力 +100%，受到的傷害 +50%。升級或贈送後保留兩項效果。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_MID">
-      <Text>接下來訓練的 3 支陸上遠程、騎射或攻城單位獲得「玻璃大砲」晉升：遠程攻擊戰鬥力 +100%，受到的傷害也提高 50%，升級後保留。</Text>
+      <Text>接下來訓練的 3 支陸上遠程、騎射或攻城單位獲得「玻璃大砲」晉升：遠程攻擊戰鬥力 +100%，受到的傷害 +50%。升級或贈送後保留兩項效果。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_HELP_LATE">
-      <Text>接下來訓練的 3 支陸上遠程、騎射或攻城單位獲得「玻璃大砲」晉升：遠程攻擊戰鬥力 +100%，受到的傷害也提高 50%，升級後保留。</Text>
+      <Text>接下來訓練的 3 支陸上遠程、騎射或攻城單位獲得「玻璃大砲」晉升：遠程攻擊戰鬥力 +100%，受到的傷害 +50%。升級或贈送後保留兩項效果。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_NAME">
       <Text>山珍滿席</Text>
@@ -23864,16 +23864,16 @@
       <Text>雙響炮</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP">
-      <Text>接下來訓練的 3 支弓術系或攻城系陸軍獲得「後勤」晉升，升級後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
+      <Text>接下來訓練的 3 支弓術系或攻城系陸軍獲得「後勤」晉升，升級或贈送後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_EARLY">
-      <Text>接下來訓練的 3 支弓術系或攻城系陸軍獲得「後勤」晉升，升級後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
+      <Text>接下來訓練的 3 支弓術系或攻城系陸軍獲得「後勤」晉升，升級或贈送後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_MID">
-      <Text>接下來訓練的 3 支弓術系或攻城系陸軍獲得「後勤」晉升，升級後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
+      <Text>接下來訓練的 3 支弓術系或攻城系陸軍獲得「後勤」晉升，升級或贈送後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_LATE">
-      <Text>接下來訓練的 3 支弓術系或攻城系陸軍獲得「後勤」晉升，升級後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
+      <Text>接下來訓練的 3 支弓術系或攻城系陸軍獲得「後勤」晉升，升級或贈送後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_NAME">
       <Text>雙城之戰</Text>
@@ -23984,19 +23984,19 @@
       <Text>韓信點兵</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP">
-      <Text>獲得 1 位蒙古可汗與 2 支埃及戰車。這兩支部隊戰鬥力 +20%，升級後保留。此後獲得的大將軍皆為可汗。</Text>
+      <Text>獲得 1 位蒙古可汗與 2 支埃及戰車。這兩支部隊戰鬥力 +20%，升級或贈送後保留。此後獲得的大將軍皆為可汗。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PROMOTION">
-      <Text>戰鬥力 +20%，升級後保留。</Text>
+      <Text>戰鬥力 +20%，升級或贈送後保留。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_EARLY">
-      <Text>獲得 1 位蒙古可汗與 2 支埃及戰車。這兩支部隊戰鬥力 +20%，升級後保留。此後獲得的大將軍皆為可汗。</Text>
+      <Text>獲得 1 位蒙古可汗與 2 支埃及戰車。這兩支部隊戰鬥力 +20%，升級或贈送後保留。此後獲得的大將軍皆為可汗。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_MID">
-      <Text>獲得 1 位蒙古可汗與 2 支騎手（或本文明的替代兵種）。這兩支部隊戰鬥力 +20%，升級後保留。此後獲得的大將軍皆為可汗。</Text>
+      <Text>獲得 1 位蒙古可汗與 2 支騎手（或本文明的替代兵種）。這兩支部隊戰鬥力 +20%，升級或贈送後保留。此後獲得的大將軍皆為可汗。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_HELP_LATE">
-      <Text>獲得 1 位蒙古可汗與 2 支怯薛。這兩支部隊戰鬥力 +20%，升級後保留。此後獲得的大將軍皆為可汗。</Text>
+      <Text>獲得 1 位蒙古可汗與 2 支怯薛。這兩支部隊戰鬥力 +20%，升級或贈送後保留。此後獲得的大將軍皆為可汗。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_NAME">
       <Text>盛世人丁</Text>
@@ -24236,13 +24236,13 @@
       <Text>首都儲備 20 生產力，可用於任何生產項目。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_EARLY">
-      <Text>選一支陸上軍事單位穿上靴子：移動力 +1（當回合即生效）、視野 +1，升級後保留。</Text>
+      <Text>選一支陸上軍事單位穿上靴子：移動力 +1（當回合即生效）、視野 +1，升級或贈送後保留。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_MID">
-      <Text>選一支陸上軍事單位穿上靴子：移動力 +1（當回合即生效）、視野 +1，升級後保留。</Text>
+      <Text>選一支陸上軍事單位穿上靴子：移動力 +1（當回合即生效）、視野 +1，升級或贈送後保留。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S04_DETAIL_LATE">
-      <Text>選一支陸上軍事單位穿上靴子：移動力 +1（當回合即生效）、視野 +1，升級後保留。</Text>
+      <Text>選一支陸上軍事單位穿上靴子：移動力 +1（當回合即生效）、視野 +1，升級或贈送後保留。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S05_DETAIL_EARLY">
       <Text>獲得 1 張地契。每張可將一格無主陸地納入版圖，該格須緊鄰國境，且距首都不超過三格。</Text>
@@ -24704,13 +24704,13 @@
       <Text>在己方領土內未改良的地塊隨機出現 2 種不同的奢侈資源。領土內放不下時，改在距己方城市 4 格的無主地塊出現。尚無首都時，取得首都後出現。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_EARLY">
-      <Text>接下來訓練的 3 支陸上遠程、騎射或攻城單位獲得「玻璃大砲」晉升：遠程攻擊戰鬥力 +100%，受到的傷害也提高 50%，升級後保留。</Text>
+      <Text>接下來訓練的 3 支陸上遠程、騎射或攻城單位獲得「玻璃大砲」晉升：遠程攻擊戰鬥力 +100%，受到的傷害 +50%。升級或贈送後保留兩項效果。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_MID">
-      <Text>接下來訓練的 3 支陸上遠程、騎射或攻城單位獲得「玻璃大砲」晉升：遠程攻擊戰鬥力 +100%，受到的傷害也提高 50%，升級後保留。</Text>
+      <Text>接下來訓練的 3 支陸上遠程、騎射或攻城單位獲得「玻璃大砲」晉升：遠程攻擊戰鬥力 +100%，受到的傷害 +50%。升級或贈送後保留兩項效果。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_LATE">
-      <Text>接下來訓練的 3 支陸上遠程、騎射或攻城單位獲得「玻璃大砲」晉升：遠程攻擊戰鬥力 +100%，受到的傷害也提高 50%，升級後保留。</Text>
+      <Text>接下來訓練的 3 支陸上遠程、騎射或攻城單位獲得「玻璃大砲」晉升：遠程攻擊戰鬥力 +100%，受到的傷害 +50%。升級或贈送後保留兩項效果。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G25_DETAIL_EARLY">
       <Text>丘陵上的農場 +1 糧食。幸福度 +2。</Text>
@@ -24920,13 +24920,13 @@
       <Text>獲得 3 支火槍兵，本文明有特色兵種時改發特色兵種。每回合可兩次將一支陸軍轉移到另一座己方城市，保留剩餘移動力；目的地須有空位，且相鄰沒有敵軍。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_EARLY">
-      <Text>接下來訓練的 3 支弓術系或攻城系陸軍獲得「後勤」晉升，升級後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
+      <Text>接下來訓練的 3 支弓術系或攻城系陸軍獲得「後勤」晉升，升級或贈送後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_MID">
-      <Text>接下來訓練的 3 支弓術系或攻城系陸軍獲得「後勤」晉升，升級後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
+      <Text>接下來訓練的 3 支弓術系或攻城系陸軍獲得「後勤」晉升，升級或贈送後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_LATE">
-      <Text>接下來訓練的 3 支弓術系或攻城系陸軍獲得「後勤」晉升，升級後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
+      <Text>接下來訓練的 3 支弓術系或攻城系陸軍獲得「後勤」晉升，升級或贈送後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
       <Text>永久連結 2 座城市，兩城各 +3 生產力。一城建成一般建築時，若另一城也能興建該建築，其建造進度提高至 50%，原有進度更高則保留。</Text>
@@ -25001,22 +25001,22 @@
       <Text>獲得 1 位大科學家與 1 位大工程師。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_EARLY">
-      <Text>獲得 1 位蒙古可汗與 2 支{1_Unit}。這兩支部隊戰鬥力 +20%，升級後保留。此後獲得的大將軍皆為可汗。</Text>
+      <Text>獲得 1 位蒙古可汗與 2 支{1_Unit}。這兩支部隊戰鬥力 +20%，升級或贈送後保留。此後獲得的大將軍皆為可汗。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_EARLY">
-      <Text>獲得 1 位蒙古可汗與 2 支埃及戰車。這兩支部隊戰鬥力 +20%，升級後保留。此後獲得的大將軍皆為可汗。</Text>
+      <Text>獲得 1 位蒙古可汗與 2 支埃及戰車。這兩支部隊戰鬥力 +20%，升級或贈送後保留。此後獲得的大將軍皆為可汗。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_MID">
-      <Text>獲得 1 位蒙古可汗與 2 支{1_Unit}。這兩支部隊戰鬥力 +20%，升級後保留。此後獲得的大將軍皆為可汗。</Text>
+      <Text>獲得 1 位蒙古可汗與 2 支{1_Unit}。這兩支部隊戰鬥力 +20%，升級或贈送後保留。此後獲得的大將軍皆為可汗。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_MID">
-      <Text>獲得 1 位蒙古可汗與 2 支騎手（或本文明的替代兵種）。這兩支部隊戰鬥力 +20%，升級後保留。此後獲得的大將軍皆為可汗。</Text>
+      <Text>獲得 1 位蒙古可汗與 2 支騎手（或本文明的替代兵種）。這兩支部隊戰鬥力 +20%，升級或贈送後保留。此後獲得的大將軍皆為可汗。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_PREVIEW_LATE">
-      <Text>獲得 1 位蒙古可汗與 2 支{1_Unit}。這兩支部隊戰鬥力 +20%，升級後保留。此後獲得的大將軍皆為可汗。</Text>
+      <Text>獲得 1 位蒙古可汗與 2 支{1_Unit}。這兩支部隊戰鬥力 +20%，升級或贈送後保留。此後獲得的大將軍皆為可汗。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P24_DETAIL_LATE">
-      <Text>獲得 1 位蒙古可汗與 2 支怯薛。這兩支部隊戰鬥力 +20%，升級後保留。此後獲得的大將軍皆為可汗。</Text>
+      <Text>獲得 1 位蒙古可汗與 2 支怯薛。這兩支部隊戰鬥力 +20%，升級或贈送後保留。此後獲得的大將軍皆為可汗。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
       <Text>所有城市 +1 人口；人口最多的 2 座城市再 +1 人口，並免費獲得引水渠（已有則改為醫療實驗室）。</Text>

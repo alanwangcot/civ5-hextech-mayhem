@@ -170,8 +170,8 @@
   [
     "Front Desk",
     "先登記，再出發",
-    "Your cities gain +15% Production toward military units other than nuclear weapons. Every military unit trained in your cities gets a free promotion of your choice.",
-    "生產核武以外的軍事單位時生產力 +15%。城市訓練完成的每支軍事單位，可免費選一項晉升。",
+    "Your cities gain +15% Production toward military units other than nuclear weapons. Military units trained in your cities each get 1 free promotion. The choice stays with the unit when gifted.",
+    "生產核武以外的軍事單位時生產力 +15%。城市訓練完成的每支軍事單位可免費選擇 1 項晉升。贈送後仍可由新擁有者選擇尚未使用的晉升。",
     255
   ],
   [
