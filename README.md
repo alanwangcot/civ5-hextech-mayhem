@@ -1,6 +1,6 @@
 <div align="center">
 
-# 文明海斗 · Hextech Mayhem · Beta 1.0.2
+# 文明海斗 · Hextech Mayhem · Beta 1.0.3
 
 **在《文明 5：美丽新世界》的对局中，每隔数回合从候选海克斯里选一张。**
 
@@ -8,7 +8,7 @@
 
 [![License: Noncommercial + NO CLAUDE](https://img.shields.io/badge/license-Noncommercial%20%2B%20NO%20CLAUDE-blue.svg)](LICENSE)
 [![Steam on Windows](https://img.shields.io/badge/platform-Windows%20%2B%20Steam-187795)](#快速开始)
-[![Launcher download](https://img.shields.io/badge/launcher-0.4.13-blue.svg)](http://8.163.92.76/chm/releases/%E6%96%87%E6%98%8E%E6%B5%B7%E6%96%97%E5%90%AF%E5%8A%A8%E5%99%A8-0.4.13.exe)
+[![Launcher download](https://img.shields.io/badge/launcher-0.4.14-blue.svg)](http://8.163.92.76/chm/releases/%E6%96%87%E6%98%8E%E6%B5%B7%E6%96%97%E5%90%AF%E5%8A%A8%E5%99%A8-0.4.14.exe)
 
 [快速开始](#快速开始) · [特色](#特色) · [怎么玩](#怎么玩) · [常见问题](#常见问题) · [开发](#开发) · [English](#english)
 
@@ -16,11 +16,11 @@
 
 ## 快速开始
 
-稳定版 **Beta 1.0.2** 的联机 Build ID 为 `0.1.0-alpha61`。将鼠标悬停在启动器版本名上即可查看完整编号。
+稳定版 **Beta 1.0.3** 的联机 Build ID 为 `0.1.0-alpha62`。将鼠标悬停在启动器版本名上即可查看完整编号。
 
 需要 Windows Steam 版《文明 5》1.0.3.279、《美丽新世界》和全部 DLC。
 
-1. 从阿里云 [下载文明海斗启动器 0.4.13](http://8.163.92.76/chm/releases/%E6%96%87%E6%98%8E%E6%B5%B7%E6%96%97%E5%90%AF%E5%8A%A8%E5%99%A8-0.4.13.exe)。
+1. 从阿里云 [下载文明海斗启动器 0.4.14](http://8.163.92.76/chm/releases/%E6%96%87%E6%98%8E%E6%B5%B7%E6%96%97%E5%90%AF%E5%8A%A8%E5%99%A8-0.4.14.exe)。
 2. 退出文明 5，打开启动器，确认 Steam 游戏目录，点击「安装最新版并启动」。如果提示迁移旧版 MSI，确认后按 Windows 提示操作。
 3. 联机前在启动器确认全桌使用同一个 Build ID。新手可以从快速速度、远古开局开始。
 
@@ -100,7 +100,7 @@ $package = 'dist/HextechMayhem-0.1.0.zip'
 .\tools\launcher.ps1 key -PrivateKey $privateKey -PublicKey $publicKey
 .\tools\launcher.ps1 build -PublicKey $publicKey -Origin 'http://chm.example.test' -Archive $package
 .\tools\launcher.ps1 release -PrivateKey $privateKey -Archive $package
-.\tools\launcher.ps1 release-launcher -PrivateKey $privateKey -Executable 'dist/文明海斗启动器-0.4.13.exe'
+.\tools\launcher.ps1 release-launcher -PrivateKey $privateKey -Executable 'dist/文明海斗启动器-0.4.14.exe'
 ```
 
 发布源先在 `/chm/releases/` 放置版本化的 ZIP 和 EXE，再在 `/chm/updates/v1/` 切换 `latest.json` 和 `launcher.json`。诊断上传可使用 [`launcher/server/`](launcher/server/) 中的接收服务及 Nginx 示例配置。私钥由发布者保管，启动器只嵌入公钥。
@@ -109,7 +109,7 @@ $package = 'dist/HextechMayhem-0.1.0.zip'
 
 ## English
 
-**Beta 1.0.2** is the stable release. Hover over the version in the launcher to see its multiplayer Build ID, `0.1.0-alpha61`.
+**Beta 1.0.3** is the stable release. Hover over the version in the launcher to see its multiplayer Build ID, `0.1.0-alpha62`.
 
 Hextech Mayhem adds eight augment drafts to single-player and multiplayer games in Civilization V: Brave New World. Choose one augment each round, reroll individual slots, and view your table's confirmed picks. The launcher includes all 415 augments (127 Silver, 148 Gold and 140 Prismatic) and patch notes from Alpha 58 onward. Search by code, English or Chinese name, or effect. For example, P56 Rain of Bolts is unavailable to England and China. Wonder completion cards use still illustrations and the original narration.
 
@@ -117,7 +117,7 @@ Combat previews show active augment bonuses for both sides. Units gifted to a te
 
 For the standalone [tournament scorekeeper](tools/scorekeeper/), run `python tools/scorekeeper/build.py` and open `dist/文明海斗记分台.html` in a browser. You can record matches and export leaderboard images offline.
 
-Download the Windows launcher from [the download server](http://8.163.92.76/chm/releases/%E6%96%87%E6%98%8E%E6%B5%B7%E6%96%97%E5%90%AF%E5%8A%A8%E5%99%A8-0.4.13.exe). It requires the Steam version of Civilization V, Brave New World, and all DLC. Multiplayer seats should use the same Build ID.
+Download the Windows launcher from [the download server](http://8.163.92.76/chm/releases/%E6%96%87%E6%98%8E%E6%B5%B7%E6%96%97%E5%90%AF%E5%8A%A8%E5%99%A8-0.4.14.exe). It requires the Steam version of Civilization V, Brave New World, and all DLC. Multiplayer seats should use the same Build ID.
 
 The [Hextech Mayhem Noncommercial + NO CLAUDE License](LICENSE) permits noncommercial use of the original code, documentation and artwork. It excludes Anthropic, its affiliates and parties acting on their behalf. Third-party components retain their own licenses.
 
