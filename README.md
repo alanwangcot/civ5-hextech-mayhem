@@ -1,6 +1,6 @@
 <div align="center">
 
-# 文明海斗 · Hextech Mayhem · Beta 1.0.1
+# 文明海斗 · Hextech Mayhem · Beta 1.0.2
 
 **在《文明 5：美丽新世界》的对局中，每隔数回合从候选海克斯里选一张。**
 
@@ -8,7 +8,7 @@
 
 [![License: Noncommercial + NO CLAUDE](https://img.shields.io/badge/license-Noncommercial%20%2B%20NO%20CLAUDE-blue.svg)](LICENSE)
 [![Steam on Windows](https://img.shields.io/badge/platform-Windows%20%2B%20Steam-187795)](#快速开始)
-[![Launcher download](https://img.shields.io/badge/launcher-0.4.12-blue.svg)](http://8.163.92.76/chm/releases/%E6%96%87%E6%98%8E%E6%B5%B7%E6%96%97%E5%90%AF%E5%8A%A8%E5%99%A8-0.4.12.exe)
+[![Launcher download](https://img.shields.io/badge/launcher-0.4.13-blue.svg)](http://8.163.92.76/chm/releases/%E6%96%87%E6%98%8E%E6%B5%B7%E6%96%97%E5%90%AF%E5%8A%A8%E5%99%A8-0.4.13.exe)
 
 [快速开始](#快速开始) · [特色](#特色) · [怎么玩](#怎么玩) · [常见问题](#常见问题) · [开发](#开发) · [English](#english)
 
@@ -16,28 +16,30 @@
 
 ## 快速开始
 
-稳定版 **Beta 1.0.1** 的联机 Build ID 为 `0.1.0-alpha60`。将鼠标悬停在启动器版本名上即可查看完整编号。
+稳定版 **Beta 1.0.2** 的联机 Build ID 为 `0.1.0-alpha61`。将鼠标悬停在启动器版本名上即可查看完整编号。
 
 需要 Windows Steam 版《文明 5》1.0.3.279、《美丽新世界》和全部 DLC。
 
-1. 从阿里云 [下载文明海斗启动器 0.4.12](http://8.163.92.76/chm/releases/%E6%96%87%E6%98%8E%E6%B5%B7%E6%96%97%E5%90%AF%E5%8A%A8%E5%99%A8-0.4.12.exe)。
+1. 从阿里云 [下载文明海斗启动器 0.4.13](http://8.163.92.76/chm/releases/%E6%96%87%E6%98%8E%E6%B5%B7%E6%96%97%E5%90%AF%E5%8A%A8%E5%99%A8-0.4.13.exe)。
 2. 退出文明 5，打开启动器，确认 Steam 游戏目录，点击「安装最新版并启动」。如果提示迁移旧版 MSI，确认后按 Windows 提示操作。
 3. 联机前在启动器确认全桌使用同一个 Build ID。新手可以从快速速度、远古开局开始。
 
 ## 特色
 
-- **415 张海克斯。** 新增 29 张，可让工人开凿运河、把战舰开上陆地或把山脉移到相邻平地。在启动器的「更新记录」中可查看自 Alpha 58 起的改动。
+- **415 张海克斯。** 白银 127 张、黄金 148 张、棱彩 140 张。「库佩的远行」现为黄金 G160，只有在第 0 回合建都前才能抽到。在启动器的「更新记录」中可查看自 Alpha 58 起的改动。
 - **奇观完工卡。** 金字塔、紫禁城和长城与其他世界奇观一样使用原版静态插图，保留旁白、引文和效果提示。按 Esc 或点击关闭即可返回地图。
 - **一局八轮选牌。** 白银、黄金、棱彩三档海克斯可以改变城市经营、科技、外交和战斗。每人独立抽牌，每个候选槽可刷新一次。
 - **联机公开记录。** 候选只对自己可见。选定的海克斯会出现在所有人的总览里，存档重载或掉线重返后可继续选择。
-- **内置海克斯百科。** 按关键字、品级、分类和抽取轮次查找海克斯。中文搜索支持简繁互通，卡文和图标对应当前游戏包。
+- **内置海克斯百科。** 可按编号、中英文牌名或效果搜索，也可按品级、分类和轮次筛选。搜索 P56 可查看「万箭齐发」的限制。中国和英格兰均无法抽到这张牌。
 - **便携启动器。** 支持通过 Steam 启动、安装和移除模组、恢复上一版，以及导出崩溃诊断 ZIP。
 
 ## 怎么玩
 
+战斗预览按攻守双方列出本次生效的海克斯及其加成。给队友赠送部队时，单位自身的永久晋升会保留，依赖持有者的加成则按接收方的海克斯重新计算。固定首都产出可在宫殿查看，市中心地块加成直接显示在地图上。
+
 快速速度下，选牌安排在第 **0、10、25、40、60、85、110、130** 回合。每轮看自己的候选，按需刷新，再点选一张。总览记录已选海克斯。「我的符文」里可以为有主动效果的牌指定目标。
 
-原生电脑文明每轮从最多 6 张不重复的候选中选 1 张。电脑结合领袖偏好、胜利战略和当前经济、军事需求评分，也会考虑城市数量、收支、快乐度、周边已探索的地形与改良，以及已选符文的搭配。建城前以移民周围的地块为准。分数接近时，少量随机变化可能改变选择，最终同分则选先抽到的牌。单人开启「读档时使用新随机种子」后，电脑尚未确认的选择也可能改变，已确认的选择保留。所有候选都计入已见记录，额外候选不消耗手动重抽次数。电脑可抽取 201 张海克斯（白银 59 张、黄金 72 张、棱彩 70 张），额外随机奖励也沿用这份白名单。读入旧档时保留已获效果，选牌前替换失效候选。真人仍用完整卡池，断线期间保留手牌和重抽状态。
+原生电脑文明每轮从最多 6 张不重复的候选中选 1 张。电脑结合领袖偏好、胜利战略和当前经济、军事需求评分，也会考虑城市数量、收支、快乐度、周边已探索的地形与改良，以及已选符文的搭配。建城前以移民周围的地块为准。分数接近时，少量随机变化可能改变选择，最终同分则选先抽到的牌。单人开启「读档时使用新随机种子」后，电脑尚未确认的选择也可能改变，已确认的选择保留。所有候选都计入已见记录，额外候选不消耗手动重抽次数。电脑可抽取 201 张海克斯（白银 59 张、黄金 73 张、棱彩 69 张），额外随机奖励也沿用这份白名单。读入旧档时保留已获效果，选牌前替换失效候选。真人仍用完整卡池，断线期间保留手牌和重抽状态。
 
 | 快捷键 | 操作 |
 | --- | --- |
@@ -98,7 +100,7 @@ $package = 'dist/HextechMayhem-0.1.0.zip'
 .\tools\launcher.ps1 key -PrivateKey $privateKey -PublicKey $publicKey
 .\tools\launcher.ps1 build -PublicKey $publicKey -Origin 'http://chm.example.test' -Archive $package
 .\tools\launcher.ps1 release -PrivateKey $privateKey -Archive $package
-.\tools\launcher.ps1 release-launcher -PrivateKey $privateKey -Executable 'dist/文明海斗启动器-0.4.12.exe'
+.\tools\launcher.ps1 release-launcher -PrivateKey $privateKey -Executable 'dist/文明海斗启动器-0.4.13.exe'
 ```
 
 发布源先在 `/chm/releases/` 放置版本化的 ZIP 和 EXE，再在 `/chm/updates/v1/` 切换 `latest.json` 和 `launcher.json`。诊断上传可使用 [`launcher/server/`](launcher/server/) 中的接收服务及 Nginx 示例配置。私钥由发布者保管，启动器只嵌入公钥。
@@ -107,13 +109,15 @@ $package = 'dist/HextechMayhem-0.1.0.zip'
 
 ## English
 
-**Beta 1.0.1** is the stable release. Hover over the version in the launcher to see its multiplayer Build ID, `0.1.0-alpha60`.
+**Beta 1.0.2** is the stable release. Hover over the version in the launcher to see its multiplayer Build ID, `0.1.0-alpha61`.
 
-Hextech Mayhem adds eight augment drafts to single-player and multiplayer games in Civilization V: Brave New World. Choose one augment each round, reroll individual slots, and view your table's confirmed picks. The launcher includes a searchable encyclopedia of all 415 augments and patch notes from Alpha 58 onward. Wonder completion cards use still illustrations and the original narration.
+Hextech Mayhem adds eight augment drafts to single-player and multiplayer games in Civilization V: Brave New World. Choose one augment each round, reroll individual slots, and view your table's confirmed picks. The launcher includes all 415 augments (127 Silver, 148 Gold and 140 Prismatic) and patch notes from Alpha 58 onward. Search by code, English or Chinese name, or effect. For example, P56 Rain of Bolts is unavailable to England and China. Wonder completion cards use still illustrations and the original narration.
+
+Combat previews show active augment bonuses for both sides. Units gifted to a teammate keep their own permanent promotions. Owner bonuses depend on the recipient’s augments.
 
 For the standalone [tournament scorekeeper](tools/scorekeeper/), run `python tools/scorekeeper/build.py` and open `dist/文明海斗记分台.html` in a browser. You can record matches and export leaderboard images offline.
 
-Download the Windows launcher from [the download server](http://8.163.92.76/chm/releases/%E6%96%87%E6%98%8E%E6%B5%B7%E6%96%97%E5%90%AF%E5%8A%A8%E5%99%A8-0.4.12.exe). It requires the Steam version of Civilization V, Brave New World, and all DLC. Multiplayer seats should use the same Build ID.
+Download the Windows launcher from [the download server](http://8.163.92.76/chm/releases/%E6%96%87%E6%98%8E%E6%B5%B7%E6%96%97%E5%90%AF%E5%8A%A8%E5%99%A8-0.4.13.exe). It requires the Steam version of Civilization V, Brave New World, and all DLC. Multiplayer seats should use the same Build ID.
 
 The [Hextech Mayhem Noncommercial + NO CLAUDE License](LICENSE) permits noncommercial use of the original code, documentation and artwork. It excludes Anthropic, its affiliates and parties acting on their behalf. Third-party components retain their own licenses.
 
