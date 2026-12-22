@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Drawing.Imaging;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -156,7 +157,12 @@ namespace ChmLauncher
         private void LoadIcons(Stream stream)
         {
             using (var source = Image.FromStream(stream))
-                Icons = new Bitmap(source);
+            {
+                // Store the sheet in GDI+'s drawing format once, before scrolling through its tiles.
+                Icons = new Bitmap(source.Width, source.Height, PixelFormat.Format32bppPArgb);
+                using (Graphics graphics = Graphics.FromImage(Icons))
+                    graphics.DrawImageUnscaled(source, 0, 0);
+            }
         }
 
         public bool DrawIcon(Graphics graphics, Card card, Rectangle destination)
@@ -193,12 +199,14 @@ namespace ChmLauncher
         {
             string normalized = Locale.SearchForm(query.Trim());
             string[] terms = normalized.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
+            // The Great Voyage moved to Gold. A previous catalog still uses P144.
+            if (terms.Contains("P144") && cards.Any(card => card.code == "G160"))
+                terms = terms.Select(term => term == "P144" ? "G160" : term).ToArray();
             return cards.Where(card => (tier < 0 || card.tier == tier) &&
                 (category == Category.Any || card.EffectCategory == category) &&
                 (round == 0 || card.EligibleRounds.Contains(round)) && card.Matches(rules) &&
                 terms.All(term => card.SearchText.IndexOf(term, StringComparison.Ordinal) >= 0))
-                .OrderByDescending(card => card.code == normalized || card.SearchName == normalized ||
-                    card.english.Equals(normalized, StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(card => card.IsExact(normalized))
                 .ToArray();
         }
 
@@ -217,11 +225,12 @@ namespace ChmLauncher
             public Limit[] limits { get; set; }
             public Effect[] effects { get; set; }
             internal string SearchName { get; private set; }
+            private string searchEnglish;
             internal string SearchText { get; private set; }
             internal int[] EligibleRounds { get; private set; }
             internal Category EffectCategory { get; private set; }
-            internal string NameLabel { get { return Locale.CardText(name, english); } }
-            internal string TierLabel { get { return Locale.Text(Tiers[tier]); } }
+            internal string NameLabel { get; private set; }
+            internal string TierLabel { get; private set; }
 
             public void Prepare()
             {
@@ -234,12 +243,20 @@ namespace ChmLauncher
                 if (limits == null)
                     limits = new Limit[0]; // Catalogs before the draw conditions list only game rules.
                 SearchName = Locale.SearchForm(name);
+                searchEnglish = Locale.SearchForm(english);
+                NameLabel = Locale.CardText(name, english);
+                TierLabel = Locale.Text(Tiers[tier]);
                 EffectCategory = CategoryOf(family);
                 EligibleRounds = effects.SelectMany(effect => effect.rounds).OrderBy(round => round).ToArray();
-                SearchText = Locale.SearchForm(String.Join("\n", new[] { code, name, english, Tiers[tier], family,
+                SearchText = Locale.SearchForm(String.Join("\n", new[] { code, name, english, Tiers[tier], TierLabel, family,
                     englishFamily, CategoryNames[(int)EffectCategory], CategoryLabel(EffectCategory) }
                     .Concat(limits.SelectMany(limit => new[] { limit.text, limit.english }))
                     .Concat(effects.SelectMany(effect => new[] { effect.text, effect.english }))));
+            }
+
+            internal bool IsExact(string normalized)
+            {
+                return normalized.Length != 0 && (code == normalized || SearchName == normalized || searchEnglish == normalized);
             }
 
             public bool Matches(Rules filter)
