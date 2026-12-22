@@ -94,8 +94,8 @@ int PalaceYield(const CvCity& c,int y) {
         }
     }
     if(cult) {
-        Owned* v=held(owner,Honours);if(v) n+=4*(int)v->usedTargets.size();
-        v=held(owner,Songs);if(v) n+=v->aux;
+        n+=honoursBonus(owner);
+        Owned* v=held(owner,Songs);if(v) n+=v->aux;
     }
     return n;
 }

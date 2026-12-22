@@ -423,7 +423,7 @@ struct CvUnit {
     void setEmbarked(bool v) { embarked = v; }
     void disembark(CvPlot* origin);
     int getUnitType() const { return type; }
-    int getUnitClassType() const { return type; }
+    int getUnitClassType() const { return info.cls ? info.cls : type; }
     int getDomainType() const { return domain; }
     bool IsCombatUnit() const { return combat; }
     int GetBaseRangedCombatStrength() const { return range; }
@@ -545,6 +545,7 @@ struct CvPlayer {
     } trade;
     Trade *GetTrade(){return &trade;}
     int currentCulture=0,currentScience100=0;
+    int getProductionNeeded(int) const {assert(false);return 0;} // No P81 reserve in the combat fixture.
     int GetTotalJONSCulturePerTurn()const{return currentCulture;}
     int GetScienceTimes100()const{return currentScience100;}
     CvPlayerTraits traits;CvPlayerPolicies policiesForMove;

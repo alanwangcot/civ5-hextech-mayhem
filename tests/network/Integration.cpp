@@ -128,6 +128,7 @@ void Revoke(CvPlayer&,ChmEffects::Owned&) {}
 }
 namespace ChmPoolP {
 bool Implemented(int c){return c>=Formation && c<=Tithe;}
+int honouredType(int,int){return -1;}
 void Revoke(CvPlayer&,ChmEffects::Owned&) {}
 void AfterRevoke(CvPlayer&,int) {}
 }
@@ -792,7 +793,7 @@ static void scarceOffers(bool lateNuclearBan) {
 static void verifyRulesHeader(CvGame& game) {
     FDataStream stream=save(game);
     std::string from;int rules;stream >> from >> rules;
-    check(!from.empty() && rules==15 && stream.words[stream.words.size()-seatStreamWords-8]==3,
+    check(!from.empty() && rules==16 && stream.words[stream.words.size()-seatStreamWords-8]==3,
           "rules, build and both human seats saved");
     const size_t rulesOffset=stream.cursor-1;
     stream.words[rulesOffset]=rules+1;stream.cursor=0;
@@ -1001,7 +1002,7 @@ static void terrainMigrationAfterLoad() {
     check(!pending.migrationCount && pending.chm.effects().Find(0,13)->charges==2,
           "map-dependent legacy conversion waits until the world is ready");
     FDataStream interrupted=save(pending);
-    interrupted >> name >> rules;check(rules==15 && interrupted.words[interrupted.words.size()-seatStreamWords-5]==1 && interrupted.words.back()==1,"early resave still requests legacy refresh");
+    interrupted >> name >> rules;check(rules==16 && interrupted.words[interrupted.words.size()-seatStreamWords-5]==1 && interrupted.words.back()==1,"early resave still requests legacy refresh");
     interrupted.cursor=0;
     CvGame resumed;GC.current=&resumed;
     resumed.chm.read(interrupted);
@@ -1009,7 +1010,7 @@ static void terrainMigrationAfterLoad() {
     check(resumed.eightRoundCount==1 && resumed.migrationCount==1 && resumed.auditCount==1 && !resumed.chm.effects().Find(0,13)->charges,
           "first completed world update migrates the old passive once");
     FDataStream current=save(resumed);
-    current >> name >> rules;check(rules==15 && !current.words[current.words.size()-seatStreamWords-5] && !current.words.back(),"completed terrain refresh saves new rules");
+    current >> name >> rules;check(rules==16 && !current.words[current.words.size()-seatStreamWords-5] && !current.words.back(),"completed terrain refresh saves new rules");
     current.cursor=0;
     CvGame clean;GC.current=&clean;clean.chm.read(current);
     clean.chm.finishLoadedMigration();
@@ -1018,7 +1019,7 @@ static void terrainMigrationAfterLoad() {
     CvGame prior;GC.current=&prior;prior.finalReady=false;prior.chm.read(previous,3);
     prior.chm.finishLoadedMigration();
     FDataStream delay=save(prior);delay >> name >> rules;
-    check(rules==15 && delay.words[delay.words.size()-seatStreamWords-5]==1 && !prior.reviewCount,"pre-world resave retains rules9 for new review migration");
+    check(rules==16 && delay.words[delay.words.size()-seatStreamWords-5]==1 && !prior.reviewCount,"pre-world resave retains rules9 for new review migration");
     CvGame ready;GC.current=&ready;delay.cursor=0;ready.chm.read(delay);
     ready.chm.finishLoadedMigration();ready.chm.finishLoadedMigration();
     check(ready.reviewCount==1 && !ready.migrationCount,"rules9 review conversion executes once without rules8 conversion");

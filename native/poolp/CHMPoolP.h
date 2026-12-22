@@ -68,6 +68,9 @@ namespace ChmPoolP {
     int trade(const TradeConnection&,bool origin,int yield,int base);
     void promote(CvUnit&);
     void upgrade(const CvUnit&,const CvUnit&);
+    const int HonoursLimit=4;
+    int honoursBonus(int player);
+    int honouredType(int player,int slot);
     int combatBonus(const CvUnit&,const CvPlot*,bool defense, ChmCombat::Rows* rows=NULL);
     int cityDamage(const CvUnit&,const CvCity&,int base, ChmCombat::Rows* rows=NULL);
     bool doubleFlanking(const CvUnit&);

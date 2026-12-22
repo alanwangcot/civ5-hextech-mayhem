@@ -827,6 +827,15 @@ local function drawOwned()
         if card==47 then
             local tech=Game.ChmGetDetail(actor,card,0)
             if tech>=0 then body=body.."  ·  "..tr(GameInfo.Technologies[tech].Description) end
+        elseif card==731 then
+            local types={}
+            for slot=0,3 do
+                local id=Game.ChmGetDetail(actor,card,slot)
+                if id<0 then break end
+                types[#types+1]=tr(GameInfo.Units[id].Description)
+            end
+            body=body.."  ·  "..#types.."/4"
+            if #types>0 then body=body.."  ·  "..table.concat(types,language=="en_US" and ", " or "、") end
         elseif cityTargets[card] then
             for field=0,(card==77 and 1 or 0) do
                 local id=Game.ChmGetDetail(actor,card,field)

@@ -167,11 +167,12 @@ local promotion=zh and "晉升戰鬥力" or "Strength (promotion)"
 attacker.GetExtraCombatPercent=function() return 65 end
 defender.GetExtraCombatPercent=function() return 75 end
 rows={{side=0, card=84, kind="strength", value=20}, {side=0, card=752, kind="strength", value=35},
-      {side=0, card=731, kind="strength", value=3}, {side=1, card=752, kind="strength", value=60}}
+      {side=0, card=731, kind="strength", value=5}, {side=1, card=752, kind="strength", value=60}}
 UpdateCombatOddsUnitVsUnit(attacker,defender)
 assert(find(mine,extra):find("+10%",1,true) and find(theirs,extra):find("+15%",1,true))
 assert(find(mine,CHMCombatNames[84].." · "..promotion):find("+20%",1,true))
 assert(find(mine,CHMCombatNames[752].." · "..promotion):find("+35%",1,true))
+assert(find(mine,CHMCombatNames[731]):find("+5%",1,true))
 assert(find(theirs,CHMCombatNames[752].." · "..promotion):find("+60%",1,true))
 defender.GetExtraCombatPercent=function() return 20 end
 rows={{side=1, card=84, kind="strength", value=20}}

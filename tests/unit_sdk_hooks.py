@@ -86,7 +86,9 @@ def write_unit_hooks(sdk, scratch):
     combat=(ROOT/"native/poolp/PoolPCombat.cpp").read_text()
     economy=(ROOT/"native/poolp/PoolPEconomy.cpp").read_text()
     pool=[extract(economy,sig) for sig in ("Owned* held(", "bool has(", "int type(", "int speed(", "int key(", "int distance(", "bool national(", "bool worldWonder(", "bool ordinary(", "bool military(", "void growth(", "void credits(", "void policy(", "int imports(", "int researchCost(")]
-    pool.extend(extract(combat,sig) for sig in ("static bool land(", "static bool melee(", "static bool major(", "static bool beside(", "int combatBonus(", "bool doubleFlanking(", "int fortifiedDamage(", "bool noRetaliation(", "int cityDamage(", "void endTurn(", "void experience("))
+    pool.extend(extract(combat,sig) for sig in ("static bool land(", "static bool melee(", "static bool major(", "static bool beside(",
+        "static bool seen(", "int honoursBonus(", "int honouredType(", "static void loss(", "void killed(", "static bool honoured(", "void promote(", "void upgrade(",
+        "int combatBonus(", "bool doubleFlanking(", "int fortifiedDamage(", "bool noRetaliation(", "int cityDamage(", "void endTurn(", "void experience("))
     events=(ROOT/"native/poolp/PoolPEvents.cpp").read_text()
     pool.extend(extract(events,sig) for sig in ("static bool claimCity(", "int trade(", "void refreshGarrisons("))
     pool.extend(extract(economy,sig) for sig in ("void placeWork(", "void builtWonder(", "void razed("))

@@ -200,6 +200,8 @@ end
 GameInfo={GameSpeeds={[2]={ResearchPercent=100,TrainPercent=100}},GoodyHuts=info(),Beliefs=info(),Units=info(),Civilizations=info(),Builds=info(),Technologies=info(),Buildings=info(),Terrains=info()}
 GameInfo.Specialists=function() return iterator({ID=4,GreatPeopleUnitClass="UNITCLASS_SCIENTIST"}) end
 GameInfo.Units.UNIT_GREEK_COMPANIONCAVALRY={Description="TXT_KEY_UNIT_GREEK_COMPANIONCAVALRY"}
+GameInfo.Units[4]={Description="TXT_KEY_UNIT_WARRIOR"}
+GameInfo.Units[5]=GameInfo.Units.UNIT_GREEK_COMPANIONCAVALRY
 local mode=os.getenv("CHM_UI_TEST_LANG") or "DE_DE"
 local speech="en_US"
 Locale={GetCurrentSpokenLanguage=function()return {Type=speech} end,
@@ -223,6 +225,7 @@ local sent,submissions,draftSubmissions=nil,0,0
 Game={GetGameSpeedType=function()return 2 end,GetActivePlayer=zero,GetGameTurn=function()return 110 end,GetElapsedGameTurns=function()return 110 end,ChmGetDraft=draft,ChmGetHistory=function()return log end,
  ChmGetPlayerLabel=function(i)return "P"..i end,ChmGetDetail=function(_,card,field)
     if card==748 then return field==0 and 42 or 48 end
+    if card==731 then return ({4,5})[field+1] or -1 end
     if card==56 then return 1 end
     if card==88 then return field==0 and 13 or 3 end
     return -1 end,
@@ -412,6 +415,10 @@ for id,info in pairs(CHMCardCatalog) do
     Controls.OwnedTab.click()
     assert(#groups.CHMRow.items==1)
     assert((groups.CHMRow.items[1].Body.text:find(playtestNote,1,true)~=nil)==(info.playtest==true))
+    if id==731 then
+        local row=groups.CHMRow.items[1].Body.text
+        assert(hasText(row,"2/4") and hasText(row,mode=="ZH_HANT_HK" and "勇士、夥友騎兵" or "Warrior, Companion Cavalry"))
+    end
     groups.CHMRow.items[1].Row.click()
     if id==747 then
         local targets=groups.CHMTargetCard.items

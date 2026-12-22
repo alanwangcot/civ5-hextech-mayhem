@@ -38,9 +38,25 @@ void unitGrants(CvPlayer& p,Owned& v) {
     if(unit<0) unit=ChmEffects::CivilizationUnit(p,v.card==Fire?"UNITCLASS_CATAPULT":"UNITCLASS_ARCHER");
     ChmEffects::QueueReward(p,v.card,unit);
 }
+// Both the Palace and combat use the same permanent tally. Older saves can
+// already contain five wins, so the payout itself also observes the new cap.
+int honoursBonus(int player) {
+    const Owned* card=held(player,Honours);
+    return card ? 5*std::min(HonoursLimit,(int)card->usedTargets.size()) : 0;
+}
+// The active card lists the same unit types that govern the next award.
+// Old saves only recorded the class. Credit the holder's native unit in that class.
+int honouredType(int player,int slot) {
+    const Owned* card=held(player,Honours);
+    if(!card || slot<0 || slot>=HonoursLimit || slot>=(int)card->usedTargets.size()) return NO_UNIT;
+    const int id=card->usedTargets[slot];
+    if(card->aux) return id;
+    return GET_PLAYER((PlayerTypes)player).getCivilizationInfo().getCivilizationUnits((UnitClassTypes)id);
+}
 int combatBonus(const CvUnit& u,const CvPlot* site,bool defense, ChmCombat::Rows* rows) {
     if(!land(u)) return 0;
-    int n=0,p=u.getOwner();Owned* v=held(p,Honours);if(v) n+=ChmCombat::bonus(rows,Honours,3*(int)v->usedTargets.size());
+    const int p=u.getOwner();
+    int n=ChmCombat::bonus(rows,Honours,honoursBonus(p));
     if(has(p,LastStand) && u.GetCurrHitPoints()*2<u.GetMaxHitPoints()) n+=ChmCombat::bonus(rows,LastStand,50);
     if(!site) site=u.plot();if(!site) return n;
     if(has(p,HomeField) && site->getOwner()==p) {
@@ -134,11 +150,20 @@ void killed(CvUnit* winner,CvUnit* loser) {
     if(v && v->target==winner->GetID()) {winner->changeDamage(-15);v->target=-1;}
     loss(*loser,w);
     if(!major(l) || !loser->IsCombatUnit() || !land(*winner)) return;
-    // P131 honours the first five classes to win, and every winning unit for P136's promotion Food.
     v=held(w,Honours);
     if(v) {
-        int cls=winner->getUnitClassType();
-        if(v->usedTargets.size()<5 && !seen(*v,cls)) v->usedTargets.push_back(cls);
+        // Convert legacy class IDs once before appending exact unit IDs.
+        if(!v->aux) {
+            if(v->usedTargets.size()>HonoursLimit) v->usedTargets.resize(HonoursLimit);
+            for(int i=0;i<(int)v->usedTargets.size();++i)
+                v->usedTargets[i]=honouredType(w,i);
+            v->aux=1;
+        }
+        // A Legion and a Swordsman have different UnitTypes. A renamed,
+        // promoted or merged Swordsman is still a Swordsman.
+        const int type=winner->getUnitType();
+        if(v->usedTargets.size()<HonoursLimit && !seen(*v,type)) v->usedTargets.push_back(type);
+        // Promotion Food is personal, even for duplicate types or after the cap.
         v->cityCredits[winner->GetID()]=1;
     }
     // P136 is no longer dealt; earlier holders keep its effect.

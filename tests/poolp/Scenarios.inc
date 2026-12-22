@@ -51,7 +51,73 @@ static void palaceDrafts() {
     }
     std::cout<<"Passed: Built Different counts regular picks from acquisition, including automatic picks across reload.\n";
 }
+static void battleHonours() {
+    reset();
+    CvPlayer& p=players[0];
+    CvCity& capital=found(p,1,5);
+    capital.buildings.real[type("BUILDINGCLASS_PALACE")]=1;
+    givePool(p,ChmPoolP::Honours);
+    auto soldier=[&](CvPlayer& player,int unitType) -> CvUnit& {
+        CvUnit& u=*player.initUnit(unitType,6,0,0,0,true);
+        u.combat=true;
+        return u;
+    };
+    CvUnit& swordsman=soldier(p,10);
+    CvUnit& other=soldier(p,10);
+    CvUnit& legion=soldier(p,11);
+    CvUnit& longsword=soldier(p,12);
+    swordsman.info.cls=other.info.cls=legion.info.cls=44;
+    CvUnit& target=soldier(players[1],20);
+    auto tally=[&](int expected) {
+        ChmCombat::Rows rows;
+        assert(ChmEffects::PalaceYield(capital,YIELD_CULTURE)==expected);
+        assert(ChmPoolP::combatBonus(legion,legion.plot(),false,&rows)==expected);
+        assert(ChmPoolP::combatBonus(other,other.plot(),true)==expected);
+        assert(ChmPoolP::combatBonus(target,target.plot(),true)==0);
+        if(expected) assert(rows.size()==1 && rows[0].card==ChmPoolP::Honours && rows[0].value==expected);
+        else assert(rows.empty());
+    };
+    target.owner=MAX_MAJOR_CIVS;
+    ChmPoolP::killed(&swordsman,&target);
+    target.owner=1;target.combat=false;
+    ChmPoolP::killed(&swordsman,&target);
+    target.combat=true;swordsman.domain=DOMAIN_SEA;
+    ChmPoolP::killed(&swordsman,&target);
+    swordsman.domain=DOMAIN_LAND;
+    tally(0);
+    ChmPoolP::killed(&swordsman,&target);
+    ChmPoolP::killed(&other,&target);
+    tally(5);
+    ChmPoolP::killed(&legion,&target); // Same class, different type.
+    ChmPoolP::upgrade(swordsman,longsword);
+    tally(10);
+    ChmPoolP::killed(&longsword,&target);
+    reload();
+    ChmPoolP::killed(&legion,&target);
+    tally(15);
+    assert(ChmPoolP::honouredType(0,0)==10 && ChmPoolP::honouredType(0,1)==11);
+    assert(ChmPoolP::honouredType(0,2)==12 && ChmPoolP::honouredType(0,3)==NO_UNIT);
+    ChmPoolP::killed(&soldier(p,13),&target);
+    CvUnit& fifth=soldier(p,14);
+    ChmPoolP::killed(&fifth,&target);
+    tally(20);
+    const int food=capital.food;
+    ChmPoolP::promote(other);
+    ChmPoolP::promote(fifth);
+    assert(capital.food==food+2*ChmEffects::SpeedAmount(15));
+    // Pre-change saves recorded unit classes and allowed five stacks.
+    auto* card=ChmPoolP::held(0,ChmPoolP::Honours);
+    assert(card->usedTargets.size()==4);
+    card->aux=0;card->usedTargets={44};p.civ.unitTypes[44]=10;
+    assert(ChmPoolP::honouredType(0,0)==10 && card->usedTargets.front()==44);
+    ChmPoolP::killed(&other,&target);
+    tally(5);
+    card->aux=0;card->usedTargets={44,45,46,47,48};
+    tally(20);
+    std::cout<<"Passed: Battle Honours exact types, upgrade, repeats, promotion food and legacy cap.\n";
+}
 static void poolEconomyAndArmy() {
+    battleHonours();
     palaceDrafts();
     reset();
     // BNW deletes the United Nations building while leaving a gap at ID 89.

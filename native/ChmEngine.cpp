@@ -35,7 +35,8 @@ namespace
     // The sixth integer is a Great Works slot index in BNW. These reserved
     // out-of-range values select our handlers. Other values go to Firaxis.
     enum Command { PickCard = 1171, RerollSlot, UseCard, GrantCard, RevokeCard };
-    const int rulesVersion = 15;
+    // Older readers interpret P131 unit IDs as classes and P53 city Food as tile Food.
+    const int rulesVersion = 16;
 
     bool isMajor(int player) { return player >= 0 && player < MAX_MAJOR_CIVS; }
 
@@ -1055,6 +1056,7 @@ int getDetail(lua_State* L)
         if(!publicValue) return 0;
     }
     lua_pushinteger(L,card==ChmVoyage::LongCount ? ChmVoyage::Date(player,fieldID) :
+                      card==ChmPoolP::Honours ? ChmPoolP::honouredType(player,fieldID) :
                       ChmPoolSG::Implemented(card) ? ChmPoolSG::Detail(player,card,fieldID) :
                       ChmConcept::Implemented(card) ? ChmConcept::Detail(player,card,fieldID) : ChmSpecials::Detail(player,card,fieldID));
     return 1;
