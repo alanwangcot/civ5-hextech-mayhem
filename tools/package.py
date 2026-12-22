@@ -151,11 +151,7 @@ def make_package(args):
         child = b'<LuaContext FileName="Assets/DLC/HextechMayhem/UI/CHMDraft" ID="CHMDraft"/>'
         (dest / "UI/InGame.xml").write_bytes(original.replace(b"</Context>", child + b"\n</Context>"))
         shutil.copyfile(origin.with_name("InfoTooltipInclude.lua"), dest / "UI/CHMStockInfoTooltip.lua")
-        panel = args.game / "Assets/DLC/Expansion2/UI/InGame/WorldView/EnemyUnitPanel.lua"
-        transform = runpy.run_path(str(ROOT / "native/units/preview_patch.py"))["patch_combat_preview"]
-        # Preserve all other UI source bytes, including the stock encoding.
-        patched = transform(panel.read_bytes().decode("latin-1")).encode("latin-1")
-        (dest / "UI/EnemyUnitPanel.lua").write_bytes(patched)
+        runpy.run_path(str(ROOT / "native/units/preview_patch.py"))["write_combat_preview"](args.game, dest / "UI")
         manifest = ET.parse(ROOT / "packaging/CHM.Civ5Pkg").getroot()
         skin = manifest.find("UISkin/GameplaySkin")
         for item in sorted((dest / "UI").rglob("*")):

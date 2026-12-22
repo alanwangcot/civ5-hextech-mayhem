@@ -38,25 +38,6 @@ def write_data(temp):
         (temp / "Rules.inc").write_text(data + "};\n", encoding="ascii")
 
 
-def write_preview_test(temp, game):
-    path = game / "Assets/DLC/Expansion2/UI/InGame/WorldView/EnemyUnitPanel.lua"
-    patch = runpy.run_path(str(ROOT / "native/units/preview_patch.py"))["patch_combat_preview"]
-    panel = patch(path.read_text(encoding="latin-1"))
-    functions = []
-    for attack in ("GetCombatDamage", "GetRangeCombatDamage"):
-        for matchup in ("UnitVsCity", "UnitVsUnit"):
-            group = panel.split("function UpdateCombatOdds" + matchup + "(", 1)[1].split("\nfunction ", 1)[0]
-            calls = [s.strip() for s in group.splitlines() if ":" + attack + "(" in s and
-                     s.strip().startswith(("iMyDamageInflicted =", "iTheirDamageInflicted ="))]
-            functions.append("function(pMyUnit,pTheirUnit,pCity)\n"
-                             "  local iMyStrength,iTheirStrength,iTheirFireSupportCombatDamage=20,20,0\n"
-                             "  local iMyDamageInflicted,iTheirDamageInflicted\n" + "\n".join(calls) +
-                             "\n  return iMyDamageInflicted,iTheirDamageInflicted\nend")
-    script = temp / "CheckCombatPreview.lua"
-    script.write_text('dofile("tests/network/CombatPreview.lua")(\n' + ",\n".join(functions) + ")\n")
-    return script
-
-
 def run(args, temp):
     sdk, vc, win, game = [p.resolve() for p in (args.sdk, args.vc, args.windows_sdk, args.game)]
     project = build["SDK_PROJECT"]
@@ -198,21 +179,18 @@ def run(args, temp):
         g04.write_bytes(block)
         subprocess.run([str(exe), "--mp-g04", str(g04)], cwd=ROOT, env=env, check=True)
     runpy.run_path(str(ROOT / "tools/ui_strings.py"))["write_ui_strings"](temp)
+    runpy.run_path(str(ROOT / "native/units/preview_patch.py"))["write_combat_preview"](game, temp)
     ui_modes=[{}]
     if args.eui:
         ui_modes.append({"CHM_UI_TEST_EUI":str(args.eui.resolve())})
     for overlay in ui_modes:
         for language in ("DE_DE", "ZH_HANT_HK"):
-            ui_env = dict(env, CHM_UI_TEST_TEXT=str(temp), CHM_UI_TEST_LANG=language, **overlay)
-            subprocess.run([str(exe), "tests/UiSmoke.lua"], cwd=ROOT, env=ui_env, check=True)
-            subprocess.run([str(exe), "tests/CityYieldTooltip.lua"], cwd=ROOT,
-                           env=dict(ui_env, CHM_UI_TEST_GAME=str(game)), check=True)
-            subprocess.run([str(exe), "tests/TechHelp.lua"], cwd=ROOT,
-                           env=dict(ui_env, CHM_UI_TEST_GAME=str(game)), check=True)
+            ui_env = dict(env, CHM_UI_TEST_TEXT=str(temp), CHM_UI_TEST_GAME=str(game), CHM_UI_TEST_LANG=language, **overlay)
+            for script in ("UiSmoke", "network/CombatPreview", "CityYieldTooltip", "TechHelp"):
+                subprocess.run([str(exe), f"tests/{script}.lua"], cwd=ROOT, env=ui_env, check=True)
             if args.check_dev_panel:
                 subprocess.run([str(exe), "tests/UiSmoke.lua"], cwd=ROOT,
                                env=dict(ui_env, CHM_UI_TEST_DEV="1"), check=True)
-    subprocess.run([str(exe), str(write_preview_test(temp, game))], cwd=ROOT, env=env, check=True)
 
 
 if __name__ == "__main__":

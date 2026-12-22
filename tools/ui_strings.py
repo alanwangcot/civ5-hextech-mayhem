@@ -78,6 +78,14 @@ def write_ui_strings(directory):
     languages = (("en_US", "English"), ("ZH_HANT_HK", "TraditionalChinese"))
     cards = read_card_catalog()
     by_lang = {lang: dictionary(lang) for lang,_ in languages}
+    # The combat panel runs in its own Lua context. It only needs the names.
+    names = ['local chinese = string.upper(Locale.GetCurrentLanguage().Type) == "ZH_HANT_HK"',
+             'CHMCombatNames = {']
+    for card in cards:
+        key = f"TXT_KEY_CHM_{card['Code']}_NAME"
+        en, zh = (json.dumps(by_lang[lang][key], ensure_ascii=False) for lang,_ in languages)
+        names.append(f'    [{card["CardID"]}] = chinese and {zh} or {en},')
+    (directory / "CHMCombatNames.lua").write_text("\n".join(names + ["}", ""]), encoding="utf-8")
     for language, name in languages:
         strings = by_lang[language]
         lines = [
