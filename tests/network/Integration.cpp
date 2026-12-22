@@ -827,6 +827,33 @@ static void highlandsDraft(const char* script,bool allowed) {
     check(solo.chm.bonus(solo.players[0],1,4)==allowed,"Highlands excludes G33 from single-player random rewards");
 }
 
+static void polarOffers() {
+    CvGame game;start(game,0);
+    CvPlayer& p=game.players[0];
+    CvPlot& center=*plotXYWithRangeCheck(0,0,0,0,10);
+    center.terrain=GC.getInfoTypeForString("TERRAIN_TUNDRA");
+    game.onlyCard=149;
+    check(!game.chm.bonus(p,1,1),"G60 requires a city even with a Settler on Tundra");
+    game.players[1].cities.resize(1);
+    check(game.chm.bonus(game.players[1],1,1),"G60 includes terrain under the City Center");
+    center=CvPlot();
+    CvPlot& edge=*plotXYWithRangeCheck(16,0,10,0,10);
+    edge.owner=1;edge.revealed=false;
+    edge.terrain=GC.getInfoTypeForString("TERRAIN_SNOW");
+    p.cities.resize(1);p.cities[0].tile.x=15;
+    check(!game.chm.bonus(p,1,3),"G60 excludes Snow eleven tiles away");
+    game.onlyCard=157;
+    edge.feature=GC.getInfoTypeForString("FEATURE_ICE");
+    check(!game.chm.bonus(p,2,3),"P37 excludes ice eleven tiles away");
+    p.cities.resize(2);p.cities[1].tile.x=16;
+    check(!game.chm.bonus(p,2,2) && game.chm.bonus(p,2,3),"P37 opens in round three with foreign ice ten tiles from an inland second city");
+    edge.feature=-2;
+    game.onlyCard=149;
+    check(game.chm.bonus(p,1,3),"G60 includes unseen foreign Snow ten tiles from the second city");
+    edge=CvPlot();
+    game.onlyCard=162;
+    check(!game.chm.bonus(p,2,3) && game.chm.bonus(p,2,4),"P42 first enters the pool in round four");
+}
 static void expansionStateAndEligibility() {
     CvGame host;host.regular=true;GC.current=&host;host.init(125);start(host,0);
     CvGame gates;start(gates,0);gates.onlyCard=261;
@@ -1569,6 +1596,7 @@ int main(int argc,char** argv) {
     highlandsDraft("Assets/Maps/Pangaea.lua",true);
     highlandsDraft("Assets/Maps/HighlandSeabattle/Highlands2.lua",true);
     std::puts("Passed: Highlands P13/G33 exclusions for human and AI drafts, rerolls and random rewards; other maps unchanged.");
+    polarOffers();
     expansionStateAndEligibility();
     speedAndLegacyCalendar();
     savedTurnRedraw();

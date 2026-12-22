@@ -35,7 +35,7 @@ namespace ChmPrismatic
             int r=t.getResourceType();if(r==id("RESOURCE_PEARLS") || r==id("RESOURCE_CRAB") || r==id("RESOURCE_WHALE")) n+=2;
         }
         if((y==YIELD_FOOD || y==YIELD_PRODUCTION || y==YIELD_SCIENCE || y==YIELD_CULTURE) && Has(owner,Ice) &&
-           t.isWater() && feature==id("FEATURE_ICE")) n+=(y==YIELD_FOOD || y==YIELD_PRODUCTION) ? 4 : 2;
+           t.isWater() && feature==id("FEATURE_ICE")) n+=y==YIELD_FOOD ? 3 : y==YIELD_PRODUCTION ? 2 : 1;
         if(y==YIELD_CULTURE && Has(owner,Caravan) && t.getTerrainType()==id("TERRAIN_DESERT")) {
             // BNW stores both kinds of antiquity site in the resource slot.
             const int r=t.getResourceType(GET_PLAYER((PlayerTypes)owner).getTeam());

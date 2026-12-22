@@ -44,7 +44,7 @@ def main():
         code = [function(core, sig) for sig in signatures]
         code.append(core[core.index("enum ResourcePass {"):core.index("bool Eligible(")])
         code += [function(core, sig) for sig in ("void Pick(", "void Refresh(")]
-        code += [function(yields, sig) for sig in ("static Owned* owned(", "static int id(", "int PlotYield(", "void UpdateSeaConnections(", "bool CanMaintain(", "static void influence(", "void FaithPurchase(",
+        code += [function(yields, sig) for sig in ("static Owned* owned(", "static int id(", "bool IceWork(", "int PlotYield(", "void UpdateSeaConnections(", "bool CanMaintain(", "static void influence(", "void FaithPurchase(",
                  "static int turtleYield(")]
         (scratch / "PrismaticRules.inc").write_text("\n".join(code))
         effects = (ROOT / "native/effects/CHMEffects.cpp").read_text(encoding="utf-8")

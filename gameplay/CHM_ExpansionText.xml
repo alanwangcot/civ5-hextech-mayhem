@@ -347,7 +347,7 @@
       <Text>Polar Station</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G60_HELP">
-      <Text>City Centers yield +3 Science next to Snow and +1 Science next to Tundra. Both can apply. Each new era adds +2 and +1 Science respectively. Your first city next to Snow gets a free Library, or 30 Science if it has one.</Text>
+      <Text>Requires Snow or Tundra within 10 tiles of one of your City Centers. City Centers yield +3 Science next to Snow and +1 Science next to Tundra. Both can apply. Each new era adds +2 and +1 Science respectively. Your first city next to Snow gets a free Library, or 30 Science if it has one.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G61_NAME">
       <Text>Merchant Marine</Text>
@@ -395,7 +395,7 @@
       <Text>Miracle on Ice</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P37_HELP">
-      <Text>Requires a coastal city. Citizens can work sea ice, and your sea ice tiles yield +4 Food, +4 Production, +2 Science and +2 Culture.</Text>
+      <Text>Requires sea ice within 10 tiles of one of your City Centers. Citizens can work your sea ice tiles, which yield +3 Food, +2 Production, +1 Culture and +1 Science.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P38_NAME">
       <Text>Desert Caravan</Text>
@@ -877,7 +877,7 @@
       <Text>長夜有燈</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G60_HELP">
-      <Text>市中心鄰接雪地時 +3 科技值，鄰接凍土時 +1 科技值，兩者可疊加。此後每進入一個新時代，兩項加成分別再 +2、+1 科技值。首座鄰雪城市免費獲得圖書館，已有則獲得 30 科技值。</Text>
+      <Text>任一己方市中心 10 格內須有雪地或凍土。市中心鄰接雪地時 +3 科技值，鄰接凍土時 +1 科技值，兩者可疊加。此後每進入一個新時代，兩項加成分別再 +2、+1 科技值。首座鄰雪城市免費獲得圖書館，已有則獲得 30 科技值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G61_NAME">
       <Text>下海經商</Text>
@@ -925,7 +925,7 @@
       <Text>冰上奇蹟</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P37_HELP">
-      <Text>須已有沿海城市。市民可在海冰上工作。己方海冰地塊 +4 糧食、+4 生產力、+2 科技值、+2 文化值。</Text>
+      <Text>任一己方市中心 10 格內須有海冰。市民可在己方海冰地塊上工作，每格 +3 糧食、+2 生產力、+1 文化值、+1 科技值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P38_NAME">
       <Text>沙海淘金</Text>

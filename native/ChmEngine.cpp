@@ -248,20 +248,34 @@ bool ChmEngine::delegatesCardActions(int seat) const
     return ChmConcept::Window(seat,266) && !isComputerSeat(seat);
 }
 
+// G60 and P37 check geography around actual cities, including territory outside the borders.
+static bool hasPolarSite(CvPlayer& p,int card)
+{
+    const int radius=10;
+    const int snow=GC.getInfoTypeForString("TERRAIN_SNOW"), tundra=GC.getInfoTypeForString("TERRAIN_TUNDRA");
+    const int ice=GC.getInfoTypeForString("FEATURE_ICE");
+    int it;
+    for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it)) {
+        const CvPlot& center=*c->plot();
+        for(int dx=-radius;dx<=radius;++dx) for(int dy=-radius;dy<=radius;++dy) {
+            CvPlot* t=plotXYWithRangeCheck(center.getX(),center.getY(),dx,dy,radius);
+            if(!t) continue;
+            if(card==ChmPrismatic::Ice ? t->getFeatureType()==ice :
+               t->getTerrainType()==snow || t->getTerrainType()==tundra) return true;
+        }
+    }
+    return false;
+}
+
 // Search each workable radius separately. The opening Settler stands in for
 // a city until its owner settles. Do not reveal hidden resources via the draft.
 static bool nearbyOffer(CvPlayer& p,int card,const CvPlot& center)
 {
-    const int radius=card==149 ? 1 : 3;
+    const int radius=3;
     int desert=0;
     for(int dx=-radius;dx<=radius;++dx) for(int dy=-radius;dy<=radius;++dy) {
         CvPlot* t=plotXYWithRangeCheck(center.getX(),center.getY(),dx,dy,radius);
         if(!t || (t->isOwned() && t->getOwner()!=p.GetID())) continue;
-        if(card==149) {
-            if(t!=&center && (t->getTerrainType()==GC.getInfoTypeForString("TERRAIN_SNOW") ||
-                              t->getTerrainType()==GC.getInfoTypeForString("TERRAIN_TUNDRA"))) return true;
-            continue;
-        }
         if(t->isImpassable() || t->isMountain()) continue;
         if(card==64) {
             if(t->getTerrainType()==GC.getInfoTypeForString("TERRAIN_DESERT") &&
@@ -321,7 +335,8 @@ bool ChmEngine::eligible(int seat, int card) const
     if(card==526 && game.isGameMultiPlayer()) return false;
     if(card==30 && (game.isOption(GAMEOPTION_NO_RELIGION) ||
        (game.getElapsedGameTurns()>=draft_.turnOf(5,game.getGameSpeedInfo().getResearchPercent()) && !faithOutlet(owner)))) return false;
-    if((card==64 || card==92 || card==93 || card==94 || card==110 || card==123 || card==149 || card==467) &&
+    if((card==ChmSilverGold::Polar || card==ChmPrismatic::Ice) && !hasPolarSite(owner,card)) return false;
+    if((card==64 || card==92 || card==93 || card==94 || card==110 || card==123 || card==467) &&
        !hasOfferSite(owner,card)) return false;
     if(ChmEngineering::Implemented(card) && !ChmEngineering::Eligible(owner,card)) return false;
     if(ChmHeritage::Implemented(card) && !ChmHeritage::Eligible(owner,card)) return false;
@@ -837,7 +852,7 @@ void ChmEngine::finishLoadedMigration()
         // tiles, Mixed-Use Zoning's (694) +2 and The Outer Ring's (695) +1 Science.
         for(int p=0;p<MAX_MAJOR_CIVS;++p) {
             if(effects_.Find(p,ChmPrismatic::Masterwork) || effects_.Find(p,66) || effects_.Find(p,693) ||
-               effects_.Find(p,694) || effects_.Find(p,695) ||
+               effects_.Find(p,694) || effects_.Find(p,695) || effects_.Find(p,ChmPrismatic::Ice) ||
                // These bonuses moved from city output into the saved center plot's yields.
                effects_.Find(p,ChmSilverGold::Scouts) || effects_.Find(p,ChmSilverGold::Polar) ||
                effects_.Find(p,291) || effects_.Find(p,299) || effects_.Find(p,319) ||

@@ -152,20 +152,13 @@ namespace ChmPrismatic
                     !t.GetTeamTechs()->HasResearchedAllTechs() && !partner.GetTeamTechs()->HasResearchedAllTechs())) return true;
             }
             return false;
-        case Wayfinding: case Harbor: case Pearls: case Silk: case Ice: case Turtle: case Grid:
+        case Wayfinding: case Harbor: case Pearls: case Silk: case Turtle: case Grid:
             for(const CvCity* c=p.firstCity(&i);c;c=p.nextCity(&i)) {
                 if(card==Grid) { if(power(*c)) return true;continue; }
                 if(!coast(*c)) continue;
                 if(card==Pearls) {
                     std::set<int> sites;resourceSites(*c,SeaPearls,p.GetID(),sites);resourceSites(*c,SeaPearls,NO_PLAYER,sites);
                     if(!sites.empty()) return true;
-                }
-                else if(card==Ice) {
-                    for(int j=0;j<NUM_CITY_PLOTS;++j) {
-                        CvPlot* tile=c->GetCityCitizens()->GetCityPlotFromIndex(j);
-                        if(tile && tile->getOwner()==p.GetID() && tile->isWater() &&
-                           tile->getFeatureType()==type("FEATURE_ICE")) return true;
-                    }
                 } else return true;
             }
             return false;

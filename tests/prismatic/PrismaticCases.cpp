@@ -220,7 +220,7 @@ struct World {
         static const std::map<std::string,int> types={{"BUILDING_GREAT_WALL",10},{"BUILDING_HYDRO_PLANT",11},{"BUILDING_SOLAR_PLANT",12},
             {"BUILDING_NUCLEAR_PLANT",13},{"BUILDING_FORBIDDEN_PALACE",14},{"BUILDINGCLASS_FORBIDDEN_PALACE",15},{"FEATURE_OASIS",16},
             {"PROCESS_CHM_ENTERTAINMENT",17},{"UNIT_KOREAN_TURTLE_SHIP",18},{"BUILDING_CIRCUS",19},{"BUILDING_COLOSSEUM",20},{"IMPROVEMENT_FARM",21},
-            {"TERRAIN_DESERT",22},{"RESOURCE_SALT",25},{"RESOURCE_WHEAT",26},{"RESOURCE_OIL",27},
+            {"TERRAIN_DESERT",22},{"FEATURE_ICE",38},{"RESOURCE_SALT",25},{"RESOURCE_WHEAT",26},{"RESOURCE_OIL",27},
             {"RESOURCE_BANANA",28},{"RESOURCE_BISON",29},{"RESOURCE_COW",30},{"RESOURCE_PEARLS",31},
             {"IMPROVEMENT_PLANTATION",32},{"IMPROVEMENT_CAMP",33},{"IMPROVEMENT_PASTURE",34},
             {"IMPROVEMENT_FISHING_BOATS",35},{"FEATURE_JUNGLE",36},{"BUILDING_CARAVANSARY",37}};
@@ -322,6 +322,15 @@ int main() {
     improvedResources();
     CvCity west{20,0}, middle{10,2}, east{30,4}, distant{6,12},foreign{4,1,1};
     players[0].cities={&west,&middle,&east,&distant};players[1].cities={&foreign};
+    CvPlot ice{0};ice.lake=true;ice.feature=type("FEATURE_ICE");
+    assert(!IceWork(west,ice));
+    give(0,Ice);
+    assert(IceWork(west,ice) && !IceWork(foreign,ice));
+    assert(PlotYield(ice,0,ice.feature,-1,YIELD_FOOD)==3);
+    assert(PlotYield(ice,0,ice.feature,-1,YIELD_PRODUCTION)==2);
+    assert(PlotYield(ice,0,ice.feature,-1,YIELD_CULTURE)==1 && PlotYield(ice,0,ice.feature,-1,YIELD_SCIENCE)==1);
+    assert(!PlotYield(ice,0,ice.feature,-1,YIELD_GOLD) && !PlotYield(ice,1,ice.feature,-1,YIELD_FOOD));
+    assert(!PlotYield(ice,0,NO_FEATURE,-1,YIELD_FOOD));
     Pick(players[0],give(0,Dig));
     assert(archaeologists==0);
     archaeology=true;

@@ -89,16 +89,16 @@ class CvUnit;
 class CvCity;
 class CvPlot {
 public:
-    CvPlot():city(false),revealed(true),river(false),hills(false),pillaged(false),workerCity(NULL),owner(NO_PLAYER),feature(-2),improvement(NO_IMPROVEMENT) {}
+    CvPlot():city(false),revealed(true),river(false),hills(false),pillaged(false),workerCity(NULL),owner(NO_PLAYER),feature(-2),improvement(NO_IMPROVEMENT),x(0),terrain(3) {}
     bool city,revealed,river,hills;
     bool pillaged;
     CvCity* workerCity;
     bool isBeingWorked() const {return workerCity!=NULL;}
     CvCity* getWorkingCity() const {return workerCity;}
     bool IsImprovementPillaged() const {return pillaged;}
-    int owner,feature,improvement;
+    int owner,feature,improvement,x,terrain;
     std::vector<const CvUnit*> units;
-    int getX() const {return 0;}
+    int getX() const {return x;}
     int getY() const {return 0;}
     bool isOwned() const {return owner!=NO_PLAYER;}
     int getOwner() const {return owner;}
@@ -112,7 +112,7 @@ public:
     bool isMountain() const {return false;}
     bool isLake() const {return false;}
     bool isRevealed(int,bool) const {return revealed;}
-    int getTerrainType() const {return 3;}
+    int getTerrainType() const {return terrain;}
     int getFeatureType() const {return feature;}
     int getResourceType(int) const {return NO_RESOURCE;}
     void updateFog() {}
@@ -135,7 +135,11 @@ public:
     void convertWounds(CvUnit* from,bool upgrade);
 };
 // Opening Settler with three reachable Desert tiles for the scarce Prismatic pool.
-inline CvPlot* plotXYWithRangeCheck(int,int,int dx,int dy,int radius) {
+inline CvPlot* plotXYWithRangeCheck(int x,int,int dx,int dy,int radius) {
+    if(radius==10) {
+        static CvPlot polar[32];
+        return dy==0 && dx>=-radius && dx<=radius && x+dx>=0 && x+dx<32 ? &polar[x+dx] : NULL;
+    }
     static CvPlot desert[3];
     return dy==0 && dx>=1 && dx<=radius && dx<=3 ? &desert[dx-1] : NULL;
 }
@@ -311,6 +315,9 @@ struct Globals {
         if(!std::strcmp(key,"FLAVOR_GOLD")) return 4;
         if(!std::strncmp(key,"FLAVOR_",7)) return 0;
         if(!std::strcmp(key,"FEATURE_MARSH")) return 10;
+        if(!std::strcmp(key,"FEATURE_ICE")) return 11;
+        if(!std::strcmp(key,"TERRAIN_TUNDRA")) return 12;
+        if(!std::strcmp(key,"TERRAIN_SNOW")) return 13;
         const char* land[]={"FEATURE_FOREST","FEATURE_JUNGLE","IMPROVEMENT_MINE","IMPROVEMENT_QUARRY",
             "IMPROVEMENT_PASTURE","IMPROVEMENT_CAMP","IMPROVEMENT_FARM","IMPROVEMENT_LUMBERMILL"};
         for(int i=0;i<8;++i) if(!std::strcmp(key,land[i])) return i;
