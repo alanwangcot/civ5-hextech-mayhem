@@ -195,7 +195,7 @@ function render(){
   $("empty").innerHTML=ic("library")+'<h3>'+t("empty")+'</h3><p>'+t("emptyhelp")+'</p><button class="button" data-reset>'+t("clearall")+'</button>';
   storageStatus();
 }
-const civNames={MAYA:["Maya","馬雅"],ENGLAND:["England","英格蘭"],POLAND:["Poland","波蘭"],PERSIA:["Persia","波斯"],INCA:["Inca","印加"],ROME:["Rome","羅馬"]};
+const civNames={CHINA:["China","中國"],MAYA:["Maya","馬雅"],ENGLAND:["England","英格蘭"],POLAND:["Poland","波蘭"],PERSIA:["Persia","波斯"],INCA:["Inca","印加"],ROME:["Rome","羅馬"]};
 const exclusiveNames={"奧地利":["Austria","奥地利"],"亞述":["Assyria","亚述"],"巴西":["Brazil"],"法國":["France","法国"],"德國":["Germany","德国"],"易洛魁":["Iroquois"],"日本":["Japan"],"摩洛哥":["Morocco"],"荷蘭":["Netherlands","荷兰"],"鄂圖曼":["Ottomans","奥斯曼"],"葡萄牙":["Portugal"],"暹羅":["Siam","暹罗"],"桑海":["Songhai"],"瑞典":["Sweden"],"威尼斯":["Venice"]};
 const exclusiveLabel=c=>t("onlyCiv")+" · "+(lang==="zh"?c.onlyCiv:exclusiveNames[c.onlyCiv][0]);
 const sourceNames={"文明专属":["Civilization exclusive","文明專屬"],"附件通用":["Submitted design","本輪提議"],"原创通用":["Original design","原創設計"]};

@@ -72,7 +72,6 @@ GetFaithTooltip = wrap(GetFaithTooltip, yield.YIELD_FAITH, "[ICON_PEACE]")
 GetTourismTooltip = wrap(GetTourismTooltip, yield.NUM_YIELD_TYPES or 6, "[ICON_TOURISM]")
 
 -- A city-specific Palace hover reads the same building yields as the city screen.
--- Imports under P62 are received after modifiers and may contain hundredths.
 local buildingHelp = GetHelpTextForBuilding
 local icons = {
     {yield.YIELD_FOOD, "[ICON_FOOD]"}, {yield.YIELD_PRODUCTION, "[ICON_PRODUCTION]"},
