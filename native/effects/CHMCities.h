@@ -16,7 +16,7 @@ namespace ChmCities
     void OnFounded(CvCity& city);
     void OnGrowth(CvCity& city);
     int GrowthFoodKept(const CvCity& city, int threshold, int stock);
-    void OnPlotRevealed(int team);
+    void OnPlotRevealed(CvUnit& unit, const CvPlot& tile);
     bool MilitaryDrill(const CvCity& city);
     void FinishDrillTurn(const CvCity& city);
     bool MayProduce(const CvCity& city, int order, int item);

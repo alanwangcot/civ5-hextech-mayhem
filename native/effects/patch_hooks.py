@@ -121,8 +121,24 @@ def apply(edit):
     edit("CvPlot.cpp", anchor, anchor + "\n\t\tChmCities::BeaconOwnerChanged(*this,eNewValue);")
     anchor = "ImprovementTypes eOldImprovement = getImprovementType();"
     edit("CvPlot.cpp", anchor, anchor + "\n\tif (eOldImprovement != eNewValue) ChmCities::ImprovementChanged(*this,eOldImprovement);")
+    # S10 needs the unit that actually supplied sight, including when two
+    # units share a tile. Non-unit sources (borders, map trades, etc.) pass NULL.
+    for arg, default in (("bool bBasedOnUnit","=true"), ("bool bAlwaysSeeInvisible",""),
+                         ("TeamTypes eFromTeam"," = NO_TEAM")):
+        edit("CvPlot.h", arg+default+");", arg+default+", CvUnit* pSightUnit = NULL);")
+        edit("CvPlot.cpp", arg+")", arg+", CvUnit* pSightUnit)")
+    end = "true, getSeeInvisibleType(), getFacingDirection(true)"
+    edit("CvUnit.cpp", end+");", end+", true, this);", 8)
+    end = "pLoopUnit->getSeeInvisibleType(), pLoopUnit->getFacingDirection(true)"
+    edit("CvPlot.cpp", end+");", end+", true, pLoopUnit);", 2)
+    end = "(bBasedOnUnit && thisRing < 2)?true:false"
+    edit("CvPlot.cpp", end+");", end+", pSightUnit);", 8)
+    end = "changeVisibilityCount(eTeam, 1, eSeeInvisible, false /*bInformExplorationTracking*/, false"
+    edit("CvPlot.cpp", end+");", end+", pSightUnit);")
+    edit("CvPlot.cpp", "if (!setRevealed(eTeam, true))",
+         "if (!setRevealed(eTeam, true, false, NO_TEAM, pSightUnit))")
     anchor = "m_bfRevealed.ToggleBit(eTeam);"
-    edit("CvPlot.cpp", anchor, anchor + "\n\t\tif (bNewValue) ChmCities::OnPlotRevealed(eTeam);")
+    edit("CvPlot.cpp", anchor, anchor + "\n\t\tif (bNewValue && pSightUnit) ChmCities::OnPlotRevealed(*pSightUnit,*this);")
 
     anchor = "bool CvCity::canContinueProduction(OrderData order)\n{"
     edit("CvCity.cpp", anchor, anchor + "\n\tif (!ChmCities::MayProduce(*this,order.eOrderType,order.iData1)) return false;")

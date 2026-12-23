@@ -266,16 +266,16 @@
       <Text>Cartographer’s Fee</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 10 / 30 / 65 Gold, plus 2 Gold for each tile revealed now or later, up to 36 / 75 / 145 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 10 / 30 / 65 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 36 / 75 / 145 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_EARLY">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 10 Gold, plus 2 Gold for each tile revealed now or later, up to 36 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 10 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 36 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_MID">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 30 Gold, plus 2 Gold for each tile revealed now or later, up to 75 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 30 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 75 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_LATE">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 65 Gold, plus 2 Gold for each tile revealed now or later, up to 145 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 65 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 145 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S11_NAME">
       <Text>Pocket Treasury</Text>
@@ -1682,13 +1682,13 @@
       <Text>Gain 120 Gold and +2 Happiness.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_EARLY">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 10 Gold, plus 2 Gold for each tile revealed now or later, up to 36 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 10 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 36 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_MID">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 30 Gold, plus 2 Gold for each tile revealed now or later, up to 75 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 30 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 75 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_LATE">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 65 Gold, plus 2 Gold for each tile revealed now or later, up to 145 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 65 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 145 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S11_DETAIL_EARLY">
       <Text>Gain 55 Gold immediately.</Text>
@@ -2778,16 +2778,16 @@
       <Text>Cartographer’s Fee</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 10 / 30 / 65 Gold, plus 2 Gold for each tile revealed now or later, up to 36 / 75 / 145 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 10 / 30 / 65 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 36 / 75 / 145 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_EARLY">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 10 Gold, plus 2 Gold for each tile revealed now or later, up to 36 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 10 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 36 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_MID">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 30 Gold, plus 2 Gold for each tile revealed now or later, up to 75 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 30 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 75 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_LATE">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 65 Gold, plus 2 Gold for each tile revealed now or later, up to 145 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 65 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 145 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S11_NAME">
       <Text>Pocket Treasury</Text>
@@ -4194,13 +4194,13 @@
       <Text>Gain 120 Gold and +2 Happiness.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_EARLY">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 10 Gold, plus 2 Gold for each tile revealed now or later, up to 36 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 10 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 36 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_MID">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 30 Gold, plus 2 Gold for each tile revealed now or later, up to 75 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 30 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 75 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_LATE">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 65 Gold, plus 2 Gold for each tile revealed now or later, up to 145 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 65 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 145 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S11_DETAIL_EARLY">
       <Text>Gain 55 Gold immediately.</Text>
@@ -5290,16 +5290,16 @@
       <Text>Cartographer’s Fee</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 10 / 30 / 65 Gold, plus 2 Gold for each tile revealed now or later, up to 36 / 75 / 145 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 10 / 30 / 65 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 36 / 75 / 145 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_EARLY">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 10 Gold, plus 2 Gold for each tile revealed now or later, up to 36 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 10 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 36 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_MID">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 30 Gold, plus 2 Gold for each tile revealed now or later, up to 75 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 30 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 75 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_LATE">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 65 Gold, plus 2 Gold for each tile revealed now or later, up to 145 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 65 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 145 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S11_NAME">
       <Text>Pocket Treasury</Text>
@@ -6706,13 +6706,13 @@
       <Text>Gain 120 Gold and +2 Happiness.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_EARLY">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 10 Gold, plus 2 Gold for each tile revealed now or later, up to 36 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 10 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 36 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_MID">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 30 Gold, plus 2 Gold for each tile revealed now or later, up to 75 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 30 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 75 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_LATE">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 65 Gold, plus 2 Gold for each tile revealed now or later, up to 145 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 65 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 145 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S11_DETAIL_EARLY">
       <Text>Gain 55 Gold immediately.</Text>
@@ -7802,16 +7802,16 @@
       <Text>Cartographer’s Fee</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 10 / 30 / 65 Gold, plus 2 Gold for each tile revealed now or later, up to 36 / 75 / 145 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 10 / 30 / 65 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 36 / 75 / 145 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_EARLY">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 10 Gold, plus 2 Gold for each tile revealed now or later, up to 36 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 10 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 36 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_MID">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 30 Gold, plus 2 Gold for each tile revealed now or later, up to 75 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 30 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 75 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_LATE">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 65 Gold, plus 2 Gold for each tile revealed now or later, up to 145 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 65 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 145 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S11_NAME">
       <Text>Pocket Treasury</Text>
@@ -9218,13 +9218,13 @@
       <Text>Gain 120 Gold and +2 Happiness.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_EARLY">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 10 Gold, plus 2 Gold for each tile revealed now or later, up to 36 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 10 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 36 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_MID">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 30 Gold, plus 2 Gold for each tile revealed now or later, up to 75 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 30 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 75 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_LATE">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 65 Gold, plus 2 Gold for each tile revealed now or later, up to 145 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 65 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 145 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S11_DETAIL_EARLY">
       <Text>Gain 55 Gold immediately.</Text>
@@ -10314,16 +10314,16 @@
       <Text>Cartographer’s Fee</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 10 / 30 / 65 Gold, plus 2 Gold for each tile revealed now or later, up to 36 / 75 / 145 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 10 / 30 / 65 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 36 / 75 / 145 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_EARLY">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 10 Gold, plus 2 Gold for each tile revealed now or later, up to 36 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 10 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 36 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_MID">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 30 Gold, plus 2 Gold for each tile revealed now or later, up to 75 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 30 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 75 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_LATE">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 65 Gold, plus 2 Gold for each tile revealed now or later, up to 145 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 65 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 145 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S11_NAME">
       <Text>Pocket Treasury</Text>
@@ -11730,13 +11730,13 @@
       <Text>Gain 120 Gold and +2 Happiness.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_EARLY">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 10 Gold, plus 2 Gold for each tile revealed now or later, up to 36 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 10 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 36 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_MID">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 30 Gold, plus 2 Gold for each tile revealed now or later, up to 75 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 30 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 75 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_LATE">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 65 Gold, plus 2 Gold for each tile revealed now or later, up to 145 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 65 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 145 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S11_DETAIL_EARLY">
       <Text>Gain 55 Gold immediately.</Text>
@@ -12826,16 +12826,16 @@
       <Text>Cartographer’s Fee</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 10 / 30 / 65 Gold, plus 2 Gold for each tile revealed now or later, up to 36 / 75 / 145 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 10 / 30 / 65 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 36 / 75 / 145 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_EARLY">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 10 Gold, plus 2 Gold for each tile revealed now or later, up to 36 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 10 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 36 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_MID">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 30 Gold, plus 2 Gold for each tile revealed now or later, up to 75 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 30 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 75 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_LATE">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 65 Gold, plus 2 Gold for each tile revealed now or later, up to 145 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 65 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 145 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S11_NAME">
       <Text>Pocket Treasury</Text>
@@ -14242,13 +14242,13 @@
       <Text>Gain 120 Gold and +2 Happiness.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_EARLY">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 10 Gold, plus 2 Gold for each tile revealed now or later, up to 36 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 10 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 36 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_MID">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 30 Gold, plus 2 Gold for each tile revealed now or later, up to 75 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 30 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 75 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_LATE">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 65 Gold, plus 2 Gold for each tile revealed now or later, up to 145 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 65 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 145 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S11_DETAIL_EARLY">
       <Text>Gain 55 Gold immediately.</Text>
@@ -15338,16 +15338,16 @@
       <Text>Cartographer’s Fee</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 10 / 30 / 65 Gold, plus 2 Gold for each tile revealed now or later, up to 36 / 75 / 145 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 10 / 30 / 65 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 36 / 75 / 145 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_EARLY">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 10 Gold, plus 2 Gold for each tile revealed now or later, up to 36 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 10 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 36 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_MID">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 30 Gold, plus 2 Gold for each tile revealed now or later, up to 75 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 30 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 75 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_LATE">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 65 Gold, plus 2 Gold for each tile revealed now or later, up to 145 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 65 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 145 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S11_NAME">
       <Text>Pocket Treasury</Text>
@@ -16754,13 +16754,13 @@
       <Text>Gain 120 Gold and +2 Happiness.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_EARLY">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 10 Gold, plus 2 Gold for each tile revealed now or later, up to 36 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 10 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 36 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_MID">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 30 Gold, plus 2 Gold for each tile revealed now or later, up to 75 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 30 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 75 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_LATE">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 65 Gold, plus 2 Gold for each tile revealed now or later, up to 145 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 65 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 145 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S11_DETAIL_EARLY">
       <Text>Gain 55 Gold immediately.</Text>
@@ -17850,16 +17850,16 @@
       <Text>Cartographer’s Fee</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 10 / 30 / 65 Gold, plus 2 Gold for each tile revealed now or later, up to 36 / 75 / 145 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 10 / 30 / 65 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 36 / 75 / 145 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_EARLY">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 10 Gold, plus 2 Gold for each tile revealed now or later, up to 36 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 10 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 36 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_MID">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 30 Gold, plus 2 Gold for each tile revealed now or later, up to 75 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 30 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 75 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_LATE">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 65 Gold, plus 2 Gold for each tile revealed now or later, up to 145 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 65 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 145 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S11_NAME">
       <Text>Pocket Treasury</Text>
@@ -19266,13 +19266,13 @@
       <Text>Gain 120 Gold and +2 Happiness.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_EARLY">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 10 Gold, plus 2 Gold for each tile revealed now or later, up to 36 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 10 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 36 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_MID">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 30 Gold, plus 2 Gold for each tile revealed now or later, up to 75 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 30 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 75 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_LATE">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 65 Gold, plus 2 Gold for each tile revealed now or later, up to 145 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 65 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 145 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S11_DETAIL_EARLY">
       <Text>Gain 55 Gold immediately.</Text>
@@ -20362,16 +20362,16 @@
       <Text>Cartographer’s Fee</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 10 / 30 / 65 Gold, plus 2 Gold for each tile revealed now or later, up to 36 / 75 / 145 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 10 / 30 / 65 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 36 / 75 / 145 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_EARLY">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 10 Gold, plus 2 Gold for each tile revealed now or later, up to 36 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 10 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 36 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_MID">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 30 Gold, plus 2 Gold for each tile revealed now or later, up to 75 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 30 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 75 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_LATE">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 65 Gold, plus 2 Gold for each tile revealed now or later, up to 145 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 65 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 145 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S11_NAME">
       <Text>Pocket Treasury</Text>
@@ -21778,13 +21778,13 @@
       <Text>Gain 120 Gold and +2 Happiness.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_EARLY">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 10 Gold, plus 2 Gold for each tile revealed now or later, up to 36 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 10 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 36 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_MID">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 30 Gold, plus 2 Gold for each tile revealed now or later, up to 75 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 30 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 75 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_LATE">
-      <Text>Reveal the map within 4 tiles of one of your land units. Gain 65 Gold, plus 2 Gold for each tile revealed now or later, up to 145 Gold in total.</Text>
+      <Text>Mark a land unit and reveal the map within 4 tiles of it. Gain 65 Gold, plus 2 Gold for each new tile that unit reveals now or later, up to 145 Gold in total.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S11_DETAIL_EARLY">
       <Text>Gain 55 Gold immediately.</Text>
@@ -22874,16 +22874,16 @@
       <Text>這片圖我探的</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP">
-      <Text>揭開一支陸上單位周圍 4 格內的地圖。獲得 10/30/65 金幣，本次及此後每揭開一格地塊再得 2 金幣，合計最多 36/75/145 金幣。</Text>
+      <Text>標記一支陸上單位，揭開其周圍 4 格內的地圖。獲得 10/30/65 金幣，該單位本次及此後每揭開一格新地塊再得 2 金幣，合計最多 36/75/145 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_EARLY">
-      <Text>揭開一支陸上單位周圍 4 格內的地圖。獲得 10 金幣，本次及此後每揭開一格地塊再得 2 金幣，合計最多 36 金幣。</Text>
+      <Text>標記一支陸上單位，揭開其周圍 4 格內的地圖。獲得 10 金幣，該單位本次及此後每揭開一格新地塊再得 2 金幣，合計最多 36 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_MID">
-      <Text>揭開一支陸上單位周圍 4 格內的地圖。獲得 30 金幣，本次及此後每揭開一格地塊再得 2 金幣，合計最多 75 金幣。</Text>
+      <Text>標記一支陸上單位，揭開其周圍 4 格內的地圖。獲得 30 金幣，該單位本次及此後每揭開一格新地塊再得 2 金幣，合計最多 75 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_HELP_LATE">
-      <Text>揭開一支陸上單位周圍 4 格內的地圖。獲得 65 金幣，本次及此後每揭開一格地塊再得 2 金幣，合計最多 145 金幣。</Text>
+      <Text>標記一支陸上單位，揭開其周圍 4 格內的地圖。獲得 65 金幣，該單位本次及此後每揭開一格新地塊再得 2 金幣，合計最多 145 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S11_NAME">
       <Text>斗內</Text>
@@ -24290,13 +24290,13 @@
       <Text>獲得 120 金幣，幸福度 +2。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_EARLY">
-      <Text>揭開一支陸上單位周圍 4 格內的地圖。獲得 10 金幣，本次及此後每揭開一格地塊再得 2 金幣，合計最多 36 金幣。</Text>
+      <Text>標記一支陸上單位，揭開其周圍 4 格內的地圖。獲得 10 金幣，該單位本次及此後每揭開一格新地塊再得 2 金幣，合計最多 36 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_MID">
-      <Text>揭開一支陸上單位周圍 4 格內的地圖。獲得 30 金幣，本次及此後每揭開一格地塊再得 2 金幣，合計最多 75 金幣。</Text>
+      <Text>標記一支陸上單位，揭開其周圍 4 格內的地圖。獲得 30 金幣，該單位本次及此後每揭開一格新地塊再得 2 金幣，合計最多 75 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S10_DETAIL_LATE">
-      <Text>揭開一支陸上單位周圍 4 格內的地圖。獲得 65 金幣，本次及此後每揭開一格地塊再得 2 金幣，合計最多 145 金幣。</Text>
+      <Text>標記一支陸上單位，揭開其周圍 4 格內的地圖。獲得 65 金幣，該單位本次及此後每揭開一格新地塊再得 2 金幣，合計最多 145 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S11_DETAIL_EARLY">
       <Text>立即獲得 55 金幣。</Text>

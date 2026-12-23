@@ -9,7 +9,7 @@
 
 namespace ChmUnits
 {
-    enum Card { Experience=15, ThirdHit=28, Scouts=32, Cavalry=35,
+    enum Card { ScoutMap=10, Experience=15, ThirdHit=28, Scouts=32, Cavalry=35,
                 Sword=40, Kitchen=45, Glass=54, Fleet=63, Copy=68, Revival=74,
                 Gate=75, Double=76, Hunter=79, Army=84, CoastGuard=108, FirstPromote=503 };
 
@@ -87,6 +87,7 @@ namespace ChmUnits
         std::vector<ChmEffects::Owned>& cards=GC.getGame().GetChmEffects().owned;
         for(size_t i=0;i<cards.size();++i) {
             ChmEffects::Owned& c=cards[i];
+            if(c.card==ScoutMap && c.target<0 && c.aux>0) c.charges=1;
             if(c.usedTargets.empty()) continue;
             const char* name;
             switch(c.card) {
@@ -112,8 +113,18 @@ namespace ChmUnits
         }
     }
 
+    static void transferSurvey(int player,int id,CvUnit& unit)
+    {
+        ChmEffects::Owned* card=owned(player,ScoutMap);
+        const bool active=card && card->target==id && card->aux>0 && player==unit.getOwner();
+        if(active) card->target=unit.GetID();
+        const PromotionTypes mark=promotion("PROMOTION_CHM_CARTOGRAPHER");
+        if(active || unit.isHasPromotion(mark)) unit.setHasPromotion(mark,active);
+    }
+
     static void transferProgress(int player,int id,CvUnit& unit)
     {
+        transferSurvey(player,id,unit);
         if(unit.isHasPromotion(promotion("PROMOTION_CHM_THIRD_HIT"))) {
             std::map<std::pair<int,int>,int>& attacks=state().attacks;
             std::map<std::pair<int,int>,int>::iterator it=attacks.find(std::make_pair(player,id));
@@ -475,6 +486,7 @@ namespace ChmUnits
             if(!melee) return false;
             melee->setExperience(u->getExperience());melee->testPromotionReady();melee->setDamage(u->getDamage(),NO_PLAYER,0.0f,NULL,true);
             melee->setMoves(std::max(0,melee->maxMoves()-spent));melee->CopyChmAttackCount(*u);
+            transferSurvey(player.GetID(),u->GetID(),*melee);
             ChmConcept::Upgrade(*u,*melee);
             u->kill(false);
             melee->setHasPromotion(promotion("PROMOTION_CHM_DRAW_SWORD"),true);

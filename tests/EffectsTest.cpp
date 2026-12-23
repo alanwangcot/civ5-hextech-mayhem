@@ -646,6 +646,7 @@ static void borrowedUniques() {
     assert(!Use(p, 73, worker.id, 0) && Remaining(p, 73) == 0 &&
            p.improvements[std::make_pair(terrace, YIELD_PRODUCTION)] == 0);
 }
+#include "OwnerPromotions.h"
 #include "CityEffectsCases.inc"
 #include "MilitaryEconomyCases.inc"
 static void unitRewardNotices() {
@@ -819,6 +820,7 @@ int main() {
     cityOpening();
     lostCitiesWhileAssigning();
     migratedSilverAwards();
+    cartographer();
     tileAndWorkerOrders();
     cityTargetsAndYields();
     constructionAndSupply();

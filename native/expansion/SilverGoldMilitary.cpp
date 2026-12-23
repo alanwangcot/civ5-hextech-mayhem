@@ -116,7 +116,7 @@ namespace ChmSilverGold {
         for(int i=0;i<pl.getNumUnits();++i) {
             CvUnit* u=pl.getUnitByIndex(i);
             if(u && !u->isEmbarked() && u->canChangeVisibility() && held(u->getOwner(),Scouts) && u->getUnitCombatType()==type("UNITCOMBAT_RECON"))
-                pl.changeAdjacentSight(u->getTeam(),u->visibilityRange(),add,u->getSeeInvisibleType(),u->getFacingDirection(true));
+                pl.changeAdjacentSight(u->getTeam(),u->visibilityRange(),add,u->getSeeInvisibleType(),u->getFacingDirection(true),true,u);
         }
     }
     void updateSight(CvPlayer& p,int added,bool grant) {
@@ -125,7 +125,7 @@ namespace ChmSilverGold {
             if(added==America ? !landArmy(*u) : u->getUnitCombatType()!=type("UNITCOMBAT_RECON") || u->plot()->getFeatureType()!=type("FEATURE_FOREST")) continue;
             int range=u->visibilityRange();
             u->plot()->changeAdjacentSight(u->getTeam(),range-(grant?1:0),false,u->getSeeInvisibleType(),u->getFacingDirection(true));
-            u->plot()->changeAdjacentSight(u->getTeam(),range-(grant?0:1),true,u->getSeeInvisibleType(),u->getFacingDirection(true));
+            u->plot()->changeAdjacentSight(u->getTeam(),range-(grant?0:1),true,u->getSeeInvisibleType(),u->getFacingDirection(true),true,u);
         }
     }
     static bool discountedMove(const CvUnit& u,const CvPlot& from,const CvPlot& to) {
