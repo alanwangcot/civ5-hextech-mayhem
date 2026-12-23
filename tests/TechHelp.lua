@@ -12,10 +12,22 @@ Locale = {GetCurrentLanguage = function() return {Type = language} end, ToUpper 
           ConvertTextKey = function(key) return key end}
 GameInfo = {Technology_PrereqTechs = empty, Technologies = {}, Builds = {}}
 for build, tech in pairs({CHM_CANAL = "MACHINERY", CHM_ATLANTIS_PLATFORM = "COMPASS",
-        TERRACE_FARM = "CONSTRUCTION", POLDER = "GUILDS", KASBAH = "CHIVALRY", ROAD = "THE_WHEEL"}) do
+        TERRACE_FARM = "CONSTRUCTION", POLDER = "GUILDS", KASBAH = "CHIVALRY", ROAD = "THE_WHEEL", FORT = "ENGINEERING"}) do
     GameInfo.Builds["BUILD_" .. build] = {PrereqTech = "TECH_" .. tech}
 end
-DB = {Query = function()
+local owned = {}
+function Game.ChmHasAugment(id) return owned[id] end
+DB = {Query = function(sql)
+    if sql:find("CHM_Augments") then
+        local rows = {}
+        for _, file in ipairs({"CHM_Rules", "CHM_YPools"}) do
+            for line in io.lines("gameplay/"..file..".sql") do
+                local id, code = line:match("CHM_Augments VALUES %((%d+),%s*'(%w+)'")
+                if id then rows[#rows+1] = {CardID=tonumber(id), Code=code} end
+            end
+        end
+        return function() return table.remove(rows) end
+    end
     local rows = {{"AGRICULTURE", "Wheat"}, {"TRAPPING", "Deer"}, {"TRAPPING", "Bison"}}
     return function()
         local row = table.remove(rows, 1)
@@ -49,11 +61,34 @@ local function check(tech, ...)
     return result
 end
 check("WRITING")
+check("MACHINERY")
+check("MILITARY_SCIENCE")
+check("REPLACEABLE_PARTS")
+owned[752] = true
+check("MILITARY_SCIENCE", "P152", "+60%")
+check("REPLACEABLE_PARTS", "P152", "+100%")
+owned[752] = nil
+check("MILITARY_SCIENCE")
+setmetatable(owned, {__index = function() return true end})
+check("WRITING", "P10")
+check("THEOLOGY", "S123", "P148")
+check("POTTERY", "G09", "S100")
+check("EDUCATION", "G54", "G100", "S65")
+check("ASTRONOMY", "G148", "G157", "P55")
+check("CIVIL_SERVICE", "S32", "G43")
+check("MILITARY_SCIENCE", "G156", "P152")
+check("RADAR", "G156")
+check("NAVIGATION", "G44")
+check("ARCHAEOLOGY", "P50")
+check("COMBINED_ARMS", "P54")
+check("NUCLEAR_FISSION", "P27")
+check("MACHINERY", "P56")
 check("MACHINERY", "P153", chinese and "開鑿運河" or "dig a Canal")
 check("COMPASS", "P143", "G69", "TXT_KEY_EXTENDS_SEA_TRADE_ROUTE_RANGE",
     chinese and "亞特蘭蒂斯平台" or "Atlantean Platform")
 check("SCIENTIFIC_THEORY", "P143", chinese and "糧食" or "+1 Food")
 check("THE_WHEEL", "G145", "G94")
+check("ENGINEERING", "P78")
 check("CONSTRUCTION", "P13")
 check("GUILDS", "G36")
 check("CHIVALRY", "P38")

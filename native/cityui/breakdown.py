@@ -19,7 +19,10 @@ def apply(edit):
     register = "void CvLuaGame::RegisterMembers(lua_State* L)\n{"
     edit(lua_game, register, register +
          '\n    RegisterMethod(L, ChmCityYields::LoadEuiTooltip, "ChmLoadEuiTooltip");'
-         '\n    RegisterMethod(L, ChmCityYields::LoadTechHelp, "ChmLoadTechHelp");')
+         '\n    RegisterMethod(L, ChmCityYields::LoadTechHelp, "ChmLoadTechHelp");'
+         '\n    RegisterMethod(L, ChmCityYields::LoadTechButtons, "ChmLoadTechButtons");'
+         '\n    RegisterMethod(L, ChmCityYields::TechOverrides, "ChmTechOverrides");'
+         '\n    RegisterMethod(L, ChmCityYields::HasAugment, "ChmHasAugment");')
 
     edit(lua, '#include "CvLuaCity.h"', '#include "CvLuaCity.h"'
          '\n#include "../poolsg/ChmPoolSG.h"\n#include "../poolp/CHMPoolP.h"\n#include "../prismatic/CHMPrismatic.h"')

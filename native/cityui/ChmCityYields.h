@@ -8,6 +8,9 @@ namespace ChmCityYields
     bool Include();
     int LoadEuiTooltip(lua_State* state);
     int LoadTechHelp(lua_State* state);
+    int LoadTechButtons(lua_State* state);
+    int TechOverrides(lua_State* state);
+    int HasAugment(lua_State* state);
     class Exclude
     {
     public:
