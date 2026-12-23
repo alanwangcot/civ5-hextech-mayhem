@@ -1,0 +1,8 @@
+<Asset>
+  <Mesh file="CHM_Canal_Frost_Rail_E.gr2" source="Max" />
+  <Texture file="CHM_Landmarks_DIFF.dds" source="Max" />
+  <Texture file="CHM_Landmarks_SREF.dds" source="Max" />
+  <Texture file="CubeLight_Generic_32.dds" source="Max" />
+  <Texture file="Environment_Steel_Sharp_64.dds" source="Max" />
+  <Texture file="Environment_Steel_Dull_32.dds" source="Max" />
+</Asset>

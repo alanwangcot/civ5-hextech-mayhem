@@ -15,6 +15,8 @@ namespace ChmEngineering
     enum Support { None, Balloon, Drone };
     Support SiegeSupport(const CvUnit& siege);
     bool IsCanal(const CvPlot& plot);
+    int CanalArt(const CvPlot& plot, int improvement, int route, int team, bool debug);
+    void RefreshCanalNeighbours(const CvPlot& plot, int team);
     int CanalMaintenance(const CvPlayer& player);
     bool CanalCrossing(const CvUnit& unit, const CvPlot& to);
     bool AllowsBuild(const CvPlot& plot, int player, int build);

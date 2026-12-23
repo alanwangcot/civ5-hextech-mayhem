@@ -7,6 +7,7 @@ import shutil
 import sqlite3
 import subprocess
 import tempfile
+import xml.etree.ElementTree as ET
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -57,6 +58,30 @@ def build_bindings(db):
     return ids
 
 
+def canal_models(db):
+    art = ROOT / "art/improvements"
+    rows = db.execute("""
+        SELECT i.Type,i.ID,i.GraphicalOnly,l.State,l.Model,l.TerrainContour,s.Asset
+        FROM Improvements i JOIN ArtDefine_Landmarks l ON i.ArtDefineTag=l.ImprovementType
+        JOIN ArtDefine_StrategicView s ON i.ArtDefineTag=s.StrategicViewType
+        WHERE i.Type GLOB 'IMPROVEMENT_CHM_CANAL*' ORDER BY i.Type,l.State""").fetchall()
+    assert len(rows) == 27 * 3
+    for name, _, graphical, state, model, contour, icon in rows:
+        base = name == "IMPROVEMENT_CHM_CANAL"
+        assert bool(graphical) == (not base) and contour
+        variant = "STONE_OPEN_E" if base else name[len("IMPROVEMENT_CHM_CANAL_"):]
+        if state != "Constructed":
+            assert state in ("Pillaged", "UnderConstruction")
+            variant = "WORKS_" + variant.rsplit("_", 1)[1]
+        assert model.upper() == "CHM_CANAL_" + variant + ".FXSXML"
+        mesh = ET.parse(art / model).find("Mesh").get("file")
+        assert mesh == Path(model).stem + ".gr2" and (art / mesh).is_file()
+        assert icon == "CHM_SV_Canal.dds"
+    dds = (art / "CHM_SV_Canal.dds").read_bytes()
+    assert dds[:4] == b"DDS " and dds[84:88] == b"DXT5" and len(dds) == 87536
+    return rows
+
+
 def stock_values(cache):
     with sqlite3.connect(cache.resolve().as_uri() + "?mode=ro", uri=True) as src, sqlite3.connect(":memory:") as db:
         src.backup(db)
@@ -67,6 +92,8 @@ def stock_values(cache):
         db.executescript(engineering)
         units = spotter_bindings(db)
         actions = build_bindings(db)
+        models = canal_models(db)
+        db.execute("UPDATE Improvements SET ArtDefineTag='ART_DEF_IMPROVEMENT_POLDER' WHERE Type='IMPROVEMENT_CHM_CANAL'")
         # Reproduce the hidden Dev 29 Canal and the platform's Fishing Boat tooltip.
         db.execute("UPDATE Builds SET ShowInTechTree=0,IconAtlas='UNIT_ACTION_ATLAS' WHERE Type='BUILD_CHM_CANAL'")
         db.execute("UPDATE Builds SET Help='TXT_KEY_BUILD_CONSUMED_HELP' WHERE Type='BUILD_CHM_ATLANTIS_PLATFORM'")
@@ -86,6 +113,7 @@ def stock_values(cache):
             db.executescript(engineering)
             assert spotter_bindings(db) == units
             assert build_bindings(db) == actions
+            assert canal_models(db) == models
         assert db.execute("SELECT UnitClassType FROM Unit_ClassUpgrades WHERE UnitType='UNIT_CHM_OBSERVATION_BALLOON'").fetchall() == [("UNITCLASS_CHM_DRONE",)]
         assert db.execute("SELECT UnitType FROM Unit_Builds WHERE BuildType='BUILD_CHM_CANAL'").fetchall() == [("UNIT_WORKER",)]
         result = []
@@ -120,6 +148,8 @@ def stage(sdk, work):
     for sig in ("bool CvUnit::CanUpgradeRightNow(", "UnitTypes CvUnit::GetUpgradeUnitType(", "CvUnit* CvUnit::DoUpgrade("):
         assert "canTrain(" not in method("CvUnit", sig)
     assert "ChmEngineering::IsSpotter(eUnit)" in method("CvPlayer", "bool CvPlayer::canTrain(")
+    layout = method("CvPlot", "void CvPlot::updateLayout(")
+    assert layout.index("ChmEngineering::CanalArt(") < layout.index("ROAD_UNDER_CONSTRUCTION")
     # Launch both cost paths from the same hooks used for real moves and A*.
     for path in ("PathCost", "PathAdd", "IgnoreUnitsCost", "IgnoreUnitsPathAdd"):
         cost = "MovementCostNoZOC" if path.startswith("Ignore") else "MovementCost"

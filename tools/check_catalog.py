@@ -185,7 +185,7 @@ def check(stock):
         manifest = ElementTree.parse(ROOT / "packaging/CHM.Civ5Pkg")
         for section in ("Gameplay", "UISkin/Skin", "UISkin/GameplaySkin"):
             assert "Art" in [node.text for node in manifest.findall(section + "/Directory")], section
-        for landmark in ("CHM_BEACON", "CHM_ATLANTIS_PLATFORM"):
+        for landmark in ("CHM_BEACON", "CHM_ATLANTIS_PLATFORM", "CHM_CANAL"):
             icon = stock_copy.execute("SELECT Asset FROM ArtDefine_StrategicView "
                                       "WHERE StrategicViewType=? AND TileType='Improvement'",
                                       ("ART_DEF_IMPROVEMENT_" + landmark,)).fetchone()

@@ -61,6 +61,52 @@ namespace ChmEngineering
         return plot.getImprovementType() == CanalType() && !plot.IsImprovementPillaged();
     }
 
+    // The map renderer accepts one improvement ID. Give it a graphical-only
+    // variant without changing the plot or disclosing an unseen route.
+    int CanalArt(const CvPlot& plot, int improvement, int route, int team, bool debug)
+    {
+        if (improvement != CanalType()) return improvement;
+        const TeamTypes viewer = (TeamTypes)team;
+        const bool bridge = route != NO_ROUTE && !plot.IsRoutePillaged();
+        // Opposite hex edges share an axis. Prefer the next Canal over an
+        // open shoreline. Avoid running parallel to a road on equal scores.
+        int score[3] = {0, 0, 0};
+        for (int d = 0; d < NUM_DIRECTION_TYPES; ++d)
+        {
+            const CvPlot* side = plotDirection(plot.getX(), plot.getY(), (DirectionTypes)d);
+            if (!side || !side->isRevealed(viewer, debug)) continue;
+            if (side->getRevealedImprovementType(viewer, debug) == CanalType()) score[d%3] += 9;
+            else if (side->isWater()) score[d%3] += 3;
+            if (bridge && side->getRevealedRouteType(viewer, debug) != NO_ROUTE) --score[d%3];
+        }
+        int axis = 1; // East-west on an isolated tile
+        if (score[0] > score[axis]) axis = 0;
+        if (score[2] > score[axis]) axis = 2;
+
+        static const int desert = GC.getInfoTypeForString("TERRAIN_DESERT");
+        static const int tundra = GC.getInfoTypeForString("TERRAIN_TUNDRA");
+        static const int snow = GC.getInfoTypeForString("TERRAIN_SNOW");
+        const int terrain = plot.getTerrainType();
+        std::string name = "IMPROVEMENT_CHM_CANAL";
+        if (terrain == desert) name += "_SAND";
+        else if (terrain == tundra || terrain == snow) name += "_FROST";
+        else if (axis == 1 && !bridge) return improvement;
+        else name += "_STONE";
+        name += !bridge ? "_OPEN" : route == ROUTE_RAILROAD ? "_RAIL" : "_ROAD";
+        name += axis == 1 ? "_E" : axis == 0 ? "_NE" : "_SE";
+        return GC.getInfoTypeForString(name.c_str());
+    }
+
+    void RefreshCanalNeighbours(const CvPlot& plot, int team)
+    {
+        for (int d = 0; d < NUM_DIRECTION_TYPES; ++d)
+        {
+            CvPlot* side = plotDirection(plot.getX(), plot.getY(), (DirectionTypes)d);
+            if (side && side->getRevealedImprovementType((TeamTypes)team) == CanalType())
+                side->setLayoutDirty(true);
+        }
+    }
+
     // The saved base maintenance total predates the fee. Count owned tiles
     // directly so existing Canals also cost 5 GPT, independent of road rebates.
     int CanalMaintenance(const CvPlayer& player)

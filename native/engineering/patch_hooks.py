@@ -107,6 +107,21 @@ def apply(edit):
     w("CvPlot.cpp", "void CvPlot::SetImprovementPillaged(", "setLayoutDirty(true);",
       'setLayoutDirty(true);\n\t\tif (bPillaged && getImprovementType() == GC.getInfoTypeForString("IMPROVEMENT_CHM_CANAL")) verifyUnitValidPlot();')
 
+    # Select a model from the revealed route before BNW substitutes any
+    # unfinished road. The normal renderer still draws the route on the tile.
+    a = "RouteTypes eRoute = getRevealedRouteType(eActiveTeam, bDebug);"
+    w("CvPlot.cpp", "void CvPlot::updateLayout(", a, a +
+      "\n\teThisImprovement = (ImprovementTypes)ChmEngineering::CanalArt(*this, eThisImprovement, eRoute, eActiveTeam, bDebug);")
+    for method in ("setRevealedImprovementType", "setRevealedRouteType"):
+        w("CvPlot.cpp", f"bool CvPlot::{method}(", "setLayoutDirty(true);",
+          "setLayoutDirty(true);\n\t\t\tChmEngineering::RefreshCanalNeighbours(*this, eTeam);")
+    a = "bVisbilityUpdated = true;\n\t\t\tupdateSymbols();"
+    w("CvPlot.cpp", "bool CvPlot::setRevealed(", a, a +
+      "\n\t\t\tif (isWater()) ChmEngineering::RefreshCanalNeighbours(*this, eTeam);")
+    a = "m_eTerrainType = eNewValue;"
+    w("CvPlot.cpp", "void CvPlot::setTerrainType(", a, a +
+      '\n\t\tif (getImprovementType() != NO_IMPROVEMENT && getImprovementType() == GC.getInfoTypeForString("IMPROVEMENT_CHM_CANAL")) setLayoutDirty(true);')
+
     # Unlike the hashed build/unit arrays, these vectors load with the exact
     # length written by Beta 1.0. Append zero entries for the two spotter
     # classes and Canal so a resumed match can use them without changing format.

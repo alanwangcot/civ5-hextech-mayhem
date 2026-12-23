@@ -63,17 +63,43 @@ INSERT OR REPLACE INTO CHM_UnitText VALUES ('UNIT_CHM_DRONE','Drone',
     '無人機','「你升空，我開砲」專屬單位。比觀測氣球多 1 格視野。同格及相鄰的己方攻城單位射程 +1，轟擊城市時戰鬥力 +10%。射程無法與射程晉升疊加。多個觀測單位的加成只計一次。');
 
 -- P153. A Canal occupies the improvement slot, leaving the underlying land
--- and any Road intact. Use the Polder's waterworks art and the Fort's work.
+-- and any Road intact. Use the Fort's build time.
 INSERT INTO IconTextureAtlases (Atlas,IconSize,Filename,IconsPerRow,IconsPerColumn)
 SELECT 'CHM_CANAL_ATLAS',size,'CHM_Canal' || size || '.dds',1,1
 FROM (SELECT 36 AS size UNION ALL SELECT 45 UNION ALL SELECT 50 UNION ALL SELECT 64 UNION ALL SELECT 256)
 WHERE NOT EXISTS (SELECT 1 FROM IconTextureAtlases WHERE Atlas='CHM_CANAL_ATLAS' AND IconSize=size);
 INSERT INTO Improvements (Type,Description,ArtDefineTag,RequiresFlatlands,BuildableOnResources,
     PortraitIndex,IconAtlas)
-SELECT 'IMPROVEMENT_CHM_CANAL','Canal',ArtDefineTag,1,1,PortraitIndex,IconAtlas
-FROM Improvements WHERE Type='IMPROVEMENT_POLDER'
-AND NOT EXISTS (SELECT 1 FROM Improvements WHERE Type='IMPROVEMENT_CHM_CANAL');
-UPDATE Improvements SET PortraitIndex=0,IconAtlas='CHM_CANAL_ATLAS' WHERE Type='IMPROVEMENT_CHM_CANAL';
+SELECT 'IMPROVEMENT_CHM_CANAL','Canal','ART_DEF_IMPROVEMENT_CHM_CANAL',1,1,0,'CHM_CANAL_ATLAS'
+WHERE NOT EXISTS (SELECT 1 FROM Improvements WHERE Type='IMPROVEMENT_CHM_CANAL');
+UPDATE Improvements SET ArtDefineTag='ART_DEF_IMPROVEMENT_CHM_CANAL',PortraitIndex=0,IconAtlas='CHM_CANAL_ATLAS'
+WHERE Type='IMPROVEMENT_CHM_CANAL';
+
+-- Only updateLayout uses the alternate appearances. Keep the original Canal ID
+-- for the default stone model, construction, movement, maintenance and saves.
+CREATE TEMP TABLE CHM_CanalArt AS
+SELECT 'IMPROVEMENT_CHM_CANAL' ||
+       CASE WHEN material='Stone' AND span='Open' AND axis='E' THEN ''
+            ELSE upper('_'||material||'_'||span||'_'||axis) END AS variant,
+       'CHM_Canal_'||material||'_'||span||'_'||axis||'.fxsxml' AS model,
+       'CHM_Canal_Works_'||axis||'.fxsxml' AS works
+FROM (SELECT 'Stone' AS material UNION ALL SELECT 'Sand' UNION ALL SELECT 'Frost')
+CROSS JOIN (SELECT 'Open' AS span UNION ALL SELECT 'Road' UNION ALL SELECT 'Rail')
+CROSS JOIN (SELECT 'E' AS axis UNION ALL SELECT 'NE' UNION ALL SELECT 'SE');
+INSERT INTO Improvements (Type,Description,ArtDefineTag,GraphicalOnly,PortraitIndex,IconAtlas)
+SELECT variant,'Canal','ART_DEF_'||variant,1,0,'CHM_CANAL_ATLAS' FROM CHM_CanalArt
+WHERE NOT EXISTS (SELECT 1 FROM Improvements WHERE Type=variant) ORDER BY variant;
+INSERT INTO ArtDefine_LandmarkTypes (Type,LandmarkType,FriendlyName)
+SELECT 'ART_DEF_'||variant,'Improvement','Canal' FROM CHM_CanalArt
+WHERE NOT EXISTS (SELECT 1 FROM ArtDefine_LandmarkTypes WHERE Type='ART_DEF_'||variant);
+DELETE FROM ArtDefine_Landmarks WHERE ImprovementType IN (SELECT 'ART_DEF_'||variant FROM CHM_CanalArt);
+INSERT INTO ArtDefine_Landmarks (Era,State,Scale,ImprovementType,LayoutHandler,ResourceType,Model,TerrainContour)
+SELECT 'Any',phase,1.0,'ART_DEF_'||variant,'SNAPSHOT','ART_DEF_RESOURCE_ALL',
+       CASE WHEN phase='Constructed' THEN model ELSE works END,1
+FROM CHM_CanalArt CROSS JOIN (SELECT 'Constructed' AS phase UNION ALL SELECT 'UnderConstruction' UNION ALL SELECT 'Pillaged');
+INSERT OR REPLACE INTO ArtDefine_StrategicView (StrategicViewType,TileType,Asset)
+SELECT 'ART_DEF_'||variant,'Improvement','CHM_SV_Canal.dds' FROM CHM_CanalArt;
+DROP TABLE CHM_CanalArt;
 INSERT INTO Improvement_ValidTerrains (ImprovementType,TerrainType)
 SELECT 'IMPROVEMENT_CHM_CANAL',Type FROM Terrains
 WHERE Type IN ('TERRAIN_GRASS','TERRAIN_PLAINS','TERRAIN_DESERT','TERRAIN_TUNDRA','TERRAIN_SNOW')

@@ -9,7 +9,7 @@
 using PlayerTypes=int; using BuildTypes=int; using ImprovementTypes=int;
 using TechTypes=int; using TeamTypes=int; using DirectionTypes=int; using RouteTypes=int;
 using TerrainTypes=int; using FeatureTypes=int; using PlotTypes=int;
-enum { NO_TERRAIN=-1, PLOT_HILLS=1, FEATURE_FOREST=11, FEATURE_JUNGLE=12, ROUTE_ROAD=1, TRUE=1, FALSE=0 };
+enum { NO_TERRAIN=-1, PLOT_HILLS=1, FEATURE_FOREST=11, FEATURE_JUNGLE=12, ROUTE_ROAD=1, ROUTE_RAILROAD=2, TRUE=1, FALSE=0 };
 using DomainTypes=int; using byte=unsigned char;
 enum { NO_ROUTE=-1, NO_IMPROVEMENT=-1, NO_PLAYER=-1, NO_TEAM=-1, NO_FEATURE=-1, NO_TECH=-1,
        NO_DIRECTION=-1, NO_DOMAIN=-1, DOMAIN_SEA=0, DOMAIN_LAND, DOMAIN_AIR, DOMAIN_IMMOBILE,
@@ -68,7 +68,7 @@ struct CvCity {int getTeam() const {return 0;}};
 struct CvPlot {
     int id=0,owner=0,route=-1,improvement=-1;
     int terrain=0,feature=NO_FEATURE;
-    bool lake=false;
+    bool lake=false,dirty=false;
     bool water=false,hill=false,city=false,blocked=false,pillaged=false,mountain=false,routePillaged=false,revealed=true;
     std::set<int> rivers;
     std::vector<CvUnit*> units;
@@ -81,7 +81,10 @@ struct CvPlot {
     int getLandmass() const {return 0;} int getPlotType() const {return hill;}
     bool IsRoutePillaged() const {return routePillaged;} bool isRoughGround() const {return hill;}
     bool isValidRoute(const CvUnit*) const {return route!=NO_ROUTE && !routePillaged;}
-    bool IsAllowsWalkWater(int) const {return false;} bool isRevealed(int) const {return revealed;}
+    bool IsAllowsWalkWater(int) const {return false;} bool isRevealed(int,bool debug=false) const {return revealed || debug;}
+    int getRevealedImprovementType(int team,bool debug=false) const {return isRevealed(team,debug)?improvement:NO_IMPROVEMENT;}
+    int getRevealedRouteType(int team,bool debug=false) const {return isRevealed(team,debug)?route:NO_ROUTE;}
+    void setLayoutDirty(bool value) {dirty=value;}
     int getTeam() const {return owner;} int getArea() const {return water?1:0;}
     CvCity* getPlotCity() const {static CvCity town;return city?&town:nullptr;}
     bool isEnemyCity(const CvUnit& u) const {return city && owner!=u.owner;}
@@ -243,6 +246,36 @@ static void give(CvPlayer& p,int card) {
     Pick(p,GC.state.owned.back());
 }
 
+static void checkCanalArt() {
+    const int canal=key("IMPROVEMENT_CHM_CANAL");
+    CvPlot& center=tiles[0];
+    center.improvement=canal;
+    auto art=[&](int route) {return CanalArt(center,canal,route,0,false);};
+    assert(art(NO_ROUTE)==canal);
+    assert(CanalArt(center,NO_IMPROVEMENT,ROUTE_ROAD,0,false)==NO_IMPROVEMENT);
+    center.route=ROUTE_ROAD;
+    assert(art(NO_ROUTE)==canal); // bridge not revealed
+    assert(art(ROUTE_ROAD)==key("IMPROVEMENT_CHM_CANAL_STONE_ROAD_E"));
+    center.terrain=key("TERRAIN_DESERT");
+    tiles[1].water=true;
+    assert(art(ROUTE_ROAD)==key("IMPROVEMENT_CHM_CANAL_SAND_ROAD_NE"));
+    center.routePillaged=true;
+    assert(art(ROUTE_ROAD)==key("IMPROVEMENT_CHM_CANAL_SAND_OPEN_NE"));
+    center.routePillaged=false;
+    center.route=ROUTE_RAILROAD;
+    tiles[6].improvement=canal; tiles[6].revealed=false;
+    for (const char* cold:{"TERRAIN_TUNDRA","TERRAIN_SNOW"}) {
+        center.terrain=key(cold);
+        assert(art(ROUTE_RAILROAD)==key("IMPROVEMENT_CHM_CANAL_FROST_RAIL_NE"));
+    }
+    tiles[6].revealed=true;
+    assert(art(ROUTE_RAILROAD)==key("IMPROVEMENT_CHM_CANAL_FROST_RAIL_SE"));
+    RefreshCanalNeighbours(center,0);
+    assert(tiles[6].dirty && !tiles[1].dirty);
+    assert(center.improvement==canal && IsCanal(center));
+    for (int i=0;i<7;++i) {tiles[i]=CvPlot(); tiles[i].id=i;}
+}
+
 static void checkLandShips(CvPlayer& p) {
     assert(LandShips==754 && Implemented(LandShips) && Eligible(p,LandShips));
     CvPlot& from=tiles[0];
@@ -392,6 +425,7 @@ int main(int argc,char** argv) {
     for (int i=0;i<14;++i) tiles[i].id=i;
     CvPlayer& p=players[0];
     players[1].id=players[1].team=1; players[2].id=2;
+    checkCanalArt();
     checkLandShips(p);
     CvPlot& center=tiles[0];
     for (int i=1;i<14;++i) tiles[i].owner=1;
@@ -503,5 +537,5 @@ int main(int argc,char** argv) {
     drone.owner=1; assert(siege.GetRange()==2 && siege.cityBonus()==0);
     drone.owner=0; drone.dead=true; assert(siege.GetRange()==2);
     drone.dead=false; siege.combat=key("UNITCOMBAT_ARCHER"); assert(siege.GetRange()==2);
-    std::cout<<"Passed P154 land movement, landings, defense, stacking, ZOC, revoke, Canal placement, bridges, ports, trade, upkeep, Quick build time, G94, Caravan and Spotters.\n";
+    std::cout<<"Passed P154 land movement, landings, defense, stacking, ZOC, revoke, Canal models, placement, bridges, ports, trade, upkeep, Quick build time, G94, Caravan and Spotters.\n";
 }
