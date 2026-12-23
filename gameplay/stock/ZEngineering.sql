@@ -98,5 +98,5 @@ WHERE NOT EXISTS (SELECT 1 FROM Unit_Builds WHERE UnitType='UNIT_WORKER' AND Bui
 INSERT OR REPLACE INTO CHM_BuildText VALUES ('BUILD_CHM_CANAL',
     'Dig Canal (Machinery + P153)','開鑿運河（機械 + P153）');
 INSERT OR REPLACE INTO CHM_ImprovementText VALUES ('IMPROVEMENT_CHM_CANAL','Canal','運河',
-    'Requires Machinery and P153 Strait Through. Workers can dig a Canal on a flat tile in your territory between two waterways. Ships can cross while the Canal is intact.',
-    '需要機械與 P153「一鏟通兩海」。工人可在境內隔開兩片水域的平地上開鑿運河。運河未遭劫掠時，船艦可從此格通過。');
+    'Requires Machinery and P153 Strait Through. Workers can dig a Canal on owned flat land within 2 tiles of a coast, ocean or lake. Each tile costs 5 Gold per turn. Ships and Cargo Ships can pass through intact Canals, and adjacent cities count as coastal. Land units pay a river crossing cost on entry unless the tile has an intact Road or Railroad.',
+    '需要機械與 P153「一鏟通兩海」。工人可在境內距海岸、遠洋或湖泊 2 格內的平地上開鑿運河。每格每回合維護費為 5 金幣。完好的運河可供船艦與貨船通行，鄰接城市視為沿海城市。陸軍進入運河格時須支付渡河移動力，該格有完好的道路或鐵路則免。');

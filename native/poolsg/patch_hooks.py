@@ -165,7 +165,9 @@ def apply(edit):
         before("CvPlayer",sig,"return pUnit;","if(pUnit) ChmPoolSG::JointGreat(*pUnit);")
     before("CvCityCitizens","void CvCityCitizens::SetWorkingPlot(","if(GetCity()->isCitySelected())","ChmPoolSG::WorkersChanged(*GetCity());")
     a="return iMaintenance;"
-    w("CvTreasury","int CvTreasury::GetImprovementGoldMaintenance(",a,"return ChmPoolSG::RoadCost100(*m_pPlayer,iMaintenance)/100;")
+    edit("CvTreasury.cpp",inc,inc+'\n#include "engineering/CHMEngineering.h"')
+    w("CvTreasury","int CvTreasury::GetImprovementGoldMaintenance(",a,
+      "return ChmPoolSG::RoadCost100(*m_pPlayer,iMaintenance)/100 + ChmEngineering::CanalMaintenance(*m_pPlayer);")
     a="iNetGold -= CalculateInflatedCosts() * 100;"
     after("CvTreasury","int CvTreasury::CalculateBaseNetGoldTimes100(",a,
         "if(ChmPoolSG::Has(m_pPlayer->GetID(),494) || ChmPrismatic::Has(m_pPlayer->GetID(),ChmPrismatic::Alpine)){int raw=m_iBaseImprovementGoldMaintenance*(100+m_pPlayer->GetRouteGoldMaintenanceMod())/100*m_pPlayer->getHandicapInfo().getRouteCostPercent()/100; iNetGold-=ChmPoolSG::RoadCost100(*m_pPlayer,raw)%100;}")

@@ -16,28 +16,29 @@ namespace ChmEngineering
         return card == CaravanRoads || card == Spotters || card == Canals || card == LandShips;
     }
 
-    // A gap in the coast must have water on two separate sides. Counting
-    // runs around the hex permits a shortcut across a peninsula, while two
-    // neighboring water tiles on an ordinary shoreline don't qualify.
+    static ImprovementTypes CanalType()
+    {
+        static const ImprovementTypes canal = (ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_CHM_CANAL");
+        return canal;
+    }
+
     static bool CanalSite(const CvPlot& plot, const CvPlayer& player)
     {
         if (plot.getOwner() != player.GetID() || !plot.isFlatlands() || plot.isCity()) return false;
         const ImprovementTypes current = plot.getImprovementType();
-        const ImprovementTypes canal = (ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_CHM_CANAL");
+        const ImprovementTypes canal = CanalType();
         if (current == canal || (current != NO_IMPROVEMENT && GC.getImprovementInfo(current)->IsPermanent()))
             return false;
         if (!plot.canHaveImprovement(canal, player.getTeam(), false)) return false;
 
-        bool wet[NUM_DIRECTION_TYPES];
-        for (int d = 0; d < NUM_DIRECTION_TYPES; ++d)
-        {
-            const CvPlot* side = plotDirection(plot.getX(), plot.getY(), (DirectionTypes)d);
-            wet[d] = side && side->isWater() && !side->isImpassable();
-        }
-        int runs = 0;
-        for (int d = 0; d < NUM_DIRECTION_TYPES; ++d)
-            if (wet[d] && !wet[(d+1) % NUM_DIRECTION_TYPES]) ++runs;
-        return runs >= 2;
+        // Only natural water qualifies. A chain of Canals cannot extend the radius.
+        for (int dx = -2; dx <= 2; ++dx)
+            for (int dy = -2; dy <= 2; ++dy)
+            {
+                const CvPlot* nearby = plotXYWithRangeCheck(plot.getX(), plot.getY(), dx, dy, 2);
+                if (nearby && nearby->isWater()) return true;
+            }
+        return false;
     }
 
     bool Eligible(const CvPlayer& player, int card)
@@ -57,8 +58,20 @@ namespace ChmEngineering
 
     bool IsCanal(const CvPlot& plot)
     {
-        static const int canal = GC.getInfoTypeForString("IMPROVEMENT_CHM_CANAL");
-        return plot.getImprovementType() == canal && !plot.IsImprovementPillaged();
+        return plot.getImprovementType() == CanalType() && !plot.IsImprovementPillaged();
+    }
+
+    // The saved base maintenance total predates the fee. Count owned tiles
+    // directly so existing Canals also cost 5 GPT, independent of road rebates.
+    int CanalMaintenance(const CvPlayer& player)
+    {
+        return 5 * player.getImprovementCount(CanalType());
+    }
+
+    bool CanalCrossing(const CvUnit& unit, const CvPlot& to)
+    {
+        return unit.getDomainType() == DOMAIN_LAND && IsCanal(to) &&
+            (to.getRouteType() == NO_ROUTE || to.IsRoutePillaged());
     }
 
     // Keep the unit naval. Changing its domain would also change promotions,

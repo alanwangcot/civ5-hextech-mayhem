@@ -24,6 +24,11 @@ def apply(edit):
     a = "CvBuildInfo& thisBuildInfo = *GC.getBuildInfo(eBuild);"
     w("CvPlot.cpp", "bool CvPlot::canBuild(", a,
       "if (!ChmEngineering::AllowsBuild(*this, ePlayer, eBuild)) return false;\n\t" + a)
+    a = "if(pAdjacentPlot->isWater())"
+    w("CvPlot.cpp", "bool CvPlot::isCoastalLand(", a,
+      "if(isCity() && ChmEngineering::IsCanal(*pAdjacentPlot)) return true;\n\t\t\t" + a)
+    w("CvAStar.cpp", "int WaterRouteValid(", "if(pNewPlot->isWater())",
+      "if(pNewPlot->isWater() || ChmEngineering::IsCanal(*pNewPlot))")
     # A ship can rest on a Canal as it can in a coastal city. The plot stays
     # land for other actions, so the ship can't pillage its own passage.
     w("CvUnit.cpp", "bool CvUnit::canEnterTerrain(",
@@ -37,13 +42,14 @@ def apply(edit):
     w("CvPlot.cpp", "bool CvPlot::isValidDomainForLocation(", "return isCity();",
       "return isCity() || (unit.getDomainType() == DOMAIN_SEA && "
       "(ChmEngineering::IsCanal(*this) || ChmEngineering::CanSail(unit, *this)));")
-    # P154 ships can fight back on land. Keep the water-only domain checks
+    # Ships can defend in a Canal and P154 ships can also defend on land. Keep the water-only domain checks
     # for torpedoes, pillaging and other actions separate from movement.
     w("CvUnit.cpp", "bool CvUnit::IsCanDefend(",
       "if(!pPlot->isValidDomainForAction(*this))",
-      "if(!pPlot->isValidDomainForAction(*this) && !ChmEngineering::CanSail(*this, *pPlot))")
+      "if(!pPlot->isValidDomainForAction(*this) && !(getDomainType() == DOMAIN_SEA && "
+      "ChmEngineering::IsCanal(*pPlot)) && !ChmEngineering::CanSail(*this, *pPlot))")
     w("CvUnit.cpp", "bool CvUnit::jumpToNearestValidPlot(",
-      "|| pLoopPlot->isWater())", "|| pLoopPlot->isWater() || ChmEngineering::CanSail(*this, *pLoopPlot))")
+      "|| pLoopPlot->isWater())", "|| pLoopPlot->isWater() || ChmEngineering::IsCanal(*pLoopPlot) || ChmEngineering::CanSail(*this, *pLoopPlot))")
     # Apply the same land combat slot to both directions of a move and swap.
     # Do not change AreUnitsOfSameType globally: it also controls prize ships.
     a = "pLoopUnit->AreUnitsOfSameType(*pUnit, bPretendEmbarked)"
@@ -75,6 +81,9 @@ def apply(edit):
         return;
     }
     """ + a)
+    a = "bool bRiverCrossing = pFromPlot->isRiverCrossing(directionXY(pFromPlot, pToPlot))"
+    w(move, "void CvUnitMovement::GetCostsForMove(", a,
+      a + " || ChmEngineering::CanalCrossing(*pUnit, *pToPlot)")
     # On land a ship is held back by enemy land units but does not hold them back.
     a = "DomainTypes unit_domain_type = pUnit->getDomainType();"
     w(move, "bool CvUnitMovement::IsSlowedByZOC(", a, a +
@@ -82,9 +91,9 @@ def apply(edit):
     a = "DomainTypes loop_unit_domain_type = pLoopUnit->getDomainType();"
     w(move, "bool CvUnitMovement::IsSlowedByZOC(", a,
       "if(ChmEngineering::IgnoresZOC(*pUnit, *pLoopUnit, *pAdjPlot)) continue;\n\t\t\t\t\t\t" + a)
-    # Entering the sea again is not an embarkation.
+    # Only land units embark. Ships can exit ports and Canals normally.
     a = "!pUnit->canEmbarkOnto(*pFromPlot, *pToPlot, true)"
-    w("CvAStar.cpp", "int IgnoreUnitsCost(", a, "!ChmEngineering::LandShip(*pUnit) && " + a)
+    w("CvAStar.cpp", "int IgnoreUnitsCost(", a, "pUnit->getDomainType() == DOMAIN_LAND && " + a)
     # Route Cargo Ships as through a coastal city, including the exit into a
     # different water area. No change to land trade or the map's area IDs.
     for func, var in (("TradeRouteWaterPathCost", "pToPlot"),

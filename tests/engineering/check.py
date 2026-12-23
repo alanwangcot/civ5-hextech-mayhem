@@ -121,17 +121,19 @@ def stage(sdk, work):
         assert "canTrain(" not in method("CvUnit", sig)
     assert "ChmEngineering::IsSpotter(eUnit)" in method("CvPlayer", "bool CvPlayer::canTrain(")
     # Launch both cost paths from the same hooks used for real moves and A*.
-    # The fixture's fallback (for water and unrelated units) is a plain tile.
     for path in ("PathCost", "PathAdd", "IgnoreUnitsCost", "IgnoreUnitsPathAdd"):
         cost = "MovementCostNoZOC" if path.startswith("Ignore") else "MovementCost"
         assert "CvUnitMovement::" + cost + "(" in method("CvAStar", "int " + path + "(")
-    assert "ChmEngineering::LandShip(*pUnit)" in method("CvAStar", "int IgnoreUnitsCost(")
+    assert "pUnit->getDomainType() == DOMAIN_LAND && !pUnit->canEmbarkOnto" in method("CvAStar", "int IgnoreUnitsCost(")
     assert "ChmEngineering::SharesLandSlot" in method("CvUnit", "bool CvUnit::CanSwapWithUnitHere(")
     assert "ChmEngineering::SharesLandSlot" in (project / "CvUnitMission.cpp").read_text(encoding="latin1")
-    price = method("CvUnitMovement", "void CvUnitMovement::GetCostsForMove(")
-    price = price[:price.index("CvPlayerAI& kPlayer")] + "iRegularCost = iRouteCost = iRouteFlatCost = GC.getMOVE_DENOMINATOR();\n}"
     movement = [
-        price, method("CvUnitMovement", "bool CvUnitMovement::ConsumesAllMoves("),
+        method("CvTreasury", "int CvTreasury::GetImprovementGoldMaintenance("),
+        method("CvPlot", "bool CvPlot::isCoastalLand("),
+        method("CvAStar", "int TradeRouteWaterValid("),
+        method("CvAStar", "int WaterRouteValid("),
+        method("CvUnitMovement", "void CvUnitMovement::GetCostsForMove("),
+        method("CvUnitMovement", "bool CvUnitMovement::ConsumesAllMoves("),
         method("CvUnitMovement", "bool CvUnitMovement::CostsOnlyOne("),
         method("CvUnitMovement", "bool CvUnitMovement::IsSlowedByZOC("),
         method("CvUnitMovement", "int CvUnitMovement::MovementCost("),
