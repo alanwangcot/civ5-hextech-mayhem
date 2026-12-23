@@ -58,7 +58,7 @@ def main():
         for path in sorted((ROOT/"gameplay").glob("*Promotions.sql")):
             db.executescript(path.read_text(encoding="utf-8"))
         db.executescript((ROOT/"gameplay/stock/ZZUnitPromotions.sql").read_text(encoding="utf-8"))
-        for promo in ("THIRD_HIT","DRAW_SWORD","COAST_GUARD","FRONT_DESK","GLASS_CANNON","HUNTER"):
+        for promo in ("THIRD_HIT","DRAW_SWORD","COAST_GUARD","FRONT_DESK","GLASS_CANNON","HUNTER","CARTOGRAPHER"):
             assert db.execute("SELECT LostWithUpgrade,CannotBeChosen FROM UnitPromotions WHERE Type=?",
                               ("PROMOTION_CHM_"+promo,)).fetchall()==[(0,1)]
         travel_rows=[]

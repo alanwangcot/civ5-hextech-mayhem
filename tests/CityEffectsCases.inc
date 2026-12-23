@@ -164,6 +164,51 @@ static void cityOpening() {
     assert(cap.population==6 && third.population==7 && fourth.population==2);
     assert(cap.buildings.free[lab]==1 && third.buildings.free[aqueduct]==1 && !fourth.buildings.free[aqueduct]);
 }
+static void cartographer() {
+    reset();
+    CvPlayer& p=players[0];
+    const int mark=type("PROMOTION_CHM_CARTOGRAPHER");
+    CvUnit* scout=p.initUnit(1000,8,0,0,0,true);
+    CvUnit* worker=p.initUnit(type("UNITCLASS_WORKER"),8,0,0,0,true);
+    CvUnit* rival=players[1].initUnit(1000,8,0,0,0,true);
+    pick(p,10,0);
+    assert(Use(p,10,scout->id,0) && p.treasury.gold==10 && GC.popups.empty());
+    auto discover=[](CvUnit* u,int x){
+        GC.map.plots[x].revealed=false;
+        GC.map.plots[x].setRevealed(u->getTeam(),true,false,NO_TEAM,u);
+    };
+    discover(worker,14);discover(rival,15);
+    assert(p.treasury.gold==10 && !players[1].treasury.gold && GC.popups.empty());
+    CvUnit* upgraded=p.initUnit(1000,8,0,0,0,true);
+    upgraded->convert(scout,true);
+    ChmUnits::OnUpgrade(*scout,*upgraded);
+    assert(upgraded->isHasPromotion(mark));
+    GC.game.activePlayer=1;
+    discover(upgraded,16);
+    assert(p.treasury.gold==12 && GC.popups.empty()); // remote peer credits the same amount silently
+    GC.game.activePlayer=0;
+    discover(upgraded,17);
+    assert(p.treasury.gold==14 && GC.popups.size()==1 && GC.popups[0].first==17);
+    rival->convert(upgraded,false);ChmUnits::OnUpgrade(*upgraded,*rival);
+    discover(rival,18);
+    assert(!rival->isHasPromotion(mark) && p.treasury.gold==14 && !players[1].treasury.gold);
+
+    // A pre-marker save keeps its balance, without repeating the fee or revealing land twice.
+    reset();
+    worker=p.initUnit(type("UNITCLASS_WORKER"),8,0,0,0,true);
+    pick(p,10,0);
+    Owned* legacy=GC.game.effects.Find(0,10);
+    legacy->charges=0;legacy->aux=7;
+    reload();ChmUnits::RestorePromotions();
+    GC.map.plots[9].revealed=false;
+    assert(Use(p,10,worker->id,0) && !GC.map.plots[9].revealed && !p.treasury.gold);
+    assert(worker->isHasPromotion(mark) && !Use(p,10,worker->id,0));
+    discover(worker,9);
+    assert(p.treasury.gold==2 && GC.game.effects.Find(0,10)->aux==5);
+    GC.game.effects.Remove(0,10);
+    ChmUnits::OwnerCardChanged(p,10);
+    assert(!worker->isHasPromotion(mark));
+}
 static void tileAndWorkerOrders() {
     reset();
     CvPlayer &p = players[0];
@@ -203,10 +248,21 @@ static void tileAndWorkerOrders() {
     GC.map.plots[13].revealed = false;
     assert(Use(p, 10, scout->id, 0) && p.treasury.gold == 34 && GC.map.plots[5].revealed &&
            !GC.map.plots[13].revealed);
-    ChmCities::OnPlotRevealed(1);assert(p.treasury.gold==34);
+    const int mark=type("PROMOTION_CHM_CARTOGRAPHER");
+    const std::string two="[COLOR_YELLOW]+2[ENDCOLOR][ICON_GOLD]";
+    assert(scout->isHasPromotion(mark) && !Use(p,10,scout->id,0));
+    assert(GC.popups.size()==2 && GC.popups[0]==std::make_pair(5,two) && GC.popups[1]==std::make_pair(12,two));
     reload();
-    for(int i=0;i<25;++i) ChmCities::OnPlotRevealed(0);
-    assert(p.treasury.gold==75);
+    GC.map.plots[12].setRevealed(0,true,false,NO_TEAM,scout); // already known
+    GC.map.plots[13].setRevealed(0,true); // borders or shared map
+    assert(p.treasury.gold==34 && GC.popups.size()==2);
+    for(int i=0;i<GC.map.numPlots();++i) {
+        if(i==5 || i==12 || i==13) continue;
+        GC.map.plots[i].revealed=false;
+        GC.map.plots[i].setRevealed(0,true,false,NO_TEAM,scout);
+    }
+    assert(p.treasury.gold==75 && GC.popups.size()==23 && !scout->isHasPromotion(mark));
+    assert(GC.popups.back().second=="[COLOR_YELLOW]+1[ENDCOLOR][ICON_GOLD]");
     pick(p, 8, 1);
     pick(p, 81, 1);
     CvUnit *worker = p.getUnit(2);

@@ -11,6 +11,7 @@
 #include "CvImprovementClasses.h"
 #include "../specials/CHMSpecials.h"
 #include <algorithm>
+#include <sstream>
 
 namespace ChmCities
 {
@@ -577,15 +578,23 @@ namespace ChmCities
             }
         }
     }
-    void OnPlotRevealed(int team)
+    static PromotionTypes cartographer()
     {
-        std::vector<Owned>& cards=state().owned;
-        for(size_t i=0;i<cards.size();++i) {
-            Owned& c=cards[i];
-            if(c.card!=ScoutMap || c.aux<=0 || GET_PLAYER((PlayerTypes)c.player).getTeam()!=team) continue;
-            const int gold=std::min(c.aux,val(c,"GoldPerTile"));
-            c.aux-=gold;
-            GET_PLAYER((PlayerTypes)c.player).GetTreasury()->ChangeGold(gold);
+        return (PromotionTypes)GC.getInfoTypeForString("PROMOTION_CHM_CARTOGRAPHER");
+    }
+
+    void OnPlotRevealed(CvUnit& unit, const CvPlot& tile)
+    {
+        Owned* card=state().Find(unit.getOwner(),ScoutMap);
+        if(!card || card->target!=unit.GetID() || card->aux<=0) return;
+        const int gold=std::min(card->aux,val(*card,"GoldPerTile"));
+        card->aux-=gold;
+        GET_PLAYER(unit.getOwner()).GetTreasury()->ChangeGold(gold);
+        if(!card->aux) unit.setHasPromotion(cartographer(),false);
+        if(unit.getOwner()==GC.getGame().getActivePlayer()) {
+            std::ostringstream text;
+            text<<"[COLOR_YELLOW]+"<<gold<<"[ENDCOLOR][ICON_GOLD]";
+            GC.GetEngineUserInterface()->AddPopupText(tile.getX(),tile.getY(),text.str().c_str(),0.0f);
         }
     }
 
@@ -816,7 +825,7 @@ namespace ChmCities
         case ScoutMap:
         {
             CvUnit* u=target>=0 ? p.getUnit(target):NULL;
-            return u && u->getDomainType()==DOMAIN_LAND;
+            return u && !u->isDelayedDeath() && u->getDomainType()==DOMAIN_LAND;
         }
         case Reassign:
         {
@@ -867,16 +876,20 @@ namespace ChmCities
         case ScoutMap:
         {
             CvUnit* unit=p.getUnit(target);
-            int discovered=0;
+            c.target=target;
+            unit->setHasPromotion(cartographer(),true);
+            // Older saves retained the unpaid balance but no unit ID. Let the
+            // player assign it once without repeating the survey or its fee.
+            if(c.aux>0) break;
+            const int fee=val(c,"Gold"),radius=val(c,"Radius");
+            p.GetTreasury()->ChangeGold(fee);
+            c.aux=val(c,"MaxGold")-fee;
             for(int i=0;i<GC.getMap().numPlots();++i)
             {
                 CvPlot* tile=GC.getMap().plotByIndexUnchecked(i);
-                if(plotDistance(unit->getX(),unit->getY(),tile->getX(),tile->getY())<=val(c,"Radius") && !tile->isRevealed(p.getTeam()))
-                { tile->setRevealed(p.getTeam(),true); ++discovered; }
+                if(plotDistance(unit->getX(),unit->getY(),tile->getX(),tile->getY())<=radius && !tile->isRevealed(p.getTeam()))
+                    tile->setRevealed(p.getTeam(),true,false,NO_TEAM,unit);
             }
-            const int gold=std::min(val(c,"MaxGold"),val(c,"Gold")+discovered*val(c,"GoldPerTile"));
-            p.GetTreasury()->ChangeGold(gold);
-            c.aux=val(c,"MaxGold")-gold;
             break;
         }
         case Reassign:

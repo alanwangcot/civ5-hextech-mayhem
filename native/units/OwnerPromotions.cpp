@@ -35,6 +35,13 @@ namespace ChmUnits {
     }
 
     void OwnerCardChanged(CvPlayer& player,int card) {
+        if(card==10 && !GC.getGame().GetChmEffects().Find(player.GetID(),card)) {
+            const PromotionTypes mark=promotion("PROMOTION_CHM_CARTOGRAPHER");
+            int it;
+            for(CvUnit* u=player.firstUnit(&it);u;u=player.nextUnit(&it))
+                if(u->isHasPromotion(mark)) u->setHasPromotion(mark,false);
+            return;
+        }
         if(card!=ChmPoolP::Skirmish && card!=ChmSilverGold::PrizeCrew && card!=EyesOnTheRoad) return;
         int it;
         for(CvUnit* u=player.firstUnit(&it);u;u=player.nextUnit(&it)) ApplyOwnerPromotions(*u);

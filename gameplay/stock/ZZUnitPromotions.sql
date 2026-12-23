@@ -40,6 +40,15 @@ UPDATE CHM_PromotionText SET
     ChineseHelp='戰鬥力 +20%。原本的兩支獵人部隊合計前 3 次擊殺蠻族軍事單位時，由擊殺者各獲得 1 次免費晉升。'
 WHERE Type='PROMOTION_CHM_HUNTER';
 
+-- Append separately so existing promotion IDs keep their order.
+INSERT OR REPLACE INTO CHM_PromotionText VALUES ('PROMOTION_CHM_CARTOGRAPHER','Cartographer’s Fee',
+    'This unit earns Gold for each new tile it reveals. The marker disappears when the Gold limit is reached or the unit changes hands.',
+    '這片圖我探的','此單位每揭開一格新地塊即可獲得金幣。達到金幣上限或轉交單位後，此標記消失。');
+INSERT INTO UnitPromotions (Type,Description,Help,CannotBeChosen,LostWithUpgrade,PortraitIndex,IconAtlas)
+SELECT t.Type,t.EnglishName,t.EnglishHelp,1,0,0,'CHM_AUGMENT_PROMOTION_ATLAS'
+FROM CHM_PromotionText t WHERE t.Type='PROMOTION_CHM_CARTOGRAPHER'
+  AND NOT EXISTS (SELECT 1 FROM UnitPromotions p WHERE p.Type=t.Type);
+
 -- Apply after all CHM promotion inserts, including rows from earlier packages.
 INSERT INTO IconTextureAtlases (Atlas,IconSize,Filename,IconsPerRow,IconsPerColumn)
 SELECT 'CHM_AUGMENT_PROMOTION_ATLAS',size,'CHM_AugmentPromotion' || size || '.dds',1,1

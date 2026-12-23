@@ -184,7 +184,11 @@ struct CvPlot {
     int GetPlotIndex() const { return index; }
     int GetCityPurchaseID() const { return purchase; }
     bool isAdjacentPlayer(int p) const;
-    void setRevealed(int, bool v) { revealed = v; }
+    void setRevealed(int, bool v, bool=false, int=NO_TEAM, CvUnit* source=nullptr) {
+        if(revealed==v) return;
+        revealed=v;
+        if(v && source) ChmCities::OnPlotRevealed(*source,*this);
+    }
 #if __has_include("StagedPlotHooks.inc")
     short m_aiYield[NUM_YIELD_TYPES] = {};
     bool IsActualEnemyUnit(int player) const;
@@ -212,6 +216,7 @@ struct CvPlot {
     void changeAdjacentSight(int, int, bool add, int, int, bool) { sight += add ? 1 : -1; }
     bool trackUnitSight=false;
     std::map<int,int> sightAtRadius;
+    void changeAdjacentSight(int, int radius, bool add, int, int, bool, CvUnit*) { changeAdjacentSight(0,radius,add,0,0); }
     void changeAdjacentSight(int, int radius, bool add, int, int) {
         if(!trackUnitSight) return;
         for(int ring=0;ring<=radius;++ring) {
@@ -727,6 +732,8 @@ struct Leagues {
     bool IsNoTrainingNuclearWeapons(int) const { return ban; }
 };
 struct Game {
+    int activePlayer=0;
+    int getActivePlayer() const {return activePlayer;}
     struct Speed { int research=67; int getResearchPercent() const {return research;} } speed;
     const Speed& getGameSpeedInfo() const {return speed;}
     int worldEra=0;
@@ -843,6 +850,9 @@ struct CvResourceInfo {
     int getTechReveal() const {return tech;}
 };
 struct Globals {
+    std::vector<std::pair<int,std::string> > popups;
+    Globals* GetEngineUserInterface() {return this;}
+    void AddPopupText(int x,int y,const char* text,float) {assert(!y);popups.emplace_back(x,text);}
     int getNAVAL_PLOT_BLOCKADE_RANGE() const {return 2;}
     struct FeatureInfo {
         bool noImprovement = false;
