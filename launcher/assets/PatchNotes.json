@@ -1,6 +1,11 @@
 {
   "release": [
     {
+      "id": "0.1.0-alpha67", "version": "Beta 1.0.8", "date": "2026-12-23",
+      "title": ["修復科技樹無法捲動的問題", "Tech tree scrolling fix"],
+      "sections": ["techScroll42"]
+    },
+    {
       "id": "0.1.0-alpha66", "version": "Beta 1.0.7", "date": "2026-12-23",
       "title": ["軍團、集團軍與運河美術更新", "New artwork for Corps, Armies and Canals"],
       "sections": ["art41"]
@@ -47,6 +52,11 @@
     }
   ],
   "dev": [
+    {
+      "id": "0.1.0-build42-dev", "version": "Dev 42", "date": "2026-12-23",
+      "title": ["修復科技樹無法捲動的問題", "Tech tree scrolling fix"],
+      "sections": ["techScroll42"]
+    },
     {
       "id": "0.1.0-build41-dev", "version": "Dev 41", "date": "2026-12-23",
       "title": ["軍團、集團軍與運河美術更新", "New artwork for Corps, Armies and Canals"],
@@ -124,6 +134,12 @@
     }
   ],
   "sections": {
+    "techScroll42": {
+      "heading": ["原版介面", "Standard interface"],
+      "items": [
+        ["修復未安裝 EUI 時科技樹可能只顯示到神學，且無法使用滑鼠滾輪或捲軸的問題。神學仍會同時顯示狐衛兵與花園。", "Fixed an issue where the tech tree could stop at Theology without EUI, disabling both the mouse wheel and the scrollbar. Theology still shows both the Fox Apostle and the Garden."]
+      ]
+    },
     "art41": {
       "heading": ["科技樹與地圖美術", "Tech tree and map artwork"],
       "items": [
