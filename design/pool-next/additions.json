@@ -25,7 +25,7 @@
   ["S130","S19","Hazmat Crews","核災清理隊","Workers clear Fallout in 1 turn, and each cleared tile gives its nearest city 20 Production if that city is yours. Civilian units take no damage from Fallout.","工人 1 回合即可清除核輻射落塵；每清除一格，若最近的城市屬於你，該城獲得 20 生產力。己方平民單位不受核輻射落塵傷害。",224],
   ["G143","G45","Lend-Lease","租借法案","Each time you gift a unit to another civilization or a city-state, gain Gold equal to 25% of its Production cost. Each unit pays out only once.","每次將單位贈送給其他文明或城邦，獲得相當於該單位生產成本 25% 的金幣。每個單位只給付一次。",252],
   ["S132","S09","Wood You Believe It?","大樹底下好祈禱","City Centers adjacent to 1 or 2 unimproved Forest tiles yield +1 Faith. With 3 or more, they yield +2 Faith instead.","市中心鄰接 1 或 2 格未改良森林時 +1 信仰值，鄰接 3 格以上時改為 +2 信仰值。",7],
-  ["S133","S09","Faith Set in Stone","有碑有保庇","Replace every Monument with a Stele, including in your capital. Build Steles in place of Monuments.","所有紀念碑（含首都）改為石碑。日後可建造石碑取代紀念碑。",7],
+  ["G161","S09","Faith Set in Stone","有碑有保庇","Replace every Monument with a Stele, including in your capital. Build Steles in place of Monuments.","所有紀念碑（含首都）改為石碑。日後可建造石碑取代紀念碑。",7],
   ["S134","S20","You Had Me at Hello","一見如故","Each time you are the first major civilization to meet a city-state, gain 30 extra Influence with it.","每當你是首個遇見某城邦的主要文明，額外獲得該城邦 30 點影響力。",7],
   ["G145","G22","Pave As You Go","貨到路通","Once Roads are unlocked, each active Caravan builds one missing Road tile per turn along its route in your territory, starting from the origin. Normal upkeep applies.","解鎖道路後，每支運行中的商隊每回合從起點沿商路在境內補鋪 1 格道路。照常支付維護費。",31],
   ["G146","S46","Bow Before Babylon","有弓之臣","From Archery, train Babylonian Bowmen instead of Archers until they become obsolete.","研發弓箭術後，可訓練巴比倫弓手取代弓箭手，直到該單位過時。",7],

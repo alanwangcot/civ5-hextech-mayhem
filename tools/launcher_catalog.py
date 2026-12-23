@@ -50,7 +50,7 @@ NO_HIGHLANDS = ("高地地圖（含戰略平衡版）不會抽到", "Not offered
 RENAISSANCE = ("至少有一位玩家進入文藝復興時代", "At least one player must have reached the Renaissance")
 CONDITIONS = {
     "S132": [RELIGION, ("凱爾特不會抽到。城市或初始開拓者須鄰接未改良的森林", "Requires an unimproved Forest adjacent to a city or your starting Settler. Excludes the Celts")],
-    "S133": [RELIGION, ("衣索比亞不會抽到", "Not offered to Ethiopia")],
+    "G161": [RELIGION, ("衣索比亞不會抽到", "Not offered to Ethiopia")],
     "S134": [("須有尚未與任何主要文明見面的城邦", "Requires a living city-state unknown to all major civilizations")],
     "G146": [("尚未研發建築學。巴比倫、印加與馬雅不會抽到", "Before Construction. Excludes Babylon, the Inca and the Maya")],
     "G148": [COAST, ("尚未研發蒸汽動力。葡萄牙不會抽到", "Before Steam Power. Excludes Portugal")],
