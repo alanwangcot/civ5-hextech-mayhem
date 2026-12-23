@@ -28,6 +28,11 @@
   ],
   "dev": [
     {
+      "id": "0.1.0-build37-dev", "version": "Dev 37", "date": "2026-12-23",
+      "title": ["軍團與集團軍、科技樹及單位平衡調整", "Corps, Armies, tech tree and unit balance"],
+      "sections": ["formationTech", "unitChanges37"]
+    },
+    {
       "id": "0.1.0-build36-dev", "version": "Dev 36", "date": "2026-12-23",
       "title": ["祖魯軍營與贈送部隊的初始經驗", "Ikandas and starting XP for free units"],
       "sections": ["impiTraining"]
@@ -79,6 +84,22 @@
     }
   ],
   "sections": {
+    "formationTech": {
+      "heading": ["三人成軍與科技樹", "Formations and research"],
+      "items": [
+        ["P152「三人成軍」研發軍事科學後可合併軍團，戰鬥力加成由 35% 提高至 60%。研發可替換部件後可再編入第 3 支單位，組成集團軍，總加成由 60% 提高至 100%。", "P152 now unlocks Corps at Military Science and Armies at Replaceable Parts. Corps gain +60% Combat Strength, up from +35%. Adding a third unit forms an Army with +100% total, up from +60%."],
+        ["科技樹依照你持有的海克斯顯示特色單位、建築與改良設施。例如，選擇 G27 或 P56 後，機械科技下的弩兵圖示會換成長弓兵或諸葛弩兵。科技提示也會列出額外獎勵。", "The tech tree shows your augments’ unique units, buildings and improvements. For example, Machinery shows Longbowmen with G27 or Chu-Ko-Nu with P56 in place of Crossbowmen. Technology tooltips also list research rewards."],
+        ["海克斯晉升改用較小的金色水晶，尺寸及配色與原版晉升一致。", "Augment promotions use a smaller gold crystal sized to match the standard promotion icons."]
+      ]
+    },
+    "unitChanges37": {
+      "heading": ["探索與移動", "Exploration and movement"],
+      "items": [
+        ["S10「這片圖我探的」只計算標記單位揭開的新地塊，包含首次揭圖。每格所得金幣會顯示在地圖上。標記會隨升級保留，贈送單位或達到金幣上限後消失。", "S10 Cartographer’s Fee pays only for tiles the marked unit reveals, including the initial reveal. Gold appears over each paid tile. The marker survives upgrades and disappears when you gift the unit or reach the cap."],
+        ["P28「超時空傳送」現在可傳送最多 5 支陸上單位，含平民。標記時須有足夠的落腳空間，抵達時會推開其他單位。平民抵達時沒有移動力，軍事單位保留全部移動力，當回合僅有閃電戰或後勤補給者可攻擊。", "P28 Chronoshift can move up to five land units, including civilians. The landing area must have room for everyone. Other units are pushed out on arrival. Civilians arrive with no Movement. Military units keep full Movement and need Blitz or Logistics to attack that turn."],
+        ["P154「陸地行舟」的軍艦在陸地與水域或城市之間移動會耗盡移動力。平地消耗 1.5 點，丘陵 2 點，森林或叢林另加 1 點，道路與鐵路不減免。在陸地上，軍艦受敵方陸軍控制區影響，但不對陸軍施加控制區。", "P154 Land Ahoy! ships spend all remaining Movement crossing between land and water or a city. Flat land costs 1.5 Movement and Hills cost 2, plus 1 for Forest or Jungle. Roads and Railroads give no discount. Ashore, ships respect enemy land units’ zones of control and exert none against land units."]
+      ]
+    },
     "impiTraining": {
       "heading": ["祖魯戰士與首都訓練加成", "Impis and capital training bonuses"],
       "items": [
