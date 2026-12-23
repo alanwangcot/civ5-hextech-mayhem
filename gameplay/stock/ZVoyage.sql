@@ -9,5 +9,8 @@ INSERT OR REPLACE INTO CHM_PromotionText VALUES ('PROMOTION_CHM_CORPS','Corps',
 INSERT INTO UnitPromotions (Type, Description, Help, CannotBeChosen, LostWithUpgrade, CombatPercent, PortraitIndex, IconAtlas)
 SELECT 'PROMOTION_CHM_FIELD_ARMY', 'TXT_KEY_CHM_FIELD_ARMY_NAME', 'TXT_KEY_CHM_FIELD_ARMY_HELP', 1, 0, 100, 1, 'PROMOTION_ATLAS'
 WHERE NOT EXISTS (SELECT 1 FROM UnitPromotions WHERE Type='PROMOTION_CHM_FIELD_ARMY');
+-- A cached database can still contain the previous ranks. Preserve promotion IDs.
+UPDATE UnitPromotions SET CombatPercent=60 WHERE Type='PROMOTION_CHM_CORPS';
+UPDATE UnitPromotions SET CombatPercent=100 WHERE Type='PROMOTION_CHM_FIELD_ARMY';
 INSERT OR REPLACE INTO CHM_PromotionText VALUES ('PROMOTION_CHM_FIELD_ARMY','Army',
     '+100% Combat Strength, retained through upgrades and gifts.','集團軍','戰鬥力 +100%，升級或贈送後保留。');
