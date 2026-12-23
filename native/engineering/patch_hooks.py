@@ -57,35 +57,34 @@ def apply(edit):
          "(" + a + " || ChmEngineering::SharesLandSlot(*pTargetPlot, *pUnit2, *hUnit))")
 
     # Both ordinary A* and ignore-units A* call the movement cost routines.
-    # Stay below the fog and ZOC checks but bypass road and feature pricing.
+    # Going ashore or back to water ends the move. Ashore, stay below the fog
+    # and ZOC checks but bypass road and feature pricing. Entering a port
+    # from the sea keeps BNW's one-point cost.
     move = "CvUnitMovement.cpp"
+    a = "if(!pToPlot->isRevealed(pUnit->getTeam()) && pUnit->isHuman())"
+    w(move, "bool CvUnitMovement::ConsumesAllMoves(", a,
+      "if(ChmEngineering::ChangesShore(*pUnit, *pFromPlot, *pToPlot)) return true;\n\t" + a)
     a = "if(!pToPlot->isValidDomainForAction(*pUnit))"
     w(move, "bool CvUnitMovement::CostsOnlyOne(", a,
-      "if(ChmEngineering::CanSail(*pUnit, *pToPlot)) return false;\n\t" + a)
+      "if(ChmEngineering::SailingCost(*pUnit, *pToPlot) > 0) return false;\n\t" + a)
     a = "CvPlayerAI& kPlayer = GET_PLAYER(pUnit->getOwner());"
-    w(move, "void CvUnitMovement::GetCostsForMove(", a, """const int sailing = ChmEngineering::SailingCost(*pUnit, *pFromPlot, *pToPlot);
+    w(move, "void CvUnitMovement::GetCostsForMove(", a, """const int sailing = ChmEngineering::SailingCost(*pUnit, *pToPlot);
     if (sailing > 0)
     {
         iRegularCost = iRouteCost = iRouteFlatCost = sailing;
         return;
     }
     """ + a)
+    # On land a ship is held back by enemy land units but does not hold them back.
     a = "DomainTypes unit_domain_type = pUnit->getDomainType();"
     w(move, "bool CvUnitMovement::IsSlowedByZOC(", a, a +
       "\n\t\tif(ChmEngineering::CanSail(*pUnit, *pToPlot)) unit_domain_type = DOMAIN_LAND;")
-    # Entering the sea again is not an embarkation. A full turn along the
-    # river can cover twice the normal range.
+    a = "DomainTypes loop_unit_domain_type = pLoopUnit->getDomainType();"
+    w(move, "bool CvUnitMovement::IsSlowedByZOC(", a,
+      "if(ChmEngineering::IgnoresZOC(*pUnit, *pLoopUnit, *pAdjPlot)) continue;\n\t\t\t\t\t\t" + a)
+    # Entering the sea again is not an embarkation.
     a = "!pUnit->canEmbarkOnto(*pFromPlot, *pToPlot, true)"
     w("CvAStar.cpp", "int IgnoreUnitsCost(", a, "!ChmEngineering::LandShip(*pUnit) && " + a)
-    a = "if(flatMovementCost() || (getDomainType() == DOMAIN_SEA))"
-    w("CvUnit.cpp", "int CvUnit::SearchRange(", a,
-      "if(ChmEngineering::LandShip(*this)) return 2 * iRange * baseMoves();\n\t" + a)
-    # The tactical reach check also discards distant targets before A*.
-    reach = "bool CanReachInXTurns("
-    w("CvAStar.cpp", reach, "if(iTurns == 0 && iDistance >= pUnit->baseMoves())",
-      "const int iRange = ChmEngineering::LandShip(*pUnit) ? pUnit->SearchRange(1) : pUnit->baseMoves();\n\t"
-      "if(iTurns == 0 && iDistance >= iRange)")
-    w("CvAStar.cpp", reach, "iDistance > (pUnit->baseMoves() * iTurns)", "iDistance > (iRange * iTurns)")
     # Route Cargo Ships as through a coastal city, including the exit into a
     # different water area. No change to land trade or the map's area IDs.
     for func, var in (("TradeRouteWaterPathCost", "pToPlot"),

@@ -30,7 +30,7 @@ local actions={
  [78]={L("Learn technology","取得科技"),L("Choose a technology known by a civilization you have met. Learn it immediately and receive its full research cost in Gold.","選擇已相遇文明擁有的科技，立即學會，並獲得相當於完整研究成本的金幣。"),L("Meet a civilization that knows a technology you do not.","先遇見擁有你尚未掌握之科技的文明。")},
  [80]={L("Gain Influence","爭取城邦支持"),L("Click a known city-state that has not yet received this bonus.","點選已相遇且尚未領取此加成的城邦，提高影響力。"),L("Meet another city-state that has not already received this grant.","與另一個尚未獲得此援助的城邦相遇。")},
  [82]={L("Copy building","複製建築"),L("Choose an ordinary building in your capital. Your 3 longest-held other eligible cities each receive a maintenance-free copy immediately.","選擇首都擁有的普通建築。最早取得的至多 3 座其他符合條件的城市立即各獲得一座免維護費的副本。"),L("Another city must be able to build it and must not already have it.","其他城市須能建造該首都建築，且尚未擁有。")},
- [88]={L("Select units","選擇部隊"),L("Select up to four land military units, then mark explored land. Click a selected unit to remove it.","選擇最多 4 支陸軍，再標記已探索的陸地。再按一次已選部隊即可取消。"),L("Choose an explored land tile.","選擇一格已探索的陸地。")},
+ [88]={L("Select units","選擇部隊"),L("Select up to five land units, civilians included, then mark explored land. Click a selected unit to remove it.","選擇最多 5 支陸上單位（含平民單位），再標記已探索的陸地。再按一次已選部隊即可取消。"),L("Choose an explored land tile.","選擇一格已探索的陸地。")},
 }
 
 local steps={
@@ -64,6 +64,10 @@ function CHMActions.Completed(card,targetLabel,step)
     return L("Completed · ","已完成 · ")..text..(targetLabel and targetLabel~="" and " · "..targetLabel or "")
 end
 function CHMActions.InvalidTile() return L("That tile cannot be chosen.","此地塊無法選取。") end
+function CHMActions.InvalidDrop()
+    return L("Invalid location. Each selected unit needs a land tile it can enter within 2 tiles of the mark. Mountains, water, cities and unexplored tiles do not count. Choose another destination.",
+        "無效地點。標記 2 格內須有足以容納每支所選單位、且其可進入的陸地，山脈、水域、城市及未探索地塊不計。請重新選擇目的地。")
+end
 function CHMActions.InvalidUnit() return L("No unit on that tile can be chosen.","該地塊沒有可選的部隊。") end
 function CHMActions.UnitMapRow() return L("Select a unit on the map","在地圖上點選部隊") end
 function CHMActions.CurrentStep(card,actor)
@@ -78,7 +82,7 @@ function CHMActions.MapHint(card)
     local text
     if card==5 then text=L("Click unowned land beside your border, within 3 tiles of your capital, to claim it.","點選與國境相鄰且距首都三格內的無主陸地，即可取得。")
     elseif card==29 then text=L("Click an unowned tile with no improvement to place the beacon.","點選沒有改良設施的無主地塊設立烽火臺。")
-    else text=L("Click explored land to mark it. Troops land automatically after two turns.","點一下已探索的陸地。預告兩回合後，部隊會自動空降。") end
+    else text=L("Click explored land with a land tile for each selected unit within 2 tiles, not counting mountains or cities. They land automatically after two turns.","點選已探索的陸地，其 2 格內須有足以容納每支所選單位的陸地，山脈與城市不計。預告兩回合後，單位會自動傳送抵達。") end
     return text
 end
 function CHMActions.Step(card,t,o)

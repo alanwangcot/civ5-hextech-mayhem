@@ -773,7 +773,7 @@ INSERT INTO CHM_References VALUES (87, 'UNIT_ATOMIC_BOMB');
 -- P28  WarnThenAirdrop
 INSERT INTO CHM_Augments VALUES (88, 'P28', 'PRISMATIC', 255, NULL, 0, 0, 0, 'WarnThenAirdrop');
 INSERT INTO CHM_Values VALUES (88, 'Charges', 1, 1, 1);
-INSERT INTO CHM_Values VALUES (88, 'Units', 4, 4, 4);
+INSERT INTO CHM_Values VALUES (88, 'Units', 5, 5, 5);
 INSERT INTO CHM_Values VALUES (88, 'WarningTurns', 2, 2, 2);
 INSERT INTO CHM_Values VALUES (88, 'Radius', 2, 2, 2);
 INSERT INTO CHM_Triggers VALUES (88, 'Use');

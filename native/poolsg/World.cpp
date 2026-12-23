@@ -50,7 +50,7 @@ namespace ChmPoolSG
     void atlasPicked(const CvPlayer& p) {
         for(int t=0;t<MAX_CIV_TEAMS;++t)if(GET_TEAM(p.getTeam()).HasEmbassyAtTeam((TeamTypes)t))EmbassyMap(p.getTeam(),t);
     }
-    // S127 and P154. Two neighbouring tiles share two neighbours, at the source's directions d-1
+    // S127. Two neighbouring tiles share two neighbours, at the source's directions d-1
     // and d+1. The move follows the river when it runs along both tiles' edges with one shared
     // neighbour, so it reaches the corner where the three tiles meet, and does not cross between them.
     bool AlongRiver(const CvPlot& from,const CvPlot& to) {

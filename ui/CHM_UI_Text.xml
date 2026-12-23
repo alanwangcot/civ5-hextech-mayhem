@@ -363,7 +363,7 @@
       <Text>Movement {1_Old} → {2_New}     Sight {3_Old} → {4_New}</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_WAITING">
-      <Text>Waiting for troops or landing room · retries each turn</Text>
+      <Text>Landing at the start of your turn</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>Developer panel</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>Open or close the developer panel (Ctrl+Shift+D)</Text></Row>
@@ -491,10 +491,10 @@
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>Mark destination ({1_Count}/4)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>Mark destination ({1_Count}/5)</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CHRONO_REMOVE"><Text>Deselect</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CHRONO_ADD"><Text>Select</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/4 selected for Chronoshift</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/5 selected for Chronoshift</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_LONG_COUNT"><Text>Long Count turns {1_First} and {2_Second}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_FORMATIONS"><Text>Adjacent units</Text></Row>
   </Language_en_US>
@@ -854,7 +854,7 @@
       <Text>Movement {1_Old} → {2_New}     Sight {3_Old} → {4_New}</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_WAITING">
-      <Text>Waiting for troops or landing room · retries each turn</Text>
+      <Text>Landing at the start of your turn</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>Developer panel</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>Open or close the developer panel (Ctrl+Shift+D)</Text></Row>
@@ -982,10 +982,10 @@
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>Mark destination ({1_Count}/4)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>Mark destination ({1_Count}/5)</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CHRONO_REMOVE"><Text>Deselect</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CHRONO_ADD"><Text>Select</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/4 selected for Chronoshift</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/5 selected for Chronoshift</Text></Row>
   </Language_DE_DE>
   <Language_ES_ES>
     <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
@@ -1343,7 +1343,7 @@
       <Text>Movement {1_Old} → {2_New}     Sight {3_Old} → {4_New}</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_WAITING">
-      <Text>Waiting for troops or landing room · retries each turn</Text>
+      <Text>Landing at the start of your turn</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>Developer panel</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>Open or close the developer panel (Ctrl+Shift+D)</Text></Row>
@@ -1471,10 +1471,10 @@
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>Mark destination ({1_Count}/4)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>Mark destination ({1_Count}/5)</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CHRONO_REMOVE"><Text>Deselect</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CHRONO_ADD"><Text>Select</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/4 selected for Chronoshift</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/5 selected for Chronoshift</Text></Row>
   </Language_ES_ES>
   <Language_FR_FR>
     <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
@@ -1832,7 +1832,7 @@
       <Text>Movement {1_Old} → {2_New}     Sight {3_Old} → {4_New}</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_WAITING">
-      <Text>Waiting for troops or landing room · retries each turn</Text>
+      <Text>Landing at the start of your turn</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>Developer panel</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>Open or close the developer panel (Ctrl+Shift+D)</Text></Row>
@@ -1960,10 +1960,10 @@
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>Mark destination ({1_Count}/4)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>Mark destination ({1_Count}/5)</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CHRONO_REMOVE"><Text>Deselect</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CHRONO_ADD"><Text>Select</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/4 selected for Chronoshift</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/5 selected for Chronoshift</Text></Row>
   </Language_FR_FR>
   <Language_IT_IT>
     <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
@@ -2321,7 +2321,7 @@
       <Text>Movement {1_Old} → {2_New}     Sight {3_Old} → {4_New}</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_WAITING">
-      <Text>Waiting for troops or landing room · retries each turn</Text>
+      <Text>Landing at the start of your turn</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>Developer panel</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>Open or close the developer panel (Ctrl+Shift+D)</Text></Row>
@@ -2449,10 +2449,10 @@
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>Mark destination ({1_Count}/4)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>Mark destination ({1_Count}/5)</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CHRONO_REMOVE"><Text>Deselect</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CHRONO_ADD"><Text>Select</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/4 selected for Chronoshift</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/5 selected for Chronoshift</Text></Row>
   </Language_IT_IT>
   <Language_JA_JP>
     <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
@@ -2810,7 +2810,7 @@
       <Text>Movement {1_Old} → {2_New}     Sight {3_Old} → {4_New}</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_WAITING">
-      <Text>Waiting for troops or landing room · retries each turn</Text>
+      <Text>Landing at the start of your turn</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>Developer panel</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>Open or close the developer panel (Ctrl+Shift+D)</Text></Row>
@@ -2938,10 +2938,10 @@
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>Mark destination ({1_Count}/4)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>Mark destination ({1_Count}/5)</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CHRONO_REMOVE"><Text>Deselect</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CHRONO_ADD"><Text>Select</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/4 selected for Chronoshift</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/5 selected for Chronoshift</Text></Row>
   </Language_JA_JP>
   <Language_RU_RU>
     <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
@@ -3299,7 +3299,7 @@
       <Text>Movement {1_Old} → {2_New}     Sight {3_Old} → {4_New}</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_WAITING">
-      <Text>Waiting for troops or landing room · retries each turn</Text>
+      <Text>Landing at the start of your turn</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>Developer panel</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>Open or close the developer panel (Ctrl+Shift+D)</Text></Row>
@@ -3427,10 +3427,10 @@
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>Mark destination ({1_Count}/4)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>Mark destination ({1_Count}/5)</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CHRONO_REMOVE"><Text>Deselect</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CHRONO_ADD"><Text>Select</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/4 selected for Chronoshift</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/5 selected for Chronoshift</Text></Row>
   </Language_RU_RU>
   <Language_PL_PL>
     <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
@@ -3788,7 +3788,7 @@
       <Text>Movement {1_Old} → {2_New}     Sight {3_Old} → {4_New}</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_WAITING">
-      <Text>Waiting for troops or landing room · retries each turn</Text>
+      <Text>Landing at the start of your turn</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>Developer panel</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>Open or close the developer panel (Ctrl+Shift+D)</Text></Row>
@@ -3916,10 +3916,10 @@
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>Mark destination ({1_Count}/4)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>Mark destination ({1_Count}/5)</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CHRONO_REMOVE"><Text>Deselect</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CHRONO_ADD"><Text>Select</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/4 selected for Chronoshift</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/5 selected for Chronoshift</Text></Row>
   </Language_PL_PL>
   <Language_KO_KR>
     <Row Tag="TXT_KEY_CHM_UI_AFTER_FOUNDING">
@@ -4277,7 +4277,7 @@
       <Text>Movement {1_Old} → {2_New}     Sight {3_Old} → {4_New}</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_WAITING">
-      <Text>Waiting for troops or landing room · retries each turn</Text>
+      <Text>Landing at the start of your turn</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>Developer panel</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>Open or close the developer panel (Ctrl+Shift+D)</Text></Row>
@@ -4405,10 +4405,10 @@
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>{1_Count} tile from {2_City}</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>Selected on the map</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>Back to My augments (Esc)</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>Mark destination ({1_Count}/4)</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>Mark destination ({1_Count}/5)</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CHRONO_REMOVE"><Text>Deselect</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CHRONO_ADD"><Text>Select</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/4 selected for Chronoshift</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>{1_Count}/5 selected for Chronoshift</Text></Row>
   </Language_KO_KR>
   <Language_ZH_HANT_HK>
     <Row Tag="TXT_KEY_CHM_UI_WONDER_COMPLETE"><Text>世界奇觀落成</Text></Row>
@@ -4773,7 +4773,7 @@
       <Text>移動力 {1_Old} → {2_New}　　視野 {3_Old} → {4_New}</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DROP_WAITING">
-      <Text>等待部隊或空位，每回合自動再試</Text>
+      <Text>將於你的回合開始時抵達</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PANEL"><Text>開發面板</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_TOGGLE"><Text>開啟或關閉開發面板（Ctrl+Shift+D）</Text></Row>
@@ -4901,10 +4901,10 @@
     <Row Tag="TXT_KEY_CHM_UI_TILES_FROM_ONE"><Text>距{2_City} {1_Count} 格</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_SELECTED_ON_MAP"><Text>地圖上目前選取的單位</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_BACK_TIP"><Text>返回我的符文（Esc）</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>標記目的地（{1_Count}/4）</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_MARK"><Text>標記目的地（{1_Count}/5）</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CHRONO_REMOVE"><Text>取消選取</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_CHRONO_ADD"><Text>選取</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>超时空传送已選取 {1_Count}/4 支部隊</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_CHRONO_COUNT"><Text>超時空傳送已選取 {1_Count}/5 支部隊</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_LONG_COUNT"><Text>長紀曆獎勵在第 {1_First}、{2_Second} 回合</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_FORMATIONS"><Text>相鄰部隊</Text></Row>
   </Language_ZH_HANT_HK>

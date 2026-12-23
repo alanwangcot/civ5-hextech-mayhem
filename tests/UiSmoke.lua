@@ -1031,8 +1031,11 @@ assert(ContextPtr.input(KeyEvents.KeyUp,0x33))
 groups.CHMTargetCard.items[1].TargetRow.click()
 local canUse=Game.ChmCanUse
 Game.ChmCanUse=function() return false end
+alert=nil
 ContextPtr.input(MouseEvents.LButtonUp)
-assert(Controls.MapHint.text:find(CHMActions.InvalidTile(),1,true) and submissions==count)
+-- A Chronoshift mark without room for every selected unit is refused with an alert to choose again.
+local invalidDrop=CHMActions.InvalidDrop()
+assert(Controls.MapHint.text==invalidDrop and alert==invalidDrop and submissions==count)
 Game.ChmCanUse=canUse
 ContextPtr.input(MouseEvents.LButtonUp)
 assert(submissions==count+1 and sent[1]==88 and sent[2]==13 and sent[3]==-1)

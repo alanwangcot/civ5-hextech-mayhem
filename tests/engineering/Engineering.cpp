@@ -214,7 +214,7 @@ static void checkLandShips(CvPlayer& p) {
     assert(ship.canEnterTerrain(sea) && ship.PlotValid(&sea));
     assert(!ship.canEnterTerrain(from) && !ship.PlotValid(&from));
     assert(!from.isValidDomainForLocation(ship) && !ship.IsCanDefend(&from));
-    assert(!SailingCost(ship,sea,from));
+    assert(!SailingCost(ship,from));
     from.city=from.coastal=true;
     assert(ship.canEnterTerrain(from) && ship.PlotValid(&from) && !CanSail(ship,from));
     from.city=from.coastal=false;
@@ -237,7 +237,7 @@ static void checkLandShips(CvPlayer& p) {
     assert(ship.canEnterTerrain(from,CvUnit::MOVEFLAG_PRETEND_CORRECT_EMBARK_STATE));
     assert(ship.PlotValid(&from) && from.isValidDomainForLocation(ship) && ship.IsCanDefend(&from));
     assert(!from.isValidDomainForAction(ship)); // Do not grant torpedoes against land targets.
-    assert(ship.SearchRange(1)==8);
+    assert(ship.SearchRange(1)==4); // BNW's naval range. Land is never cheaper than water.
     assert(!boat.PlotValid(&from) && !from.isValidDomainForLocation(boat));
     assert(!LandShip(army) && !army.canEnterTerrain(sea));
     army.embarked=true;
@@ -247,40 +247,61 @@ static void checkLandShips(CvPlayer& p) {
     from.mountain=true; assert(!ship.PlotValid(&from) && !from.isValidDomainForLocation(ship)); from.mountain=false;
     from.blocked=true; assert(!ship.PlotValid(&from) && !from.isValidDomainForLocation(ship)); from.blocked=false;
 
-    // The plot's move and both A* cost paths must agree. Neither disembark
-    // nor embark consumes this naval unit's remaining moves.
+    // The plot's move and both A* cost paths must agree. Going ashore and
+    // returning to water or a port each use all remaining Movement.
     auto cost=[&](const CvPlot& a,const CvPlot& b,int amount) {
         assert(b.movementCost(&ship,&a)==amount);
         assert(CvUnitMovement::MovementCost(&ship,&a,&b,4,240,180)==amount);
         assert(CvUnitMovement::MovementCostNoZOC(&ship,&a,&b,4,240,180)==amount);
     };
-    cost(sea,from,60); cost(from,sea,60);
+    auto ends=[&](const CvPlot& a,const CvPlot& b) {
+        assert(b.movementCost(&ship,&a)==240);
+        assert(CvUnitMovement::MovementCost(&ship,&a,&b,4,240,180)==180);
+        assert(CvUnitMovement::MovementCostNoZOC(&ship,&a,&b,4,240,180)==180);
+    };
+    ends(sea,from); ends(from,sea);
+    // A port is not ashore. Entering one from the sea costs 1 as in BNW, even on Hills.
+    from.city=from.coastal=from.hill=true;
+    cost(sea,from,60); cost(from,sea,60); ends(from,to); ends(to,from);
+    from.city=from.coastal=from.hill=false;
+    from.improvement=key("IMPROVEMENT_CHM_CANAL");
+    cost(sea,from,60); ends(from,to);
+    from.pillaged=true; ends(sea,from);
+    from.improvement=NO_IMPROVEMENT; from.pillaged=false;
     ship.where=&from;
-    cost(from,to,60);
+    // Flat land costs 1.5 and Hills 2. Forest and Jungle add 1. Other features don't.
+    cost(from,to,90);
     to.hill=true; cost(from,to,120);
+    to.feature=key("FEATURE_JUNGLE"); cost(from,to,180);
+    to.hill=false; cost(from,to,150);
+    to.feature=key("FEATURE_FOREST"); cost(from,to,150);
+    to.feature=key("FEATURE_MARSH"); cost(from,to,90);
+    to.feature=NO_FEATURE;
+    // A river makes a bank sailable but gives no discount.
     shore.water=false; shore.terrain=0;
-    from.rivers={0}; to.rivers={5}; cost(from,to,60); cost(to,from,30);
-    to.hill=false; cost(from,to,30);
-    from.rivers={2}; to.rivers={3}; cost(from,to,30);
-    from.rivers={0}; cost(from,to,60); // Unconnected bends.
-    from.rivers={0,1}; to.rivers={5}; cost(from,to,60); // Crosses the river.
-    from.rivers={1}; to.rivers={4}; cost(from,to,60);
     for(int d=0;d<6;++d) {
         CvPlot& bank=tiles[d+1];
         from.rivers={(d+5)%6}; bank.rivers={(d+4)%6};
-        cost(from,bank,30); cost(bank,from,30);
+        cost(from,bank,90); cost(bank,from,90);
         bank.rivers.clear(); assert(!ship.canEnterTerrain(bank));
     }
     from.rivers={0}; to.rivers={5};
     to.revealed=false; // human move into fog uses all remaining movement
     assert(to.movementCost(&ship,&from)==240 && to.movementCost(&ship,&from,180)==180);
     to.revealed=true;
+    // Enemy land units slow a ship on land.
     CvUnit enemy;
     enemy.military=true; enemy.eOwner=enemy.owner=1;
     players[1].units={&enemy}; tiles[1].units={&enemy};
     assert(CvUnitMovement::MovementCost(&ship,&from,&to,4,240,180)==180);
-    assert(CvUnitMovement::MovementCostNoZOC(&ship,&from,&to,4,240,180)==30);
-    enemy.embarked=true; cost(from,to,30);
+    assert(CvUnitMovement::MovementCostNoZOC(&ship,&from,&to,4,240,180)==90);
+    enemy.embarked=true; cost(from,to,90);
+    // An enemy ship slows land units from the water, but not from land.
+    enemy.embarked=false; enemy.domain=DOMAIN_SEA;
+    assert(CvUnitMovement::MovementCost(&army,&from,&to,4,240,180)==60);
+    tiles[1].water=true;
+    assert(CvUnitMovement::MovementCost(&army,&from,&to,4,240,180)==180);
+    tiles[1].water=false;
     players[1].units.clear(); tiles[1].units.clear();
 
     from.units={&ship};
@@ -377,5 +398,5 @@ int main(int argc,char** argv) {
     drone.owner=1; assert(siege.GetRange()==2 && siege.cityBonus()==0);
     drone.owner=0; drone.dead=true; assert(siege.GetRange()==2);
     drone.dead=false; siege.combat=key("UNITCOMBAT_ARCHER"); assert(siege.GetRange()==2);
-    std::cout<<"Passed P154 land movement, rivers, defense, stacking, ZOC, revoke, Canal, Quick build time, G94, Caravan and Spotters.\n";
+    std::cout<<"Passed P154 land movement, landings, defense, stacking, ZOC, revoke, Canal, Quick build time, G94, Caravan and Spotters.\n";
 }
