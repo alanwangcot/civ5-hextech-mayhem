@@ -267,6 +267,13 @@ static void reviewedPrismaticUnits() {
     GC.unitInfo[advanced].tech=tech;GC.unitInfo[advanced].combat=55;
     p.civ.unitTypes[GC.unitInfo[advanced].cls]=advanced;
     GC.techInfo[tech].era=3;
+    // A Faith-only Fox Apostle must lose to eligible infantry even when stronger.
+    const int apostle=type("UNIT_CHM_FOX_APOSTLE");
+    GC.unitInfo[apostle]=GC.unitInfo[advanced];
+    GC.unitInfo[apostle].cls=type("UNITCLASS_CHM_FOX_APOSTLE");
+    GC.unitInfo[apostle].combatType=type("UNITCOMBAT_MELEE");
+    GC.unitInfo[apostle].combat=60;
+    p.civ.unitTypes[GC.unitInfo[apostle].cls]=apostle;
     GC.unitInfo[foreign]=GC.unitInfo[basic];GC.unitInfo[foreign].cls=classID;GC.unitInfo[foreign].combat=99;
     assert(ChmUnits::WorldInfantry(p)==basic && ChmUnits::Infantry(p)==NO_UNIT);
     GC.game.worldEra=3;
@@ -275,6 +282,7 @@ static void reviewedPrismaticUnits() {
     auto waiting=GC.game.effects.PendingGrants(p.id,0,GC.game.engine.units());
     assert(waiting[advanced]==1 && waiting[type("UNIT_SHOSHONE_PATHFINDER")]==1);
     found(p,1,5);
+    assert(ChmUnits::Infantry(p)==advanced);
     pick(p,76,1);
     const int archer=type("UNITCLASS_ARCHER"),promotion=type("PROMOTION_LOGISTICS");
     CvUnit* bought=p.initUnit(archer,12,0,0,0,true);

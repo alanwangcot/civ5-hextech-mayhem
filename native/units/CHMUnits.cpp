@@ -163,9 +163,12 @@ namespace ChmUnits
     {
         const int class1=GC.getInfoTypeForString("UNITCOMBAT_MELEE");
         const int class2=GC.getInfoTypeForString("UNITCOMBAT_GUN");
+        // The Faith-only Fox Apostle inherits the Longswordsman's melee stats.
+        const int apostle=GC.getInfoTypeForString("UNIT_CHM_FOX_APOSTLE");
         int best = NO_UNIT;
         for (int type = 0; type < GC.getNumUnitInfos(); ++type)
         {
+            if (type==apostle) continue;
             CvUnitEntry* info = GC.getUnitInfo((UnitTypes)type);
             if (!info || info->GetDomainType()!=DOMAIN_LAND) continue;
             const UnitClassTypes unitClass=(UnitClassTypes)info->GetUnitClassType();
