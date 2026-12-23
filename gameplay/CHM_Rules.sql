@@ -845,7 +845,7 @@ INSERT INTO CHM_Augments VALUES (129, 'G38', 'GOLD', 255, NULL, 0, 0, 0, 'Expans
 INSERT INTO CHM_Augments VALUES (130, 'G40', 'GOLD', 254, 'CIVILIZATION_AZTEC', 0, 0, 0, 'Expansion_G40');
 INSERT INTO CHM_Augments VALUES (131, 'G41', 'GOLD', 252, 'CIVILIZATION_ARABIA', 0, 0, 0, 'Expansion_G41');
 INSERT INTO CHM_Augments VALUES (132, 'G42', 'GOLD', 192, NULL, 0, 0, 0, 'Expansion_G42');
-INSERT INTO CHM_Augments VALUES (133, 'G43', 'GOLD', 48, NULL, 0, 0, 0, 'Expansion_G43');
+INSERT INTO CHM_Augments VALUES (133, 'G43', 'GOLD', 124, NULL, 0, 0, 0, 'Expansion_G43');
 INSERT INTO CHM_Augments VALUES (134, 'G44', 'GOLD', 224, NULL, 0, 0, 0, 'Expansion_G44');
 INSERT INTO CHM_Augments VALUES (135, 'G45', 'GOLD', 252, NULL, 0, 0, 0, 'Expansion_G45');
 INSERT INTO CHM_Augments VALUES (136, 'G46', 'GOLD', 252, NULL, 0, 0, 0, 'Expansion_G46');

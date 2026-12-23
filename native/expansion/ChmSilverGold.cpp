@@ -6,7 +6,7 @@
 #include "../effects/CHMCities.h"
 
 namespace ChmSilverGold {
-    bool Implemented(int card) {return card>=Reed && card<=Merchant;}
+    bool Implemented(int card) {return card>=Reed && card<=Merchant && card!=Impi;}
     CvCity* firstCity(const CvPlayer& p,bool coastal) {
         CvCity* first=NULL;
         int it;
@@ -88,7 +88,7 @@ namespace ChmSilverGold {
     void Pick(CvPlayer& p,Owned& item,int round) {
         switch(item.card) {
         case Banana:case Fish:case Polder:case Hills:case Oasis:case Jungle:case Boats:case CoastGuard:
-        case Archers:case Legion:case Impi:case Broadside:case Missionary:case Standard:case Merchant:
+        case Archers:case Legion:case Broadside:case Missionary:case Standard:case Merchant:
         case Exams:item.charges=1;break;
         default:break;
         }
@@ -129,7 +129,7 @@ namespace ChmSilverGold {
             if(!p.isAlive() || p.getTeam()!=team) continue;
             if(held(i,Lake)) p.updateYield();
             if(held(i,Iron)) updateIron(p);
-            if(held(i,Impi) || held(i,Broadside)) OnCapital(p);
+            if(held(i,Broadside)) OnCapital(p);
         }
     }
     void OnTurn(CvPlayer& p) {

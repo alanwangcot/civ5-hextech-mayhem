@@ -622,6 +622,8 @@ static void computerCardPool() {
 }
 
 int main() {
+    TestRules impi(1);
+    assert(chm::tierOf(133)==1 && impi.roundMask(133)==124 && !impi.roundMask(750));
     computerCardPool();
     randomRewardsSurviveReload();
     scheduleDistribution();

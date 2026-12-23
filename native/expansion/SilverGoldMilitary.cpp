@@ -52,10 +52,6 @@ namespace ChmSilverGold {
         case Legion:
             for(int i=0;i<2;++i) ChmEffects::QueueReward(p,c.card,type("UNIT_FRENCH_FOREIGNLEGION"));
             break;
-        case Impi:
-            if(!tech(p,"TECH_CIVIL_SERVICE")) return;
-            for(int i=0;i<3;++i) ChmEffects::QueueReward(p,c.card,type("UNIT_ZULU_IMPI"),type("PROMOTION_BUFFALO_HORNS"));
-            break;
         case Broadside:
             if(!tech(p,"TECH_NAVIGATION")) return;
             p.changeNumResourceTotal((ResourceTypes)type("RESOURCE_IRON"),1);

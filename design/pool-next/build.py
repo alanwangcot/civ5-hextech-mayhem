@@ -13,8 +13,8 @@ TIERS = ('S', 'G', 'P')
 RETIRED = {'G87','G107','G109','G118'}
 # Shipped cards that are no longer dealt keep their saved ID, rules and text with round mask 0.
 # P136 From Swords to Songs was merged into P131 Battle Honours. G115 Change of Plans is held back for now.
-# P125 Home Rule was removed after the 2026-12-11 audit.
-WITHDRAWN = {'P136','G115','P125'}
+# P125 Home Rule was removed after the 2026-12-11 audit. P150 was merged into G43.
+WITHDRAWN = {'P136','G115','P125','P150'}
 # Cards that changed tier show a code of their new tier. The card ID still follows the review code, so saves keep working.
 RECODED = {'S106':'G130','P109':'G131','P110':'G132','P130':'G133','P132':'G129',
            'G101':'S121','G104':'S122','G103':'P139','G120':'P140',

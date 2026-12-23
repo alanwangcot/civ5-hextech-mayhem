@@ -108,8 +108,8 @@ bool Eligible(const CvPlayer&,int) {return true;}
 void AfterRevoke(CvPlayer&,int) {}
 }
 namespace ChmHeritage {
-bool Implemented(int card) {return card==Bolts || card==333 || card==546 || card==548 || card==549 || (card>=749 && card<=751);}
-void RestoreBolts(std::vector<ChmEffects::Grant>&) {}
+bool Implemented(int card) {return card==Impi || card==Bolts || card==333 || card==546 || card==548 || card==549 || (card>=749 && card<=751);}
+void RestoreReplacements(std::vector<ChmEffects::Grant>&) {}
 bool Eligible(CvPlayer&,int) {return true;}
 void AfterRevoke(CvPlayer&,int) {}
 }

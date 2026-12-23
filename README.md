@@ -26,7 +26,7 @@
 
 ## 特色
 
-- **415 张海克斯。** 白银 127 张、黄金 148 张、棱彩 140 张。「库佩的远行」现为黄金 G160，只有在第 0 回合建都前才能抽到。在启动器的「更新记录」中可查看自 Alpha 58 起的改动。
+- **414 张海克斯。** 白银 127 张、黄金 148 张、棱彩 139 张。「库佩的远行」现为黄金 G160，只有在第 0 回合建都前才能抽到。在启动器的「更新记录」中可查看自 Alpha 58 起的改动。
 - **奇观完工卡。** 金字塔、紫禁城和长城与其他世界奇观一样使用原版静态插图，保留旁白、引文和效果提示。按 Esc 或点击关闭即可返回地图。
 - **一局八轮选牌。** 白银、黄金、棱彩三档海克斯可以改变城市经营、科技、外交和战斗。每人独立抽牌，每个候选槽可刷新一次。
 - **联机公开记录。** 候选只对自己可见。选定的海克斯会出现在所有人的总览里，存档重载或掉线重返后可继续选择。
@@ -111,7 +111,7 @@ $package = 'dist/HextechMayhem-0.1.0.zip'
 
 **Beta 1.0.3** is the stable release. Hover over the version in the launcher to see its multiplayer Build ID, `0.1.0-alpha62`.
 
-Hextech Mayhem adds eight augment drafts to single-player and multiplayer games in Civilization V: Brave New World. Choose one augment each round, reroll individual slots, and view your table's confirmed picks. The launcher includes all 415 augments (127 Silver, 148 Gold and 140 Prismatic) and patch notes from Alpha 58 onward. Search by code, English or Chinese name, or effect. For example, P56 Rain of Bolts is unavailable to England and China. Wonder completion cards use still illustrations and the original narration.
+Hextech Mayhem adds eight augment drafts to single-player and multiplayer games in Civilization V: Brave New World. Choose one augment each round, reroll individual slots, and view your table's confirmed picks. The launcher includes all 414 augments (127 Silver, 148 Gold and 139 Prismatic) and patch notes from Alpha 58 onward. Search by code, English or Chinese name, or effect. For example, P56 Rain of Bolts is unavailable to England and China. Wonder completion cards use still illustrations and the original narration.
 
 Combat previews show active augment bonuses for both sides. Units gifted to a teammate keep their own permanent promotions. Owner bonuses depend on the recipient’s augments.
 

@@ -103,7 +103,8 @@ namespace ChmSilverGold {
     }
 }
 namespace ChmEffects {
-    int rewards=0,reported=0;
+    int rewards=0,reported=0,deliveries=0;
+    void OnCapitalReady(CvPlayer&) {++deliveries;}
     std::vector<Grant> grants;
     void QueueReward(CvPlayer& p,int card,int unit,int promotion,int experience) {
         grants.push_back({p.GetID(),unit,promotion,experience,card});
@@ -158,11 +159,11 @@ static void rainOfBolts() {
     // who already collected the reward must not receive it a second time.
     city.orders[0].iData1=crossbow;city.progress[crossbow]=36;
     grants={{0,chu,99,15,Bolts},{1,chu,17,30,42},{0,chu,99,15,Bolts}};
-    RestoreBolts(grants);RestoreBolts(grants);
+    RestoreReplacements(grants);RestoreReplacements(grants);
     assert(city.orders[0].iData1==chu && city.progress[chu]==1981);
     assert(grants.size()==2 && grants[0].promotion==-1 && !grants[0].experience);
     assert(grants[1].sourceCard==42 && grants[1].promotion==17 && grants[1].experience==30);
-    grants.clear();RestoreBolts(grants);Turn(p);
+    grants.clear();RestoreReplacements(grants);Turn(p);
     assert(grants.empty());
     revoke(p,Bolts);
     assert(upgrade(p)==crossbow && city.orders[0].iData1==crossbow && city.progress[crossbow]==1981);
@@ -229,6 +230,25 @@ int main() {
     assert(!Flanking({0,elephant}) && b.orders[1].iData1==knight && b.progress[knight]==703 && p.horses==2);
     a.buildings.real[barracks]=1;choose(p,Impi);
     assert(ReplaceUnit(p,pike)==type("UNIT_ZULU_IMPI") && a.buildings.real[ikanda] && !a.buildings.real[barracks]);
+
+    const int service=type("TECH_CIVIL_SERVICE"),impi=type("UNIT_ZULU_IMPI");
+    auto& pending=ChmEffects::grants;
+    Turn(p);assert(pending.empty());
+    p.techs.insert(service);Tech(other.team,service);assert(pending.empty());
+    Tech(p.team,service);Tech(p.team,service);Turn(p);
+    assert(ChmEffects::deliveries==1 && pending.size()==1 && pending[0].sourceCard==133);
+    assert(pending[0].unit==impi && pending[0].promotion==-1 && !pending[0].experience);
+    pending.clear();revoke(p,Impi);
+    assert(a.buildings.real[barracks] && ReplaceUnit(p,pike)==pike);
+    choose(p,LegacyImpi);
+    assert(!Eligible(p,Impi) && ReplaceUnit(p,pike)==impi && pending.empty());
+    revoke(p,LegacyImpi);
+    choose(p,Impi);Turn(p);
+    assert(pending.size()==1 && pending.front().unit==impi);
+    pending.assign(3,{0,impi,99,0,Impi});
+    RestoreReplacements(pending);RestoreReplacements(pending);
+    assert(pending.size()==1 && pending.front().promotion==-1);
+    pending.clear();RestoreReplacements(pending);Turn(p);assert(pending.empty());
 
     const int astronomy=type("TECH_ASTRONOMY"),nau=type("UNIT_PORTUGUESE_NAU");
     a.coastal=b.coastal=true;a.blocked=b.blocked=true;b.plot.x=12;

@@ -251,7 +251,7 @@
       <Text>Hold the Line</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G43_HELP">
-      <Text>After Civil Service, gain 3 Zulu Impis with the Buffalo Horns promotion.</Text>
+      <Text>Ikandas replace Barracks, including existing ones. Civil Service lets you train Impis instead of Pikemen and grants 1 free Impi. If already researched, gain it immediately.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G44_NAME">
       <Text>Broadside</Text>
@@ -781,7 +781,7 @@
       <Text>前排請就位</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G43_HELP">
-      <Text>研發行政事務後，獲得 3 支帶「野牛之角」晉升的祖魯戰士。</Text>
+      <Text>祖魯軍營取代兵營，現有兵營一併改建。研發文官制度後，可訓練祖魯戰士取代長槍兵，並免費獲得 1 支祖魯戰士。若已研發，立即獲得。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G44_NAME">
       <Text>大人，時代變了</Text>
