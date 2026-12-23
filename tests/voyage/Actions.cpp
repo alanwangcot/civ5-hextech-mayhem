@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <set>
+#include <string>
 
 typedef int UnitTypes, UnitClassTypes, SpecialistTypes, PromotionTypes;
 enum { NO_UNIT=-1, NO_UNITCLASS=-1, NO_PLAYER=-1, GAMEOPTION_NO_RELIGION=1, DOMAIN_LAND=2 };
@@ -91,6 +92,10 @@ public:
     void ChangeFaith(int n) {faith+=n;}
     void ChangeGold(int n) {gold+=n;}
 };
+namespace ChmSilverGold {
+    std::set<std::string> known;
+    bool tech(const CvPlayer&,const char* name) {return known.count(name)>0;}
+}
 int lastSpec=-1;
 namespace ChmPoolSG {void SpawnGreat(CvCity&,int spec) {lastSpec=spec;}}
 void ChmEffects::ReportUnit(const CvUnit&,int) {}
@@ -122,9 +127,12 @@ int main() {
     assert(!dates.charges && dates.usedTargets[1]==Merchant && city.born.size()==4);
     assert(city.sourceCards==std::vector<int>({Patronage,Patronage,LongCount,LongCount}));
 
-    ChmEffects::Owned formation={1,Corps};
+    ChmEffects::Owned formation={1,Corps,0,1};
     CvUnit& a=p.units[0];CvUnit& b=p.units[1];CvUnit& c=p.units[2];CvUnit& d=p.units[3];
     b.x=1;b.exp=8;c.x=2;c.exp=13;d.x=3;
+    assert(!Remaining(p,formation) && !CanUse(p,formation,0,1));
+    ChmSilverGold::known.insert("TECH_MILITARY_SCIENCE");
+    assert(Remaining(p,formation));
     assert(!CanUse(p,formation,0,0) && !CanUse(p,formation,0,2));
     a.owner=0;assert(!CanUse(p,formation,0,1));a.owner=1;
     a.combat=true;assert(!CanUse(p,formation,0,1));a.combat=false;
@@ -133,6 +141,10 @@ int main() {
     c.promotions.insert(99);
     assert(CanUse(p,formation,0,1) && Use(p,formation,0,1));
     assert(a.dead && b.isHasPromotion(corps()) && !CanUse(p,formation,0,1));
+    assert(!CanUse(p,formation,1,2) && !CanUse(p,formation,2,1));
+    assert(CanUse(p,formation,2,3));
+    ChmSilverGold::known.insert("TECH_REPLACEABLE_PARTS");
+    assert(CanUse(p,formation,2,1));
     c.setHasPromotion(corps(),true);assert(!CanUse(p,formation,1,2));c.setHasPromotion(corps(),false);
     assert(CanUse(p,formation,1,2) && Use(p,formation,1,2));
     assert(b.dead && c.isHasPromotion(army()) && !c.isHasPromotion(corps()) && c.isHasPromotion(99));

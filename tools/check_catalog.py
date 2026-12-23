@@ -192,7 +192,7 @@ def check(stock):
             assert icon and (ROOT / "art/improvements" / icon[0]).is_file(), (landmark, icon)
         assert stock_copy.execute("SELECT CombatPercent,LostWithUpgrade,CannotBeChosen FROM UnitPromotions "
                                   "WHERE Type='PROMOTION_CHM_ARMY'").fetchall()==[(20,0,1)]
-        for rank,bonus in (("CORPS",35),("FIELD_ARMY",60)):
+        for rank,bonus in (("CORPS",60),("FIELD_ARMY",100)):
             assert stock_copy.execute("SELECT CombatPercent,LostWithUpgrade,CannotBeChosen FROM UnitPromotions "
                                       "WHERE Type=?",("PROMOTION_CHM_"+rank,)).fetchall()==[(bonus,0,1)]
         assert stock_copy.execute("SELECT MovesChange,ExtraNavalMovement FROM UnitPromotions WHERE Type='PROMOTION_CHM_BLITZ_DELIVERY'").fetchall()==[(1,1)]

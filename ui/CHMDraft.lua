@@ -774,7 +774,7 @@ local function ownedStatus(card,left)
         if turns>0 then return counted("DRILL_TURNS",turns) end
     end
     if card==71 or card==747 then return ui("PER_ERA") end
-    if card==752 then return ui("FORMATIONS") end
+    if card==752 then return left==0 and Locale.ConvertTextKey("TXT_KEY_TECH_MILITARY_SCIENCE_TITLE") or ui("FORMATIONS") end
     if card==75 then return ui("TURN_USES",left) end
     if card==88 and left==0 then return counted("CAMP_COOLDOWN",Game.ChmGetDetail(actor,card,3)) end
     if (card==322 or card==532 or card==477) and left==0 then return counted("CAMP_COOLDOWN",Game.ChmGetDetail(actor,card,0)) end
