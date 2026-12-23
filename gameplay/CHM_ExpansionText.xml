@@ -233,7 +233,7 @@
       <Text>Floating Gardens</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G40_HELP">
-      <Text>Aztec Floating Gardens replace your Water Mills and can be built in cities on a river or next to a lake. Existing Water Mills convert.</Text>
+      <Text>Aztec Floating Gardens replace your Water Mills and can be built in cities on a river or next to a lake or oasis. Existing Water Mills convert.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G41_NAME">
       <Text>The Grand Bazaar</Text>
@@ -760,10 +760,10 @@
       <Text>在城市 3 格內的平坦沙漠形成最多 2 處綠洲。境內綠洲 +1 糧食、+1 生產力、+1 金幣、+1 文化值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G40_NAME">
-      <Text>向海借糧</Text>
+      <Text>向水借田</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G40_HELP">
-      <Text>以阿茲特克水上庭園取代水磨坊，僅沿河或鄰湖城市可建造。現有水磨坊一併轉換。</Text>
+      <Text>以阿茲特克水上庭園取代水磨坊，可在沿河或鄰接湖泊、綠洲的城市建造。現有水磨坊一併轉換。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G41_NAME">
       <Text>過路費拿來</Text>

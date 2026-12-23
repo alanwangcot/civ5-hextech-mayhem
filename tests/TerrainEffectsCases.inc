@@ -8,9 +8,7 @@ static int tileBonus(const CvPlot& plot,int yield) {
 #if __has_include("StagedSites.inc")
 namespace ChmSilverGold {
     static Owned* held(int id,int card) {return GC.game.effects.Find(id,card);}
-    static bool adjacent(const CvCity& city,int,int,bool lake) {
-        return lake && GC.map.plots[city.getX()+1].isLake();
-    }
+    int adjacent(const CvCity&,int,int,bool,bool unimproved=false);
     int ReplacedBuilding(const CvCity&,int b) {return b;}
 }
 CvCity* CvGameTrade::GetOriginCity(const TradeConnection& t) {return GC.map.plots[t.m_iOriginX].city;}
@@ -54,6 +52,14 @@ static void cityBuildingSites() {
     GC.map.plots[8].lake=true;
     assert(ChmSilverGold::CanConstruct(city,floating,false) && city.isValidBuildingLocation(floating));
     GC.map.plots[8].lake=false;
+    GC.map.plots[9].feature=type("FEATURE_OASIS");
+    GC.map.plots[8].water=true;
+    assert(!ChmSilverGold::CanConstruct(city,floating,false) && !city.isValidBuildingLocation(floating));
+    GC.map.plots[8].water=false;
+    GC.map.plots[6].feature=type("FEATURE_OASIS");
+    assert(ChmSilverGold::CanConstruct(city,floating,false) && city.isValidBuildingLocation(floating));
+    assert(!city.isValidBuildingLocation(mill));
+    GC.map.plots[6].feature=GC.map.plots[9].feature=NO_FEATURE;
     TradeConnection route={0,7,0,12,0};
     assert(!riverTradeModifier(route,YIELD_GOLD,true));
     pick(p,558,1);
