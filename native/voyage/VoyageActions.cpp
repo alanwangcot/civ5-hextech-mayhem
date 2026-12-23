@@ -4,12 +4,14 @@
 #include "CvCityCitizens.h"
 #include "CvGameCoreUtils.h"
 #include "CvTreasury.h"
+#include "../expansion/SilverGoldInternal.h"
 
 namespace ChmVoyage {
 using ChmEffects::Owned;
 
 int Remaining(CvPlayer& p,const Owned& card) {
     if(card.card==Patronage && card.lastTurn==p.GetCurrentEra()) return 0;
+    if(card.card==Corps && !ChmSilverGold::tech(p,"TECH_MILITARY_SCIENCE")) return 0;
     return card.charges;
 }
 
@@ -57,14 +59,16 @@ static bool pairAllowed(CvPlayer& p,int a,int b) {
     if(a<0 || b<0 || a==b) return false;
     CvUnit* x=p.getUnit(a);
     CvUnit* y=p.getUnit(b);
-    return soldier(p,x) && soldier(p,y) && x->getUnitType()==y->getUnitType()
-        && !(x->isHasPromotion(corps()) && y->isHasPromotion(corps()))
-        && plotDistance(x->getX(),x->getY(),y->getX(),y->getY())==1;
+    if(!soldier(p,x) || !soldier(p,y) || x->getUnitType()!=y->getUnitType() ||
+       plotDistance(x->getX(),x->getY(),y->getX(),y->getY())!=1) return false;
+    const bool first=x->isHasPromotion(corps()),second=y->isHasPromotion(corps());
+    if(first && second) return false;
+    return !(first || second) || ChmSilverGold::tech(p,"TECH_REPLACEABLE_PARTS");
 }
 
 bool CanUse(CvPlayer& p,const Owned& card,int target,int option) {
     if(card.card==LongCount) return option==0 && choice(p,card,target);
-    if(card.card==Corps) return pairAllowed(p,target,option);
+    if(card.card==Corps) return Remaining(p,card) && pairAllowed(p,target,option);
     if(card.card!=Patronage || Remaining(p,card)<=0) return false;
     const int price=Price(p,target,option);
     return price>0 && price<=((option&1) ? p.GetFaith() : p.GetTreasury()->GetGold());
