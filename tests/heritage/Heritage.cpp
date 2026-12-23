@@ -109,8 +109,11 @@ namespace ChmEffects {
     void QueueReward(CvPlayer& p,int card,int unit,int promotion,int experience) {
         grants.push_back({p.GetID(),unit,promotion,experience,card});
     }
-    CvPlot* FindGrantPlot(const CvPlayer&,int,const CvCity* c) {return c->blocked?nullptr:&c->plot;}
-    void ReportUnit(const CvUnit& u,int card) {assert(u.finished && card==548);++reported;}
+    CvUnit* CreateRewardUnit(CvPlayer& p,int card,int unit,const CvCity* c) {
+        if(c->blocked) return nullptr;
+        assert(card==548);++reported;
+        return p.initUnit(unit,c->plot.x,0,NO_UNITAI,NO_DIRECTION,true);
+    }
     void ReportReward(const CvPlayer&,int card,RewardKind kind,int count,int unit) {
         assert(card==548 && kind==RewardUnit && count==1 && unit==ChmSilverGold::type("UNIT_PORTUGUESE_NAU"));
         ++rewards;

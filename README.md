@@ -35,6 +35,8 @@
 
 ## 怎么玩
 
+海克斯赠送的新军事单位享有在首都购买同类单位时的初始经验和晋升，海克斯额外提供的经验会叠加。
+
 战斗预览按攻守双方列出本次生效的海克斯及其加成。给队友赠送部队时，单位自身的永久晋升会保留，依赖持有者的加成则按接收方的海克斯重新计算。固定首都产出可在宫殿查看，市中心地块加成直接显示在地图上。
 
 快速速度下，选牌安排在第 **0、10、25、40、60、85、110、130** 回合。每轮看自己的候选，按需刷新，再点选一张。总览记录已选海克斯。「我的符文」里可以为有主动效果的牌指定目标。
@@ -112,6 +114,8 @@ $package = 'dist/HextechMayhem-0.1.0.zip'
 **Beta 1.0.3** is the stable release. Hover over the version in the launcher to see its multiplayer Build ID, `0.1.0-alpha62`.
 
 Hextech Mayhem adds eight augment drafts to single-player and multiplayer games in Civilization V: Brave New World. Choose one augment each round, reroll individual slots, and view your table's confirmed picks. The launcher includes all 414 augments (127 Silver, 148 Gold and 139 Prismatic) and patch notes from Alpha 58 onward. Search by code, English or Chinese name, or effect. For example, P56 Rain of Bolts is unavailable to England and China. Wonder completion cards use still illustrations and the original narration.
+
+Free military units from augments receive the same starting XP and promotions as units purchased in your capital. Any XP from the augment stacks with that training.
 
 Combat previews show active augment bonuses for both sides. Units gifted to a teammate keep their own permanent promotions. Owner bonuses depend on the recipient’s augments.
 

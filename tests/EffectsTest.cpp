@@ -829,6 +829,7 @@ int main() {
     economicModifiers();
     tradeUnitOrigins();
     diplomacyAndProduction();
+    capitalTraining();
     recruitsAndCombat();
     civilizationUnitGifts();
     transitAndCopy();

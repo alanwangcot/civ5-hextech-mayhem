@@ -501,11 +501,9 @@ namespace ChmUnits
             break;
         }
         case Copy: {
-            CvPlot* to=ChmEffects::FindGrantPlot(player,u->getUnitType());
-            CvUnit* copy=player.initUnit(u->getUnitType(),to->getX(),to->getY(),NO_UNITAI,NO_DIRECTION,true);
+            CvUnit* copy=ChmEffects::CreateRewardUnit(player,item.card,u->getUnitType());
             if(!copy) return false;
-            copy->setExperience(0);copy->finishMoves();item.usedTargets.push_back(u->getUnitInfo().GetUnitClassType());
-            ChmEffects::ReportUnit(*copy,item.card);
+            item.usedTargets.push_back(u->getUnitInfo().GetUnitClassType());
             ChmEffects::ReportReward(player,item.card,ChmEffects::RewardUnit,1,copy->getUnitType());
             break;
         }

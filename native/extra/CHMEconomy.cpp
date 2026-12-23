@@ -117,12 +117,8 @@ void ResolveHunters(CvPlayer& player) {
         if(item->target==NO_UNIT) continue;
         const int pending=item->aux;
         while(item->aux>0) {
-            CvPlot* tile=ChmEffects::FindGrantPlot(player,item->target);
-            if(!tile) break;
-            CvUnit* recruit=player.initUnit((UnitTypes)item->target,tile->getX(),tile->getY(),NO_UNITAI,NO_DIRECTION,true);
+            CvUnit* recruit=ChmEffects::CreateRewardUnit(player,card,item->target);
             if(!recruit) break;
-            recruit->finishMoves();
-            ChmEffects::ReportUnit(*recruit,card);
             if(card==49) {
                 recruit->changeExperience(value(*item,"Experience"));
                 recruit->testPromotionReady();

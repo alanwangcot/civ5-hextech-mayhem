@@ -78,6 +78,8 @@ namespace ChmEffects
     void QueueReward(CvPlayer& player, int card, const char* unitClass);
     void QueueReward(CvPlayer& player, int card, int unit, int promotion = -1, int experience = 0);
     void QueueType(CvPlayer& player, int unit, int promotion = -1, int experience = 0);
+    // New units only. Conversions and revivals retain the original unit's training.
+    CvUnit* CreateRewardUnit(CvPlayer& player,int card,int unit,const CvCity* origin = 0);
     CvPlot* FindGrantPlot(const CvPlayer& player, int unit, const CvCity* origin = 0);
     void BanWonder(CvPlayer& player,const char* buildingType);
     void MigrateEightRoundBonuses();

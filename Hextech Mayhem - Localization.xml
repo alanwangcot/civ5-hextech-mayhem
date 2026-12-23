@@ -1136,16 +1136,16 @@
       <Text>Terracotta Two-for-One</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP">
-      <Text>Bank 2 / 3 / 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 2 / 3 / 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_EARLY">
-      <Text>Copy up to 2 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
+      <Text>Copy up to 2 of your non-nuclear land military units, each from a different class. Copies receive your capital’s starting XP and promotions and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_MID">
-      <Text>Copy up to 3 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
+      <Text>Copy up to 3 of your non-nuclear land military units, each from a different class. Copies receive your capital’s starting XP and promotions and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_LATE">
-      <Text>Copy up to 4 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
+      <Text>Copy up to 4 of your non-nuclear land military units, each from a different class. Copies receive your capital’s starting XP and promotions and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_NAME">
       <Text>A Sign from Above</Text>
@@ -2231,13 +2231,13 @@
       <Text>Gain Poland’s Solidarity: 2 free Social Policies now, and 1 more each time you enter a new era.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_EARLY">
-      <Text>Bank 2 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 2 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_MID">
-      <Text>Bank 3 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 3 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_LATE">
-      <Text>Bank 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_EARLY">
       <Text>Gain a Great Prophet and 65 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
@@ -3648,16 +3648,16 @@
       <Text>Terracotta Two-for-One</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP">
-      <Text>Bank 2 / 3 / 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 2 / 3 / 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_EARLY">
-      <Text>Copy up to 2 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
+      <Text>Copy up to 2 of your non-nuclear land military units, each from a different class. Copies receive your capital’s starting XP and promotions and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_MID">
-      <Text>Copy up to 3 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
+      <Text>Copy up to 3 of your non-nuclear land military units, each from a different class. Copies receive your capital’s starting XP and promotions and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_LATE">
-      <Text>Copy up to 4 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
+      <Text>Copy up to 4 of your non-nuclear land military units, each from a different class. Copies receive your capital’s starting XP and promotions and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_NAME">
       <Text>A Sign from Above</Text>
@@ -4743,13 +4743,13 @@
       <Text>Gain Poland’s Solidarity: 2 free Social Policies now, and 1 more each time you enter a new era.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_EARLY">
-      <Text>Bank 2 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 2 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_MID">
-      <Text>Bank 3 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 3 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_LATE">
-      <Text>Bank 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_EARLY">
       <Text>Gain a Great Prophet and 65 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
@@ -6160,16 +6160,16 @@
       <Text>Terracotta Two-for-One</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP">
-      <Text>Bank 2 / 3 / 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 2 / 3 / 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_EARLY">
-      <Text>Copy up to 2 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
+      <Text>Copy up to 2 of your non-nuclear land military units, each from a different class. Copies receive your capital’s starting XP and promotions and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_MID">
-      <Text>Copy up to 3 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
+      <Text>Copy up to 3 of your non-nuclear land military units, each from a different class. Copies receive your capital’s starting XP and promotions and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_LATE">
-      <Text>Copy up to 4 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
+      <Text>Copy up to 4 of your non-nuclear land military units, each from a different class. Copies receive your capital’s starting XP and promotions and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_NAME">
       <Text>A Sign from Above</Text>
@@ -7255,13 +7255,13 @@
       <Text>Gain Poland’s Solidarity: 2 free Social Policies now, and 1 more each time you enter a new era.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_EARLY">
-      <Text>Bank 2 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 2 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_MID">
-      <Text>Bank 3 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 3 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_LATE">
-      <Text>Bank 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_EARLY">
       <Text>Gain a Great Prophet and 65 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
@@ -8672,16 +8672,16 @@
       <Text>Terracotta Two-for-One</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP">
-      <Text>Bank 2 / 3 / 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 2 / 3 / 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_EARLY">
-      <Text>Copy up to 2 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
+      <Text>Copy up to 2 of your non-nuclear land military units, each from a different class. Copies receive your capital’s starting XP and promotions and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_MID">
-      <Text>Copy up to 3 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
+      <Text>Copy up to 3 of your non-nuclear land military units, each from a different class. Copies receive your capital’s starting XP and promotions and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_LATE">
-      <Text>Copy up to 4 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
+      <Text>Copy up to 4 of your non-nuclear land military units, each from a different class. Copies receive your capital’s starting XP and promotions and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_NAME">
       <Text>A Sign from Above</Text>
@@ -9767,13 +9767,13 @@
       <Text>Gain Poland’s Solidarity: 2 free Social Policies now, and 1 more each time you enter a new era.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_EARLY">
-      <Text>Bank 2 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 2 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_MID">
-      <Text>Bank 3 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 3 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_LATE">
-      <Text>Bank 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_EARLY">
       <Text>Gain a Great Prophet and 65 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
@@ -11184,16 +11184,16 @@
       <Text>Terracotta Two-for-One</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP">
-      <Text>Bank 2 / 3 / 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 2 / 3 / 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_EARLY">
-      <Text>Copy up to 2 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
+      <Text>Copy up to 2 of your non-nuclear land military units, each from a different class. Copies receive your capital’s starting XP and promotions and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_MID">
-      <Text>Copy up to 3 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
+      <Text>Copy up to 3 of your non-nuclear land military units, each from a different class. Copies receive your capital’s starting XP and promotions and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_LATE">
-      <Text>Copy up to 4 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
+      <Text>Copy up to 4 of your non-nuclear land military units, each from a different class. Copies receive your capital’s starting XP and promotions and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_NAME">
       <Text>A Sign from Above</Text>
@@ -12279,13 +12279,13 @@
       <Text>Gain Poland’s Solidarity: 2 free Social Policies now, and 1 more each time you enter a new era.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_EARLY">
-      <Text>Bank 2 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 2 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_MID">
-      <Text>Bank 3 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 3 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_LATE">
-      <Text>Bank 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_EARLY">
       <Text>Gain a Great Prophet and 65 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
@@ -13696,16 +13696,16 @@
       <Text>Terracotta Two-for-One</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP">
-      <Text>Bank 2 / 3 / 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 2 / 3 / 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_EARLY">
-      <Text>Copy up to 2 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
+      <Text>Copy up to 2 of your non-nuclear land military units, each from a different class. Copies receive your capital’s starting XP and promotions and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_MID">
-      <Text>Copy up to 3 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
+      <Text>Copy up to 3 of your non-nuclear land military units, each from a different class. Copies receive your capital’s starting XP and promotions and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_LATE">
-      <Text>Copy up to 4 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
+      <Text>Copy up to 4 of your non-nuclear land military units, each from a different class. Copies receive your capital’s starting XP and promotions and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_NAME">
       <Text>A Sign from Above</Text>
@@ -14791,13 +14791,13 @@
       <Text>Gain Poland’s Solidarity: 2 free Social Policies now, and 1 more each time you enter a new era.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_EARLY">
-      <Text>Bank 2 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 2 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_MID">
-      <Text>Bank 3 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 3 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_LATE">
-      <Text>Bank 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_EARLY">
       <Text>Gain a Great Prophet and 65 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
@@ -16208,16 +16208,16 @@
       <Text>Terracotta Two-for-One</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP">
-      <Text>Bank 2 / 3 / 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 2 / 3 / 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_EARLY">
-      <Text>Copy up to 2 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
+      <Text>Copy up to 2 of your non-nuclear land military units, each from a different class. Copies receive your capital’s starting XP and promotions and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_MID">
-      <Text>Copy up to 3 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
+      <Text>Copy up to 3 of your non-nuclear land military units, each from a different class. Copies receive your capital’s starting XP and promotions and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_LATE">
-      <Text>Copy up to 4 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
+      <Text>Copy up to 4 of your non-nuclear land military units, each from a different class. Copies receive your capital’s starting XP and promotions and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_NAME">
       <Text>A Sign from Above</Text>
@@ -17303,13 +17303,13 @@
       <Text>Gain Poland’s Solidarity: 2 free Social Policies now, and 1 more each time you enter a new era.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_EARLY">
-      <Text>Bank 2 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 2 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_MID">
-      <Text>Bank 3 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 3 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_LATE">
-      <Text>Bank 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_EARLY">
       <Text>Gain a Great Prophet and 65 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
@@ -18720,16 +18720,16 @@
       <Text>Terracotta Two-for-One</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP">
-      <Text>Bank 2 / 3 / 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 2 / 3 / 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_EARLY">
-      <Text>Copy up to 2 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
+      <Text>Copy up to 2 of your non-nuclear land military units, each from a different class. Copies receive your capital’s starting XP and promotions and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_MID">
-      <Text>Copy up to 3 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
+      <Text>Copy up to 3 of your non-nuclear land military units, each from a different class. Copies receive your capital’s starting XP and promotions and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_LATE">
-      <Text>Copy up to 4 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
+      <Text>Copy up to 4 of your non-nuclear land military units, each from a different class. Copies receive your capital’s starting XP and promotions and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_NAME">
       <Text>A Sign from Above</Text>
@@ -19815,13 +19815,13 @@
       <Text>Gain Poland’s Solidarity: 2 free Social Policies now, and 1 more each time you enter a new era.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_EARLY">
-      <Text>Bank 2 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 2 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_MID">
-      <Text>Bank 3 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 3 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_LATE">
-      <Text>Bank 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_EARLY">
       <Text>Gain a Great Prophet and 65 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
@@ -21232,16 +21232,16 @@
       <Text>Terracotta Two-for-One</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP">
-      <Text>Bank 2 / 3 / 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 2 / 3 / 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_EARLY">
-      <Text>Copy up to 2 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
+      <Text>Copy up to 2 of your non-nuclear land military units, each from a different class. Copies receive your capital’s starting XP and promotions and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_MID">
-      <Text>Copy up to 3 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
+      <Text>Copy up to 3 of your non-nuclear land military units, each from a different class. Copies receive your capital’s starting XP and promotions and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_LATE">
-      <Text>Copy up to 4 of your non-nuclear land military units, each from a different class. Copies start at 0 XP and still require resources.</Text>
+      <Text>Copy up to 4 of your non-nuclear land military units, each from a different class. Copies receive your capital’s starting XP and promotions and still require resources.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_NAME">
       <Text>A Sign from Above</Text>
@@ -22327,13 +22327,13 @@
       <Text>Gain Poland’s Solidarity: 2 free Social Policies now, and 1 more each time you enter a new era.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_EARLY">
-      <Text>Bank 2 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 2 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_MID">
-      <Text>Bank 3 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 3 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_LATE">
-      <Text>Bank 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with starting promotions only, zero XP and zero movement. Normal resource limits apply.</Text>
+      <Text>Bank 4 copies of different land military unit classes you own. Choose an owned non-nuclear original each time. Gain one copy of its type with your capital’s starting XP and promotions and no movement this turn. Normal resource limits apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_EARLY">
       <Text>Gain a Great Prophet and 65 Faith. Your Holy Sites yield +3 Food and +3 Production.</Text>
@@ -23744,16 +23744,16 @@
       <Text>兵馬俑，第二件免單</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP">
-      <Text>儲備 2/3/4 份兵馬俑複製名額，須分給不同單位類別。每次選擇一支己方非核陸上軍事單位為原型，獲得一支同型單位。複製品僅保留兵種自帶晉升，經驗值及移動力為零，照常占用資源。</Text>
+      <Text>儲備 2/3/4 份兵馬俑複製名額，須分給不同單位類別。每次選擇一支己方非核陸上軍事單位為原型，獲得一支同型單位。複製品獲得首都提供的初始經驗值及晉升，本回合無法移動，照常占用資源。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_EARLY">
-      <Text>複製最多 2 支己方非核陸上軍事單位，每個兵種類別限一次。複製品經驗為零，仍須有足夠資源。</Text>
+      <Text>複製最多 2 支己方非核陸上軍事單位，每個兵種類別限一次。複製品獲得首都提供的初始經驗值及晉升，仍須有足夠資源。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_MID">
-      <Text>複製最多 3 支己方非核陸上軍事單位，每個兵種類別限一次。複製品經驗為零，仍須有足夠資源。</Text>
+      <Text>複製最多 3 支己方非核陸上軍事單位，每個兵種類別限一次。複製品獲得首都提供的初始經驗值及晉升，仍須有足夠資源。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_HELP_LATE">
-      <Text>複製最多 4 支己方非核陸上軍事單位，每個兵種類別限一次。複製品經驗為零，仍須有足夠資源。</Text>
+      <Text>複製最多 4 支己方非核陸上軍事單位，每個兵種類別限一次。複製品獲得首都提供的初始經驗值及晉升，仍須有足夠資源。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_NAME">
       <Text>聖光顯靈</Text>
@@ -24839,13 +24839,13 @@
       <Text>獲得波蘭的「團結」能力：立即免費採用 2 項社會政策，此後每進入新時代再免費採用 1 項。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_EARLY">
-      <Text>儲備 2 份兵馬俑複製名額，須分給不同單位類別。每次選擇一支己方非核陸上軍事單位為原型，獲得一支同型單位。複製品僅保留兵種自帶晉升，經驗值及移動力為零，照常占用資源。</Text>
+      <Text>儲備 2 份兵馬俑複製名額，須分給不同單位類別。每次選擇一支己方非核陸上軍事單位為原型，獲得一支同型單位。複製品獲得首都提供的初始經驗值及晉升，本回合無法移動，照常占用資源。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_MID">
-      <Text>儲備 3 份兵馬俑複製名額，須分給不同單位類別。每次選擇一支己方非核陸上軍事單位為原型，獲得一支同型單位。複製品僅保留兵種自帶晉升，經驗值及移動力為零，照常占用資源。</Text>
+      <Text>儲備 3 份兵馬俑複製名額，須分給不同單位類別。每次選擇一支己方非核陸上軍事單位為原型，獲得一支同型單位。複製品獲得首都提供的初始經驗值及晉升，本回合無法移動，照常占用資源。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P08_DETAIL_LATE">
-      <Text>儲備 4 份兵馬俑複製名額，須分給不同單位類別。每次選擇一支己方非核陸上軍事單位為原型，獲得一支同型單位。複製品僅保留兵種自帶晉升，經驗值及移動力為零，照常占用資源。</Text>
+      <Text>儲備 4 份兵馬俑複製名額，須分給不同單位類別。每次選擇一支己方非核陸上軍事單位為原型，獲得一支同型單位。複製品獲得首都提供的初始經驗值及晉升，本回合無法移動，照常占用資源。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P09_DETAIL_EARLY">
       <Text>獲得 1 位大預言家與 65 信仰值。己方聖地 +3 糧食、+3 生產力。</Text>

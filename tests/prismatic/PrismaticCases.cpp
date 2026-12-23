@@ -242,6 +242,7 @@ struct World {
 namespace ChmEffects {
 #include "WonderRefund.inc"
 }
+CvUnit* ChmEffects::CreateRewardUnit(CvPlayer&,int,int,const CvCity*) {assert(false);return nullptr;}
 int ChmEffects::SpeedAmount(int n) {return n;}
 static int roll=0,draws=0;
 int ChmEffects::Random(int who,int limit,const char*) {assert(who==0 && limit>0);++draws;return roll%limit;}
@@ -263,7 +264,6 @@ namespace ChmPrismatic {
 static bool coast(const CvCity&) {return true;}
 static bool older(const CvCity& a,const CvCity& b) {return a.GetID()<b.GetID();}
 static bool tech(const CvPlayer&,const char* name) {return archaeology && std::string(name)=="TECH_ARCHAEOLOGY";}
-static bool spawnAt(CvPlayer&,int,CvCity&,UnitTypes,CvUnit*&) {assert(false);return false;}
 static int followers(const CvCity&,bool) {assert(false);return 0;}
 #include "PrismaticRules.inc"
 }

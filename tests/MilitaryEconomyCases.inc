@@ -348,6 +348,30 @@ static void armyBeforeFirstCity() {
     OnTurnStart(p);
     assert(p.units.size()==3);
 }
+static void capitalTraining() {
+    reset();
+    CvPlayer& p=players[0];
+    const int infantry=stockArmy(p), horns=type("PROMOTION_BUFFALO_HORNS");
+    const int army=type("PROMOTION_CHM_ARMY"), ship=type("UNIT_TEST_SHIP");
+    GC.unitInfo[ship].domain=DOMAIN_SEA;
+    GC.unitInfo[ship].ranged=15;
+    auto& capital=found(p,1,5);
+    capital.trainingXP=15;capital.trainingPromotion=horns;
+    QueueReward(p,133,infantry,army,30);
+    QueueReward(p,51,type("UNITCLASS_SETTLER"));
+    QueueReward(p,134,ship,-1,15);
+    OnCapitalReady(p);
+    assert(p.units.size()==2 && p.units.at(1).xp==45);
+    assert(p.units.at(1).isHasPromotion(horns) && p.units.at(1).isHasPromotion(army));
+    assert(!p.units.at(2).xp && !p.units.at(2).isHasPromotion(horns));
+    reload();
+    auto& port=found(p,2,12,false);
+    port.coastal=true;port.trainingXP=60;
+    OnCapitalReady(p);OnCapitalReady(p);
+    assert(p.units.size()==3 && p.units.at(3).loc==port.plot() && p.units.at(3).xp==30);
+    pick(p,49,1);
+    assert(p.units.at(4).xp==45 && p.units.at(4).isHasPromotion(horns));
+}
 static void recruitsAndCombat() {
     reset();
     CvPlayer &p = players[0];
@@ -476,9 +500,10 @@ static void transitAndCopy() {
     soldier->info.cost[iron] = 1;
     assert(!Use(p, 68, soldier->id, 0));
     p.resources[iron] = 1;
+    cap.trainingXP=15;
     soldier->xp = 80;
     assert(Use(p, 68, soldier->id, 0));
-    assert(p.units.at(4).xp == 0 && !p.units.at(4).moves && !Use(p, 68, soldier->id, 0));
+    assert(p.units.at(4).xp == 15 && !p.units.at(4).moves && !Use(p, 68, soldier->id, 0));
     pick(p, 75, 1);
     soldier->setXY(cap.x, 0);
     auto enemy = q.initUnit(infantry, 11, 0, 0, 0, true);

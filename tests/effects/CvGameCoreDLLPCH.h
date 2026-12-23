@@ -233,6 +233,8 @@ struct CvCityBuildings {
     void SetNumFreeBuilding(int i, int n) { free[i] = n; }
 };
 struct CvCity {
+    int trainingXP=0, trainingPromotion=-1;
+    void addProductionExperience(CvUnit* unit);
     mutable CvCityBuildings buildings;
     int owner = 0, id = 0, x = 0;
     int original = 0, founded = 0, population = 1, food = 0, production = 0, needed = 100, building = -1,
@@ -902,6 +904,11 @@ inline bool CvPlot::canHaveResource(ResourceTypes r,bool) const {
 }
 #endif
 inline void CvPlayer::updateYield() {for(CvPlot& p:GC.map.plots) if(p.getOwner()==id) p.updateYield();}
+inline void CvCity::addProductionExperience(CvUnit* unit) {
+    unit->changeExperience(trainingXP);
+    if(trainingPromotion>=0) unit->setHasPromotion(trainingPromotion,true);
+    unit->testPromotionReady();
+}
 inline void CvUnit::setHasPromotion(int n,bool v) {
     if(isHasPromotion(n)==v)return;
     if(v)promotions.insert(n);else promotions.erase(n);

@@ -165,13 +165,8 @@ namespace ChmHeritage
         for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it))
         {
             if(!c->isCoastal(GC.getMIN_WATER_SIZE_FOR_OCEAN())) continue;
-            CvPlot* plot=ChmEffects::FindGrantPlot(p,nau,c);
-            if(!plot) continue;
-            CvUnit* u=p.initUnit(nau,plot->getX(),plot->getY(),NO_UNITAI,NO_DIRECTION,true);
-            if(!u) return;
+            if(!ChmEffects::CreateRewardUnit(p,Nau,nau,c)) continue;
             item->aux=0;
-            u->finishMoves();
-            ChmEffects::ReportUnit(*u,Nau);
             ChmEffects::ReportReward(p,Nau,ChmEffects::RewardUnit,1,nau);
             return;
         }

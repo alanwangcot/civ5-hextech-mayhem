@@ -279,20 +279,31 @@ namespace ChmEffects
         return best;
     }
 
-    static bool GiveUnit(CvPlayer& player, const Grant& grant)
+    CvUnit* CreateRewardUnit(CvPlayer& player, int card, int unitType, const CvCity* origin)
     {
-        UnitTypes type = (UnitTypes)grant.unit;
-        CvPlot* plot = FindGrantPlot(player, type);
-        if (!plot) return false;
+        if (unitType == NO_UNIT) return NULL;
+        UnitTypes type = (UnitTypes)unitType;
+        CvPlot* plot = FindGrantPlot(player, type, origin);
+        if (!plot) return NULL;
         const bool trade = GC.getUnitInfo(type)->IsTrade();
         CvUnit* unit = player.initUnit(type, plot->getX(), plot->getY(), trade ? UNITAI_TRADE_UNIT : NO_UNITAI,
                                        NO_DIRECTION, !trade);
+        if (!unit) return NULL;
+        // Even ships deployed at a different port use the capital's purchase bonuses.
+        if (unit->IsCombatUnit() || unit->IsCanAttackRanged())
+            if (CvCity* capital = player.getCapitalCity()) capital->addProductionExperience(unit);
+        if (!trade) unit->finishMoves();
+        ReportUnit(*unit, card);
+        return unit;
+    }
+
+    static bool GiveUnit(CvPlayer& player, const Grant& grant)
+    {
+        CvUnit* unit = CreateRewardUnit(player, grant.sourceCard, grant.unit);
         if (!unit) return false;
         if(grant.experience) { unit->changeExperience(grant.experience); unit->testPromotionReady(); }
         if (grant.promotion != NO_PROMOTION)
             unit->setHasPromotion((PromotionTypes)grant.promotion, true);
-        if (!trade) unit->finishMoves();
-        ReportUnit(*unit, grant.sourceCard);
         if (unit->getUnitInfo().IsFoundReligion())
         {
             ReligionTypes religion = player.GetReligions()->GetReligionCreatedByPlayer();

@@ -118,12 +118,15 @@ namespace ChmSilverGold {
     bool hasOasisSite(const CvPlayer& p){return p.oasis;}
     CvCity* firstCity(const CvPlayer& p,bool coast){for(auto c:p.cities) if(!coast || c->coastal)return c;return nullptr;}
     CvUnit triremes[2];int berths=0,launched=0;
-    CvUnit* deploy(CvPlayer&,int card,int unit,const CvCity* port=nullptr){
-        assert(card==CoastGuard && unit==1 && port && port->coastal);
-        if(!berths)return nullptr;
-        --berths;assert(launched<2);triremes[launched].id=launched+1;
-        return &triremes[launched++];
-    }
+}
+CvUnit* ChmEffects::CreateRewardUnit(CvPlayer&,int card,int unit,const CvCity* port){
+    using namespace ChmSilverGold;
+    assert(card==CoastGuard && unit==1 && port && port->coastal);
+    if(!berths)return nullptr;
+    --berths;assert(launched<2);triremes[launched].id=launched+1;
+    return &triremes[launched++];
+}
+namespace ChmSilverGold {
     bool connected(CvPlayer& p,const CvCity& c){return !c.capital && p.roads.count(c.id)!=0;}
     int adjacent(const CvCity& c,int terrain,int feat,bool=false,bool bare=false){
         const std::map<int,int>& m=bare?c.unimproved:c.adjacency;auto i=m.find(terrain==-1?feat:terrain);return i==m.end()?0:i->second;}
