@@ -21,7 +21,14 @@ struct Game {
     bool secular=false;
     bool isOption(int) const {return secular;}
 } game;
+struct Promotion {
+    int bonus=0;
+    int GetCombatPercent() const {return bonus;}
+};
 struct Globals {
+    Promotion promotions[100];
+    int getNumPromotionInfos() {return 100;}
+    Promotion* getPromotionInfo(int id) {return promotions+id;}
     Specialist specs[3]={{-1},{Scientist},{Merchant}};
     CvUnitEntry units[5]={{Scientist},{Merchant},{VenetianMerchant},{Prophet},{Warrior}};
     Game& getGame() {return game;}
@@ -138,9 +145,15 @@ int main() {
     a.combat=true;assert(!CanUse(p,formation,0,1));a.combat=false;
     a.domain=3;assert(!CanUse(p,formation,0,1));a.domain=DOMAIN_LAND;
     a.cargo=true;assert(!CanUse(p,formation,0,1));a.cargo=false;
+    GC.promotions[99].bonus=20;
     c.promotions.insert(99);
+    assert(FormationBonus(c)==0 && ModifiedStrength(BaseStrength100(c,20),50)==3000);
     assert(CanUse(p,formation,0,1) && Use(p,formation,0,1));
     assert(a.dead && b.isHasPromotion(corps()) && !CanUse(p,formation,0,1));
+    assert(FormationBonus(b)==35 && ModifiedStrength(BaseStrength100(b,20),50)==4050);
+    assert(ModifiedStrength(BaseStrength100(b,8),25)==1350);
+    assert(BaseStrength100(b,17)==2295 && ModifiedStrength(BaseStrength100(b,17),15)==2639);
+    assert(PromotionCombatPercent(b)==0);
     assert(!CanUse(p,formation,1,2) && !CanUse(p,formation,2,1));
     assert(CanUse(p,formation,2,3));
     ChmSilverGold::known.insert("TECH_REPLACEABLE_PARTS");
@@ -149,5 +162,9 @@ int main() {
     assert(CanUse(p,formation,1,2) && Use(p,formation,1,2));
     assert(b.dead && c.isHasPromotion(army()) && !c.isHasPromotion(corps()) && c.isHasPromotion(99));
     assert(!CanUse(p,formation,2,3));
+    c.owner=0; // The army and the veteran's other promotion both survive gifting.
+    assert(FormationBonus(c)==60 && ModifiedStrength(BaseStrength100(c,20),50)==4800);
+    assert(PromotionCombatPercent(c)==20);
+    assert(ModifiedStrength(BaseStrength100(c,20),PromotionCombatPercent(c))==3840);
     puts("Passed patronage prices, purchases, era resets, distinct Long Count choices and veteran mergers.");
 }

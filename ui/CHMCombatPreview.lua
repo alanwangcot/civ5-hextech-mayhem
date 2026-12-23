@@ -7,6 +7,7 @@ local promotionStrength = chinese and "晉升戰鬥力" or "Strength (promotion)
 local damage = chinese and "造成傷害" or "Damage dealt"
 local received = chinese and "受到傷害" or "Damage taken"
 local labels = {
+    baseStrength = chinese and "基礎戰鬥力" or "Base strength",
     strength = strength, flatStrength = strength,
     damage = damage, flatDamage = damage,
     received = received, flatReceived = received,
@@ -24,10 +25,10 @@ function ChmAttackModifier(rows, card)
     return 0
 end
 
--- P19, P24 and P152 stay with the unit. Their promotions can contribute to the
+-- P19 and P24 stay with the unit. Their promotions can contribute to the
 -- same unit's generic strength, even if its current owner has neither card.
 local function strengthPromotion(row)
-    return row.kind == "strength" and (row.card == 79 or row.card == 84 or row.card == 752)
+    return row.kind == "strength" and (row.card == 79 or row.card == 84)
 end
 
 function ChmPromotionStrength(rows, side)

@@ -13,8 +13,8 @@ namespace ChmPoolSG
             if(clear){best=pl;closest=d;if(!d)break;}}
         return best;
     }
-    // G82: up to 3 withdrawals a turn, each costing 15% of the unit's base Combat Strength in Gold.
-    static int withdrawCost(const CvUnit& u) {return std::max(amount(20),u.getUnitInfo().GetCombat()*15/100);}
+    // G82 charges 15% of base Combat Strength, subject to the speed-scaled minimum.
+    static int withdrawCost(const CvUnit& u) {return std::max(amount(20),u.GetBaseCombatStrengthTimes100(true)*15/10000);}
     // S131 Corvée: a city of at least 4 Population gives one up for Production.
     static bool levyable(const CvCity& c) {return c.getPopulation()>=4 && !c.IsRazing();}
     static void levy(CvCity& c) {ChmCities::GrantProduction(c,amount(20)+amount(4)*c.getPopulation());c.changePopulation(-1,true);}

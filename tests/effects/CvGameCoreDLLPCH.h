@@ -442,6 +442,8 @@ struct CvUnit {
     int getUnitClassType() const { return info.cls ? info.cls : type; }
     int getDomainType() const { return domain; }
     bool IsCombatUnit() const { return combat; }
+    int GetBaseCombatStrengthTimes100(bool) const { return info.GetCombat()*100; }
+    int GetBaseRangedCombatStrengthTimes100() const { return info.GetRangedCombat()*100; }
     int GetBaseRangedCombatStrength() const { return range; }
     int getX() const { return loc->index; }
     int getY() const { return 0; }

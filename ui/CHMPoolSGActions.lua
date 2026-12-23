@@ -86,7 +86,7 @@ function A.Draw(card,actor,addTarget,use,mapPick)
         local rank=GameInfoTypes.PROMOTION_CHM_CORPS
         local third=keep:IsHasPromotion(rank) or other:IsHasPromotion(rank)
         row(keep:GetID(),other:GetID(),describe(keep),{icon=GameInfo.Units[keep:GetUnitType()],unit=keep,
-         compare=third and L("Army +100%","集團軍 +100%") or L("Corps +60%","軍團 +60%"),
+         compare=third and L("Army +60% base","集團軍 基礎 +60%") or L("Corps +35% base","軍團 基礎 +35%"),
          help=L("Absorb ","併入 ")..describe(other)})
        end
       end

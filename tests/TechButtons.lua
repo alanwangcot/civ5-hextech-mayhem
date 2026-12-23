@@ -109,8 +109,8 @@ swaps.BUILDINGCLASS_BARRACKS="IKANDA"
 owned[752],owned[753],owned[464],owned[548]=true,true,true,true
 refresh()
 assert(x.B1.icon==2 and x.B2.icon==31 and x.B3.hidden and b.B1.icon==22)
-assert(m.B1.icon==41 and m.B1.help:find("+60%",1,true))
-assert(r.B1.icon==42 and r.B1.help:find("+100%",1,true))
+assert(m.B1.icon==41 and m.B1.help:find("+35%",1,true))
+assert(r.B1.icon==42 and r.B1.help:find("+60%",1,true))
 assert(a.B1.icon==5 and a.B2.icon==6 and a.B3.hidden)
 assert(ch.B1.hidden and c.B1.icon==32)
 swaps.UNITCLASS_CROSSBOWMAN="CHUKONU"

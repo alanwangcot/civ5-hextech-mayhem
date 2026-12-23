@@ -9,6 +9,7 @@
 #include "Lua/CvLuaCity.h"
 #include "Lua/CvLuaUnit.h"
 #include "../units/CHMUnits.h"
+#include "../voyage/CHMVoyage.h"
 #include "../poolp/CHMPoolP.h"
 #include "../poolsg/ChmPoolSG.h"
 #include "../pool/ChmConcept.h"
@@ -48,8 +49,7 @@ namespace ChmCombat
     {
         promotionStrength(rows, unit, 79, "PROMOTION_CHM_HUNTER");
         promotionStrength(rows, unit, 84, "PROMOTION_CHM_ARMY");
-        promotionStrength(rows, unit, 752, "PROMOTION_CHM_CORPS");
-        promotionStrength(rows, unit, 752, "PROMOTION_CHM_FIELD_ARMY");
+        bonus(&rows, ChmVoyage::Corps, ChmVoyage::FormationBonus(unit), "baseStrength");
         if (GET_PLAYER(unit.getOwner()).isGoldenAge())
             bonus(&rows, 72, ChmCities::GoldenAgeStrength(unit.getOwner()));
         if (!ranged && other && other->GetNumEnemyUnitsAdjacent(&unit) > 0) {

@@ -29,11 +29,11 @@ note("TECH_EDUCATION", nil, chinese and "若領土內有可用的叢林，可抽
 note("TECH_THEOLOGY", nil, chinese and "非瑪雅文明可抽到 P148「今日宜出偉人」。" or "P148 Two Dates with Greatness can appear for civilizations other than the Maya.")
 
 add("TECH_MILITARY_SCIENCE", "P152",
-    "combine two adjacent land military units of the same type into a Corps (+60% Combat Strength).",
-    "可將 2 支相鄰的同類陸軍合併為軍團（戰鬥力 +60%）。")
+    "combine two adjacent land military units of the same type into a Corps (+35% base strength).",
+    "可將 2 支相鄰的同類陸軍合併為軍團（基礎戰鬥力 +35%）。")
 add("TECH_REPLACEABLE_PARTS", "P152",
-    "add a third unit of the same type to a Corps to form an Army (+100% Combat Strength in total).",
-    "軍團可再編入 1 支同類單位組成集團軍（戰鬥力合計 +100%）。")
+    "add a third unit of the same type to a Corps to form an Army (+60% base strength in total).",
+    "軍團可再編入 1 支同類單位組成集團軍（基礎戰鬥力合計 +60%）。")
 
 -- One-time rewards and changes to existing unlocks have no standard icon.
 add("TECH_THEOLOGY", "S123", "cities with a majority religion can buy Fox Apostles with Faith.", "有多數宗教的城市可用信仰值購買狐衛兵。")

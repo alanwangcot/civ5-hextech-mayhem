@@ -6,6 +6,14 @@ namespace ChmVoyage {
     inline bool Implemented(int card) {
         return card==DruidicLore || (card>=Voyage && card<=LongCount) || card==Corps;
     }
+    int FormationBonus(const CvUnit&);
+    int PromotionCombatPercent(const CvUnit&);
+    inline int BaseStrength100(const CvUnit& unit,int base) {
+        return base*(100+FormationBonus(unit));
+    }
+    inline int ModifiedStrength(int base100,int modifier) {
+        return (base100*(100+modifier)+50)/100;
+    }
     bool Eligible(CvPlayer&,int card);
     void Pick(CvPlayer&,ChmEffects::Owned&);
     void Founded(CvCity&);

@@ -141,8 +141,9 @@ namespace ChmSilverGold {
         CvPlayer& p=GET_PLAYER(winner->getOwner());int it;
         for(CvUnit* g=p.firstUnit(&it);g;g=p.nextUnit(&it)) if(g->plot() && g->getUnitClassType()==type("UNITCLASS_GREAT_GENERAL") &&
             !g->isDelayedDeath() && distance(*winner->plot(),*g->plot())<=2) {
-            int strength=loser->getUnitInfo().GetCombat();if(!strength) strength=loser->getUnitInfo().GetRangedCombat();
-            p.ChangeFaith(strength);p.changeCombatExperience(strength/2);break;
+            int strength100=loser->GetBaseCombatStrengthTimes100(true);
+            if(!strength100) strength100=loser->GetBaseRangedCombatStrengthTimes100();
+            p.ChangeFaith(strength100/100);p.changeCombatExperience(strength100/200);break;
         }
     }
     void ClearCamp(CvPlayer& p) {if(held(p.GetID(),Camp)) p.changeJONSCulture(ChmEffects::SpeedAmount(20));}

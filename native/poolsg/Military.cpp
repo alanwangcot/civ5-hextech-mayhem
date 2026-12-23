@@ -13,7 +13,7 @@ namespace ChmPoolSG
             bool free=true;for(int i=0;i<GC.getNumResourceInfos();++i)if(u.getUnitInfo().GetResourceQuantityRequirement(i)>0){free=false;break;}
             if(free)out+=ChmCombat::bonus(rows,Unarmed,15);}
         if(!target || !landArmy(u) || !isMilitary(*target))return out;
-        if(Has(u.getOwner(),Underdog) && target->getUnitInfo().GetCombat()<u.getUnitInfo().GetCombat())out+=ChmCombat::bonus(rows,Underdog,33);
+        if(Has(u.getOwner(),Underdog) && target->GetBaseCombatStrengthTimes100(true)<u.GetBaseCombatStrengthTimes100(true))out+=ChmCombat::bonus(rows,Underdog,33);
         if(ranged && Has(u.getOwner(),Aim) && target->getDamage()>0)out+=ChmCombat::bonus(rows,Aim,15);
         return out;
     }
@@ -21,7 +21,7 @@ namespace ChmPoolSG
         int out=Attack(u,NULL,false,rows);
         // G88: -15% when a military unit with higher base Combat Strength attacks.
         if(attacker && Has(u.getOwner(),Underdog) && landArmy(u) && isMilitary(*attacker) &&
-           attacker->getUnitInfo().GetCombat()>u.getUnitInfo().GetCombat())out+=ChmCombat::bonus(rows,Underdog,-15);
+           attacker->GetBaseCombatStrengthTimes100(true)>u.GetBaseCombatStrengthTimes100(true))out+=ChmCombat::bonus(rows,Underdog,-15);
         return out;
     }
     static int targetIndex(Owned& s,int owner,int unit,bool add) {

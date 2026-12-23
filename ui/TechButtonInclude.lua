@@ -100,9 +100,9 @@ local function populate(nextChoices)
     end
     if choices[752] then
         extra("TECH_MILITARY_SCIENCE", db.UnitPromotions.PROMOTION_CHM_CORPS,
-            chinese and "P152 軍團 · 戰鬥力 +60%" or "P152 Corps · +60% Combat Strength")
+            chinese and "P152 軍團 · 基礎戰鬥力 +35%" or "P152 Corps · +35% base strength")
         extra("TECH_REPLACEABLE_PARTS", db.UnitPromotions.PROMOTION_CHM_FIELD_ARMY,
-            chinese and "P152 集團軍 · 戰鬥力 +100%" or "P152 Army · +100% Combat Strength")
+            chinese and "P152 集團軍 · 基礎戰鬥力 +60%" or "P152 Army · +60% base strength")
     end
     gather(civ)
 end

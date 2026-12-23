@@ -4,6 +4,7 @@
 #include "CvCityCitizens.h"
 #include "CvGameCoreUtils.h"
 #include "CvTreasury.h"
+#include "CvPromotionClasses.h"
 #include "../expansion/SilverGoldInternal.h"
 
 namespace ChmVoyage {
@@ -46,8 +47,29 @@ static bool choice(CvPlayer& p,const Owned& card,int unit) {
     return std::find(card.usedTargets.begin(),card.usedTargets.end(),cls)==card.usedTargets.end();
 }
 
-static PromotionTypes corps() { return (PromotionTypes)GC.getInfoTypeForString("PROMOTION_CHM_CORPS"); }
-static PromotionTypes army() { return (PromotionTypes)GC.getInfoTypeForString("PROMOTION_CHM_FIELD_ARMY"); }
+static PromotionTypes corps() {
+    static const PromotionTypes id=(PromotionTypes)GC.getInfoTypeForString("PROMOTION_CHM_CORPS");
+    return id;
+}
+static PromotionTypes army() {
+    static const PromotionTypes id=(PromotionTypes)GC.getInfoTypeForString("PROMOTION_CHM_FIELD_ARMY");
+    return id;
+}
+
+int FormationBonus(const CvUnit& unit) {
+    return unit.isHasPromotion(army()) ? 60 : unit.isHasPromotion(corps()) ? 35 : 0;
+}
+
+// Older saves included the formation in the stored promotion total. Rebuild
+// just that total from the current definitions to preserve other promotions.
+int PromotionCombatPercent(const CvUnit& unit) {
+    int total=0;
+    for(int i=0;i<GC.getNumPromotionInfos();++i) {
+        const PromotionTypes id=(PromotionTypes)i;
+        if(unit.isHasPromotion(id)) total+=GC.getPromotionInfo(id)->GetCombatPercent();
+    }
+    return total;
+}
 
 static bool soldier(CvPlayer& p,const CvUnit* u) {
     return u && u->getOwner()==p.GetID() && u->getDomainType()==DOMAIN_LAND && u->IsCombatUnit()

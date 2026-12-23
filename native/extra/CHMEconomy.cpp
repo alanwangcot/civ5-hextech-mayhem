@@ -136,9 +136,9 @@ void OnKill(CvUnit& winner,CvUnit& loser) {
     if(!(loser.IsCombatUnit() || loser.IsCanAttackRanged())) return;
     Owned* bounty=owned(winner.getOwner(),49);
     if(bounty && ChmUnits::LandInfantry(winner)) {
-        int strength=loser.getUnitInfo().GetCombat();
-        if(!strength) strength=loser.getUnitInfo().GetRangedCombat();
-        GET_PLAYER(winner.getOwner()).GetTreasury()->ChangeGold(strength*value(*bounty,"GoldPercent")/100);
+        int strength100=loser.GetBaseCombatStrengthTimes100(true);
+        if(!strength100) strength100=loser.GetBaseRangedCombatStrengthTimes100();
+        GET_PLAYER(winner.getOwner()).GetTreasury()->ChangeGold(strength100*value(*bounty,"GoldPercent")/10000);
     }
     if(!loser.isBarbarian() || !winner.isHasPromotion((PromotionTypes)GC.getInfoTypeForString("PROMOTION_CHM_HUNTER"))) return;
     int index;

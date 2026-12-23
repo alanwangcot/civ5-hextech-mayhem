@@ -65,8 +65,8 @@ check("MACHINERY")
 check("MILITARY_SCIENCE")
 check("REPLACEABLE_PARTS")
 owned[752] = true
-check("MILITARY_SCIENCE", "P152", "+60%")
-check("REPLACEABLE_PARTS", "P152", "+100%")
+check("MILITARY_SCIENCE", "P152", "+35%")
+check("REPLACEABLE_PARTS", "P152", "+60%")
 owned[752] = nil
 check("MILITARY_SCIENCE")
 setmetatable(owned, {__index = function() return true end})
