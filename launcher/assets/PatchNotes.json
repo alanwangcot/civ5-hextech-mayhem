@@ -1,6 +1,11 @@
 {
   "release": [
     {
+      "id": "0.1.0-alpha63", "version": "Beta 1.0.4", "date": "2026-12-23",
+      "title": ["三人成軍、祖魯軍營與科技樹更新", "Formations, Ikandas and tech tree updates"],
+      "sections": ["formations38", "training104", "research104", "unitChanges37"]
+    },
+    {
       "id": "0.1.0-alpha62", "version": "Beta 1.0.3", "date": "2026-12-22",
       "title": ["P82「鑄幣自由」平衡調整", "P82 Mint Condition balance update"],
       "sections": ["mintCondition"]
@@ -27,6 +32,11 @@
     }
   ],
   "dev": [
+    {
+      "id": "0.1.0-build38-dev", "version": "Dev 38", "date": "2026-12-23",
+      "title": ["三人成軍的基礎戰鬥力與合併規則", "Base strength and merge rules for Corps and Armies"],
+      "sections": ["formations38"]
+    },
     {
       "id": "0.1.0-build37-dev", "version": "Dev 37", "date": "2026-12-23",
       "title": ["軍團與集團軍、科技樹及單位平衡調整", "Corps, Armies, tech tree and unit balance"],
@@ -84,6 +94,29 @@
     }
   ],
   "sections": {
+    "formations38": {
+      "heading": ["P152「三人成軍」", "P152 Two’s a Corps, Three’s an Army"],
+      "items": [
+        ["研發軍事科學後，將兩支相鄰的同類陸軍合併為軍團，近戰與遠程基礎戰鬥力提高 35%。研發可替換部件後，再編入一支同類單位組成集團軍，總加成提高至 60%。", "Military Science lets you merge two adjacent land military units of the same type into a Corps with +35% base melee and ranged strength. After Replaceable Parts, add a third unit to form an Army with +60% total."],
+        ["其他戰鬥加成以提高後的基礎戰鬥力計算。例如，基礎戰鬥力 20 的單位另有 50% 加成時，軍團戰鬥力為 40.5，集團軍為 48。", "Other combat bonuses apply to the increased base. A unit with 20 base strength and another +50% bonus fights at 40.5 as a Corps or 48 as an Army."],
+        ["每次合併保留較高的經驗值，合併雙方的晉升及經驗值獲取加成，相同者只算一次。生命值取雙方平均，遇小數向上取整。合併前可以查看雙方的經驗值與生命值。", "Each merge keeps the higher XP and combines promotions and XP gain bonuses, counting each once. HP is the average of the two units’ current HP, rounded up. You can see both units’ XP and HP before merging."]
+      ]
+    },
+    "training104": {
+      "heading": ["祖魯戰士與首都訓練加成", "Impis and capital training bonuses"],
+      "items": [
+        ["P150 併入黃金海克斯 G43「前排請就位」，沿用 P150 的第 3 至第 7 輪出現時段。祖魯軍營取代兵營，現有兵營一併改建。祖魯與俄羅斯不會抽到這張牌。", "P150 merges into G43 Hold the Line, a Gold augment offered in rounds 3–7. Ikandas replace Barracks, including those already built. The Zulu and Russia cannot draw this card."],
+        ["研發文官制度後，可訓練祖魯戰士取代長槍兵，並免費獲得 1 支祖魯戰士。選牌時若已研發，立即獲得。", "Civil Service lets you train Impis instead of Pikemen and grants one free Impi. If you already have Civil Service, you get the Impi when you take G43."],
+        ["海克斯贈送的新軍事單位享有在首都購買同類單位時的初始經驗與晉升。海克斯額外提供的經驗會疊加。例如，首都提供 15 點經驗，海克斯再給 30 點，部隊就以 45 點經驗出場。", "New military units granted by augments receive the same starting XP and promotions as units purchased in your capital. A unit with 30 XP from an augment and 15 XP from the capital starts with 45 XP."]
+      ]
+    },
+    "research104": {
+      "heading": ["科技樹與晉升圖示", "Tech tree and promotion icons"],
+      "items": [
+        ["科技樹依照你持有的海克斯顯示特色單位、建築與改良設施。例如，選擇 G27 或 P56 後，機械科技下的弩兵圖示會換成長弓兵或諸葛弩兵。科技提示也會列出額外獎勵。", "The tech tree shows your augments’ unique units, buildings and improvements. For example, Machinery shows Longbowmen with G27 or Chu-Ko-Nu with P56 in place of Crossbowmen. Technology tooltips also list research rewards."],
+        ["海克斯晉升改用較小的金色水晶，尺寸及配色與原版晉升一致。", "Augment promotions use a smaller gold crystal sized to match the standard promotion icons."]
+      ]
+    },
     "formationTech": {
       "heading": ["三人成軍與科技樹", "Formations and research"],
       "items": [
