@@ -161,9 +161,10 @@ namespace ChmSpecials
         if(c && c->aux>0 && p.getCapitalCity()) { ChmTerrain::PlaceLuxuries(p,c->aux,c->target); c->aux=0; }
     }
 
+    // Any land unit except a trade unit, which follows its route.
     static bool passenger(CvUnit* u) {
         return u && !u->isDelayedDeath() && !u->isCargo() && !u->isFighting() && u->plot() &&
-            u->IsCombatUnit() && u->getDomainType()==DOMAIN_LAND;
+            u->getDomainType()==DOMAIN_LAND && !u->isTrade();
     }
     int DropCooldown(const Owned& c) {
         return c.lastTurn<0 ? 0 : std::max(0,c.lastTurn-val(c,"WarningTurns")+ChmEffects::SpeedAmount(15)-GC.getGame().getGameTurn());
@@ -220,110 +221,130 @@ namespace ChmSpecials
     {
         return plotDistance(marker.getX(),marker.getY(),plot.getX(),plot.getY());
     }
-    static bool canLand(CvUnit& unit,CvPlot& dest)
+    // Explored land every rider may enter, other than mountains, impassable
+    // tiles and cities. Units standing there are moved away on landing. A mark
+    // is judged on the borders and cities its owner remembers, so it reveals
+    // nothing hidden by fog; the landing uses the actual ones.
+    static bool landingTile(const CvPlayer& p,const std::vector<CvUnit*>& riders,const CvPlot& plot,bool remembered)
     {
-        // Human movement normally consults remembered borders under fog. The
-        // drop also needs the current owner's permission and real occupancy.
-        if(!unit.canEnterTerritory(dest.getTeam(),false,dest.isCity()) ||
-           !unit.canMoveInto(dest,CvUnit::MOVEFLAG_DESTINATION | CvUnit::MOVEFLAG_PRETEND_CORRECT_EMBARK_STATE))
-            return false;
-        if(dest.isCity() && dest.getPlotCity()->getTeam()!=unit.getTeam()) return false;
-        for(int i=0;i<dest.getNumUnits();++i)
+        const TeamTypes team=p.getTeam();
+        if(plot.isWater() || plot.isMountain() || plot.isImpassable() || !plot.isRevealed(team)) return false;
+        if(plot.isCity() && (!remembered || plot.getPlotCity()->isRevealed(team,false))) return false;
+        const TeamTypes owner=remembered ? plot.getRevealedTeam(team) : plot.getTeam();
+        for(size_t i=0;i<riders.size();++i)
+            if(!riders[i]->canEnterTerritory(owner,false,false) ||
+               !riders[i]->canEnterTerrain(plot,CvUnit::MOVEFLAG_PRETEND_CORRECT_EMBARK_STATE)) return false;
+        return true;
+    }
+    typedef std::pair<int,int> ByDistance;
+    // Landing tiles within the radius, nearest the mark first. Borders or a new
+    // city can shrink the area after marking, so a landing that still needs
+    // room continues with the nearest land beyond it.
+    static std::vector<CvPlot*> landingZone(const CvPlayer& p,const std::vector<CvUnit*>& riders,
+                                            const CvPlot& marker,int radius,size_t wanted,bool remembered)
+    {
+        std::set<ByDistance> inside,beyond;
+        for(int dx=-radius;dx<=radius;++dx) for(int dy=-radius;dy<=radius;++dy)
         {
-            const CvUnit* other=dest.getUnitByIndex(i);
-            if(other && other->getTeam()!=unit.getTeam()) return false;
+            CvPlot* plot=plotXYWithRangeCheck(marker.getX(),marker.getY(),dx,dy,radius);
+            if(plot && landingTile(p,riders,*plot,remembered)) inside.insert(ByDistance(distanceTo(marker,*plot),plot->GetPlotIndex()));
         }
-        return dest.getNumFriendlyUnitsOfType(&unit)<GC.getPLOT_UNIT_LIMIT();
+        if(inside.size()<wanted)
+            for(int i=0;i<GC.getMap().numPlots();++i)
+            {
+                CvPlot* plot=GC.getMap().plotByIndexUnchecked(i);
+                const int distance=distanceTo(marker,*plot);
+                if(distance>radius && landingTile(p,riders,*plot,remembered)) beyond.insert(ByDistance(distance,i));
+            }
+        std::vector<CvPlot*> tiles;
+        for(std::set<ByDistance>::const_iterator it=inside.begin();it!=inside.end();++it)
+            tiles.push_back(GC.getMap().plotByIndex(it->second));
+        for(std::set<ByDistance>::const_iterator it=beyond.begin();it!=beyond.end() && tiles.size()<wanted;++it)
+            tiles.push_back(GC.getMap().plotByIndex(it->second));
+        return tiles;
     }
 
-    struct DropTile {
-        CvPlot* plot;
-        CvUnit* passenger;
-        bool reserved;
-    };
-
-    // Keep closer units, then find as many distinct legal landings as possible.
-    // A previously assigned unit can yield its tile to one with no alternative.
-    static bool seatPassenger(CvUnit& unit,std::vector<DropTile>& landings,std::set<int>& checked)
+    // BNW's rules for bumping a unit to the nearest tile where it may stay
+    // (CvUnit::jumpToNearestValidPlot), limited to tiles outside the landing area.
+    static void pushOut(CvUnit& unit,const CvPlot& marker,int radius,const std::set<int>& zone)
     {
-        for(int pass=0;pass<2;++pass) for(size_t i=0;i<landings.size();++i)
+        CvPlot* best=NULL;
+        int bestValue=-1;
+        for(int i=0;i<GC.getMap().numPlots();++i)
         {
-            DropTile& tile=landings[i];
-            if(tile.reserved || (tile.passenger!=NULL)!=(pass==1) || checked.count((int)i) || !canLand(unit,*tile.plot)) continue;
-            checked.insert((int)i);
-            if(!tile.passenger || seatPassenger(*tile.passenger,landings,checked))
-            {
-                tile.passenger=&unit;
-                return true;
-            }
+            CvPlot* plot=GC.getMap().plotByIndexUnchecked(i);
+            const TeamTypes team=plot->getTeam();
+            if(distanceTo(marker,*plot)<=radius || zone.count(i) || plot->isMountain() ||
+               !plot->isRevealed(unit.getTeam()) || !plot->isValidDomainForLocation(unit) ||
+               (unit.getDomainType()==DOMAIN_SEA && !plot->isWater()) || !unit.canMoveInto(*plot,0) ||
+               plot->getNumFriendlyUnitsOfType(&unit)>=GC.getPLOT_UNIT_LIMIT() ||
+               !unit.canEnterTerritory(team,false,false) ||
+               (!unit.isBarbarian() && team!=NO_TEAM && GET_TEAM(unit.getTeam()).isAtWar(team))) continue;
+            int value=plotDistance(unit.getX(),unit.getY(),plot->getX(),plot->getY())*2;
+            if(plot->getArea()!=unit.plot()->getArea()) value*=3;
+            if(bestValue<0 || value<bestValue) { best=plot; bestValue=value; }
         }
-        return false;
+        if(!best) { unit.kill(false); return; }
+        unit.setXY(best->getX(),best->getY());
+        unit.ClearMissionQueue();
+        unit.SetActivityType(ACTIVITY_AWAKE);
     }
 
     static void deliverAirlift(CvPlayer& p,Owned& c)
     {
-        const int attempt=GC.getGame().getGameTurn()+1;
-        if(c.aux==attempt) return;
-        c.aux=attempt;
         CvPlot* marker=GC.getMap().plotByIndex(c.target);
         const int radius=val(c,"Radius"), limit=val(c,"Units");
-        typedef std::pair<int,int> ByDistance;
-        std::set<ByDistance> plots;
-        for(int dx=-radius;dx<=radius;++dx) for(int dy=-radius;dy<=radius;++dy)
-        {
-            CvPlot* plot=plotXYWithRangeCheck(marker->getX(),marker->getY(),dx,dy,radius);
-            if(plot && !plot->isWater() && plot->isRevealed(p.getTeam()))
-                plots.insert(ByDistance(distanceTo(*marker,*plot),plot->GetPlotIndex()));
-        }
-        std::vector<DropTile> landings;
-        for(std::set<ByDistance>::const_iterator it=plots.begin();it!=plots.end();++it)
-        {
-            DropTile tile={GC.getMap().plotByIndex(it->second),NULL,false};
-            landings.push_back(tile);
-        }
-        std::vector<ByDistance> passengers;
+        std::vector<ByDistance> order;
         int iter;
         for(CvUnit* unit=p.firstUnit(&iter);unit;unit=p.nextUnit(&iter))
         {
             if(!passenger(unit)) continue;
-            // Only pre-Chronoshift warnings have no roster.
-            if(!c.usedTargets.empty() && std::find(c.usedTargets.begin(),c.usedTargets.end(),unit->GetID())==c.usedTargets.end()) continue;
-            const int distance=distanceTo(*marker,*unit->plot());
-            if(distance>radius) passengers.push_back(ByDistance(distance,unit->GetID()));
+            const int id=unit->GetID(), distance=distanceTo(*marker,*unit->plot());
+            // Only pre-Chronoshift warnings have no roster. They send the nearest
+            // military units from outside the area, with pre-rule-9 plans first.
+            if(c.usedTargets.empty() ? unit->IsCombatUnit() && distance>radius :
+               std::find(c.usedTargets.begin(),c.usedTargets.end(),id)!=c.usedTargets.end())
+                order.push_back(ByDistance(c.cityCredits.count(id) ? -1 : distance,id));
         }
-        std::sort(passengers.begin(),passengers.end());
-        std::set<int> booked;
-        // Pre-rule-9 saves may contain explicit unit/plot pairs. Honor legal
-        // pairs first, then fill remaining capacity automatically.
-        for(size_t i=0;i<passengers.size() && (int)booked.size()<limit;++i)
-        {
-            const int id=passengers[i].second;
-            std::map<int,int>::const_iterator old=c.cityCredits.find(id);
-            if(old==c.cityCredits.end()) continue;
-            CvUnit* unit=p.getUnit(id);
-            for(size_t k=0;k<landings.size();++k)
-            {
-                DropTile& tile=landings[k];
-                if(tile.reserved || tile.plot->GetPlotIndex()!=old->second || !canLand(*unit,*tile.plot)) continue;
-                tile.passenger=unit;tile.reserved=true;booked.insert(id);break;
-            }
-        }
-        for(size_t i=0;i<passengers.size() && (int)booked.size()<limit;++i)
-        {
-            const int id=passengers[i].second;
-            if(booked.count(id)) continue;
-            std::set<int> checked;
-            if(seatPassenger(*p.getUnit(id),landings,checked)) booked.insert(id);
-        }
-        if(booked.empty() && DropCooldown(c)>0 && (!passengers.empty() || c.usedTargets.empty())) return;
+        std::sort(order.begin(),order.end());
+        if((int)order.size()>limit) order.resize(limit);
         c.target=-1;
         c.usedTargets.clear();
         c.cityCredits.clear();
-        for(size_t i=0;i<landings.size();++i)
+        if(order.empty()) return;
+        std::vector<CvUnit*> riders;
+        for(size_t i=0;i<order.size();++i) riders.push_back(p.getUnit(order[i].second));
+        const std::vector<CvPlot*> zone=landingZone(p,riders,*marker,radius,riders.size(),false);
+        std::set<int> claimed;
+        for(size_t i=0;i<zone.size();++i) claimed.insert(zone[i]->GetPlotIndex());
+        // A selected unit already in the area keeps its tile. Every other unit leaves.
+        std::set<const CvUnit*> riding(riders.begin(),riders.end());
+        std::vector<bool> stays(riders.size(),false);
+        std::set<int> occupied;
+        for(size_t i=0;i<riders.size();++i)
         {
-            CvUnit* unit=landings[i].passenger;
-            if(!unit) continue;
-            CvPlot* dest=landings[i].plot;
+            const int at=riders[i]->plot()->GetPlotIndex();
+            stays[i]=claimed.count(at)>0;
+            if(stays[i]) occupied.insert(at);
+        }
+        for(size_t i=0;i<zone.size();++i)
+        {
+            std::vector<CvUnit*> others;
+            for(int k=0;k<zone[i]->getNumUnits();++k)
+            {
+                CvUnit* unit=zone[i]->getUnitByIndex(k);
+                if(unit && !riding.count(unit) && !unit->isCargo() && !unit->isDelayedDeath()) others.push_back(unit);
+            }
+            for(size_t k=0;k<others.size();++k) pushOut(*others[k],*marker,radius,claimed);
+        }
+        size_t next=0;
+        for(size_t i=0;i<riders.size();++i)
+        {
+            if(stays[i]) continue;
+            while(next<zone.size() && occupied.count(zone[next]->GetPlotIndex())) ++next;
+            if(next==zone.size()) break;
+            CvUnit* unit=riders[i];
+            CvPlot* dest=zone[next++];
             if(unit->IsAutomated()) unit->SetAutomateType(NO_AUTOMATE);
             else {
                 unit->ClearMissionQueue();
@@ -331,7 +352,11 @@ namespace ChmSpecials
             }
             if(unit->isEmbarked()) unit->disembark(unit->plot());
             unit->setXY(dest->getX(),dest->getY(),false,true,false);
-            unit->setMoves(GC.getMOVE_DENOMINATOR());
+            // As after a paradrop, the landing uses the turn's attack. Civilians stop.
+            if(unit->IsCombatUnit()) {
+                unit->setMoves(unit->maxMoves());
+                unit->setMadeAttack(true);
+            } else unit->setMoves(0);
             ChmEffects::ReportUnit(*unit,Airlift);
         }
     }
@@ -365,10 +390,17 @@ namespace ChmSpecials
                 return (int)c.usedTargets.size()<val(c,"Units") && passenger(p.getUnit(target));
             }
             if(option!=-1 || c.usedTargets.empty() || target<0 || target>=GC.getMap().numPlots()) return false;
+            std::vector<CvUnit*> riders;
             for(size_t i=0;i<c.usedTargets.size();++i)
-                if(!passenger(p.getUnit(c.usedTargets[i]))) return false;
+            {
+                CvUnit* unit=p.getUnit(c.usedTargets[i]);
+                if(!passenger(unit)) return false;
+                riders.push_back(unit);
+            }
             CvPlot* dest=GC.getMap().plotByIndex(target);
-            return !dest->isWater() && dest->isRevealed(p.getTeam());
+            // Each selected unit needs its own landing tile within the radius.
+            return !dest->isWater() && dest->isRevealed(p.getTeam()) &&
+                landingZone(p,riders,*dest,val(c,"Radius"),0,true).size()>=riders.size();
         }
         default: return false;
         }

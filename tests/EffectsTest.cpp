@@ -476,28 +476,38 @@ static void airlift() {
     CvPlayer& p=players[0];
     CvPlayer& other=players[1];
     CvUnit* far=p.initUnit(1000,0,0,0,0,true);
+    CvUnit* logistics=p.initUnit(1000,2,0,0,0,true);
     CvUnit* embarked=p.initUnit(1000,4,0,0,0,true);
     CvUnit* near=p.initUnit(1000,7,0,0,0,true);
-    CvUnit* tied=p.initUnit(1000,13,0,0,0,true);
-    CvUnit* inCircle=p.initUnit(1000,12,0,0,0,true);
     CvUnit* civilian=p.initUnit(2000,14,0,0,0,true);
-    civilian->combat=false;
+    CvUnit* trader=p.initUnit(2000,15,0,0,0,true);
+    CvUnit* bystander=p.initUnit(1000,12,0,0,0,true);
+    CvUnit* worker=p.initUnit(2000,11,0,0,0,true);
+    CvUnit* neighbour=other.initUnit(1000,9,0,0,0,true);
+    civilian->combat=trader->combat=worker->combat=false;
+    trader->info.trade=true;
+    logistics->m_iNumAttacks=2;
     embarked->setEmbarked(true);
     embarked->plot()->water=true;
     embarked->plot()->trackUnitSight=true;
     embarked->plot()->changeAdjacentSight(0,embarked->visibilityRange(),true,-1,-1);
-    near->ordered=tied->ordered=embarked->ordered=true;
+    near->ordered=civilian->ordered=embarked->ordered=true;
     near->automated=true;
     pick(p,88,1);
     GC.game.turn=50;
-    assert(!Use(p,88,10,-1) && !Use(p,88,civilian->id,0));
+    // Civilians may be selected. Trade units follow their routes.
+    assert(!Use(p,88,10,-1) && !Use(p,88,trader->id,0));
     assert(Use(p,88,near->id,0) && Use(p,88,near->id,0)); // toggle off
-    for(CvUnit* u : {near,tied,embarked,far}) assert(Use(p,88,u->id,0));
+    for(CvUnit* u : {near,civilian,embarked,logistics,far}) assert(Use(p,88,u->id,0));
     reload();
-    assert(ChmSpecials::Detail(0,88,2)==4 && !Use(p,88,inCircle->id,0));
+    assert(ChmSpecials::Detail(0,88,2)==5 && !Use(p,88,bystander->id,0));
     GC.map.plots[10].revealed=false;
     assert(!Use(p,88,10,-1) && !Use(p,88,-1,-1));
     GC.map.plots[10].revealed=true;
+    // The 5 land tiles of this area exactly fit the 5 units: a mountain leaves one behind.
+    GC.map.plots[8].mountain=true;
+    assert(!Use(p,88,10,-1));
+    GC.map.plots[8].mountain=false;
     assert(Use(p,88,10,-1) && !Use(p,88,9,-1));
     assert(ChmSpecials::Detail(0,88,0)==10 && ChmSpecials::Detail(0,88,1)==52);
     assert(!Use(p,88,near->id,10) && !Use(p,88,-1,-3));
@@ -508,83 +518,147 @@ static void airlift() {
     OnTurnStart(p);OnTurnStart(other);
     assert(near->loc->index==7);
     ++GC.game.turn;
+    reportedUnits.clear();
     OnTurnStart(p);
-    assert(near->loc->index==10 && tied->loc->index==9 && embarked->loc->index==11);
-    assert(far->loc->index==8 && inCircle->loc->index==12 && civilian->loc->index==14);
-    assert(!embarked->isEmbarked() && near->moves==60 && tied->moves==60 && embarked->moves==60);
-    assert(!near->ordered && !tied->ordered && !embarked->ordered);
-    assert(!near->automated && near->awake && tied->awake);
+    // Nearest units take the nearest tiles.
+    assert(near->loc->index==10 && civilian->loc->index==9 && embarked->loc->index==11);
+    assert(logistics->loc->index==8 && far->loc->index==12);
+    // Every other unit leaves the area for the nearest tile where it may stand,
+    // here beside a unit of the other kind.
+    assert(neighbour->loc->index==6 && worker->loc->index==13 && bystander->loc->index==13);
+    assert(trader->loc->index==15 && !neighbour->isDelayedDeath());
+    // Military units keep their full Movement, but landing uses their attack. A
+    // second attack from Blitz or Logistics remains. Civilians stop.
+    for(CvUnit* u : {near,embarked,logistics,far}) assert(u->moves==u->maxMoves() && u->moves==120);
+    assert(civilian->moves==0);
+    assert(near->isOutOfAttacks() && far->isOutOfAttacks() && embarked->isOutOfAttacks() && !logistics->isOutOfAttacks());
+    assert(!embarked->isEmbarked() && !near->ordered && !civilian->ordered && !embarked->ordered);
+    assert(!near->automated && near->awake && embarked->awake);
     assert(GC.map.plots[4].sightAtRadius[0]==0 && GC.map.plots[4].sightAtRadius[2]==0);
     assert(!Remaining(p,88) && ChmSpecials::Detail(0,88,0)==-1 && ChmSpecials::Detail(0,88,3)==13);
+    std::set<int> reported;
+    for(size_t i=0;i<reportedUnits.size();++i) if(reportedUnits[i].first==88) reported.insert(reportedUnits[i].second);
+    assert(reportedUnits.size()==5 && reported==std::set<int>({near->id,civilian->id,embarked->id,logistics->id,far->id}));
     reload();++GC.game.turn;OnTurnStart(p);
-    assert(far->loc->index==8 && !Use(p,88,15,-1));
+    assert(far->loc->index==12 && !Use(p,88,15,-1));
 
     GC.game.turn=64;
     assert(!Use(p,88,near->id,0));
     GC.game.turn=65;
     assert(Remaining(p,88)==1 && Use(p,88,near->id,0) && Use(p,88,18,-1));
 
-    // Loaded pre-rule-9 plans keep their still-legal pairs ahead of nearby
-    // units. A blocked former pair can be filled automatically.
+    // The mark needs a landing tile within 2 tiles for each selected unit.
+    // Mountains, water, cities, impassable and unexplored tiles do not count,
+    // nor do tiles a selected unit may not enter.
+    reset();pick(p,88,2);
+    CvUnit* first=p.initUnit(1000,1,0,0,0,true);
+    CvUnit* second=p.initUnit(1000,2,0,0,0,true);
+    CvUnit* settler=p.initUnit(2000,3,0,0,0,true);
+    settler->combat=false;
+    for(CvUnit* u : {first,second,settler}) assert(Use(p,88,u->id,0));
+    GC.map.plots[8].mountain=true;
+    GC.map.plots[9].water=true;
+    CvCity& city=found(other,1,11);
+    assert(!CanUse(p,88,10,-1));
+    assert(Use(p,88,settler->id,0) && CanUse(p,88,10,-1));
+    GC.map.plots[12].blocked=true;
+    assert(!CanUse(p,88,10,-1));
+    GC.map.plots[12].blocked=false;
+    GC.map.plots[12].revealed=false;
+    assert(!CanUse(p,88,10,-1));
+    GC.map.plots[12].revealed=true;
+    first->forbiddenTerrain.insert(12);
+    assert(!CanUse(p,88,10,-1));
+    first->forbiddenTerrain.clear();
+    GC.map.plots[12].owner=1;
+    assert(!CanUse(p,88,10,-1));
+    teams[1].openBorders.insert(0);
+    assert(CanUse(p,88,10,-1));
+    teams[1].openBorders.clear();
+    // A mark is judged on the borders and cities its owner has seen, so it gives
+    // nothing hidden by fog away. Units that cannot land there take the nearest land beyond.
+    GC.map.plots[12].seenOwner=-1;
+    assert(CanUse(p,88,10,-1) && Use(p,88,settler->id,0) && !CanUse(p,88,10,-1));
+    city.seen=false;
+    GC.map.plots[11].seenOwner=-1;
+    assert(Use(p,88,10,-1));
+    GC.game.turn+=2;OnTurnStart(p);
+    assert(settler->loc->index==10 && second->loc->index==7 && first->loc->index==13 && settler->moves==0);
+    assert(teams[0].wars.empty() && teams[1].wars.empty());
+
+    // If the area shrinks during the warning, the units still land, on the
+    // nearest land beyond it. Units there make room too.
+    reset();pick(p,88,2);
+    std::vector<CvUnit*> riders;
+    for(int x=0;x<5;++x) riders.push_back(p.initUnit(1000,x,0,0,0,true));
+    CvUnit* guard=other.initUnit(1000,13,0,0,0,true);
+    for(CvUnit* u : riders) assert(Use(p,88,u->id,0));
+    assert(Use(p,88,10,-1));
+    found(other,1,11);
+    GC.map.plots[12].owner=1;
+    reload();GC.game.turn+=2;OnTurnStart(p);
+    assert(riders[4]->loc->index==10 && riders[3]->loc->index==9 && riders[2]->loc->index==8);
+    assert(riders[1]->loc->index==7 && riders[0]->loc->index==13 && guard->loc->index==14);
+    assert(!Remaining(p,88) && teams[0].wars.empty() && teams[1].wars.empty());
+
+    // A selected unit already in the area keeps its tile, Movement and attack.
+    reset();pick(p,88,2);
+    CvUnit* inside=p.initUnit(1000,11,0,0,0,true);
+    CvUnit* outside=p.initUnit(1000,0,0,0,0,true);
+    inside->moves=30;
+    assert(Use(p,88,inside->id,0) && Use(p,88,outside->id,0) && Use(p,88,10,-1));
+    reportedUnits.clear();GC.game.turn+=2;OnTurnStart(p);
+    assert(inside->loc->index==11 && inside->moves==30 && !inside->isOutOfAttacks());
+    assert(outside->loc->index==10 && reportedUnits.size()==1 && reportedUnits[0].second==outside->id);
+
+    // A unit pushed from the area with nowhere to stand is lost, as in BNW.
+    reset();pick(p,88,2);
+    CvUnit* lone=p.initUnit(1000,20,0,0,0,true);
+    CvUnit* stranded=other.initUnit(1000,10,0,0,0,true);
+    lone->setEmbarked(true);
+    for(int x=0;x<30;++x) if(x<8 || x>12) GC.map.plots[x].water=true;
+    assert(Use(p,88,lone->id,0) && Use(p,88,10,-1));
+    GC.game.turn+=2;OnTurnStart(p);
+    assert(lone->loc->index==10 && !lone->isEmbarked() && stranded->isDelayedDeath());
+
+    // Pre-Chronoshift warnings without a roster send the nearest military units
+    // from outside the area, with pre-rule-9 plans first.
     reset();
     pick(p,88,0);
     near=p.initUnit(1000,7,0,0,0,true);
-    tied=p.initUnit(1000,13,0,0,0,true);
+    CvUnit* tied=p.initUnit(1000,13,0,0,0,true);
     far=p.initUnit(1000,0,0,0,0,true);
+    settler=p.initUnit(2000,6,0,0,0,true);
+    settler->combat=false;
     Owned* saved=GC.game.effects.Find(0,88);
     saved->target=10;saved->lastTurn=GC.game.turn+2;
     saved->cityCredits[far->id]=11;
     saved->cityCredits[tied->id]=9;
-    other.initUnit(1000,9,0,0,0,true);
+    CvUnit* blocker=other.initUnit(1000,9,0,0,0,true);
     reload();GC.game.turn+=2;OnTurnStart(p);
-    assert(far->loc->index==11 && near->loc->index==10 && tied->loc->index==8);
+    assert(tied->loc->index==10 && far->loc->index==9 && near->loc->index==11);
+    assert(settler->loc->index==6 && blocker->loc->index==5);
     assert(!Remaining(p,88) && ChmSpecials::Detail(0,88,2)==0);
 
-    // Blocked tiles keep a pending drop. At the next owner turn
-    // check actual borders even for explored tiles hidden behind fog.
+    // Landing in enemy territory pushes its defenders away. No one is left behind.
     reset();pick(p,88,2);
-    assert(!Use(p,88,10,-1));
-    GC.game.turn+=2;OnTurnStart(p);
-    assert(Remaining(p,88)==1);
-    CvUnit* first=p.initUnit(1000,7,0,0,0,true);
-    CvUnit* restricted=p.initUnit(1000,13,0,0,0,true);
-    assert(Use(p,88,first->id,0) && Use(p,88,restricted->id,0) && Use(p,88,10,-1));
-    ++GC.game.turn;
-    OnTurnStart(p);
-    assert(first->loc->index==7);
-    GC.map.plots[8].water=true;
-    GC.map.plots[9].blocked=true;
-    GC.map.plots[10].owner=1;
-    GC.map.plots[11].revealed=false;
-    found(other,1,12);
-    ++GC.game.turn;OnTurnStart(p);
-    assert(first->loc->index==7 && Remaining(p,88)==1);
-    reload();
-    teams[1].openBorders.insert(0);
-    GC.map.plots[11].revealed=true;
-    restricted->forbiddenTerrain.insert(11);
-    ++GC.game.turn;OnTurnStart(p);
-    assert(first->loc->index==11 && restricted->loc->index==10 && !Remaining(p,88));
-    // The closer unit yielded its first-choice tile to a unit that could
-    // land nowhere else. No foreign city was entered or war declared.
-    assert(teams[0].wars.empty() && teams[1].wars.empty());
-
-    reset();pick(p,88,2);
-    for(int x=1;x<=5;++x) p.initUnit(1000,x,0,0,0,true);
+    for(int x=1;x<=6;++x) p.initUnit(1000,x,0,0,0,true);
     for(int x=8;x<=12;++x) GC.map.plots[x].owner=1;
     teams[0].wars.insert(1);teams[1].wars.insert(0);
-    for(int id=1;id<=4;++id) assert(Use(p,88,id,0));
-    assert(Use(p,88,10,-1));reportedUnits.clear();GC.game.turn+=2;OnTurnStart(p);
+    CvUnit* defender=other.initUnit(1000,10,0,0,0,true);
+    for(int id=1;id<=5;++id) assert(Use(p,88,id,0));
+    assert(!Use(p,88,6,0) && Use(p,88,10,-1));
+    reportedUnits.clear();GC.game.turn+=2;OnTurnStart(p);
     // Each unit that lands is reported to its owner's panel.
-    std::set<int> reported;
+    reported.clear();
     for(size_t i=0;i<reportedUnits.size();++i) if(reportedUnits[i].first==88) reported.insert(reportedUnits[i].second);
-    assert(reportedUnits.size()==4 && reported==std::set<int>({1,2,3,4}));
+    assert(reportedUnits.size()==5 && reported==std::set<int>({1,2,3,4,5}));
     std::set<int> arrived;
-    for(int id=1;id<=4;++id) {
+    for(int id=1;id<=5;++id) {
         const CvUnit* u=p.getUnit(id);
-        assert(u->moves==60 && u->getX()>=8 && u->getX()<=12 && arrived.insert(u->getX()).second);
+        assert(u->moves==120 && u->getX()>=8 && u->getX()<=12 && arrived.insert(u->getX()).second);
     }
-    assert(arrived.size()==4 && p.getUnit(5)->getX()==5 && !Remaining(p,88)); // The closest unit was not selected.
+    assert(p.getUnit(6)->getX()==6 && defender->loc->index==7 && !Remaining(p,88)); // The closest unit was not selected.
 }
 static void borrowedUniques() {
     reset();

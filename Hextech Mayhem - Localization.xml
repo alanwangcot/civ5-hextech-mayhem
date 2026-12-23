@@ -1439,16 +1439,16 @@
       <Text>Chronoshift</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_EARLY">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_MID">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_LATE">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P29_NAME">
       <Text>The River Must Flow</Text>
@@ -2438,13 +2438,13 @@
       <Text>Turn 110 only. See Uranium on explored tiles and connect your deposits early. Complete the Manhattan Project at full cost, then build Atomic Bombs for 1 Uranium each; they can’t be bought with Gold. You may build only 1 before Nuclear Fission. Bombs cost 10% less Production in the Industrial Era, 15% in the Modern Era and 20% from the Atomic Era on. All players are told your Manhattan Project and bomb progress. World Congress bans still apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_EARLY">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_MID">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_LATE">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P29_DETAIL_EARLY">
       <Text>Riverside land tiles in your territory yield +1 Gold. They also yield +1 Production when worked by a riverside city with a Water Mill. Gain 30 Gold immediately.</Text>
@@ -3951,16 +3951,16 @@
       <Text>Chronoshift</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_EARLY">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_MID">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_LATE">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P29_NAME">
       <Text>The River Must Flow</Text>
@@ -4950,13 +4950,13 @@
       <Text>Turn 110 only. See Uranium on explored tiles and connect your deposits early. Complete the Manhattan Project at full cost, then build Atomic Bombs for 1 Uranium each; they can’t be bought with Gold. You may build only 1 before Nuclear Fission. Bombs cost 10% less Production in the Industrial Era, 15% in the Modern Era and 20% from the Atomic Era on. All players are told your Manhattan Project and bomb progress. World Congress bans still apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_EARLY">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_MID">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_LATE">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P29_DETAIL_EARLY">
       <Text>Riverside land tiles in your territory yield +1 Gold. They also yield +1 Production when worked by a riverside city with a Water Mill. Gain 30 Gold immediately.</Text>
@@ -6463,16 +6463,16 @@
       <Text>Chronoshift</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_EARLY">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_MID">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_LATE">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P29_NAME">
       <Text>The River Must Flow</Text>
@@ -7462,13 +7462,13 @@
       <Text>Turn 110 only. See Uranium on explored tiles and connect your deposits early. Complete the Manhattan Project at full cost, then build Atomic Bombs for 1 Uranium each; they can’t be bought with Gold. You may build only 1 before Nuclear Fission. Bombs cost 10% less Production in the Industrial Era, 15% in the Modern Era and 20% from the Atomic Era on. All players are told your Manhattan Project and bomb progress. World Congress bans still apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_EARLY">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_MID">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_LATE">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P29_DETAIL_EARLY">
       <Text>Riverside land tiles in your territory yield +1 Gold. They also yield +1 Production when worked by a riverside city with a Water Mill. Gain 30 Gold immediately.</Text>
@@ -8975,16 +8975,16 @@
       <Text>Chronoshift</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_EARLY">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_MID">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_LATE">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P29_NAME">
       <Text>The River Must Flow</Text>
@@ -9974,13 +9974,13 @@
       <Text>Turn 110 only. See Uranium on explored tiles and connect your deposits early. Complete the Manhattan Project at full cost, then build Atomic Bombs for 1 Uranium each; they can’t be bought with Gold. You may build only 1 before Nuclear Fission. Bombs cost 10% less Production in the Industrial Era, 15% in the Modern Era and 20% from the Atomic Era on. All players are told your Manhattan Project and bomb progress. World Congress bans still apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_EARLY">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_MID">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_LATE">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P29_DETAIL_EARLY">
       <Text>Riverside land tiles in your territory yield +1 Gold. They also yield +1 Production when worked by a riverside city with a Water Mill. Gain 30 Gold immediately.</Text>
@@ -11487,16 +11487,16 @@
       <Text>Chronoshift</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_EARLY">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_MID">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_LATE">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P29_NAME">
       <Text>The River Must Flow</Text>
@@ -12486,13 +12486,13 @@
       <Text>Turn 110 only. See Uranium on explored tiles and connect your deposits early. Complete the Manhattan Project at full cost, then build Atomic Bombs for 1 Uranium each; they can’t be bought with Gold. You may build only 1 before Nuclear Fission. Bombs cost 10% less Production in the Industrial Era, 15% in the Modern Era and 20% from the Atomic Era on. All players are told your Manhattan Project and bomb progress. World Congress bans still apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_EARLY">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_MID">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_LATE">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P29_DETAIL_EARLY">
       <Text>Riverside land tiles in your territory yield +1 Gold. They also yield +1 Production when worked by a riverside city with a Water Mill. Gain 30 Gold immediately.</Text>
@@ -13999,16 +13999,16 @@
       <Text>Chronoshift</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_EARLY">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_MID">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_LATE">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P29_NAME">
       <Text>The River Must Flow</Text>
@@ -14998,13 +14998,13 @@
       <Text>Turn 110 only. See Uranium on explored tiles and connect your deposits early. Complete the Manhattan Project at full cost, then build Atomic Bombs for 1 Uranium each; they can’t be bought with Gold. You may build only 1 before Nuclear Fission. Bombs cost 10% less Production in the Industrial Era, 15% in the Modern Era and 20% from the Atomic Era on. All players are told your Manhattan Project and bomb progress. World Congress bans still apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_EARLY">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_MID">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_LATE">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P29_DETAIL_EARLY">
       <Text>Riverside land tiles in your territory yield +1 Gold. They also yield +1 Production when worked by a riverside city with a Water Mill. Gain 30 Gold immediately.</Text>
@@ -16511,16 +16511,16 @@
       <Text>Chronoshift</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_EARLY">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_MID">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_LATE">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P29_NAME">
       <Text>The River Must Flow</Text>
@@ -17510,13 +17510,13 @@
       <Text>Turn 110 only. See Uranium on explored tiles and connect your deposits early. Complete the Manhattan Project at full cost, then build Atomic Bombs for 1 Uranium each; they can’t be bought with Gold. You may build only 1 before Nuclear Fission. Bombs cost 10% less Production in the Industrial Era, 15% in the Modern Era and 20% from the Atomic Era on. All players are told your Manhattan Project and bomb progress. World Congress bans still apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_EARLY">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_MID">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_LATE">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P29_DETAIL_EARLY">
       <Text>Riverside land tiles in your territory yield +1 Gold. They also yield +1 Production when worked by a riverside city with a Water Mill. Gain 30 Gold immediately.</Text>
@@ -19023,16 +19023,16 @@
       <Text>Chronoshift</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_EARLY">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_MID">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_LATE">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P29_NAME">
       <Text>The River Must Flow</Text>
@@ -20022,13 +20022,13 @@
       <Text>Turn 110 only. See Uranium on explored tiles and connect your deposits early. Complete the Manhattan Project at full cost, then build Atomic Bombs for 1 Uranium each; they can’t be bought with Gold. You may build only 1 before Nuclear Fission. Bombs cost 10% less Production in the Industrial Era, 15% in the Modern Era and 20% from the Atomic Era on. All players are told your Manhattan Project and bomb progress. World Congress bans still apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_EARLY">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_MID">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_LATE">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P29_DETAIL_EARLY">
       <Text>Riverside land tiles in your territory yield +1 Gold. They also yield +1 Production when worked by a riverside city with a Water Mill. Gain 30 Gold immediately.</Text>
@@ -21535,16 +21535,16 @@
       <Text>Chronoshift</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_EARLY">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_MID">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_LATE">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P29_NAME">
       <Text>The River Must Flow</Text>
@@ -22534,13 +22534,13 @@
       <Text>Turn 110 only. See Uranium on explored tiles and connect your deposits early. Complete the Manhattan Project at full cost, then build Atomic Bombs for 1 Uranium each; they can’t be bought with Gold. You may build only 1 before Nuclear Fission. Bombs cost 10% less Production in the Industrial Era, 15% in the Modern Era and 20% from the Atomic Era on. All players are told your Manhattan Project and bomb progress. World Congress bans still apply.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_EARLY">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_MID">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_LATE">
-      <Text>Select up to 4 land military units and mark explored land. Everyone sees the mark. After 2 turns the selected units drop within 2 tiles with 1 Movement left. Reusable 15 turns after marking.</Text>
+      <Text>Select up to 5 land units, civilians included, and mark explored land. Everyone sees the mark. It needs a land tile for each selected unit within 2 tiles, not counting mountains or cities. After 2 turns they land there, pushing other units out of the area. Military units keep their full Movement but cannot attack that turn without Blitz or Logistics. Civilians arrive with no Movement. Reusable 15 turns after marking.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P29_DETAIL_EARLY">
       <Text>Riverside land tiles in your territory yield +1 Gold. They also yield +1 Production when worked by a riverside city with a Water Mill. Gain 30 Gold immediately.</Text>
@@ -24047,16 +24047,16 @@
       <Text>超时空传送</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP">
-      <Text>選擇最多 4 支陸軍，標記一格已探索的陸地，所有玩家皆可見。2 回合後所選部隊傳送至標記 2 格內，抵達時剩餘 1 移動力。標記後 15 回合可再次使用。</Text>
+      <Text>選擇最多 5 支陸上單位（含平民單位），再標記一格已探索的陸地，所有玩家皆可見。標記 2 格內須有足以容納每支所選單位的陸地，山脈與城市不計。2 回合後所選單位傳送至此，並將範圍內的其他單位推開。軍事單位保留全部移動力，但除非擁有「閃電戰」或「後勤補給」晉升，當回合無法攻擊。平民單位抵達時沒有移動力。標記後 15 回合可再次使用。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_EARLY">
-      <Text>選擇最多 4 支陸軍，標記一格已探索的陸地，所有玩家皆可見。2 回合後所選部隊傳送至標記 2 格內，抵達時剩餘 1 移動力。標記後 15 回合可再次使用。</Text>
+      <Text>選擇最多 5 支陸上單位（含平民單位），再標記一格已探索的陸地，所有玩家皆可見。標記 2 格內須有足以容納每支所選單位的陸地，山脈與城市不計。2 回合後所選單位傳送至此，並將範圍內的其他單位推開。軍事單位保留全部移動力，但除非擁有「閃電戰」或「後勤補給」晉升，當回合無法攻擊。平民單位抵達時沒有移動力。標記後 15 回合可再次使用。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_MID">
-      <Text>選擇最多 4 支陸軍，標記一格已探索的陸地，所有玩家皆可見。2 回合後所選部隊傳送至標記 2 格內，抵達時剩餘 1 移動力。標記後 15 回合可再次使用。</Text>
+      <Text>選擇最多 5 支陸上單位（含平民單位），再標記一格已探索的陸地，所有玩家皆可見。標記 2 格內須有足以容納每支所選單位的陸地，山脈與城市不計。2 回合後所選單位傳送至此，並將範圍內的其他單位推開。軍事單位保留全部移動力，但除非擁有「閃電戰」或「後勤補給」晉升，當回合無法攻擊。平民單位抵達時沒有移動力。標記後 15 回合可再次使用。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_HELP_LATE">
-      <Text>選擇最多 4 支陸軍，標記一格已探索的陸地，所有玩家皆可見。2 回合後所選部隊傳送至標記 2 格內，抵達時剩餘 1 移動力。標記後 15 回合可再次使用。</Text>
+      <Text>選擇最多 5 支陸上單位（含平民單位），再標記一格已探索的陸地，所有玩家皆可見。標記 2 格內須有足以容納每支所選單位的陸地，山脈與城市不計。2 回合後所選單位傳送至此，並將範圍內的其他單位推開。軍事單位保留全部移動力，但除非擁有「閃電戰」或「後勤補給」晉升，當回合無法攻擊。平民單位抵達時沒有移動力。標記後 15 回合可再次使用。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P29_NAME">
       <Text>財通四海</Text>
@@ -25046,13 +25046,13 @@
       <Text>僅限第 110 回合。提前看見已探索地塊的鈾礦，並可開發己方鈾礦。全額完成曼哈頓計畫後，可用 1 鈾生產一枚原子彈，不能以金幣購買；研發核裂變前限造 1 枚。原子彈的生產折扣：工業時代 10%、現代 15%、原子能時代起 20%。曼哈頓計畫與原子彈的生產進度向全場播報。世界議會的禁令仍然有效。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_EARLY">
-      <Text>選擇最多 4 支陸軍，標記一格已探索的陸地，所有玩家皆可見。2 回合後所選部隊傳送至標記 2 格內，抵達時剩餘 1 移動力。標記後 15 回合可再次使用。</Text>
+      <Text>選擇最多 5 支陸上單位（含平民單位），再標記一格已探索的陸地，所有玩家皆可見。標記 2 格內須有足以容納每支所選單位的陸地，山脈與城市不計。2 回合後所選單位傳送至此，並將範圍內的其他單位推開。軍事單位保留全部移動力，但除非擁有「閃電戰」或「後勤補給」晉升，當回合無法攻擊。平民單位抵達時沒有移動力。標記後 15 回合可再次使用。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_MID">
-      <Text>選擇最多 4 支陸軍，標記一格已探索的陸地，所有玩家皆可見。2 回合後所選部隊傳送至標記 2 格內，抵達時剩餘 1 移動力。標記後 15 回合可再次使用。</Text>
+      <Text>選擇最多 5 支陸上單位（含平民單位），再標記一格已探索的陸地，所有玩家皆可見。標記 2 格內須有足以容納每支所選單位的陸地，山脈與城市不計。2 回合後所選單位傳送至此，並將範圍內的其他單位推開。軍事單位保留全部移動力，但除非擁有「閃電戰」或「後勤補給」晉升，當回合無法攻擊。平民單位抵達時沒有移動力。標記後 15 回合可再次使用。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P28_DETAIL_LATE">
-      <Text>選擇最多 4 支陸軍，標記一格已探索的陸地，所有玩家皆可見。2 回合後所選部隊傳送至標記 2 格內，抵達時剩餘 1 移動力。標記後 15 回合可再次使用。</Text>
+      <Text>選擇最多 5 支陸上單位（含平民單位），再標記一格已探索的陸地，所有玩家皆可見。標記 2 格內須有足以容納每支所選單位的陸地，山脈與城市不計。2 回合後所選單位傳送至此，並將範圍內的其他單位推開。軍事單位保留全部移動力，但除非擁有「閃電戰」或「後勤補給」晉升，當回合無法攻擊。平民單位抵達時沒有移動力。標記後 15 回合可再次使用。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P29_DETAIL_EARLY">
       <Text>境內沿河陸地地塊 +1 金幣。建有水磨坊的沿河城市在這些地塊上額外獲得 +1 生產力。立即獲得 30 金幣。</Text>

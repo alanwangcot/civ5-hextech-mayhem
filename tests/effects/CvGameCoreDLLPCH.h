@@ -43,7 +43,7 @@ enum {
     YIELD_FAITH,
     ORDER_CONSTRUCT, ORDER_TRAIN
 };
-enum { NO_IMPROVEMENT = -1, NO_TECH = -1, NO_PLAYER = -1, NO_INVISIBLE = -1, NUM_DIRECTION_TYPES = 2 };
+enum { NO_IMPROVEMENT = -1, NO_TECH = -1, NO_PLAYER = -1, NO_TEAM = -1, NO_INVISIBLE = -1, NUM_DIRECTION_TYPES = 2 };
 typedef int DirectionTypes;
 typedef int ResourceTypes, UnitClassTypes, BuildingClassTypes;
 typedef int YieldTypes;
@@ -153,6 +153,7 @@ struct CvPlot {
     int cityRadius = 0, landmass = 0;
     int getCityRadiusCount() const {return cityRadius;}
     int getLandmass() const {return landmass;}
+    int getArea() const {return landmass;}
     bool isOwned() const {return owner!=NO_PLAYER;}
     bool isCoastalLand(int=-1) const {return coastal && !water;}
     bool isFreshWater() const {return lake || river;}
@@ -169,6 +170,9 @@ struct CvPlot {
     bool isMountain() const { return mountain; }
     bool IsNaturalWonder() const {return false;}
     bool isRevealed(int) const { return revealed; }
+    // Last owner this player saw; -2 when it saw the current one.
+    int seenOwner = -2;
+    int getRevealedTeam(int) const { return seenOwner == -2 ? owner : seenOwner; }
     bool isCity() const { return city != nullptr; }
     CvCity *getPlotCity() const { return city; }
     int getFeatureType() const { return feature; }
@@ -176,13 +180,13 @@ struct CvPlot {
     int getNumUnits() const { return int(units.size()); }
     CvUnit *getUnitByIndex(int i) const { return units.at(i); }
     int getNumFriendlyUnitsOfType(CvUnit *unit) const;
+    bool isValidDomainForLocation(const CvUnit &unit) const;
     int GetPlotIndex() const { return index; }
     int GetCityPurchaseID() const { return purchase; }
     bool isAdjacentPlayer(int p) const;
     void setRevealed(int, bool v) { revealed = v; }
 #if __has_include("StagedPlotHooks.inc")
     short m_aiYield[NUM_YIELD_TYPES] = {};
-    int getArea() const {return landmass;}
     bool IsActualEnemyUnit(int player) const;
     bool hasYield() const {for(int n:m_aiYield) if(n>0) return true;return false;}
     int symbols = 0;
@@ -241,6 +245,8 @@ struct CvCity {
     int getBaseYieldRate(int yield) const {auto it=workedYields.find(yield);return it==workedYields.end()?0:it->second;}
     void ChangeBaseYieldRateFromTerrain(int y, int n) { workedYields[y] += n; }
     bool constructible = true;
+    bool seen = true;
+    bool isRevealed(int, bool) const { return seen; }
     int process = -1, m_aiProductionToYieldModifier[NUM_YIELD_TYPES] = {};
     int overflowProd = 0, rate = 300, completed = 0;
     void popOrder(int i, bool finish, bool) {
@@ -443,6 +449,11 @@ struct CvUnit {
                 return false;
         return true;
     }
+    // Terrain alone: occupants and borders are separate checks in BNW.
+    bool canEnterTerrain(const CvPlot &p, int flags) const {
+        return !p.blocked && !p.mountain && !forbiddenTerrain.count(p.index) &&
+            (!p.water || (flags & MOVEFLAG_PRETEND_CORRECT_EMBARK_STATE));
+    }
     CvPlot *plot() const { return loc; }
     void setXY(int x, int, bool = false, bool = false, bool = false);
     void finishMoves() { moves = 0; }
@@ -454,6 +465,14 @@ struct CvUnit {
     const UnitInfo &getUnitInfo() const { return info; }
     UnitReligion *GetReligionData() { return &religion; }
 };
+inline bool CvPlot::isValidDomainForLocation(const CvUnit &unit) const {
+    return unit.getDomainType()==DOMAIN_SEA ? water || isCity() : !water || unit.isEmbarked();
+}
+#if !__has_include("StagedUnitHooks.inc")
+// BNW's attack count. --sdk runs stage the actual methods.
+inline void CvUnit::setMadeAttack(bool v) { m_iAttacksMade=v ? m_iAttacksMade+1 : 0; }
+inline bool CvUnit::isOutOfAttacks() const { return !isBlitz() && m_iAttacksMade>=m_iNumAttacks; }
+#endif
 inline int CvPlot::getNumFriendlyUnitsOfType(CvUnit *unit) const {
     int n = 0;
     for (auto u : units)

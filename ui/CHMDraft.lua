@@ -1669,6 +1669,11 @@ ContextPtr:SetInputHandler(function(msg,key)
             if Game.ChmCanUse(mapCard,t,o) then
                 setMapHint(ui("SENDING"))
                 use(mapCard,t,o,ui("PLOT",tile:GetX(),tile:GetY()))
+            elseif mapCard==88 then
+                -- Every selected unit needs a tile, so the player picks again rather than leave any behind.
+                local message=CHMActions.InvalidDrop()
+                Events.GameplayAlertMessage(message)
+                setMapHint(message)
             else
                 setMapHint(CHMActions.InvalidTile().."  "..CHMActions.MapHint(mapCard))
             end
