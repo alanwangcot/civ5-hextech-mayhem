@@ -1084,7 +1084,8 @@ do
         ["0.1.0-alpha64"]="Beta 1.0.5 (0.1.0-alpha64)",
         ["0.1.0-alpha65"]="Beta 1.0.6 (0.1.0-alpha65)",
         ["0.1.0-alpha66"]="Beta 1.0.7 (0.1.0-alpha66)",
-        ["0.1.0-build41-dev"]="0.1.0-build41-dev"
+        ["0.1.0-alpha67"]="Beta 1.0.8 (0.1.0-alpha67)",
+        ["0.1.0-build42-dev"]="0.1.0-build42-dev"
     }) do
         Game.ChmGetBuildID=function() return build end
         Controls.OwnedTab.click()
