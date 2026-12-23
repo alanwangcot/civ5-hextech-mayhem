@@ -147,7 +147,12 @@ def make_package(args):
         wonder = b'<LuaContext FileName="Assets/UI/InGame/Popups/WonderPopup" ID="WonderPopup" Hidden="True"/>'
         if original.count(b"</Context>") != 1 or original.count(wonder) != 1:
             raise ValueError(f"Unrecognized BNW context XML at {origin}")
+        # Supply the extra tech icon before the tree and chooser load.
+        unlock = (b'<Instance Name="CHMTechUnlock"><Button ID="B6" Anchor="L,C" '
+                  b'Size="45,45" NoStateChange="1" Hidden="1"/></Instance>')
         original = original.replace(wonder, b"")
+        first_context = original.index(b"<LuaContext ")
+        original = original[:first_context] + unlock + b"\n" + original[first_context:]
         child = b'<LuaContext FileName="Assets/DLC/HextechMayhem/UI/CHMDraft" ID="CHMDraft"/>'
         (dest / "UI/InGame.xml").write_bytes(original.replace(b"</Context>", child + b"\n</Context>"))
         shutil.copyfile(origin.with_name("InfoTooltipInclude.lua"), dest / "UI/CHMStockInfoTooltip.lua")

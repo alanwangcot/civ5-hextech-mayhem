@@ -61,14 +61,18 @@ local function check(tech, ...)
     return result
 end
 check("WRITING")
-check("MACHINERY")
-check("MILITARY_SCIENCE")
-check("REPLACEABLE_PARTS")
+assert(not check("MACHINERY","P153"):find("P56"))
+assert(not check("COMPASS","P143"):find("G69"))
+check("SCIENTIFIC_THEORY","P143")
+check("THEOLOGY","S123","P148")
+check("MILITARY_SCIENCE","G156","P152")
+check("RADAR","G156")
+check("REPLACEABLE_PARTS","P152")
 owned[752] = true
 check("MILITARY_SCIENCE", "P152", "+35%")
 check("REPLACEABLE_PARTS", "P152", "+60%")
 owned[752] = nil
-check("MILITARY_SCIENCE")
+check("MILITARY_SCIENCE","G156","P152")
 setmetatable(owned, {__index = function() return true end})
 check("WRITING", "P10")
 check("THEOLOGY", "S123", "P148")

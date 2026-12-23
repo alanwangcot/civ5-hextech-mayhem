@@ -15,10 +15,14 @@ local function note(tech, card, line)
     list[#list+1] = {id=card and assert(ids[card:match("^%u%d+")], card), text=line}
     notes[tech] = list
 end
+-- These augment-only unlocks are listed for everyone. Replacements and
+-- changes to ordinary unlocks still follow the active player's choices.
+local visible = {S123=true, P143=true, P153=true, G156=true, P152=true}
 local function add(tech, card, english, traditional)
     local label = "[COLOR_SELECTED_TEXT]" .. card .. "[ENDCOLOR]"
     local line = chinese and ("擁有 " .. label .. " 時，" .. traditional)
         or ("With " .. label .. ", " .. english)
+    if visible[card:match("^%u%d+")] then card = nil end
     note(tech, card, line)
 end
 
