@@ -631,6 +631,32 @@ static void giftedUnitPromotions() {
     assert(ChmEconomy::FreePromotion(*partner,true) && ChmEconomy::FreePromotion(*hunter,true));
     assert(!ChmEconomy::FreePromotion(*hunter,false));
 
+    // P152 can put two hunters and a swordsman's heal on one unit. Earned
+    // picks survive the merge, but the pair still shares its remaining quota.
+    reset();stockArmy(p);
+    hunter=p.initUnit(infantry,7,0,0,0,true);
+    partner=p.initUnit(infantry,8,0,0,0,true);
+    hunter->setHasPromotion(type("PROMOTION_CHM_HUNTER"),true);
+    partner->setHasPromotion(type("PROMOTION_CHM_HUNTER"),true);
+    partner->setHasPromotion(type("PROMOTION_CHM_DRAW_SWORD"),true);
+    Owned& pair=legacyReward(79,1);
+    ChmUnits::TrackUnit(pair,*hunter,1);
+    ChmUnits::TrackUnit(pair,*partner,1);
+    ChmUnits::TrackUnit(legacyReward(40,0),*partner,GC.game.turn);
+    hunter->setHasPromotion(type("PROMOTION_CHM_DRAW_SWORD"),true);
+    ChmUnits::TransferPromotionProgress(0,partner->id,*hunter);
+    assert(GC.game.effects.Find(0,79)->usedTargets.size()==3);
+    hunter=gift(*hunter,q);
+    reload();ChmUnits::RestorePromotions();
+    assert(ChmEconomy::FreePromotion(*hunter,true) && ChmEconomy::FreePromotion(*hunter,true));
+    assert(!ChmEconomy::FreePromotion(*hunter,false) && Remaining(p,79)==1);
+    hunter->dmg=40;
+    ChmUnits::AfterAttack(q.id,hunter->id,true,true);
+    assert(hunter->dmg==40);
+    ++GC.game.turn;
+    ChmUnits::AfterAttack(q.id,hunter->id,true,true);
+    assert(hunter->dmg==30);
+
     // Old saves recorded source-owner IDs. Restoring twice must not recreate spent choices.
     reset();stockArmy(p);
     CvUnit* veteran=p.initUnit(infantry,7,0,0,0,true);

@@ -116,13 +116,33 @@ namespace ChmUnits
     static void transferSurvey(int player,int id,CvUnit& unit)
     {
         ChmEffects::Owned* card=owned(player,ScoutMap);
-        const bool active=card && card->target==id && card->aux>0 && player==unit.getOwner();
+        const bool active=card && player==unit.getOwner() && card->aux>0 &&
+                          (card->target==id || card->target==unit.GetID());
         if(active) card->target=unit.GetID();
         const PromotionTypes mark=promotion("PROMOTION_CHM_CARTOGRAPHER");
         if(active || unit.isHasPromotion(mark)) unit.setHasPromotion(mark,active);
     }
 
-    static void transferProgress(int player,int id,CvUnit& unit)
+    static void transferTracked(int card,int player,int id,CvUnit& unit)
+    {
+        int index,existing;
+        ChmEffects::Owned* source=FindTrackedUnit(card,player,id,index);
+        if(!source) return;
+        ChmEffects::Owned* kept=FindTrackedUnit(card,unit.getOwner(),unit.GetID(),existing);
+        if(kept) {
+            // Two copies of a promotion become one. Keep earned picks or the
+            // latest healing turn without replenishing the original card quota.
+            int& progress=kept->usedTargets[existing+2];
+            const int incoming=source->usedTargets[index+2];
+            progress=card==Hunter ? progress+incoming : std::max(progress,incoming);
+            source->usedTargets.erase(source->usedTargets.begin()+index,source->usedTargets.begin()+index+3);
+        } else {
+            source->usedTargets[index]=unit.getOwner();
+            source->usedTargets[index+1]=unit.GetID();
+        }
+    }
+
+    void TransferPromotionProgress(int player,int id,CvUnit& unit)
     {
         transferSurvey(player,id,unit);
         if(unit.isHasPromotion(promotion("PROMOTION_CHM_THIRD_HIT"))) {
@@ -131,21 +151,12 @@ namespace ChmUnits
             if(it!=attacks.end()) {
                 int n=it->second;
                 attacks.erase(it);
-                attacks[std::make_pair((int)unit.getOwner(),unit.GetID())]=n;
+                int& progress=attacks[std::make_pair((int)unit.getOwner(),unit.GetID())];
+                progress=std::max(progress,n);
             }
         }
-        const int card=unit.isHasPromotion(promotion("PROMOTION_CHM_HUNTER")) ? Hunter :
-                       unit.isHasPromotion(promotion("PROMOTION_CHM_DRAW_SWORD")) ? Sword : 0;
-        if(card) {
-            int index;
-            ChmEffects::Owned* source=FindTrackedUnit(card,player,id,index);
-            if(source) {
-                source->usedTargets[index]=unit.getOwner();
-                source->usedTargets[index+1]=unit.GetID();
-            }
-        }
-        if(card==Hunter || unit.isHasPromotion(promotion("PROMOTION_CHM_COAST_GUARD")) ||
-           unit.isHasPromotion(promotion("PROMOTION_CHM_FRONT_DESK"))) unit.testPromotionReady();
+        if(unit.isHasPromotion(promotion("PROMOTION_CHM_HUNTER"))) transferTracked(Hunter,player,id,unit);
+        if(unit.isHasPromotion(promotion("PROMOTION_CHM_DRAW_SWORD"))) transferTracked(Sword,player,id,unit);
     }
 
     static int strongestInfantry(CvPlayer& player, bool worldEra)
@@ -250,7 +261,7 @@ namespace ChmUnits
             u->setLevel(f.level);u->setExperience(f.xp);
             for(size_t j=0;j<f.promotions.size();++j)u->setHasPromotion((PromotionTypes)f.promotions[j],true);
             ApplyOwnerPromotions(*u);
-            transferProgress(f.owner,f.previousID,*u);
+            TransferPromotionProgress(f.owner,f.previousID,*u);
             u->setDamage(25);u->testPromotionReady();u->finishMoves();--revive->charges;queue.erase(queue.begin()+i);
             ChmEffects::ReportUnit(*u,Revival);
             ++revived[u->getUnitType()];
@@ -531,7 +542,10 @@ namespace ChmUnits
 
     void OnUpgrade(const CvUnit& before,CvUnit& after)
     {
-        transferProgress(before.getOwner(),before.GetID(),after);
+        TransferPromotionProgress(before.getOwner(),before.GetID(),after);
+        if(after.isHasPromotion(promotion("PROMOTION_CHM_HUNTER")) ||
+           after.isHasPromotion(promotion("PROMOTION_CHM_COAST_GUARD")) ||
+           after.isHasPromotion(promotion("PROMOTION_CHM_FRONT_DESK"))) after.testPromotionReady();
         if(before.getOwner()!=after.getOwner()) {
             // BNW copies remaining moves but starts a new attack counter. A gift
             // must respect the recipient's movement limit and attacks already spent.

@@ -57,6 +57,7 @@ namespace ChmUnits
     void RestorePromotions();
     void TrackUnit(ChmEffects::Owned& source,const CvUnit& unit,int progress);
     ChmEffects::Owned* FindTrackedUnit(int card,int player,int id,int& index);
+    void TransferPromotionProgress(int player,int id,CvUnit& unit);
     void OnUpgrade(const CvUnit& oldUnit, CvUnit& newUnit);
     int GlassAttack(const CvUnit& unit,bool ranged);
     int GlassIncoming(const CvUnit& unit);

@@ -1,6 +1,7 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CHMVoyage.h"
 #include "../poolsg/ChmPoolSG.h"
+#include "../units/CHMUnits.h"
 #include "CvCityCitizens.h"
 #include "CvGameCoreUtils.h"
 #include "CvTreasury.h"
@@ -125,9 +126,21 @@ bool Use(CvPlayer& p,Owned& card,int target,int option) {
         CvUnit* recruit=p.getUnit(option);
         if(veteran->getExperience()<recruit->getExperience()) std::swap(veteran,recruit);
         const bool third=veteran->isHasPromotion(corps()) || recruit->isHasPromotion(corps());
+        // Same unit type and HP cap. Flooring average damage rounds half HP up.
+        const int damage=(veteran->getDamage()+recruit->getDamage())/2;
+        // BNW applies each promotion's XP rate when its flag changes. Keeping
+        // the veteran's XP and level also preserves its next promotion threshold.
+        for(int i=0;i<GC.getNumPromotionInfos();++i) {
+            const PromotionTypes id=(PromotionTypes)i;
+            if(id!=corps() && recruit->isHasPromotion(id) && !veteran->isHasPromotion(id))
+                veteran->setHasPromotion(id,true);
+        }
+        ChmUnits::TransferPromotionProgress(recruit->getOwner(),recruit->GetID(),*veteran);
         recruit->kill(false,NO_PLAYER);
         veteran->setHasPromotion(corps(),!third);
         if(third) veteran->setHasPromotion(army(),true);
+        veteran->setDamage(damage,NO_PLAYER,0.0f,NULL,true);
+        veteran->testPromotionReady();
         ChmEffects::ReportUnit(*veteran,Corps);
         return true;
     }

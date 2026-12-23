@@ -179,6 +179,14 @@ static void cartographer() {
     };
     discover(worker,14);discover(rival,15);
     assert(p.treasury.gold==10 && !players[1].treasury.gold && GC.popups.empty());
+    // The survey can be on either side of a formation merge.
+    CvUnit* veteran=p.initUnit(1000,9,0,0,0,true);
+    veteran->setHasPromotion(mark,true);
+    ChmUnits::TransferPromotionProgress(p.id,scout->id,*veteran);
+    CvUnit* third=p.initUnit(1000,10,0,0,0,true);
+    ChmUnits::TransferPromotionProgress(p.id,third->id,*veteran);
+    assert(veteran->isHasPromotion(mark) && GC.game.effects.Find(p.id,10)->target==veteran->id);
+    scout=veteran;
     CvUnit* upgraded=p.initUnit(1000,8,0,0,0,true);
     upgraded->convert(scout,true);
     ChmUnits::OnUpgrade(*scout,*upgraded);

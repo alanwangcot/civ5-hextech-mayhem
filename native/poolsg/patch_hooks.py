@@ -129,7 +129,7 @@ def apply(edit):
     # G122: melee and ranged attacks on cities, including the combat preview.
     w("CvUnit","int CvUnit::cityAttackModifier(","return (getExtraCityAttackPercent());","return getExtraCityAttackPercent()+ChmPoolSG::CityAttack(*this);")
     before("CvUnit","void CvUnit::doHeal(","changeDamage(","if(ChmPoolSG::BlocksHeal(*this))return;")
-    after("CvUnit","int CvUnit::setDamage(","iOldValue = getDamage();","if(iNewValue<iOldValue && ChmPoolSG::BlocksHeal(*this))return 0;")
+    after("CvUnit","int CvUnit::setDamage(","iOldValue = getDamage();","if(!restoreHealthState && iNewValue<iOldValue && ChmPoolSG::BlocksHeal(*this))return 0;")
     before("CvCity","void CvCity::doTurn(","changeDamage(-iHitsHealed);","if(!ChmPoolSG::BlocksHeal(*this))")
     a="int iModifier = GetGenericMaxStrengthModifier(pDefender, pToPlot, /*bIgnoreFlanking*/ false);"
     append("CvUnit",a,"iModifier+=ChmPoolSG::Attack(*this,pDefender,false);")

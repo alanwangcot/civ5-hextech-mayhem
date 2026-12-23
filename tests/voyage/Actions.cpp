@@ -22,7 +22,7 @@ struct Game {
     bool isOption(int) const {return secular;}
 } game;
 struct Promotion {
-    int bonus=0;
+    int bonus=0,xpRate=0;
     int GetCombatPercent() const {return bonus;}
 };
 struct Globals {
@@ -61,7 +61,12 @@ public:
 class CvUnit {
 public:
     int owner=1,x=0,exp=0,type=Warrior,domain=DOMAIN_LAND;
-    bool dead=false,combat=false,cargo=false;
+    int damage=0,xpRate=0;
+    bool dead=false,combat=false,cargo=false,checked=false;
+    int GetID() const {return x;}
+    int getDamage() const {return damage;}
+    void setDamage(int n,int,float,const char*,bool restore) {assert(restore);damage=n;}
+    void testPromotionReady() {checked=true;}
     std::set<int> promotions;
     int getOwner() const {return owner;}
     int getDomainType() const {return domain;}
@@ -71,7 +76,11 @@ public:
     bool hasCargo() const {return cargo;}
     bool isCargo() const {return false;}
     bool isHasPromotion(int n) const {return promotions.count(n)>0;}
-    void setHasPromotion(int n,bool on) {if(on) promotions.insert(n);else promotions.erase(n);}
+    void setHasPromotion(int n,bool on) {
+        if(on==isHasPromotion(n)) return;
+        xpRate+=(on?1:-1)*GC.promotions[n].xpRate;
+        if(on) promotions.insert(n);else promotions.erase(n);
+    }
     bool plot() const {return true;}
     int getX() const {return x;}
     int getY() const {return 0;}
@@ -102,6 +111,11 @@ public:
 namespace ChmSilverGold {
     std::set<std::string> known;
     bool tech(const CvPlayer&,const char* name) {return known.count(name)>0;}
+}
+namespace ChmUnits {
+    void TransferPromotionProgress(int owner,int id,CvUnit& unit) {
+        assert(owner==unit.getOwner() && id!=unit.GetID());
+    }
 }
 int lastSpec=-1;
 namespace ChmPoolSG {void SpawnGreat(CvCity&,int spec) {lastSpec=spec;}}
@@ -136,7 +150,13 @@ int main() {
 
     ChmEffects::Owned formation={1,Corps,0,1};
     CvUnit& a=p.units[0];CvUnit& b=p.units[1];CvUnit& c=p.units[2];CvUnit& d=p.units[3];
-    b.x=1;b.exp=8;c.x=2;c.exp=13;d.x=3;
+    a.exp=20;b.x=1;b.exp=45;c.x=2;c.exp=60;d.x=3;
+    b.damage=70; // 30 HP and 100 HP become 65 HP.
+    GC.promotions[11].xpRate=25;
+    GC.promotions[12].xpRate=50;
+    a.setHasPromotion(10,true);a.setHasPromotion(11,true);
+    b.setHasPromotion(11,true);b.setHasPromotion(12,true);
+    c.setHasPromotion(12,true);
     assert(!Remaining(p,formation) && !CanUse(p,formation,0,1));
     ChmSilverGold::known.insert("TECH_MILITARY_SCIENCE");
     assert(Remaining(p,formation));
@@ -150,6 +170,8 @@ int main() {
     assert(FormationBonus(c)==0 && ModifiedStrength(BaseStrength100(c,20),50)==3000);
     assert(CanUse(p,formation,0,1) && Use(p,formation,0,1));
     assert(a.dead && b.isHasPromotion(corps()) && !CanUse(p,formation,0,1));
+    assert(b.exp==45 && b.damage==35 && b.checked && b.xpRate==75);
+    assert(b.isHasPromotion(10) && b.isHasPromotion(11) && b.isHasPromotion(12));
     assert(FormationBonus(b)==35 && ModifiedStrength(BaseStrength100(b,20),50)==4050);
     assert(ModifiedStrength(BaseStrength100(b,8),25)==1350);
     assert(BaseStrength100(b,17)==2295 && ModifiedStrength(BaseStrength100(b,17),15)==2639);
@@ -161,10 +183,21 @@ int main() {
     c.setHasPromotion(corps(),true);assert(!CanUse(p,formation,1,2));c.setHasPromotion(corps(),false);
     assert(CanUse(p,formation,1,2) && Use(p,formation,1,2));
     assert(b.dead && c.isHasPromotion(army()) && !c.isHasPromotion(corps()) && c.isHasPromotion(99));
+    // The third unit wins on XP. Average the Corps and unit equally, rounding 82.5 HP up.
+    assert(c.exp==60 && c.damage==17 && c.checked && c.xpRate==75);
+    assert(c.isHasPromotion(10) && c.isHasPromotion(11) && c.isHasPromotion(12));
     assert(!CanUse(p,formation,2,3));
     c.owner=0; // The army and the veteran's other promotion both survive gifting.
     assert(FormationBonus(c)==60 && ModifiedStrength(BaseStrength100(c,20),50)==4800);
     assert(PromotionCombatPercent(c)==20);
     assert(ModifiedStrength(BaseStrength100(c,20),PromotionCombatPercent(c))==3840);
-    puts("Passed patronage prices, purchases, era resets, distinct Long Count choices and veteran mergers.");
+    // In a tie the first unit stays. A wounded recruit can reduce the survivor's HP.
+    CvPlayer tie;
+    CvUnit& first=tie.units[0];CvUnit& second=tie.units[1];CvUnit& third=tie.units[2];
+    first.exp=second.exp=10;second.x=1;second.damage=98;
+    assert(Use(tie,formation,0,1) && second.dead && first.damage==49 && first.exp==10);
+    third.x=1;third.damage=99;third.setHasPromotion(10,true);
+    assert(Use(tie,formation,0,2) && third.dead && first.damage==74 && first.isHasPromotion(10));
+    assert(first.isHasPromotion(army()) && !first.isHasPromotion(corps()));
+    puts("Passed patronage, Long Count, Corps and Army XP, promotions, XP rates and averaged HP.");
 }

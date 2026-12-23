@@ -189,7 +189,7 @@ Players={[0]=player,[1]=player}
 Map={GetPlotByIndex=function()return tile end,GetPlot=function()return tile end,PlotXYWithRangeCheck=function()return tile end}
 function Map.PlotDirection(x,y,d)
     if d==0 then return {GetNumUnits=function() return 1 end,GetUnit=function()
-        return setmetatable({GetID=function()return 28 end,GetExperience=function()return 15 end,GetX=function()return 11 end},{__index=unit})
+        return setmetatable({GetID=function()return 28 end,GetExperience=function()return 15 end,GetCurrHitPoints=function()return 80 end,GetX=function()return 11 end},{__index=unit})
     end} end
 end
 function Map.PlotDistance(x1,y1,x2,y2) return math.abs(x2-x1)+math.abs(y2-y1) end
@@ -426,7 +426,7 @@ for id,info in pairs(CHMCardCatalog) do
     elseif id==748 then assert(#groups.CHMTargetCard.items==1)
     elseif id==752 then
         local targets=groups.CHMTargetCard.items
-        assert(#targets==1 and targets[1].TargetName.text:find("15 XP",1,true) and targets[1].TargetHelp.text:find("5 XP",1,true))
+        assert(#targets==1 and targets[1].TargetName.text:find("15 XP · 80 HP",1,true) and targets[1].TargetHelp.text:find("5 XP · 25 HP",1,true))
     end
     local automatic={[13]=true,[14]=true,[16]=true,[18]=true,[24]=true,[48]=true,[54]=true,[55]=true,[57]=true,[58]=true,[64]=true,[73]=true,[76]=true,[81]=true,[84]=true,[89]=true,[91]=true}
     if automatic[id] then
