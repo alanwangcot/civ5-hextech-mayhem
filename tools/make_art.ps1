@@ -88,10 +88,65 @@ function Export-Sheet($source, $columns, $rows, $cellWidth, $cellHeight, $outWid
         Write-Dds $bitmap (Join-Path $ui $target)
     } finally { $graphics.Dispose(); $bitmap.Dispose(); $image.Dispose() }
 }
+function Export-PromotionIcons {
+    $gem = [Drawing.Image]::FromFile((Join-Path $art 'CHM_AugmentPromotion.png'))
+    # Use the visible crystal, excluding the transparent margin of the source.
+    $src = [Drawing.Rectangle]::new(257,129,734,979)
+    $shadow = [Drawing.Imaging.ImageAttributes]::new()
+    $matrix = [Drawing.Imaging.ColorMatrix]::new()
+    $matrix.Matrix00 = $matrix.Matrix11 = $matrix.Matrix22 = 0
+    $matrix.Matrix33 = 0.65
+    $shadow.SetColorMatrix($matrix)
+    try {
+        foreach ($size in 32,45,64,256) {
+            $bitmap = [Drawing.Bitmap]::new($size,$size)
+            $g = [Drawing.Graphics]::FromImage($bitmap)
+            try {
+                $g.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+                $g.PixelOffsetMode = [Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+                # Match the different frames and margins of the four BNW promotion atlases.
+                if ($size -eq 32) {
+                    $tile = [Drawing.Rectangle]::new(4,5,23,23)
+                    $fill = [Drawing.Drawing2D.LinearGradientBrush]::new($tile,
+                        [Drawing.Color]::FromArgb(243,25,46,74),[Drawing.Color]::FromArgb(243,43,90,95),0.0)
+                    $light = [Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(60,95,115))
+                    $dark = [Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(12,36,61))
+                    try {
+                        $g.FillRectangle($fill,$tile)
+                        $g.FillRectangle($light,4,5,23,1)
+                        $g.FillRectangle($light,4,5,1,23)
+                        $g.FillRectangle($dark,26,5,1,23)
+                        $g.FillRectangle($dark,4,27,23,1)
+                    } finally { $fill.Dispose(); $light.Dispose(); $dark.Dispose() }
+                } elseif ($size -eq 256) {
+                    $g.SmoothingMode = [Drawing.Drawing2D.SmoothingMode]::AntiAlias
+                    $g.FillEllipse([Drawing.Brushes]::Black,41,42,172,172)
+                    $disc = [Drawing.Rectangle]::new(45,46,164,164)
+                    $blue = [Drawing.Drawing2D.LinearGradientBrush]::new($disc,
+                        [Drawing.Color]::Black,[Drawing.Color]::FromArgb(0,18,79),90.0)
+                    $gloss = [Drawing.Drawing2D.LinearGradientBrush]::new([Drawing.Rectangle]::new(49,45,156,102),
+                        [Drawing.Color]::FromArgb(150,255,255,255),[Drawing.Color]::FromArgb(160,0,0,0),90.0)
+                    try {
+                        $g.FillEllipse($blue,$disc)
+                        $g.FillEllipse($gloss,49,46,156,100)
+                    } finally { $blue.Dispose(); $gloss.Dispose() }
+                }
+                $height = @{32=17;45=20;64=28;256=122}[$size]
+                $width = [math]::Round($height * $src.Width / $src.Height)
+                $x = [math]::Floor(($size-$width)/2)
+                $y = [math]::Floor(($size-$height)/2)
+                $dst = [Drawing.Rectangle]::new($x,$y,$width,$height)
+                if ($size -eq 256) { $dst.Offset(-2,3) } else { $dst.Offset(-1,1) }
+                $g.DrawImage($gem,$dst,$src.X,$src.Y,$src.Width,$src.Height,[Drawing.GraphicsUnit]::Pixel,$shadow)
+                $dst.Location = [Drawing.Point]::new($x,$y)
+                $g.DrawImage($gem,$dst,$src,[Drawing.GraphicsUnit]::Pixel)
+                Write-Dds $bitmap (Join-Path $ui "CHM_AugmentPromotion$size.dds")
+            } finally { $g.Dispose(); $bitmap.Dispose() }
+        }
+    } finally { $shadow.Dispose(); $gem.Dispose() }
+}
 if (!$LandscapesOnly) {
-    foreach ($size in 32,45,64,256) {
-        Export-Sheet 'CHM_AugmentPromotion.png' 1 1 $size $size $size $size "CHM_AugmentPromotion$size.dds"
-    }
+    Export-PromotionIcons
     # Active build (EUI), worker actions, technology unlocks and Civilopedia.
     foreach ($size in 36,45,50,64,256) {
         Export-Sheet 'CHM_IconVoyage.png' 5 2 $size $size $size $size "CHM_Canal$size.dds" 9
