@@ -70,6 +70,10 @@ def main():
             db.executescript(sql)
             assert db.execute(tech_yields,(platform,)).fetchall()==[("TECH_SCIENTIFIC_THEORY","YIELD_FOOD",1)]
             assert after==promotions()
+            assert db.execute("SELECT DISTINCT IconAtlas,PortraitIndex FROM UnitPromotions "
+                              "WHERE Type GLOB 'PROMOTION_CHM_*'").fetchall()==[("CHM_AUGMENT_PROMOTION_ATLAS",0)]
+            assert db.execute("SELECT count(*) FROM IconTextureAtlases "
+                              "WHERE Atlas='CHM_AUGMENT_PROMOTION_ATLAS'").fetchone()==(4,)
             assert db.execute("SELECT count(*) FROM Unit_Builds WHERE UnitType='UNIT_CHM_ATLANTIS_WORKBOAT'").fetchone()==(1,)
     print("Real BNW cache: rollback, upgrade, all original promotion IDs and a second import passed.")
 

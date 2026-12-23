@@ -17,6 +17,16 @@ CIV_TABLES = ("Buildings", "BuildingClasses", "Units", "UnitClasses", "Civilizat
 def check_unit_icons(db):
     from PIL import Image
 
+    atlas = "CHM_AUGMENT_PROMOTION_ATLAS"
+    assert db.execute("SELECT DISTINCT IconAtlas,PortraitIndex FROM UnitPromotions "
+                      "WHERE Type GLOB 'PROMOTION_CHM_*'").fetchall() == [(atlas, 0)]
+    icons = db.execute("SELECT IconSize,Filename FROM IconTextureAtlases WHERE Atlas=? ORDER BY IconSize",
+                       (atlas,)).fetchall()
+    assert [size for size, _ in icons] == [32, 45, 64, 256]
+    for size, filename in icons:
+        with Image.open(ROOT / "ui" / filename) as icon:
+            assert icon.size == (size, size) and icon.getchannel("A").getextrema() == (0, 255), filename
+
     for unit in ("OBSERVATION_BALLOON", "DRONE", "FOX_APOSTLE"):
         icons = db.execute("""
             SELECT a.IconSize, a.Filename FROM Units u

@@ -45,6 +45,7 @@ def main():
                     (scratch / name).write_text('#include "CvGameCoreDLLPCH.h"\n')
         db = sqlite3.connect(":memory:")
         db.executescript((ROOT / "gameplay/CHM_Rules.sql").read_text(encoding="utf-8"))
+        db.execute("CREATE TABLE IconTextureAtlases(Atlas,IconSize,Filename,IconsPerRow,IconsPerColumn)")
         db.execute("CREATE TABLE UnitPromotions(Type,Description,Help,CannotBeChosen,LostWithUpgrade,"
                    "MovesChange,VisibilityChange,PortraitIndex,IconAtlas,ExtraNavalMovement,EmbarkExtraVisibility,CombatPercent,"
                    "CanMoveAfterAttacking,CaptureDefeatedEnemy)")

@@ -89,6 +89,9 @@ function Export-Sheet($source, $columns, $rows, $cellWidth, $cellHeight, $outWid
     } finally { $graphics.Dispose(); $bitmap.Dispose(); $image.Dispose() }
 }
 if (!$LandscapesOnly) {
+    foreach ($size in 32,45,64,256) {
+        Export-Sheet 'CHM_AugmentPromotion.png' 1 1 $size $size $size $size "CHM_AugmentPromotion$size.dds"
+    }
     # Active build (EUI), worker actions, technology unlocks and Civilopedia.
     foreach ($size in 36,45,50,64,256) {
         Export-Sheet 'CHM_IconVoyage.png' 5 2 $size $size $size $size "CHM_Canal$size.dds" 9

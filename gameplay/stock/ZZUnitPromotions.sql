@@ -39,3 +39,11 @@ UPDATE CHM_PromotionText SET
     EnglishHelp='+20% Combat Strength. The original pair shares 3 free promotions for killing barbarian military units. Each promotion goes to the unit that made the kill.',
     ChineseHelp='戰鬥力 +20%。原本的兩支獵人部隊合計前 3 次擊殺蠻族軍事單位時，由擊殺者各獲得 1 次免費晉升。'
 WHERE Type='PROMOTION_CHM_HUNTER';
+
+-- Apply after all CHM promotion inserts, including rows from earlier packages.
+INSERT INTO IconTextureAtlases (Atlas,IconSize,Filename,IconsPerRow,IconsPerColumn)
+SELECT 'CHM_AUGMENT_PROMOTION_ATLAS',size,'CHM_AugmentPromotion' || size || '.dds',1,1
+FROM (SELECT 32 AS size UNION ALL SELECT 45 UNION ALL SELECT 64 UNION ALL SELECT 256)
+WHERE NOT EXISTS (SELECT 1 FROM IconTextureAtlases WHERE Atlas='CHM_AUGMENT_PROMOTION_ATLAS' AND IconSize=size);
+UPDATE UnitPromotions SET IconAtlas='CHM_AUGMENT_PROMOTION_ATLAS', PortraitIndex=0
+WHERE Type GLOB 'PROMOTION_CHM_*';
