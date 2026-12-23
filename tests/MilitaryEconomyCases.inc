@@ -549,7 +549,7 @@ static void giftedUnitPromotions() {
     CvPlayer& p=players[0];CvPlayer& q=players[1];
     const int infantry=stockArmy(p),archer=type("UNITCLASS_ARCHER");
     q.civ=p.civ;
-    for(int i=20;i<32;++i) GC.map.plots[i].owner=q.id;
+    for(int i=20;i<30;++i) GC.map.plots[i].owner=q.id;
     found(p,1,4);found(q,1,26);
     auto gift=[](CvUnit& old,CvPlayer& recipient) {
         CvUnit* unit=recipient.initUnit(old.type,old.getX(),0,0,0,true);
