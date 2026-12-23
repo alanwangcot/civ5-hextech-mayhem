@@ -1,6 +1,11 @@
 {
   "release": [
     {
+      "id": "0.1.0-alpha65", "version": "Beta 1.0.6", "date": "2026-12-23",
+      "title": ["科技樹解鎖項目與神學圖示", "Tech tree unlocks and Theology icons"],
+      "sections": ["techVisibility40"]
+    },
+    {
       "id": "0.1.0-alpha64", "version": "Beta 1.0.5", "date": "2026-12-23",
       "title": ["運河與水上庭園", "Canals and Floating Gardens"],
       "sections": ["water39"]
@@ -37,6 +42,11 @@
     }
   ],
   "dev": [
+    {
+      "id": "0.1.0-build40-dev", "version": "Dev 40", "date": "2026-12-23",
+      "title": ["科技樹解鎖項目與神學圖示", "Tech tree unlocks and Theology icons"],
+      "sections": ["techVisibility40"]
+    },
     {
       "id": "0.1.0-build39-dev", "version": "Dev 39", "date": "2026-12-23",
       "title": ["運河與水上庭園", "Canals and Floating Gardens"],
@@ -104,6 +114,13 @@
     }
   ],
   "sections": {
+    "techVisibility40": {
+      "heading": ["科技樹顯示調整", "Tech tree visibility"],
+      "items": [
+        ["科技樹現在始終顯示亞特蘭蒂斯平台、運河、狐衛兵、觀測氣球、無人機、軍團與集團軍。使用這些項目仍需取得對應的海克斯。", "The tech tree now always shows the Atlantean Platform, Canal, Fox Apostle, Observation Balloon, Drone, Corps and Army. Each still requires its corresponding augment."],
+        ["神學與羅盤可顯示 6 個解鎖圖示。神學現在可同時顯示狐衛兵與花園，印尼則顯示替代花園的特色建築。", "Theology and Compass can now show six unlock icons. Theology shows the Fox Apostle alongside the Garden, or the Candi for Indonesia."]
+      ]
+    },
     "water39": {
       "heading": ["P153「一鏟通兩海」與 G40「向水借田」", "P153 Strait Through and G40 Floating Gardens"],
       "items": [
