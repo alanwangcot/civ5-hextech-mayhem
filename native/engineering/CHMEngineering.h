@@ -18,6 +18,8 @@ namespace ChmEngineering
     bool AllowsBuild(const CvPlot& plot, int player, int build);
     bool LandShip(const CvUnit& unit);
     bool CanSail(const CvUnit& unit, const CvPlot& land);
-    int SailingCost(const CvUnit& unit, const CvPlot& from, const CvPlot& to);
+    int SailingCost(const CvUnit& unit, const CvPlot& to);
+    bool ChangesShore(const CvUnit& unit, const CvPlot& from, const CvPlot& to);
+    bool IgnoresZOC(const CvUnit& mover, const CvUnit& enemy, const CvPlot& at);
     bool SharesLandSlot(const CvPlot& plot, const CvUnit& a, const CvUnit& b);
 }

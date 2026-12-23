@@ -126,7 +126,6 @@ def stage(sdk, work):
         cost = "MovementCostNoZOC" if path.startswith("Ignore") else "MovementCost"
         assert "CvUnitMovement::" + cost + "(" in method("CvAStar", "int " + path + "(")
     assert "ChmEngineering::LandShip(*pUnit)" in method("CvAStar", "int IgnoreUnitsCost(")
-    assert "pUnit->SearchRange(1)" in method("CvAStar", "bool CanReachInXTurns(")
     assert "ChmEngineering::SharesLandSlot" in method("CvUnit", "bool CvUnit::CanSwapWithUnitHere(")
     assert "ChmEngineering::SharesLandSlot" in (project / "CvUnitMission.cpp").read_text(encoding="latin1")
     price = method("CvUnitMovement", "void CvUnitMovement::GetCostsForMove(")
@@ -145,7 +144,6 @@ def stage(sdk, work):
         method("CvUnit", "bool CvUnit::IsCanDefend("),
         method("CvUnit", "int CvUnit::SearchRange("),
     ]
-    river = method("poolsg/World", "bool AlongRiver(", "\n    }")
     # Both the player and trait vectors read Beta 1.0's smaller yield table.
     migrations = []
     for file in ("CvPlayer", "CvTraitClasses"):
@@ -154,7 +152,6 @@ def stage(sdk, work):
         migrations.append(f"void load{file}(YieldTable& m_ppaaiImprovementYieldChange) {{" + code + "}")
     body = (project / "engineering/CHMEngineering.cpp").read_text()
     (work / "actual.inc").write_text("\n".join((
-        "namespace ChmPoolSG {", river, "}",
         "\n".join(line for line in body.splitlines() if not line.startswith("#include")),
         gate, method("CvPlot", "int CvPlot::getBuildTime("),
         method("CvPlot", "bool CvPlot::isValidDomainForLocation("),

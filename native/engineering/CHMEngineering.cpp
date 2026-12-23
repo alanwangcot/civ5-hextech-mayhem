@@ -1,6 +1,5 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CHMEngineering.h"
-#include "../poolsg/ChmPoolSG.h"
 #include "CvGame.h"
 #include "CvPlayerAI.h"
 #include "CvUnit.h"
@@ -86,22 +85,44 @@ namespace ChmEngineering
         return false;
     }
 
-    int SailingCost(const CvUnit& unit, const CvPlot& from, const CvPlot& to)
+    // A city or an intact Canal is a port. A ship there keeps BNW's naval
+    // slot and movement, so only other land counts as ashore.
+    static bool Ashore(const CvPlot& plot)
     {
-        if (!CanSail(unit, to)) return 0;
-        const int cost = GC.getMOVE_DENOMINATOR() * (to.isHills() ? 2 : 1);
-        return ChmPoolSG::AlongRiver(from, to) ? cost / 2 : cost;
+        return !plot.isWater() && !plot.isCity() && !IsCanal(plot);
     }
 
-    // On ordinary land a ship takes the military slot. Preserve BNW's
-    // separate naval slot in port and on existing Canal passages.
+    // Roads and railroads give no discount. Forest and Jungle add 1 Movement.
+    int SailingCost(const CvUnit& unit, const CvPlot& to)
+    {
+        if (!Ashore(to) || !CanSail(unit, to)) return 0;
+        static const int forest = GC.getInfoTypeForString("FEATURE_FOREST");
+        static const int jungle = GC.getInfoTypeForString("FEATURE_JUNGLE");
+        const int move = GC.getMOVE_DENOMINATOR();
+        const int feature = to.getFeatureType();
+        return (to.isHills() ? 2 * move : move * 3 / 2) + ((feature == forest || feature == jungle) ? move : 0);
+    }
+
+    // Landing, or returning to water or a port, uses all remaining Movement.
+    bool ChangesShore(const CvUnit& unit, const CvPlot& from, const CvPlot& to)
+    {
+        return LandShip(unit) && Ashore(from) != Ashore(to);
+    }
+
+    // BNW lets ships slow land units. A ship standing on land does not.
+    bool IgnoresZOC(const CvUnit& mover, const CvUnit& enemy, const CvPlot& at)
+    {
+        return mover.getDomainType() == DOMAIN_LAND && enemy.getDomainType() == DOMAIN_SEA && Ashore(at);
+    }
+
+    // Ashore a ship takes the military slot.
     bool SharesLandSlot(const CvPlot& plot, const CvUnit& a, const CvUnit& b)
     {
-        if (a.getDomainType() == b.getDomainType() || plot.isWater() || plot.isCity() ||
+        if (a.getDomainType() == b.getDomainType() || !Ashore(plot) ||
             a.getOwner() != b.getOwner() || !a.IsCombatUnit() || !b.IsCombatUnit() ||
             a.isEmbarked() || b.isEmbarked()) return false;
-        return ((a.getDomainType() == DOMAIN_LAND && LandShip(b)) ||
-                (b.getDomainType() == DOMAIN_LAND && LandShip(a))) && !IsCanal(plot);
+        return (a.getDomainType() == DOMAIN_LAND && LandShip(b)) ||
+               (b.getDomainType() == DOMAIN_LAND && LandShip(a));
     }
 
     void AfterRevoke(CvPlayer& player, int card)
