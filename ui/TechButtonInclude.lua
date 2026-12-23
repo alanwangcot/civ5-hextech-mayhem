@@ -88,9 +88,9 @@ local function populate(nextChoices)
         local nau = db.Units.UNIT_PORTUGUESE_NAU
         extra(nau.PrereqTech, nau, Locale.ConvertTextKey(nau.Description), nau)
     end
-    extra("TECH_MILITARY_SCIENCE", db.UnitPromotions.PROMOTION_CHM_CORPS,
+    extra("TECH_MILITARY_SCIENCE", {IconAtlas="CHM_FORMATIONS_ATLAS", IconIndex=0},
         chinese and "需要 P152 · 軍團基礎戰鬥力 +35%" or "Requires P152 · Corps +35% base strength")
-    extra("TECH_REPLACEABLE_PARTS", db.UnitPromotions.PROMOTION_CHM_FIELD_ARMY,
+    extra("TECH_REPLACEABLE_PARTS", {IconAtlas="CHM_FORMATIONS_ATLAS", IconIndex=1},
         chinese and "需要 P152 · 集團軍基礎戰鬥力 +60%" or "Requires P152 · Army +60% base strength")
     gather(civ)
 end

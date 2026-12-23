@@ -54,7 +54,7 @@ end}
 ButtonPopupTypes = {BUTTONPOPUP_TECH_TREE=1}
 UI = {GetUnitPortraitIcon=function(id) return id,"UNIT" end}
 function IconLookup(id, size, atlas) return id,atlas end
-function IconHookup(id, size, atlas, b) b.icon=id return true end
+function IconHookup(id, size, atlas, b) b.icon,b.atlas,b.size=id,atlas,size return true end
 function GetHelpTextForUnit(id) return "Unit "..id end
 function GetHelpTextForBuilding(id) return "Building "..id end
 
@@ -110,19 +110,18 @@ local db = setmetatable({
     Builds=collection({
         {Type="BUILD_CHM_ATLANTIS_PLATFORM",PrereqTech="TECH_COMPASS",ShowInTechTree=1,ImprovementType="PLATFORM",IconIndex=33},
         {Type="BUILD_CHM_CANAL",PrereqTech="MACHINERY",ShowInTechTree=1,ImprovementType="CANAL",IconIndex=31},
-        {Type="BUILD_CHATEAU",PrereqTech="CHIVALRY",ShowInTechTree=1,ImprovementType="CHATEAU",IconIndex=32}}),
-    UnitPromotions={PROMOTION_CHM_CORPS={PortraitIndex=41},PROMOTION_CHM_FIELD_ARMY={PortraitIndex=42}}
+        {Type="BUILD_CHATEAU",PrereqTech="CHIVALRY",ShowInTechTree=1,ImprovementType="CHATEAU",IconIndex=32}})
 }, {__index=function() return collection({}) end})
 GameInfo = db
 if eui then UserInterfaceSettings,GameInfoCache={},db end
 dofile("ui/TechButtonInclude.lua")
 GatherInfoAboutUniqueStuff("FRANCE")
-local function make(tech, limit)
+local function make(tech, limit, size)
     local instance={TechButton={}}
     for i=1,limit or 5 do instance["B"..i]=button() end
     AddSmallButtonsToTechButton(instance, {ID=tech,Type=tech,EmbarkedMoveChange=0,
         UnitFortificationModifier=0,UnitBaseHealModifier=0,InternationalTradeRoutesChange=0,
-        InfluenceSpreadModifier=0,ExtraVotesPerDiplomat=0}, limit or 5, 45)
+        InfluenceSpreadModifier=0,ExtraVotesPerDiplomat=0}, limit or 5, size or 45)
     return instance
 end
 local function refresh() open({Type=1}) end
@@ -130,7 +129,12 @@ local x, b = make("MACHINERY"), make("BRONZE")
 local m, r = make("TECH_MILITARY_SCIENCE"), make("TECH_REPLACEABLE_PARTS")
 local a, c, ch = make("ASTRONOMY"), make("TECH_CIVIL_SERVICE"), make("CHIVALRY")
 assert(x.B1.icon==1 and x.B2.icon==31 and b.B1.icon==21)
-assert(m.B1.icon==4 and m.B2.icon==41 and r.B1.icon==42 and ch.B1.icon==32)
+assert(m.B1.icon==4 and ch.B1.icon==32)
+local function checkFormations(corps,army,size)
+    assert(corps.atlas=="CHM_FORMATIONS_ATLAS" and corps.icon==0 and corps.size==size)
+    assert(army.atlas=="CHM_FORMATIONS_ATLAS" and army.icon==1 and army.size==size)
+end
+checkFormations(m.B2,r.B1,45)
 assert(make("TECH_RADAR").B1.icon==8)
 local compass=make("TECH_COMPASS")
 assert(compass.B1.icon==33)
@@ -152,20 +156,20 @@ owned[752],owned[753],owned[464],owned[548]=true,true,true,true
 refresh()
 assert(x.B1.icon==2 and x.B2.icon==31 and x.B3.hidden and b.B1.icon==22)
 assert(slots.B6.icon==56 and slots.B1.icon==7)
-assert(m.B2.icon==41 and m.B2.help:find("+35%",1,true))
-assert(r.B1.icon==42 and r.B1.help:find("+60%",1,true))
+assert(m.B2.icon==0 and m.B2.help:find("+35%",1,true))
+assert(r.B1.icon==1 and r.B1.help:find("+60%",1,true))
 assert(a.B1.icon==5 and a.B2.icon==6 and a.B3.hidden)
 assert(ch.B1.hidden and c.B1.icon==32)
 swaps.UNITCLASS_CROSSBOWMAN="CHUKONU"
 owned[556]=true
 refresh()
-assert(x.B1.icon==3 and m.B1.icon==4 and m.B2.icon==41)
+assert(x.B1.icon==3 and m.B1.icon==4 and m.B2.icon==0)
 if eui then assert(x.B1.void==3*16) else assert(x.B1.help=="Unit 3" and techPediaSearchStrings[tostring(x.B1)]=="CHUKONU") end
 assert(make("TECH_MILITARY_SCIENCE",1).B1.icon==4)
 swaps,owned={},{}
 refresh()
-assert(x.B1.icon==1 and x.B2.icon==31 and b.B1.icon==21 and r.B1.icon==42)
-assert(slots.B6.icon==55 and slots.B1.icon==7 and m.B1.icon==4 and m.B2.icon==41)
+assert(x.B1.icon==1 and x.B2.icon==31 and b.B1.icon==21 and r.B1.icon==1)
+assert(slots.B6.icon==55 and slots.B1.icon==7 and m.B1.icon==4 and m.B2.icon==0)
 assert(a.B2.hidden and ch.B1.icon==32 and c.B1.hidden)
 -- The stock panel uses a separate Lua context and never opens the tree.
 if not eui then
@@ -175,6 +179,7 @@ if not eui then
     Controls,CHMTechButtonsLoaded = {},nil
     dofile("ui/TechButtonInclude.lua")
     GatherInfoAboutUniqueStuff("FRANCE")
+    checkFormations(make("TECH_MILITARY_SCIENCE",5,64).B2,make("TECH_REPLACEABLE_PARTS",5,64).B1,64)
     assert(make("MACHINERY").B1.icon==1)
     swaps.UNITCLASS_CROSSBOWMAN="LONGBOW"
     command(0,1171,0,0,0,0,true)
