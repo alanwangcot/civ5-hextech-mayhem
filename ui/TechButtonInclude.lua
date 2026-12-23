@@ -46,9 +46,6 @@ end
 view.Builds = filtered(db.Builds, function(row, query)
     return query.PrereqTech and hiddenBuilds[row.Type]
 end)
-view.Improvement_TechYieldChanges = filtered(db.Improvement_TechYieldChanges, function(row)
-    return not choices[741] and row.ImprovementType == "IMPROVEMENT_CHM_ATLANTIS_PLATFORM"
-end)
 
 local loadButtons, err = Game.ChmLoadTechButtons(eui)
 assert(loadButtons, err)(view, eui and view or nil)
@@ -62,13 +59,8 @@ end
 
 local function currentChoices()
     local result = Game.ChmTechOverrides()
-    for _, id in ipairs({73,127,158,321,464,467,469,494,548,556,661,678,741,752,753}) do
+    for _, id in ipairs({73,127,158,464,467,469,494,548,661,678}) do
         result[id] = Game.ChmHasAugment(id)
-    end
-    if not result[321] then result.UNITCLASS_CHM_FOX_APOSTLE = false end
-    if not result[556] then
-        result.UNITCLASS_CHM_OBSERVATION_BALLOON = false
-        result.UNITCLASS_CHM_DRONE = false
     end
     return result
 end
@@ -77,8 +69,6 @@ local function populate(nextChoices)
     choices, hiddenBuilds, extras = nextChoices, {}, {}
     hiddenBuilds.BUILD_ROAD = choices[494]
     hiddenBuilds.BUILD_FORT = choices[678]
-    hiddenBuilds.BUILD_CHM_CANAL = not choices[753]
-    hiddenBuilds.BUILD_CHM_ATLANTIS_PLATFORM = not choices[741]
     local function build(id, key, earlier)
         if not choices[id] then return end
         local action = db.Builds[key]
@@ -98,12 +88,10 @@ local function populate(nextChoices)
         local nau = db.Units.UNIT_PORTUGUESE_NAU
         extra(nau.PrereqTech, nau, Locale.ConvertTextKey(nau.Description), nau)
     end
-    if choices[752] then
-        extra("TECH_MILITARY_SCIENCE", db.UnitPromotions.PROMOTION_CHM_CORPS,
-            chinese and "P152 軍團 · 基礎戰鬥力 +35%" or "P152 Corps · +35% base strength")
-        extra("TECH_REPLACEABLE_PARTS", db.UnitPromotions.PROMOTION_CHM_FIELD_ARMY,
-            chinese and "P152 集團軍 · 基礎戰鬥力 +60%" or "P152 Army · +60% base strength")
-    end
+    extra("TECH_MILITARY_SCIENCE", db.UnitPromotions.PROMOTION_CHM_CORPS,
+        chinese and "需要 P152 · 軍團基礎戰鬥力 +35%" or "Requires P152 · Corps +35% base strength")
+    extra("TECH_REPLACEABLE_PARTS", db.UnitPromotions.PROMOTION_CHM_FIELD_ARMY,
+        chinese and "需要 P152 · 集團軍基礎戰鬥力 +60%" or "Requires P152 · Army +60% base strength")
     gather(civ)
 end
 
@@ -130,17 +118,52 @@ local function showExtra(button, entry, size)
     end
 end
 
+-- Theology and Compass have six unlocks in a 200px strip. The 45px
+-- portraits include transparent margins around roughly 31px of artwork.
+local function expandedButtons(instance, tech)
+    if instance.chmButtons then return instance.chmButtons end
+    local buttons = {}
+    ContextPtr:LookUpControl("/InGame"):BuildInstanceForControl("CHMTechUnlock", buttons, instance.TechButton)
+    for i=1,5 do
+        local button = instance["B"..i]
+        button:ChangeParent(instance.TechButton)
+        buttons["B"..i] = button
+    end
+    buttons.B6:SetVoid1(tech.ID)
+    -- BNW and EUI wire research clicks to B1..B5 after drawing. Mirror the
+    -- last binding while the renderer keeps separate tooltips and pedia links.
+    local last = {}
+    for _, method in ipairs({"SetVoids", "SetVoid1", "RegisterCallback", "ClearCallback"}) do
+        last[method] = function(_, ...)
+            buttons.B5[method](buttons.B5, ...)
+            buttons.B6[method](buttons.B6, ...)
+        end
+    end
+    instance.B5, instance.chmButtons = last, buttons
+    return buttons
+end
+
 -- Both trees keep their button instances across openings. A draft, a test
 -- grant or a lost card may have changed the player's unlocks in the meantime.
 local tree = Controls.TechTreeScrollPanel and {}
 function AddSmallButtonsToTechButton(instance, tech, limit, size, start)
-    local slot = draw(instance, tech, limit, size, start)
-    if not tech then return slot end
+    if not tech then return draw(instance.chmButtons or instance, tech, limit, size, start) end
     if tree then tree[tech.ID] = {instance, tech, limit, size, start} end
+    local buttons = instance.chmButtons
+    if size == 45 and limit == 5 and instance.TechButton and
+        (tech.Type == "TECH_THEOLOGY" or tech.Type == "TECH_COMPASS") then
+        buttons = expandedButtons(instance, tech)
+    end
+    if buttons then limit = 6 end
+    local slot = draw(buttons or instance, tech, limit, size, start)
     for _, entry in ipairs(extras[tech.Type] or {}) do
         if slot > limit then break end -- The tech tooltip also lists overflow.
-        showExtra(instance["B"..slot], entry, size)
+        showExtra((buttons or instance)["B"..slot], entry, size)
         slot = slot + 1
+    end
+    if buttons then
+        local step = slot > 6 and 33 or 38
+        for i=1,6 do buttons["B"..i]:SetOffsetVal(59 + (i-1)*step, 9) end
     end
     return slot
 end
