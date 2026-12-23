@@ -146,12 +146,20 @@ end
 -- Both trees keep their button instances across openings. A draft, a test
 -- grant or a lost card may have changed the player's unlocks in the meantime.
 local tree = Controls.TechTreeScrollPanel and {}
+-- BNW builds the tree while /InGame is still loading, before it calculates
+-- the scroll range. Wait until the popup opens to request the extra controls.
+-- EUI already draws on open and the chooser draws on demand.
+local pending = tree and not eui and {}
 function AddSmallButtonsToTechButton(instance, tech, limit, size, start)
     if not tech then return draw(instance.chmButtons or instance, tech, limit, size, start) end
     if tree then tree[tech.ID] = {instance, tech, limit, size, start} end
     local buttons = instance.chmButtons
     if size == 45 and limit == 5 and instance.TechButton and
         (tech.Type == "TECH_THEOLOGY" or tech.Type == "TECH_COMPASS") then
+        if pending then
+            pending[tech.ID] = tree[tech.ID]
+            return 1
+        end
         buttons = expandedButtons(instance, tech)
     end
     if buttons then limit = 6 end
@@ -187,8 +195,14 @@ else
         local changed = false
         for key, value in pairs(nextChoices) do if choices[key] ~= value then changed = true break end end
         for key in pairs(choices) do if nextChoices[key] == nil then changed = true break end end
-        if not changed then return end
-        populate(nextChoices)
-        for _, args in pairs(tree) do AddSmallButtonsToTechButton(unpack(args)) end
+        local redraw = pending
+        pending = nil
+        if changed then
+            populate(nextChoices)
+            redraw = tree
+        end
+        if redraw then
+            for _, args in pairs(redraw) do AddSmallButtonsToTechButton(unpack(args)) end
+        end
     end)
 end

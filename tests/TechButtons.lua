@@ -43,8 +43,11 @@ local function button()
         ClearCallback=function(b,event) b[event]=nil end,
     }, {__index=function() return noop end})
 end
+-- Stock BNW builds techs while InGame is loading. EUI draws on first open.
+local inGameReady = eui ~= nil
 ContextPtr={LookUpControl=function(_,path)
     assert(path=="/InGame")
+    if not inGameReady then return nil end
     return {BuildInstanceForControl=function(_,name,slots,parent)
         assert(name=="CHMTechUnlock")
         slots.B6=button()
@@ -136,9 +139,14 @@ local function checkFormations(corps,army,size)
 end
 checkFormations(m.B2,r.B1,45)
 assert(make("TECH_RADAR").B1.icon==8)
-local compass=make("TECH_COMPASS")
-assert(compass.B1.icon==33)
 local theology=make("TECH_THEOLOGY")
+local compass=make("TECH_COMPASS")
+if not eui then
+    assert(not theology.chmButtons and not compass.chmButtons)
+    inGameReady=true
+    refresh()
+end
+assert(compass.B1.icon==33 and compass.chmButtons)
 local slots=theology.chmButtons
 assert(slots.B1.icon==7 and slots.B6.icon==55 and not slots.B6.hidden)
 for i=2,6 do
