@@ -1,6 +1,11 @@
 {
   "release": [
     {
+      "id": "0.1.0-alpha64", "version": "Beta 1.0.5", "date": "2026-12-23",
+      "title": ["運河與水上庭園", "Canals and Floating Gardens"],
+      "sections": ["water39"]
+    },
+    {
       "id": "0.1.0-alpha63", "version": "Beta 1.0.4", "date": "2026-12-23",
       "title": ["三人成軍、祖魯軍營與科技樹更新", "Formations, Ikandas and tech tree updates"],
       "sections": ["formations38", "training104", "research104", "unitChanges37"]
@@ -32,6 +37,11 @@
     }
   ],
   "dev": [
+    {
+      "id": "0.1.0-build39-dev", "version": "Dev 39", "date": "2026-12-23",
+      "title": ["運河與水上庭園", "Canals and Floating Gardens"],
+      "sections": ["water39"]
+    },
     {
       "id": "0.1.0-build38-dev", "version": "Dev 38", "date": "2026-12-23",
       "title": ["三人成軍的基礎戰鬥力與合併規則", "Base strength and merge rules for Corps and Armies"],
@@ -94,6 +104,14 @@
     }
   ],
   "sections": {
+    "water39": {
+      "heading": ["P153「一鏟通兩海」與 G40「向水借田」", "P153 Strait Through and G40 Floating Gardens"],
+      "items": [
+        ["P153 研發機械後，工人可在境內距海岸、遠洋或湖泊 2 格內的平地開鑿運河。每格每回合維護費 5 金幣，既有運河也計費。", "With P153 and Machinery, Workers can dig Canals on owned flat land within two tiles of a coast, ocean or lake. Each tile costs 5 Gold per turn, including existing Canals."],
+        ["船艦與貨船可通過相連的運河。鄰接完好運河的城市視為沿海城市。陸軍進入運河格時須支付渡河移動力，該格有完好的道路或鐵路則免。", "Naval units and Cargo Ships can pass through connected Canals. Cities adjacent to an intact Canal count as coastal. Land units pay the river crossing cost on entry unless the tile has an intact Road or Railroad."],
+        ["G40 從「向海借糧」更名為「向水借田」。除了沿河與鄰湖城市，鄰接綠洲的城市也可建造水上庭園。", "G40 Floating Gardens can now be built in cities next to an oasis as well as on rivers or next to lakes. Its Chinese name is now 向水借田."]
+      ]
+    },
     "formations38": {
       "heading": ["P152「三人成軍」", "P152 Two’s a Corps, Three’s an Army"],
       "items": [
