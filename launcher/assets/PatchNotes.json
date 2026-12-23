@@ -1,6 +1,11 @@
 {
   "release": [
     {
+      "id": "0.1.0-alpha66", "version": "Beta 1.0.7", "date": "2026-12-23",
+      "title": ["軍團、集團軍與運河美術更新", "New artwork for Corps, Armies and Canals"],
+      "sections": ["art41"]
+    },
+    {
       "id": "0.1.0-alpha65", "version": "Beta 1.0.6", "date": "2026-12-23",
       "title": ["科技樹解鎖項目與神學圖示", "Tech tree unlocks and Theology icons"],
       "sections": ["techVisibility40"]
@@ -42,6 +47,11 @@
     }
   ],
   "dev": [
+    {
+      "id": "0.1.0-build41-dev", "version": "Dev 41", "date": "2026-12-23",
+      "title": ["軍團、集團軍與運河美術更新", "New artwork for Corps, Armies and Canals"],
+      "sections": ["art41"]
+    },
     {
       "id": "0.1.0-build40-dev", "version": "Dev 40", "date": "2026-12-23",
       "title": ["科技樹解鎖項目與神學圖示", "Tech tree unlocks and Theology icons"],
@@ -114,6 +124,14 @@
     }
   ],
   "sections": {
+    "art41": {
+      "heading": ["科技樹與地圖美術", "Tech tree and map artwork"],
+      "items": [
+        ["P152 在科技樹與研究面板新增兩幅插畫，分別以兩名士兵代表軍團、三名士兵代表集團軍。單位的晉升圖示維持原樣。", "P152 has distinct portraits in the tech tree and research panel. Two soldiers represent a Corps and three represent an Army. Unit promotion badges are unchanged."],
+        ["P153 運河有了專屬的水道與船閘模型，外觀隨地形改變，朝向會參考鄰近的運河和水域。完好的道路會架起石拱橋，鐵路則架起鋼桁架橋。", "P153 Canals now have their own channels and locks. The masonry varies by terrain, and the channel turns toward nearby Canals and water. An intact Road adds a stone arch bridge and a Railroad adds a steel truss bridge."],
+        ["施工中或遭劫掠的運河會顯示開挖中的河道。戰略視圖使用專屬的灰階運河圖示。", "Canals under construction or pillaged show exposed earthworks. Strategic View uses a dedicated greyscale Canal icon."]
+      ]
+    },
     "techVisibility40": {
       "heading": ["科技樹顯示調整", "Tech tree visibility"],
       "items": [
