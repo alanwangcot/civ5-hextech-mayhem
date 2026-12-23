@@ -32,11 +32,13 @@ def write_unit_hooks(sdk, scratch):
     # Run the full BNW location and river-trade methods, including the G40
     # Floating Gardens checks that apply before the native location rule.
     cities = (project / "expansion/SilverGoldCities.cpp").read_text(encoding="utf-8")
-    gardens = cities[cities.index("bool CanConstruct("):cities.index("bool BuildingPrerequisite(")]
+    expansion = (project / "expansion/ChmSilverGold.cpp").read_text(encoding="utf-8")
+    adjacent = expansion[expansion.index("int adjacent("):expansion.index("void grantProduction(")]
+    gardens = cities[cities.index("static bool floatingGardensSite("):cities.index("bool BuildingPrerequisite(")]
     location = method("CvCity.cpp", "bool CvCity::isValidBuildingLocation(")
     river = method("CvTradeClasses.cpp", "int CvPlayerTrade::GetTradeConnectionRiverValueModifierTimes100(")
     (scratch / "StagedSites.inc").write_text(
-        "namespace ChmSilverGold {\n" + gardens + "\n}\n" + location +
+        "namespace ChmSilverGold {\n" + adjacent + gardens + "\n}\n" + location +
         river.replace("CvPlayerTrade::GetTradeConnectionRiverValueModifierTimes100", "riverTradeModifier"),
         encoding="utf-8")
 

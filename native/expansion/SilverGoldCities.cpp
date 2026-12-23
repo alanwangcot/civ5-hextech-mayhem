@@ -203,14 +203,16 @@ namespace ChmSilverGold {
         int r=replacement(GC.getBuildingInfo((BuildingTypes)b)->GetBuildingClassType(),GET_PLAYER(c.getOwner()));
         return r==NO_BUILDING?b:r;
     }
+    static bool floatingGardensSite(const CvCity& c) {
+        return ChmTerrain::RiverCity(c) || adjacent(c,NO_TERRAIN,type("FEATURE_OASIS"),true);
+    }
     bool CanConstruct(const CvCity& c,int b,bool continuing) {
         if(b==NO_BUILDING) return true;
         int r=ReplacedBuilding(c,b);
-        if(r==type("BUILDING_FLOATING_GARDENS") && held(c.getOwner(),Gardens) &&
-           !ChmTerrain::RiverCity(c) && !adjacent(c,NO_TERRAIN,NO_FEATURE,true)) return false;
+        if(r==type("BUILDING_FLOATING_GARDENS") && held(c.getOwner(),Gardens) && !floatingGardensSite(c)) return false;
         return r==b || (continuing && !c.GetCityBuildings()->GetNumBuilding((BuildingTypes)r));
     }
-    bool IgnoresFreshWater(const CvCity& c,int b) {return b==type("BUILDING_FLOATING_GARDENS") && held(c.getOwner(),Gardens) && (ChmTerrain::RiverCity(c) || adjacent(c,NO_TERRAIN,NO_FEATURE,true));}
+    bool IgnoresFreshWater(const CvCity& c,int b) {return b==type("BUILDING_FLOATING_GARDENS") && held(c.getOwner(),Gardens) && floatingGardensSite(c);}
     bool BuildingPrerequisite(const CvCity& c,int b) {
         int r=ReplacedBuilding(c,b);return r!=b && c.GetCityBuildings()->GetNumBuilding((BuildingTypes)r)>0;
     }

@@ -57,7 +57,7 @@ def apply(edit):
                 "if(pkEntry->IsSpecificCivRequired() && !ChmSilverGold::IsPolder(*this,eImprovement))")
     place("CvCity.cpp","if(m_pCityBuildings->GetNumBuilding(eBuilding) >= GC.getCITY_MAX_NUM_BUILDINGS())",
           "if(!ChmSilverGold::CanConstruct(*this,eBuilding,bContinue)) return false;",True)
-    # G40: the river or lake check is shared with the replacement building.
+    # G40: the river, lake or oasis check is shared with the replacement building.
     edit.within("CvCity.cpp","bool CvCity::isValidBuildingLocation(","if(pkBuildingInfo->IsFreshWater())",
                 "if(pkBuildingInfo->IsFreshWater() && !ChmSilverGold::IgnoresFreshWater(*this,eBuilding))")
     a='bool CvCity::CreateBuilding(BuildingTypes eBuildingType)\n{'
