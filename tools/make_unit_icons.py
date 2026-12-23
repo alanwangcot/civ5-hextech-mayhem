@@ -55,7 +55,18 @@ def flag(mask):
     return image
 
 
+def formation_icons():
+    # The tech tree uses 45px cells and the research panel uses 64px cells.
+    corps, army = portrait("Corps"), portrait("Army")
+    for size in (45, 64):
+        sheet = Image.new("RGBA", (2 * size, size))
+        for index, image in enumerate((corps, army)):
+            sheet.paste(image.resize((size, size), Image.Resampling.LANCZOS), (index * size, 0))
+        sheet.save(ROOT / f"ui/CHM_Formations{size}.dds")
+
+
 def main():
+    formation_icons()
     for name, mask in zip(UNITS, flag_masks()):
         large = portrait(name)
         for size in PORTRAIT_SIZES:

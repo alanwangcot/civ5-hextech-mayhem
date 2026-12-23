@@ -74,6 +74,9 @@ def main():
                               "WHERE Type GLOB 'PROMOTION_CHM_*'").fetchall()==[("CHM_AUGMENT_PROMOTION_ATLAS",0)]
             assert db.execute("SELECT count(*) FROM IconTextureAtlases "
                               "WHERE Atlas='CHM_AUGMENT_PROMOTION_ATLAS'").fetchone()==(4,)
+            assert db.execute("SELECT IconSize,Filename,CAST(IconsPerRow AS INT),CAST(IconsPerColumn AS INT) FROM IconTextureAtlases "
+                              "WHERE Atlas='CHM_FORMATIONS_ATLAS' ORDER BY IconSize").fetchall()==[
+                                  (size,f"CHM_Formations{size}.dds",2,1) for size in (45,64)]
             assert db.execute("SELECT count(*) FROM Unit_Builds WHERE UnitType='UNIT_CHM_ATLANTIS_WORKBOAT'").fetchone()==(1,)
     print("Real BNW cache: rollback, upgrade, all original promotion IDs and a second import passed.")
 
