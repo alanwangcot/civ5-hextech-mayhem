@@ -28,6 +28,11 @@
   ],
   "dev": [
     {
+      "id": "0.1.0-build36-dev", "version": "Dev 36", "date": "2026-12-23",
+      "title": ["祖魯軍營與贈送部隊的初始經驗", "Ikandas and starting XP for free units"],
+      "sections": ["impiTraining"]
+    },
+    {
       "id": "0.1.0-build35-dev", "version": "Dev 35", "date": "2026-12-22",
       "title": ["P82「鑄幣自由」平衡調整", "P82 Mint Condition balance update"],
       "sections": ["mintCondition"]
@@ -74,6 +79,15 @@
     }
   ],
   "sections": {
+    "impiTraining": {
+      "heading": ["祖魯戰士與首都訓練加成", "Impis and capital training bonuses"],
+      "items": [
+        ["P150 併入黃金海克斯 G43「前排請就位」，沿用 P150 的第 3 至第 7 輪出現時段。祖魯軍營取代兵營，現有兵營一併改建。祖魯與俄羅斯不會抽到這張牌。", "P150 merges into G43 Hold the Line, a Gold augment offered in rounds 3–7. Ikandas replace Barracks, including those already built. The Zulu and Russia cannot draw this card."],
+        ["研發文官制度後，可訓練祖魯戰士取代長槍兵，並免費獲得 1 支祖魯戰士。選牌時若已研發，立即獲得。", "Civil Service lets you train Impis instead of Pikemen and grants one free Impi. If you already have Civil Service, you get the Impi when you take G43."],
+        ["海克斯贈送的新軍事單位享有在首都購買同類單位時的初始經驗與晉升。海克斯額外提供的經驗會疊加。例如，首都提供 15 點經驗，海克斯再給 30 點，部隊就以 45 點經驗出場。", "New military units granted by augments receive the same starting XP and promotions as units purchased in your capital. A unit with 30 XP from an augment and 15 XP from the capital starts with 45 XP."],
+        ["海克斯專屬晉升改用金框藍水晶圖示，方便與平地戰鬥加成區分。", "Augment-specific promotions now use a gold-framed blue crystal icon so you can distinguish them from the open-terrain combat bonus."]
+      ]
+    },
     "mintCondition": {
       "heading": ["「財富」的金幣與科技值", "Gold and Science from Wealth"],
       "items": [
