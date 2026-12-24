@@ -101,7 +101,7 @@
       <Text>Coast Guard</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S47_HELP">
-      <Text>Gain 2 ships in your first coastal city. Byzantium gets Dromons, Carthage gets Quinqueremes and everyone else gets Triremes. Each ship gets 1 free promotion. An unused choice goes with the ship when gifted.</Text>
+      <Text>Gain 2 Triremes (or your civilization’s unique replacement) in your first coastal city. Each ship gets 1 free promotion. An unused choice stays with the ship when gifted.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S48_NAME">
       <Text>Encore</Text>
@@ -631,7 +631,7 @@
       <Text>海岸警衛隊</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S47_HELP">
-      <Text>首座沿海城市獲得 2 艘軍艦。拜占庭獲得噴火船，迦太基獲得五列槳戰船，其他文明獲得三列槳戰船。每艘可免費選擇 1 項晉升。贈送後仍可由新擁有者選擇尚未使用的晉升。</Text>
+      <Text>首座沿海城市獲得 2 艘三列槳戰船，本文明有特色兵種時改發特色兵種。每艘可免費選擇 1 項晉升，贈送前若未選擇，則由新擁有者選擇。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S48_NAME">
       <Text>保留節目</Text>
