@@ -32,7 +32,7 @@ namespace ChmPrismatic
         // Check ownership before the type-name lookups: this runs for every plot yield.
         if((y==YIELD_FOOD || y==YIELD_PRODUCTION || y==YIELD_GOLD) &&
            Has(owner,Pearls) && improvement==id("IMPROVEMENT_FISHING_BOATS")) {
-            int r=t.getResourceType();if(r==id("RESOURCE_PEARLS") || r==id("RESOURCE_CRAB") || r==id("RESOURCE_WHALE")) n+=2;
+            int r=t.getResourceType();if(r==id("RESOURCE_PEARLS") || r==id("RESOURCE_CRAB") || r==id("RESOURCE_WHALE")) n+=(y==YIELD_GOLD ? 2 : 1);
         }
         if((y==YIELD_FOOD || y==YIELD_PRODUCTION || y==YIELD_SCIENCE || y==YIELD_CULTURE) && Has(owner,Ice) &&
            t.isWater() && feature==id("FEATURE_ICE")) n+=y==YIELD_FOOD ? 3 : y==YIELD_PRODUCTION ? 2 : 1;

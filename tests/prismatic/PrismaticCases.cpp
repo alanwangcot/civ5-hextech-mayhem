@@ -234,7 +234,7 @@ struct World {
             {"TERRAIN_DESERT",22},{"FEATURE_ICE",38},{"RESOURCE_SALT",25},{"RESOURCE_WHEAT",26},{"RESOURCE_OIL",27},
             {"RESOURCE_BANANA",28},{"RESOURCE_BISON",29},{"RESOURCE_COW",30},{"RESOURCE_PEARLS",31},
             {"IMPROVEMENT_PLANTATION",32},{"IMPROVEMENT_CAMP",33},{"IMPROVEMENT_PASTURE",34},
-            {"IMPROVEMENT_FISHING_BOATS",35},{"FEATURE_JUNGLE",36},{"BUILDING_CARAVANSARY",37}};
+            {"IMPROVEMENT_FISHING_BOATS",35},{"FEATURE_JUNGLE",36},{"BUILDING_CARAVANSARY",37},{"RESOURCE_CRAB",39},{"RESOURCE_WHALE",40}};
         return types.at(key);
     }
     bool isBuildingClassMaxedOut(int id) const {assert(id==15);return palace;}
@@ -327,6 +327,14 @@ static void improvedResources() {
     }
     scatter(p,false); // P35 still favors owned water, then unclaimed water.
     assert(plots[5].improvement==type("IMPROVEMENT_FISHING_BOATS") && draws==4);
+    give(0,Pearls);
+    for(const char* name:{"RESOURCE_PEARLS","RESOURCE_CRAB","RESOURCE_WHALE"}) {
+        plots[5].resource=type(name);
+        assert(PlotYield(plots[5],0,-1,plots[5].improvement,YIELD_FOOD)==1);
+        assert(PlotYield(plots[5],0,-1,plots[5].improvement,YIELD_PRODUCTION)==1);
+        assert(PlotYield(plots[5],0,-1,plots[5].improvement,YIELD_GOLD)==2);
+        assert(!PlotYield(plots[5],0,-1,-1,YIELD_GOLD));
+    }
 }
 int main() {
     using namespace ChmPrismatic;
