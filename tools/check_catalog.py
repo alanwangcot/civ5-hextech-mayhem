@@ -121,6 +121,13 @@ def check(stock):
     assert traditional["TXT_KEY_CHM_G160_NAME"]=="庫佩的遠行"
     assert english["TXT_KEY_CHM_P145_NAME"]=="Founding Fathers"
     for (lang, speed), table in localized.items():
+        # The levy threshold stays at four even though the per-citizen reward scales.
+        levy = table["TXT_KEY_CHM_S131_DETAIL_R2"]
+        reward = (4 * speed + 33) // 67
+        if lang == "en_US":
+            assert "4 Population" in levy and f"{reward} Production per citizen" in levy, levy
+        else:
+            assert "4 人口" in levy and f"再加 {reward} 生產力" in levy, levy
         for key, text in table.items():
             if re.fullmatch(r"TXT_KEY_CHM_[SGP]\d+_(HELP|DETAIL|PREVIEW)(_R[1-8])?", key):
                 assert not re.search(r"\b(?:Requires (?:a |Education|Snow|sea ice|at least)|Unavailable (?:to|if)|Turn \d+ only\.|to be offered\b)|"

@@ -26,7 +26,8 @@ VARIABLE = {
     'S130':(20,),
     'G155':(20,), 'G160':(10,),
 }
-NUMBER = re.compile(r'(?<![\d.])\d+(?![\d.%％])')
+# S131 has a fixed 4 Population minimum and a speed-scaled 4 Production per citizen.
+NUMBER = re.compile(r'(?<![\d.])\d+(?![\d.%％])(?!\s*(?:Population\b|人口))')
 
 def apostle_faith(speed):
     """S123 costs BNW's Faith price for FaithCost 300: Train percent, rounded down to tens."""
