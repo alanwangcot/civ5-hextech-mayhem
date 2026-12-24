@@ -53,6 +53,11 @@
   ],
   "dev": [
     {
+      "id": "0.1.0-build43-dev", "version": "Dev 43", "date": "2026-12-24",
+      "title": ["運河水道與分岔", "Connected Canals and junctions"],
+      "sections": ["canalNetwork43"]
+    },
+    {
       "id": "0.1.0-build42-dev", "version": "Dev 42", "date": "2026-12-23",
       "title": ["修復科技樹無法捲動的問題", "Tech tree scrolling fix"],
       "sections": ["techScroll42"]
@@ -134,6 +139,14 @@
     }
   ],
   "sections": {
+    "canalNetwork43": {
+      "heading": ["P153 運河", "P153 Canals"],
+      "items": [
+        ["水道與石岸改用較柔和的色調。運河會沿六個方向連接相鄰的運河與已探索的水域，形成彎道、分岔和環線。", "Canals use muted water and stone colors. Channels connect to adjacent Canals and revealed water in all six directions, forming bends, junctions and loops."],
+        ["道路和鐵路分別使用石拱橋和鋼桁架橋。分岔處的橋梁橫跨其中一條支流。", "Roads add stone arch bridges and Railroads add steel truss bridges. At junctions, the bridge crosses one branch."],
+        ["遊戲內編輯器（IGE）的地塊改良清單中只保留一個運河選項。", "The Ingame Editor (IGE) improvement list now has one Canal entry."]
+      ]
+    },
     "techScroll42": {
       "heading": ["原版介面", "Standard interface"],
       "items": [
