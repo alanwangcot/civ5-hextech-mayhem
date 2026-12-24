@@ -11,7 +11,7 @@
       <Text>Gone Fishing</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S32_HELP">
-      <Text>Lakes yield +1 Food, and another +1 after Civil Service. Cities next to a lake gain +1 Happiness.</Text>
+      <Text>Cities next to a lake gain +2 Food and +1 Happiness. After researching Civil Service, each lake tile yields +1 Food.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S33_NAME">
       <Text>Two Birds, One Stone</Text>
@@ -541,7 +541,7 @@
       <Text>靠湖吃湖</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S32_HELP">
-      <Text>湖泊 +1 糧食，研發行政事務後再 +1。鄰湖城市 +1 幸福度。</Text>
+      <Text>鄰湖城市 +2 糧食、+1 幸福度。研發行政事務後，每個湖泊地塊 +1 糧食。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S33_NAME">
       <Text>一石二鳥</Text>

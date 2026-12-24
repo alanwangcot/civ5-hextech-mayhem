@@ -4,6 +4,20 @@ static void cityAndTradeCases() {
     CvPlayer& p=players[0];p= CvPlayer();p.cities={&cap,&second,&third};cap.capital=true;
     CvPlot center,j1,j2,farJungle;cap.center=&center;
     for(int id=0;id<8;++id)players[id].id=id;
+    // S32 pays once per lakeside city, then adds Food to individual lake tiles at Civil Service.
+    CvPlot lake;lake.water=lake.lake=true;
+    cap.lakeNeighbors=2;second.lakeNeighbors=foreign.lakeNeighbors=1;
+    pick(0,Lake);
+    assert(CityYield(cap,YIELD_FOOD)==2 && CityYield(second,YIELD_FOOD)==2 && EmpireHappiness(p)==2);
+    assert(!CityYield(third,YIELD_FOOD) && !CityYield(foreign,YIELD_FOOD));
+    assert(!PlotYield(lake,0,NO_FEATURE,NO_IMPROVEMENT,YIELD_FOOD));
+    p.civil=players[1].civil=true;
+    assert(PlotYield(lake,0,NO_FEATURE,NO_IMPROVEMENT,YIELD_FOOD)==1);
+    assert(!PlotYield(lake,1,NO_FEATURE,NO_IMPROVEMENT,YIELD_FOOD));
+    lake.lake=false;
+    assert(!PlotYield(lake,0,NO_FEATURE,NO_IMPROVEMENT,YIELD_FOOD));
+    assert(CityYield(cap,YIELD_FOOD)==2 && EmpireHappiness(p)==2);
+    p.civil=players[1].civil=false;owned.clear();
     assert(!Eligible(p,Museum) && !Eligible(p,Concerts) && Eligible(p,Missionary));
     cap.religion.majority=0;assert(!Eligible(p,Missionary));cap.religion.majority=2;
     cap.data.present.insert(type("TEST_ARTIFACT"));assert(Eligible(p,Museum));
