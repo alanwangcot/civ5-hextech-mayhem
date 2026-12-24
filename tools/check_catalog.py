@@ -44,7 +44,8 @@ def check_unit_icons(db):
 
 
 def check_launcher_limits(db):
-    card_limits = runpy.run_path(str(ROOT / "tools/launcher_catalog.py"))["card_limits"]
+    launcher = runpy.run_path(str(ROOT / "tools/launcher_catalog.py"))
+    card_limits = launcher["card_limits"]
     highlands = [("高地", "Highlands"), ("戰略平衡", "Strategic Balance")]
     required = {
         "G33": highlands,
@@ -53,6 +54,13 @@ def check_launcher_limits(db):
         "P56": [("中國", "China"), ("英格蘭", "England")],
         "P58": [("科研", "science"), ("研究協定", "Research Agreement")],
     }
+    # These offer requirements belong in the wiki, even when removed from the card text.
+    filters = launcher["CONDITIONS"]
+    for code in ("S35 S36 S47 S48 S50 S51 S75 S118 S123 S129 G35 G44 G48 G53 G54 G57 G60 G61 "
+                 "P31 P32 P34 P35 P36 P37 P55 P56").split():
+        assert all(filters[code][0]), code
+    # P53 only checks whether the chosen city-state has been met when spending the charge.
+    assert "P53" not in filters
     for code, terms in required.items():
         row = db.execute("SELECT CardID, Code, NativeCiv FROM CHM_Augments WHERE Code=?", (code,)).fetchone()
         limits = card_limits(*row, {})
@@ -112,6 +120,18 @@ def check(stock):
     assert english["TXT_KEY_CHM_G160_NAME"]=="The Great Voyage"
     assert traditional["TXT_KEY_CHM_G160_NAME"]=="庫佩的遠行"
     assert english["TXT_KEY_CHM_P145_NAME"]=="Founding Fathers"
+    for (lang, speed), table in localized.items():
+        # The levy threshold stays at four even though the per-citizen reward scales.
+        levy = table["TXT_KEY_CHM_S131_DETAIL_R2"]
+        reward = (4 * speed + 33) // 67
+        if lang == "en_US":
+            assert "4 Population" in levy and f"{reward} Production per citizen" in levy, levy
+        else:
+            assert "4 人口" in levy and f"再加 {reward} 生產力" in levy, levy
+        for key, text in table.items():
+            if re.fullmatch(r"TXT_KEY_CHM_[SGP]\d+_(HELP|DETAIL|PREVIEW)(_R[1-8])?", key):
+                assert not re.search(r"\b(?:Requires (?:a |Education|Snow|sea ice|at least)|Unavailable (?:to|if)|Turn \d+ only\.|to be offered\b)|"
+                                     r"須已有沿海城市|才會出現|不會出現|不會抽到|僅限第 ?\d+ 回合", text), (key, text)
     # Resolving the actual unit in a preview must not change the ongoing effect.
     for (lang,speed),table in localized.items():
         stop = "。" if lang=="ZH_HANT_HK" else ". "

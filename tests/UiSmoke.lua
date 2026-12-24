@@ -386,7 +386,8 @@ end
 assert(CHMStrings.TXT_KEY_CHM_S21_HELP_R1:find("75",1,true)
        and CHMStrings.TXT_KEY_CHM_S21_HELP_R1:find("10",1,true)
        and CHMStrings.TXT_KEY_CHM_S21_HELP_R1:find("300",1,true))
-assert(CHMStrings.TXT_KEY_CHM_P27_HELP_R1:find("164",1,true))
+assert(not CHMStrings.TXT_KEY_CHM_P27_HELP_R7:find("164",1,true))
+assert(CHMStrings.TXT_KEY_CHM_P27_DETAIL_R7:find("20%%"))
 assert(CHMStrings.TXT_KEY_CHM_P52_HELP_R1:find("25%%") and CHMStrings.TXT_KEY_CHM_P52_HELP_R1:find("75",1,true))
 local playtestNote=CHMStrings.TXT_KEY_CHM_UI_PLAYTEST_NOTE
 assert(playtestNote==(mode=="ZH_HANT_HK" and "尚待實機驗證，可能出現未預期的錯誤。" or

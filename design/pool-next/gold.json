@@ -51,8 +51,8 @@
   [
     "Crop Rotation",
     "乾坤大挪移",
-    "Swap the Food and Production yields of up to 3 land tiles your cities can work, other than City Centers. You can pick new tiles in each new era.",
-    "選擇最多 3 格城市可工作的陸地（市中心除外），互換其糧食與生產力產出。每進入新時代可重新選擇。",
+    "Swap Food and Production on up to 3 workable land tiles you own, excluding City Centers. You can choose new tiles each era.",
+    "選擇最多 3 格城市可工作的己方陸地（市中心除外），互換每格的糧食與生產力產出。每進入新時代可重新選擇。",
     255
   ],
   [
@@ -72,8 +72,8 @@
   [
     "Tag Team",
     "接力開團",
-    "After one of your land units damages an enemy military unit, your other land units deal +20% damage to it for the rest of that turn.",
-    "己方陸軍對敵軍造成傷害後，同一回合其餘己方陸軍攻擊該敵軍時，傷害皆 +20%。",
+    "Each turn, the first of your land military units to damage a given enemy military unit marks it. Your other land military units deal +20% damage to that target for the rest of the turn.",
+    "每回合首次對某支敵軍造成傷害的己方陸軍會標記該敵軍。當回合其餘己方陸軍對該目標造成的傷害 +20%。",
     255
   ],
   [
@@ -135,8 +135,8 @@
   [
     "Relocation Package",
     "另起爐灶",
-    "Once every 15 turns, you may move your capital to another of your cities, taking the Palace with it. Your Palace yields +2 Production and +2 Culture. Do not move your capital on the same turn you complete Oxford University. Doing so can trigger a bug that costs you the chance to choose Oxford’s free technology.",
-    "每 15 回合可遷都一次，將宮殿移至另一座己方城市。宮殿每回合 +2 生產力、+2 文化值。請勿在牛津大學完工的回合遷都，否則可能觸發遊戲錯誤，讓你失去自選一項免費科技的機會。",
+    "Your Palace yields +2 Production and +2 Culture. Every 15 turns, you may move your capital and Palace to another city you own. Moving on the turn Oxford University finishes can cost you its free technology.",
+    "宮殿每回合 +2 生產力、+2 文化值。每 15 回合可將首都與宮殿遷至另一座己方城市。在牛津大學完工的回合遷都，可能失去免費科技。",
     255
   ],
   [
@@ -163,8 +163,8 @@
   [
     "Growth Spurt",
     "孩子們，我回來了",
-    "Whenever your newest city grows, it also gains 10 Food and 5 Culture.",
-    "最新取得的城市成長時，再獲得 10 糧食、5 文化值。",
+    "When your newest city grows, it gains 10 Food. Gain 5 Culture toward both Social Policies and that city’s border growth.",
+    "最近取得的城市每次成長時，該城獲得 10 糧食，並獲得 5 文化值，同時計入社會政策與該城的邊界擴張。",
     31
   ],
   [
@@ -226,8 +226,8 @@
   [
     "First Contact",
     "見面禮請收下",
-    "For each major civilization you have met or meet later, gain 20 Gold, 15 Culture and 15 Science, multiplied by 5 ÷ the number of other major civilizations in the game.",
-    "每個已相遇或日後相遇的主要文明，各給你 20 金幣、15 文化值、15 科技值，再乘以 5 ÷ 本局其他主要文明數。",
+    "Gain 20 Gold, 15 Culture and 15 Science once per living major civilization outside your team that you’ve met or meet later. Multiply each amount by 5 and divide by the number of other major civilizations that started the game. The Culture also expands your capital’s borders.",
+    "每個已接觸或日後接觸的其他隊伍中仍存活的主要文明各讓你獲得 20 金幣、15 文化值與 15 科技值。每項獎勵乘以 5 再除以開局時其他主要文明數。文化值也計入首都的邊界擴張。",
     15
   ],
   [
@@ -289,8 +289,8 @@
   [
     "No Time to Heal",
     "謝絕回血",
-    "Enemy military units damaged by your ranged or siege units cannot heal during their next turn. A city damaged by one of these units skips its next normal turn of city healing.",
-    "被己方遠程或攻城單位打傷的敵軍，在其下個回合無法恢復生命值。被這些單位擊中的敵城，跳過下一次城市自然恢復。",
+    "Military units damaged by your ranged units, including siege units, ships and aircraft, cannot heal during their next turn. Cities they damage skip their next normal healing.",
+    "被己方遠程單位（含攻城單位、遠程戰艦與飛機）擊傷的敵軍，下回合無法恢復生命。被擊傷的城市跳過下一次正常回血。",
     248
   ],
   [
@@ -317,8 +317,8 @@
   [
     "Clean Plate Campaign",
     "光碟行動",
-    "A city set to Avoid Growth may spend up to 12 surplus Food per turn as Production, 1 Production for each Food. This conversion pauses while training a Settler.",
-    "城市啟用「避免成長」時，每回合可將最多 12 點剩餘糧食用於生產，每 1 糧食換 1 生產力。訓練開拓者時暫停轉換。",
+    "Cities set to Avoid Growth automatically convert up to 12 surplus Food per turn into an equal amount of Production, except while training Settlers.",
+    "啟用「避免成長」的城市每回合自動將最多 12 點剩餘糧食轉為等量生產力。訓練開拓者時暫停轉換。",
     248
   ],
   [

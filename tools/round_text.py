@@ -162,11 +162,6 @@ def speed_templates(language):
         group=ROUND_KEY.fullmatch(key)
         if not group: continue
         code=group[1]
-        if code=="P27":
-            for n in range(1,9):
-                tag=key[:-1]+str(n)
-                templates[tag]=templates[tag].replace("110","{nuclearTurn}",1)
-            continue
         if code not in reward_series(): continue
         tags=[key[:-1]+str(n) for n in range(1,9)]
         texts=[templates[tag] for tag in tags]
@@ -217,7 +212,6 @@ def at_game_speed(quick,percent):
 def dictionaries(language,speed_percent=67):
     """Resolved card text in a new BNW game at this ResearchPercent (Quick by default)."""
     def resolve(text):
-        text=text.replace("{nuclearTurn}",str(at_game_speed(110,speed_percent)))
         text=FAITH_MARK.sub(lambda m:str(int(m[1])*speed_percent//100//10*10),text)
         return SPEED_MARK.sub(lambda m:str(int(m[2])*at_game_speed(int(m[1]),speed_percent)),text)
     return {key:resolve(text) for key,text in speed_templates(language).items()}

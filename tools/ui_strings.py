@@ -91,11 +91,9 @@ def write_ui_strings(directory):
         lines = [
             "-- Built from the CHM localization XML and Quick-speed reward parameters.",
             "local percent = GameInfo.GameSpeeds[Game.GetGameSpeedType()].ResearchPercent",
-            "local dates = Game.ChmGetRoundTurns and Game.ChmGetRoundTurns()",
-            "local nuclearTurn = dates and dates[#dates == 6 and 6 or 7] or math.floor((110*percent+33)/67)",
             "local train = GameInfo.GameSpeeds[Game.GetGameSpeedType()].TrainPercent",
             "local function rewardText(s)",
-            "    return (s:gsub('{nuclearTurn}', tostring(nuclearTurn)):gsub('{q(%d+)x(%d+)}', function(q,n)",
+            "    return (s:gsub('{q(%d+)x(%d+)}', function(q,n)",
             "        return tostring(math.floor((tonumber(q)*percent+33)/67)*tonumber(n))",
             "    end):gsub('{faith(%d+)}', function(n)",
             "        return tostring(math.floor(tonumber(n)*train/1000)*10)",
@@ -105,7 +103,7 @@ def write_ui_strings(directory):
         ]
         for tag, value in sorted(strings.items()):
             literal=json.dumps(value, ensure_ascii=False)
-            if "{q" in value or "{nuclearTurn}" in value or "{faith" in value:
+            if "{q" in value or "{faith" in value:
                 literal=f"rewardText({literal})"
             lines.append(f"    {tag} = {literal},")
         other = "en_US" if language == "ZH_HANT_HK" else "ZH_HANT_HK"

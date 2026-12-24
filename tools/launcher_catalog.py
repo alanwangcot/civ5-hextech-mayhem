@@ -48,6 +48,14 @@ NO_HIGHLANDS = ("高地地圖（含戰略平衡版）不會抽到", "Not offered
 # Card-specific draft checks from the native Eligible functions, as players see them.
 # Rounds, civilizations and the barbarian, city-state and nuclear rules come from the card data.
 RENAISSANCE = ("至少有一位玩家進入文藝復興時代", "At least one player must have reached the Renaissance")
+
+
+def nearby(zh, en):
+    return (f"城市或初始開拓者 3 格內須有{zh}，只計己方或無主的可通行地塊",
+            f"Requires {en} within 3 tiles of a city or your starting Settler. "
+            "Tiles must be passable and either yours or unclaimed.")
+
+
 CONDITIONS = {
     "S132": [RELIGION, ("凱爾特不會抽到。城市或初始開拓者須鄰接未改良的森林", "Requires an unimproved Forest adjacent to a city or your starting Settler. Excludes the Celts")],
     "S133": [RELIGION, ("衣索比亞不會抽到", "Not offered to Ethiopia")],
@@ -59,30 +67,30 @@ CONDITIONS = {
     "G152": [ESPIONAGE, RENAISSANCE],
     "G153": [ESPIONAGE, RENAISSANCE],
     "G155": [("須有至少 2 座城市", "Requires at least two cities")],
-    "G160": [("僅限第 0 回合且尚未建立首都", "Only on turn 0 before founding your capital")],
+    "G160": [("尚未建城且目前無城市", "You have no cities and have never founded one")],
     "P145": [("威尼斯不會抽到", "Not offered to Venice")],
     "P148": [("須已研發神學。馬雅不會抽到", "Requires Theology. Excludes the Maya")],
     "P149": [("阿拉伯、蒙古、暹羅、桑海與西班牙不會抽到", "Excludes Arabia, Mongolia, Siam, Songhai and Spain")],
     "G43": [("祖魯與俄羅斯不會抽到", "Not offered to the Zulu or Russia")],
     "P151": [("拜占庭、迦太基、凱爾特、希臘、匈人與波斯不會抽到", "Excludes Byzantium, Carthage, the Celts, Greece, the Huns and Persia")],
-    "P153": [("境內須有可開鑿運河的平地", "Requires a suitable flat canal site in your territory")],
+    "P153": [("境內須有距離海洋或湖泊 2 格內、可開鑿運河的平地", "Requires a suitable flat canal site in your territory within 2 tiles of a sea or lake")],
     "S30": [RELIGION, ("第5輪起須已創立宗教、有城市信奉宗教，或有可用信仰購買的單位或建築",
                         "From round 5, requires a founded religion, a city with a majority religion, or an available Faith purchase")],
-    "S31": [("城市或初始開拓者 3 格內須有沼澤", "Requires Marsh within three tiles of a city or your starting Settler")],
-    "S32": [("城市或初始開拓者 3 格內須有湖泊", "Requires a lake within three tiles of a city or your starting Settler")],
-    "S33": [("城市或初始開拓者 3 格內須有已發現的石材或大理石", "Requires revealed Stone or Marble within three tiles of a city or your starting Settler")],
+    "S31": [nearby("沼澤", "Marsh")],
+    "S32": [nearby("湖泊", "a lake")],
+    "S33": [nearby("已發現的石材或大理石", "revealed Stone or Marble")],
     "S48": [("須有音樂家公會", "Requires a Musicians’ Guild")],
-    "S49": [("城市或初始開拓者 3 格內須有種植園資源", "Requires a Plantation resource within three tiles of a city or your starting Settler")],
-    "S75": [("須有至少兩座人口少於3的城市", "Requires at least two cities with fewer than 3 citizens each")],
+    "S49": [nearby("種植園資源", "a Plantation resource")],
+    "S75": [("須有至少 2 座人口少於 3 的城市", "Requires at least two cities with fewer than 3 citizens each")],
     "S118": [ESPIONAGE, ("須有存活的間諜", "Requires a living Spy")],
     "S123": [RELIGION, ("須已建立萬神殿", "Requires a Pantheon")],
-    "G32": [("城市或初始開拓者 3 格內須有無森林的凍土", "Requires non-forested Tundra within three tiles of a city or your starting Settler")],
+    "G32": [nearby("無森林的凍土", "non-forested Tundra")],
     "G33": [NO_HIGHLANDS],
     "G45": [RELIGION, ("首都須有主流宗教，且有空間放置傳教士", "Requires a majority religion in the capital and room to place a Missionary")],
     "G48": [("須有收藏文物的博物館", "Requires a Museum containing an Artifact")],
     "G60": [("任一己方市中心 10 格內須有雪地或凍土", "Requires Snow or Tundra within 10 tiles of one of your City Centers")],
-    "G67": [("城市或初始開拓者 3 格內須有沼澤或氾濫平原", "Requires Marsh or Flood Plains within three tiles of a city or your starting Settler")],
-    "S34": [("首都 3 格內須有你境內、沒有資源和改良的雨林",
+    "G67": [nearby("沼澤或氾濫平原", "Marsh or Flood Plains")],
+    "S34": [("首都 3 格內須有你境內、沒有資源和改良的叢林",
              "Requires a Jungle tile with no resource or improvement inside your borders within three tiles of your capital")],
     "S35": [COAST], "S36": [COAST], "S47": [COAST], "S50": [COAST], "S51": [COAST],
     "S52": [("擁有金字塔或已採用公民權時不會抽到", "Not offered if you own the Pyramids or have adopted Citizenship")],
@@ -98,7 +106,7 @@ CONDITIONS = {
              "Requires a flat Desert tile within three tiles of one of your cities, unclaimed or inside your borders, "
              "with no resource, improvement or feature, where an Oasis can form")],
     "G44": [COAST], "G53": [COAST],
-    "G54": [("須已研發教育，且你的城市能工作境內的雨林", "Requires Education and a Jungle tile your cities can work")],
+    "G54": [("須已研發教育制度，且境內有屬於己方城市的叢林", "Requires Education and a Jungle tile belonging to one of your cities")],
     "G57": [COAST], "G61": [COAST], "G68": [COAST],
     "G77": [("須正與主要文明交戰", "Requires a war with a major civilization")],
     "G116": [ESPIONAGE],
@@ -107,7 +115,7 @@ CONDITIONS = {
     "S129": [RELIGION, ("須能購買審判官，且境內有其他宗教的信徒", "Requires an available Inquisitor purchase and followers of a rival religion in your cities")],
     "G137": [("須已發現一處無人佔有或屬於你的自然奇觀", "Requires a natural wonder you have found that is unclaimed or yours")],
     "P04": [("擁有佩特拉時不會抽到", "Not offered if you own Petra"),
-            ("城市或初始開拓者 3 格內須有至少 3 格非氾濫平原的沙漠", "Requires at least three Desert tiles without Flood Plains within three tiles of a city or your starting Settler")],
+            nearby("至少 3 格非氾濫平原的沙漠", "at least three Desert tiles without Flood Plains")],
     "P13": [NO_HIGHLANDS],
     "P31": [COAST],
     "P32": [("擁有長城時不會抽到", "Not offered if you own the Great Wall")],
@@ -120,10 +128,9 @@ CONDITIONS = {
              "After founding a city, requires an empty tile you own within three tiles of your capital suitable for Wheat, Bananas, Bison or Cattle")],
     "P42": [("須已有首都，且尚無人建成紫禁城", "Requires a capital, and no one may have built the Forbidden Palace")],
     "P44": [RELIGION],
-    "P45": [RELIGION, ("僅在你仍可建立萬神殿、且至少剩兩種萬神殿信仰時抽到",
-                       "Only while you can still found a Pantheon and at least two Pantheon beliefs remain")],
+    "P45": [RELIGION, ("須有首都、仍可建立萬神殿且至少剩 2 種信條，信仰值不足也可抽到",
+                       "Requires a capital, eligibility to found a Pantheon and at least 2 beliefs left. Current Faith does not matter")],
     "P46": [RELIGION],
-    "P53": [("須已結識城邦", "Requires a met city-state")],
     "P55": [COAST],
     "P56": [("英格蘭不會抽到", "Not offered to England")],
     "P58": [("須啟用科研", "Requires science"),

@@ -387,7 +387,10 @@ namespace ChmLauncher
             if (card.cityStates) requirements.Add(Locale.Text("须启用城邦"));
             if (card.nukes) requirements.Add(Locale.Text("须允许核武器"));
             requirements.AddRange(card.limits.Select(limit => limit.DisplayText));
-            availability.Text = Locale.Text("{0}可能抽取", RoundLabel(card.EligibleRounds)) +
+            string offered = card.EligibleRounds.Length == 1
+                ? round.Items[card.EligibleRounds[0]].ToString()
+                : RoundLabel(card.EligibleRounds);
+            availability.Text = Locale.Text("{0}可能抽取", offered) +
                 String.Concat(requirements.Select(requirement => "\r\n" + requirement));
             // A chosen draft round shows only the values dealt in that round.
             var shown = round.SelectedIndex > 0 ?

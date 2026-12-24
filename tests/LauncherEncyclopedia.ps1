@@ -97,6 +97,20 @@ foreach ($file in $Executable) {
                 $availability.GetPreferredSize($availability.Size).Height -gt $availability.Height) {
                 throw "Clipped conditions, effects or unexpected horizontal scrollbar ($language)."
             }
+            $query.Text = 'P27'
+            Assert-SelectedCard P27
+            foreach ($index in 0, 1) {
+                $speed.SelectedIndex = $index
+                $turn = @(110, 164)[$index]
+                if (!$availability.Text.Contains($round.Items[7]) -or !$availability.Text.Contains("$turn") -or
+                    $effect.Text.Contains("$turn")) { throw "P27 turn must appear only in availability ($language)." }
+            }
+            $query.Text = 'S35'
+            Assert-SelectedCard S35
+            if (!$availability.Text.Contains([Environment]::NewLine) -or
+                $effect.Text -match 'Requires a coastal city') {
+                throw "S35 coastal requirement must be separate from the effect ($language)."
+            }
             $query.Text = 'S30'
             Assert-SelectedCard S30
             if ($effect.Height -lt 2 * $effect.Font.Height) { throw 'Long conditions crowded out effects.' }
