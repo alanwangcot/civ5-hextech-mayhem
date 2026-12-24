@@ -154,8 +154,29 @@ namespace ChmHeritage
         ChmEffects::QueueReward(p,Bolts,type("UNIT_CHINESE_CHUKONU"));
     }
 
+    static void grantHanse(CvPlayer& p)
+    {
+        ChmEffects::Owned* item=held(p.GetID(),Hanse);
+        if(!item || !item->aux || !tech(p,"TECH_BANKING")) return;
+        const BuildingTypes hanse=(BuildingTypes)type("BUILDING_HANSE");
+        CvCity* best=NULL;
+        int it;
+        for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it))
+        {
+            if(c->GetCityBuildings()->GetNumBuilding(hanse) || !c->canConstruct(hanse,true)) continue;
+            if(!best || c->getGameTurnFounded()<best->getGameTurnFounded() ||
+               (c->getGameTurnFounded()==best->getGameTurnFounded() && c->GetID()<best->GetID()))
+                best=c;
+        }
+        if(!best) return;
+        item->aux=0;
+        best->GetCityBuildings()->SetNumFreeBuilding(hanse,1);
+        best->CleanUpQueue();
+    }
+
     void Turn(CvPlayer& p)
     {
+        grantHanse(p);
         grantImpi(p);
         grantBolts(p);
         ChmEffects::Owned* item=held(p.GetID(),Nau);
@@ -175,7 +196,7 @@ namespace ChmHeritage
     void Tech(int team,int acquired)
     {
         const bool civilService=acquired==type("TECH_CIVIL_SERVICE");
-        if(!civilService && acquired!=type("TECH_ASTRONOMY") && acquired!=type("TECH_MACHINERY")) return;
+        if(!civilService && acquired!=type("TECH_BANKING") && acquired!=type("TECH_ASTRONOMY") && acquired!=type("TECH_MACHINERY")) return;
         for(int i=0;i<MAX_MAJOR_CIVS;++i)
         {
             CvPlayer& p=GET_PLAYER((PlayerTypes)i);
@@ -223,6 +244,7 @@ namespace ChmHeritage
         if(item.card==Nau) {item.aux=1;Turn(p);return;}
         if(item.card==Bolts) {item.aux=1;grantBolts(p);}
         swapOrders(p,item.card,false);
+        if(item.card==Hanse) {item.aux=1;grantHanse(p);}
         if(item.card==Impi) {item.charges=1;grantImpi(p);}
     }
 

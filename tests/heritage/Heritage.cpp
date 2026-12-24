@@ -48,6 +48,12 @@ struct CvCity {
     std::vector<OrderData> orders;
     std::map<int,int> progress,time;
     bool coastal=false,blocked=false;
+    bool eligible=false,cleaned=false;
+    int founded=0,id=0;
+    int getGameTurnFounded() const {return founded;}
+    int GetID() const {return id;}
+    bool canConstruct(int,bool continuing) {return eligible && continuing;}
+    void CleanUpQueue() {cleaned=true;}
     mutable CvPlot plot;
     CvCityBuildings* GetCityBuildings() {return &buildings;}
     OrderData* headOrderQueueNode() {return orders.empty()?nullptr:orders.data();}
@@ -273,6 +279,26 @@ int main() {
     other.cities.resize(1);other.cities.front().coastal=true;other.techs.insert(astronomy);
     choose(other,Nau);assert(other.units.size()==1);
     assert(ChmEffects::rewards==2 && ChmEffects::reported==2);
+    const int banking=type("TECH_BANKING");
+    p.techs.insert(banking);Tech(p.team,banking);
+    assert(!b.buildings.GetNumBuilding(hanse) && p.cards[Hanse].aux);
+    b.eligible=true;Turn(p);
+    assert(b.buildings.free[hanse] && b.cleaned && !p.cards[Hanse].aux);
+    other.info.buildings[type("BUILDINGCLASS_BANK")]=bank;
+    other.cities.resize(5);
+    for(int i=0;i<5;++i) {
+        CvCity& c=other.cities[i];
+        c.founded=20-i;c.id=i;c.eligible=true;
+    }
+    other.cities[4].buildings.real[bank]=1;
+    other.cities[3].eligible=false;
+    other.cities[1].founded=other.cities[2].founded;
+    other.techs.insert(banking);
+    choose(other,Hanse);
+    assert(other.cities[1].buildings.free[hanse] && other.cities[4].buildings.real[hanse]);
+    other.cities[3].eligible=true;
+    Turn(other);
+    for(int i=0;i<5;++i) assert(other.cities[i].buildings.free[hanse]==(i==1));
     rainOfBolts();
     std::cout<<"Heritage eligibility, production, conversions, flanking, Nau grants and Rain of Bolts upgrades passed.\n";
 }
