@@ -124,7 +124,7 @@ def make_package(args):
         make_gameplay_sql(dest / "CHM_Gameplay.sql", args.game, version)
 
         ui = ROOT / "ui"
-        for required in ["CHMDraft.lua", "CHMDraft.xml", "CHMActions.lua", "CHMWonderCompletion.lua"]:
+        for required in ["CHMDraft.lua", "CHMDraft.xml", "CHMTierPanel.lua", "CHMActions.lua", "CHMWonderCompletion.lua"]:
             if not (ui / required).is_file():
                 raise ValueError(f"Missing UI entry {required}")
         panel_fonts = {node.attrib["Font"] for node in ET.parse(ui / "CHMDraft.xml").iter() if "Font" in node.attrib}

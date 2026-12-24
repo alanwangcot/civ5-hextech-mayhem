@@ -5,6 +5,7 @@ from io import BytesIO
 import json
 from pathlib import Path
 import re
+import runpy
 import sqlite3
 import zipfile
 
@@ -254,6 +255,7 @@ def encode(build_id, read):
     turns = re.search(r"^const int turns\[\] = \{([\d, ]+)\};", DRAFT.read_text(encoding="utf-8"), re.M)
     data = {"buildId": build_id, "iconSize": ICON_SIZE, "roundTurns": [int(turn) for turn in turns[1].split(",")],
             "cards": cards}
+    data.update(runpy.run_path(str(ROOT / "tools/tier_odds.py"))["catalog_odds"]())
     catalog = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     return catalog.encode("utf-8"), icon_atlas(references, read)
 

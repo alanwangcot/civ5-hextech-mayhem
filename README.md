@@ -41,6 +41,8 @@
 
 快速速度下，选牌安排在第 **0、10、25、40、60、85、110、130** 回合。每轮看自己的候选，按需刷新，再点选一张。总览记录已选海克斯。「我的符文」里可以为有主动效果的牌指定目标。
 
+在启动器的海克斯百科中点击「品级概率」，可按游戏速度查看八轮的回合数和各品级概率。游戏中将鼠标悬停在海克斯按钮上，可查看下一轮的概率。打开「品级概率」页，「本局」会根据已揭晓的品级更新预测，「整体」显示开局时的概率。每轮所有玩家的品级相同，前两轮都没出棱彩时，第三轮必出棱彩。
+
 原生电脑文明每轮从最多 6 张不重复的候选中选 1 张。电脑结合领袖偏好、胜利战略和当前经济、军事需求评分，也会考虑城市数量、收支、快乐度、周边已探索的地形与改良，以及已选符文的搭配。建城前以移民周围的地块为准。分数接近时，少量随机变化可能改变选择，最终同分则选先抽到的牌。单人开启「读档时使用新随机种子」后，电脑尚未确认的选择也可能改变，已确认的选择保留。所有候选都计入已见记录，额外候选不消耗手动重抽次数。电脑可抽取 201 张海克斯（白银 59 张、黄金 73 张、棱彩 69 张），额外随机奖励也沿用这份白名单。读入旧档时保留已获效果，选牌前替换失效候选。真人仍用完整卡池，断线期间保留手牌和重抽状态。
 
 | 快捷键 | 操作 |
@@ -114,6 +116,8 @@ $package = 'dist/HextechMayhem-0.1.0.zip'
 **Beta 1.0.8** is the stable release. Hover over the version in the launcher to see its multiplayer Build ID, `0.1.0-alpha67`.
 
 Hextech Mayhem adds eight augment drafts to single-player and multiplayer games in Civilization V: Brave New World. Choose one augment each round, reroll individual slots, and view your table's confirmed picks. The launcher includes all 414 augments (127 Silver, 148 Gold and 139 Prismatic) and patch notes from Alpha 58 onward. Search by code, English or Chinese name, or effect. For example, P56 Rain of Bolts is unavailable to England and China. Wonder completion cards use still illustrations and the original narration.
+
+Open **Tier odds** in the launcher encyclopedia to see all eight rounds at your chosen game speed. In game, hover over **Augments** for the next round or open **Tier odds** for the full table. **This match** updates as tiers are revealed. **Overall** shows the starting odds. Players share a tier each round. If neither of the first two rounds is Prismatic, the third is guaranteed to be Prismatic.
 
 Free military units from augments receive the same starting XP and promotions as units purchased in your capital. Any XP from the augment stacks with that training.
 

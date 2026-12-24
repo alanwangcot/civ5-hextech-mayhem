@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 namespace ChmLauncher
 {
-    internal sealed class EncyclopediaWindow : Form
+    internal sealed partial class EncyclopediaWindow : Form
     {
         private static readonly Color[] TierColor = {
             Color.FromArgb(184, 208, 215), Brand.Gold, Color.FromArgb(196, 174, 246)
@@ -180,7 +180,24 @@ namespace ChmLauncher
 
         private Control Filters()
         {
-            var filters = Table(5, 1);
+            // Pinned older packages have their own catalogs without schedule data.
+            bool hasOdds = catalog.tierOdds != null;
+            var filters = Table(hasOdds ? 6 : 5, 1);
+            if (hasOdds)
+            {
+                filters.ColumnStyles[0].Width = 15;
+                filters.ColumnStyles[1].Width = 20;
+                filters.ColumnStyles[2].Width = 25;
+                filters.ColumnStyles[4].Width = 21;
+                filters.ColumnStyles[5].Width = 19;
+                filters.ColumnStyles[3].SizeType = SizeType.Absolute;
+                filters.ColumnStyles[3].Width = 104;
+                var odds = new LauncherButton { Text = Locale.Text("品级概率"), Dock = DockStyle.Fill,
+                    Margin = new Padding(0, 5, 9, 5) };
+                Brand.StyleButton(odds, foreground: Brand.Gold);
+                odds.Click += delegate { using (var dialog = TierOddsDialog()) dialog.ShowDialog(this); };
+                filters.Controls.Add(odds, 3, 0);
+            }
             tier.Items.Add(Locale.Text("全部品级"));
             tier.Items.AddRange(EncyclopediaCatalog.Tiers.Select(name => Locale.Text(name)).ToArray());
             categories = new[] { EncyclopediaCatalog.Category.Any }.Concat(catalog.cards
@@ -198,8 +215,9 @@ namespace ChmLauncher
             var controls = new[] { tier, category, round, rules, speed };
             for (int index = 0; index < controls.Length; index++)
             {
+                controls[index].DropDownWidth = 210;
                 controls[index].SelectedIndex = 0;
-                filters.Controls.Add(controls[index], index, 0);
+                filters.Controls.Add(controls[index], hasOdds && index >= 3 ? index + 1 : index, 0);
             }
             speed.Margin = Padding.Empty;
             LabelRounds();

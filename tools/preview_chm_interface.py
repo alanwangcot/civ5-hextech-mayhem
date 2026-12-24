@@ -118,10 +118,14 @@ def main():
     sizes=[pair(x.get("Size")) for x in children]; gap=int(tabs.get("Padding"))
     width=sum(size[0] for size in sizes)+gap*(len(children)-1)
     tx,ty=anchored(bounds,(width,sizes[0][1]),tabs.get("Anchor"),pair(tabs.get("Offset")))
-    for i,(tab,size,key) in enumerate(zip(children,sizes,["DRAFT","OWNED","LEDGER","UI_CLOSE"])):
+    for i,(tab,size,key) in enumerate(zip(children,sizes,["DRAFT","OWNED","UI_LEDGER_TAB","UI_ODDS"])):
         tab_rect=(tx,ty,*size)
         layout_image(im,tab.find("Image"),tab_rect)
-        if i==0: layout_image(im,tab.find("Image[@ID='DraftActive']"),tab_rect)
+        if i==0:
+            mark=tab.find("Box[@ID='DraftActive']")
+            mw,mh=pair(mark.get("Size"))
+            x,y=anchored(tab_rect,(mw,mh),mark.get("Anchor"),pair(mark.get("Offset")))
+            im.paste(tuple(map(int,mark.get("Color").split(","))), (x,y,x+mw,y+mh))
         layout_text(im,tab.find("Label"),tab_rect,val(key))
         tx+=size[0]+gap
     # This caption is outside both game controls and is never shipped as game UI.
