@@ -53,6 +53,11 @@
   ],
   "dev": [
     {
+      "id": "0.1.0-build44-dev", "version": "Dev 44", "date": "2026-12-24",
+      "title": ["海克斯平衡、品級機率與運河網路", "Augment balance, tier odds and Canal networks"],
+      "sections": ["draft44", "cities44", "units44", "canals44"]
+    },
+    {
       "id": "0.1.0-build43-dev", "version": "Dev 43", "date": "2026-12-24",
       "title": ["運河水道與分岔", "Connected Canals and junctions"],
       "sections": ["canalNetwork43"]
@@ -139,6 +144,43 @@
     }
   ],
   "sections": {
+    "draft44": {
+      "heading": ["選牌與百科", "Draft and encyclopedia"],
+      "items": [
+        ["啟動器百科可依遊戲速度查看八輪的品級機率。遊戲中可查看下一輪機率，並比較開局機率與本局已揭曉品級後的機率。", "View tier odds for all eight rounds by game speed in the launcher. In game, check next-round odds and compare starting odds with the odds after each reveal."],
+        ["更新中英文名稱與說明。百科將出現條件與效果分開顯示。P117 保留「我的符文會長大」，P146 明列距首都超過 6 格的城市受到 -10% 懲罰。", "Revised English and Chinese names and descriptions. The encyclopedia lists availability separately from effects. P117 keeps its original Chinese name and P146 shows the -10% penalty beyond six tiles from the capital."],
+        ["S133 調升為金色 G161，已有的紀念碑也會轉為石碑。", "S133 moves to Gold as G161. Existing Monuments still convert to Steles."],
+        ["開發面板可在個人清單或總覽中按右鍵移除海克斯。", "In the developer panel, right-click an augment in a personal list or the ledger to remove it."]
+      ]
+    },
+    "cities44": {
+      "heading": ["城市與產出", "Cities and yields"],
+      "items": [
+        ["S32 鄰湖城市 +2 糧食、+1 幸福度。研發行政事務後，每格湖泊 +1 糧食。", "S32 gives lakeside cities +2 Food and +1 Happiness. Civil Service adds +1 Food to each lake tile."],
+        ["G54 有大學的城市每工作 1 格叢林，+1 糧食、+1 科技值。移除種植叢林與生產力加成。", "G54 adds +1 Food and +1 Science per Jungle tile worked by a city with a University. It no longer plants Jungle or grants Production."],
+        ["G141 過路費直接入庫，獨立列在金幣提示與經濟總覽中，不受城市加成影響。", "G141 tolls go directly to the treasury. The Gold tooltip and Economic Overview list them separately, outside city modifiers."],
+        ["G149 銀行轉換後，符合建造條件的城市中，最早建立的一座免費獲得漢薩會館。", "G149 converts existing Banks, then grants a free Hanse to the earliest-founded eligible city."],
+        ["P35 珍珠、螃蟹與鯨魚上的漁船加成調整為 +1 糧食、+1 生產力、+2 金幣。", "P35 Fishing Boats on Pearls, Crabs and Whales now gain +1 Food, +1 Production and +2 Gold."],
+        ["P141 從第 3 輪起出現。選取前建立的分城與選取後訓練或購買的開拓者合併計算，首次擴張免加價。", "P141 appears from round 3. The first expansion is exempt from the Settler cost increase. Cities founded before the pick and Settlers trained or purchased afterward share this exemption."],
+        ["P148 每個馬雅長紀曆週期結束時皆可選擇 1 位偉人，取消兩次上限。所有可用類型都選過一次後即可重複選擇。", "P148 awards a Great Person choice at the end of every Maya Long Count cycle. Once you have chosen every available type, you may repeat any type."]
+      ]
+    },
+    "units44": {
+      "heading": ["單位與戰鬥", "Units and combat"],
+      "items": [
+        ["海克斯贈送的非軍事單位當回合即可移動。S47 依文明發放三列槳戰船或其特色替代單位。最強步兵的預覽與獎勵排除狐衛兵。", "Civilian rewards can move immediately. S47 grants Triremes or their civilization-specific replacements. Strongest-infantry previews and rewards exclude Fox Apostles."],
+        ["G57 海上戰鬥單位的治療量降至 20 點生命。", "G57 healing for naval combat units drops to 20 HP."],
+        ["P16 接下來訓練或購買的 5 支符合條件的弓術系或攻城系陸軍獲得後勤補給。", "P16 grants Logistics to the next five eligible land archery or siege units you train or buy."],
+        ["P140 僅攻城單位的遠程攻擊能阻止城市回血。其他遠程單位仍能阻止敵軍回血。", "P140 requires a siege unit to block city healing. Other ranged units can still block enemy unit healing."]
+      ]
+    },
+    "canals44": {
+      "heading": ["P153 運河網路", "P153 Canal networks"],
+      "items": [
+        ["改善運河彎道、出海口、碼頭與城市間的銜接。運河中斷時會安置受困船隻，失去沿海資格的城市暫停沿海建築與奇觀的持續效果，恢復連通後重新生效。", "Canal bends, outlets and quays now connect more smoothly. Closing a Canal relocates stranded ships. Cities that lose coastal access suspend coastal building and Wonder effects until access returns."],
+        ["貨船須從沿海城市出發，商路額滿時無法再派遣商隊或貨船。", "Cargo Ships must depart from a coastal city. Caravans and Cargo Ships need an open trade route slot to set out."]
+      ]
+    },
     "canalNetwork43": {
       "heading": ["P153 運河", "P153 Canals"],
       "items": [
