@@ -1,6 +1,11 @@
 {
   "release": [
     {
+      "id": "0.1.0-alpha68", "version": "Beta 1.0.9", "date": "2026-12-24",
+      "title": ["海克斯平衡、品級機率與運河網路", "Augment balance, tier odds and Canal networks"],
+      "sections": ["draft109", "cities44", "units44", "canalNetwork43", "canals44"]
+    },
+    {
       "id": "0.1.0-alpha67", "version": "Beta 1.0.8", "date": "2026-12-23",
       "title": ["修復科技樹無法捲動的問題", "Tech tree scrolling fix"],
       "sections": ["techScroll42"]
@@ -52,6 +57,11 @@
     }
   ],
   "dev": [
+    {
+      "id": "0.1.0-build45-dev", "version": "Dev 45", "date": "2026-12-24",
+      "title": ["啟動器 0.4.21 與版本顯示", "Launcher 0.4.21 and version labels"],
+      "sections": ["release45"]
+    },
     {
       "id": "0.1.0-build44-dev", "version": "Dev 44", "date": "2026-12-24",
       "title": ["海克斯平衡、品級機率與運河網路", "Augment balance, tier odds and Canal networks"],
@@ -144,6 +154,20 @@
     }
   ],
   "sections": {
+    "release45": {
+      "heading": ["版本資訊", "Build information"],
+      "items": [
+        ["啟動器與遊戲內的海克斯面板會將穩定版 0.1.0-alpha68 顯示為 Beta 1.0.9。Dev 45 沿用 Dev 44 的遊戲規則。", "The launcher and in-game Augments panel display stable build 0.1.0-alpha68 as Beta 1.0.9. Dev 45 keeps the gameplay rules from Dev 44."]
+      ]
+    },
+    "draft109": {
+      "heading": ["選牌與百科", "Draft and encyclopedia"],
+      "items": [
+        ["啟動器百科可依遊戲速度查看八輪的品級機率。遊戲中可查看下一輪機率，也能比較開局機率與本局已揭曉品級後的機率。", "View tier odds for all eight rounds by game speed in the launcher. In game, check next-round odds and compare starting odds with the odds after each reveal."],
+        ["更新中英文名稱與說明。啟動器百科將出現條件與效果分開顯示。P117 保留「我的符文會長大」，P146 明列距首都超過 6 格的城市受到 -10% 懲罰。", "The launcher encyclopedia now separates availability from effects. Updated English and Chinese names and descriptions retain P117’s original Chinese title and show P146’s -10% penalty beyond six tiles from the capital."],
+        ["白銀 S133 調升為黃金 G161，已有的紀念碑也會轉為石碑。卡池現有 126 張白銀、149 張黃金與 139 張棱彩海克斯。", "S133 moves to Gold as G161. Existing Monuments still convert to Steles. The pool now contains 126 Silver, 149 Gold and 139 Prismatic augments."]
+      ]
+    },
     "draft44": {
       "heading": ["選牌與百科", "Draft and encyclopedia"],
       "items": [
