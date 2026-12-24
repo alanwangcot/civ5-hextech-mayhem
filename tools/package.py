@@ -140,6 +140,7 @@ def make_package(args):
         for path in (ROOT / "art/improvements").iterdir():
             if path.suffix.lower() in (".fxsxml", ".gr2", ".dds"):
                 shutil.copy2(path, dest / "Art" / path.name)
+        runpy.run_path(str(ROOT / "tools/canal_models.py"))["write_models"](dest / "Art")
         # CHMDraft handles the same completion event as WonderPopup. Keep
         # NaturalWonderPopup and all other stock contexts in place.
         origin = args.game / "Assets/DLC/Expansion2/UI/InGame/InGame.xml"

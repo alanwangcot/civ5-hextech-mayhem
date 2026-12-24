@@ -7,7 +7,6 @@ import shutil
 import sqlite3
 import subprocess
 import tempfile
-import xml.etree.ElementTree as ET
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -60,23 +59,21 @@ def build_bindings(db):
 
 def canal_models(db):
     art = ROOT / "art/improvements"
+    base = "ART_DEF_IMPROVEMENT_CHM_CANAL"
+    assert db.execute("""SELECT Type,ArtDefineTag FROM Improvements
+                         WHERE Type GLOB 'IMPROVEMENT_CHM_CANAL*'""").fetchall() == [
+        ("IMPROVEMENT_CHM_CANAL", base)]
     rows = db.execute("""
-        SELECT i.Type,i.ID,i.GraphicalOnly,l.State,l.Model,l.TerrainContour,s.Asset
-        FROM Improvements i JOIN ArtDefine_Landmarks l ON i.ArtDefineTag=l.ImprovementType
-        JOIN ArtDefine_StrategicView s ON i.ArtDefineTag=s.StrategicViewType
-        WHERE i.Type GLOB 'IMPROVEMENT_CHM_CANAL*' ORDER BY i.Type,l.State""").fetchall()
-    assert len(rows) == 27 * 3
-    for name, _, graphical, state, model, contour, icon in rows:
-        base = name == "IMPROVEMENT_CHM_CANAL"
-        assert bool(graphical) == (not base) and contour
-        variant = "STONE_OPEN_E" if base else name[len("IMPROVEMENT_CHM_CANAL_"):]
-        if state != "Constructed":
-            assert state in ("Pillaged", "UnderConstruction")
-            variant = "WORKS_" + variant.rsplit("_", 1)[1]
-        assert model.upper() == "CHM_CANAL_" + variant + ".FXSXML"
-        mesh = ET.parse(art / model).find("Mesh").get("file")
-        assert mesh == Path(model).stem + ".gr2" and (art / mesh).is_file()
-        assert icon == "CHM_SV_Canal.dds"
+        SELECT t.Type,l.State,l.Model,l.TerrainContour,l.Scale,s.Asset
+        FROM ArtDefine_LandmarkTypes t JOIN ArtDefine_Landmarks l ON t.Type=l.ImprovementType
+        JOIN ArtDefine_StrategicView s ON t.Type=s.StrategicViewType
+        WHERE t.Type GLOB 'ART_DEF_IMPROVEMENT_CHM_CANAL*' ORDER BY t.Type,l.State""").fetchall()
+    expected = []
+    for i in range(576):
+        for state in ("Constructed", "Pillaged", "UnderConstruction"):
+            model = f"CHM_Canal_{i}.fxsxml" if state == "Constructed" else "CHM_Canal_Works.fxsxml"
+            expected.append((base if not i else f"{base}_{i}", state, model, 1, 1.0, "CHM_SV_Canal.dds"))
+    assert rows == sorted(expected)
     dds = (art / "CHM_SV_Canal.dds").read_bytes()
     assert dds[:4] == b"DDS " and dds[84:88] == b"DXT5" and len(dds) == 87536
     return rows
@@ -89,10 +86,25 @@ def stock_values(cache):
         atlantis = (stock / "Atlantis.sql").read_text(encoding="utf8")
         db.executescript(atlantis)
         engineering = (stock / "ZEngineering.sql").read_text(encoding="utf8")
+        old = db.execute("SELECT ID FROM Improvements WHERE Type='IMPROVEMENT_CHM_CANAL'").fetchone()
         db.executescript(engineering)
+        if old:
+            assert db.execute("SELECT ID FROM Improvements WHERE Type='IMPROVEMENT_CHM_CANAL'").fetchone() == old
         units = spotter_bindings(db)
-        actions = build_bindings(db)
         models = canal_models(db)
+        # Simulate a fresh install even if the cache already contained Beta 1.0.8.
+        db.executescript("""
+            DELETE FROM Improvements WHERE Type='IMPROVEMENT_CHM_CANAL';
+            DELETE FROM ArtDefine_Landmarks WHERE ImprovementType GLOB 'ART_DEF_IMPROVEMENT_CHM_CANAL*';
+            DELETE FROM ArtDefine_StrategicView WHERE StrategicViewType GLOB 'ART_DEF_IMPROVEMENT_CHM_CANAL*';
+            DELETE FROM ArtDefine_LandmarkTypes WHERE Type GLOB 'ART_DEF_IMPROVEMENT_CHM_CANAL*';
+        """)
+        db.executescript(engineering)
+        assert canal_models(db) == models
+        actions = build_bindings(db)
+        # The previous release registered 26 graphical appearances in Improvements.
+        db.execute("""INSERT INTO Improvements (Type,Description,ArtDefineTag,GraphicalOnly)
+                      VALUES ('IMPROVEMENT_CHM_CANAL_SAND_OPEN_NE','Canal','ART_DEF_IMPROVEMENT_CHM_CANAL_SAND_OPEN_NE',1)""")
         db.execute("UPDATE Improvements SET ArtDefineTag='ART_DEF_IMPROVEMENT_POLDER' WHERE Type='IMPROVEMENT_CHM_CANAL'")
         # Reproduce the hidden Dev 29 Canal and the platform's Fishing Boat tooltip.
         db.execute("UPDATE Builds SET ShowInTechTree=0,IconAtlas='UNIT_ACTION_ATLAS' WHERE Type='BUILD_CHM_CANAL'")
@@ -150,6 +162,15 @@ def stage(sdk, work):
     assert "ChmEngineering::IsSpotter(eUnit)" in method("CvPlayer", "bool CvPlayer::canTrain(")
     layout = method("CvPlot", "void CvPlot::updateLayout(")
     assert layout.index("ChmEngineering::CanalArt(") < layout.index("ROAD_UNDER_CONSTRUCTION")
+    for sig in ("void CvPlot::setPlotType(", "bool CvPlot::setRevealedImprovementType(", "bool CvPlot::setRevealed("):
+        assert "ChmEngineering::RefreshCanalNeighbours(" in method("CvPlot", sig)
+    render = [
+        method("CvDllContext", "int CvDllGameContext::GetNumImprovementInfos("),
+        method("CvDllContext", "ICvImprovementInfo1* CvDllGameContext::GetImprovementInfo("),
+        method("CvDllImprovementInfo", "CvDllImprovementInfo::CvDllImprovementInfo("),
+        method("CvDllImprovementInfo", "const char* CvDllImprovementInfo::GetType() const"),
+        method("CvDllImprovementInfo", "const char* CvDllImprovementInfo::GetArtDefineTag() const"),
+    ]
     # Launch both cost paths from the same hooks used for real moves and A*.
     for path in ("PathCost", "PathAdd", "IgnoreUnitsCost", "IgnoreUnitsPathAdd"):
         cost = "MovementCostNoZOC" if path.startswith("Ignore") else "MovementCost"
@@ -189,7 +210,7 @@ def stage(sdk, work):
         method("CvPlot", "bool CvPlot::isValidDomainForLocation("),
         method("CvUnit", "int CvUnit::GetRange() const"),
         "int CvUnit::cityBonus(bool bAttacking, bool bForRangedAttack) const { int iTempModifier, iModifier=0;",
-        city, "return iModifier; }", *migrations, *movement)), encoding="ascii")
+        city, "return iModifier; }", *migrations, *movement, *render)), encoding="ascii")
 
 
 def main():
@@ -198,6 +219,7 @@ def main():
     parser.add_argument("--stock", type=Path, required=True, help="BNW Civ5DebugDatabase.db")
     args = parser.parse_args()
     values = stock_values(args.stock)
+    runpy.run_path(str(HERE / "canal_models.py"))["check"]()
     with tempfile.TemporaryDirectory(prefix="chm-engineering-") as folder:
         work = Path(folder)
         stage(args.sdk, work)

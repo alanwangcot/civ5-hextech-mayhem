@@ -75,30 +75,34 @@ WHERE NOT EXISTS (SELECT 1 FROM Improvements WHERE Type='IMPROVEMENT_CHM_CANAL')
 UPDATE Improvements SET ArtDefineTag='ART_DEF_IMPROVEMENT_CHM_CANAL',PortraitIndex=0,IconAtlas='CHM_CANAL_ATLAS'
 WHERE Type='IMPROVEMENT_CHM_CANAL';
 
--- Only updateLayout uses the alternate appearances. Keep the original Canal ID
--- for the default stone model, construction, movement, maintenance and saves.
+-- The 26 old GraphicalOnly rows also appeared in IGE. All variants now
+-- live in the art tables and the renderer, outside gameplay improvement IDs.
+DELETE FROM Improvements WHERE GraphicalOnly=1 AND Type GLOB 'IMPROVEMENT_CHM_CANAL_*';
+DELETE FROM ArtDefine_Landmarks WHERE ImprovementType GLOB 'ART_DEF_IMPROVEMENT_CHM_CANAL*';
+DELETE FROM ArtDefine_StrategicView WHERE StrategicViewType GLOB 'ART_DEF_IMPROVEMENT_CHM_CANAL*';
+DELETE FROM ArtDefine_LandmarkTypes WHERE Type GLOB 'ART_DEF_IMPROVEMENT_CHM_CANAL*';
+
+-- Six connection bits, three bridge states, three materials. Index 0 is
+-- the actual Canal and the other 575 IDs are supplied by CvDllGameContext.
+CREATE TEMP TABLE CHM_CanalDigit AS
+SELECT 0 AS n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3
+UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7;
 CREATE TEMP TABLE CHM_CanalArt AS
-SELECT 'IMPROVEMENT_CHM_CANAL' ||
-       CASE WHEN material='Stone' AND span='Open' AND axis='E' THEN ''
-            ELSE upper('_'||material||'_'||span||'_'||axis) END AS variant,
-       'CHM_Canal_'||material||'_'||span||'_'||axis||'.fxsxml' AS model,
-       'CHM_Canal_Works_'||axis||'.fxsxml' AS works
-FROM (SELECT 'Stone' AS material UNION ALL SELECT 'Sand' UNION ALL SELECT 'Frost')
-CROSS JOIN (SELECT 'Open' AS span UNION ALL SELECT 'Road' UNION ALL SELECT 'Rail')
-CROSS JOIN (SELECT 'E' AS axis UNION ALL SELECT 'NE' UNION ALL SELECT 'SE');
-INSERT INTO Improvements (Type,Description,ArtDefineTag,GraphicalOnly,PortraitIndex,IconAtlas)
-SELECT variant,'Canal','ART_DEF_'||variant,1,0,'CHM_CANAL_ATLAS' FROM CHM_CanalArt
-WHERE NOT EXISTS (SELECT 1 FROM Improvements WHERE Type=variant) ORDER BY variant;
+SELECT 'ART_DEF_IMPROVEMENT_CHM_CANAL' || CASE WHEN idx=0 THEN '' ELSE '_'||idx END AS tag,
+       'CHM_Canal_'||idx||'.fxsxml' AS model
+FROM (SELECT low.n + 8*high.n + 64*span.n + 192*terrain.n AS idx
+      FROM CHM_CanalDigit low CROSS JOIN CHM_CanalDigit high
+      CROSS JOIN CHM_CanalDigit span CROSS JOIN CHM_CanalDigit terrain
+      WHERE span.n<3 AND terrain.n<3);
+DROP TABLE CHM_CanalDigit;
 INSERT INTO ArtDefine_LandmarkTypes (Type,LandmarkType,FriendlyName)
-SELECT 'ART_DEF_'||variant,'Improvement','Canal' FROM CHM_CanalArt
-WHERE NOT EXISTS (SELECT 1 FROM ArtDefine_LandmarkTypes WHERE Type='ART_DEF_'||variant);
-DELETE FROM ArtDefine_Landmarks WHERE ImprovementType IN (SELECT 'ART_DEF_'||variant FROM CHM_CanalArt);
+SELECT tag,'Improvement','Canal' FROM CHM_CanalArt;
 INSERT INTO ArtDefine_Landmarks (Era,State,Scale,ImprovementType,LayoutHandler,ResourceType,Model,TerrainContour)
-SELECT 'Any',phase,1.0,'ART_DEF_'||variant,'SNAPSHOT','ART_DEF_RESOURCE_ALL',
-       CASE WHEN phase='Constructed' THEN model ELSE works END,1
+SELECT 'Any',phase,1.0,tag,'SNAPSHOT','ART_DEF_RESOURCE_ALL',
+       CASE WHEN phase='Constructed' THEN model ELSE 'CHM_Canal_Works.fxsxml' END,1
 FROM CHM_CanalArt CROSS JOIN (SELECT 'Constructed' AS phase UNION ALL SELECT 'UnderConstruction' UNION ALL SELECT 'Pillaged');
-INSERT OR REPLACE INTO ArtDefine_StrategicView (StrategicViewType,TileType,Asset)
-SELECT 'ART_DEF_'||variant,'Improvement','CHM_SV_Canal.dds' FROM CHM_CanalArt;
+INSERT INTO ArtDefine_StrategicView (StrategicViewType,TileType,Asset)
+SELECT tag,'Improvement','CHM_SV_Canal.dds' FROM CHM_CanalArt;
 DROP TABLE CHM_CanalArt;
 INSERT INTO Improvement_ValidTerrains (ImprovementType,TerrainType)
 SELECT 'IMPROVEMENT_CHM_CANAL',Type FROM Terrains

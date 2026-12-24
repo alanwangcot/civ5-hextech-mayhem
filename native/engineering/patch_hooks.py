@@ -107,14 +107,50 @@ def apply(edit):
     w("CvPlot.cpp", "void CvPlot::SetImprovementPillaged(", "setLayoutDirty(true);",
       'setLayoutDirty(true);\n\t\tif (bPillaged && getImprovementType() == GC.getInfoTypeForString("IMPROVEMENT_CHM_CANAL")) verifyUnitValidPlot();')
 
+    # The graphics engine gets additional model IDs after the real improvements.
+    # Keep the game database, plot storage, saves and IGE limited to one Canal.
+    extra = 64 * 3 * 3 - 1
+    tags = ",\n\t\t\t".join(f'"ART_DEF_IMPROVEMENT_CHM_CANAL_{i}"' for i in range(1, extra + 1))
+    w("CvDllContext.cpp", "int CvDllGameContext::GetNumImprovementInfos(",
+      "return GC.getNumImprovementInfos();",
+      'return GC.getNumImprovementInfos() + (GC.getInfoTypeForString("IMPROVEMENT_CHM_CANAL", true) >= 0 ? '
+      + str(extra) + ' : 0);')
+    a = "CvImprovementEntry* pkEntry = GC.getImprovementInfo(eImprovement);"
+    w("CvDllContext.cpp", "ICvImprovementInfo1* CvDllGameContext::GetImprovementInfo(", a, """
+    const int firstArt = GC.getNumImprovementInfos();
+    if (eImprovement >= firstArt)
+    {
+        if (eImprovement >= GetNumImprovementInfos()) return NULL;
+        static const char* const art[] = {
+            """ + tags + """
+        };
+        ImprovementTypes canal = (ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_CHM_CANAL");
+        return new CvDllImprovementInfo(GC.getImprovementInfo(canal), art[eImprovement - firstArt]);
+    }
+    """ + a)
+    edit("CvDllImprovementInfo.h", "_In_ CvImprovementEntry* pImprovementInfo);",
+         "_In_ CvImprovementEntry* pImprovementInfo, const char* art = NULL);")
+    edit("CvDllImprovementInfo.h", "CvImprovementEntry* m_pImprovementInfo;",
+         "CvImprovementEntry* m_pImprovementInfo;\n\tconst char* m_canalArt;")
+    edit("CvDllImprovementInfo.cpp", "CvDllImprovementInfo(CvImprovementEntry* pImprovementInfo)",
+         "CvDllImprovementInfo(CvImprovementEntry* pImprovementInfo, const char* art)")
+    edit("CvDllImprovementInfo.cpp", ", m_uiRefCount(1)", ", m_uiRefCount(1)\n\t, m_canalArt(art)")
+    edit("CvDllImprovementInfo.cpp", "return m_pImprovementInfo->GetType();",
+         'return m_canalArt ? m_canalArt + sizeof("ART_DEF_") - 1 : m_pImprovementInfo->GetType();')
+    edit("CvDllImprovementInfo.cpp", "return m_pImprovementInfo->GetArtDefineTag();",
+         "return m_canalArt ? m_canalArt : m_pImprovementInfo->GetArtDefineTag();")
+
     # Select a model from the revealed route before BNW substitutes any
     # unfinished road. The normal renderer still draws the route on the tile.
     a = "RouteTypes eRoute = getRevealedRouteType(eActiveTeam, bDebug);"
     w("CvPlot.cpp", "void CvPlot::updateLayout(", a, a +
       "\n\teThisImprovement = (ImprovementTypes)ChmEngineering::CanalArt(*this, eThisImprovement, eRoute, eActiveTeam, bDebug);")
-    for method in ("setRevealedImprovementType", "setRevealedRouteType"):
-        w("CvPlot.cpp", f"bool CvPlot::{method}(", "setLayoutDirty(true);",
-          "setLayoutDirty(true);\n\t\t\tChmEngineering::RefreshCanalNeighbours(*this, eTeam);")
+    w("CvPlot.cpp", "bool CvPlot::setRevealedImprovementType(", "setLayoutDirty(true);",
+      "setLayoutDirty(true);\n\t\t\tChmEngineering::RefreshCanalNeighbours(*this, eTeam);")
+    a = "m_ePlotType = eNewValue;"
+    w("CvPlot.cpp", "void CvPlot::setPlotType(", a, a + """
+        if (bWasWater != isWater() && GC.getGame().isFinalInitialized())
+            ChmEngineering::RefreshCanalNeighbours(*this, GC.getGame().getActiveTeam());""")
     a = "bVisbilityUpdated = true;\n\t\t\tupdateSymbols();"
     w("CvPlot.cpp", "bool CvPlot::setRevealed(", a, a +
       "\n\t\t\tif (isWater()) ChmEngineering::RefreshCanalNeighbours(*this, eTeam);")

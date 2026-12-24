@@ -183,10 +183,13 @@ struct Game {
     struct Speed {int percent; int getBuildPercent() const {return percent;}} quick,era;
     int terrain; int getBuildModifier() const {return terrain;} int GetEra() const {return 0;}
     bool IsPermanent() const {return false;} Game* getImprovementInfo(int) {return this;}
-    int getInfoTypeForString(const char* s) {return key(s);}
+    int getInfoTypeForString(const char* s,bool=false) {return key(s);}
+    const char* GetType() const {return "IMPROVEMENT_CHM_CANAL";}
+    const char* GetArtDefineTag() const {return "ART_DEF_IMPROVEMENT_CHM_CANAL";}
     std::map<int,CvBuildInfo> builds; CvBuildInfo* getBuildInfo(int b) {return &builds.at(b);}
     int getNumBuildInfos() const {return 0;}
-    int getNumImprovementInfos() const {return 2;}
+    int improvementCount=2;
+    int getNumImprovementInfos() const {return improvementCount;}
     Game* getTerrainInfo(int) {return this;} Game* getTechInfo(int) {return this;}
     Speed& getGameSpeedInfo() {return quick;} Speed& getStartEraInfo() {return era;}
     ChmEffects::State state; ChmEffects::State& GetChmEffects() {return state;}
@@ -238,6 +241,20 @@ namespace Firaxis {
     };
 }
 using YieldTable=std::vector<Firaxis::Array<int,NUM_YIELD_TYPES>>;
+using CvImprovementEntry=Game;
+struct CvDllImprovementInfo {
+    unsigned int m_uiRefCount;
+    CvImprovementEntry* m_pImprovementInfo;
+    const char* m_canalArt;
+    CvDllImprovementInfo(CvImprovementEntry*,const char* art=nullptr);
+    const char* GetType() const;
+    const char* GetArtDefineTag() const;
+};
+using ICvImprovementInfo1=CvDllImprovementInfo;
+struct CvDllGameContext {
+    int GetNumImprovementInfos();
+    ICvImprovementInfo1* GetImprovementInfo(ImprovementTypes);
+};
 #include "actual.inc"
 
 using namespace ChmEngineering;
@@ -253,25 +270,49 @@ static void checkCanalArt() {
     auto art=[&](int route) {return CanalArt(center,canal,route,0,false);};
     assert(art(NO_ROUTE)==canal);
     assert(CanalArt(center,NO_IMPROVEMENT,ROUTE_ROAD,0,false)==NO_IMPROVEMENT);
-    center.route=ROUTE_ROAD;
-    assert(art(NO_ROUTE)==canal); // bridge not revealed
-    assert(art(ROUTE_ROAD)==key("IMPROVEMENT_CHM_CANAL_STONE_ROAD_E"));
-    center.terrain=key("TERRAIN_DESERT");
-    tiles[1].water=true;
-    assert(art(ROUTE_ROAD)==key("IMPROVEMENT_CHM_CANAL_SAND_ROAD_NE"));
-    center.routePillaged=true;
-    assert(art(ROUTE_ROAD)==key("IMPROVEMENT_CHM_CANAL_SAND_OPEN_NE"));
-    center.routePillaged=false;
-    center.route=ROUTE_RAILROAD;
-    tiles[6].improvement=canal; tiles[6].revealed=false;
-    for (const char* cold:{"TERRAIN_TUNDRA","TERRAIN_SNOW"}) {
-        center.terrain=key(cold);
-        assert(art(ROUTE_RAILROAD)==key("IMPROVEMENT_CHM_CANAL_FROST_RAIL_NE"));
+    CvDllGameContext dll;
+    GC.improvementCount=32;
+    assert(dll.GetNumImprovementInfos()==32+575 && !dll.GetImprovementInfo(32+575));
+    for(int d=0;d<6;d++) {
+        CvPlot& neighbor=tiles[1+d];
+        neighbor.improvement=canal;
+        assert(art(NO_ROUTE)==32+(1<<d)-1);
+        assert(CanalArt(neighbor,canal,NO_ROUTE,0,false)==32+(1<<((d+3)%6))-1);
+        neighbor.improvement=NO_IMPROVEMENT;
     }
-    tiles[6].revealed=true;
-    assert(art(ROUTE_RAILROAD)==key("IMPROVEMENT_CHM_CANAL_FROST_RAIL_SE"));
+    const int terrain[]={key("TERRAIN_GRASS"),key("TERRAIN_DESERT"),key("TERRAIN_TUNDRA"),key("TERRAIN_SNOW")};
+    const int routes[]={NO_ROUTE,ROUTE_ROAD,ROUTE_RAILROAD};
+    for(int mask=0;mask<64;mask++) {
+        for(int d=0;d<6;d++) {
+            bool joins=(mask & (1<<d))!=0;
+            tiles[d+1].improvement=joins && d%2 ? canal : NO_IMPROVEMENT;
+            tiles[d+1].water=joins && !(d%2);
+        }
+        for(int material=0;material<4;material++) {
+            center.terrain=terrain[material];
+            for(int span=0;span<3;span++) {
+                center.route=routes[span];
+                int index=mask+64*span+192*std::min(material,2);
+                int id=art(center.route);
+                assert(id==(index ? 32+index-1 : canal));
+                auto info=dll.GetImprovementInfo(id);
+                std::string type="IMPROVEMENT_CHM_CANAL";
+                if(index) type+="_"+std::to_string(index);
+                assert(info && type==info->GetType() && "ART_DEF_"+type==info->GetArtDefineTag());
+                delete info;
+                center.routePillaged=true;
+                assert(art(center.route)==art(NO_ROUTE));
+                center.routePillaged=false;
+            }
+        }
+    }
+    center.terrain=terrain[0];
+    tiles[1].revealed=false; tiles[6].revealed=false;
+    assert(art(NO_ROUTE)==32+30-1); // unseen water, Canal and bridge
+    assert(CanalArt(center,canal,NO_ROUTE,0,true)==32+63-1);
     RefreshCanalNeighbours(center,0);
-    assert(tiles[6].dirty && !tiles[1].dirty);
+    assert(tiles[2].dirty && !tiles[1].dirty && !tiles[6].dirty);
+    GC.improvementCount=2;
     assert(center.improvement==canal && IsCanal(center));
     for (int i=0;i<7;++i) {tiles[i]=CvPlot(); tiles[i].id=i;}
 }
