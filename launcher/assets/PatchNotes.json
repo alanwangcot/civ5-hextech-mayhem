@@ -1,6 +1,11 @@
 {
   "release": [
     {
+      "id": "0.1.0-alpha69", "version": "Beta 1.0.10", "date": "2026-12-24",
+      "title": ["多人戰時通知", "Wartime notifications in multiplayer"],
+      "sections": ["wartime46"]
+    },
+    {
       "id": "0.1.0-alpha68", "version": "Beta 1.0.9", "date": "2026-12-24",
       "title": ["海克斯平衡、品級機率與運河網路", "Augment balance, tier odds and Canal networks"],
       "sections": ["draft109", "cities44", "units44", "canalNetwork43", "canals44"]
@@ -57,6 +62,11 @@
     }
   ],
   "dev": [
+    {
+      "id": "0.1.0-build46-dev", "version": "Dev 46", "date": "2026-12-24",
+      "title": ["多人戰時通知", "Wartime notifications in multiplayer"],
+      "sections": ["wartime46"]
+    },
     {
       "id": "0.1.0-build45-dev", "version": "Dev 45", "date": "2026-12-24",
       "title": ["啟動器 0.4.21 與版本顯示", "Launcher 0.4.21 and version labels"],
@@ -154,6 +164,14 @@
     }
   ],
   "sections": {
+    "wartime46": {
+      "heading": ["海克斯選擇與世界奇觀", "Augment picks and World Wonders"],
+      "items": [
+        ["多人對局中與主要文明交戰時，選牌與世界奇觀落成會在右下角顯示通知，讓你繼續操作地圖。點擊通知即可開啟對應畫面。", "In multiplayer, while at war with a major civilization, you can keep playing on the map when a draft begins or a World Wonder is completed. Click the notice beside the minimap to open the screen."],
+        ["選牌通知會保留到選定為止。尚未選牌時按下「結束回合」會開啟選牌畫面。多人倒數到期時，未選的手牌仍會保留到下一回合。", "The draft reminder stays until you pick an augment. Pressing End Turn opens any pending draft. If the multiplayer timer runs out, your hand still carries over to the next turn."],
+        ["奇觀通知會在顯示 12 秒後消失，也可按右鍵關閉。單人遊戲、和平時期或僅與城邦交戰時，兩個畫面仍會自動開啟。", "Wonder notices expire after 12 seconds on screen. Right-click to dismiss one sooner. Both screens still open automatically in single-player, at peace or during wars with city-states alone."]
+      ]
+    },
     "release45": {
       "heading": ["版本資訊", "Build information"],
       "items": [
