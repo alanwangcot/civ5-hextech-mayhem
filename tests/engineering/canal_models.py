@@ -1,11 +1,15 @@
 """Check rendered Canal exits and water coverage without a game installation."""
-from cmath import phase
-from math import isclose, tau
-from pathlib import Path
+
+import itertools
 import runpy
 import struct
 import tempfile
 import xml.etree.ElementTree as ET
+from cmath import phase
+from math import isclose, tau
+from pathlib import Path
+
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 art = runpy.run_path(str(ROOT / "tools/canal_models.py"))
@@ -13,21 +17,21 @@ art = runpy.run_path(str(ROOT / "tools/canal_models.py"))
 
 def shore(mesh):
     # Cancel interior edges. Positive triangles with a boundary that sweeps
-    # once around the center cover the channel exactly once, including lips.
+    # once around the fan origin cover the channel exactly once, including lips.
     boundary = set()
     for face in mesh.faces:
         a, b, c = (mesh.vertices[i] for i in face)
-        if a[13] >= .25:
+        if a[13] >= 0.25:
             continue
         p, q, r = (complex(round(v[0], 5), round(v[1], 5)) for v in (a, b, c))
-        assert ((q-p).conjugate() * (r-p)).imag > 0
+        assert ((q - p).conjugate() * (r - p)).imag > 0
         for x, y in ((p, q), (q, r), (r, p)):
             if (y, x) in boundary:
                 boundary.remove((y, x))
             else:
                 assert (x, y) not in boundary
                 boundary.add((x, y))
-    angles = [phase(y/x) for x, y in boundary]
+    angles = [phase((y - mesh.origin) / (x - mesh.origin)) for x, y in boundary]
     assert min(angles) > 0 and isclose(sum(angles), tau)
     return boundary
 
@@ -39,7 +43,7 @@ def seam(mesh, d):
     for v in mesh.vertices:
         p = complex(*v[:2]) * axis
         if isclose(p.real, 32):
-            section.add((round(p.imag, 5), v[2], v[13] < .25))
+            section.add((round(p.imag, 5), v[2], v[13] < 0.25))
     return section
 
 
@@ -60,7 +64,39 @@ def check_export(mesh):
             assert name.encode() in raw and (ROOT / "art/improvements" / name).is_file()
 
 
+def check_bends():
+    for gap in (1, 2):
+        inside = list(art["bank"](1, gap))
+        outside = list(art["bank"](art["direction"](1 - gap), 6 - gap))
+        for (p, _), (q, _) in zip(inside, reversed(outside), strict=True):
+            assert isclose(abs(p - q), 2 * art["HALF_WIDTH"])
+        for (_, a), (_, b) in itertools.pairwise(inside):
+            assert abs(phase(a / b)) < tau / 45  # no more than 8 degrees per segment
+
+
+def check_outlets():
+    with Image.open(ROOT / "art/improvements/CHM_Canal_DIFF.dds") as texture:
+        for d in range(6):
+            mesh = art["model"](1 << d, 0, 0)
+            axis = art["direction"](d)
+            water = [v for v in mesh.vertices if v[13] < 0.25]
+            # The far bank in the Dev 43 screenshot is about 12 units past
+            # the hex edge. Keep the overlap below the next tile's surface.
+            beyond = [(complex(*v[:2]) * axis.conjugate(), v[2]) for v in water]
+            assert max(p.real for p, z in beyond if z > 0) >= 44
+            assert all(z < art["WATER"] for p, z in beyond if p.real > 32.001)
+            # Compare the actual diffuse texels on both sides of the join.
+            dx = round(64 * axis.real * art["WATER_U"] * texture.width)
+            dy = round(64 * axis.imag * art["WATER_V"] * texture.height)
+            for v in water:
+                if isclose((complex(*v[:2]) * axis.conjugate()).real, 32):
+                    x, y = round(v[12] * texture.width), round(v[13] * texture.height)
+                    assert texture.getpixel((x, y)) == texture.getpixel((x - dx, y - dy))
+
+
 def check():
+    check_bends()
+    check_outlets()
     model = art["model"]
     check_export(model(63, 2, 2))
     section = seam(model(1, 0, 0), 0)

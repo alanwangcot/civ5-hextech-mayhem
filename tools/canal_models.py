@@ -34,15 +34,22 @@ def unit(v):
     return tuple(x / size for x in v)
 
 
+# The water swatch repeats every 640 texels horizontally. A diagonal
+# neighbor shifts the pattern by half a repeat and 144 rows.
+WATER_U = 640 / (2 * EDGE * 1024)
+WATER_V = 144 / (sqrt(3) * EDGE * 1024)
+
+
 class Mesh:
     def __init__(self, terrain, works):
+        self.origin = 0j
         self.terrain = terrain
         self.works = works
         self.vertices = []
         self.faces = []
         self.lookup = {}
 
-    def face(self, points, material):
+    def face(self, points, material, bank_normals=None):
         # A distinct normal per plane keeps cut stone sharp. Share vertices
         # across the flat water surface, which needs a fine grid for slopes.
         xyz = [(p.real, p.imag, z) for p, z in points]
@@ -50,7 +57,7 @@ class Mesh:
             material = EARTH
         if material == CHANNEL:
             normal, tangent, bitangent = (0, 0, 1), (1, 0, 0), (0, 1, 0)
-            uv = [(0.5 + x / 72, 0.125 + y / 288) for x, y, z in xyz]
+            uv = [(0.5 + x * WATER_U, 0.125 + y * WATER_V) for x, y, _ in xyz]
         else:
             a, b, c = xyz[:3]
             tangent = unit(tuple(j - i for i, j in zip(a, b)))
@@ -63,8 +70,17 @@ class Mesh:
                 ((u + x) / 4, 0.25 + (v + y) / 16)
                 for x, y in ((0.08, 0.08), (0.92, 0.08), (0.92, 0.92), (0.08, 0.92))
             ]
+        if bank_normals:
+            across = tangent, unit(tuple(y - x for x, y in zip(xyz[3], xyz[2])))
         indices = []
-        for p, st in zip(xyz, uv):
+        for i, (p, st) in enumerate(zip(xyz, uv)):
+            if bank_normals:
+                # Follow the arc at each end of a bank segment. Retain the
+                # crease between the vertical wall, bevel and capstone.
+                n = bank_normals[i // 2]
+                bitangent = -n.imag, n.real, 0
+                tangent = across[i // 2]
+                normal = cross(tangent, bitangent)
             vertex = (*p, *normal, *tangent, *bitangent, *st, 0)
             index = self.lookup.setdefault(vertex, len(self.vertices))
             if index == len(self.vertices):
@@ -86,12 +102,16 @@ class Mesh:
     def water(self, a, b):
         # Fan sectors subdivided radially so the surface can contour with the
         # terrain. Each boundary walks counterclockwise around the basin.
-        self.face([(0j, WATER), (a / 5, WATER), (b / 5, WATER)], CHANNEL)
-        for j in range(1, 5):
-            self.face(
-                [(a * j / 5, WATER), (a * (j + 1) / 5, WATER), (b * (j + 1) / 5, WATER), (b * j / 5, WATER)],
-                CHANNEL,
-            )
+        c = self.origin
+
+        def point(p, t):
+            return c + (p - c) * (t / 5), WATER
+
+        for k in range(5):
+            face = [point(a, k), point(a, k + 1), point(b, k + 1)]
+            if k:
+                face.append(point(b, k))
+            self.face(face, CHANNEL)
 
 
 def bank(a, steps, end=EDGE):
@@ -99,20 +119,20 @@ def bank(a, steps, end=EDGE):
     angle = steps * pi / 3
     b = a * rect(1, angle)
     h = HALF_WIDTH
-    if steps < 3:
-        # Round the inside corner, leaving room for the coping even for two
-        # exits only 60 degrees apart.
-        radius = 4
-        start = (h + radius) / tan(angle / 2)
-    else:
-        # Convex outside of an elbow, or semicircular head of a dead end.
+    # Offset both banks from a common circular centerline. The 60-degree
+    # hairpin has less room between its arms than a shallow bend.
+    if steps in (3, 6):
         radius = -h
         start = -10 if steps == 6 else 0
+    else:
+        curve = 9.4 if steps in (1, 5) else 16
+        radius = (curve if steps < 3 else -curve) - h
+        start = (h + radius) / tan(angle / 2)
     center = (start + (h + radius) * 1j) * a
     count = ceil((end - start) / 3.5)
     for k in range(count):
         yield a * (end - (end - start) * k / count + h * 1j), a * 1j
-    segments = max(1, abs(steps - 3) * 3)
+    segments = max(1, abs(steps - 3) * 8)
     for k in range(1 if steps == 3 else segments + 1):
         normal = a * 1j * rect(1, (angle - pi) * k / segments)
         yield center - normal * radius, normal
@@ -123,11 +143,11 @@ def bank(a, steps, end=EDGE):
 # Cross-section shared by the quay and the short lip at each exit.
 # Each strip specifies the inner offset and height, outer offset and height, material.
 BANK = (
-    (0, WATER, 0.87, 0.68, SHADE),
-    (0.87, -2, 0.87, 1.64, WALL),
-    (0.87, 1.64, 1.95, 1.64, CAP),
-    (1.95, 1.64, 3.24, 0.1, EARTH),
-    (3.24, 0.1, 3.24, -2, EARTH),
+    (0, WATER, 0.60, 0.66, SHADE),
+    (0.60, -2, 0.72, 1.28, WALL),
+    (0.72, 1.28, 1.02, 1.52, CAP),
+    (1.02, 1.52, 1.92, 1.52, CAP),
+    (1.92, 1.52, 3.55, -0.24, EARTH),
 )
 
 
@@ -137,32 +157,51 @@ def quay(mesh, profile):
         for d, z, e, w, mat in BANK:
             if mesh.works and mat == CAP:
                 mat = EARTH
-            mesh.face([(a + u * d, z), (a + u * e, w), (b + v * e, w), (b + v * d, z)], mat)
-        if k % 5 == 2 and abs(a) > 13 and not mesh.works:
+            mesh.face([(a + u * d, z), (a + u * e, w), (b + v * e, w), (b + v * d, z)], mat, (u, v))
+        if k % 5 == 2 and abs(a) > 13 and abs(v - u) < 1e-6 and not mesh.works:
             # Low, dark mooring posts along the cut.
             p = a + u * 1.25
-            mesh.beam(p - 0.22, p + 0.22, 0.5, 1.55, 2.4, IRON, STEEL)
+            mesh.beam(p - 0.22, p + 0.22, 0.5, 1.44, 2.4, IRON, STEEL)
 
 
 def mouth(mesh, a):
-    left = a * (EDGE + HALF_WIDTH * 1j)
-    right = a * (EDGE - HALF_WIDTH * 1j)
-    # Corresponding vertices on opposite edges meet even across climates.
-    for k in range(4):
-        p = right + (left - right) * k / 4
-        q = right + (left - right) * (k + 1) / 4
+    # Coastlines can recede well into the neighboring water hex. Sink a
+    # rounded outlet below water level. A neighboring Canal covers this lip.
+    def section(distance, height, inset=0):
+        return [
+            (a * (EDGE + distance - inset * t * t + HALF_WIDTH * t * 1j), height)
+            for t in (-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1)
+        ]
+
+    edge = section(0, WATER)
+    for (p, _), (q, _) in pairwise(edge):
         mesh.water(p, q)
-        # A low apron reaches past the hex edge into irregular shorelines.
-        # On a connected Canal it sits underneath the neighboring water.
-        mesh.face([(p, WATER), (p + 0.65 * a, 0.41), (q + 0.65 * a, 0.41), (q, WATER)], CHANNEL)
-        mesh.face([(p + 0.65 * a, 0.41), (p + 3 * a, 0.21), (q + 3 * a, 0.21), (q + 0.65 * a, 0.41)], CHANNEL)
+    for row in (
+        section(1, 0.39),
+        section(6, 0.28),
+        section(11, 0.18, 1),
+        section(15, 0.11, 2),
+        section(16, -0.5, 2),
+    ):
+        for (p, q), (r, s) in zip(pairwise(edge), pairwise(row)):
+            mesh.face([p, r, s, q], CHANNEL)
+        edge = row
+
+    # Slope the last stones down to the sand instead of ending the walls
+    # abruptly where the hex meets the shore.
     for sign in (-1, 1):
         n = a * sign * 1j
         p = EDGE * a + HALF_WIDTH * n
         for d, z, e, w, mat in BANK:
             x, y = p + d * n, p + e * n
-            lip = [(x, z), (x + 0.65 * a, z - 0.21), (y + 0.65 * a, w - 0.21), (y, w)]
-            mesh.face(lip if sign == 1 else lip[::-1], mat)
+            for (start, drop), (end, fall) in pairwise(((0, 0), (1, 0.23), (6, 0.48), (11, 1.8))):
+                lip = [
+                    (x + a * start, z - drop),
+                    (x + a * end, z - fall),
+                    (y + a * end, w - fall),
+                    (y + a * start, w - drop),
+                ]
+                mesh.face(lip if sign == 1 else lip[::-1], mat)
 
 
 def bridge(mesh, axis, location, rail):
@@ -210,6 +249,10 @@ def bridge(mesh, axis, location, rail):
 def model(mask, span, terrain, works=False):
     mesh = Mesh(terrain, works)
     exits = [d for d in range(6) if mask & (1 << d)]
+    if len(exits) == 2 and exits[1] - exits[0] in (1, 5):
+        # The tile center lies outside a tight bend. Fan the water triangles
+        # from the inside of the elbow, in sight of both mouths.
+        mesh.origin = 4 * (direction(exits[0]) + direction(exits[1]))
     if not exits:
         for a in (1, -1):
             quay(mesh, bank(a, 6, 0))
