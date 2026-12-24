@@ -126,7 +126,7 @@ UIManager={GetControl=function()return true end,GetShift=function()return true e
 function IconHookup() return false end
 function CivIconHookup(id,_,crest) crest.player=id end
 function include(name)
-    if name=="CHMActions" or name=="CHMPoolSGActions" or name=="CHMWonderCompletion" then dofile("ui/"..name..".lua") end
+    if name=="CHMTierPanel" or name=="CHMActions" or name=="CHMPoolSGActions" or name=="CHMWonderCompletion" then dofile("ui/"..name..".lua") end
     if eui and (name=="InstanceManager" or name=="StackInstanceManager") then
         dofile(eui.."/zEUI/"..name..".lua")
         if name=="InstanceManager" then
@@ -1045,6 +1045,48 @@ assert(Controls.Shade:IsHidden() and not ContextPtr.input(KeyEvents.KeyUp,0x33))
 log={}
 Controls.Launcher.click()
 assert(Controls.Header.text==CHMStrings.TXT_KEY_CHM_OWNED)
+-- The distribution depends only on observable draft tiers, including unpicked hands.
+do
+    local oldDraft,oldTurns,oldLog=Game.ChmGetDraft,Game.ChmGetRoundTurns,log
+    Game.ChmGetDraft=function() return nil end
+    log={}
+    Controls.OddsTab.click()
+    Events.SerialEventGameDataDirty()
+    local row=Controls.OddsRows.children
+    assert(not Controls.OddsPanel:IsHidden() and Controls.Scroll:IsHidden() and #row==8)
+    assert(row[3].Pct3.text=="72.4%" and row[3].Turn.text=="37" and row[8].Pct3.text=="65.1%")
+    assert(Controls.Launcher.tip:find("36.0%",1,true))
+    log={{action="deal",round=1,tier=0,player=0,card=1},
+         {action="bonus",round=3,tier=2,player=0,card=63}}
+    Game.ChmGetDraft=function()return {round=2,tier=1,locked=49} end
+    Events.SerialEventGameDataDirty()
+    assert(not row[1].Pct1:IsHidden() and row[1].Pct2:IsHidden() and row[1].Pct1.text==Controls.OddsTier1.text)
+    assert(not row[2].Pct2:IsHidden() and row[2].Pct2.text==Controls.OddsTier2.text)
+    assert(not row[3].Highlight:IsHidden() and row[3].Pct1.text=="0%" and row[3].Pct3.text=="100%")
+    assert(row[3].Bar3.width==220 and row[3].Bar1:IsHidden() and row[4].Pct3.text=="46.0%")
+    assert(Controls.Launcher.tip:find(CHMStrings.TXT_KEY_CHM_UI_ODDS_GUARANTEED,1,true))
+    Controls.OddsOverall.click()
+    assert(row[3].Pct3.text=="72.4%" and row[1].Pct2.text=="28.2%" and Controls.Status.text=="")
+    Controls.OddsMatch.click()
+    assert(row[3].Pct3.text=="100%")
+    Game.ChmGetDraft=function()return nil end
+    log={{action="auto",round=1,tier=2,player=1,card=63},{action="pick",round=2,tier=2,player=1,card=75}}
+    Events.SerialEventGameDataDirty()
+    assert(row[3].Pct3.text=="68.7%" and Controls.Launcher.tip:find("68.7%",1,true))
+    log={}
+    for i=1,7 do log[i]={action="pick",round=i,tier=i==3 and 2 or 0,player=1,card=i==3 and 63 or i} end
+    Events.SerialEventGameDataDirty()
+    assert(row[8].Pct2.text=="<0.1%" and Controls.Launcher.tip:find("<0.1%",1,true))
+    log[#log+1]={action="deal",round=8,tier=1,player=0,card=49}
+    Events.SerialEventGameDataDirty()
+    assert(not Controls.Launcher.tip:find("%",1,true))
+    Game.ChmGetRoundTurns=function()return {0,10,25,50,75,110} end
+    Events.SerialEventGameDataDirty()
+    assert(Controls.OddsSwitch:IsHidden() and Controls.Subhead.text==CHMStrings.TXT_KEY_CHM_UI_ODDS_UNAVAILABLE)
+    Game.ChmGetDraft,Game.ChmGetRoundTurns,log=oldDraft,oldTurns,oldLog
+    Controls.OwnedTab.click()
+    assert(Controls.OddsPanel:IsHidden())
+end
 -- An ability its owner could not use for two turns or more notifies them once it can be used
 -- again. An ability that refreshes every turn does not.
 do

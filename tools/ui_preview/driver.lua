@@ -265,7 +265,7 @@ UIManager={GetControl=function() return false end,GetShift=function() return fal
 function IconHookup() return true end
 function CivIconHookup(id,_,crest) crest.state.crest=id end
 function include(name)
-    if name=="CHMActions" or name=="CHMPoolSGActions" or name=="CHMWonderCompletion" then dofile("ui/"..name..".lua") end
+    if name=="CHMActions" or name=="CHMPoolSGActions" or name=="CHMWonderCompletion" or name=="CHMTierPanel" then dofile("ui/"..name..".lua") end
     if name:sub(1,4)=="CHM_" then dofile(assert(os.getenv("CHM_UI_TEST_TEXT")).."/"..name..".lua") end
 end
 function Vector2(x,y) return {x=x,y=y} end
@@ -353,6 +353,12 @@ local owned={4,21,3,26,88}
 for i,card in ipairs(owned) do pick(0,i,card) end
 for i,card in ipairs({11,36,90,7,53,81}) do pick(1,i,card) end
 for i,card in ipairs({12,40,60}) do pick(2,i,card) end
+if scenario:find("odds") then
+    history={}
+    pick(0,1,1)
+    pick(0,2,31)
+    current.turn=rounds[2]+1
+end
 local open=scenario:find("draft") or scenario:find("reading")
 Game={GetGameSpeedType=function() return 2 end,GetActivePlayer=function() return 0 end,
     GetGameTurn=function() return current.turn end,GetElapsedGameTurns=function() return current.turn end,
@@ -404,6 +410,8 @@ if Game.ChmIsDeveloper() then
     Controls.DevTab.click()
     if scenario=="categories" then Controls.DevCategory.click() end
 end
+if scenario:find("odds") then Controls.OddsTab.click() end
+if scenario=="odds-overall" then Controls.OddsOverall.click() end
 if scenario=="owned" then Controls.OwnedTab.click() end
 if scenario=="ledger" then Controls.LedgerTab.click() end
 if scenario=="targets" then Controls.OwnedTab.click();for _,entry in ipairs(Controls.Rows.dyn) do

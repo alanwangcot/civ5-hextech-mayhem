@@ -57,7 +57,7 @@ include("CHMWonderCompletion")
 Controls.MapHint:SetText(ui("SELECT_PLOT"))
 Controls.DraftLabel:SetText(tr("TXT_KEY_CHM_DRAFT"))
 Controls.OwnedLabel:SetText(tr("TXT_KEY_CHM_OWNED"))
-Controls.LedgerLabel:SetText(tr("TXT_KEY_CHM_LEDGER"))
+Controls.LedgerLabel:SetText(ui("LEDGER_TAB"))
 Controls.CloseLabel:SetText(ui("CLOSE"))
 Controls.BackLabel:SetText(tr("TXT_KEY_CHM_OWNED"))
 Controls.Back:SetToolTipString(ui("BACK_TIP"))
@@ -73,6 +73,8 @@ local function cardKey(card)
 end
 local function name(card) return tr(cardKey(card).."_NAME") end
 local function tierName(tier) return tr("TXT_KEY_CHM_TIER_"..tierKeys[tier+1]) end
+include("CHMTierPanel")
+local tierPanel=CHMCreateTierPanel(ui,tierName,tierColors)
 local function offer(card, round, prize, viewer, savedUnit)
     local stage = stages[round]
     if card == 56 and prize and prize > 0 then
@@ -794,13 +796,15 @@ local function updateLauncher()
     local hand=Game.ChmGetDraft(actor)
     local waiting=hand and hand.locked==0
     if waiting then lines[#lines+1]=ui("PICKS") end
-    for _,e in ipairs(Game.ChmGetHistory()) do
+    local history=Game.ChmGetHistory()
+    for _,e in ipairs(history) do
         if e.player==actor and (e.action=="pick" or e.action=="auto" or e.action=="bonus") and manualAction(e.card) then
             lines[#lines+1]=shortcut(e.round).."   "..name(e.card)
         end
     end
     Controls.LauncherSignal:SetHide(#lines==1)
     local turns=Game.ChmGetRoundTurns()
+    lines[#lines+1]=tierPanel.summary(turns,history,hand)
     lines[#lines+1]=ui("DRAFT_TIMETABLE",table.concat(turns,", "))
     if developer then lines[#lines+1]=ui("DEV_TOGGLE") end
     Controls.Launcher:SetToolTipString(table.concat(lines,"[NEWLINE]"))
@@ -1192,7 +1196,9 @@ draw=function()
     if currentTab~="developer" then Controls.DevCategories:SetHide(true) end
     if developer then Controls.DevSeat:SetHide(currentTab~="developer") end
     Controls.Cards:SetHide(currentTab~="draft")
-    Controls.Scroll:SetHide(currentTab=="draft")
+    Controls.OddsPanel:SetHide(currentTab~="odds")
+    Controls.OddsActive:SetHide(currentTab~="odds")
+    Controls.Scroll:SetHide(currentTab=="draft" or currentTab=="odds")
     Controls.ActionHint:SetHide(currentTab~="targets")
     Controls.Back:SetHide(currentTab~="targets")
     if developer then Controls.DevTab:SetHide(currentTab=="targets") end
@@ -1214,6 +1220,8 @@ draw=function()
     if currentTab=="draft" then
         displayed=Game.ChmGetDraft(actor,true)
         Controls.Header:SetText(ui("PICKS"));drawOffers(displayed)
+    elseif currentTab=="odds" then
+        tierPanel.draw()
     elseif currentTab=="ledger" then
         Controls.Header:SetText(tr("TXT_KEY_CHM_LEDGER"));drawLedger()
     elseif currentTab=="owned" then
@@ -1228,7 +1236,7 @@ draw=function()
         if Game.ChmCanAct() then hasTargets=drawTargets(actionCard)
         else hasTargets=false;Controls.Status:SetText(ui("YOUR_TURN_ACTION")) end
     end
-    if currentTab~="draft" then
+    if currentTab~="draft" and currentTab~="odds" then
         local top=currentTab=="developer" and dev.listTop or currentTab=="targets" and math.max(93,Controls.ActionHint:GetSizeY()+76) or 78
         Controls.Scroll:SetOffsetY(top)
         Controls.Scroll:SetSizeY((currentTab=="developer" and 486 or 478)-top)
@@ -1410,6 +1418,7 @@ Events.SerialEventMouseOverHex.Add(function(x,y)
     outline(index)
 end)
 Controls.Launcher:RegisterCallback(Mouse.eLClick,togglePanel)
+Controls.OddsTab:RegisterCallback(Mouse.eLClick,function() show("odds") end)
 Controls.LedgerTab:RegisterCallback(Mouse.eLClick,function() show("ledger") end)
 Controls.DraftTab:RegisterCallback(Mouse.eLClick,function() show("draft") end)
 Controls.OwnedTab:RegisterCallback(Mouse.eLClick,function() show("owned") end)

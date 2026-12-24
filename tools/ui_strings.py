@@ -74,6 +74,7 @@ def read_card_catalog(include_pool=True):
 
 
 def write_ui_strings(directory):
+    runpy.run_path(str(ROOT / "tools/tier_odds.py"))["write_odds"](directory)
     dictionary=runpy.run_path(str(ROOT / "tools/round_text.py"))["speed_templates"]
     languages = (("en_US", "English"), ("ZH_HANT_HK", "TraditionalChinese"))
     cards = read_card_catalog()
