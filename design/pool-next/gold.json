@@ -289,8 +289,8 @@
   [
     "No Time to Heal",
     "謝絕回血",
-    "Military units damaged by your ranged units, including siege units, ships and aircraft, cannot heal during their next turn. Cities they damage skip their next normal healing.",
-    "被己方遠程單位（含攻城單位、遠程戰艦與飛機）擊傷的敵軍，下回合無法恢復生命。被擊傷的城市跳過下一次正常回血。",
+    "Enemy military units damaged by your ranged attacks cannot heal during their next turn. Only ranged attacks by siege units make a city skip its next normal healing.",
+    "被己方遠程攻擊擊傷的敵軍，下回合無法恢復生命。只有攻城單位的遠程攻擊能使受損的城市跳過下一次正常回血。",
     248
   ],
   [

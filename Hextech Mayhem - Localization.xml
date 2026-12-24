@@ -1256,16 +1256,16 @@
       <Text>Double Tap</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_NAME">
       <Text>Twin Cities</Text>
@@ -2312,13 +2312,13 @@
       <Text>Gain 3 Musketmen, or your civilization’s unique replacement. Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
       <Text>Link 2 of your cities permanently. Each gains +3 Production. When one completes an ordinary building, the other starts at 50% progress if eligible. Existing progress above 50% is kept.</Text>
@@ -3768,16 +3768,16 @@
       <Text>Double Tap</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_NAME">
       <Text>Twin Cities</Text>
@@ -4824,13 +4824,13 @@
       <Text>Gain 3 Musketmen, or your civilization’s unique replacement. Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
       <Text>Link 2 of your cities permanently. Each gains +3 Production. When one completes an ordinary building, the other starts at 50% progress if eligible. Existing progress above 50% is kept.</Text>
@@ -6280,16 +6280,16 @@
       <Text>Double Tap</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_NAME">
       <Text>Twin Cities</Text>
@@ -7336,13 +7336,13 @@
       <Text>Gain 3 Musketmen, or your civilization’s unique replacement. Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
       <Text>Link 2 of your cities permanently. Each gains +3 Production. When one completes an ordinary building, the other starts at 50% progress if eligible. Existing progress above 50% is kept.</Text>
@@ -8792,16 +8792,16 @@
       <Text>Double Tap</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_NAME">
       <Text>Twin Cities</Text>
@@ -9848,13 +9848,13 @@
       <Text>Gain 3 Musketmen, or your civilization’s unique replacement. Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
       <Text>Link 2 of your cities permanently. Each gains +3 Production. When one completes an ordinary building, the other starts at 50% progress if eligible. Existing progress above 50% is kept.</Text>
@@ -11304,16 +11304,16 @@
       <Text>Double Tap</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_NAME">
       <Text>Twin Cities</Text>
@@ -12360,13 +12360,13 @@
       <Text>Gain 3 Musketmen, or your civilization’s unique replacement. Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
       <Text>Link 2 of your cities permanently. Each gains +3 Production. When one completes an ordinary building, the other starts at 50% progress if eligible. Existing progress above 50% is kept.</Text>
@@ -13816,16 +13816,16 @@
       <Text>Double Tap</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_NAME">
       <Text>Twin Cities</Text>
@@ -14872,13 +14872,13 @@
       <Text>Gain 3 Musketmen, or your civilization’s unique replacement. Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
       <Text>Link 2 of your cities permanently. Each gains +3 Production. When one completes an ordinary building, the other starts at 50% progress if eligible. Existing progress above 50% is kept.</Text>
@@ -16328,16 +16328,16 @@
       <Text>Double Tap</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_NAME">
       <Text>Twin Cities</Text>
@@ -17384,13 +17384,13 @@
       <Text>Gain 3 Musketmen, or your civilization’s unique replacement. Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
       <Text>Link 2 of your cities permanently. Each gains +3 Production. When one completes an ordinary building, the other starts at 50% progress if eligible. Existing progress above 50% is kept.</Text>
@@ -18840,16 +18840,16 @@
       <Text>Double Tap</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_NAME">
       <Text>Twin Cities</Text>
@@ -19896,13 +19896,13 @@
       <Text>Gain 3 Musketmen, or your civilization’s unique replacement. Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
       <Text>Link 2 of your cities permanently. Each gains +3 Production. When one completes an ordinary building, the other starts at 50% progress if eligible. Existing progress above 50% is kept.</Text>
@@ -21352,16 +21352,16 @@
       <Text>Double Tap</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_NAME">
       <Text>Twin Cities</Text>
@@ -22408,13 +22408,13 @@
       <Text>Gain 3 Musketmen, or your civilization’s unique replacement. Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_EARLY">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_MID">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_LATE">
-      <Text>Your next 3 trained land archery or siege units gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
+      <Text>The next 5 land archery or siege units you train or purchase gain Logistics and keep it through upgrades and gifts. Mounted ranged units, including Chariot Archers, Keshiks and Camel Archers, are excluded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
       <Text>Link 2 of your cities permanently. Each gains +3 Production. When one completes an ordinary building, the other starts at 50% progress if eligible. Existing progress above 50% is kept.</Text>
@@ -23864,16 +23864,16 @@
       <Text>雙響炮</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP">
-      <Text>接下來訓練的 3 支弓術系或攻城系陸軍獲得「後勤補給」晉升，升級或贈送後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
+      <Text>接下來訓練或購買的 5 支弓術系或攻城系陸軍獲得「後勤補給」晉升，升級或贈送後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_EARLY">
-      <Text>接下來訓練的 3 支弓術系或攻城系陸軍獲得「後勤補給」晉升，升級或贈送後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
+      <Text>接下來訓練或購買的 5 支弓術系或攻城系陸軍獲得「後勤補給」晉升，升級或贈送後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_MID">
-      <Text>接下來訓練的 3 支弓術系或攻城系陸軍獲得「後勤補給」晉升，升級或贈送後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
+      <Text>接下來訓練或購買的 5 支弓術系或攻城系陸軍獲得「後勤補給」晉升，升級或贈送後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_HELP_LATE">
-      <Text>接下來訓練的 3 支弓術系或攻城系陸軍獲得「後勤補給」晉升，升級或贈送後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
+      <Text>接下來訓練或購買的 5 支弓術系或攻城系陸軍獲得「後勤補給」晉升，升級或贈送後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_NAME">
       <Text>雙城之戰</Text>
@@ -24920,13 +24920,13 @@
       <Text>獲得 3 支火槍兵，本文明有特色兵種時改發特色兵種。每回合可兩次將一支陸軍轉移到另一座己方城市，保留剩餘移動力；目的地須有空位，且相鄰沒有敵軍。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_EARLY">
-      <Text>接下來訓練的 3 支弓術系或攻城系陸軍獲得「後勤補給」晉升，升級或贈送後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
+      <Text>接下來訓練或購買的 5 支弓術系或攻城系陸軍獲得「後勤補給」晉升，升級或贈送後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_MID">
-      <Text>接下來訓練的 3 支弓術系或攻城系陸軍獲得「後勤補給」晉升，升級或贈送後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
+      <Text>接下來訓練或購買的 5 支弓術系或攻城系陸軍獲得「後勤補給」晉升，升級或贈送後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P16_DETAIL_LATE">
-      <Text>接下來訓練的 3 支弓術系或攻城系陸軍獲得「後勤補給」晉升，升級或贈送後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
+      <Text>接下來訓練或購買的 5 支弓術系或攻城系陸軍獲得「後勤補給」晉升，升級或贈送後保留。騎射單位（含戰車弓兵、怯薛與駱駝弓兵）除外。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P17_DETAIL_EARLY">
       <Text>永久連結 2 座城市，兩城各 +3 生產力。一城建成一般建築時，若另一城也能興建該建築，其建造進度提高至 50%，原有進度更高則保留。</Text>

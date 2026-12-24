@@ -28,9 +28,9 @@ end
 
 -- The last Compass effect may fall outside the five icon slots.
 note("TECH_COMPASS", nil, Locale.ConvertTextKey("TXT_KEY_EXTENDS_SEA_TRADE_ROUTE_RANGE"))
--- These two technologies gate draft eligibility itself.
-note("TECH_EDUCATION", nil, chinese and "若領土內有可用的叢林，可抽到 G54「雨林溫室」。" or "G54 Rainforest Lab can appear if you have eligible Jungle.")
-note("TECH_THEOLOGY", nil, chinese and "非瑪雅文明可抽到 P148「今日宜出偉人」。" or "P148 The Long Count can appear for civilizations other than the Maya.")
+add("TECH_EDUCATION", "G54", "each Jungle tile worked by a city with a University yields +1 Science.", "有大學的城市每工作 1 格叢林，+1 科技值。")
+add("TECH_THEOLOGY", "P148", "choose a free Great Person at the end of each Maya Long Count cycle.", "每個馬雅長紀曆週期結束時，可免費選擇 1 位偉人。")
+add("TECH_BANKING", "G149", "your earliest-founded eligible city gets a free Hanse.", "符合建造條件的城市中，最早建立的一座免費獲得漢薩會館。")
 
 add("TECH_MILITARY_SCIENCE", "P152",
     "combine two adjacent land military units of the same type into a Corps (+35% base strength).",

@@ -311,7 +311,7 @@
       <Text>Rainforest Lab</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G54_HELP">
-      <Text>Plant up to 2 Jungles within 3 tiles of your capital. Cities with a University gain +1 Food and +1 Production for every 2 Jungle tiles they work.</Text>
+      <Text>Each Jungle tile worked by a city with a University yields +1 Science.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G55_NAME">
       <Text>New in Office</Text>
@@ -329,7 +329,7 @@
       <Text>Drydock</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G57_HELP">
-      <Text>Naval units that end a turn inside anyone’s borders heal 30 HP. In enemy territory, only those that did not move that turn heal.</Text>
+      <Text>Naval combat units heal 20 HP when they end a turn inside any civilization’s or city-state’s borders. In enemy territory, they must stay still that turn to heal.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G58_NAME">
       <Text>Open for Business</Text>
@@ -383,7 +383,7 @@
       <Text>Pearl Divers</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P35_HELP">
-      <Text>Place up to 4 Pearls with Fishing Boats within 3 tiles of your coastal cities, on unclaimed tiles once your own run out. Improved Pearls, Crabs and Whales yield +2 Food, +2 Production and +2 Gold.</Text>
+      <Text>Place up to 4 Pearls with Fishing Boats within 3 tiles of your coastal cities, using unclaimed tiles once your own run out. Fishing Boats on Pearls, Crabs or Whales gain +1 Food, +1 Production and +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P36_NAME">
       <Text>Maritime Silk Road</Text>
@@ -841,7 +841,7 @@
       <Text>雨林溫室</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G54_HELP">
-      <Text>在首都 3 格內種下最多 2 格叢林。有大學的城市每工作 2 格叢林，+1 糧食、+1 生產力。</Text>
+      <Text>有大學的城市每工作 1 格叢林，+1 科技值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G55_NAME">
       <Text>新官上任</Text>
@@ -859,7 +859,7 @@
       <Text>靠岸就修</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G57_HELP">
-      <Text>海軍在任何文明或城邦的領土內結束回合時，恢復 30 點生命。在敵方領土內須該回合未移動才會恢復。</Text>
+      <Text>海上戰鬥單位在任何文明或城邦的領土內結束回合時，恢復 20 點生命。在敵方領土內須該回合未移動才會恢復。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G58_NAME">
       <Text>通商寬衣</Text>
@@ -913,7 +913,7 @@
       <Text>來一打牡蠣</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P35_HELP">
-      <Text>在沿海城市 3 格內放置最多 4 處珍珠並建好漁船，己方地塊不足時改放在無主地塊。已改良的珍珠、螃蟹與鯨魚 +2 糧食、+2 生產力、+2 金幣。</Text>
+      <Text>在沿海城市 3 格內放置最多 4 處珍珠並建好漁船，己方地塊不足時改放在無主地塊。珍珠、螃蟹與鯨魚上的漁船額外提供 1 糧食、1 生產力、2 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P36_NAME">
       <Text>海上絲綢之路</Text>
