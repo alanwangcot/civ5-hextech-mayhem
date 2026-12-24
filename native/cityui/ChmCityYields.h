@@ -7,6 +7,9 @@ namespace ChmCityYields
     // Only the read-only city breakdown excludes these contributions.
     bool Include();
     int LoadEuiTooltip(lua_State* state);
+    int LoadEuiTopPanel(lua_State* state);
+    int LoadEuiTooltipServer(lua_State* state);
+    int GetTollGold(lua_State* state);
     int LoadTechHelp(lua_State* state);
     int LoadTechButtons(lua_State* state);
     int TechOverrides(lua_State* state);

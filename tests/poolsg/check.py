@@ -22,7 +22,7 @@ def main():
     functions={
         "Internal.h":["enum Card {","inline bool first(","inline bool cityFirst("],
         "ChmPoolSG.cpp":["bool Implemented(","bool newer(","CvCity* newest(","bool CapitalAllowsLocal(","static void GrantSpy("],
-        "CityYields.cpp":["int CenterYield(","void RefreshCenters(","int BuildModifier(","static int tolls(","static bool majorWar(","int PalaceYield(","int CityStrength(","int FoodDifference("],
+        "CityYields.cpp":["int CenterYield(","void RefreshCenters(","int BuildModifier(","int TollGold(","static bool majorWar(","int PalaceYield(","int CityStrength(","int FoodDifference("],
         "Actions.cpp":["static CvCity* buyer(","static bool levyable(","static void levy(","bool SwapsFoodProduction(",
                        "int Remaining(","static bool barePlot(","static bool mountainPair(","static void moveMountain(",
                        "bool MountainPlan(","bool CanUse(","bool Use(","void AutoUse("],

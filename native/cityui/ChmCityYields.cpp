@@ -3,6 +3,7 @@
 #include "Lua/CvLuaSupport.h"
 #include "../expansion/ChmSilverGold.h"
 #include "../heritage/CHMHeritage.h"
+#include "../poolsg/ChmPoolSG.h"
 #include "../specials/CHMSpecials.h"
 #include "CvPlayerAI.h"
 #include "CvUnitClasses.h"
@@ -56,6 +57,25 @@ namespace ChmCityYields
     {
         return LoadTooltip(state, L"Assets/DLC/UI_bc1/ToolTips/InfoTooltipInclude.lua",
             "@UI_bc1/ToolTips/InfoTooltipInclude.lua");
+    }
+
+    int LoadEuiTopPanel(lua_State* state)
+    {
+        return LoadTooltip(state, L"Assets/DLC/UI_bc1/TopPanel/TopPanel.lua",
+            "@UI_bc1/TopPanel/TopPanel.lua");
+    }
+
+    int LoadEuiTooltipServer(lua_State* state)
+    {
+        return LoadTooltip(state, L"Assets/DLC/UI_bc1/zEUI/EUI_tooltip_server.lua",
+            "@UI_bc1/zEUI/EUI_tooltip_server.lua", "local Locale = ...\n");
+    }
+
+    int GetTollGold(lua_State* state)
+    {
+        const PlayerTypes id = GC.getGame().getActivePlayer();
+        lua_pushinteger(state, id == NO_PLAYER ? 0 : ChmPoolSG::TollGold(GET_PLAYER(id)));
+        return 1;
     }
 
     int LoadTechHelp(lua_State* state)

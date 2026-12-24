@@ -184,13 +184,15 @@ def run(args, temp):
         subprocess.run([str(exe), "--mp-g04", str(g04)], cwd=ROOT, env=env, check=True)
     runpy.run_path(str(ROOT / "tools/ui_strings.py"))["write_ui_strings"](temp)
     runpy.run_path(str(ROOT / "native/units/preview_patch.py"))["write_combat_preview"](game, temp)
+    runpy.run_path(str(ROOT / "native/cityui/income.py"))["write_income_ui"](
+        game / "Assets/DLC/Expansion2/UI/InGame", temp)
     ui_modes=[{}]
     if args.eui:
         ui_modes.append({"CHM_UI_TEST_EUI":str(args.eui.resolve())})
     for overlay in ui_modes:
         for language in ("DE_DE", "ZH_HANT_HK"):
             ui_env = dict(env, CHM_UI_TEST_TEXT=str(temp), CHM_UI_TEST_GAME=str(game), CHM_UI_TEST_LANG=language, **overlay)
-            for script in ("UiSmoke", "network/CombatPreview", "CityYieldTooltip", "TechHelp", "TechButtons"):
+            for script in ("UiSmoke", "network/CombatPreview", "CityYieldTooltip", "TollIncome", "TechHelp", "TechButtons"):
                 subprocess.run([str(exe), f"tests/{script}.lua"], cwd=ROOT, env=ui_env, check=True)
             if args.check_dev_panel:
                 subprocess.run([str(exe), "tests/UiSmoke.lua"], cwd=ROOT,

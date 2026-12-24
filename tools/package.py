@@ -157,6 +157,7 @@ def make_package(args):
         child = b'<LuaContext FileName="Assets/DLC/HextechMayhem/UI/CHMDraft" ID="CHMDraft"/>'
         (dest / "UI/InGame.xml").write_bytes(original.replace(b"</Context>", child + b"\n</Context>"))
         shutil.copyfile(origin.with_name("InfoTooltipInclude.lua"), dest / "UI/CHMStockInfoTooltip.lua")
+        runpy.run_path(str(ROOT / "native/cityui/income.py"))["write_income_ui"](origin.parent, dest / "UI")
         runpy.run_path(str(ROOT / "native/units/preview_patch.py"))["write_combat_preview"](args.game, dest / "UI")
         manifest = ET.parse(ROOT / "packaging/CHM.Civ5Pkg").getroot()
         skin = manifest.find("UISkin/GameplaySkin")

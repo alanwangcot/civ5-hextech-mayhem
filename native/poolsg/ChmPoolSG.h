@@ -21,6 +21,7 @@ namespace ChmPoolSG
     bool MountainPlan(CvPlayer& player,int& from,int& to);
     int Detail(int player,int card,int field);
     int PalaceGreatPersonPoints(const CvCity& city,int& specialist);
+    int TollGold(const CvPlayer& player);
     int PalaceYield(const CvCity& city, int yield);
     int CityYield(const CvCity& c,int yield);
     int CenterYield(const CvCity& c,int yield);

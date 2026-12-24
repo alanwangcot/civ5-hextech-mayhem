@@ -19,6 +19,9 @@ def apply(edit):
     register = "void CvLuaGame::RegisterMembers(lua_State* L)\n{"
     edit(lua_game, register, register +
          '\n    RegisterMethod(L, ChmCityYields::LoadEuiTooltip, "ChmLoadEuiTooltip");'
+         '\n    RegisterMethod(L, ChmCityYields::LoadEuiTopPanel, "ChmLoadEuiTopPanel");'
+         '\n    RegisterMethod(L, ChmCityYields::LoadEuiTooltipServer, "ChmLoadEuiTooltipServer");'
+         '\n    RegisterMethod(L, ChmCityYields::GetTollGold, "ChmGetTollGold");'
          '\n    RegisterMethod(L, ChmCityYields::LoadTechHelp, "ChmLoadTechHelp");'
          '\n    RegisterMethod(L, ChmCityYields::LoadTechButtons, "ChmLoadTechButtons");'
          '\n    RegisterMethod(L, ChmCityYields::TechOverrides, "ChmTechOverrides");'

@@ -599,8 +599,12 @@ void run(){
     TradeConnection caravan;caravan.m_eOriginOwner=1;for(int i=0;i<7;++i)caravan.m_aPlotList.push_back({40+i,0});
     TradeConnection domestic=caravan;domestic.m_eOriginOwner=0;TradeConnection empty;
     GC.trade.m_aTradeConnections={caravan,domestic,empty};
-    assert(tolls(players[0])==4 && tolls(players[1])==1);
-    road[2].owner=road[3].owner=road[4].owner=2;assert(tolls(players[0])==2 && tolls(players[2])==6); // both routes cross it
+    assert(!TollGold(players[0]));
+    const int beforeTolls=PalaceYield(gate,YIELD_GOLD);
+    cards[{0,Toll}];cards[{1,Toll}];cards[{2,Toll}];
+    assert(PalaceYield(gate,YIELD_GOLD)==beforeTolls);
+    assert(TollGold(players[0])==4 && TollGold(players[1])==1);
+    road[2].owner=road[3].owner=road[4].owner=2;assert(TollGold(players[0])==2 && TollGold(players[2])==6); // both routes cross it
     GC.trade.m_aTradeConnections.clear();GC.map.clear();
 
     // S128: 150% Gold; the holder's military unit on the tile heals 30 HP and gains 10 XP.

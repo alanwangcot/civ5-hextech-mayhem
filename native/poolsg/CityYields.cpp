@@ -25,7 +25,8 @@ namespace ChmPoolSG
     }
     // G141 Toll Road: each trade route from another team pays for the tiles of yours it crosses, outside cities,
     // up to 4 a route. The Gold is new; the route's owner keeps its full income.
-    static int tolls(const CvPlayer& p) {
+    int TollGold(const CvPlayer& p) {
+        if(!Has(p.GetID(),Toll)) return 0;
         CvGameTrade* trade=GC.getGame().GetGameTrade();int n=0;
         for(size_t i=0;i<trade->m_aTradeConnections.size();++i){const TradeConnection& r=trade->m_aTradeConnections[i];
             if(r.m_eOriginOwner==NO_PLAYER || GET_PLAYER(r.m_eOriginOwner).getTeam()==p.getTeam())continue;
@@ -47,7 +48,6 @@ namespace ChmPoolSG
         if(y!=YIELD_FOOD && y!=YIELD_PRODUCTION && y!=YIELD_SCIENCE && y!=YIELD_GOLD && y!=YIELD_CULTURE)return 0;
         if(y==YIELD_FOOD && Has(id,Table))n+=1+std::max(1,std::min(4,c.getPopulation()/4));
         if(Has(id,Letters)){if(y==YIELD_GOLD)++n;else if(y==YIELD_CULTURE)n+=std::min(5,p.getNumCities()-1);}
-        if(y==YIELD_GOLD && Has(id,Toll))n+=tolls(p);
         if(y==YIELD_SCIENCE && Has(id,CatchUp)){
             ++n;TechTypes t=p.GetPlayerTechs()->GetCurrentResearch();
             if(t!=NO_TECH)for(int i=0;i<MAX_MAJOR_CIVS;++i){const CvPlayer& other=GET_PLAYER((PlayerTypes)i);
