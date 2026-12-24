@@ -10,7 +10,8 @@ using PlayerTypes=int; using BuildTypes=int; using ImprovementTypes=int;
 using TechTypes=int; using TeamTypes=int; using DirectionTypes=int; using RouteTypes=int;
 using TerrainTypes=int; using FeatureTypes=int; using PlotTypes=int;
 enum { NO_TERRAIN=-1, PLOT_HILLS=1, FEATURE_FOREST=11, FEATURE_JUNGLE=12, ROUTE_ROAD=1, ROUTE_RAILROAD=2, TRUE=1, FALSE=0 };
-using DomainTypes=int; using byte=unsigned char;
+using DomainTypes=int; using UnitTypes=int; using byte=unsigned char;
+enum { UNITAI_TRADE_UNIT=1 };
 enum { NO_ROUTE=-1, NO_IMPROVEMENT=-1, NO_PLAYER=-1, NO_TEAM=-1, NO_FEATURE=-1, NO_TECH=-1,
        NO_DIRECTION=-1, NO_DOMAIN=-1, DOMAIN_SEA=0, DOMAIN_LAND, DOMAIN_AIR, DOMAIN_IMMOBILE,
        NUM_DIRECTION_TYPES=6, MAX_MAJOR_CIVS=3, MAX_PLAYERS=3, BARBARIAN_TEAM=2 };
@@ -24,7 +25,7 @@ static int key(const std::string& name) {
 }
 struct CvUnit : IDInfo {
     int type=0,owner=0,combat=0,m_iExtraRange=0,domain=DOMAIN_LAND;
-    bool dead=false,embarked=false,military=false,jumped=false,m_bImmobile=false;
+    bool dead=false,embarked=false,military=false,jumped=false,m_bImmobile=false,trade=false;
     int m_iCanMoveImpassableCount=0;
     enum {MOVEFLAG_PRETEND_CORRECT_EMBARK_STATE=1,MOVEFLAG_PRETEND_UNEMBARKED=2,
           MOVEFLAG_PRETEND_EMBARKED=4,MOVEFLAG_STAY_ON_LAND=8,MOVEFLAG_DECLARE_WAR=16};
@@ -45,7 +46,10 @@ struct CvUnit : IDInfo {
     bool isHuman() const {return true;} bool IsIgnoreZOC() const {return false;}
     bool IsEmbarkAllWater() const {return false;} bool CanEverEmbark() const {return domain==DOMAIN_LAND;}
     bool canEmbarkOnto(const CvPlot&,const CvPlot&) const {return CanEverEmbark();}
-    bool isTrade() const {return false;} bool isInvisible(int,bool) const {return false;}
+    bool isTrade() const {return trade;} bool isInvisible(int,bool) const {return false;}
+    bool canMakeTradeRoute(const CvPlot*) const;
+    bool canChangeTradeUnitHomeCity(const CvPlot*) const;
+    bool canChangeTradeUnitHomeCityAt(const CvPlot*,int,int) const;
     bool AreUnitsOfSameType(const CvUnit& u,bool) const {return domain==u.domain && military==u.military;}
     bool IsImmobile() const {return m_bImmobile;} bool flatMovementCost() const {return false;}
     bool ignoreTerrainCost() const {return false;} int getExtraMoveDiscount() const {return 0;}
@@ -66,6 +70,10 @@ struct CvUnit : IDInfo {
 };
 struct CvCity {
     bool revealed=true;
+    const CvPlot* where=nullptr;
+    const CvPlot* plot() const {return where;}
+    int getOwner() const;
+    bool isCoastal(int=-1) const;
     int getTeam() const {return 0;}
     bool isRevealed(int,bool debug) const {return revealed || debug;}
 };
@@ -83,7 +91,7 @@ struct CvPlot {
     bool isRiverCrossing(int d) const {return rivers.count(d)!=0;}
     bool isRiver() const {return !rivers.empty();} bool isLake() const {return lake;}
     bool isHills() const {return hill;} bool isCoastalLand(int=-1) const;
-    int getLandmass() const {return 0;} int getPlotType() const {return hill;}
+    int getLandmass() const {return lake?1:0;} int getPlotType() const {return hill;}
     bool IsRoutePillaged() const {return routePillaged;} bool isRoughGround() const {return hill;}
     bool isValidRoute(const CvUnit*) const {return route!=NO_ROUTE && !routePillaged;}
     bool IsAllowsWalkWater(int) const {return false;} bool isRevealed(int,bool debug=false) const {return revealed || debug;}
@@ -92,7 +100,7 @@ struct CvPlot {
     int getRevealedRouteType(int team,bool debug=false) const {return isRevealed(team,debug)?route:NO_ROUTE;}
     void setLayoutDirty(bool value) {dirty=value;}
     int getTeam() const {return owner;} int getArea() const {return water?1:0;}
-    CvCity* getPlotCity() const {return city?&town:nullptr;}
+    CvCity* getPlotCity() const {town.where=this;return city?&town:nullptr;}
     bool isEnemyCity(const CvUnit& u) const {return city && owner!=u.owner;}
     bool isFriendlyCity(const CvUnit& u,bool) const {return city && owner==u.owner;}
     bool isVisibleEnemyUnit(const CvUnit*) const {return false;}
@@ -112,6 +120,7 @@ struct CvPlot {
         assert(b==key("BUILD_ROAD") && work>=getBuildTime(b,p)); route=1;
     }
 } tiles[14];
+int CvCity::getOwner() const {return plot()->getOwner();}
 CvPlot* plotXYWithRangeCheck(int x,int,int dx,int dy,int radius) {
     // Straight line of plots for the distance checks.
     return !dy && abs(dx)<=radius && x+dx>=0 && x+dx<14 ? tiles+x+dx : nullptr;
@@ -130,6 +139,17 @@ const CvUnit* GetPlayerUnit(const IDInfo& info) {return static_cast<const CvUnit
 struct CvPlayer {
     int id=0,team=0,deployments=0;
     std::vector<std::string> grants;
+    unsigned tradeLimit=4;
+    const CvPlayer* GetTrade() const {return this;}
+    unsigned GetNumTradeRoutesPossible() const {return tradeLimit;}
+    std::vector<CvUnit> returnedTraders;
+    void initUnit(int type,int x,int y,int ai) {
+        assert((type==key("UNIT_CARGO_SHIP") || type==key("UNIT_CARAVAN")) && ai==UNITAI_TRADE_UNIT && y==0);
+        returnedTraders.emplace_back();
+        CvUnit& unit=returnedTraders.back();
+        unit.where=&tiles[x]; unit.domain=type==key("UNIT_CARGO_SHIP")?DOMAIN_SEA:DOMAIN_LAND;
+        unit.trade=true; unit.owner=id;
+    }
     std::vector<CvUnit*> units;
     CvUnit* firstUnit(int* i) {*i=-1;return nextUnit(i);}
     CvUnit* nextUnit(int* i) {return ++*i<int(units.size())?units[*i]:nullptr;}
@@ -174,11 +194,20 @@ struct CvBuildInfo {
 struct TradeConnection {
     struct Tile {int m_iX,m_iY=0;};
     int m_eOriginOwner,m_eDomain; std::vector<Tile> m_aPlotList;
+    int m_iOriginX=0,m_iOriginY=0,m_iID=0;
 };
 using TradeConnectionList=std::vector<TradeConnection>;
+struct CvPlayerTrade {
+    static int GetTradeUnit(int domain) {
+        assert(domain==DOMAIN_SEA || domain==DOMAIN_LAND);
+        return key(domain==DOMAIN_SEA?"UNIT_CARGO_SHIP":"UNIT_CARAVAN");
+    }
+};
+struct CvLandmass {int size; int getNumTiles() const {return size;}};
 struct Game {
-    int getMIN_WATER_SIZE_FOR_OCEAN() const {return 10;} int getNumTiles() const {return 20;}
-    Game* getLandmass(int) {return this;} CvPlot* plotUnchecked(int x,int) {return tiles+x;}
+    int getMIN_WATER_SIZE_FOR_OCEAN() const {return 10;}
+    CvLandmass waterBodies[2]={{20},{1}};
+    CvLandmass* getLandmass(int i) {return &waterBodies[i];} CvPlot* plotUnchecked(int x,int) {return tiles+x;}
     int getRIVER_EXTRA_MOVEMENT() const {return 10;} int getHILLS_EXTRA_MOVEMENT() const {return 1;}
     Game* getFeatureInfo(int) {return this;} int getMovementCost() const {return 1;}
     struct Road {int getMovementCost() const {return 30;} int getFlatMovementCost() const {return 30;}} road;
@@ -200,11 +229,16 @@ struct Game {
     Speed& getGameSpeedInfo() {return quick;} Speed& getStartEraInfo() {return era;}
     ChmEffects::State state; ChmEffects::State& GetChmEffects() {return state;}
     TradeConnectionList m_aTradeConnections;
+    bool EmptyTradeRoute(int i) {
+        assert(m_aTradeConnections.at(i).m_eOriginOwner!=NO_PLAYER);
+        m_aTradeConnections[i]={NO_PLAYER,NO_DOMAIN,{}};
+        return true;
+    }
     Game* GetGameTrade() {return this;} Game& getGame() {return *this;} Game& getMap() {return *this;}
     int numPlots() const {return 14;} CvPlot* plotByIndexUnchecked(int i) {return tiles+i;}
     CvPlot* plot(int x,int) {return tiles+x;}
 } GC;
-using CvMap=Game; using CvLandmass=Game; using CvTerrainInfo=Game; using CvFeatureInfo=Game; using CvRouteInfo=Game::Road;
+using CvMap=Game; using CvGameTrade=Game; using CvTerrainInfo=Game; using CvFeatureInfo=Game; using CvRouteInfo=Game::Road;
 struct CvAStarNode {int m_iX,m_iY=0;};
 struct TradePathCacheData {bool CanEmbarkAllWaterPassage() const {return false;}};
 struct CvAStar {
@@ -404,6 +438,118 @@ static void checkCanalArt() {
     for (int i=0;i<7;++i) {tiles[i]=CvPlot(); tiles[i].id=i;}
 }
 
+static void checkCanalTrade() {
+    const int canal=key("IMPROVEMENT_CHM_CANAL");
+    CvPlot &cut=tiles[0], &lakePort=tiles[1], &port=tiles[3], &atlantis=tiles[5];
+    cut.improvement=canal;
+    lakePort.city=port.city=atlantis.city=tiles[6].city=tiles[7].city=true;
+    tiles[2].water=tiles[2].lake=true;
+    tiles[4].water=true;
+    atlantis.owner=1; atlantis.water=true;
+    CvUnit idle;
+    idle.domain=DOMAIN_SEA; idle.trade=true;
+    assert(idle.canMakeTradeRoute(&lakePort));
+
+    TradeConnectionList& routes=GC.m_aTradeConnections;
+    routes={
+        {0,DOMAIN_SEA,{{3},{0},{1}},3}, // still coastal, but route crosses the cut
+        {1,DOMAIN_SEA,{{5},{0},{3}},5}, // foreign Cargo Ship
+        {0,DOMAIN_SEA,{{1},{2},{3}},1}, // lake route loses its qualifying home port
+        {0,DOMAIN_SEA,{{3},{4},{5}},3}, // otherwise unaffected
+        {1,DOMAIN_SEA,{{5},{4},{7}},5}, // Atlantis remains a port on the ocean
+        {0,DOMAIN_LAND,{{1},{0},{6}},1}
+    };
+    const TradeConnectionList saved=routes;
+    cut.pillaged=true;
+    StopCanalTrade(cut);
+    for(int i=0;i<3;++i) assert(routes[i].m_eOriginOwner==NO_PLAYER);
+    // Both interrupted routes have already freed slots before the cap falls.
+    players[0].tradeLimit=2;
+    EnforceCanalCapacity(players[0]);
+    players[0].tradeLimit=4;
+    cut.improvement=NO_IMPROVEMENT; cut.pillaged=false;
+    StopCanalTrade(cut); // removing a pillaged Canal cannot return a second Ship
+    assert(routes[3].m_eOriginOwner==0 && routes[4].m_eOriginOwner==1 && routes[5].m_eOriginOwner==0);
+    auto& ours=players[0].returnedTraders;
+    auto& theirs=players[1].returnedTraders;
+    assert(ours.size()==2 && ours[0].plot()==&port && ours[1].plot()==&lakePort);
+    assert(theirs.size()==1 && theirs[0].plot()==&atlantis);
+    assert(ours[0].canMakeTradeRoute(&port) && theirs[0].canMakeTradeRoute(&atlantis));
+    assert(lakePort.isCoastalLand(0) && !lakePort.isCoastalLand());
+    for(CvUnit* ship : {&idle,&ours[1]}) {
+        assert(!ship->canMakeTradeRoute(&lakePort));
+        assert(ship->canChangeTradeUnitHomeCity(&lakePort));
+        assert(ship->canChangeTradeUnitHomeCityAt(&lakePort,3,0));
+        assert(!ship->canChangeTradeUnitHomeCityAt(&lakePort,5,0)); // foreign
+        assert(!ship->canChangeTradeUnitHomeCityAt(&lakePort,6,0)); // inland
+    }
+    tiles[4].water=false;
+    assert(!idle.canChangeTradeUnitHomeCityAt(&lakePort,3,0)); // stale choice
+    tiles[4].improvement=canal;
+    assert(idle.canChangeTradeUnitHomeCityAt(&lakePort,3,0));
+    cut.improvement=canal;
+    assert(idle.canMakeTradeRoute(&lakePort)); // port restored
+    cut.improvement=NO_IMPROVEMENT;
+    idle.domain=DOMAIN_LAND;
+    assert(idle.canMakeTradeRoute(&lakePort) && idle.canChangeTradeUnitHomeCityAt(&lakePort,6,0));
+
+    // Dev 43 could save routes crossing an already pillaged Canal or a
+    // replacement Farm. Keep the valid Canal on tile 4 and the Caravan.
+    routes=saved;
+    routes[1].m_aPlotList[1].m_iX=8;
+    tiles[8].improvement=key("IMPROVEMENT_FARM");
+    cut.improvement=canal; cut.pillaged=true;
+    ours.clear(); theirs.clear();
+    RefreshLegacyTrade();
+    RefreshLegacyTrade();
+    for(int i=0;i<3;++i) assert(routes[i].m_eOriginOwner==NO_PLAYER);
+    assert(ours.size()==2 && ours[0].plot()==&port && ours[1].plot()==&lakePort);
+    assert(theirs.size()==1 && theirs[0].plot()==&atlantis);
+    assert(routes[3].m_eOriginOwner==0 && routes[4].m_eOriginOwner==1 && routes[5].m_eOriginOwner==0);
+    routes.clear(); ours.clear(); theirs.clear();
+    for(int i=0;i<14;++i) {tiles[i]=CvPlot(); tiles[i].id=i;}
+}
+
+static void checkCanalCapacity() {
+    CvPlayer& owner=players[0];
+    CvPlot &port=tiles[1], &town=tiles[3];
+    port.city=town.city=tiles[5].city=true;
+    tiles[2].water=tiles[4].water=true;
+    tiles[5].owner=1;
+    auto& routes=GC.m_aTradeConnections;
+    routes={
+        {0,DOMAIN_LAND,{{3},{1}},3,0,91}, // newest despite a reused low index
+        {0,DOMAIN_SEA,{{1},{2},{3}},1,0,12},
+        {1,DOMAIN_LAND,{{5},{3}},5,0,98},
+        {0,DOMAIN_SEA,{{3},{4},{5}},3,0,77}
+    };
+    owner.tradeLimit=3;
+    auto& returned=owner.returnedTraders;
+    EnforceCanalCapacity(owner);
+    assert(returned.empty() && !HasTradeCapacity(owner));
+    owner.tradeLimit=1;
+    EnforceCanalCapacity(owner);
+    assert(returned.size()==2 && players[1].returnedTraders.empty());
+    assert(returned[0].domain==DOMAIN_LAND && returned[0].plot()==&town);
+    assert(returned[1].domain==DOMAIN_SEA && returned[1].plot()==&town);
+    assert(routes[0].m_eOriginOwner==NO_PLAYER && routes[3].m_eOriginOwner==NO_PLAYER);
+    assert(routes[1].m_iID==12 && routes[2].m_iID==98);
+    for(CvUnit& trader : returned) {
+        assert(!trader.canMakeTradeRoute(&town));
+        assert(trader.canChangeTradeUnitHomeCityAt(&town,1,0));
+    }
+    owner.tradeLimit=2; // idle units do not consume an active slot
+    assert(HasTradeCapacity(owner) && returned[0].canMakeTradeRoute(&town) && returned[1].canMakeTradeRoute(&town));
+    owner.tradeLimit=1;
+    GC.EmptyTradeRoute(1); // a normally expired route leaves room to renew
+    assert(returned[1].canMakeTradeRoute(&town));
+    owner.tradeLimit=0;
+    assert(!returned[1].canMakeTradeRoute(&town));
+    owner.tradeLimit=4;
+    routes.clear(); returned.clear();
+    for(int i=0;i<14;++i) {tiles[i]=CvPlot(); tiles[i].id=i;}
+}
+
 static void checkLandShips(CvPlayer& p) {
     assert(LandShips==754 && Implemented(LandShips) && Eligible(p,LandShips));
     CvPlot& from=tiles[0];
@@ -554,6 +700,8 @@ int main(int argc,char** argv) {
     CvPlayer& p=players[0];
     players[1].id=players[1].team=1; players[2].id=2;
     checkCanalArt();
+    checkCanalTrade();
+    checkCanalCapacity();
     checkLandShips(p);
     CvPlot& center=tiles[0];
     for (int i=1;i<14;++i) tiles[i].owner=1;

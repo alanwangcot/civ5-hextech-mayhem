@@ -1,6 +1,8 @@
 #pragma once
 #include "../effects/CHMEffects.h"
 
+class CvBuildingEntry;
+
 namespace ChmEngineering
 {
     enum Card { CaravanRoads = 545, Spotters = 556, Canals = 753, LandShips = 754 };
@@ -15,6 +17,15 @@ namespace ChmEngineering
     enum Support { None, Balloon, Drone };
     Support SiegeSupport(const CvUnit& siege);
     bool IsCanal(const CvPlot& plot);
+    int CanalPortsBefore(const CvPlot& tile, int nextType, bool pillaged);
+    void CanalChanged(CvPlot& tile, int previousPorts);
+    void RefreshLegacyPorts();
+    bool Suspended(const CvCity& city, const CvBuildingEntry& building);
+    bool HasTradeCapacity(const CvPlayer& player);
+    void EnforceCanalCapacity(CvPlayer& player);
+    void RefreshLegacyTrade();
+    void StopCanalTrade(CvPlot& closed);
+    void RelocateCanalUnits(CvPlot& tile);
     int CanalArt(const CvPlot& plot, int improvement, int route, int team, bool debug);
     void RefreshCanalNeighbours(const CvPlot& plot, int team);
     int CanalMaintenance(const CvPlayer& player);

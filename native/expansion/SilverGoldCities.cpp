@@ -141,7 +141,7 @@ namespace ChmSilverGold {
             out+=2*(c.GetCityBuildings()->GetNumGreatWorks(CvTypes::getGREAT_WORK_SLOT_MUSIC())+
                     c.GetCityCitizens()->GetSpecialistCount((SpecialistTypes)type("SPECIALIST_MUSICIAN")));
         }
-        if(held(id,Lighthouse) && y==YIELD_SCIENCE && hasBuilding(c,"BUILDINGCLASS_LIGHTHOUSE")) ++out;
+        if(held(id,Lighthouse) && y==YIELD_SCIENCE && c.isCoastal(GC.getMIN_WATER_SIZE_FOR_OCEAN()) && hasBuilding(c,"BUILDINGCLASS_LIGHTHOUSE")) ++out;
         if(held(id,Markets) && (y==YIELD_FOOD || y==YIELD_GOLD) && c.isCoastal(GC.getMIN_WATER_SIZE_FOR_OCEAN()) && hasBuilding(c,"BUILDINGCLASS_MARKET")) ++out;
         if(held(id,Seats) && y==YIELD_SCIENCE && hasBuilding(c,"BUILDINGCLASS_LIBRARY")) {
             for(int i=0;i<GC.getNumSpecialistInfos();++i) if(c.GetCityCitizens()->GetSpecialistCount((SpecialistTypes)i)>0) {out+=2;break;}

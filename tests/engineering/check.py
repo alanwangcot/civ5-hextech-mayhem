@@ -207,9 +207,20 @@ def stage(sdk, work):
         text = (project / (file + ".cpp")).read_text(encoding="latin1")
         code = text.split("kStream >> m_ppaaiImprovementYieldChange;", 1)[1].split("kStream >>", 1)[0]
         migrations.append(f"void load{file}(YieldTable& m_ppaaiImprovementYieldChange) {{" + code + "}")
-    body = (project / "engineering/CHMEngineering.cpp").read_text()
+
+    def engineering(name):
+        body = (project / "engineering" / (name + ".cpp")).read_text()
+        return "\n".join(line for line in body.splitlines() if not line.startswith("#include"))
+
+    (work / "canal_units.inc").write_text(engineering("CanalUnits"), encoding="ascii")
+    (work / "canal_cities.inc").write_text(engineering("CanalCities") + "\n" +
+        method("CvBuildingClasses", "int CvCityBuildings::GetNumActiveBuilding("), encoding="ascii")
     (work / "actual.inc").write_text("\n".join((
-        "\n".join(line for line in body.splitlines() if not line.startswith("#include")),
+        engineering("CHMEngineering"), engineering("CanalTrade"),
+        method("CvCity", "bool CvCity::isCoastal("),
+        method("CvUnit", "bool CvUnit::canMakeTradeRoute("),
+        method("CvUnit", "bool CvUnit::canChangeTradeUnitHomeCity("),
+        method("CvUnit", "bool CvUnit::canChangeTradeUnitHomeCityAt("),
         gate, method("CvPlot", "int CvPlot::getBuildTime("),
         method("CvPlot", "bool CvPlot::isValidDomainForLocation("),
         method("CvUnit", "int CvUnit::GetRange() const"),
@@ -227,21 +238,27 @@ def main():
     with tempfile.TemporaryDirectory(prefix="chm-engineering-") as folder:
         work = Path(folder)
         stage(args.sdk, work)
-        program = work / ("engineering.exe" if os.name == "nt" else "engineering")
-        cpp = HERE / "Engineering.cpp"
-        compiler = shutil.which("c++") or shutil.which("clang++")
-        if compiler:
-            subprocess.run([compiler, "-std=c++17", "-I" + str(work), cpp, "-o", program], check=True)
-        else:
-            vswhere = Path(os.environ["ProgramFiles(x86)"]) / "Microsoft Visual Studio/Installer/vswhere.exe"
-            vs = Path(subprocess.check_output([vswhere, "-latest", "-products", "*", "-requires",
-                "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", "-property", "installationPath"], text=True).strip())
-            cmd = ["cl", "/nologo", "/EHsc", "/std:c++17", "/I" + str(work), str(cpp), "/Fe:" + str(program)]
-            bat = work / "compile.cmd"
-            bat.write_text('@echo off\ncall "' + str(vs / "VC/Auxiliary/Build/vcvars64.bat") +
-                           '" >nul\nif errorlevel 1 exit /b 1\n' + subprocess.list2cmdline(cmd))
-            subprocess.run(["cmd", "/d", "/c", str(bat)], cwd=work, check=True)
-        subprocess.run([program, *map(str, values)], cwd=work, check=True)
+        run_fixture(work, "Engineering", values)
+        run_fixture(work, "CanalUnits", [])
+        run_fixture(work, "CanalCities", [])
+
+
+def run_fixture(work, name, args):
+    cpp = HERE / (name + ".cpp")
+    program = work / (name + ".exe" if os.name == "nt" else name)
+    compiler = shutil.which("c++") or shutil.which("clang++")
+    if compiler:
+        subprocess.run([compiler, "-std=c++17", "-I" + str(work), cpp, "-o", program], check=True)
+    else:
+        vswhere = Path(os.environ["ProgramFiles(x86)"]) / "Microsoft Visual Studio/Installer/vswhere.exe"
+        vs = Path(subprocess.check_output([vswhere, "-latest", "-products", "*", "-requires",
+            "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", "-property", "installationPath"], text=True).strip())
+        cmd = ["cl", "/nologo", "/EHsc", "/std:c++17", "/I" + str(work), str(cpp), "/Fe:" + str(program)]
+        bat = work / "compile.cmd"
+        bat.write_text('@echo off\ncall "' + str(vs / "VC/Auxiliary/Build/vcvars64.bat") +
+                       '" >nul\nif errorlevel 1 exit /b 1\n' + subprocess.list2cmdline(cmd))
+        subprocess.run(["cmd", "/d", "/c", str(bat)], cwd=work, check=True)
+    subprocess.run([program, *map(str, args)], cwd=work, check=True)
 
 
 if __name__ == "__main__":

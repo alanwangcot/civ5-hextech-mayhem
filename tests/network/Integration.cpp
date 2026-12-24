@@ -98,6 +98,8 @@ bool Eligible(CvPlayer&,int) {return true;}
 int Date(int,int index) {return index ? 48 : 42;}
 }
 namespace ChmEngineering {
+static int portRefreshes=0;
+void RefreshLegacyPorts() { ++portRefreshes; }
 bool Implemented(int card) {return card==545 || card==556 || card==753 || card==754;}
 void AfterRevoke(CvPlayer&,int) {}
 bool Eligible(const CvPlayer&,int) {return true;}
@@ -249,31 +251,41 @@ struct Bits {
     bool operator[](int)const{return raw;}
 };
 struct Plot {
-    Bits m_bfRevealed;int discoveries,updates;bool veil,knownOwner;
-    Plot():discoveries(0),updates(0),veil(true),knownOwner(false){}
+    Bits m_bfRevealed;int discoveries,updates,canalRefreshes;bool veil,knownOwner,layoutDirty;
+    Plot():discoveries(0),updates(0),canalRefreshes(0),veil(true),knownOwner(false),layoutDirty(false){}
+    void setLayoutDirty(bool value){layoutDirty=value;}
     bool isRevealed(int) const{return !veil && m_bfRevealed.raw;}
     void reveal(int,bool);
     void updateSymbols(){++updates;}void updateFog(bool){++updates;}void updateVisibility(){++updates;}
 };
 struct City {
-    Bits m_abRevealed;bool veil;City():veil(true){}
+    Bits m_abRevealed;bool veil;Plot* center;
+    explicit City(Plot* p):veil(true),center(p){}
+    Plot* plot()const{return center;}
     bool isRevealed(int,bool)const{return !veil && m_abRevealed.raw;}
     bool reveal(int,bool);
 };
 struct Globals {Globals& getGame(){return *this;}int getActiveTeam(){return 1;}} GC;
+namespace ChmEngineering {
+    void RefreshCanalNeighbours(Plot& p,int team){assert(team==GC.getActiveTeam());++p.canalRefreshes;}
+}
 namespace ChmConcept {static bool Has(int p,int card){return p==0 && card==474;}}
 struct Team {int id;int GetID()const{return id;}void refresh(Plot*,int);};
 #include "StagedFog.inc"
 static void checkMemory() {
-    Plot p;City c;Team observer={1},other={2};
+    Plot p;City c(&p);Team observer={1},other={2};
     p.reveal(1,true);assert(c.reveal(1,true));p.reveal(1,true);assert(!c.reveal(1,true));
     assert(p.discoveries==1 && p.knownOwner && p.m_bfRevealed.raw && c.m_abRevealed.raw && !p.isRevealed(1));
+    assert(p.layoutDirty && p.canalRefreshes==1);
     p.veil=c.veil=false;observer.refresh(&p,0);p.reveal(1,true);
     assert(p.isRevealed(1) && c.isRevealed(1,false) && p.updates==3 && p.discoveries==1);
     p.veil=c.veil=true;observer.refresh(&p,0);other.refresh(&p,0);p.reveal(1,true);
     assert(!p.isRevealed(1) && p.knownOwner && p.discoveries==1 && p.updates==6);
     p.reveal(1,false);assert(c.reveal(1,false));assert(!p.m_bfRevealed.raw && !p.knownOwner);
-    std::puts("Passed: Firaxis fog/city discovery stays idempotent under G74, embassy open/close redraws the active observer.");
+    assert(p.canalRefreshes==2);
+    p.layoutDirty=false;assert(c.reveal(2,true));
+    assert(!p.layoutDirty && p.canalRefreshes==2);
+    std::puts("Passed: Firaxis fog/city discovery stays idempotent under G74, Canal and embassy redraws follow the active observer.");
 }
 }
 unsigned int CvPreGame::syncSeed=1;
@@ -793,7 +805,7 @@ static void scarceOffers(bool lateNuclearBan) {
 static void verifyRulesHeader(CvGame& game) {
     FDataStream stream=save(game);
     std::string from;int rules;stream >> from >> rules;
-    check(!from.empty() && rules==16 && stream.words[stream.words.size()-seatStreamWords-8]==3,
+    check(!from.empty() && rules==17 && stream.words[stream.words.size()-seatStreamWords-8]==3,
           "rules, build and both human seats saved");
     const size_t rulesOffset=stream.cursor-1;
     stream.words[rulesOffset]=rules+1;stream.cursor=0;
@@ -984,6 +996,34 @@ static void alphaFile(const char* bytes,bool locked) {
                 s.locked,s.revision,(unsigned)(stream.cursor*sizeof(int)));
 }
 
+static void portMigrationAfterLoad() {
+    // The current owner need not hold P153 for the city to contain a stranded Harbor.
+    CvGame original;
+    start(original,0);
+    FDataStream current=save(original),legacy=current;
+    std::string build;int rules;
+    legacy >> build >> rules;
+    check(rules==17 && original.chm.effects().owned.empty(),"fresh save uses current port rules");
+    legacy.words[legacy.cursor-1]=16;legacy.cursor=0;
+
+    const int before=ChmEngineering::portRefreshes;
+    CvGame pending;GC.current=&pending;pending.finalReady=false;
+    pending.chm.read(legacy);
+    pending.chm.finishLoadedMigration();
+    FDataStream early=save(pending);
+    check(ChmEngineering::portRefreshes==before && early.words==legacy.words,
+          "pre-world resave preserves rules 16 and its entire save block");
+
+    CvGame resumed;GC.current=&resumed;resumed.chm.read(early);
+    resumed.chm.finishLoadedMigration();resumed.chm.finishLoadedMigration();
+    FDataStream converted=save(resumed);
+    check(ChmEngineering::portRefreshes==before+1 && converted.words==current.words,
+          "loaded ports refresh once and advance only the rules marker");
+    CvGame clean;GC.current=&clean;clean.chm.read(converted);
+    clean.chm.finishLoadedMigration();
+    check(ChmEngineering::portRefreshes==before+1,"rules 17 reload leaves suspended ports alone");
+}
+
 static void terrainMigrationAfterLoad() {
     CvGame original;
     start(original,0);
@@ -1010,7 +1050,7 @@ static void terrainMigrationAfterLoad() {
     check(resumed.eightRoundCount==1 && resumed.migrationCount==1 && resumed.auditCount==1 && !resumed.chm.effects().Find(0,13)->charges,
           "first completed world update migrates the old passive once");
     FDataStream current=save(resumed);
-    current >> name >> rules;check(rules==16 && !current.words[current.words.size()-seatStreamWords-5] && !current.words.back(),"completed terrain refresh saves new rules");
+    current >> name >> rules;check(rules==17 && !current.words[current.words.size()-seatStreamWords-5] && !current.words.back(),"completed terrain refresh saves new rules");
     current.cursor=0;
     CvGame clean;GC.current=&clean;clean.chm.read(current);
     clean.chm.finishLoadedMigration();
@@ -1689,6 +1729,7 @@ int main(int argc,char** argv) {
     east.active=-1;verifyDraftView(east); // Observer sees public outcomes only.
     futureDeals();appendedGoldOnTwoPeers();privateSupplyBox();publicAirliftOrder();publicAugmentActivations();removeMarkedIronCurtain();
     commandOrderAcrossMachines();expiredHumanTurn();scarceOffers(false);scarceOffers(true);terrainMigrationAfterLoad();
+    portMigrationAfterLoad();
     lua_close(L);
     std::puts("Passed: Lua -> stock response, two peers, S21, reroll/replay, save/rejoin, end turn, ended-seat pick, vanilla Great Works");
 }

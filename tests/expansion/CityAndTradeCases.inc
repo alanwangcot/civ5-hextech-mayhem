@@ -27,7 +27,9 @@ static void cityAndTradeCases() {
     cap.unimproved[type("FEATURE_FOREST")]=2;assert(CityYield(cap,YIELD_PRODUCTION)==production && CenterYield(cap,YIELD_PRODUCTION)==2);
     cap.adjacency.clear();cap.unimproved.clear();
     const int science=CityYield(cap,YIELD_SCIENCE);pick(0,Lighthouse);cap.light=true; // S50 and a Lighthouse.
-    assert(CityYield(cap,YIELD_SCIENCE)==science+1);cap.light=false;
+    cap.coastal=true;assert(CityYield(cap,YIELD_SCIENCE)==science+1);
+    cap.coastal=false;assert(CityYield(cap,YIELD_SCIENCE)==science);
+    cap.light=false;
     pick(0,Guilds);cap.citizens.guild[type("BUILDING_MUSICIANS_GUILD")]=2;
     assert(CityYield(cap,YIELD_FOOD)==5 && CityYield(cap,YIELD_CULTURE)==4 && LocalHappiness(cap)==2);
     pick(0,Workshop);assert(CityYield(cap,YIELD_GOLD)==6);

@@ -11,6 +11,7 @@ namespace ChmPrismatic
     void Pick(CvPlayer& player,ChmEffects::Owned& item);
     void Revoke(CvPlayer&,ChmEffects::Owned&);
     void Refresh(CvPlayer& player);
+    bool GrantHarbor(CvPlayer& player,CvCity& city);
     bool CanUse(CvPlayer& player,const ChmEffects::Owned& item,int target,int option);
     bool Use(CvPlayer& player,ChmEffects::Owned& item,int target,int option);
     bool Has(int player,int card);

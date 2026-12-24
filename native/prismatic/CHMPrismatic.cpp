@@ -170,6 +170,10 @@ namespace ChmPrismatic
         city.GetCityBuildings()->SetNumFreeBuilding(b,1);
         return true;
     }
+    bool GrantHarbor(CvPlayer& p,CvCity& city) {
+        return Has(p.GetID(),Harbor) && freeBuilding(city,
+            p.getCivilizationType()==type("CIVILIZATION_CARTHAGE") ? "BUILDING_SEAPORT" : "BUILDING_HARBOR");
+    }
     static void grantWall(CvCity& city,Owned& item) {
         if(!item.aux) return;
         item.aux=0;
@@ -266,7 +270,7 @@ namespace ChmPrismatic
         for(CvCity* city=p.firstCity(&it);city;city=p.nextCity(&it)) {
             if(coast(*city)) {
                 if(!port || older(*city,*port)) port=city;
-                if(Has(p.GetID(),Harbor) && freeBuilding(*city,p.getCivilizationType()==type("CIVILIZATION_CARTHAGE") ? "BUILDING_SEAPORT" : "BUILDING_HARBOR")) portsChanged=true;
+                if(GrantHarbor(p,*city)) portsChanged=true;
             }
             if(Has(p.GetID(),Caravan) && city->plot()->getTerrainType()==type("TERRAIN_DESERT")) freeBuilding(*city,"BUILDING_CARAVANSARY");
         }
