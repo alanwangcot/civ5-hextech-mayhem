@@ -32,8 +32,9 @@ struct CvCity {
     int id,owner,position,pop=3,production=0,food=0;
     Religion religion;bool light=false,capital=false,coastal=false;
     CvPlot* center=nullptr;CvUnit* garrison=nullptr;std::set<std::string> buildings;Buildings data;Citizens citizens;
-    std::map<int,int> adjacency,unimproved;bool lakeNeighbor=false;int relMajority=0;
+    std::map<int,int> adjacency,unimproved;int lakeNeighbors=0;int relMajority=0;
     const Buildings* GetCityBuildings()const{return &data;}const Citizens* GetCityCitizens()const{return &citizens;}
+    bool IsHasResourceLocal(int,bool)const{return false;}
     bool isCapital()const{return capital;}bool isCoastal(int)const{return coastal;}CvPlot* plot()const{return center;}
     CvUnit* GetGarrisonedUnit()const{return garrison;}
     int GetID()const{return id;}int getOwner()const{return owner;}int getX()const{return position;}int getY()const{return 0;}
@@ -128,7 +129,8 @@ CvUnit* ChmEffects::CreateRewardUnit(CvPlayer&,int card,int unit,const CvCity* p
 }
 namespace ChmSilverGold {
     bool connected(CvPlayer& p,const CvCity& c){return !c.capital && p.roads.count(c.id)!=0;}
-    int adjacent(const CvCity& c,int terrain,int feat,bool=false,bool bare=false){
+    int adjacent(const CvCity& c,int terrain,int feat,bool lake=false,bool bare=false){
+        if(lake)return c.lakeNeighbors;
         const std::map<int,int>& m=bare?c.unimproved:c.adjacency;auto i=m.find(terrain==-1?feat:terrain);return i==m.end()?0:i->second;}
     CvPlot* plotCity(int,int,int i){return i<GC.map.numPlots()?GC.map.tile[i]:nullptr;}
     bool hasBuilding(const CvCity& c,const char* name){return (std::string(name)=="BUILDINGCLASS_LIGHTHOUSE" && c.light) || c.buildings.count(name);}

@@ -71,7 +71,7 @@ namespace ChmSilverGold {
         // Check ownership before the type-name lookups: this runs for every plot yield.
         if((y==YIELD_FOOD || y==YIELD_GOLD) && held(owner,Reed) && feat==type("FEATURE_MARSH")) ++result;
         if((y==YIELD_FOOD || y==YIELD_GOLD) && held(owner,Polder) && imp==type("IMPROVEMENT_POLDER")) ++result;
-        if(y==YIELD_FOOD && held(owner,Lake) && pl.isLake()) result+=tech(p,"TECH_CIVIL_SERVICE")?2:1;
+        if(y==YIELD_FOOD && held(owner,Lake) && pl.isLake() && tech(p,"TECH_CIVIL_SERVICE")) ++result;
         if(y==YIELD_CULTURE && held(owner,Quarry) && imp==type("IMPROVEMENT_QUARRY")) ++result;
         if(y==YIELD_GOLD && held(owner,Banana) && pl.getResourceType(p.getTeam())==type("RESOURCE_BANANA")) ++result;
         if(y==YIELD_GOLD && held(owner,Spice) && imp==type("IMPROVEMENT_PLANTATION")) ++result;

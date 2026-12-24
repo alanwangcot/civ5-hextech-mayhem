@@ -59,7 +59,7 @@ add("TECH_PLASTIC", "S65", "buy Research Labs with Faith.", "可用信仰值購�
 
 add("TECH_POTTERY", "S100", "the Food bonus for working unimproved flat Grassland or Plains without resources rises to +2.", "有市民在無資源、未改良的平坦草原或平原工作的城市，糧食加成提高至 +2。")
 add("TECH_WRITING", "P10", "capital growth also grants 12 Science.", "首都成長也會獲得 12 科技值。")
-add("TECH_CIVIL_SERVICE", "S32", "Lakes gain another +1 Food.", "湖泊額外提供 1 糧食。")
+add("TECH_CIVIL_SERVICE", "S32", "each lake tile yields +1 Food.", "每個湖泊地塊 +1 糧食。")
 add("TECH_EDUCATION", "G100", "your Palace gains a second Scientist slot.", "宮殿獲得第 2 個科學家席位。")
 add("TECH_ACOUSTICS", "G64", "Châteaux gain +1 Culture.", "法國古堡額外提供 1 文化。")
 add("TECH_FLIGHT", "G64", "Châteaux gain another +1 Culture and +2 Gold.", "法國古堡再增加 1 文化及 2 金幣。")
