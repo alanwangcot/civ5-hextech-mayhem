@@ -26,6 +26,8 @@ namespace ChmLauncher
         public string buildId { get; set; }
         public int iconSize { get; set; }
         public int[] roundTurns { get; set; }
+        public double[][] tierOdds { get; set; }
+        public int[] scheduleMix { get; set; }
         public Card[] cards { get; set; }
         internal Image Icons { get; private set; }
         // Catalogs with round turns also carry the speed tokens. Earlier ones hold Quick-speed text only.

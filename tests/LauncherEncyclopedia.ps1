@@ -76,6 +76,34 @@ foreach ($file in $Executable) {
             if ($round.SelectedIndex -ne 3 -or $full.Length -le $before.Length -or $effect.Text -eq $before) {
                 throw 'Round or speed left stale card values.'
             }
+            if ($catalog.tierOdds) {
+                $dialog = $windowType.GetMethod('TierOddsDialog',[Reflection.BindingFlags]'Instance,NonPublic').Invoke($window,@())
+                try {
+                    $dialog.Opacity = 0
+                    $dialog.Show()
+                    [Windows.Forms.Application]::DoEvents()
+                    $layout = $dialog.Controls[0]
+                    $chooser = $layout.GetControlFromPosition(0,0).GetControlFromPosition(1,0)
+                    $grid = $layout.GetControlFromPosition(0,2)
+                    if ($chooser.SelectedIndex -ne 2 -or $grid.GetControlFromPosition(1,3).Text -ne '56' -or
+                        $grid.GetControlFromPosition(5,3).Text -ne (72.447596785.ToString('0.0')+'%')) {
+                        throw "Wrong Epic round 3 or Prismatic odds ($language)."
+                    }
+                    foreach ($index in 0..3) {
+                        $chooser.SelectedIndex = $index
+                        if ($grid.GetControlFromPosition(1,8).Text -ne @('130','194','291','582')[$index]) {
+                            throw "Wrong final turn at speed $index."
+                        }
+                    }
+                    foreach ($cell in $grid.Controls) {
+                        if ($cell -is [Windows.Forms.Label] -and $cell.GetPreferredSize($cell.Size).Height -gt $cell.Height) {
+                            throw "Tier odds label clipped ($language) $($cell.Text)"
+                        }
+                    }
+                    $dialog.Close()
+                    if ($speed.SelectedIndex -ne 3 -or $round.SelectedIndex -ne 3) { throw 'Speed or round lost.' }
+                } finally { $dialog.Dispose() }
+            }
             $round.SelectedIndex = 0
             $tier.SelectedIndex = 1
             if ($list.Items.Count -or $tag.Text) { throw 'Stale details for no results.' }

@@ -173,3 +173,10 @@ ZIP 文件|*.zip	ZIP files|*.zip
 开发版	Development
 正式版	Public releases
 已安装	Installed
+品级概率	Tier odds
+各轮品级概率	Tier odds by round
+轮次	Round
+回合	Turn
+所有玩家每轮品级相同，前三轮至少有一轮为棱彩。	All players share a tier each round. At least one of the first three is Prismatic.
+混合 {0}%     ·     全棱彩 {1}%     ·     第 3 轮棱彩，其余白银 {2}%	Mixed {0}%     ·     All Prismatic {1}%     ·     Silver except for a Prismatic round 3 {2}%
+关闭	Close
