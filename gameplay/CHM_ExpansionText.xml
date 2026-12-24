@@ -29,13 +29,13 @@
       <Text>Shore Delivery</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S35_HELP">
-      <Text>Requires a coastal city. Gain a Work Boat in your first coastal city. Each sea resource you improve grants 12 Gold.</Text>
+      <Text>Gain a Work Boat in your first coastal city. Each sea resource you improve grants 12 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S36_NAME">
       <Text>Fair Winds</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S36_HELP">
-      <Text>Requires a coastal city. Cargo Ship range +25%. Domestic sea trade routes give their origin +1 Gold.</Text>
+      <Text>Cargo Ship range +25%. Domestic sea trade routes give their origin +1 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S37_NAME">
       <Text>Small Offerings</Text>
@@ -101,13 +101,13 @@
       <Text>Coast Guard</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S47_HELP">
-      <Text>Requires a coastal city. Gain 2 ships in your first coastal city. Byzantium gets Dromons, Carthage gets Quinqueremes and everyone else gets Triremes. Each ship gets 1 free promotion. An unused choice goes with the ship when gifted.</Text>
+      <Text>Gain 2 ships in your first coastal city. Byzantium gets Dromons, Carthage gets Quinqueremes and everyone else gets Triremes. Each ship gets 1 free promotion. An unused choice goes with the ship when gifted.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S48_NAME">
       <Text>Encore</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S48_HELP">
-      <Text>Requires a Musicians’ Guild. Gain 20 Culture. Your Musicians’ Guild yields +2 Culture. Each Great Work of Music and each Musician specialist in your cities yields +2 Culture. Each Concert Tour grants 40 Culture toward Social Policies and the same amount toward your capital’s border growth.</Text>
+      <Text>Gain 20 Culture. Your Musicians’ Guild yields +2 Culture. Each Great Work of Music and each Musician specialist in your cities yields +2 Culture. Each Concert Tour grants 40 Culture toward Social Policies and the same amount toward your capital’s border growth.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S49_NAME">
       <Text>Spice Cabinet</Text>
@@ -119,13 +119,13 @@
       <Text>Lighthouse Laboratory</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S50_HELP">
-      <Text>Requires a coastal city. Gain 20 Science. Tiles improved by Work Boats yield +1 Science. Lighthouses yield +1 Science.</Text>
+      <Text>Gain 20 Science. Tiles improved by Work Boats yield +1 Science. Lighthouses yield +1 Science.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S51_NAME">
       <Text>Night Market</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S51_HELP">
-      <Text>Requires a coastal city. Gain 35 Gold. Markets in coastal cities yield +1 Food and +1 Gold.</Text>
+      <Text>Gain 35 Gold. Markets in coastal cities yield +1 Food and +1 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S52_NAME">
       <Text>Field Repairs</Text>
@@ -185,7 +185,7 @@
       <Text>Night at the Museum</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G48_HELP">
-      <Text>Requires a Museum containing an Artifact. Gain 60 Culture. Each Artifact in a Museum yields +2 Tourism. A Museum with two Artifacts also grants +2 Happiness.</Text>
+      <Text>Gain 60 Culture. Each Artifact in a Museum yields +2 Tourism. A Museum with two Artifacts also grants +2 Happiness.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G32_NAME">
       <Text>Hearth of the North</Text>
@@ -209,7 +209,7 @@
       <Text>Plenty of Fish</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G35_HELP">
-      <Text>Requires a coastal city. Place up to 3 Fish with Fishing Boats near your coastal cities, spread across different cities where possible.</Text>
+      <Text>Place up to 3 Fish with Fishing Boats near your coastal cities, spread across different cities where possible.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G36_NAME">
       <Text>Polder Express</Text>
@@ -257,7 +257,7 @@
       <Text>Broadside</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G44_HELP">
-      <Text>Requires a coastal city. After Navigation, gain 1 Iron. A coastal city receives a Ship of the Line and a Privateer with 15 XP each.</Text>
+      <Text>After Navigation, gain 1 Iron. A coastal city receives a Ship of the Line and a Privateer with 15 XP each.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G45_NAME">
       <Text>Mission Market</Text>
@@ -305,13 +305,13 @@
       <Text>Prize Crew</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G53_HELP">
-      <Text>Requires a coastal city. Your melee ships gain Prize Ships while you own them. Melee ships you build also gain Boarding Party I and keep it when gifted.</Text>
+      <Text>Your melee ships gain Prize Ships while you own them. Melee ships you build also gain Boarding Party I and keep it when gifted.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G54_NAME">
       <Text>Rainforest Lab</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G54_HELP">
-      <Text>Requires Education. Plant up to 2 Jungles near your capital. Cities with a University gain +1 Food and +1 Production for every 2 Jungle tiles they work.</Text>
+      <Text>Plant up to 2 Jungles near your capital. Cities with a University gain +1 Food and +1 Production for every 2 Jungle tiles they work.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G55_NAME">
       <Text>New in Office</Text>
@@ -329,7 +329,7 @@
       <Text>Drydock</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G57_HELP">
-      <Text>Requires a coastal city. Naval units that end a turn inside anyone’s borders heal 30 HP. In enemy territory, only those that did not move that turn heal.</Text>
+      <Text>Naval units that end a turn inside anyone’s borders heal 30 HP. In enemy territory, only those that did not move that turn heal.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G58_NAME">
       <Text>Open for Business</Text>
@@ -347,25 +347,25 @@
       <Text>Polar Station</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G60_HELP">
-      <Text>Requires Snow or Tundra within 10 tiles of one of your City Centers. City Centers yield +3 Science next to Snow and +1 Science next to Tundra. Both can apply. Each new era adds +2 and +1 Science respectively. Your first city next to Snow gets a free Library, or 30 Science if it has one.</Text>
+      <Text>City Centers yield +3 Science next to Snow and +1 Science next to Tundra. Both can apply. Each new era adds +2 and +1 Science respectively. Your first city next to Snow gets a free Library, or 30 Science if it has one.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G61_NAME">
       <Text>Merchant Marine</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G61_HELP">
-      <Text>Requires a coastal city. Gain a Great Merchant. Customs Houses on coastal land yield +2 Food, +2 Production and +2 Gold.</Text>
+      <Text>Gain a Great Merchant. Customs Houses on coastal land yield +2 Food, +2 Production and +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P31_NAME">
       <Text>Wayfinding</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P31_HELP">
-      <Text>Requires a coastal city. Land units can embark and embarked units can cross deep ocean. Gain a Settler in your first coastal city. Newly trained land units gain Amphibious for free.</Text>
+      <Text>Land units can embark and embarked units can cross deep ocean. Gain a Settler in your first coastal city. Newly trained land units gain Amphibious for free.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P32_NAME">
       <Text>The Great Wall Never Falls</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P32_HELP">
-      <Text>Your capital gains the Great Wall for free, even if another civilization has built it. Production already spent on it is refunded as Gold. Gain an ordinary Composite Bowman. Unavailable if you already own the Great Wall.</Text>
+      <Text>Your capital gains the Great Wall for free, even if another civilization has built it. Production already spent on it is refunded as Gold. Gain an ordinary Composite Bowman.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P33_NAME">
       <Text>Sure-Footed</Text>
@@ -377,25 +377,25 @@
       <Text>Ocean Freight</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P34_HELP">
-      <Text>Requires a coastal city. All your coastal cities, including future ones, get a free Harbor, or a Seaport for Carthage. Cities connected to the capital by sea yield +3 Production.</Text>
+      <Text>All your coastal cities, including future ones, get a free Harbor, or a Seaport for Carthage. Cities connected to the capital by sea yield +3 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P35_NAME">
       <Text>Pearl Divers</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P35_HELP">
-      <Text>Requires a coastal city. Place up to 4 Pearls with Fishing Boats within 3 tiles of your coastal cities, on unclaimed tiles once your own run out. Improved Pearls, Crabs and Whales yield +2 Food, +2 Production and +2 Gold.</Text>
+      <Text>Place up to 4 Pearls with Fishing Boats within 3 tiles of your coastal cities, on unclaimed tiles once your own run out. Improved Pearls, Crabs and Whales yield +2 Food, +2 Production and +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P36_NAME">
       <Text>Maritime Silk Road</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P36_HELP">
-      <Text>Requires a coastal city. Gain 2 trade route slots and a Cargo Ship. International sea routes supply the origin with Production equal to half their base Gold income, up to 10 per route.</Text>
+      <Text>Gain 2 trade route slots and a Cargo Ship. International sea routes supply the origin with Production equal to half their base Gold income, up to 10 per route.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P37_NAME">
       <Text>Miracle on Ice</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P37_HELP">
-      <Text>Requires sea ice within 10 tiles of one of your City Centers. Citizens can work your sea ice tiles, which yield +3 Food, +2 Production, +1 Culture and +1 Science.</Text>
+      <Text>Citizens can work your sea ice tiles, which yield +3 Food, +2 Production, +1 Culture and +1 Science.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P38_NAME">
       <Text>Desert Caravan</Text>
@@ -497,13 +497,13 @@
       <Text>Turtle Squadron</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P55_HELP">
-      <Text>Requires a coastal city. After Astronomy, gain 2 Korean Turtle Ships in your first coastal city. Both have Targeting I and II and can enter deep ocean. Each time one of your Turtle Ships sinks an enemy ship, your nearest city permanently gains +2 Production, +2 Science and +2 Culture.</Text>
+      <Text>After Astronomy, gain 2 Korean Turtle Ships in your first coastal city. Both have Targeting I and II and can enter deep ocean. Each time one of your Turtle Ships sinks an enemy ship, your nearest city permanently gains +2 Production, +2 Science and +2 Culture.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P56_NAME">
       <Text>Rain of Bolts</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P56_HELP">
-      <Text>After Machinery, gain 1 free Chu-Ko-Nu. Chu-Ko-Nus replace standard Crossbowmen for training, purchases and upgrades. Unavailable to China and England.</Text>
+      <Text>After Machinery, gain 1 free Chu-Ko-Nu. Chu-Ko-Nus replace standard Crossbowmen for training, purchases and upgrades.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P57_NAME">
       <Text>Red Ball Express</Text>
@@ -559,13 +559,13 @@
       <Text>海上包郵</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S35_HELP">
-      <Text>須已有沿海城市。首座沿海城市獲得 1 艘工作船。每改良一處海上資源，獲得 12 金幣。</Text>
+      <Text>首座沿海城市獲得 1 艘工作船。每改良一處海上資源，獲得 12 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S36_NAME">
       <Text>風平浪靜</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S36_HELP">
-      <Text>須已有沿海城市。貨船航程 +25%。國內海上商路使起點城市 +1 金幣。</Text>
+      <Text>貨船航程 +25%。國內海上商路使起點城市 +1 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S37_NAME">
       <Text>神龕有香火</Text>
@@ -631,13 +631,13 @@
       <Text>海岸警衛隊</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S47_HELP">
-      <Text>須已有沿海城市。首座沿海城市獲得 2 艘軍艦。拜占庭獲得噴火船，迦太基獲得五列槳戰船，其他文明獲得三列槳戰船。每艘可免費選擇 1 項晉升。贈送後仍可由新擁有者選擇尚未使用的晉升。</Text>
+      <Text>首座沿海城市獲得 2 艘軍艦。拜占庭獲得噴火船，迦太基獲得五列槳戰船，其他文明獲得三列槳戰船。每艘可免費選擇 1 項晉升。贈送後仍可由新擁有者選擇尚未使用的晉升。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S48_NAME">
       <Text>保留節目</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S48_HELP">
-      <Text>須擁有音樂家公會。立即獲得 20 文化值。音樂家公會 +2 文化值。己方城市每件音樂巨作、每名音樂家專家各 +2 文化值。每次巡迴演出獲得 40 文化值，首都也獲得等量文化值用於擴張邊界。</Text>
+      <Text>立即獲得 20 文化值。音樂家公會 +2 文化值。己方城市每件音樂巨作、每名音樂家專家各 +2 文化值。每次巡迴演出獲得 40 文化值，首都也獲得等量文化值用於擴張邊界。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S49_NAME">
       <Text>香料共和國</Text>
@@ -649,13 +649,13 @@
       <Text>燈塔實驗室</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S50_HELP">
-      <Text>須已有沿海城市。立即獲得 20 科技值。工作船改良的地塊 +1 科技值。燈塔 +1 科技值。</Text>
+      <Text>立即獲得 20 科技值。工作船改良的地塊 +1 科技值。燈塔 +1 科技值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S51_NAME">
       <Text>港口夜市</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S51_HELP">
-      <Text>須已有沿海城市。立即獲得 35 金幣。沿海城市的市場額外 +1 糧食、+1 金幣。</Text>
+      <Text>立即獲得 35 金幣。沿海城市的市場額外 +1 糧食、+1 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S52_NAME">
       <Text>路見不平</Text>
@@ -715,7 +715,7 @@
       <Text>博物館奇妙夜</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G48_HELP">
-      <Text>須有收藏文物的博物館。立即獲得 60 文化值。博物館每放入一件文物，該城每回合 +2 旅遊業績；放滿兩件文物另 +2 幸福度。</Text>
+      <Text>立即獲得 60 文化值。博物館每放入一件文物，該城每回合 +2 旅遊業績；放滿兩件文物另 +2 幸福度。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G32_NAME">
       <Text>北境炊煙</Text>
@@ -739,7 +739,7 @@
       <Text>魚多到滿出來</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G35_HELP">
-      <Text>須已有沿海城市。在沿海城市 3 格內放置最多 3 處魚並建好漁船，盡量分給不同城市。</Text>
+      <Text>在沿海城市 3 格內放置最多 3 處魚並建好漁船，盡量分給不同城市。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G36_NAME">
       <Text>荷塘月色</Text>
@@ -787,7 +787,7 @@
       <Text>大人，時代變了</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G44_HELP">
-      <Text>須已有沿海城市。研發導航術後，獲得 1 鐵，並在沿海城市獲得 1 艘英格蘭風帆戰艦與 1 艘私掠艦，各帶 15 點經驗值。</Text>
+      <Text>研發導航術後，獲得 1 鐵，並在沿海城市獲得 1 艘英格蘭風帆戰艦與 1 艘私掠艦，各帶 15 點經驗值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G45_NAME">
       <Text>傳教帶貨</Text>
@@ -835,13 +835,13 @@
       <Text>順手牽羊</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G53_HELP">
-      <Text>須已有沿海城市。你擁有的近戰海軍獲得「船隻獎賞」，有機會俘獲擊敗的敵艦。你新造的近戰海軍另獲得「登船搜查一級」晉升，贈送後仍保留此晉升。</Text>
+      <Text>你擁有的近戰海軍獲得「船隻獎賞」，有機會俘獲擊敗的敵艦。你新造的近戰海軍另獲得「登船搜查一級」晉升，贈送後仍保留此晉升。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G54_NAME">
       <Text>雨林溫室</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G54_HELP">
-      <Text>須已研發教育制度。在首都 3 格內種下最多 2 格叢林。有大學的城市每工作 2 格叢林，+1 糧食、+1 生產力。</Text>
+      <Text>在首都 3 格內種下最多 2 格叢林。有大學的城市每工作 2 格叢林，+1 糧食、+1 生產力。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G55_NAME">
       <Text>新官上任</Text>
@@ -859,7 +859,7 @@
       <Text>靠岸就修</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G57_HELP">
-      <Text>須已有沿海城市。海軍在任何文明或城邦的領土內結束回合時，恢復 30 點生命。在敵方領土內須該回合未移動才會恢復。</Text>
+      <Text>海軍在任何文明或城邦的領土內結束回合時，恢復 30 點生命。在敵方領土內須該回合未移動才會恢復。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G58_NAME">
       <Text>通商寬衣</Text>
@@ -877,25 +877,25 @@
       <Text>長夜有燈</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G60_HELP">
-      <Text>任一己方市中心 10 格內須有雪地或凍土。市中心鄰接雪地時 +3 科技值，鄰接凍土時 +1 科技值，兩者可疊加。此後每進入一個新時代，兩項加成分別再 +2、+1 科技值。首座鄰雪城市免費獲得圖書館，已有則獲得 30 科技值。</Text>
+      <Text>市中心鄰接雪地時 +3 科技值，鄰接凍土時 +1 科技值，兩者可疊加。此後每進入一個新時代，兩項加成分別再 +2、+1 科技值。首座鄰雪城市免費獲得圖書館，已有則獲得 30 科技值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G61_NAME">
       <Text>下海經商</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G61_HELP">
-      <Text>須已有沿海城市。獲得 1 位大商業家。沿海陸地上的海關地塊額外 +2 糧食、+2 生產力、+2 金幣。</Text>
+      <Text>獲得 1 位大商業家。沿海陸地上的海關地塊額外 +2 糧食、+2 生產力、+2 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P31_NAME">
       <Text>把海當高速公路</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P31_HELP">
-      <Text>須已有沿海城市。己方陸軍立即可上船，已上船的單位可進入深海。首座沿海城市獲得 1 名開拓者。此後新訓練的陸軍免費獲得兩棲作戰晉升。</Text>
+      <Text>己方陸軍立即可上船，已上船的單位可進入深海。首座沿海城市獲得 1 名開拓者。此後新訓練的陸軍免費獲得兩棲作戰晉升。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P32_NAME">
       <Text>萬里長城永不倒</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P32_HELP">
-      <Text>即使其他文明已建造長城，你的首都仍免費獲得長城。已投入建造長城的生產力退為等額金幣。另獲得 1 支普通複合弓手。已擁有長城時不會出現。</Text>
+      <Text>即使其他文明已建造長城，你的首都仍免費獲得長城。已投入建造長城的生產力退為等額金幣。另獲得 1 支普通複合弓手。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P33_NAME">
       <Text>如履平地</Text>
@@ -907,25 +907,25 @@
       <Text>帝國包郵區</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P34_HELP">
-      <Text>須已有沿海城市。現有和日後取得的沿海城市免費獲得港口，迦太基改為海運碼頭。每座以海路連通首都的分城 +3 生產力。</Text>
+      <Text>現有和日後取得的沿海城市免費獲得港口，迦太基改為海運碼頭。每座以海路連通首都的分城 +3 生產力。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P35_NAME">
       <Text>來一打牡蠣</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P35_HELP">
-      <Text>須已有沿海城市。在沿海城市 3 格內放置最多 4 處珍珠並建好漁船，己方地塊不足時改放在無主地塊。已改良的珍珠、螃蟹與鯨魚 +2 糧食、+2 生產力、+2 金幣。</Text>
+      <Text>在沿海城市 3 格內放置最多 4 處珍珠並建好漁船，己方地塊不足時改放在無主地塊。已改良的珍珠、螃蟹與鯨魚 +2 糧食、+2 生產力、+2 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P36_NAME">
       <Text>海上絲綢之路</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P36_HELP">
-      <Text>須已有沿海城市。商路上限 +2，並獲得 1 艘貨船。國際海上商路的起點城市每回合獲得等同該路線己方基礎金幣收益一半的生產力，每條最多 10。</Text>
+      <Text>商路上限 +2，並獲得 1 艘貨船。國際海上商路的起點城市每回合獲得等同該路線己方基礎金幣收益一半的生產力，每條最多 10。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P37_NAME">
       <Text>冰上奇蹟</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P37_HELP">
-      <Text>任一己方市中心 10 格內須有海冰。市民可在己方海冰地塊上工作，每格 +3 糧食、+2 生產力、+1 文化值、+1 科技值。</Text>
+      <Text>市民可在己方海冰地塊上工作，每格 +3 糧食、+2 生產力、+1 文化值、+1 科技值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P38_NAME">
       <Text>沙海淘金</Text>
@@ -1027,13 +1027,13 @@
       <Text>龜船不龜</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P55_HELP">
-      <Text>須已有沿海城市。研發天文學後，首座沿海城市獲得 2 艘朝鮮龜船。兩艘皆擁有「照準一級」與「照準二級」晉升，可進入深海。你的龜船每擊沉 1 艘敵艦，距其最近的己方城市永久 +2 生產力、+2 科技值、+2 文化值。</Text>
+      <Text>研發天文學後，首座沿海城市獲得 2 艘朝鮮龜船。兩艘皆擁有「照準一級」與「照準二級」晉升，可進入深海。你的龜船每擊沉 1 艘敵艦，距其最近的己方城市永久 +2 生產力、+2 科技值、+2 文化值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P56_NAME">
       <Text>萬箭齊發</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P56_HELP">
-      <Text>研發機械後，免費獲得 1 支諸葛弩兵。訓練、購買或升級至普通弩兵時，改為獲得諸葛弩兵。中國與英格蘭不會抽到此海克斯。</Text>
+      <Text>研發機械後，免費獲得 1 支諸葛弩兵。訓練、購買或升級至普通弩兵時，改為獲得諸葛弩兵。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P57_NAME">
       <Text>後勤才是本體</Text>

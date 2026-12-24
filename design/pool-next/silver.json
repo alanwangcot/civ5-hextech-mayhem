@@ -4,7 +4,7 @@
   ["Letters Home","家書抵萬金","Your Palace yields +1 Gold. It also yields +1 Culture per city other than your capital, up to +5 Culture.","宮殿每回合 +1 金幣。每有 1 座分城，宮殿每回合另 +1 文化值，最多 +5 文化值。",255],
   ["Off the Books","編外人員","Gain 20 Gold. You can keep 2 more units without paying maintenance.","獲得 20 金幣。免維護費的單位名額 +2。",255],
   ["Stamp Duty","地契要貼花","Gain 15 Gold. Whenever one of your cities expands its borders through Culture, gain 7 Gold.","獲得 15 金幣。此後每當己方城市透過文化擴張邊界，獲得 7 金幣。",31],
-  ["Room for One More","小城添丁","Up to 3 of your cities with fewer than 3 citizens each gain 1 citizen, smallest first. Ties go to your newest city. Requires at least 2 qualifying cities.","人口少於 3 的城市各 +1 人口，最多 3 座，人口少者優先；同人口時給最新取得的城市。至少 2 座城市符合條件才會出現。",240],
+  ["Room for One More","小城添丁","Up to 3 of your cities with fewer than 3 citizens each gain 1 citizen, smallest first. Ties go to your newest city.","人口少於 3 的城市各 +1 人口，最多 3 座，人口少者優先；同人口時給最新取得的城市。",240],
   ["From the Ground Up","平地起高樓","Your first City Center on flat land yields +2 Production. Each other City Center on flat land yields +1 Production.","首座位於平地的市中心 +2 生產力，其他平地市中心各 +1 生產力。",255],
   ["Rainy-Day Pantry","揭鍋還有米","Your capital gains 20 Food. Starving cities lose up to 2 less Food per turn.","首都獲得 20 糧食。城市糧食赤字時，每回合少損失最多 2 糧食。",255],
   ["Sandbag Detail","沙包疊起來","Your capital gains +5% Production toward military units. Cities training a military unit heal 5 extra HP each turn.","首都訓練軍事單位時生產力 +5%。正在訓練軍事單位的城市每回合額外恢復 5 點生命。",255],
@@ -47,6 +47,6 @@
   ["National Archives","鎮館之寶","Gain 18 Science per National Wonder you own, from 25 to 100 Science. Your next National Wonder grants 30 Science.","每擁有一座國家奇觀，獲得 18 科技值（25 至 100）。下一座建成的國家奇觀再給 30 科技值。",248],
   ["Interdisciplinary Studies","隔行不隔山","Cities employing at least two different types of specialists gain +2 Production and +2 Science. Gain 15 Science immediately.","己方城市若有至少兩種不同職業的專家在職，每回合 +2 生產力、+2 科技值。立即獲得 15 科技值。",248],
   ["The Empty Fort","空城計","Your cities have +50% defensive strength while they have no garrison. Your capital gains 15 Production immediately.","沒有駐軍的己方城市防禦戰鬥力 +50%。首都立即獲得 15 生產力。",248],
-  ["Shorter Briefing","長話短說","Requires a living Spy. Spies establish surveillance 2 turns faster, but never in less than 1 turn. Gain 60 Science.","擁有存活的間諜才會出現。間諜建立監視網所需時間縮短 2 回合，最短 1 回合。獲得 60 科技值。",224],
+  ["Shorter Briefing","長話短說","Spies establish surveillance 2 turns faster, but never in less than 1 turn. Gain 60 Science.","間諜建立監視網所需時間縮短 2 回合，最短 1 回合。獲得 60 科技值。",224],
   ["All Roads Lead Downtown","條條大路通鬧市","Your capital gains 10 Production. Each City Center yields +1 Production per adjacent tile you own with an unpillaged Road or Railroad, up to +2 Production.","首都獲得 10 生產力。每格有完好道路或鐵路的己方地塊，使相鄰的市中心 +1 生產力，每座市中心最多 +2 生產力。",248]
 ]
