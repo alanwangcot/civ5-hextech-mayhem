@@ -4,6 +4,7 @@
 #include "CvPlayerAI.h"
 #include "CvUnit.h"
 #include "CvPlot.h"
+#include "CvCity.h"
 #include "CvGameCoreUtils.h"
 #include "CvTechClasses.h"
 #include "CvTradeClasses.h"
@@ -61,20 +62,79 @@ namespace ChmEngineering
         return plot.getImprovementType() == CanalType() && !plot.IsImprovementPillaged();
     }
 
+    static bool RevealedCity(const CvPlot& plot, TeamTypes viewer, bool debug)
+    {
+        const CvCity* city = plot.getPlotCity();
+        return city && plot.isRevealed(viewer, debug) && city->isRevealed(viewer, debug);
+    }
+
+    // Adjacent water edges form a single stretch of shore, including NW to NE.
+    // Pick the widest turn from existing branches, breaking ties near mid-shore.
+    static int ShoreOutlets(int water, int branches)
+    {
+        const int n = NUM_DIRECTION_TYPES;
+        if (water == (1 << n) - 1) return 1; // A one-hex island has no first shore edge.
+        int outlets = 0;
+        for (int start = 0; start < n; ++start)
+        {
+            if (!(water & (1 << start)) || (water & (1 << ((start + n - 1) % n)))) continue;
+            int length = 1;
+            while (water & (1 << ((start + length) % n))) ++length;
+
+            int best = start, widest = 0, nearest = n;
+            for (int i = 0; i < length; ++i)
+            {
+                const int d = (start + i) % n;
+                int gap = 1;
+                while (gap < n / 2 && !(branches & (1 << ((d + gap) % n))) &&
+                       !(branches & (1 << ((d + n - gap) % n)))) ++gap;
+                const int offset = abs(2 * i + 1 - length);
+                if (gap > widest || (gap == widest && offset < nearest))
+                {
+                    best = d;
+                    widest = gap;
+                    nearest = offset;
+                }
+            }
+            outlets |= 1 << best;
+        }
+        return outlets;
+    }
+
     // Bits follow BNW's six directions, beginning with northeast. Only the
     // renderer sees these extra IDs. Index zero is the ordinary Canal.
     int CanalArt(const CvPlot& plot, int improvement, int route, int team, bool debug)
     {
-        if (improvement != CanalType()) return improvement;
+        if (team == NO_TEAM) return improvement;
         const TeamTypes viewer = (TeamTypes)team;
-        int mask = 0;
+        const bool city = improvement == NO_IMPROVEMENT && RevealedCity(plot, viewer, debug);
+        if (!city && improvement != CanalType()) return improvement;
+        int mask = 0, water = 0;
         for (int d = 0; d < NUM_DIRECTION_TYPES; ++d)
         {
             const CvPlot* side = plotDirection(plot.getX(), plot.getY(), (DirectionTypes)d);
-            if (side && side->isRevealed(viewer, debug) &&
-                (side->isWater() || side->getRevealedImprovementType(viewer, debug) == CanalType()))
+            if (!side || !side->isRevealed(viewer, debug)) continue;
+            const bool canal = side->getRevealedImprovementType(viewer, debug) == CanalType();
+            if (city)
+            {
+                // A city receives only the Canals that actually reach it.
+                // Match BNW's rule for showing pillage damage through fog.
+                if (canal && !(side->isVisible(viewer, debug) && side->IsImprovementPillaged()))
+                    mask |= 1 << d;
+            }
+            else if (canal || RevealedCity(*side, viewer, debug))
                 mask |= 1 << d;
+            else if (side->isWater())
+                water |= 1 << d;
         }
+        // The 63 nonempty city layouts follow the 576 ordinary Canal models.
+        if (city)
+        {
+            const int firstQuay = GC.getNumImprovementInfos() + 64 * 3 * 3 - 1;
+            return mask ? firstQuay + mask - 1 : improvement;
+        }
+
+        if (water) mask |= ShoreOutlets(water, mask);
         static const int desert = GC.getInfoTypeForString("TERRAIN_DESERT");
         static const int tundra = GC.getInfoTypeForString("TERRAIN_TUNDRA");
         static const int snow = GC.getInfoTypeForString("TERRAIN_SNOW");
@@ -87,10 +147,12 @@ namespace ChmEngineering
 
     void RefreshCanalNeighbours(const CvPlot& plot, int team)
     {
+        if (team == NO_TEAM) return;
+        const TeamTypes viewer = (TeamTypes)team;
         for (int d = 0; d < NUM_DIRECTION_TYPES; ++d)
         {
             CvPlot* side = plotDirection(plot.getX(), plot.getY(), (DirectionTypes)d);
-            if (side && side->getRevealedImprovementType((TeamTypes)team) == CanalType())
+            if (side && (side->getRevealedImprovementType(viewer) == CanalType() || RevealedCity(*side, viewer, false)))
                 side->setLayoutDirty(true);
         }
     }

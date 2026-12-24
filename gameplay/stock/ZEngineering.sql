@@ -82,18 +82,21 @@ DELETE FROM ArtDefine_Landmarks WHERE ImprovementType GLOB 'ART_DEF_IMPROVEMENT_
 DELETE FROM ArtDefine_StrategicView WHERE StrategicViewType GLOB 'ART_DEF_IMPROVEMENT_CHM_CANAL*';
 DELETE FROM ArtDefine_LandmarkTypes WHERE Type GLOB 'ART_DEF_IMPROVEMENT_CHM_CANAL*';
 
--- Six connection bits, three bridge states, three materials. Index 0 is
--- the actual Canal and the other 575 IDs are supplied by CvDllGameContext.
+-- Canal tiles use six connection bits, three bridge states and three materials.
+-- City quays use the 63 nonempty connections. Only index 0 is a real improvement.
 CREATE TEMP TABLE CHM_CanalDigit AS
 SELECT 0 AS n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3
 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7;
 CREATE TEMP TABLE CHM_CanalArt AS
-SELECT 'ART_DEF_IMPROVEMENT_CHM_CANAL' || CASE WHEN idx=0 THEN '' ELSE '_'||idx END AS tag,
+SELECT idx, 'ART_DEF_IMPROVEMENT_CHM_CANAL' || CASE WHEN idx=0 THEN '' ELSE '_'||idx END AS tag,
        'CHM_Canal_'||idx||'.fxsxml' AS model
 FROM (SELECT low.n + 8*high.n + 64*span.n + 192*terrain.n AS idx
       FROM CHM_CanalDigit low CROSS JOIN CHM_CanalDigit high
       CROSS JOIN CHM_CanalDigit span CROSS JOIN CHM_CanalDigit terrain
-      WHERE span.n<3 AND terrain.n<3);
+      WHERE span.n<3 AND terrain.n<3
+      UNION ALL
+      SELECT 575 + low.n + 8*high.n FROM CHM_CanalDigit low CROSS JOIN CHM_CanalDigit high
+      WHERE low.n + 8*high.n > 0);
 DROP TABLE CHM_CanalDigit;
 INSERT INTO ArtDefine_LandmarkTypes (Type,LandmarkType,FriendlyName)
 SELECT tag,'Improvement','Canal' FROM CHM_CanalArt;
@@ -102,7 +105,8 @@ SELECT 'Any',phase,1.0,tag,'SNAPSHOT','ART_DEF_RESOURCE_ALL',
        CASE WHEN phase='Constructed' THEN model ELSE 'CHM_Canal_Works.fxsxml' END,1
 FROM CHM_CanalArt CROSS JOIN (SELECT 'Constructed' AS phase UNION ALL SELECT 'UnderConstruction' UNION ALL SELECT 'Pillaged');
 INSERT INTO ArtDefine_StrategicView (StrategicViewType,TileType,Asset)
-SELECT tag,'Improvement','CHM_SV_Canal.dds' FROM CHM_CanalArt;
+SELECT tag,'Improvement',CASE WHEN idx<576 THEN 'CHM_SV_Canal.dds' ELSE 'CHM_SV_Quay.dds' END
+FROM CHM_CanalArt;
 DROP TABLE CHM_CanalArt;
 INSERT INTO Improvement_ValidTerrains (ImprovementType,TerrainType)
 SELECT 'IMPROVEMENT_CHM_CANAL',Type FROM Terrains
@@ -128,5 +132,5 @@ WHERE NOT EXISTS (SELECT 1 FROM Unit_Builds WHERE UnitType='UNIT_WORKER' AND Bui
 INSERT OR REPLACE INTO CHM_BuildText VALUES ('BUILD_CHM_CANAL',
     'Dig Canal (Machinery + P153)','開鑿運河（機械 + P153）');
 INSERT OR REPLACE INTO CHM_ImprovementText VALUES ('IMPROVEMENT_CHM_CANAL','Canal','運河',
-    'Requires Machinery and P153 Strait Through. Workers can dig a Canal on owned flat land within 2 tiles of a coast, ocean or lake. Each tile costs 5 Gold per turn. Ships and Cargo Ships can pass through intact Canals, and adjacent cities count as coastal. Land units pay a river crossing cost on entry unless the tile has an intact Road or Railroad.',
-    '需要機械與 P153「一鏟通兩海」。工人可在境內距海岸、遠洋或湖泊 2 格內的平地上開鑿運河。每格每回合維護費為 5 金幣。完好的運河可供船艦與貨船通行，鄰接城市視為沿海城市。陸軍進入運河格時須支付渡河移動力，該格有完好的道路或鐵路則免。');
+    'Requires Machinery and P153 Strait Through. Workers can dig a Canal on owned flat land within 2 tiles of a coast, ocean or lake. Each tile costs 5 Gold per turn. Ships and Cargo Ships can pass through intact Canals, and adjacent cities count as coastal. Land units pay a river crossing cost on entry unless the tile has an intact Road or Railroad.[NEWLINE]Closing a Canal ends trade routes through it. Ships and Great Admirals move to the nearest valid tile. Cargo Ships return home and need a new coastal home if their city loses coastal status.[NEWLINE]Coastal buildings and Wonders keep their one-time rewards but lose ongoing benefits until coastal access returns. If the Colossus goes inactive, excess routes stop, newest first.',
+    '需要機械與 P153「一鏟通兩海」。工人可在境內距海岸、遠洋或湖泊 2 格內的平地上開鑿運河。每格每回合維護費為 5 金幣。完好的運河可供船艦與貨船通行，鄰接城市視為沿海城市。陸軍進入運河格時須支付渡河移動力，該格有完好的道路或鐵路則免。[NEWLINE]運河中斷時，途經的海上貿易路線終止，船艦與海軍上將移往最近的合法地格。貨船返回母港，若該城失去沿海資格，須改派至其他沿海城市。[NEWLINE]城市失去沿海資格時，沿海建築與奇觀的持續效果暫停，恢復沿海資格後重新生效。已獲得的一次性獎勵保留。若大銅像暫停生效且貿易路線超出上限，從最新建立的路線開始依序中止。');

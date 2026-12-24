@@ -142,6 +142,15 @@ city.GetNumBuilding = number(1)
 assert(palaceTip(2, city) == "Base building" and palaceTip(1) == "Base building")
 local palace = palaceTip(1, city)
 local chinese = language == "ZH_HANT_HK"
+GameInfo.Buildings[4] = {BuildingClass="BUILDINGCLASS_COLOSSUS",Water=true}
+city.GetNumActiveBuilding = zero
+local paused = GetHelpTextForBuilding(4, false, false, false, city)
+assert(paused:find(chinese and "持續效果暫停" or "Ongoing benefits are paused", 1, true), paused)
+city.GetNumBuilding = zero
+assert(GetHelpTextForBuilding(4, false, false, false, city) == "Base building")
+city.GetNumBuilding = number(1)
+city.GetNumActiveBuilding = number(1)
+assert(GetHelpTextForBuilding(4, false, false, false, city) == "Base building")
 for _, part in ipairs({"+2 [ICON_FOOD]","+3 [ICON_PRODUCTION]","+1 [ICON_RESEARCH]",
         "+3 TXT_KEY_UNIT_GREAT_SCIENTIST", "+3 [ICON_TOURISM]", "+4 [ICON_HAPPINESS_1]",
         chinese and "宮殿科學家席位合計  3" or "Total Palace Scientist slots  3"}) do

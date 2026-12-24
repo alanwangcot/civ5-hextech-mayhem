@@ -1,9 +1,14 @@
 """Use BNW's unit commands, Worker builds, ship movement and trade pathfinder."""
 
 
+import runpy
+from pathlib import Path
+
+
 def apply(edit):
+    runpy.run_path(str(Path(__file__).with_name("canal_trade_hooks.py")))["apply"](edit)
     inc = '#include "CvGameCoreDLLPCH.h"'
-    for file in ("CvPlayer.cpp", "CvUnit.cpp", "CvPlot.cpp", "CvAStar.cpp", "CvUnitMovement.cpp", "CvUnitMission.cpp"):
+    for file in ("CvPlayer.cpp", "CvUnit.cpp", "CvCity.cpp", "CvPlot.cpp", "CvAStar.cpp", "CvUnitMovement.cpp", "CvUnitMission.cpp"):
         edit(file, inc, inc + '\n#include "engineering/CHMEngineering.h"')
 
     # Production costs are used for a normal Gold upgrade. Only the card
@@ -101,15 +106,62 @@ def apply(edit):
                       ("TradeRouteWaterValid", "pParentPlot")):
         w("CvAStar.cpp", f"int {func}(", f"!{var}->isCity()",
           f"!{var}->isCity() && !ChmEngineering::IsCanal(*{var})")
+    # setImprovementType assigns the new type before clearing old pillage
+    # damage. In that case SetImprovementPillaged handles the opening itself.
+    a = "ImprovementTypes eOldImprovement = getImprovementType();"
+    w("CvPlot.cpp", "void CvPlot::setImprovementType(", a, a + """
+    const int previousPorts = ChmEngineering::CanalPortsBefore(*this, eNewValue, IsImprovementPillaged());""")
     a = "SetImprovedByGiftFromMajor(bGiftFromMajor);"
-    w("CvPlot.cpp", "void CvPlot::setImprovementType(", a, a +
-      '\n\t\tif (eOldImprovement == GC.getInfoTypeForString("IMPROVEMENT_CHM_CANAL")) verifyUnitValidPlot();')
+    w("CvPlot.cpp", "void CvPlot::setImprovementType(", a, a + """
+        if (previousPorts >= 0) ChmEngineering::CanalChanged(*this, previousPorts);""")
+    a = "bool bWasPillaged = m_bImprovementPillaged;"
+    w("CvPlot.cpp", "void CvPlot::SetImprovementPillaged(", a, a + """
+    const int previousPorts = ChmEngineering::CanalPortsBefore(*this, getImprovementType(), bPillaged);""")
     w("CvPlot.cpp", "void CvPlot::SetImprovementPillaged(", "setLayoutDirty(true);",
-      'setLayoutDirty(true);\n\t\tif (bPillaged && getImprovementType() == GC.getInfoTypeForString("IMPROVEMENT_CHM_CANAL")) verifyUnitValidPlot();')
+      """setLayoutDirty(true);
+        if (previousPorts >= 0)
+        {
+            ChmEngineering::CanalChanged(*this, previousPorts);
+            ChmEngineering::RefreshCanalNeighbours(*this, GC.getGame().getActiveTeam());
+        }""")
+
+    # Keep ownership and slots intact. Apply the same continuous-effect path
+    # as obsolescence, including when a suspended building is sold or captured.
+    edit("CvBuildingClasses.cpp", inc, inc + '\n#include "engineering/CHMEngineering.h"')
+    a = "if(!(owningTeam.isObsoleteBuilding(eBuilding)) || bObsolete)"
+    w("CvCity.cpp", "void CvCity::processBuilding(", a,
+      "if(bObsolete || (!owningTeam.isObsoleteBuilding(eBuilding) && !ChmEngineering::Suspended(*this, *pBuildingInfo)))")
+    w("CvBuildingClasses.cpp", "int CvCityBuildings::GetNumActiveBuilding(", "return (GetNumBuilding(eIndex));",
+      """const int count = GetNumBuilding(eIndex);
+    if (count && ChmEngineering::Suspended(*m_pCity, *GC.getBuildingInfo(eIndex))) return 0;
+    return count;""")
+    # These direct lookups bypass processBuilding. Only consult active
+    # buildings for benefits, leaving the raw counts used by the city UI.
+    a = "GetNumBuilding((BuildingTypes)pBuildingEntry->GetID())"
+    edit("CvTradeClasses.cpp", a, a.replace("GetNumBuilding", "GetNumActiveBuilding"), 5)
+    a = "iBuildingCount = pLoopCity->GetCityBuildings()->GetNumBuilding(eBuilding);"
+    edit("CvPlayer.cpp", a, a.replace("GetNumBuilding", "GetNumActiveBuilding"))
+    for file, sig in (
+        ("CvCity.cpp", "void CvCity::ChangeNumResourceLocal("),
+        ("CvCity.cpp", "int CvCity::getProductionModifier(UnitTypes"),
+        ("CvCity.cpp", "void CvCity::UpdateReligion("),
+        ("CvCity.cpp", "int CvCity::GetLocalHappiness("),
+        ("CvBuildingClasses.cpp", "int CvCityBuildings::GetThemingBonuses("),
+        ("CvCultureClasses.cpp", "int CvCityCulture::GetThemingBonusIndex("),
+        ("CvCultureClasses.cpp", "int CvCityCulture::GetBaseTourismBeforeModifiers("),
+        ("CvCultureClasses.cpp", "int CvCityCulture::GetBaseTourism("),
+        ("CvCultureClasses.cpp", "CvString CvCityCulture::GetTourismTooltip("),
+        ("CvCultureClasses.cpp", "int CvCityCulture::GetCultureFromWonders("),
+    ):
+        def active(text):
+            start = text.index(sig)
+            end = text.index("\n}", start)
+            return text[:start] + text[start:end].replace("GetNumBuilding(", "GetNumActiveBuilding(") + text[end:]
+        edit.transform(file, active)
 
     # The graphics engine gets additional model IDs after the real improvements.
     # Keep the game database, plot storage, saves and IGE limited to one Canal.
-    extra = 64 * 3 * 3 - 1
+    extra = 64 * 3 * 3 - 1 + 63  # Plus one city model for each nonempty set of Canal entrances.
     tags = ",\n\t\t\t".join(f'"ART_DEF_IMPROVEMENT_CHM_CANAL_{i}"' for i in range(1, extra + 1))
     w("CvDllContext.cpp", "int CvDllGameContext::GetNumImprovementInfos(",
       "return GC.getNumImprovementInfos();",
@@ -147,6 +199,26 @@ def apply(edit):
       "\n\teThisImprovement = (ImprovementTypes)ChmEngineering::CanalArt(*this, eThisImprovement, eRoute, eActiveTeam, bDebug);")
     w("CvPlot.cpp", "bool CvPlot::setRevealedImprovementType(", "setLayoutDirty(true);",
       "setLayoutDirty(true);\n\t\t\tChmEngineering::RefreshCanalNeighbours(*this, eTeam);")
+    # Terrain can be known long before a city is founded or discovered.
+    a = "m_abRevealed.setAt(eIndex, bNewValue);"
+    w("CvCity.cpp", "bool CvCity::setRevealed(", a, a + """
+        if (eIndex == GC.getGame().getActiveTeam())
+        {
+            plot()->setLayoutDirty(true);
+            ChmEngineering::RefreshCanalNeighbours(*plot(), eIndex);
+        }""")
+    a = "m_plotCity.reset();"
+    w("CvPlot.cpp", "void CvPlot::setPlotCity(", a, a + """
+            setLayoutDirty(true);
+            ChmEngineering::RefreshCanalNeighbours(*this, GC.getGame().getActiveTeam());""")
+    # Pillage damage is shown only in direct sight, even on previously explored plots.
+    a = "updateCenterUnit();"
+    w("CvPlot.cpp", "PlotVisibilityChangeResult CvPlot::changeVisibilityCount(", a, a + """
+                if (IsImprovementPillaged() && getRevealedImprovementType(eTeam) == GC.getInfoTypeForString("IMPROVEMENT_CHM_CANAL"))
+                {
+                    setLayoutDirty(true);
+                    ChmEngineering::RefreshCanalNeighbours(*this, eTeam);
+                }""")
     a = "m_ePlotType = eNewValue;"
     w("CvPlot.cpp", "void CvPlot::setPlotType(", a, a + """
         if (bWasWater != isWater() && GC.getGame().isFinalInitialized())

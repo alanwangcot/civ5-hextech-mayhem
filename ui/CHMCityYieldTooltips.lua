@@ -84,9 +84,15 @@ end
 
 function GetHelpTextForBuilding(id, noName, noHeader, free, city)
     local tip = buildingHelp(id, noName, noHeader, free, city)
-    if not city or not city.ChmGetPalaceBonuses then return tip end
+    if not city then return tip end
     local building = GameInfo.Buildings[id]
-    if not building or building.BuildingClass ~= "BUILDINGCLASS_PALACE" then return tip end
+    if not building then return tip end
+    if building.Water and city:GetNumBuilding(id) > 0 and city:GetNumActiveBuilding(id) == 0 then
+        local paused = chinese and "持續效果暫停。恢復城市的沿海資格即可重新生效。"
+            or "Ongoing benefits are paused until this city regains coastal access."
+        return "[COLOR_WARNING_TEXT]" .. paused .. "[ENDCOLOR][NEWLINE]" .. tip
+    end
+    if building.BuildingClass ~= "BUILDINGCLASS_PALACE" or not city.ChmGetPalaceBonuses then return tip end
     local base, tourism, happiness, points, specialist = city:ChmGetPalaceBonuses()
     if not base then return tip end
 

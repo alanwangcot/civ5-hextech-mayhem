@@ -35,8 +35,8 @@ namespace
     // The sixth integer is a Great Works slot index in BNW. These reserved
     // out-of-range values select our handlers. Other values go to Firaxis.
     enum Command { PickCard = 1171, RerollSlot, UseCard, GrantCard, RevokeCard };
-    // Older readers interpret P131 unit IDs as classes and P53 city Food as tile Food.
-    const int rulesVersion = 16;
+    // Rules 17 suspend cached coastal building effects when a port closes.
+    const int rulesVersion = 17;
 
     bool isMajor(int player) { return player >= 0 && player < MAX_MAJOR_CIVS; }
 
@@ -180,6 +180,7 @@ void ChmEngine::reset()
     pendingReviewRefresh_=false;
     pendingEightRoundRefresh_=false;
     pendingAuditRefresh_=false;
+    pendingPorts_=false;
     pendingLoadRedraw_=false;
     used_.clear();
     historyUnits_.clear();
@@ -718,8 +719,8 @@ bool ChmEngine::receive(int player, int command, int a, int b, int c, int d)
 
 void ChmEngine::write(FDataStream& stream) const
 {
-    // A resave before the first loaded game tick must still run the old-card refresh.
-    stream << saveBuild_ << rulesVersion;
+    // Rules 16 and 17 share a layout. Keep the migration pending across a pre-world resave.
+    stream << saveBuild_ << (pendingPorts_ ? 16 : rulesVersion);
     std::vector<int> words;
     draft_.encode(words,GC.getGame().getGameSpeedInfo().getResearchPercent());
     stream << (int)words.size();
@@ -821,6 +822,7 @@ void ChmEngine::read(FDataStream& stream, unsigned gameVersion)
     }
     if(rules>=14) for(size_t i=0;i<streams_.size();++i) streams_[i].read(stream);
     if(rules>=15) {int audit;stream >> audit;pendingAuditRefresh_=audit!=0;}
+    pendingPorts_=rules<17;
     pendingLoadRedraw_=true;
 }
 
@@ -844,6 +846,10 @@ void ChmEngine::finishLoadedMigration()
     if(pendingAuditRefresh_) {
         pendingAuditRefresh_=false;
         ChmEffects::MigrateAuditRetunes();
+    }
+    if(pendingPorts_) {
+        pendingPorts_=false;
+        ChmEngineering::RefreshLegacyPorts();
     }
     if(pendingLoadRedraw_) {
         pendingLoadRedraw_=false;

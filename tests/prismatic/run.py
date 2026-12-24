@@ -39,7 +39,7 @@ def main():
         scratch = Path(directory)
         signatures = ("static int type(", "static Owned* held(", "bool Has(", "static bool power(",
                       "int ProductionModifier(", "static bool palaceAvailable(", "static bool mayClaimPalace(", "static void grantPalace(",
-                      "static bool freeBuilding(", "static void grantWall(",
+                      "static bool freeBuilding(", "bool GrantHarbor(", "static void grantWall(",
                       "int SiamBonus(", "static int maritimeFood100(", "int SiamCityFood(", "void MigrateSiamFood(",
                       "bool CanUse(", "bool Use(", "int SecondBelief(", "void Killed(", "bool LocalResourceWaived(")
         code = [function(core, sig) for sig in signatures]
