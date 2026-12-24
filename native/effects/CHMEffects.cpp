@@ -291,8 +291,10 @@ namespace ChmEffects
         if (!unit) return NULL;
         // Even ships deployed at a different port use the capital's purchase bonuses.
         if (unit->IsCombatUnit() || unit->IsCanAttackRanged())
+        {
             if (CvCity* capital = player.getCapitalCity()) capital->addProductionExperience(unit);
-        if (!trade) unit->finishMoves();
+            unit->finishMoves();
+        }
         ReportUnit(*unit, card);
         return unit;
     }
@@ -303,7 +305,11 @@ namespace ChmEffects
         if (!unit) return false;
         if(grant.experience) { unit->changeExperience(grant.experience); unit->testPromotionReady(); }
         if (grant.promotion != NO_PROMOTION)
+        {
             unit->setHasPromotion((PromotionTypes)grant.promotion, true);
+            // Work Boots raises the Worker's movement limit after it spawns.
+            if (unit->getMoves() > 0) unit->setMoves(unit->maxMoves());
+        }
         if (unit->getUnitInfo().IsFoundReligion())
         {
             ReligionTypes religion = player.GetReligions()->GetReligionCreatedByPlayer();

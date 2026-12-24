@@ -364,13 +364,19 @@ static void capitalTraining() {
     assert(p.units.size()==2 && p.units.at(1).xp==45);
     assert(p.units.at(1).isHasPromotion(horns) && p.units.at(1).isHasPromotion(army));
     assert(!p.units.at(2).xp && !p.units.at(2).isHasPromotion(horns));
+    assert(p.units.at(1).getMoves()==0 && p.units.at(2).getMoves()==p.units.at(2).maxMoves());
     reload();
     auto& port=found(p,2,12,false);
     port.coastal=true;port.trainingXP=60;
     OnCapitalReady(p);OnCapitalReady(p);
     assert(p.units.size()==3 && p.units.at(3).loc==port.plot() && p.units.at(3).xp==30);
+    assert(p.units.at(3).getMoves()==0);
     pick(p,49,1);
     assert(p.units.at(4).xp==45 && p.units.at(4).isHasPromotion(horns));
+    const int boat=type("UNITCLASS_WORKBOAT");
+    GC.unitInfo[boat].domain=DOMAIN_SEA;
+    CvUnit* worker=CreateRewardUnit(p,96,boat,&port);
+    assert(worker && worker->getMoves()==worker->maxMoves() && !worker->xp);
 }
 static void recruitsAndCombat() {
     reset();

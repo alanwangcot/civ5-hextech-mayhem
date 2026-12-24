@@ -115,7 +115,6 @@ static void worker(CvPlayer& p,CvCity& city,Owned& card) {
     const UnitTypes worker=(UnitTypes)ChmEffects::CivilizationUnit(p,"UNITCLASS_WORKER");
     CvUnit* unit=p.initUnit(worker,city.getX(),city.getY());
     if(unit) {
-        unit->finishMoves();
         ChmEffects::ReportUnit(*unit,card.card);
         ChmEffects::ReportReward(p,card.card,ChmEffects::RewardUnit,1,worker);
     }

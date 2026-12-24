@@ -1054,5 +1054,6 @@ inline CvUnit *CvPlayer::initUnit(int type, int x, int, int ai, int, bool) {
     u.range = u.info.ranged;
     u.info.prophet = type == GC.getInfoTypeForString("UNITCLASS_PROPHET");
     u.setXY(x, 0, false, false, false);
+    u.setMoves(u.maxMoves());
     return &u;
 }

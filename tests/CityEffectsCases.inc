@@ -278,11 +278,13 @@ static void tileAndWorkerOrders() {
     const int build = type("BUILD_MINE");
     GC.buildInfo[build].imp = mine;
     worker->buildable = true;
-    assert(ChmCities::FastBuild(*worker, build) == false);
-    worker->moves = 2;
-    assert(ChmCities::FastBuild(*worker, build));
+    assert(worker->getMoves()==worker->maxMoves() && ChmCities::FastBuild(*worker, build));
     ChmCities::OnBuildFinished(*worker, build, true);
     assert(Remaining(p, 8) == 2);
+    worker->finishMoves();
+    OnCapitalReady(p);
+    assert(!ChmCities::FastBuild(*worker, build));
+    worker->setMoves(worker->maxMoves());
     GC.buildInfo[build].imp=NO_IMPROVEMENT;
     GC.buildInfo[build].removedFeature=worker->plot()->feature=type("FEATURE_JUNGLE");
     assert(ChmCities::FastBuild(*worker,build));
