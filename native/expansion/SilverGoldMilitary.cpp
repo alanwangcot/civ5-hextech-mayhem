@@ -180,7 +180,7 @@ namespace ChmSilverGold {
             dock->lastTurn=turn;
             for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it)) if(u->getDomainType()==DOMAIN_SEA && isMilitary(*u) &&
                 u->plot() && u->plot()->isOwned() && u->getDamage() &&
-                (!u->hasMoved() || !GET_TEAM(u->getTeam()).isAtWar(u->plot()->getTeam()))) u->changeDamage(-30);
+                (!u->hasMoved() || !GET_TEAM(u->getTeam()).isAtWar(u->plot()->getTeam()))) u->changeDamage(-20);
         }
         Owned* night=held(p.GetID(),Night);
         if(night && night->lastTurn!=turn) {
