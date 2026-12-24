@@ -229,7 +229,26 @@ static void poolEconomyAndArmy() {
     // Infinite City Sprawl halves each additional city's increase; with Home Rule, one sixth.
     givePool(players[1],ChmPoolP::Sprawl);
     assert(ChmPoolP::researchCost(1,10000,5,5)==10500 && ChmPoolP::researchCost(1,10000,5,20)==11250);
-    givePool(p,ChmPoolP::Sprawl);
+    auto& sprawl=givePool(p,ChmPoolP::Sprawl);
+    CvUnit pioneer;
+    const int settler=GC.getInfoTypeForString("UNIT_SETTLER");
+    GC.getUnitInfo(settler)->found=true;
+    ChmPoolP::firstExpansion(0,1);
+    ChmPoolP::cityUnit(capital,pioneer);
+    assert(!sprawl.aux && !ChmPoolP::settlerCost(p,settler,71));
+    pioneer.info.found=true;
+    ChmPoolP::cityUnit(capital,pioneer);
+    ChmPoolP::firstExpansion(0,2);
+    assert(sprawl.aux==1 && !ChmPoolP::settlerCost(p,settler,71));
+    ChmPoolP::cityUnit(capital,pioneer);
+    assert(ChmPoolP::settlerCost(p,settler,71)==36);
+    sprawl.aux=0;
+    ChmPoolP::firstExpansion(0,2); // first expansion with a free Settler
+    assert(sprawl.aux==1 && !ChmPoolP::settlerCost(p,settler,71));
+    sprawl.aux=2; // already founded two expansions before selecting P141
+    assert(ChmPoolP::settlerCost(p,settler,71)==36);
+    ChmPoolP::cityUnit(capital,pioneer);
+    assert(ChmPoolP::settlerCost(p,settler,71)==72);
     assert(ChmPoolP::researchCost(0,10000,5,20)==10750);
 
     givePool(p,ChmPoolP::Freight);givePool(p,ChmPoolP::Mileage).cityCredits[3]=1;

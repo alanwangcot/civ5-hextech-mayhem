@@ -138,8 +138,16 @@ void capital(CvPlayer& p) {
         }
     }
 }
+// A free Settler can found the first expansion without passing through CreateUnit.
+// Only record it when the exemption has not already been claimed.
+static void firstExpansion(int player,int founded) {
+    Owned* s=held(player,Sprawl);
+    if(s && !s->aux && founded>1) s->aux=1;
+}
 void found(CvCity& c) {
-    CvPlayer& p=GET_PLAYER(c.getOwner());if(!has(p.GetID(),NewGame)) return;
+    CvPlayer& p=GET_PLAYER(c.getOwner());
+    firstExpansion(p.GetID(),p.GetNumCitiesFounded());
+    if(!has(p.GetID(),NewGame)) return;
     int n=std::min(4,p.GetCurrentEra()/2);if(n) c.changePopulation(n);
     for(int i=0;i<n;++i) {CvPlot* t=c.GetNextBuyablePlot();if(!t) break;c.DoAcquirePlot(t->getX(),t->getY());}
 }
@@ -162,12 +170,12 @@ int researchCost(int player,int cost,int oneCity,int allCities) {
     const int share=(has(player,HomeRule)?3:1)*(has(player,Sprawl)?2:1);
     return (int)((long long)cost*(share*(100+oneCity)+allCities-oneCity)/(share*100));
 }
-// P141: each Settler trained or bought since the pick adds half the normal price, rounded up, to later
-// Settlers (71, 107, 143 on Quick).
+// P141: aux includes pre-pick expansions and later trained or purchased Settlers.
+// Ignore the first across both groups. On Quick the sequence is 71, 71, 107, 143.
 int settlerCost(const CvPlayer& p,int unit,int cost) {
     const Owned* s=held(p.GetID(),Sprawl);
     const CvUnitEntry* info=s ? GC.getUnitInfo((UnitTypes)unit) : NULL;
-    return info && info->IsFound() ? s->aux*((cost+1)/2) : 0;
+    return info && info->IsFound() ? std::max(0,s->aux-1)*((cost+1)/2) : 0;
 }
 // Every unit a city trains or buys.
 void cityUnit(CvCity& c,CvUnit& u) {

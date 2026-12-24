@@ -316,6 +316,8 @@ struct CvCity {
     Citizens *GetCityCitizens() const { return &citizens; }
 };
 struct CvUnitEntry {
+    bool found=false;
+    bool IsFound() const {return found;}
     bool trade=false;
     bool IsTrade() const {return trade;}
     int tech=-1;
@@ -354,6 +356,7 @@ struct TravelInfo {
 };
 #include "TravelStats.h"
 struct CvUnit {
+    bool isFound() const {return getUnitInfo().IsFound();}
     int ai=NO_UNITAI;
     bool isTrade() const {return getUnitInfo().IsTrade();}
     bool canMakeTradeRoute(const CvPlot*) const;
