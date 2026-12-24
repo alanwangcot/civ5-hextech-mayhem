@@ -311,7 +311,7 @@
       <Text>Rainforest Lab</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G54_HELP">
-      <Text>Each Jungle tile worked by a city with a University yields +1 Science.</Text>
+      <Text>Each Jungle tile worked by a city with a University yields +1 Food and +1 Science.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G55_NAME">
       <Text>New in Office</Text>
@@ -841,7 +841,7 @@
       <Text>雨林溫室</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G54_HELP">
-      <Text>有大學的城市每工作 1 格叢林，+1 科技值。</Text>
+      <Text>有大學的城市每工作 1 格叢林，+1 糧食、+1 科技值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G55_NAME">
       <Text>新官上任</Text>
