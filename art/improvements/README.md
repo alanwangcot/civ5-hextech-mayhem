@@ -11,7 +11,7 @@ The Beacon holds an amber crystal between four curved brass supports. The Atlant
 
 ## P153 · Canal
 
-The Canal has one gameplay improvement ID, including in IGE and saved games. The map checks all six neighboring hexes for revealed Canals, water and city centers. An isolated Canal forms a closed basin. A single connection ends in a rounded basin. More connections make an elbow, straight passage, loop or junction. Each connected bank meets its neighbor 32 world units from the tile center. The lower lip extends under the adjacent surface.
+The Canal has one gameplay improvement ID, including in IGE and saved games. The map checks all six neighboring hexes for revealed Canals, water and city centers. Each continuous stretch of water gets one outlet, favoring the widest angle from the existing branches. Separate shores keep separate outlets. Every adjacent Canal and known city still connects. An isolated Canal forms a closed basin. A single connection ends in a rounded basin. More connections make an elbow, straight passage, loop or junction. Each connected bank meets its neighbor 32 world units from the tile center. The lower lip extends under the adjacent surface.
 
 An intact road adds a stone arch and a railroad adds a steel truss. On bends and junctions, a bridge crosses one arm so the piers stay clear of the other channels. Its orientation follows the water. The engine draws the road separately. An unfinished or pillaged route leaves the channel open. Construction and repair use an excavated trench. Canal tiles share the greyscale CHM_SV_Canal.dds Strategic View icon.
 

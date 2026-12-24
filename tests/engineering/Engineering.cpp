@@ -321,6 +321,33 @@ static void checkCityCanalArt(CvDllGameContext& dll) {
     assert(art()==NO_IMPROVEMENT && exitArt()==canal);
 }
 
+static void checkCanalShorelines() {
+    const int canal=key("IMPROVEMENT_CHM_CANAL");
+    auto exits=[&](int water,int canals,int cities=0,int hidden=0) {
+        for(int d=0;d<6;++d) {
+            CvPlot& side=tiles[d+1];
+            side.water=(water & (1<<d))!=0;
+            side.improvement=(canals & (1<<d)) ? canal : NO_IMPROVEMENT;
+            side.city=(cities & (1<<d))!=0;
+            side.revealed=!(hidden & (1<<d));
+        }
+        int art=CanalArt(tiles[0],canal,NO_ROUTE,0,false);
+        return art==canal ? 0 : art-GC.getNumImprovementInfos()+1;
+    };
+    for(int rotation=0;rotation<6;++rotation) {
+        auto bit=[&](int d) {return 1<<((d+rotation)%6);};
+        const int ne=bit(0),e=bit(1),se=bit(2),sw=bit(3),nw=bit(5);
+        // City east and Canal southwest. The northern shore wraps across bit zero.
+        assert(exits(nw|ne,sw,e)==(nw|sw|e));
+        assert(exits(nw|ne,sw,e,nw)==(ne|sw|e)); // hidden northwest
+        assert(exits(nw|ne,sw|se,e)==(nw|sw|se|e));
+        assert(exits(nw|ne|se|sw,e)==(nw|sw|e)); // two separate shores
+        assert(exits(nw|ne|e,0)==ne); // center a lone outlet
+    }
+    const int ring=exits(63,0);
+    assert(ring && !(ring & (ring-1)));
+}
+
 static void checkCanalArt() {
     const int canal=key("IMPROVEMENT_CHM_CANAL");
     CvPlot& center=tiles[0];
@@ -370,6 +397,7 @@ static void checkCanalArt() {
     RefreshCanalNeighbours(center,0);
     assert(tiles[2].dirty && !tiles[1].dirty && !tiles[6].dirty);
     assert(center.improvement==canal && IsCanal(center));
+    checkCanalShorelines();
     for (int i=0;i<7;++i) {tiles[i]=CvPlot(); tiles[i].id=i;}
     checkCityCanalArt(dll);
     GC.improvementCount=2;
