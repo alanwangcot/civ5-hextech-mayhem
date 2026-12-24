@@ -45,7 +45,11 @@ def write_unit_hooks(sdk, scratch):
         encoding="utf-8")
 
     trade_commands = ("canMakeTradeRoute(", "canMakeTradeRouteAt(", "makeTradeRoute(", "canChangeTradeUnitHomeCity(")
+    canal = (ROOT / "native/engineering/CanalTrade.cpp").read_text(encoding="utf-8")
+    capacity = canal[canal.index("static int OpenTradeSlots("):canal.index("void EnforceCanalCapacity(")]
     (scratch / "StagedTradeCommands.inc").write_text(
+        "namespace ChmEngineering { using TradeConnectionList = std::vector<TradeConnection>;\n"
+        + capacity + "}\n" +
         "\n".join("inline "+method("CvUnit.cpp","bool CvUnit::"+name) for name in trade_commands),
         encoding="utf-8")
 
@@ -202,7 +206,7 @@ def write_unit_hooks(sdk, scratch):
     port = "struct AtlantisPort { const CvPlot* tile; const CvPlot* plot() const {return tile;} bool isCoastal(int=-1) const; };\n"
     coast = method("CvCity.cpp", "bool CvCity::isCoastal(").replace("CvCity::", "AtlantisPort::")
     trade = method("CvTradeClasses.cpp", "bool CvGameTrade::IsValidTradeRoutePath (")
-    assert "pOriginCity->isCoastal(0) && pDestCity->isCoastal(0)" in trade
+    assert "pOriginCity->isCoastal() && pDestCity->isCoastal(0)" in trade
     (scratch / "StagedAtlantis.inc").write_text(
         terrain + site + port + "inline int hexDistance(int dx,int) {return std::abs(dx);}\n"
         "#define CvAssert(test) assert(test)\n#define VALIDATE_OBJECT\n"

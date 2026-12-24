@@ -568,6 +568,7 @@ struct CvPlayerPolicies {
 struct CvPlayer {
     struct Trade {
         int shipment100=0;
+        int GetNumTradeRoutesPossible() const {return 3;}
         int refreshes=0;
         void UpdateTradeConnectionValues() {++refreshes;}
         int GetTradeConnectionValueTimes100(const struct TradeConnection&,int,bool) {return shipment100;}
@@ -578,6 +579,7 @@ struct CvPlayer {
         bool CreateTradeRoute(CvCity* origin,CvCity* dest,DomainTypes domain,TradeConnectionType connection);
     } trade;
     Trade *GetTrade(){return &trade;}
+    const Trade *GetTrade() const {return &trade;}
     int currentCulture=0,currentScience100=0;
     int getProductionNeeded(int) const {assert(false);return 0;} // No P81 reserve in the combat fixture.
     int GetTotalJONSCulturePerTurn()const{return currentCulture;}
@@ -788,7 +790,7 @@ struct Game {
 #endif
 };
 typedef Game CvGame;
-struct BuildingInfo {
+struct CvBuildingEntry {
     int cls = 0, limit = 0;
     bool palace=false;
     int workCount=0;
@@ -809,7 +811,7 @@ struct BuildingInfo {
     int GetProhibitedCityTerrain() const {return NO_TERRAIN;}
     int GetNearbyTerrainRequired() const {return NO_TERRAIN;}
 };
-typedef BuildingInfo CvBuildingEntry;
+typedef CvBuildingEntry BuildingInfo;
 inline bool isLimitedWonderClass(int kind) {
     return kind != 0;
 }

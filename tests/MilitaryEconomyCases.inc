@@ -56,6 +56,7 @@ static void tradeUnitOrigins() {
     assert(p.units.at(4).makeTradeRoute(target.getX(),0,0) && p.units.at(4).isDelayedDeath());
     assert(trader.makeTradeRoute(target.getX(),0,0) && trader.isDelayedDeath());
     const auto& routes=GC.game.trade.m_aTradeConnections;
+    assert(!ChmEngineering::HasTradeCapacity(p));
     assert(routes.size()==3 && routes[1].m_iOriginX==port.getX() && routes[2].m_iOriginX==home.getX());
     assert(routes[1].m_iDestX==target.getX() && routes[2].m_iDestX==target.getX());
 #endif
