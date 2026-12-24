@@ -25,6 +25,7 @@ local PICK, REROLL, USE, DEV_GRANT, DEV_REVOKE = 1171,1172,1173,1174,1175
 local pending, notice
 local draftLocks={}
 local loadScreenClosed=false
+local toastRound
 -- A new hand announces its tier: each tier has its own, grander stinger (sounds/, tools/make_chm_sounds.py).
 local revealSounds={"AS2D_CHM_REVEAL_SILVER","AS2D_CHM_REVEAL_GOLD","AS2D_CHM_REVEAL_PRISMATIC"}
 local developer=Game.ChmIsDeveloper and Game.ChmIsDeveloper()
@@ -53,7 +54,14 @@ local function tr(key, ...)
     return Locale.LookupLanguage(language,key)
 end
 local function ui(key, ...) return tr("TXT_KEY_CHM_UI_"..key, ...) end
+-- The team's major-war count excludes city-states and barbarians.
+function CHMUseWarToasts()
+    local id=Game.GetActivePlayer()
+    return id>=0 and Game.IsGameMultiPlayer() and Teams[Players[id]:GetTeam()]:GetAtWarCount(true)>0
+end
 include("CHMWonderCompletion")
+Controls.DraftToastTitle:SetText(ui("PICKS"))
+Controls.DraftToast:SetToolTipString(ui("PICK_BEFORE_END"))
 Controls.MapHint:SetText(ui("SELECT_PLOT"))
 Controls.DraftLabel:SetText(tr("TXT_KEY_CHM_DRAFT"))
 Controls.OwnedLabel:SetText(tr("TXT_KEY_CHM_OWNED"))
@@ -815,6 +823,7 @@ local function updateLauncher()
     local lines={ui("TOGGLE_HINT")}
     local hand=Game.ChmGetDraft(actor)
     local waiting=hand and hand.locked==0
+    if toastRound and (not waiting or hand.round~=toastRound or not Game.ChmCanAct()) then toastRound=nil end
     if waiting then lines[#lines+1]=ui("PICKS") end
     local history=Game.ChmGetHistory()
     for _,e in ipairs(history) do
@@ -1280,16 +1289,28 @@ local function updateAirdrops()
 end
 local function showPendingRound(draft)
     shownRound,shownTurn=draft.round,Game.GetElapsedGameTurns()
-    show("draft")
+    if CHMUseWarToasts() then
+        -- A second hand can arrive before the previous pick's receipt.
+        -- Leave unrelated tabs and map targeting alone.
+        if currentTab=="draft" and not Controls.Shade:IsHidden() then hide() end
+        toastRound=draft.round
+        Controls.DraftToastRound:SetText(ui("ROUND",draft.round,#Game.ChmGetRoundTurns()).." · "..tierName(draft.tier))
+    else
+        toastRound=nil
+        show("draft")
+    end
 end
+Controls.DraftToast:RegisterCallback(Mouse.eLClick,function()
+    if toastRound and actor==Game.GetActivePlayer() and Game.ChmCanAct() then show("draft") end
+end)
 local function onDirty()
     if not Game.ChmGetDraft then return end
     local id=Game.GetActivePlayer()
     refreshWonderTracker()
-    if id<0 then hide();return end
+    if id<0 then toastRound=nil;hide();return end
     updateAirdrops()
     updateCurtain()
-    if actor~=id then actor=id;shownRound=0;shownTurn=-1;pending=nil;hide() end
+    if actor~=id then actor=id;shownRound=0;shownTurn=-1;toastRound=nil;pending=nil;hide() end
     updateLauncher()
     local draft=Game.ChmGetDraft(id)
     if draft and draft.locked==0 and Game.ChmCanAct() and
@@ -1735,7 +1756,7 @@ local function checkReady(starting)
     end
 end
 Events.ActivePlayerTurnStart.Add(function() checkReady(true) end)
-Events.ActivePlayerTurnEnd.Add(function() checkReady(false) end)
+Events.ActivePlayerTurnEnd.Add(function() toastRound=nil;checkReady(false) end)
 GameEvents.ChmNuclearProgress.Add(function(player,bomb,percent)
     Events.GameplayAlertMessage(ui(bomb==1 and "PUBLIC_BOMB" or "PUBLIC_MANHATTAN",Game.ChmGetPlayerLabel(player),percent))
 end)
@@ -1765,6 +1786,16 @@ ContextPtr:SetUpdate(function(delta)
     if dev.pendingEmpty or dev.filterClicked then dev.finishEdit() end
     if next(popups) then popups={} end
     stepDraftLocks(delta)
-    CHMWonder.Update(loadScreenClosed and not mapCard and Controls.Shade:IsHidden())
+    local ready=loadScreenClosed and not mapCard and Controls.Shade:IsHidden()
+    local wonder=CHMWonder.Update(ready,delta)
+    local available=ready and (toastRound~=nil or wonder) and Controls.WonderCurtain:IsHidden() and not UI.IsCityScreenUp()
+    local hideDraft=not available or not toastRound
+    local hideWonder=not available or not wonder
+    if Controls.DraftToast:IsHidden()~=hideDraft or Controls.WonderToast:IsHidden()~=hideWonder then
+        Controls.DraftToast:SetHide(hideDraft)
+        Controls.WonderToast:SetHide(hideWonder)
+        Controls.WarToasts:CalculateSize()
+        Controls.WarToasts:ReprocessAnchoring()
+    end
 end)
 onDirty()

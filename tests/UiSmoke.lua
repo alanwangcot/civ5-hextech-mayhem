@@ -222,7 +222,7 @@ local log={}
 local function draft() return {round=8,tier=CHMCardCatalog[current].tier,turn=130,locked=0,revision=3,canReroll=true,
     slots={{card=current,prize=current==56 and 1 or 0},{card=current,prize=0},{card=current,prize=0}}} end
 local sent,submissions,draftSubmissions=nil,0,0
-Game={GetGameSpeedType=function()return 2 end,GetActivePlayer=zero,GetGameTurn=function()return 110 end,GetElapsedGameTurns=function()return 110 end,ChmGetDraft=draft,ChmGetHistory=function()return log end,
+Game={IsGameMultiPlayer=function()return false end,GetGameSpeedType=function()return 2 end,GetActivePlayer=zero,GetGameTurn=function()return 110 end,GetElapsedGameTurns=function()return 110 end,ChmGetDraft=draft,ChmGetHistory=function()return log end,
  ChmGetPlayerLabel=function(i)return "P"..i end,ChmGetDetail=function(_,card,field)
     if card==748 then return field==0 and 42 or 48 end
     if card==731 then return ({4,5})[field+1] or -1 end
@@ -1246,13 +1246,15 @@ local function checkWonderCards()
     local function pauseTimer() error("Wonder cards must leave the multiplayer timer running") end
     UI.incTurnTimerSemaphore,UI.decTurnTimerSemaphore=pauseTimer,pauseTimer
     local kind=ButtonPopupTypes.BUTTONPOPUP_WONDER_COMPLETED_ACTIVE_PLAYER
-    local shown,closed={},0
+    local shown,closed,skipped={},0,0
     Events.SerialEventGameMessagePopupShown.Add(function(info)
         assert(info.Type==kind and #shown==closed)
         shown[#shown+1]=info
     end)
     Events.SerialEventGameMessagePopupProcessed.CallImmediate=function(typeID,result)
-        assert(typeID==kind and result==0 and #shown==closed+1)
+        assert(typeID==kind and result==0)
+        if #shown==closed then skipped=skipped+1;return end
+        assert(#shown==closed+1)
         closed=closed+1
     end
     local function complete(id)
@@ -1311,6 +1313,108 @@ local function checkWonderCards()
     Events.GameplaySetActivePlayer()
     ContextPtr.update(1)
     assert(not image.texture and closed==#wonders+2 and #shown==closed,"discard previous player's queue")
+    assert(skipped==0)
+    -- Neither a solo war nor multiplayer peace (including city-state wars)
+    -- defers a hand or a wonder. Only count major opponents of our own team.
+    local oldMP,oldTeams,oldCity=Game.IsGameMultiPlayer,Teams,UI.IsCityScreenUp
+    local multiplayer,majorWars,cityOpen=false,1,false
+    Game.IsGameMultiPlayer=function() return multiplayer end
+    UI.IsCityScreenUp=function() return cityOpen end
+    Teams={[0]={GetAtWarCount=function(_,ignoreMinor)
+        assert(ignoreMinor==true)
+        return majorWars
+    end}}
+    assert(panelXml:match('<Stack ID="WarToasts" Anchor="R,B".-<Button ID="DraftToast".-<Button ID="WonderToast"'))
+    Game.ChmGetDraft=function() return hand end
+    for round=5,6 do
+        multiplayer,majorWars=round==6,round==5 and 1 or 0
+        hand.round=round
+        Events.ActivePlayerTurnStart()
+        assert(not Controls.Shade:IsHidden())
+        Controls.Close.click()
+        complete(66)
+        ContextPtr.update(0)
+        checkShown(66)
+        Controls.WonderSkip.click()
+    end
+    local cueCount=#sounds
+    majorWars,hand.round=1,7
+    complete(66)
+    complete(80)
+    Events.ActivePlayerTurnStart()
+    Events.SerialEventGameDataDirty()
+    ContextPtr.update(0)
+    assert(Controls.Shade:IsHidden() and not Controls.DraftToast:IsHidden())
+    assert(Controls.WonderCurtain:IsHidden() and not Controls.WonderToast:IsHidden())
+    assert(Controls.WonderToastName.text==Locale.ConvertTextKey(GameInfo.Buildings[66].Description))
+    assert(Controls.WonderToast.tip==CHMStrings.TXT_KEY_CHM_UI_WONDER_TOAST_HINT)
+    assert(Controls.DraftToast.tip==CHMStrings.TXT_KEY_CHM_UI_PICK_BEFORE_END)
+    assert(Controls.DraftToastRound.text:find("7",1,true))
+    assert(not image.texture and #shown==closed and #sounds==cueCount)
+    cityOpen=true
+    ContextPtr.update(30)
+    assert(Controls.DraftToast:IsHidden() and Controls.WonderToast:IsHidden())
+    cityOpen=false
+    ContextPtr.update(0)
+    Controls.WonderToast.enter()
+    ContextPtr.update(30)
+    Controls.WonderToast.exit()
+    Controls.WonderToast.click()
+    ContextPtr.update(0)
+    checkShown(66)
+    assert(Controls.DraftToast:IsHidden())
+    Controls.WonderSkip.click()
+    ContextPtr.update(0)
+    assert(not Controls.WonderToast:IsHidden() and not Controls.DraftToast:IsHidden())
+    Controls.DraftToast.click()
+    ContextPtr.update(0)
+    assert(not Controls.Shade:IsHidden() and Controls.WonderToast:IsHidden())
+    assert(groups.CHMCard.items[1].Choose.disabled and #sounds==cueCount+1)
+    ContextPtr.update(30)
+    Controls.Close.click()
+    ContextPtr.update(0)
+    assert(not Controls.DraftToast:IsHidden() and not Controls.WonderToast:IsHidden())
+    Controls.WonderToast.rclick()
+    ContextPtr.update(0)
+    assert(Controls.WonderToast:IsHidden() and skipped==1 and not image.texture)
+    complete(70)
+    ContextPtr.update(0)
+    ContextPtr.update(13)
+    assert(skipped==2 and Controls.WonderToast:IsHidden() and #shown==closed)
+    assert(not Controls.DraftToast:IsHidden(),"waiting for a pick is not timed like a wonder")
+    GameEvents.ChmPickRequired(0)
+    assert(not Controls.Shade:IsHidden() and Controls.Status.text==CHMStrings.TXT_KEY_CHM_UI_PICK_BEFORE_END)
+    assert(#sounds==cueCount+1 and not groups.CHMCard.items[1].Choose.disabled)
+    Controls.Close.click()
+    Events.ActivePlayerTurnEnd()
+    ContextPtr.update(0)
+    assert(Controls.DraftToast:IsHidden())
+    local oldElapsed=elapsed
+    elapsed=elapsed+1
+    Events.ActivePlayerTurnStart()
+    ContextPtr.update(0)
+    assert(Controls.Shade:IsHidden() and not Controls.DraftToast:IsHidden())
+    Controls.DraftToast.click()
+    groups.CHMCard.items[1].Choose.click()
+    hand.round=8
+    Events.SerialEventGameDataDirty()
+    GameEvents.ChmCommandResult(0,1171,7,1,3,0,true)
+    ContextPtr.update(0)
+    assert(Controls.Shade:IsHidden() and not Controls.DraftToast:IsHidden())
+    assert(Controls.DraftToastRound.text:find("8",1,true))
+    hand.locked=hand.slots[1].card
+    Events.SerialEventGameDataDirty()
+    ContextPtr.update(0)
+    assert(Controls.DraftToast:IsHidden())
+    complete(66)
+    complete(80)
+    ContextPtr.update(0)
+    Events.GameplaySetActivePlayer()
+    ContextPtr.update(0)
+    assert(skipped==3 and Controls.WonderToast:IsHidden() and not image.texture)
+    Game.IsGameMultiPlayer,Teams,UI.IsCityScreenUp=oldMP,oldTeams,oldCity
+    Game.ChmGetDraft,elapsed=previousDraft,oldElapsed
+    print("Civ V Lua: major-war multiplayer toasts, queued wonders, picks and turn blocking passed.")
     -- Developer previews cycle once per key press. The normal build ignores the shortcut.
     for _,id in ipairs({66,80,70,66}) do
         assert(ContextPtr.input(KeyEvents.KeyUp,0x57)==devMode)

@@ -3,6 +3,7 @@
 CHMWonder = {}
 local kind = ButtonPopupTypes.BUTTONPOPUP_WONDER_COMPLETED_ACTIVE_PLAYER
 local queue, current = {}, nil
+local toast, timeLeft, hovered
 
 -- Every card uses the still artwork shipped with the installed game.
 local function start(info)
@@ -42,19 +43,49 @@ function CHMWonder.Skip()
 end
 Controls.WonderSkip:RegisterCallback(Mouse.eLClick,CHMWonder.Skip)
 
-function CHMWonder.Update(ready)
+-- Only opening the card should load its art and start BNW's narration.
+local function finishToast(view)
+    if not toast then return end
+    local info=toast
+    toast=nil
+    if view then start(info)
+    else Events.SerialEventGameMessagePopupProcessed.CallImmediate(kind,0) end
+end
+Controls.WonderToastTitle:SetText(CHMStrings.TXT_KEY_CHM_UI_WONDER_COMPLETE)
+Controls.WonderToast:SetToolTipString(CHMStrings.TXT_KEY_CHM_UI_WONDER_TOAST_HINT)
+Controls.WonderToast:RegisterCallback(Mouse.eLClick,function() finishToast(true) end)
+Controls.WonderToast:RegisterCallback(Mouse.eRClick,function() finishToast(false) end)
+Controls.WonderToast:RegisterCallback(Mouse.eMouseEnter,function() hovered=true end)
+Controls.WonderToast:RegisterCallback(Mouse.eMouseExit,function() hovered=false end)
+
+function CHMWonder.Update(ready,delta)
     if current then
         if not ready then CHMWonder.Skip() end
+    elseif toast then
+        if not ready or UI.IsCityScreenUp() then
+            hovered=false
+        elseif not hovered then
+            timeLeft=timeLeft-delta
+            if timeLeft<=0 then finishToast(false) end
+        end
     elseif ready and #queue>0 then
-        start(table.remove(queue,1))
+        local entry=table.remove(queue,1)
+        if entry.wartime or CHMUseWarToasts() then
+            toast,timeLeft,hovered=entry.info,12,false
+            local row=GameInfo.Buildings[toast.Data1]
+            Controls.WonderToastName:SetText(Locale.ConvertTextKey(row.Description))
+            IconHookup(row.PortraitIndex,45,row.IconAtlas,Controls.WonderToastIcon)
+        else start(entry.info) end
     end
+    return toast~=nil
 end
 
 Events.SerialEventGameMessagePopup.Add(function(info)
-    if info.Type==kind then queue[#queue+1]=info end
+    if info.Type==kind then queue[#queue+1]={info=info,wartime=CHMUseWarToasts()} end
 end)
 Events.GameplaySetActivePlayer.Add(function()
     queue={}
+    finishToast(false)
     CHMWonder.Skip()
 end)
 
@@ -62,8 +93,8 @@ end)
 local preview={"BUILDING_PYRAMID","BUILDING_FORBIDDEN_PALACE","BUILDING_GREAT_WALL"}
 local nextPreview=1
 function CHMWonder.Preview()
-    if current or #queue>0 then return end
+    if current or toast or #queue>0 then return end
     local row=GameInfo.Buildings[preview[nextPreview]]
-    Events.SerialEventGameMessagePopup({Type=kind,Data1=row.ID})
+    start({Type=kind,Data1=row.ID})
     nextPreview=nextPreview%#preview+1
 end

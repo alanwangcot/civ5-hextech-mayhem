@@ -187,6 +187,25 @@
       <Label ID="MapCancelLabel" Anchor="C,C" Offset="9,0" Font="TwCenMT18" />
     </Button>
   </Box>
+  <!-- Beside the minimap, clear of End Turn and the expanding notification banners. -->
+  <Stack ID="WarToasts" Anchor="R,B" Offset="402,18" StackGrowth="Top" Padding="6">
+    <Button ID="DraftToast" Size="250,58" StateOffsetIncrement="0,0" Hidden="1">
+      <Box Size="250,58" Color="104,171,170,255" />
+      <Box Anchor="C,C" Size="248,56" Color="10,32,39,248" />
+      <ShowOnMouseOver><Box Anchor="C,C" Size="248,56" Color="45,97,98,210" /></ShowOnMouseOver>
+      <Image Anchor="L,C" Offset="13,0" Size="32,32" Texture="CHM_Controls.dds" TextureOffset="32,0" />
+      <Label ID="DraftToastTitle" Anchor="L,T" Offset="56,8" Font="TwCenMT18" Color0="249,223,157,255" />
+      <Label ID="DraftToastRound" Anchor="L,B" Offset="56,8" Font="TwCenMT16" Color0="185,226,224,255" />
+    </Button>
+    <Button ID="WonderToast" Size="250,64" StateOffsetIncrement="0,0" Hidden="1">
+      <Box Size="250,64" Color="189,151,82,255" />
+      <Box Anchor="C,C" Size="248,62" Color="10,32,39,248" />
+      <ShowOnMouseOver><Box Anchor="C,C" Size="248,62" Color="45,97,98,210" /></ShowOnMouseOver>
+      <Image ID="WonderToastIcon" Anchor="L,C" Offset="7,0" Size="45,45" />
+      <Label ID="WonderToastTitle" Anchor="L,T" Offset="58,6" Font="TwCenMT14" Color0="249,223,157,255" />
+      <Label ID="WonderToastName" Anchor="L,C" Offset="58,9" WrapWidth="184" Font="TwCenMT16" />
+    </Button>
+  </Stack>
   <Box ID="WonderCurtain" Size="Full,Full" Anchor="C,C" Color="4,11,17,203" Hidden="1" ConsumeMouseOver="1" ConsumeMouseButton="1">
     <Box Anchor="C,C" Size="976,664" Color="148,105,52,255">
       <Box Anchor="C,C" Size="972,660" Color="11,28,34,255">

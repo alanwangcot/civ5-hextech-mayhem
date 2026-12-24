@@ -360,7 +360,7 @@ if scenario:find("odds") then
     current.turn=rounds[2]+1
 end
 local open=scenario:find("draft") or scenario:find("reading")
-Game={GetGameSpeedType=function() return 2 end,GetActivePlayer=function() return 0 end,
+Game={IsGameMultiPlayer=function() return false end,GetGameSpeedType=function() return 2 end,GetActivePlayer=function() return 0 end,
     GetGameTurn=function() return current.turn end,GetElapsedGameTurns=function() return current.turn end,
     ChmGetDraft=function() return open and current or nil end,
     ChmGetHistory=function() return history end,
