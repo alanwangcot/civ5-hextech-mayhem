@@ -137,8 +137,8 @@
   "潘朵拉的魔盒",
   56,
   "選牌",
-  "Every other augment you own becomes a different random Prismatic. From your next draft on, you automatically take the leftmost card.",
-  "你持有的其他海克斯各變為一張不同的隨機棱彩。從下一輪起，你自動選擇最左邊的牌。",
+  "Replace your other augments with different random Prismatic augments, one for one, while eligible replacements remain. Starting next draft, you automatically take the leftmost card.",
+  "將持有的其他海克斯逐一換成不同的隨機棱彩海克斯，直到換完或沒有符合條件的替換牌。從下一輪起，自動選擇最左邊的牌。",
   "需原型验证",
   "仅 T40/T60/T85。魔盒本身不换。旧持续与主动效果终止；过去已拿的兵、金等不倒扣。今后开手直接锁左，不给先刷一次的窗口。与 G26「潘朵拉的補給箱」分列。"
  ],
@@ -148,8 +148,8 @@
   "徵召城邦軍隊",
   252,
   "城邦",
-  "Pay 25% of what an allied city-state’s army would cost in Gold to command it for 20 turns. The survivors then return.",
-  "支付盟友城邦現有軍隊金幣總購價的 25%，取得這批部隊 20 回合的指揮權。期滿歸還存活部隊。",
+  "Once, hire an allied city-state’s army for 20 turns. Pay 25% of its Gold purchase cost. Surviving units then return to the city-state.",
+  "可徵召 1 次同盟城邦的軍隊，支付購買整支軍隊所需金幣的 25%，指揮 20 回合。期滿後倖存單位歸還城邦。",
   "城邦",
   "只在有盟友城邦且有可借军队时发。选一个城邦后先显示总价；无原版购买按钮的军种用同成本基础报价，整批最后向上取整。记录原属、升级和死亡；租期不重复租同一批。"
  ],
@@ -214,8 +214,8 @@
   "掀桌啦！",
   248,
   "選牌",
-  "Choose another player and remove one of their publicly owned augments. Its ongoing effects and unused charges end. Rewards already paid remain.",
-  "指定另一名玩家，移除對方已公開持有的 1 張海克斯。持續效果及剩餘使用次數立即失效；已到手的獎勵保留。",
+  "Once, remove a public augment from another player. Its ongoing effects and unused charges end. The player keeps rewards already received.",
+  "可移除另一名玩家已公開持有的 1 張海克斯，限用 1 次。持續效果與剩餘次數立即失效，已獲得的獎勵保留。",
   "需原型验证",
   "每局一次，选择目标卡并确认；私有候选不可见。列表标清已花光的一次牌。移除不会把卡重新投入原主的牌池。同步撤销城市加成、重算产出、取消未触发奖励。"
  ],

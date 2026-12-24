@@ -17,7 +17,7 @@
       <Text>Two Birds, One Stone</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S33_HELP">
-      <Text>Quarries yield +1 Culture. Your first worked Quarry gives its nearest city 15 Production.</Text>
+      <Text>Quarries yield +1 Culture. Your first intact Quarry, existing or new, grants 15 Production to your nearest city.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S34_NAME">
       <Text>Going Bananas</Text>
@@ -29,7 +29,7 @@
       <Text>Shore Delivery</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S35_HELP">
-      <Text>Gain a Work Boat in your first coastal city. Each sea resource you improve grants 12 Gold.</Text>
+      <Text>Gain a Work Boat in your first coastal city. Gain 12 Gold the first time you improve each sea resource in your territory.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S36_NAME">
       <Text>Fair Winds</Text>
@@ -107,19 +107,19 @@
       <Text>Encore</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S48_HELP">
-      <Text>Gain 20 Culture. Your Musicians’ Guild yields +2 Culture. Each Great Work of Music and each Musician specialist in your cities yields +2 Culture. Each Concert Tour grants 40 Culture toward Social Policies and the same amount toward your capital’s border growth.</Text>
+      <Text>Gain 20 Culture. Your Musicians’ Guild, Musician specialists and Great Works of Music each yield +2 Culture. Concert Tours grant 40 Culture toward Social Policies and 40 toward border growth in your capital.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S49_NAME">
       <Text>Spice Cabinet</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S49_HELP">
-      <Text>Plantations yield +1 Gold. Connecting Spices or Sugar to your capital grants +1 Happiness.</Text>
+      <Text>Plantations yield +1 Gold. Gain +1 Happiness while your capital has a local source of Spices or Sugar, even if it has both.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S50_NAME">
       <Text>Lighthouse Laboratory</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S50_HELP">
-      <Text>Gain 20 Science. Tiles improved by Work Boats yield +1 Science. Lighthouses yield +1 Science.</Text>
+      <Text>Gain 20 Science. Improved water tiles and Lighthouses each yield +1 Science.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S51_NAME">
       <Text>Night Market</Text>
@@ -161,7 +161,7 @@
       <Text>Iron Rations</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S57_HELP">
-      <Text>Each Iron source you have provides 1 extra Iron. Land units that use Iron gain +10% Combat Strength.</Text>
+      <Text>Each unpillaged Iron Mine in your territory provides 1 extra Iron. Land units that use Iron gain +10% Combat Strength.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S58_NAME">
       <Text>Waystations</Text>
@@ -209,13 +209,13 @@
       <Text>Plenty of Fish</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G35_HELP">
-      <Text>Place up to 3 Fish with Fishing Boats near your coastal cities, spread across different cities where possible.</Text>
+      <Text>Place up to 3 Fish with Fishing Boats within 3 tiles of your coastal cities, spreading them across cities where possible.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G36_NAME">
       <Text>Polder Express</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G36_HELP">
-      <Text>Workers can build Dutch Polders. One eligible flat Grassland tile near your first city becomes Marsh with a Polder, replacing any improvement there. Polders yield +1 Food and +1 Gold.</Text>
+      <Text>Workers can build Dutch Polders. If possible, turn one flat Grassland tile within 3 tiles of your capital into Marsh with a Polder, replacing any improvement. Polders yield +1 Food and +1 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G37_NAME">
       <Text>Raise the Stakes</Text>
@@ -311,7 +311,7 @@
       <Text>Rainforest Lab</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G54_HELP">
-      <Text>Plant up to 2 Jungles near your capital. Cities with a University gain +1 Food and +1 Production for every 2 Jungle tiles they work.</Text>
+      <Text>Plant up to 2 Jungles within 3 tiles of your capital. Cities with a University gain +1 Food and +1 Production for every 2 Jungle tiles they work.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G55_NAME">
       <Text>New in Office</Text>
@@ -416,7 +416,7 @@
       <Text>In each city, the worked Great Person improvement with the highest total yield has its yields doubled. Cities generate Great Person points 25% faster.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P41_NAME">
-      <Text>Canal Works</Text>
+      <Text>Irrigation Works</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P41_HELP">
       <Text>Farms with access to fresh water yield +1 Production.</Text>
@@ -443,7 +443,7 @@
       <Text>Pantheon Echo</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P45_HELP">
-      <Text>Your Pantheon gets a second belief; choose it now if you already have one. Each city following your religion gives your Holy City +2 Culture, and foreign ones also +2 Tourism.</Text>
+      <Text>After founding your Pantheon, choose a second available Pantheon belief. Each city following the religion you found gives your Holy City +2 Culture. Foreign cities also give it +2 Tourism.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P46_NAME">
       <Text>Faith on Tour</Text>
@@ -503,7 +503,7 @@
       <Text>Rain of Bolts</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P56_HELP">
-      <Text>After Machinery, gain 1 free Chu-Ko-Nu. Chu-Ko-Nus replace standard Crossbowmen for training, purchases and upgrades.</Text>
+      <Text>After Machinery, gain a free Chu-Ko-Nu. Training, purchasing or upgrading to a Crossbowman gives you a Chu-Ko-Nu instead. It can attack twice per turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P57_NAME">
       <Text>Red Ball Express</Text>
@@ -515,7 +515,7 @@
       <Text>Peer Review</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P58_HELP">
-      <Text>You pay only 25% of the usual Gold for Research Agreements. The other player pays in full. For each active agreement, both players’ Palaces yield +4 Science. You gain 50% more Science when it completes.</Text>
+      <Text>Your Research Agreements cost you 75% less Gold and award you 50% more Science on completion. Your discount does not apply to your partner. Each active agreement gives both Palaces +4 Science.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P59_NAME">
       <Text>The Victory Parade</Text>
@@ -547,7 +547,7 @@
       <Text>一石二鳥</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S33_HELP">
-      <Text>採石場 +1 文化值。第一座有市民工作的採石場使最近的城市獲得 15 生產力。</Text>
+      <Text>採石場 +1 文化值。第一座完好的採石場（含已有的）使最近的己方城市獲得 15 生產力。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S34_NAME">
       <Text>蕉個朋友</Text>
@@ -559,7 +559,7 @@
       <Text>海上包郵</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S35_HELP">
-      <Text>首座沿海城市獲得 1 艘工作船。每改良一處海上資源，獲得 12 金幣。</Text>
+      <Text>首座沿海城市獲得 1 艘工作船。境內每處海上資源首次改良時，獲得 12 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S36_NAME">
       <Text>風平浪靜</Text>
@@ -643,13 +643,13 @@
       <Text>香料共和國</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S49_HELP">
-      <Text>種植園 +1 金幣。首都連通香料或糖時，另 +1 幸福度。</Text>
+      <Text>種植園 +1 金幣。首都有香料或糖作為本地資源時，幸福度 +1，兩者不疊加。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S50_NAME">
       <Text>燈塔實驗室</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S50_HELP">
-      <Text>立即獲得 20 科技值。工作船改良的地塊 +1 科技值。燈塔 +1 科技值。</Text>
+      <Text>獲得 20 科技值。已改良的水域地塊與燈塔各 +1 科技值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S51_NAME">
       <Text>港口夜市</Text>
@@ -691,7 +691,7 @@
       <Text>打鐵還需自身硬</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S57_HELP">
-      <Text>已連接的每處鐵礦額外提供 1 鐵。使用鐵的陸軍戰鬥力 +10%。</Text>
+      <Text>境內每座未遭劫掠的鐵礦場額外提供 1 鐵。使用鐵的陸軍戰鬥力 +10%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S58_NAME">
       <Text>長亭外</Text>
@@ -745,7 +745,7 @@
       <Text>荷塘月色</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G36_HELP">
-      <Text>工人可修築荷蘭圩田。首城附近最多 1 格平坦草原變成沼澤並建好圩田，原有改良設施會被取代。圩田 +1 糧食、+1 金幣。</Text>
+      <Text>工人可建造荷蘭圩田。首都 3 格內若有合適的平坦草原，其中 1 格會變成沼澤並建好圩田，取代原有改良設施。圩田 +1 糧食、+1 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G37_NAME">
       <Text>山外有山</Text>
@@ -973,7 +973,7 @@
       <Text>萬神殿的回音</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P45_HELP">
-      <Text>萬神殿可選兩條不同的信條；若已有萬神殿，立即補選第二條。信奉你創立宗教的每座城市為聖城 +2 文化值，外國城市另 +2 旅遊業績。</Text>
+      <Text>建立萬神殿後，可再選擇 1 項尚未被選走的萬神殿信條。每座信奉你創立宗教的城市為聖城提供 +2 文化值，外國城市另提供 +2 旅遊業績。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P46_NAME">
       <Text>信者成團</Text>
@@ -1033,7 +1033,7 @@
       <Text>萬箭齊發</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P56_HELP">
-      <Text>研發機械後，免費獲得 1 支諸葛弩兵。訓練、購買或升級至普通弩兵時，改為獲得諸葛弩兵。</Text>
+      <Text>研發機械後，免費獲得 1 支諸葛弩兵。訓練、購買或升級至弩兵時，改為獲得每回合可攻擊 2 次的諸葛弩兵。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P57_NAME">
       <Text>後勤才是本體</Text>
@@ -1045,7 +1045,7 @@
       <Text>學術圈互引</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P58_HELP">
-      <Text>簽署研究協定時，你只需支付原價 25% 的金幣，對方仍付全額。每份有效協定使雙方的宮殿每回合各 +4 科技值。協定完成時，你的科技收益 +50%。</Text>
+      <Text>簽署研究協定時，你只需支付原價 25% 的金幣，折扣不會轉給對方。每份有效協定使雙方的宮殿每回合各 +4 科技值。協定完成時，你的科技收益 +50%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P59_NAME">
       <Text>以戰養展</Text>
