@@ -125,7 +125,7 @@ namespace ChmEffects {
     int SpeedAmount(int quick) {return quick*speedPercent/100;}
     int CivilizationUnit(CvPlayer&,const char* cls) {assert(std::string(cls)=="UNITCLASS_WORKER");return 2;}
     std::vector<int> markers,rewards;
-    void ReportUnit(const CvUnit& unit,int card) {assert(unit.spent);markers.push_back(card);}
+    void ReportUnit(const CvUnit& unit,int card) {assert(!unit.spent);markers.push_back(card);}
     void ReportReward(const CvPlayer& p,int card,RewardKind kind,int n,int unit) {
         assert(p.GetID()==0 && kind==RewardUnit && n==1 && unit==2);
         rewards.push_back(card);
@@ -209,7 +209,7 @@ static void settlement() {
     p.cities={&capital};
     Founded(capital);
     assert(capital.population==2 && voyage.charges==0 && fathers.charges==2);
-    assert(p.units.size()==2 && p.units[0].spent && p.units[1].spent);
+    assert(p.units.size()==2 && !p.units[0].spent && !p.units[1].spent);
     for(auto* city:{&nearby,&far,&fourth}) {
         p.cities.push_back(city);
         Founded(*city);

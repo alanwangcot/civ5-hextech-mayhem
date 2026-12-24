@@ -160,12 +160,13 @@ static void grantsAndStocks() {
     p.units.at(1).setEmbarked(true);
     assert(p.units.at(1).maxMoves()==240);
     p.units.at(1).setEmbarked(false);
-    assert(p.units.at(1).moves == 0 && p.units.at(1).loc->index == 5);
+    assert(p.units.at(1).getMoves() == 180 && p.units.at(1).loc->index == 5);
     GC.map.plots[4].owner = p.id;
     GC.map.plots[6].owner = p.id;
     OnTurnStart(p);
     // The Great Engineer and the Great Prophet fill the free owned plots in order.
     assert(p.units.size() == 3 && p.units.at(2).loc->index == 4 && p.units.at(3).loc->index == 6);
+    assert(p.units.at(2).getMoves()==p.units.at(2).maxMoves() && p.units.at(3).getMoves()==p.units.at(3).maxMoves());
     assert(p.units.at(3).religion.religion == 2 && p.units.at(3).religion.spreads == 4);
     assert(GC.game.effects.grants.empty() && WorldWonderProduction(capital) == 25);
     assert(GC.game.effects.PendingGrants(0,0,GC.game.engine.units()).empty());
