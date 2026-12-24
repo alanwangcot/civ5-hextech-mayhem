@@ -89,12 +89,13 @@ class Mesh:
         for j in range(2, len(indices)):
             self.faces.append((indices[0], indices[j - 1], indices[j]))
 
-    def beam(self, a, b, width, z, top, material, cap=None, rise=0):
+    def beam(self, a, b, width, z, top, material, cap=None, rise=0, base_rise=None):
         side = (b - a) * (0.5j * width / abs(b - a))
         ring = [a - side, b - side, b + side, a + side]
-        lift = [0, rise, rise, 0]
-        lower = [(p, z + h) for p, h in zip(ring, lift)]
-        upper = [(p, top + h) for p, h in zip(ring, lift)]
+        if base_rise is None:
+            base_rise = rise
+        lower = [(p, z + h) for p, h in zip(ring, (0, base_rise, base_rise, 0))]
+        upper = [(p, top + h) for p, h in zip(ring, (0, rise, rise, 0))]
         for j in range(4):
             self.face([lower[j - 1], lower[j], upper[j], upper[j - 1]], material)
         self.face(upper, material if cap is None else cap)
@@ -164,7 +165,7 @@ def quay(mesh, profile):
             mesh.beam(p - 0.22, p + 0.22, 0.5, 1.44, 2.4, IRON, STEEL)
 
 
-def mouth(mesh, a):
+def mouth(mesh, a, city):
     # Coastlines can recede well into the neighboring water hex. Sink a
     # rounded outlet below water level. A neighboring Canal covers this lip.
     def section(distance, height, inset=0):
@@ -176,6 +177,9 @@ def mouth(mesh, a):
     edge = section(0, WATER)
     for (p, _), (q, _) in pairwise(edge):
         mesh.water(p, q)
+    if city:
+        # Every city exit has an adjoining Canal with its own low lip.
+        return
     for row in (
         section(1, 0.39),
         section(6, 0.28),
@@ -246,7 +250,48 @@ def bridge(mesh, axis, location, rail):
                 beam(x, y, x, yy, 0.32, z, z + 0.46, CAP, rise=zz - z)
 
 
-def model(mask, span, terrain, works=False):
+def landing(mesh, axis):
+    # A short timber landing with banded mooring piles beside the quay.
+    for x in (26.8, 27.7, 28.6, 29.5, 30.4):
+        mesh.beam(axis * (x + 3.6j), axis * (x + 6.2j), 0.86, 0.85, 1.23, TIMBER)
+    for x in (26.8, 30.4):
+        p = axis * (x + 3.6j)
+        for bottom, top, mat in ((0, 2.1, TIMBER), (2.1, 2.6, CAP), (2.6, 3.2, TIMBER), (3.2, 3.5, CAP)):
+            mesh.beam(p - axis * 0.32, p + axis * 0.32, 0.64, bottom, top, mat)
+
+
+def footbridge(mesh, axis):
+    # A stepped stone arch just inside the city, clear of the central buildings.
+    center = 23 * axis
+
+    def section(x, a, b, width, base, top, material=WALL, rise=0, base_rise=None):
+        start, end = center + axis * (x + a * 1j), center + axis * (x + b * 1j)
+        mesh.beam(start, end, width, base, top, material, CAP, rise, base_rise)
+
+    def arch(y):
+        return 0.38 + 2.9 * sqrt(1 - (y / 6) ** 2)
+
+    section(0, -1, 1, 3.5, arch(1), 4.22)
+    for x in (-1.56, 1.56):
+        section(x, -1, 1, 0.4, 4.2, 5.1)
+        section(x, -1, 1, 0.49, arch(1) - 0.12, arch(1) + 0.26, CAP)
+        section(x, -0.43, 0.43, 0.76, 4.18, 5.5)
+    for sign in (-1, 1):
+        for i in range(12):
+            a, b = sign * (i + 1), sign * (i + 2)
+            # The underside follows the arch while the stair treads stay level.
+            z, zz = (arch(a), arch(b)) if i < 5 else (-0.5, -0.5)
+            step = 4.22 - 0.34 * (i + 1)
+            section(0, a, b, 3.5, z, step, base_rise=zz - z)
+            for x in (-1.56, 1.56):
+                section(x, a, b, 0.4, step - 0.04, step + 1.22, rise=-0.34)
+                if i < 5:
+                    section(x, a, b, 0.49, z - 0.12, z + 0.26, CAP, zz - z)
+                if i in (5, 11):
+                    section(x, a + sign * 0.12, b - sign * 0.12, 0.72, step - 0.15, step + 1.52)
+
+
+def model(mask, span, terrain, works=False, city=False):
     mesh = Mesh(terrain, works)
     exits = [d for d in range(6) if mask & (1 << d)]
     if len(exits) == 2 and exits[1] - exits[0] in (1, 5):
@@ -260,8 +305,10 @@ def model(mask, span, terrain, works=False):
         axis = direction(d)
         gap = (d - exits[i - 1]) % 6 or 6
         quay(mesh, bank(axis, gap))
-        mouth(mesh, axis)
-    if span:
+        mouth(mesh, axis, city)
+        if city:
+            landing(mesh, axis)
+    if span or city:
         straight = len(exits) == 2 and exits[1] - exits[0] == 3
 
         # Prefer an arm with space for both landings.
@@ -269,7 +316,10 @@ def model(mask, span, terrain, works=False):
             return sum((d + offset) % 6 in exits for offset in (-1, 1))
 
         axis = direction(min(exits, key=near)) if exits else 1
-        bridge(mesh, axis, 0 if straight or len(exits) < 2 else 22, span == 2)
+        if city:
+            footbridge(mesh, axis)
+        else:
+            bridge(mesh, axis, 0 if straight or len(exits) < 2 else 22, span == 2)
     if works:
         # An excavated trench without water or a crossing.
         for x in (-8, -3, 2, 7):
@@ -282,5 +332,13 @@ def write_models(directory):
     for index in range(576):
         mesh = model(index % 64, index // 64 % 3, index // 192)
         export(directory, "CHM_Canal_" + str(index), mesh.vertices, mesh.faces)
+    for mask in range(1, 64):
+        mesh = model(mask, 0, 0, city=True)
+        export(directory, f"CHM_Canal_{575 + mask}", mesh.vertices, mesh.faces)
+
+    # A fully transparent DXT5 texture leaves the city's own Strategic View
+    # marker visible. Reuse the Canal icon's header and mip dimensions.
+    icon = (directory / "CHM_SV_Canal.dds").read_bytes()
+    (directory / "CHM_SV_Quay.dds").write_bytes(icon[:128] + bytes(len(icon) - 128))
     works = model(0, 0, 0, True)
     export(directory, "CHM_Canal_Works", works.vertices, works.faces)

@@ -3,7 +3,7 @@
 
 def apply(edit):
     inc = '#include "CvGameCoreDLLPCH.h"'
-    for file in ("CvPlayer.cpp", "CvUnit.cpp", "CvPlot.cpp", "CvAStar.cpp", "CvUnitMovement.cpp", "CvUnitMission.cpp"):
+    for file in ("CvPlayer.cpp", "CvUnit.cpp", "CvCity.cpp", "CvPlot.cpp", "CvAStar.cpp", "CvUnitMovement.cpp", "CvUnitMission.cpp"):
         edit(file, inc, inc + '\n#include "engineering/CHMEngineering.h"')
 
     # Production costs are used for a normal Gold upgrade. Only the card
@@ -105,11 +105,16 @@ def apply(edit):
     w("CvPlot.cpp", "void CvPlot::setImprovementType(", a, a +
       '\n\t\tif (eOldImprovement == GC.getInfoTypeForString("IMPROVEMENT_CHM_CANAL")) verifyUnitValidPlot();')
     w("CvPlot.cpp", "void CvPlot::SetImprovementPillaged(", "setLayoutDirty(true);",
-      'setLayoutDirty(true);\n\t\tif (bPillaged && getImprovementType() == GC.getInfoTypeForString("IMPROVEMENT_CHM_CANAL")) verifyUnitValidPlot();')
+      """setLayoutDirty(true);
+        if (getImprovementType() == GC.getInfoTypeForString("IMPROVEMENT_CHM_CANAL"))
+        {
+            if (bPillaged) verifyUnitValidPlot();
+            ChmEngineering::RefreshCanalNeighbours(*this, GC.getGame().getActiveTeam());
+        }""")
 
     # The graphics engine gets additional model IDs after the real improvements.
     # Keep the game database, plot storage, saves and IGE limited to one Canal.
-    extra = 64 * 3 * 3 - 1
+    extra = 64 * 3 * 3 - 1 + 63  # Plus one city model for each nonempty set of Canal entrances.
     tags = ",\n\t\t\t".join(f'"ART_DEF_IMPROVEMENT_CHM_CANAL_{i}"' for i in range(1, extra + 1))
     w("CvDllContext.cpp", "int CvDllGameContext::GetNumImprovementInfos(",
       "return GC.getNumImprovementInfos();",
@@ -147,6 +152,26 @@ def apply(edit):
       "\n\teThisImprovement = (ImprovementTypes)ChmEngineering::CanalArt(*this, eThisImprovement, eRoute, eActiveTeam, bDebug);")
     w("CvPlot.cpp", "bool CvPlot::setRevealedImprovementType(", "setLayoutDirty(true);",
       "setLayoutDirty(true);\n\t\t\tChmEngineering::RefreshCanalNeighbours(*this, eTeam);")
+    # Terrain can be known long before a city is founded or discovered.
+    a = "m_abRevealed.setAt(eIndex, bNewValue);"
+    w("CvCity.cpp", "bool CvCity::setRevealed(", a, a + """
+        if (eIndex == GC.getGame().getActiveTeam())
+        {
+            plot()->setLayoutDirty(true);
+            ChmEngineering::RefreshCanalNeighbours(*plot(), eIndex);
+        }""")
+    a = "m_plotCity.reset();"
+    w("CvPlot.cpp", "void CvPlot::setPlotCity(", a, a + """
+            setLayoutDirty(true);
+            ChmEngineering::RefreshCanalNeighbours(*this, GC.getGame().getActiveTeam());""")
+    # Pillage damage is shown only in direct sight, even on previously explored plots.
+    a = "updateCenterUnit();"
+    w("CvPlot.cpp", "PlotVisibilityChangeResult CvPlot::changeVisibilityCount(", a, a + """
+                if (IsImprovementPillaged() && getRevealedImprovementType(eTeam) == GC.getInfoTypeForString("IMPROVEMENT_CHM_CANAL"))
+                {
+                    setLayoutDirty(true);
+                    ChmEngineering::RefreshCanalNeighbours(*this, eTeam);
+                }""")
     a = "m_ePlotType = eNewValue;"
     w("CvPlot.cpp", "void CvPlot::setPlotType(", a, a + """
         if (bWasWater != isWater() && GC.getGame().isFinalInitialized())

@@ -64,11 +64,16 @@ struct CvUnit : IDInfo {
     int GetRange() const;
     int cityBonus(bool attack=true,bool ranged=true) const;
 };
-struct CvCity {int getTeam() const {return 0;}};
+struct CvCity {
+    bool revealed=true;
+    int getTeam() const {return 0;}
+    bool isRevealed(int,bool debug) const {return revealed || debug;}
+};
 struct CvPlot {
     int id=0,owner=0,route=-1,improvement=-1;
     int terrain=0,feature=NO_FEATURE;
-    bool lake=false,dirty=false;
+    bool lake=false,dirty=false,visible=true;
+    mutable CvCity town;
     bool water=false,hill=false,city=false,blocked=false,pillaged=false,mountain=false,routePillaged=false,revealed=true;
     std::set<int> rivers;
     std::vector<CvUnit*> units;
@@ -82,11 +87,12 @@ struct CvPlot {
     bool IsRoutePillaged() const {return routePillaged;} bool isRoughGround() const {return hill;}
     bool isValidRoute(const CvUnit*) const {return route!=NO_ROUTE && !routePillaged;}
     bool IsAllowsWalkWater(int) const {return false;} bool isRevealed(int,bool debug=false) const {return revealed || debug;}
+    bool isVisible(int,bool debug=false) const {return (visible && revealed) || debug;}
     int getRevealedImprovementType(int team,bool debug=false) const {return isRevealed(team,debug)?improvement:NO_IMPROVEMENT;}
     int getRevealedRouteType(int team,bool debug=false) const {return isRevealed(team,debug)?route:NO_ROUTE;}
     void setLayoutDirty(bool value) {dirty=value;}
     int getTeam() const {return owner;} int getArea() const {return water?1:0;}
-    CvCity* getPlotCity() const {static CvCity town;return city?&town:nullptr;}
+    CvCity* getPlotCity() const {return city?&town:nullptr;}
     bool isEnemyCity(const CvUnit& u) const {return city && owner!=u.owner;}
     bool isFriendlyCity(const CvUnit& u,bool) const {return city && owner==u.owner;}
     bool isVisibleEnemyUnit(const CvUnit*) const {return false;}
@@ -263,6 +269,58 @@ static void give(CvPlayer& p,int card) {
     Pick(p,GC.state.owned.back());
 }
 
+static void checkCityCanalArt(CvDllGameContext& dll) {
+    const int canal=key("IMPROVEMENT_CHM_CANAL");
+    const int firstQuay=GC.getNumImprovementInfos()+575;
+    assert(dll.GetNumImprovementInfos()==firstQuay+63 && !dll.GetImprovementInfo(firstQuay+63));
+    CvPlot& center=tiles[0];
+    center.city=true;
+    auto art=[&](bool debug=false) {return CanalArt(center,NO_IMPROVEMENT,ROUTE_ROAD,0,debug);};
+    for(int mask=0;mask<64;++mask) {
+        for(int d=0;d<6;++d) {
+            CvPlot& side=tiles[d+1];
+            side.water=!(mask & (1<<d)); // coast alone never creates a city quay
+            side.improvement=side.water ? NO_IMPROVEMENT : canal;
+        }
+        assert(art()==(mask ? firstQuay+mask-1 : NO_IMPROVEMENT));
+        if(mask) {
+            auto info=dll.GetImprovementInfo(art());
+            std::string type="IMPROVEMENT_CHM_CANAL_"+std::to_string(575+mask);
+            assert(info && type==info->GetType() && "ART_DEF_"+type==info->GetArtDefineTag());
+            delete info;
+        }
+    }
+    assert(center.improvement==NO_IMPROVEMENT && !IsCanal(center));
+    for(int i=2;i<=6;++i) tiles[i].improvement=NO_IMPROVEMENT;
+    CvPlot& side=tiles[1];
+    auto exitArt=[&](bool debug=false) {return CanalArt(side,canal,NO_ROUTE,0,debug);};
+    const int toCity=GC.getNumImprovementInfos()+(1<<3)-1;
+    assert(art()==firstQuay && exitArt()==toCity);
+    side.revealed=false;
+    assert(art()==NO_IMPROVEMENT && art(true)==firstQuay);
+    side.revealed=true;
+    side.pillaged=true;
+    assert(art()==NO_IMPROVEMENT);
+    side.visible=false; // don't disclose pillaging through fog
+    assert(art()==firstQuay);
+    side.pillaged=false;
+    center.visible=false;
+    RefreshCanalNeighbours(side,0);
+    assert(center.dirty && exitArt()==toCity);
+    center.dirty=false;
+    center.town.revealed=false; // explored land with an undiscovered city
+    RefreshCanalNeighbours(side,0);
+    assert(!center.dirty && art()==NO_IMPROVEMENT && exitArt()==canal);
+    assert(art(true)==firstQuay && exitArt(true)==toCity);
+    center.town.revealed=true;
+    center.revealed=false;
+    RefreshCanalNeighbours(side,0);
+    assert(!center.dirty && art()==NO_IMPROVEMENT && exitArt()==canal);
+    center.revealed=true;
+    center.city=false;
+    assert(art()==NO_IMPROVEMENT && exitArt()==canal);
+}
+
 static void checkCanalArt() {
     const int canal=key("IMPROVEMENT_CHM_CANAL");
     CvPlot& center=tiles[0];
@@ -272,7 +330,6 @@ static void checkCanalArt() {
     assert(CanalArt(center,NO_IMPROVEMENT,ROUTE_ROAD,0,false)==NO_IMPROVEMENT);
     CvDllGameContext dll;
     GC.improvementCount=32;
-    assert(dll.GetNumImprovementInfos()==32+575 && !dll.GetImprovementInfo(32+575));
     for(int d=0;d<6;d++) {
         CvPlot& neighbor=tiles[1+d];
         neighbor.improvement=canal;
@@ -312,8 +369,10 @@ static void checkCanalArt() {
     assert(CanalArt(center,canal,NO_ROUTE,0,true)==32+63-1);
     RefreshCanalNeighbours(center,0);
     assert(tiles[2].dirty && !tiles[1].dirty && !tiles[6].dirty);
-    GC.improvementCount=2;
     assert(center.improvement==canal && IsCanal(center));
+    for (int i=0;i<7;++i) {tiles[i]=CvPlot(); tiles[i].id=i;}
+    checkCityCanalArt(dll);
+    GC.improvementCount=2;
     for (int i=0;i<7;++i) {tiles[i]=CvPlot(); tiles[i].id=i;}
 }
 

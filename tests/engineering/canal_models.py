@@ -47,12 +47,12 @@ def seam(mesh, d):
     return section
 
 
-def check_export(mesh):
+def check_export(mesh, index):
     export = runpy.run_path(str(ROOT / "tools/canal_gr2.py"))["export"]
     with tempfile.TemporaryDirectory() as folder:
         target = Path(folder)
-        export(target, "CHM_Canal_575", mesh.vertices, mesh.faces)
-        asset = ET.parse(target / "CHM_Canal_575.fxsxml")
+        export(target, f"CHM_Canal_{index}", mesh.vertices, mesh.faces)
+        asset = ET.parse(target / f"CHM_Canal_{index}.fxsxml")
         raw = (target / asset.find("Mesh").get("file")).read_bytes()
         assert struct.unpack_from("<II", raw, 32) == (7, len(raw))
         # Static GR2 sections 1 and 2 hold 15-float vertices and 16-bit indices.
@@ -98,7 +98,8 @@ def check():
     check_bends()
     check_outlets()
     model = art["model"]
-    check_export(model(63, 2, 2))
+    check_export(model(63, 2, 2), 575)
+    check_export(model(63, 0, 0, city=True), 638)
     section = seam(model(1, 0, 0), 0)
     assert section == {(-y, z, wet) for y, z, wet in section}
     assert (0, art["WATER"], True) in section and any(not wet for _, _, wet in section)
@@ -114,7 +115,15 @@ def check():
                 for d in range(6):
                     expected = section if mask & (1 << d) else set()
                     assert seam(mesh, d) == expected, (case, d)
-    print("Passed Canal seams, water coverage and crossings for all 576 models.")
+    for mask in range(1, 64):
+        city = model(mask, 0, 0, city=True)
+        shore(city)
+        for d in range(6):
+            # A quay must mate with the adjacent Canal and stop at the hex edge.
+            assert seam(city, d) == (section if mask & (1 << d) else set()), (mask, d)
+            axis = art["direction"](d).conjugate()
+            assert all((complex(*v[:2]) * axis).real <= 32.00001 for v in city.vertices)
+    print("Passed seams, water coverage and crossings for 576 Canals and 63 city quays.")
 
 
 if __name__ == "__main__":

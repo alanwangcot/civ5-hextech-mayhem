@@ -82,18 +82,21 @@ DELETE FROM ArtDefine_Landmarks WHERE ImprovementType GLOB 'ART_DEF_IMPROVEMENT_
 DELETE FROM ArtDefine_StrategicView WHERE StrategicViewType GLOB 'ART_DEF_IMPROVEMENT_CHM_CANAL*';
 DELETE FROM ArtDefine_LandmarkTypes WHERE Type GLOB 'ART_DEF_IMPROVEMENT_CHM_CANAL*';
 
--- Six connection bits, three bridge states, three materials. Index 0 is
--- the actual Canal and the other 575 IDs are supplied by CvDllGameContext.
+-- Canal tiles use six connection bits, three bridge states and three materials.
+-- City quays use the 63 nonempty connections. Only index 0 is a real improvement.
 CREATE TEMP TABLE CHM_CanalDigit AS
 SELECT 0 AS n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3
 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7;
 CREATE TEMP TABLE CHM_CanalArt AS
-SELECT 'ART_DEF_IMPROVEMENT_CHM_CANAL' || CASE WHEN idx=0 THEN '' ELSE '_'||idx END AS tag,
+SELECT idx, 'ART_DEF_IMPROVEMENT_CHM_CANAL' || CASE WHEN idx=0 THEN '' ELSE '_'||idx END AS tag,
        'CHM_Canal_'||idx||'.fxsxml' AS model
 FROM (SELECT low.n + 8*high.n + 64*span.n + 192*terrain.n AS idx
       FROM CHM_CanalDigit low CROSS JOIN CHM_CanalDigit high
       CROSS JOIN CHM_CanalDigit span CROSS JOIN CHM_CanalDigit terrain
-      WHERE span.n<3 AND terrain.n<3);
+      WHERE span.n<3 AND terrain.n<3
+      UNION ALL
+      SELECT 575 + low.n + 8*high.n FROM CHM_CanalDigit low CROSS JOIN CHM_CanalDigit high
+      WHERE low.n + 8*high.n > 0);
 DROP TABLE CHM_CanalDigit;
 INSERT INTO ArtDefine_LandmarkTypes (Type,LandmarkType,FriendlyName)
 SELECT tag,'Improvement','Canal' FROM CHM_CanalArt;
@@ -102,7 +105,8 @@ SELECT 'Any',phase,1.0,tag,'SNAPSHOT','ART_DEF_RESOURCE_ALL',
        CASE WHEN phase='Constructed' THEN model ELSE 'CHM_Canal_Works.fxsxml' END,1
 FROM CHM_CanalArt CROSS JOIN (SELECT 'Constructed' AS phase UNION ALL SELECT 'UnderConstruction' UNION ALL SELECT 'Pillaged');
 INSERT INTO ArtDefine_StrategicView (StrategicViewType,TileType,Asset)
-SELECT tag,'Improvement','CHM_SV_Canal.dds' FROM CHM_CanalArt;
+SELECT tag,'Improvement',CASE WHEN idx<576 THEN 'CHM_SV_Canal.dds' ELSE 'CHM_SV_Quay.dds' END
+FROM CHM_CanalArt;
 DROP TABLE CHM_CanalArt;
 INSERT INTO Improvement_ValidTerrains (ImprovementType,TerrainType)
 SELECT 'IMPROVEMENT_CHM_CANAL',Type FROM Terrains

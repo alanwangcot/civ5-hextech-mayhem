@@ -69,10 +69,11 @@ def canal_models(db):
         JOIN ArtDefine_StrategicView s ON t.Type=s.StrategicViewType
         WHERE t.Type GLOB 'ART_DEF_IMPROVEMENT_CHM_CANAL*' ORDER BY t.Type,l.State""").fetchall()
     expected = []
-    for i in range(576):
+    for i in range(576 + 63):
+        icon = "CHM_SV_Canal.dds" if i < 576 else "CHM_SV_Quay.dds"
         for state in ("Constructed", "Pillaged", "UnderConstruction"):
             model = f"CHM_Canal_{i}.fxsxml" if state == "Constructed" else "CHM_Canal_Works.fxsxml"
-            expected.append((base if not i else f"{base}_{i}", state, model, 1, 1.0, "CHM_SV_Canal.dds"))
+            expected.append((base if not i else f"{base}_{i}", state, model, 1, 1.0, icon))
     assert rows == sorted(expected)
     dds = (art / "CHM_SV_Canal.dds").read_bytes()
     assert dds[:4] == b"DDS " and dds[84:88] == b"DXT5" and len(dds) == 87536
@@ -162,8 +163,11 @@ def stage(sdk, work):
     assert "ChmEngineering::IsSpotter(eUnit)" in method("CvPlayer", "bool CvPlayer::canTrain(")
     layout = method("CvPlot", "void CvPlot::updateLayout(")
     assert layout.index("ChmEngineering::CanalArt(") < layout.index("ROAD_UNDER_CONSTRUCTION")
-    for sig in ("void CvPlot::setPlotType(", "bool CvPlot::setRevealedImprovementType(", "bool CvPlot::setRevealed("):
+    for sig in ("void CvPlot::setPlotType(", "bool CvPlot::setRevealedImprovementType(", "bool CvPlot::setRevealed(",
+                "void CvPlot::setPlotCity(", "void CvPlot::SetImprovementPillaged(",
+                "PlotVisibilityChangeResult CvPlot::changeVisibilityCount("):
         assert "ChmEngineering::RefreshCanalNeighbours(" in method("CvPlot", sig)
+    assert "ChmEngineering::RefreshCanalNeighbours(" in method("CvCity", "bool CvCity::setRevealed(")
     render = [
         method("CvDllContext", "int CvDllGameContext::GetNumImprovementInfos("),
         method("CvDllContext", "ICvImprovementInfo1* CvDllGameContext::GetImprovementInfo("),
