@@ -30,6 +30,8 @@ struct Policies {std::set<int> policies;bool HasPolicy(int n)const{return polici
 struct Diplomacy {std::set<int> friends;bool IsDoFAccepted(int n)const{return friends.count(n)!=0;}};
 struct CvCity {
     int id,owner,position,pop=3,production=0,food=0;
+    int getDamage() const {return 0;}
+    void changeDamage(int) {assert(false);}
     Religion religion;bool light=false,capital=false,coastal=false;
     CvPlot* center=nullptr;CvUnit* garrison=nullptr;std::set<std::string> buildings;Buildings data;Citizens citizens;
     std::map<int,int> adjacency,unimproved;int lakeNeighbors=0;int relMajority=0;
@@ -44,6 +46,9 @@ struct CvCity {
 struct Entry {int ranged=0;int GetRangedCombat()const{return ranged;}int GetReligiousStrength()const{return 0;}};
 struct CvPlayer {
     int id=0;bool civil=false,edu=false,banana=false,oasis=false,alive=true;std::vector<CvCity*> cities;int era=1,happy=1;
+    std::vector<CvUnit*> units;
+    CvUnit* firstUnit(int* i) const {*i=0;return units.empty()?nullptr:units[0];}
+    CvUnit* nextUnit(int* i) const {return ++(*i)<(int)units.size()?units[*i]:nullptr;}
     Policies policy;Diplomacy diplomacy;std::set<int> roads;
     const Policies* GetPlayerPolicies()const{return &policy;}const Diplomacy* GetDiplomacyAI()const{return &diplomacy;}
     int GetExcessHappiness()const{return happy;}int GetCurrentEra()const{return era;}bool isAlive()const{return alive;}
@@ -69,6 +74,7 @@ namespace ChmEffects {
 struct CvPlot {
     int id=0,owner=0,feat=-1,imp=-1,res=-1,terrain=0,route=-1;bool hill=false,water=false,lake=false,coast=false,mountain=false,city=false,
     impassable=false,pillaged=false,resourceLegal=true,featureLegal=true;CvCity* working=nullptr;std::vector<CvUnit*> units;
+    bool isOwned()const{return owner>=0;}
     bool isCity()const{return city;}bool isImpassable()const{return impassable;}bool isMountain()const{return mountain;}
     bool isHills()const{return hill;}bool isWater()const{return water;}bool isLake()const{return lake;}bool isCoastalLand()const{return coast;}
     int getOwner()const{return owner;}int getTeam()const{return owner;}int getRouteType()const{return route;}bool IsRoutePillaged()const{return pillaged;}
@@ -84,7 +90,12 @@ struct CvPlot {
 struct CvUnit {
     int id=1,owner=0;CvPlot* location=nullptr;bool dead=false,military=true;Entry info;
     int GetID()const{return id;}int getOwner()const{return owner;}int getTeam()const{return owner;}
-    int getX()const{return location->id;}int getY()const{return 0;}int getDomainType()const{return DOMAIN_LAND;}
+    int getX()const{return location->id;}int getY()const{return 0;}int getDomainType()const{return domain;}
+    int domain=DOMAIN_LAND,damage=0;
+    bool moved=false;
+    bool hasMoved() const {return moved;}
+    int getDamage() const {return damage;}
+    void changeDamage(int amount) {damage=std::max(0,damage+amount);}
     CvPlot* plot()const{return location;}bool isDelayedDeath()const{return dead;}
     const Entry& getUnitInfo()const{return info;}
     int getUnitType()const{return 1;}void testPromotionReady(){}
@@ -111,6 +122,7 @@ namespace ChmSilverGold {
     using ChmEffects::Owned;std::map<std::pair<int,int>,Owned> owned;
     Owned* held(int id,int card){auto it=owned.find({id,card});return it==owned.end()?nullptr:&it->second;}
     void pick(int id,int card){owned[{id,card}]={};}
+    bool isMilitary(const CvUnit& u){return u.military;}
     bool landArmy(const CvUnit& u){return u.military;}
     int distance(const CvPlot& a,const CvPlot& b){return std::abs(a.id-b.id);}
     int type(const char* key){static std::map<std::string,int> types;auto it=types.find(key);return it==types.end()?types[key]=(int)types.size()+10:it->second;}
@@ -181,6 +193,19 @@ int main() {
     pick(0,Exams);CvCity a{9,0,1,4},b{5,0,2,2},c{4,0,3,4};
     p.cities={&a,&b,&c};Policy(p);assert(b.food==10 && c.production==10 && !a.food);
     p.cities={&a};Policy(p);assert(a.food==10 && a.production==10);
+    // G57 heals damaged warships once, with a movement restriction in enemy territory.
+    pick(0,Drydock);
+    CvPlot bay;
+    CvUnit ship,cargo;
+    ship.location=&bay;ship.domain=DOMAIN_SEA;ship.damage=50;ship.moved=true;
+    cargo=ship;cargo.military=false;
+    p.units={&ship,&cargo};
+    EndTurn(p);EndTurn(p);
+    assert(ship.damage==30 && cargo.damage==50);
+    ++GC.game.turn;bay.owner=1;EndTurn(p);assert(ship.damage==30);
+    ++GC.game.turn;ship.moved=false;EndTurn(p);assert(ship.damage==10);
+    ++GC.game.turn;bay.owner=NO_PLAYER;EndTurn(p);assert(ship.damage==10);
+    p.units.clear();
     // S47 gives each of its Triremes one free promotion. G34 replaces only the ordinary Musketman.
     pick(0,CoastGuard);Owned& guard=*held(0,CoastGuard);guard.card=CoastGuard;guard.charges=1;
     a.coastal=true;berths=1;militaryGrant(p,guard);

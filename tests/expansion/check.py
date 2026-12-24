@@ -29,6 +29,7 @@ def main():
             ("SilverGoldCities.cpp","int TradeRange("),("SilverGoldCities.cpp","int LocalHappiness("),("SilverGoldCities.cpp","int EmpireHappiness("),("SilverGoldCities.cpp","static bool paysFriend("),("SilverGoldCities.cpp","int PalaceYield("),("SilverGoldCities.cpp","int CityYield("),("SilverGoldCities.cpp","int CenterYield("),
             ("SilverGoldTerrain.cpp","static bool openPlot("),("SilverGoldTerrain.cpp","static bool eligibleSite("),
             ("SilverGoldTerrain.cpp","int PlotYield("),("SilverGoldTerrain.cpp","int TundraCenter("),
+            ("SilverGoldMilitary.cpp","void EndTurn("),
             ("SilverGoldMilitary.cpp","static bool meleeLand("),("SilverGoldMilitary.cpp","int RangedDamage("),
             ("SilverGoldMilitary.cpp","static bool discountedMove("),("SilverGoldMilitary.cpp","int MovementCost("),
             ("SilverGoldMilitary.cpp","void militaryGrant("),("SilverGoldMilitary.cpp","bool FreePromotion("),
