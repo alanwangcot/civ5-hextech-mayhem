@@ -403,7 +403,7 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>Choose whose augments to change: any living civilization, human or AI.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_SELF"><Text>{1_Name} (you)</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_AI"><Text>{1_Name} (AI)</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from the selected civilization.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from {1_Player}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>Granted {1_Card} ({2_Stage}) to {3_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester} gave {4_Civ} {2_Augment} ({3_Stage}) with the test tools.</Text></Row>
@@ -894,7 +894,7 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>Choose whose augments to change: any living civilization, human or AI.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_SELF"><Text>{1_Name} (you)</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_AI"><Text>{1_Name} (AI)</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from the selected civilization.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from {1_Player}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>Granted {1_Card} ({2_Stage}) to {3_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester} gave {4_Civ} {2_Augment} ({3_Stage}) with the test tools.</Text></Row>
@@ -1383,7 +1383,7 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>Choose whose augments to change: any living civilization, human or AI.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_SELF"><Text>{1_Name} (you)</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_AI"><Text>{1_Name} (AI)</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from the selected civilization.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from {1_Player}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>Granted {1_Card} ({2_Stage}) to {3_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester} gave {4_Civ} {2_Augment} ({3_Stage}) with the test tools.</Text></Row>
@@ -1872,7 +1872,7 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>Choose whose augments to change: any living civilization, human or AI.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_SELF"><Text>{1_Name} (you)</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_AI"><Text>{1_Name} (AI)</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from the selected civilization.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from {1_Player}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>Granted {1_Card} ({2_Stage}) to {3_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester} gave {4_Civ} {2_Augment} ({3_Stage}) with the test tools.</Text></Row>
@@ -2361,7 +2361,7 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>Choose whose augments to change: any living civilization, human or AI.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_SELF"><Text>{1_Name} (you)</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_AI"><Text>{1_Name} (AI)</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from the selected civilization.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from {1_Player}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>Granted {1_Card} ({2_Stage}) to {3_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester} gave {4_Civ} {2_Augment} ({3_Stage}) with the test tools.</Text></Row>
@@ -2850,7 +2850,7 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>Choose whose augments to change: any living civilization, human or AI.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_SELF"><Text>{1_Name} (you)</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_AI"><Text>{1_Name} (AI)</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from the selected civilization.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from {1_Player}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>Granted {1_Card} ({2_Stage}) to {3_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester} gave {4_Civ} {2_Augment} ({3_Stage}) with the test tools.</Text></Row>
@@ -3339,7 +3339,7 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>Choose whose augments to change: any living civilization, human or AI.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_SELF"><Text>{1_Name} (you)</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_AI"><Text>{1_Name} (AI)</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from the selected civilization.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from {1_Player}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>Granted {1_Card} ({2_Stage}) to {3_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester} gave {4_Civ} {2_Augment} ({3_Stage}) with the test tools.</Text></Row>
@@ -3828,7 +3828,7 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>Choose whose augments to change: any living civilization, human or AI.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_SELF"><Text>{1_Name} (you)</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_AI"><Text>{1_Name} (AI)</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from the selected civilization.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from {1_Player}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>Granted {1_Card} ({2_Stage}) to {3_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester} gave {4_Civ} {2_Augment} ({3_Stage}) with the test tools.</Text></Row>
@@ -4317,7 +4317,7 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>Choose whose augments to change: any living civilization, human or AI.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_SELF"><Text>{1_Name} (you)</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_AI"><Text>{1_Name} (AI)</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from the selected civilization.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>Right-click to remove this augment from {1_Player}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>Granted {1_Card} ({2_Stage}) to {3_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester} gave {4_Civ} {2_Augment} ({3_Stage}) with the test tools.</Text></Row>
@@ -4813,7 +4813,7 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_TIP"><Text>選擇要調整哪個文明的符文：任何存活的真人或電腦文明。</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_SELF"><Text>{1_Name}（你）</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SEAT_AI"><Text>{1_Name}（電腦）</Text></Row>
-    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>按右鍵即可從所選文明移除此符文。</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVE_HINT"><Text>按右鍵可從{1_Player}的符文中移除此項。</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_GRANTED_TO"><Text>已將「{1_Card}」（{2_Stage}）授予{3_Civ}。</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>已移除{2_Civ}的「{1_Card}」。</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester}以測試工具授予{4_Civ}「{2_Augment}」（{3_Stage}）。</Text></Row>

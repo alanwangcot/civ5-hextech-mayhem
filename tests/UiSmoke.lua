@@ -766,6 +766,7 @@ Game.ChmGetPendingGrants=function() return {{type=-1,count=2},{type=1,count=1}} 
 Controls.OwnedTab.click()
 assert(#groups.CHMRow.items==3 and groups.CHMRow.items[2].Body.text:find(CHMStrings.TXT_KEY_CHM_UI_PENDING_INFANTRY,1,true))
 assert(groups.CHMRow.items[2].Body.text:find("2") and not groups.CHMRow.items[3].Body.text:find("TXT_KEY"))
+if devMode then groups.CHMRow.items[2].Row.rclick();assert(not revokeSent) end
 Game.ChmGetPendingGrants=function() return {} end
 log={}
 for i,a in ipairs({"prize","drop","gift","accept","decline","deal","reroll"}) do
@@ -774,17 +775,35 @@ end
 for i,id in ipairs({11,36,90,7,53,81}) do
     log[#log+1]={player=1,round=i,tier=CHMCardCatalog[id].tier,card=id,action=i==1 and "auto" or "pick"}
 end
+local function removalTip(seat)
+    return (CHMStrings.TXT_KEY_CHM_UI_DEV_REMOVE_HINT:gsub("{1_Player}","P"..seat))
+end
+local function listTip(detail,seat)
+    return devMode and detail.."[NEWLINE]"..removalTip(seat) or detail
+end
 measuredHeights.MorePicks=76
 Controls.LedgerTab.click()
 assert(#groups.CHMPlayerHeader.items==2 and #groups.CHMRow.items==0)
 local owner,other=unpack(groups.CHMPlayerHeader.items)
 assert(owner.NoPicks.text==CHMStrings.TXT_KEY_CHM_UI_NO_PICKS and #owner.FirstPicks.children==0)
 assert(other.FirstPicks.children[1].Caption.text:find(CHMStrings.TXT_KEY_CHM_S11_NAME,1,true)
-    and other.FirstPicks.children[1].Hover.tip==CHMStrings.TXT_KEY_CHM_S11_DETAIL_R1
-    and other.FirstPicks.children[2].Hover.tip==CHMStrings.TXT_KEY_CHM_G06_DETAIL_R2
+    and other.FirstPicks.children[1].Hover.tip==listTip(CHMStrings.TXT_KEY_CHM_S11_DETAIL_R1,1)
+    and other.FirstPicks.children[2].Hover.tip==listTip(CHMStrings.TXT_KEY_CHM_G06_DETAIL_R2,1)
     and other.FirstPicks.children[3].Caption.text:find(CHMStrings.TXT_KEY_CHM_TIER_PRISMATIC,1,true)
-    and other.MorePicks.children[3].Hover.tip==CHMStrings.TXT_KEY_CHM_P21_DETAIL_R6 and other.PickCount.text=="6 / 8")
+    and other.MorePicks.children[3].Hover.tip==listTip(CHMStrings.TXT_KEY_CHM_P21_DETAIL_R6,1) and other.PickCount.text=="6 / 8")
 assert(other.HeaderRow.height==96 and other.HeaderEdge.height==96 and not other.HeaderRow.click)
+if devMode then
+    other.MorePicks.children[3].Hover.rclick()
+    assert(revokeSent[1]==81 and revokeSent[2]==1)
+    groups.CHMPlayerHeader.items[2].FirstPicks.children[1].Hover.rclick()
+    assert(revokeSent[1]==81) -- still waiting on the first removal
+    table.remove(log)
+    GameEvents.ChmCommandResult(0,1175,81,0,1,0,true)
+    assert(groups.CHMPlayerHeader.items[2].PickCount.text=="5 / 8")
+    revokeSent=nil
+else
+    assert(not other.FirstPicks.children[1].Hover.rclick)
+end
 measuredHeights.MorePicks=nil
 GameEvents.ChmPickRequired(0);assert(not Controls.Shade:IsHidden() and #groups.CHMCard.items==3)
 current=4
@@ -1021,6 +1040,15 @@ assert(groups.CHMRow.items[1].Shortcut.text=="Ctrl+Shift+3" and groups.CHMRow.it
 local passive=groups.CHMRow.items[3]
 assert(passive.Body.text:find(cardName(21),1,true) and passive.Plate:IsHidden() and passive.Shortcut:IsHidden() and passive.ReadyEdge:IsHidden())
 assert(Controls.Subhead.text==CHMStrings.TXT_KEY_CHM_UI_READY_COUNT:gsub("{1_Count}","2"))
+if devMode then
+    passive.Row.rclick()
+    assert(revokeSent[1]==21 and revokeSent[2]==0)
+    GameEvents.ChmCommandResult(0,1175,21,0,0,0,false)
+    assert(#groups.CHMRow.items==3 and Controls.Status.text==CHMStrings.TXT_KEY_CHM_UI_REJECTED)
+    revokeSent=nil
+else
+    assert(not passive.Row.rclick)
+end
 local count=submissions
 assert(ContextPtr.input(KeyEvents.KeyUp,0x33) and Controls.MapMode:IsHidden())
 groups.CHMTargetCard.items[1].TargetRow.click()
@@ -1519,12 +1547,16 @@ assert(#groups.CHMRow.items==2)
 local function ownedAirdrop()
     for _,v in ipairs(groups.CHMRow.items) do if v.Body.text:find(CHMStrings.TXT_KEY_CHM_P28_NAME,1,true) then return v end end
 end
-assert(ownedAirdrop().Shortcut.text=="Ctrl+Shift+2" and ownedAirdrop().Row.tip==CHMStrings.TXT_KEY_CHM_P28_DETAIL_R1)
+assert(ownedAirdrop().Shortcut.text=="Ctrl+Shift+2" and ownedAirdrop().Row.tip==listTip(CHMStrings.TXT_KEY_CHM_P28_DETAIL_R1,0))
 Controls.LedgerTab.click()
 local headers=groups.CHMPlayerHeader.items
-assert(headers[1].MoreGrants.children[1].Hover.tip==CHMStrings.TXT_KEY_CHM_P28_DETAIL_R1)
+assert(headers[1].MoreGrants.children[1].Hover.tip==listTip(CHMStrings.TXT_KEY_CHM_P28_DETAIL_R1,0))
 assert(headers[2].FirstGrants.children[1].Caption.text:find(CHMStrings.TXT_KEY_CHM_S11_NAME,1,true)
-    and headers[2].FirstGrants.children[1].Hover.tip==CHMStrings.TXT_KEY_CHM_S11_DETAIL_R3)
+    and headers[2].FirstGrants.children[1].Hover.tip==listTip(CHMStrings.TXT_KEY_CHM_S11_DETAIL_R3,1))
+headers[2].FirstGrants.children[1].Hover.rclick()
+assert(revokeSent[1]==11 and revokeSent[2]==1) -- catalog still targets P0
+GameEvents.ChmCommandResult(0,1175,11,0,1,0,false)
+revokeSent=nil
 assert(ContextPtr.input(KeyEvents.KeyUp,0x44) and not Controls.DevToolbar:IsHidden())
 -- Testers change any living seat at any time: after ending the turn, and on AI seats.
 local function devText(key,...)
@@ -1536,13 +1568,13 @@ Game.ChmCanAct=function() return false end
 Events.SerialEventGameDataDirty()
 assert(not Controls.DevSeat:IsHidden() and Controls.DevSeatName.text==devText("DEV_SEAT_SELF","P0"))
 assert(firstDevCard().Grant.text==CHMStrings.TXT_KEY_CHM_UI_DEV_HELD) -- P28 waits for this seat's turn
-assert(firstDevCard().Row.tip:find(CHMStrings.TXT_KEY_CHM_UI_DEV_REMOVE_HINT,1,true))
+assert(firstDevCard().Row.tip:find(removalTip(0),1,true))
 local s21
 for id,c in pairs(CHMCardCatalog) do if c.code=="S21" then s21=id end end
 local s21Name=CHMStrings.TXT_KEY_CHM_S21_NAME
 search("s21")
 assert(firstDevCard().Grant.text==CHMStrings.TXT_KEY_CHM_UI_DEV_GRANT and not firstDevCard().Row.disabled)
-assert(not firstDevCard().Row.tip:find(CHMStrings.TXT_KEY_CHM_UI_DEV_REMOVE_HINT,1,true))
+assert(not firstDevCard().Row.tip:find(removalTip(0),1,true))
 firstDevCard().Row.rclick() -- nothing to remove yet
 assert(not revokeSent)
 firstDevCard().Row.click()

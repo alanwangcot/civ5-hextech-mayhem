@@ -516,8 +516,28 @@ local function addTarget(lead,body,callback,tip,info)
     view.TargetHover:SetSizeY(height)
     return view
 end
--- A row with a callback reads as a button: the verb on a plate, its shortcut beneath and a gold
--- edge. Other rows show their status and do not react to the mouse.
+local function sendTest(command,card,round,seat)
+    if pending then return end
+    pending={player=actor,command=command,a=card,b=round,c=seat,d=0}
+    notice=nil
+    draw()
+    local sent=command==DEV_GRANT and Game.ChmDevGrant(card,round,seat) or
+        command==DEV_REVOKE and Game.ChmDevRevoke(card,seat)
+    if not sent then pending=nil;notice=ui("REJECTED");draw() end
+end
+-- Capture the owner of this row, independent of the catalog's seat selector.
+local function bindAugment(button,tip,card,seat,moved)
+    if developer then
+        local removable=card and Players[seat]:IsAlive()
+        if removable then tip=tip.."[NEWLINE]"..ui("DEV_REMOVE_HINT",Game.ChmGetPlayerLabel(seat)) end
+        -- Owned and catalog rows are reused, including for entries with no augment to remove.
+        button:RegisterCallback(Mouse.eRClick,function()
+            if removable and not pending and not (moved and moved()) then sendTest(DEV_REVOKE,card,0,seat) end
+        end)
+    end
+    button:SetToolTipString(tip)
+end
+-- Only actions show the verb plate, shortcut and gold edge.
 local function addRow(lead,body,callback,tip,card,key)
     if currentTab=="targets" then return addTarget(lead,body,callback,tip) end
     local row=rows:GetInstance()
@@ -548,7 +568,7 @@ local function addRow(lead,body,callback,tip,card,key)
     row.Row:SetSizeY(height)
     row.Back:SetSizeY(height-1)
     row.ReadyEdge:SetSizeY(height-1)
-    row.Row:SetToolTipString(tip or "")
+    bindAugment(row.Row,tip or "",card,actor)
     row.Row:RegisterCallback(Mouse.eLClick, callback or function() end)
 end
 -- Your action's unit, as its effect reports it; selected once the action is confirmed.
@@ -706,7 +726,7 @@ local function ledgerColumnPair(left,right,list,grantByCard)
         end
         row.Caption:SetText(tierColors[event.tier+1]..tierName(event.tier).."[ENDCOLOR]  ·  "..name(card))
         row.Hover:SetSizeY(math.max(20,row.Caption:GetSizeY()))
-        row.Hover:SetToolTipString(tip)
+        bindAugment(row.Hover,tip,card,event.player)
     end
     left:CalculateSize()
     right:CalculateSize()
@@ -1066,15 +1086,6 @@ local function seatLabel(id)
     if id==actor then return ui("DEV_SEAT_SELF",label) end
     return Players[id]:IsHuman() and label or ui("DEV_SEAT_AI",label)
 end
-local function sendTest(command,card,round,seat)
-    if pending then return end
-    pending={player=actor,command=command,a=card,b=round,c=seat,d=0}
-    notice=nil
-    draw()
-    local sent=command==DEV_GRANT and Game.ChmDevGrant(card,round,seat) or
-        command==DEV_REVOKE and Game.ChmDevRevoke(card,seat)
-    if not sent then pending=nil;notice=ui("REJECTED");draw() end
-end
 local function drawDeveloper()
     Controls.Subhead:SetText(ui("DEV_INTRO"))
     -- The introduction can take two lines: the toolbar and the rows move down below it.
@@ -1168,15 +1179,12 @@ local function drawDeveloper()
         -- Only your own seat can spend an augment, and only on your turn.
         local usable=e and seat==actor and manualAction(card) and Game.ChmCanAct()
         row.Grant:SetText(ui(usable and "DEV_ACTION" or e and "DEV_HELD" or "DEV_GRANT"))
-        row.Row:SetToolTipString(e and detailed(card,power).."[NEWLINE]"..ui("DEV_REMOVE_HINT") or detailed(card,power))
+        bindAugment(row.Row,detailed(card,power),e and card,seat,moved)
         row.Row:SetDisabled(pending~=nil)
         row.Row:RegisterCallback(Mouse.eLClick,function()
             if pending or moved() then return end
             if not e then sendTest(DEV_GRANT,card,round,seat)
             elseif usable then openTargets(card) end
-        end)
-        row.Row:RegisterCallback(Mouse.eRClick,function()
-            if e and not pending and not moved() then sendTest(DEV_REVOKE,card,0,seat) end
         end)
     end
     if #matches==0 then Controls.Status:SetText(ui("DEV_NONE")) end
