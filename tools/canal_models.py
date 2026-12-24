@@ -152,10 +152,15 @@ BANK = (
 )
 
 
-def quay(mesh, profile):
+# A city can stand above the adjoining flat Canal. Keep masonry behind the
+# sloping earth where the terrain falls away below the city entrance.
+CITY_BANK = BANK + ((1.92, 1.52, 1.92, -13, WALL),)
+
+
+def quay(mesh, profile, strips=BANK):
     for k, ((a, u), (b, v)) in enumerate(pairwise(profile)):
         mesh.water(a, b)
-        for d, z, e, w, mat in BANK:
+        for d, z, e, w, mat in strips:
             if mesh.works and mat == CAP:
                 mat = EARTH
             mesh.face([(a + u * d, z), (a + u * e, w), (b + v * e, w), (b + v * d, z)], mat, (u, v))
@@ -178,27 +183,32 @@ def mouth(mesh, a, city):
     for (p, _), (q, _) in pairwise(edge):
         mesh.water(p, q)
     if city:
-        # Every city exit has an adjoining Canal with its own low lip.
-        return
-    for row in (
-        section(1, 0.39),
-        section(6, 0.28),
-        section(11, 0.18, 1),
-        section(15, 0.11, 2),
-        section(16, -0.5, 2),
-    ):
+        # Carry the full section down until it intersects the neighboring
+        # channel. On level ground the entire extension lies below that Canal.
+        slope = ((0, 0), (2, 0.85), (4, 2.4), (7, 5.8), (10, 9.6), (12, 13))
+        rows = [section(distance, WATER - drop) for distance, drop in slope[1:]]
+    else:
+        slope = ((0, 0), (1, 0.23), (6, 0.48), (11, 1.8))
+        rows = [
+            section(1, 0.39),
+            section(6, 0.28),
+            section(11, 0.18, 1),
+            section(15, 0.11, 2),
+            section(16, -0.5, 2),
+        ]
+    for row in rows:
         for (p, q), (r, s) in zip(pairwise(edge), pairwise(row)):
             mesh.face([p, r, s, q], CHANNEL)
         edge = row
 
-    # Slope the last stones down to the sand instead of ending the walls
-    # abruptly where the hex meets the shore.
+    # The city banks follow the water. At the coast, sink the final stones
+    # into the sand before the rounded end of the water surface.
     for sign in (-1, 1):
         n = a * sign * 1j
         p = EDGE * a + HALF_WIDTH * n
-        for d, z, e, w, mat in BANK:
+        for d, z, e, w, mat in CITY_BANK if city else BANK:
             x, y = p + d * n, p + e * n
-            for (start, drop), (end, fall) in pairwise(((0, 0), (1, 0.23), (6, 0.48), (11, 1.8))):
+            for (start, drop), (end, fall) in pairwise(slope):
                 lip = [
                     (x + a * start, z - drop),
                     (x + a * end, z - fall),
@@ -304,7 +314,7 @@ def model(mask, span, terrain, works=False, city=False):
     for i, d in enumerate(exits):
         axis = direction(d)
         gap = (d - exits[i - 1]) % 6 or 6
-        quay(mesh, bank(axis, gap))
+        quay(mesh, bank(axis, gap), CITY_BANK if city else BANK)
         mouth(mesh, axis, city)
         if city:
             landing(mesh, axis)

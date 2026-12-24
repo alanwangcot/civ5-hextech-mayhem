@@ -47,6 +47,34 @@ def seam(mesh, d):
     return section
 
 
+def check_city_join(mesh, d, section):
+    # A raised city and a level Canal have different local Z origins. Sample
+    # each cross-section to verify that the water and both banks meet together.
+    axis = art["direction"](d).conjugate()
+    rows = {}
+    for v in mesh.vertices:
+        p = complex(*v[:2]) * axis
+        if p.real >= 32 - 1e-5:
+            rows.setdefault(round(p.real, 5), []).append((round(p.imag, 5), v[2], v[13] < 0.25))
+    if not section:
+        assert not rows
+        return
+
+    drops = []
+    for x, row in sorted(rows.items()):
+        z = next(height for y, height, wet in row if wet and y == 0)
+        drop = art["WATER"] - z
+        drops.append(drop)
+        profile = {(y, round(h + drop, 5), wet) for y, h, wet in row}
+        assert section <= profile
+        # Only the extra retaining walls behind the banks may extend below it.
+        assert all(h < -12 and not wet for y, h, wet in profile - section)
+    assert min(rows) == 32 and max(rows) < 48  # stay inside the adjoining straight approach
+    assert drops[0] == 0 and all(a < b for a, b in itertools.pairwise(drops))
+    for rise in (0, 3, 6, 8, 12):
+        assert sum(a <= rise < b for a, b in itertools.pairwise(drops)) == 1
+
+
 def check_export(mesh, index):
     export = runpy.run_path(str(ROOT / "tools/canal_gr2.py"))["export"]
     with tempfile.TemporaryDirectory() as folder:
@@ -119,10 +147,7 @@ def check():
         city = model(mask, 0, 0, city=True)
         shore(city)
         for d in range(6):
-            # A quay must mate with the adjacent Canal and stop at the hex edge.
-            assert seam(city, d) == (section if mask & (1 << d) else set()), (mask, d)
-            axis = art["direction"](d).conjugate()
-            assert all((complex(*v[:2]) * axis).real <= 32.00001 for v in city.vertices)
+            check_city_join(city, d, section if mask & (1 << d) else set())
     print("Passed seams, water coverage and crossings for 576 Canals and 63 city quays.")
 
 

@@ -15,7 +15,7 @@ The Canal has one gameplay improvement ID, including in IGE and saved games. The
 
 An intact road adds a stone arch and a railroad adds a steel truss. On bends and junctions, a bridge crosses one arm so the piers stay clear of the other channels. Its orientation follows the water. The engine draws the road separately. An unfinished or pillaged route leaves the channel open. Construction and repair use an excavated trench. Canal tiles share the greyscale CHM_SV_Canal.dds Strategic View icon.
 
-A city with a known Canal next door gains a waterfront with a stepped stone footbridge and timber landings. One entrance ends in a rounded basin. Multiple entrances meet within the city tile. The city retains its own buildings and Strategic View marker. The waterfront is decorative and adds no improvement, upkeep or movement effects. City buildings can obscure parts of the waterway.
+A city with a known Canal next door gains a waterfront with a stepped stone footbridge and timber landings. One entrance ends in a rounded basin. Multiple entrances meet within the city tile. At a raised entrance, the water and stone banks descend into the neighboring Canal. On level ground, the overlap stays beneath the Canal surface. The city retains its own buildings and Strategic View marker. The waterfront is decorative and adds no improvement, upkeep or movement effects. City buildings can obscure parts of the waterway.
 
 ## Files and packaging
 
@@ -41,6 +41,6 @@ Use a fresh Build ID when [building a developer package](../../packaging/BUILD.m
 4. Switch to Strategic View, check both icons at normal zoom, then pillage each improvement and check that its model and icon disappear.
 5. In IGE, check for a single Canal entry. Add adjacent tiles, form a bend and fork, close a loop, then remove a branch. Check that each neighbor redraws. Try a shoreline and a change in elevation.
 6. Build a Canal on grassland, desert and snow. Add a road, upgrade to rail, pillage the route and repair it. Check the bridge, the contour of the banks and the Strategic View icon at each step.
-7. Add a Canal beside a city, then add one opposite and one at an angle. Check the footbridge, junction and city marker. Pillage, repair and remove the Canals. Found or reveal a city next to an existing Canal and verify both tiles redraw.
+7. Try a Canal between a hill city and two adjacent Coast tiles. Check for a continuous connection to the city and one outlet at sea. Repeat on flat land, then add another Canal opposite and one at an angle. Check the footbridge, junction and city marker. Pillage, repair and remove the Canals. Found or reveal a city next to an existing Canal and verify both tiles redraw.
 
 Original improvement artwork © Alan Wang.
