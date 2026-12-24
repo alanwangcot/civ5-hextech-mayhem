@@ -30,7 +30,7 @@ end
 note("TECH_COMPASS", nil, Locale.ConvertTextKey("TXT_KEY_EXTENDS_SEA_TRADE_ROUTE_RANGE"))
 -- These two technologies gate draft eligibility itself.
 note("TECH_EDUCATION", nil, chinese and "若領土內有可用的叢林，可抽到 G54「雨林溫室」。" or "G54 Rainforest Lab can appear if you have eligible Jungle.")
-note("TECH_THEOLOGY", nil, chinese and "非瑪雅文明可抽到 P148「今日宜出偉人」。" or "P148 Two Dates with Greatness can appear for civilizations other than the Maya.")
+note("TECH_THEOLOGY", nil, chinese and "非瑪雅文明可抽到 P148「今日宜出偉人」。" or "P148 The Long Count can appear for civilizations other than the Maya.")
 
 add("TECH_MILITARY_SCIENCE", "P152",
     "combine two adjacent land military units of the same type into a Corps (+35% base strength).",

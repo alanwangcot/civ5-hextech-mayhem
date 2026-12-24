@@ -71,8 +71,6 @@ static int nextDate(int turn) {
 
 int Date(int player,int index) {
     if(index<0 || index>1) return -1;
-    const Owned* card=held(player,LongCount);
-    if(card) return index ? card->aux : card->lastTurn;
     const int first=nextDate(GC.getGame().getGameTurn());
     return index ? nextDate(first) : first;
 }
@@ -83,7 +81,6 @@ void Pick(CvPlayer& p,Owned& item) {
     case Fathers: item.charges=3; break;
     case LongCount:
         item.lastTurn=nextDate(GC.getGame().getGameTurn());
-        item.aux=nextDate(item.lastTurn);
         break;
     case Patronage: case Corps: item.charges=1; break;
     case Radius: case DruidicLore: p.updateYield(); break;
@@ -94,9 +91,12 @@ void Turn(CvPlayer& p) {
     Owned* calendar=held(p.GetID(),LongCount);
     if(!calendar) return;
     const int turn=GC.getGame().getGameTurn();
-    const int earned=(turn>=calendar->lastTurn)+(turn>=calendar->aux);
-    // An unclaimed first choice survives the second award and reconnects.
-    calendar->charges=earned-(int)calendar->usedTargets.size();
+    // The first boundary is also stored by older saves. Recompute from that
+    // boundary so reconnects and repeated turn callbacks cannot duplicate awards.
+    CvGame& game=GC.getGame();
+    const int earned=turn<calendar->lastTurn ? 0 :
+        1+Baktun(game.getTurnYear(turn))-Baktun(game.getTurnYear(calendar->lastTurn));
+    calendar->charges=std::max(0,earned-(int)calendar->usedTargets.size());
 }
 
 void EndTurn(CvPlayer& p) {

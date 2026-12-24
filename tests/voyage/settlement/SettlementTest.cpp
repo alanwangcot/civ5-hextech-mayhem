@@ -271,23 +271,27 @@ static void calendar() {
     assert(p.cards.empty());
     GC.game.turn=42;
     auto& card=pick(748);
-    assert(!card.charges && card.lastTurn==48 && card.aux==57);
+    assert(!card.charges && card.lastTurn==48);
     Turn(p);
     assert(!card.charges);
     GC.game.turn=48;
     Turn(p);
     Turn(p);
-    assert(card.charges==1 && Date(0,0)==48 && Date(1,0)==57);
+    assert(card.charges==1 && Date(0,0)==57 && Date(1,0)==57);
     GC.game.turn=57;
     Turn(p);
-    assert(card.charges==2 && Date(0,1)==57);
+    assert(card.charges==2 && Date(0,1)==77);
     card.usedTargets.push_back(9);
     Turn(p);
     assert(card.charges==1);
     card.usedTargets.push_back(11);
     GC.game.turn=88;
     Turn(p);
-    assert(!card.charges && Date(0,0)==48 && Date(0,1)==57);
+    assert(card.charges==3 && Date(0,0)==102 && Date(0,1)==122);
+    card.aux=57; // old save with two fixed dates
+    GC.game.turn=152;
+    Turn(p);Turn(p);
+    assert(card.charges==6 && Date(0,0)==293);
     // An already-spent first award stays spent if a player resumes before the next.
     p=CvPlayer{};
     GC.game.turn=85;

@@ -148,6 +148,13 @@ int main() {
     assert(!dates.charges && dates.usedTargets[1]==Merchant && city.born.size()==4);
     assert(city.sourceCards==std::vector<int>({Patronage,Patronage,LongCount,LongCount}));
 
+    dates.charges=3;
+    assert(CanUse(p,dates,Scientist,0)); // no Prophet in secular games
+    game.secular=false;
+    assert(!CanUse(p,dates,Scientist,0) && Use(p,dates,Prophet,0));
+    assert(Use(p,dates,Scientist,0) && Use(p,dates,Scientist,0));
+    assert(!dates.charges && dates.usedTargets.size()==5);
+
     ChmEffects::Owned formation={1,Corps,0,1};
     CvUnit& a=p.units[0];CvUnit& b=p.units[1];CvUnit& c=p.units[2];CvUnit& d=p.units[3];
     a.exp=20;b.x=1;b.exp=45;c.x=2;c.exp=60;d.x=3;

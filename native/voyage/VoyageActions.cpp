@@ -38,14 +38,26 @@ int Price(CvPlayer& p,int city,int option) {
     return std::max(0,missing)*((option&1) ? 4 : 5);
 }
 
-static bool choice(CvPlayer& p,const Owned& card,int unit) {
-    if(card.charges<1 || !p.getCapitalCity() || unit<0 || unit>=GC.getNumUnitInfos()) return false;
+static bool eligiblePerson(CvPlayer& p,int unit) {
     const CvUnitEntry* info=GC.getUnitInfo((UnitTypes)unit);
     if(!info || info->GetSpecialUnitType()!=GC.getInfoTypeForString("SPECIALUNIT_PEOPLE")) return false;
-    const int cls=info->GetUnitClassType();
-    if(p.getCivilizationInfo().getCivilizationUnits(cls)!=unit) return false;
-    if(info->IsFoundReligion() && GC.getGame().isOption(GAMEOPTION_NO_RELIGION)) return false;
-    return std::find(card.usedTargets.begin(),card.usedTargets.end(),cls)==card.usedTargets.end();
+    if(p.getCivilizationInfo().getCivilizationUnits(info->GetUnitClassType())!=unit) return false;
+    return !info->IsFoundReligion() || !GC.getGame().isOption(GAMEOPTION_NO_RELIGION);
+}
+
+static bool chosen(const Owned& card,int unit) {
+    const int cls=GC.getUnitInfo((UnitTypes)unit)->GetUnitClassType();
+    return std::find(card.usedTargets.begin(),card.usedTargets.end(),cls)!=card.usedTargets.end();
+}
+
+static bool choice(CvPlayer& p,const Owned& card,int unit) {
+    if(card.charges<1 || !p.getCapitalCity() || unit<0 || unit>=GC.getNumUnitInfos()) return false;
+    if(!eligiblePerson(p,unit)) return false;
+    if(!chosen(card,unit)) return true;
+    // Long Count permits repeats once every available class has been selected.
+    for(int i=0;i<GC.getNumUnitInfos();++i)
+        if(eligiblePerson(p,i) && !chosen(card,i)) return false;
+    return true;
 }
 
 static PromotionTypes corps() {
