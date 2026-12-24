@@ -52,8 +52,8 @@ namespace ChmPoolSG
         if(def){Owned* s=held(def->getOwner(),Shield);if(s && landArmy(*def))first(*s,def->GetID());}
         if(!att)return;
         assistHit(att,def);
-        // P140: any of your ranged or siege units, on land, at sea or in the air.
-        if(!att->IsCanAttackRanged())return;
+        // Any ranged attacker can block unit healing. Only siege blocks city healing.
+        if(!att->IsCanAttackRanged() || (city && att->getUnitCombatType()!=type("UNITCOMBAT_SIEGE")))return;
         Owned* s=held(att->getOwner(),SiegeLock);
         if(s && (def || city)){int key=def?def->GetID():-1-city->plot()->GetPlotIndex();
             int i=targetIndex(*s,def?def->getOwner():city->getOwner(),key,true);

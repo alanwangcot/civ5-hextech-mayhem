@@ -455,6 +455,8 @@ void run(){
     FinishedHealing(players[1],true);assert(!BlocksHeal(a));
     // P140: any ranged unit marks its target, even a ship; melee hits do not.
     CvUnit ship,sword,target,other;ship.id=6;ship.land=false;ship.ranged=true;sword.id=7;target.id=8;other.id=9;target.owner=other.owner=1;
+    Hit(&ship,NULL,&a);assert(!BlocksHeal(a));
+    two.ranged=true;Hit(&two,NULL,&a);assert(!BlocksHeal(a));
     Hit(&ship,&target,NULL);Hit(&sword,&other,NULL);BeginHealing(players[1]);assert(BlocksHeal(target) && !BlocksHeal(other));
     FinishedHealing(players[1],false);assert(!BlocksHeal(target));
     // G134 at Quick: BNW's Forest chop here is 20*67% = 13 Production, so a clearing is worth 19.
