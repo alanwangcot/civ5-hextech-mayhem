@@ -566,10 +566,10 @@ bool Draft::decode(const std::vector<int>& in) {
     if((in.size()-start)%10) return false;
     for (size_t i=start; i<in.size(); i+=10) {
         Event e = {in[i],in[i+1],in[i+2],in[i+3],in[i+4],in[i+5],in[i+6],in[i+7],in[i+8],in[i+9]};
-        // A hand or public award already recorded before rules 10 retains its
+        // A hand or public award recorded before a tier change retains its
         // original grade, including a later confirmation of that saved hand.
         const bool historicalTier=e.tier==tierOf(e.card) || (e.card==16 && e.tier==0) || (e.card==486 && e.tier==1) ||
-            (e.card==14 && e.tier==0) || (e.card==532 && e.tier==1) ||
+            ((e.card==14 || e.card==333) && e.tier==0) || (e.card==532 && e.tier==1) ||
             ((e.card==165 || e.card==173 || e.card==175 || e.card==176 || e.card==744) && e.tier==2);
         if(e.action==DevGrant) {
             if(!devFormat || e.player<0 || stageOfRound(e.round)<0 || tierOf(e.card)<0 ||

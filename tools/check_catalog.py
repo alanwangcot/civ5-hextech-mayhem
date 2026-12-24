@@ -105,7 +105,8 @@ def check(stock):
     icon_uses = Counter((c["sheet"], c["cell"]) for c in library.values() if c["RoundMask"])
     # New IDs stay clear of every legacy tier swap, including G144 (ID 14).
     for prefix,first,base,masks in (
-        ("S",132,200,[7,7,7]),
+        ("S",132,200,[7]),
+        ("S",134,200,[7]),
         ("G",145,400,[31,7,124,112,240,248,255,255,255,255,30,240,255,255,63]),
         ("P",145,600,[7,255,255,56,120,0,7,248,252,255]),
     ):
@@ -114,6 +115,11 @@ def check(stock):
             assert (row["Code"],row["RoundMask"])==(prefix+str(number),mask)
             if mask: assert icon_uses[row["sheet"], row["cell"]] == 1, row["Code"]
     assert library[133]["Code"]=="G43" and library[133]["RoundMask"]==124
+    stele=library[333]
+    assert (stele["Code"],stele["RoundMask"],pool[333]["t"])==("G161",7,"G")
+    assert icon_uses[stele["sheet"],stele["cell"]]==1
+    assert english["TXT_KEY_CHM_G161_NAME"]=="Faith Set in Stone"
+    assert traditional["TXT_KEY_CHM_G161_NAME"]=="有碑有保庇"
     voyage=library[744]
     assert (voyage["Code"],voyage["RoundMask"],pool[744]["t"])==("G160",1,"G")
     assert icon_uses[voyage["sheet"],voyage["cell"]]==1

@@ -21,7 +21,7 @@ RECODED = {'S106':'G130','P109':'G131','P110':'G132','P130':'G133','P132':'G129'
            # A later addition whose review code a recoded card already shows takes the next free code.
            'G129':'G134','P139':'P141','P140':'P142','P141':'P143','S121':'S123','S122':'S124',
            'G86':'S125','G130':'G136','G131':'G137','S123':'S126','S124':'S127','G132':'S131','G133':'G139','G134':'G140','G135':'G141','S125':'S128','S126':'S129','G136':'G142','S127':'S130','G137':'G143',
-           'P144':'G160'}
+           'P144':'G160','S133':'G161'}
 # Exclude both successful and failed branches of these situation-dependent
 # eligibility checks for a lower bound. Also omit purely religious rewards
 # in the religion-off stress case, even where alpha21 still deals them.

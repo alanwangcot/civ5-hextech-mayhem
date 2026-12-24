@@ -209,17 +209,19 @@ void movedToSilver() {
     std::vector<int> saved;
     d.encode(saved);assert(d.decode(saved) && d.owns(0,486) && d.history().back().tier==1);
 }
-// Old hands retain their original tier after S14 -> G144, G138 -> S131 and P144 -> G160.
+// Old hands retain their original tier after S14 -> G144, G138 -> S131, P144 -> G160 and S133 -> G161.
 void auditTierMoves() {
-    assert(chm::tierOf(14)==1 && chm::tierOf(532)==0 && chm::tierOf(744)==1);
-    const int moved[]={14,532,744}, oldTier[]={0,1,2};
-    for(int i=0;i<3;++i) {
+    assert(chm::tierOf(14)==1 && chm::tierOf(532)==0 && chm::tierOf(744)==1 && chm::tierOf(333)==1);
+    const int moved[]={14,532,744,333}, oldTier[]={0,1,2,0};
+    for(int i=0;i<4;++i) {
         const int t=oldTier[i];
         const int old[]={4,1,0,8,t,t,t,t,t,t,t,t,0,
             0,1,0,t,chm::Deal,1,moved[i],0,0,1,
-            0,1,0,t,chm::Pick,1,moved[i],0,0,2};
+            1,1,0,t,chm::Deal,1,moved[i],0,0,1,
+            1,1,0,t,chm::Pick,1,moved[i],0,0,2};
         chm::Draft d;
-        assert(d.decode(std::vector<int>(old,old+sizeof(old)/sizeof(*old))) && d.owns(0,moved[i]));
+        assert(d.decode(std::vector<int>(old,old+sizeof(old)/sizeof(*old))) && d.owns(1,moved[i]));
+        assert(d.pick(0,1,1,1));
         std::vector<int> saved;
         d.encode(saved);assert(d.decode(saved) && d.owns(0,moved[i]) && d.history().back().tier==t);
     }
