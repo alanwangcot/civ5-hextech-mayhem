@@ -81,7 +81,6 @@ int UpgradePrice(const CvUnit& unit,int base,bool commit) {
 }
 void Trained(CvUnit* unit) {
     if(!unit || unit->getDomainType()!=DOMAIN_LAND || !(unit->IsCombatUnit() || unit->IsCanAttackRanged())) return;
-    ChmUnits::OnTrained(*unit);
     Owned* glass=owned(unit->getOwner(),54);
     if(glass && glass->charges>0 && unit->getUnitInfo().GetRangedCombat()>0 && unit->getUnitInfo().GetNukeDamageLevel()<0) {
         --glass->charges;

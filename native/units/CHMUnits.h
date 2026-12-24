@@ -46,7 +46,7 @@ namespace ChmUnits
     int ArmyTroop(CvPlayer& player,int stage);
     int GateTroop(CvPlayer& player,int stage);
     bool IsArcheryLine(const CvUnit& unit);
-    void OnTrained(CvUnit& unit);
+    void OnTrainedOrPurchased(CvUnit& unit);
     void OnCapitalReady(CvPlayer& player);
     void OnTurn(CvPlayer& player);
     int ExtraMoves(const CvUnit& unit);

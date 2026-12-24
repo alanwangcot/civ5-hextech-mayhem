@@ -332,7 +332,7 @@ namespace ChmUnits
                cls!=GC.getInfoTypeForString("UNITCLASS_HORSEMAN") && cls!=GC.getInfoTypeForString("UNITCLASS_CAVALRY");
     }
 
-    void OnTrained(CvUnit& unit)
+    void OnTrainedOrPurchased(CvUnit& unit)
     {
         ChmEffects::Owned* item=owned(unit.getOwner(),Double);
         if(!item || item->charges<=0 || !isLandRanged(unit) || used(*item,unit.GetID())) return;

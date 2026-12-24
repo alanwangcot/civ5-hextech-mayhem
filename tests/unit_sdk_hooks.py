@@ -21,6 +21,8 @@ def write_unit_hooks(sdk, scratch):
         start = src.index(signature)
         return src[start:src.index("\n}", start) + 2] + "\n"
 
+    assert method("CvCity.cpp", "int CvCity::CreateUnit(").count("ChmUnits::OnTrainedOrPurchased(*pUnit);")==1
+    assert method("CvCity.cpp", "void CvCity::Purchase(").count("CreateUnit(eUnitType)")==2
     # P56 must use the same per-player class replacement for training,
     # purchases, unit upgrades and the city's obsolescence checks.
     assert "ChmHeritage::ReplaceUnit(*this,eThisPlayersUnitType)" in method("CvPlayer.cpp", "bool CvPlayer::canTrain(")

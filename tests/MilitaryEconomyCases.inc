@@ -279,19 +279,23 @@ static void reviewedPrismaticUnits() {
     const int archer=type("UNITCLASS_ARCHER"),promotion=type("PROMOTION_LOGISTICS");
     CvUnit* bought=p.initUnit(archer,12,0,0,0,true);
     assert(!bought->isHasPromotion(promotion) && ChmUnits::IsArcheryLine(*bought));
+    assert(Remaining(p,76)==5);
+    ChmUnits::OnTrainedOrPurchased(*bought);
+    assert(bought->isHasPromotion(promotion) && Remaining(p,76)==4);
     for(const char* cls : {"UNITCLASS_KNIGHT","UNITCLASS_CHARIOT_ARCHER"}) {
         CvUnit* mounted=p.initUnit(type(cls),23,0,0,0,true);
         mounted->info.combatType=type("UNITCOMBAT_ARCHER");
         mounted->info.ranged=16;
         mounted->combat=true;
-        ChmEconomy::Trained(mounted);
-        assert(!ChmUnits::IsArcheryLine(*mounted) && !mounted->isHasPromotion(promotion) && Remaining(p,76)==3);
+        ChmUnits::OnTrainedOrPurchased(*mounted);
+        assert(!ChmUnits::IsArcheryLine(*mounted) && !mounted->isHasPromotion(promotion) && Remaining(p,76)==4);
     }
     CvUnit* first=nullptr;
     for(int i=0;i<6;++i) {
         CvUnit* u=p.initUnit(archer,13+i,0,0,0,true);
-        ChmEconomy::Trained(u);
-        assert(u->isHasPromotion(promotion)==(i<3));
+        if(i==2) u->info.combatType=type("UNITCOMBAT_SIEGE");
+        ChmUnits::OnTrainedOrPurchased(*u);
+        assert(u->isHasPromotion(promotion)==(i<4));
         if(!i) first=u;
     }
     assert(Remaining(p,76)==0);
@@ -324,12 +328,12 @@ static void prismaticReviewMigration() {
     legacyReward(66,0).target=2;
     reload();
     ChmCities::MigratePrismaticReviews();
-    assert(!Remaining(p,73) && Remaining(p,76)==2);
+    assert(!Remaining(p,73) && Remaining(p,76)==4);
     assert(veteran->isHasPromotion(type("PROMOTION_SECOND_ATTACK")));
     assert(Remaining(p,82)==1 && GC.game.effects.Find(0,82)->usedTargets.front()==14 && GC.game.effects.Find(0,82)->aux==91);
     assert(GC.game.effects.Find(0,66)->target==-1 && GC.game.effects.grants.empty());
     reload();
-    assert(Remaining(p,76)==2 && Remaining(p,82)==1 && !Remaining(p,73));
+    assert(Remaining(p,76)==4 && Remaining(p,82)==1 && !Remaining(p,73));
 }
 static void armyBeforeFirstCity() {
     reset();
@@ -458,8 +462,9 @@ static void recruitsAndCombat() {
     assert(p.treasury.gold==beforeArcher); // Ranged units earn no G19 bounty.
     pick(p, 54, 1);
     pick(p, 76, 1);
+    ChmUnits::OnTrainedOrPurchased(*ranged);
     ChmEconomy::Trained(ranged);
-    assert(!Use(p, 54, hunter->id, 0) && !Use(p, 54, ranged->id, 0) && !Use(p, 76, ranged->id, 0) && Remaining(p,76)==2);
+    assert(!Use(p, 54, hunter->id, 0) && !Use(p, 54, ranged->id, 0) && !Use(p, 76, ranged->id, 0) && Remaining(p,76)==4);
     assert(ChmUnits::AttackBonus(*ranged, barb, true) == 100 && ChmUnits::IncomingDamage(ranged, 40) == 60);
     assert(ranged->isHasPromotion(type("PROMOTION_LOGISTICS")) && ranged->isHasPromotion(type("PROMOTION_CHM_GLASS_CANNON")) &&
            ChmUnits::ExtraMoves(*ranged) == 0);

@@ -654,10 +654,11 @@ INSERT INTO CHM_Triggers VALUES (75, 'Use');
 
 -- P16  SecondShot
 INSERT INTO CHM_Augments VALUES (76, 'P16', 'PRISMATIC', 255, NULL, 0, 0, 0, 'SecondShot');
-INSERT INTO CHM_Values VALUES (76, 'Units', 3, 3, 3);
+INSERT INTO CHM_Values VALUES (76, 'Units', 5, 5, 5);
 INSERT INTO CHM_Values VALUES (76, 'Moves', 0, 0, 0);
 INSERT INTO CHM_References VALUES (76, 'PROMOTION_LOGISTICS');
 INSERT INTO CHM_Triggers VALUES (76, 'UnitTrained');
+INSERT INTO CHM_Triggers VALUES (76, 'UnitPurchased');
 INSERT INTO CHM_Triggers VALUES (76, 'UnitUpgraded');
 
 -- P17  TwinBuildings
