@@ -156,12 +156,6 @@ namespace ChmSilverGold {
         if(held(id,Garrison) && y==YIELD_CULTURE && c.GetGarrisonedUnit() && landArmy(*c.GetGarrisonedUnit()) &&
             (p.GetPlayerPolicies()->HasPolicy((PolicyTypes)type("POLICY_OLIGARCHY")) || p.GetPlayerPolicies()->HasPolicy((PolicyTypes)type("POLICY_MILITARY_CASTE")))) out+=2;
         if(held(id,Workshop) && (y==YIELD_GOLD || y==YIELD_PRODUCTION)) out+=(y==YIELD_GOLD?3:1)*c.GetCityCitizens()->GetSpecialistCount((SpecialistTypes)type("SPECIALIST_ENGINEER"));
-        if(held(id,Jungle) && (y==YIELD_FOOD || y==YIELD_PRODUCTION) && hasBuilding(c,"BUILDINGCLASS_UNIVERSITY")) {
-            int n=0;
-            for(int i=0;i<NUM_CITY_PLOTS;++i) {CvPlot* pl=plotCity(c.getX(),c.getY(),i);
-                if(pl && pl->getFeatureType()==type("FEATURE_JUNGLE") && c.GetCityCitizens()->IsWorkingPlot(pl)) ++n;}
-            out+=n/2;
-        }
         return out;
     }
     int CenterYield(const CvCity& c,int y) {

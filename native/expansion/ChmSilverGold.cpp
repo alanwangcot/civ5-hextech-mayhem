@@ -87,7 +87,7 @@ namespace ChmSilverGold {
     }
     void Pick(CvPlayer& p,Owned& item,int round) {
         switch(item.card) {
-        case Banana:case Fish:case Polder:case Hills:case Oasis:case Jungle:case Boats:case CoastGuard:
+        case Banana:case Fish:case Polder:case Hills:case Oasis:case Boats:case CoastGuard:
         case Archers:case Legion:case Broadside:case Missionary:case Standard:case Merchant:
         case Exams:item.charges=1;break;
         default:break;

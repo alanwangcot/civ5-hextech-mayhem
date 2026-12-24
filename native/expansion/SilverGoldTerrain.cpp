@@ -18,7 +18,7 @@ namespace ChmSilverGold {
         if(card==Hills) return pl.getTerrainType()==type("TERRAIN_GRASS") || pl.getTerrainType()==type("TERRAIN_PLAINS");
         if(card==Polder) return pl.getTerrainType()==type("TERRAIN_GRASS") && pl.canHaveFeature((FeatureTypes)type("FEATURE_MARSH"));
         if(card==Oasis) return pl.getTerrainType()==type("TERRAIN_DESERT") && pl.canHaveFeature((FeatureTypes)type("FEATURE_OASIS"));
-        return card==Jungle && pl.canHaveFeature((FeatureTypes)type("FEATURE_JUNGLE"));
+        return false;
     }
     static CvPlot* bestSite(const CvCity& city,int card) {
         CvPlot* best=NULL;int bestDistance=INT_MAX;
@@ -38,7 +38,7 @@ namespace ChmSilverGold {
     }
     void terrainGrant(CvPlayer& p,Owned& item) {
         int card=item.card,n=0;
-        switch(card) {case Banana:n=1;break;case Fish:case Hills:n=3;break;case Polder:n=1;break;case Jungle:case Oasis:n=2;break;default:return;}
+        switch(card) {case Banana:n=1;break;case Fish:case Hills:n=3;break;case Polder:n=1;break;case Oasis:n=2;break;default:return;}
         item.charges=0;
         std::map<int,int> perCity;
         while(n-->0) {
@@ -60,7 +60,7 @@ namespace ChmSilverGold {
                 pl->setPlotType(PLOT_HILLS);
                 pl->setImprovementType((ImprovementTypes)type("IMPROVEMENT_MINE"),p.GetID());
             } else {
-                pl->setFeatureType((FeatureTypes)type(card==Jungle ? "FEATURE_JUNGLE" : card==Oasis ? "FEATURE_OASIS" : "FEATURE_MARSH"));
+                pl->setFeatureType((FeatureTypes)type(card==Oasis ? "FEATURE_OASIS" : "FEATURE_MARSH"));
                 if(card==Polder) pl->setImprovementType((ImprovementTypes)type("IMPROVEMENT_POLDER"),p.GetID());
             }
         }
@@ -75,6 +75,11 @@ namespace ChmSilverGold {
         if(y==YIELD_CULTURE && held(owner,Quarry) && imp==type("IMPROVEMENT_QUARRY")) ++result;
         if(y==YIELD_GOLD && held(owner,Banana) && pl.getResourceType(p.getTeam())==type("RESOURCE_BANANA")) ++result;
         if(y==YIELD_GOLD && held(owner,Spice) && imp==type("IMPROVEMENT_PLANTATION")) ++result;
+        // A city's University adds to its assigned Jungle plots. Only worked tiles enter the city total.
+        if(y==YIELD_SCIENCE && held(owner,Jungle) && feat==type("FEATURE_JUNGLE")) {
+            const CvCity* city=pl.getWorkingCity();
+            if(city && city->getOwner()==owner && hasBuilding(*city,"BUILDINGCLASS_UNIVERSITY")) ++result;
+        }
         if(y==YIELD_SCIENCE && held(owner,Lighthouse) && pl.isWater() && imp!=NO_IMPROVEMENT) ++result; // Built by Work Boats.
         if(held(owner,Tundra) && !pl.isMountain() && !pl.isCity() && feat!=type("FEATURE_FOREST") && pl.getTerrainType()==type("TERRAIN_TUNDRA"))
             if(y==(pl.isHills()?YIELD_PRODUCTION:YIELD_FOOD)) ++result;

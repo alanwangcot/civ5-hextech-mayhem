@@ -35,8 +35,14 @@ static void cityAndTradeCases() {
     pick(0,Roads);p.roads={second.id,third.id};assert(PalaceYield(cap,YIELD_PRODUCTION)==1 && CityYield(cap,YIELD_PRODUCTION)==2 && CityYield(second,YIELD_FOOD)==1);
     pick(0,Polar);held(0,Polar)->aux=1;p.era=3;cap.adjacency[type("TERRAIN_SNOW")]=1;cap.adjacency[type("TERRAIN_TUNDRA")]=2;
     assert(CityYield(cap,YIELD_SCIENCE)==8 && CenterYield(cap,YIELD_SCIENCE)==10); // (+3+2*2) snow + (+1+2) tundra, plus the library and temple.
-    pick(0,Jungle);cap.buildings.insert("BUILDINGCLASS_UNIVERSITY");j1.feat=j2.feat=type("FEATURE_JUNGLE");GC.map.tile={&j1,&j2};
-    cap.citizens.worked.insert(&j1);assert(CityYield(cap,YIELD_PRODUCTION)==2);cap.citizens.worked.insert(&j2);assert(CityYield(cap,YIELD_PRODUCTION)==3);
+    pick(0,Jungle);j1.feat=j2.feat=type("FEATURE_JUNGLE");j1.working=&cap;j2.working=&second;
+    assert(!PlotYield(j1,0,j1.feat,-1,YIELD_SCIENCE));
+    cap.buildings.insert("BUILDINGCLASS_UNIVERSITY");
+    assert(PlotYield(j1,0,j1.feat,-1,YIELD_SCIENCE)==1 && !PlotYield(j2,0,j2.feat,-1,YIELD_SCIENCE));
+    assert(!PlotYield(j1,0,NO_FEATURE,-1,YIELD_SCIENCE) && !PlotYield(j1,1,j1.feat,-1,YIELD_SCIENCE));
+    j2.working=&cap;GC.map.tile={&j1,&j2};cap.citizens.worked={&j1,&j2};
+    assert(PlotYield(j2,0,j2.feat,-1,YIELD_SCIENCE)==1 && CityYield(cap,YIELD_SCIENCE)==8);
+    assert(CityYield(cap,YIELD_PRODUCTION)==2 && !eligibleSite(p,j1,Jungle));
     owned.clear();pick(0,Winds);pick(0,Business);
     assert(TradeRange(p,DOMAIN_SEA,20)==25 && TradeRange(p,DOMAIN_LAND,20)==20);
     GC.game.trade.m_aTradeConnections={{0,0,cap.position,0,second.position,0,DOMAIN_SEA},{1,0,foreign.position,0,cap.position,0,DOMAIN_SEA}};
