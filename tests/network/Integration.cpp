@@ -880,6 +880,16 @@ static void expansionStateAndEligibility() {
     gates.onlyCard=465;
     for(int id=0;id<2;++id) gates.chm.bonus(gates.players[id],1,6);
     check(!gates.chm.draft().owns(0,465) && gates.chm.draft().owns(1,465),"German entitlement belongs only to Germany");
+    gates.onlyCard=562;
+    CvPlot& sugar=*plotXYWithRangeCheck(0,0,3,0,3);
+    check(!gates.chm.bonus(gates.players[0],1,1),"G162 needs a Plantation resource");
+    sugar.resource=RESOURCE_SUGAR;sugar.owner=1;
+    check(!gates.chm.bonus(gates.players[0],1,1),"G162 ignores foreign Sugar");
+    sugar.owner=NO_PLAYER;
+    check(gates.chm.bonus(gates.players[0],1,1),"G162 accepts unclaimed Sugar near the starting Settler");
+    gates.players[1].cities.resize(1);sugar.owner=1;
+    check(gates.chm.bonus(gates.players[1],1,8),"G162 accepts owned Sugar near a city in round eight");
+    sugar=CvPlot();
     gates.onlyCard=526;gates.chm.bonus(gates.players[0],1,6);
     check(!gates.chm.draft().owns(0,526),"single-player-only choice omitted from multiplayer");
     gates.networkGame=false;gates.chm.bonus(gates.players[0],1,6);check(gates.chm.draft().owns(0,526),"same award legal in single-player");

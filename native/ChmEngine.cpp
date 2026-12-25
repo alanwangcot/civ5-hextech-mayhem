@@ -291,7 +291,7 @@ static bool nearbyOffer(CvPlayer& p,int card,const CvPlot& center)
             const ResourceTypes resource=t->getResourceType(p.getTeam());
             if(resource==NO_RESOURCE) continue;
             if(card==94 && t->isRevealed(p.getTeam(),false) && (resource==GC.getInfoTypeForString("RESOURCE_STONE") || resource==GC.getInfoTypeForString("RESOURCE_MARBLE"))) return true;
-            if(card==110 && GC.getImprovementInfo((ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_PLANTATION"))->IsImprovementResourceTrade(resource)) return true;
+            if(card==ChmSilverGold::Spice && GC.getImprovementInfo((ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_PLANTATION"))->IsImprovementResourceTrade(resource)) return true;
         }
     }
     return false;
@@ -338,7 +338,8 @@ bool ChmEngine::eligible(int seat, int card) const
     if(card==30 && (game.isOption(GAMEOPTION_NO_RELIGION) ||
        (game.getElapsedGameTurns()>=draft_.turnOf(5,game.getGameSpeedInfo().getResearchPercent()) && !faithOutlet(owner)))) return false;
     if((card==ChmSilverGold::Polar || card==ChmPrismatic::Ice) && !hasPolarSite(owner,card)) return false;
-    if((card==64 || card==92 || card==93 || card==94 || card==110 || card==123 || card==467) &&
+    if((card==ChmSilverGold::Spice || card==ChmSilverGold::Plantations) && !hasOfferSite(owner,ChmSilverGold::Spice)) return false;
+    if((card==64 || card==92 || card==93 || card==94 || card==123 || card==467) &&
        !hasOfferSite(owner,card)) return false;
     if(ChmEngineering::Implemented(card) && !ChmEngineering::Eligible(owner,card)) return false;
     if(ChmHeritage::Implemented(card) && !ChmHeritage::Eligible(owner,card)) return false;

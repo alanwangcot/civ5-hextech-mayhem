@@ -74,7 +74,8 @@ namespace ChmSilverGold {
         if(y==YIELD_FOOD && held(owner,Lake) && pl.isLake() && tech(p,"TECH_CIVIL_SERVICE")) ++result;
         if(y==YIELD_CULTURE && held(owner,Quarry) && imp==type("IMPROVEMENT_QUARRY")) ++result;
         if(y==YIELD_GOLD && held(owner,Banana) && pl.getResourceType(p.getTeam())==type("RESOURCE_BANANA")) ++result;
-        if(y==YIELD_GOLD && held(owner,Spice) && imp==type("IMPROVEMENT_PLANTATION")) ++result;
+        if(((y==YIELD_GOLD && held(owner,Spice)) || (y==YIELD_FOOD && held(owner,Plantations))) &&
+           imp==type("IMPROVEMENT_PLANTATION")) ++result;
         // A city's University adds to its assigned Jungle plots. Only worked tiles enter the city total.
         if((y==YIELD_FOOD || y==YIELD_SCIENCE) && held(owner,Jungle) && feat==type("FEATURE_JUNGLE")) {
             const CvCity* city=pl.getWorkingCity();

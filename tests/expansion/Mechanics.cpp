@@ -154,6 +154,17 @@ namespace ChmSilverGold {
 int main() {
     using namespace ChmSilverGold;
     CvPlot pl;CvPlayer& p=players[0];CvCity home{7,0,1},foreign{8,1,2};
+    const int plantation=type("IMPROVEMENT_PLANTATION");
+    assert(Plantations==562 && Implemented(Plantations));
+    pick(0,Plantations);
+    assert(PlotYield(pl,0,NO_FEATURE,plantation,YIELD_FOOD)==1);
+    assert(!PlotYield(pl,0,NO_FEATURE,plantation,YIELD_GOLD));
+    assert(!PlotYield(pl,1,NO_FEATURE,plantation,YIELD_FOOD));
+    assert(!PlotYield(pl,0,NO_FEATURE,NO_IMPROVEMENT,YIELD_FOOD));
+    assert(!PlotYield(pl,0,NO_FEATURE,type("IMPROVEMENT_FARM"),YIELD_FOOD));
+    pick(0,Spice);
+    assert(PlotYield(pl,0,NO_FEATURE,plantation,YIELD_FOOD)==1);
+    assert(PlotYield(pl,0,NO_FEATURE,plantation,YIELD_GOLD)==1);
     // G36 adds to Polders and S99 to Marshes, so a Polder on Marsh gets both.
     pick(0,Reed);pick(0,Polder);pl.feat=type("FEATURE_MARSH");const int polder=type("IMPROVEMENT_POLDER");
     assert(PlotYield(pl,0,pl.feat,-1,YIELD_FOOD)==1 && PlotYield(pl,0,pl.feat,-1,YIELD_GOLD)==1);

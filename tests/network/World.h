@@ -84,19 +84,19 @@ struct CvTreasury {
 typedef int ResourceTypes;
 typedef int ImprovementTypes;
 typedef int BuildingTypes;
-enum { GAMEOPTION_NO_RELIGION=12, NO_BUILDING=-1, NO_PROJECT=-1, NO_RESOURCE=-1, NO_IMPROVEMENT=-1, YIELD_FAITH=5, RELIGION_PANTHEON=0 };
+enum { GAMEOPTION_NO_RELIGION=12, NO_BUILDING=-1, NO_PROJECT=-1, NO_RESOURCE=-1, RESOURCE_SUGAR=1, NO_IMPROVEMENT=-1, YIELD_FAITH=5, RELIGION_PANTHEON=0 };
 class CvUnit;
 class CvCity;
 class CvPlot {
 public:
-    CvPlot():city(false),revealed(true),river(false),hills(false),pillaged(false),workerCity(NULL),owner(NO_PLAYER),feature(-2),improvement(NO_IMPROVEMENT),x(0),terrain(3) {}
+    CvPlot():city(false),revealed(true),river(false),hills(false),pillaged(false),workerCity(NULL),owner(NO_PLAYER),feature(-2),improvement(NO_IMPROVEMENT),x(0),terrain(3),resource(NO_RESOURCE) {}
     bool city,revealed,river,hills;
     bool pillaged;
     CvCity* workerCity;
     bool isBeingWorked() const {return workerCity!=NULL;}
     CvCity* getWorkingCity() const {return workerCity;}
     bool IsImprovementPillaged() const {return pillaged;}
-    int owner,feature,improvement,x,terrain;
+    int owner,feature,improvement,x,terrain,resource;
     std::vector<const CvUnit*> units;
     int getX() const {return x;}
     int getY() const {return 0;}
@@ -114,7 +114,7 @@ public:
     bool isRevealed(int,bool) const {return revealed;}
     int getTerrainType() const {return terrain;}
     int getFeatureType() const {return feature;}
-    int getResourceType(int) const {return NO_RESOURCE;}
+    int getResourceType(int) const {return resource;}
     void updateFog() {}
     bool isCity() const {return city;}
     int getNumUnits() const {return (int)units.size();}
@@ -303,7 +303,7 @@ struct Globals {
     CvGame& getGame() const {return *current;}
     bool getLogging() const {return false;}
     int getRandLogging() const {return 0;}
-    struct Improvement {bool IsImprovementResourceTrade(int) const {return false;}} improvement;
+    struct Improvement {bool IsImprovementResourceTrade(int r) const {return r==RESOURCE_SUGAR;}} improvement;
     Improvement* getImprovementInfo(int) {return &improvement;}
     int getNumUnitInfos() const {return 0;}
     int getNumBuildingInfos() const {return 0;}

@@ -24,7 +24,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="chm-expansion-") as tmp:
         work=Path(tmp)
         functions=[
-            ("ChmSilverGold.cpp","bool Eligible("),
+            ("ChmSilverGold.cpp","bool Implemented("),("ChmSilverGold.cpp","bool Eligible("),
             ("SilverGoldCities.cpp","static int guildJobs("),("SilverGoldCities.cpp","static int tradeYield("),
             ("SilverGoldCities.cpp","int TradeRange("),("SilverGoldCities.cpp","int LocalHappiness("),("SilverGoldCities.cpp","int EmpireHappiness("),("SilverGoldCities.cpp","static bool paysFriend("),("SilverGoldCities.cpp","int PalaceYield("),("SilverGoldCities.cpp","int CityYield("),("SilverGoldCities.cpp","int CenterYield("),
             ("SilverGoldTerrain.cpp","static bool openPlot("),("SilverGoldTerrain.cpp","static bool eligibleSite("),
