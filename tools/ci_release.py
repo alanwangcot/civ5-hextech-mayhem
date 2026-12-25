@@ -42,8 +42,13 @@ def build_release(ssh, paths, base_id, dev, sha, origin):
     subprocess.run([sys.executable, "tools/build.py", *flags, *mode, "--build-id", base_id], check=True)
     checks = ["--check-dev-panel"] if dev else []
     subprocess.run([sys.executable, "tests/network/run.py", *flags, "--game", game, *checks], check=True)
+    if dev:
+        subprocess.run([sys.executable, "tools/build.py", *flags, "--bnw-observer", "--build-id", base_id], check=True)
+        mode.append("--with-observer")
     subprocess.run([sys.executable, "tools/package.py", "--game", game, *mode], check=True)
     game_zip = Path("dist") / f"HextechMayhem-{build_id}.zip"
+    if dev:
+        subprocess.run([sys.executable, "tests/test_observer_package.py", "--game", game, game_zip], check=True)
 
     brand = Path("launcher/Brand.cs").read_text(encoding="utf-8")
     name = re.search(r'const string Name = "([^"]+)"', brand)[1]

@@ -1,4 +1,4 @@
-"""Check a local spectator archive alone and beside one or more CHM builds."""
+"""Check the observer DLC in a dev download or beside separate CHM builds."""
 from argparse import ArgumentParser
 from pathlib import Path, PurePosixPath
 import xml.etree.ElementTree as ET
@@ -6,12 +6,22 @@ from zipfile import ZipFile
 
 
 def check(archive, mods, game):
-    core = archive.name == "CHMObserver-BNW-Core.zip"
+    bundled = archive.name.startswith("HextechMayhem-")
+    core = bundled or archive.name == "CHMObserver-BNW-Core.zip"
     folder = "GameObserver" if core else "CHMObserver"
     if core:
         assert "expansion2" < folder.lower() < "hextechmayhem"
     with ZipFile(archive) as package:
         files = set(package.namelist())
+        if bundled:
+            assert len(files) == len(package.infolist())
+            assert {name.split("/")[0] for name in files} == {"HextechMayhem", "GameObserver"}
+            dev_id = package.read("HextechMayhem/build-id.txt").strip()
+            assert dev_id.endswith(b"-dev")
+            assert package.read("GameObserver/build-id.txt").strip() == dev_id.removesuffix(b"-dev") + b"-bnw-observer"
+            assert b"ChmObserverSnapshot" in package.read("HextechMayhem/CvGameCore_Expansion2.dll")
+            files = {name for name in files if name.startswith("GameObserver/")}
+            mods = [archive, *mods]
         assert all(name.startswith(f"{folder}/") for name in files)
         assert not any(name.lower().endswith(".sql") for name in files)
         dlls = {n for n in files if n.lower().endswith(".dll")}
@@ -35,7 +45,7 @@ def check(archive, mods, game):
         assert not ui.intersection({"ingame.xml", "ingame.lua", "worldview.xml"})
         assert {"chmobserver.xml", "chmobserver.lua", "chmobservermount.lua",
                 "chmobserverdata.lua", "chmobserverevents.lua", "chmobservermap.lua",
-                "chmobserveraugments.lua", "chmbroadcast.lua"} <= ui
+                "chmobserveraugments.lua", "chmbroadcast.lua", "chmdirector.lua"} <= ui
         root = ET.fromstring(package.read(f"{folder}/UI/GenericWorldAnchor.xml"))
         mount = root.findall("LuaContext[@ID='CHMObserverMount']")
         assert len(mount) == 1 and mount[0].get("FileName") == f"Assets/DLC/{folder}/UI/CHMObserverMount"
@@ -63,14 +73,15 @@ def check(archive, mods, game):
             if core:
                 assert int(manifest.findtext("Priority")) < int(chm.findtext("Priority"))
                 assert chm.findtext("Gameplay/GameCore")
-            assert ui.isdisjoint(PurePosixPath(n).name.lower() for n in package.namelist())
+            assert ui.isdisjoint(PurePosixPath(n).name.lower() for n in package.namelist()
+                                 if n.startswith("HextechMayhem/"))
             assert not any(n.startswith("HextechMayhem/Observer/") for n in package.namelist())
             root = ET.fromstring(package.read("HextechMayhem/UI/InGame.xml"))
             assert root.find("LuaContext[@ID='CHMObserver']") is None
             assert root.find("LuaContext[@ID='CHMDraft']") is not None
             for lang in ("English", "TraditionalChinese"):
                 assert f"HextechMayhem/UI/CHM_{lang}.lua" in package.namelist()
-    print("BNW observer-only package and", len(mods), "independent gameplay packages passed")
+    print(f"Verified {folder} in {archive.name} and compatibility with {len(mods)} CHM build(s)")
 
 
 if __name__ == "__main__":

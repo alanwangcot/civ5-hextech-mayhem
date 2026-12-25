@@ -110,6 +110,9 @@ def make_package(args):
     binary_flavor = suffix if separator and suffix in ("dev", "fixture") else "release"
     if binary_flavor != flavor or version == "stock":
         raise ValueError("The binary Build ID does not match the requested package")
+    observer = runpy.run_path(str(ROOT / "tools/package_observer.py"))
+    if args.with_observer and flavor != "dev":
+        raise ValueError("Only developer downloads can include the optional observer DLC")
     output = ROOT / "dist"
     output.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output) as temp:
@@ -132,7 +135,7 @@ def make_package(args):
         if panel_fonts - game_fonts:
             raise ValueError(f"BNW cannot load panel fonts {sorted(panel_fonts - game_fonts)}")
         skip = ["CHM_UI_Text.xml", "__pycache__"]
-        skip.extend(runpy.run_path(str(ROOT / "tools/package_observer.py"))["UI_FILES"])
+        skip.extend(observer["UI_FILES"])
         shutil.copytree(ui, dest / "UI", ignore=shutil.ignore_patterns(*skip))
         runpy.run_path(str(ROOT / "tools/ui_strings.py"))["write_ui_strings"](dest / "UI")
         runpy.run_path(str(ROOT / "tools/launcher_catalog.py"))["write_package_catalog"](dest, version)
@@ -167,11 +170,20 @@ def make_package(args):
             if item.is_dir() and any(f.is_file() for f in item.iterdir()):
                 ET.SubElement(skin, "Directory").text = item.relative_to(dest).as_posix()
         write_xml(manifest, dest / "CHM.Civ5Pkg")
+        # One signed download, two independent launcher installation targets.
+        packages = [dest]
+        if args.with_observer:
+            sibling = Path(temp) / observer["folder_name"](True)
+            observer["stage"](args.game, sibling, core=True)
+            if (sibling / "build-id.txt").read_text().strip() != version.removesuffix("-dev") + "-bnw-observer":
+                raise ValueError("Rebuild the BNW observer with the same base Build ID as the developer package")
+            packages.append(sibling)
         archive = Path(temp) / f"HextechMayhem-{version}.zip"
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zf:
-            for path in sorted(dest.rglob("*")):
-                if path.is_file():
-                    zf.write(path, path.relative_to(temp))
+            for package in packages:
+                for path in sorted(package.rglob("*")):
+                    if path.is_file():
+                        zf.write(path, path.relative_to(temp))
         final = output / archive.name
         archive.replace(final)
     print(final)
@@ -180,6 +192,7 @@ def make_package(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--game", type=Path, required=True, help="Installed BNW game directory (read-only)")
+    parser.add_argument("--with-observer", action="store_true", help="Include a matching independent GameObserver DLC in the dev ZIP")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--fixture", dest="flavor", action="store_const", const="fixture", help="Package the fixed T0 fixture")
     modes.add_argument("--dev-panel", dest="flavor", action="store_const", const="dev", help="Package the developer panel with normal random drafts")
