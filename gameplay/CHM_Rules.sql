@@ -694,12 +694,10 @@ INSERT INTO CHM_Triggers VALUES (80, 'MinorAllyChanged');
 INSERT INTO CHM_Triggers VALUES (80, 'CityYield');
 
 -- P21  IndustrialImprovements
-INSERT INTO CHM_Augments VALUES (81, 'P21', 'PRISMATIC', 255, NULL, 0, 0, 0, 'IndustrialImprovements');
+INSERT INTO CHM_Augments VALUES (81, 'P21', 'PRISMATIC', 248, NULL, 0, 0, 0, 'IndustrialImprovements');
 INSERT INTO CHM_Values VALUES (81, 'PlotYield', 1, 1, 1);
-INSERT INTO CHM_Values VALUES (81, 'Workers', 1, 1, 1);
 INSERT INTO CHM_Triggers VALUES (81, 'Picked');
 INSERT INTO CHM_Triggers VALUES (81, 'PlotYield');
-INSERT INTO CHM_References VALUES (81, 'UNITCLASS_WORKER');
 INSERT INTO CHM_References VALUES (81, 'IMPROVEMENT_MINE');
 INSERT INTO CHM_References VALUES (81, 'IMPROVEMENT_QUARRY');
 

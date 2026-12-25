@@ -173,6 +173,7 @@ static void automaticPlotYields() {
         pick(p,id,1);
         assert(Remaining(p,id)==0 && !Use(p,id,9,0));
     }
+    assert(p.units.empty() && GC.game.effects.grants.empty()); // P21 only boosts Mines and Quarries.
     assert(p.treasury.gold==10+12+30 && p.culture==0 && Happiness(0)==2);
     // The Farm stops S13's Forest Gold and earns no P21 Production.
     assert(tileBonus(tile,YIELD_GOLD)==2 && tileBonus(tile,YIELD_FOOD)==2 &&

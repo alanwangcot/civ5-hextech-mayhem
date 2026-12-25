@@ -16,7 +16,7 @@
 namespace ChmTerrain
 {
     enum Card { Forage=13, Fields=14, Pastures=16, Roads=24, Poetry=48,
-                Hills=55, Forestry=58, Petra=64, Workers=81, Waterways=89, Salt=91,
+                Hills=55, Forestry=58, Petra=64, IndustrialImprovements=81, Waterways=89, Salt=91,
                 Observatory=557, Riverside=558 };
     using ChmEffects::Owned;
     static int value(const Owned& item,const char* key) { return ChmEffects::Value(item.card,key,item.stage); }
@@ -25,7 +25,7 @@ namespace ChmTerrain
     {
         switch(card) {
         case Forage: case Fields: case Pastures: case Roads: case Poetry:
-        case Hills: case Forestry: case Petra: case Workers: case Waterways: case Salt: return true;
+        case Hills: case Forestry: case Petra: case IndustrialImprovements: case Waterways: case Salt: return true;
         case Observatory: case Riverside: return true;
         default: return false;
         }
@@ -57,14 +57,11 @@ namespace ChmTerrain
             player.GetTrade()->UpdateTradeConnectionValues();
             player.DoUpdateHappiness();
             break;
-        case Poetry: break;
+        case Poetry: case IndustrialImprovements: break;
         case Hills: player.DoUpdateHappiness(); break;
         case Petra: ChmEffects::BanWonder(player,"BUILDING_PETRA"); break;
         case Forestry: item.aux=value(item,"Forests"); break;
         case Salt: item.aux=value(item,"Deposits"); return;
-        case Workers:
-            for(int i=0;i<value(item,"Workers");++i) ChmEffects::QueueClass(player,"UNITCLASS_WORKER");
-            break;
         default: player.GetTreasury()->ChangeGold(value(item,"Gold")); break;
         }
         player.updateYield();
@@ -246,7 +243,7 @@ namespace ChmTerrain
     {
         if(owner==NO_PLAYER || owner>=MAX_MAJOR_CIVS || plot.isCity() || plot.isMountain() || plot.isImpassable()) return 0;
         // Every plot recalculates its yields through here, so only visit the owner's terrain cards.
-        static const int terrainCards[]={Forage,Fields,Pastures,Roads,Poetry,Hills,Forestry,Petra,Workers,Waterways};
+        static const int terrainCards[]={Forage,Fields,Pastures,Roads,Poetry,Hills,Forestry,Petra,IndustrialImprovements,Waterways};
         ChmEffects::State& state=GC.getGame().GetChmEffects();
         int result=0;
         for(size_t i=0;i<sizeof(terrainCards)/sizeof(terrainCards[0]);++i) {
@@ -283,7 +280,7 @@ namespace ChmTerrain
             case Petra:
                 result+=petraBonus(item,plot,feature,yield);
                 break;
-            case Workers:
+            case IndustrialImprovements:
                 if(yield==YIELD_PRODUCTION && (improvement==GC.getInfoTypeForString("IMPROVEMENT_MINE") ||
                    improvement==GC.getInfoTypeForString("IMPROVEMENT_QUARRY")))
                     result+=value(item,"PlotYield");
