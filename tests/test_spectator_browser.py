@@ -35,7 +35,30 @@ def exercise(page, folder, args):
     html.write_bytes(render(args.game, args.db, cache, True))
     page.goto(html.as_uri())
     assert page.locator(".who").count() == 8
+    assert page.locator("html").get_attribute("lang") == "zh-CN"
+    assert page.locator("#status").inner_text() == "示例"
+    assert page.locator("h1").inner_text() == "各文明排名"
+    assert page.locator("#turn").inner_text() == "第 106 回合"
+    assert "英格兰" in page.locator(".board").inner_text()
+    assert "科研" in page.locator("[data-sort=science]").inner_text()
+    page.locator("#status").click()
+    assert "连接游戏" in page.locator("#help").inner_text()
+    assert "Connect a game" not in page.locator("#help").inner_text()
+    page.locator("[data-close]").click()
+    page.locator(".who[data-player='4']").click()
+    assert "伦敦" in page.locator(".cities").inner_text()
+    assert "正在研究" in page.locator("#panel-science").inner_text()
+    assert "万神殿" in page.locator("#panel-faith").inner_text()
+    page.locator("#tech-list summary").click()
+    page.locator("#prev").click()
+    page.locator("#language").click()
+    assert page.locator("#turn").inner_text() == "Turn 105"
+    assert page.locator("#tech-list").evaluate("el => el.open")
+    assert page.locator("h1").inner_text() == "England"
+    assert "London" in page.locator(".cities").inner_text()
+    page.reload()
     assert page.locator("#status").inner_text().lower() == "demo"
+    assert page.locator("#language").inner_text() == "简体中文"
     page.locator("[data-sort=army]").click()
     assert page.locator("th[aria-sort=descending] [data-sort=army]").count()
     page.locator("#journal").select_option("gold")
@@ -51,6 +74,10 @@ def exercise(page, folder, args):
     assert page.locator("#guide").get_attribute("d")
     page.locator("[data-toggle]").first.click()
     assert page.locator("[data-toggle][aria-pressed=false]").count() == 1
+    page.locator("#language").click()
+    assert page.locator("#field").input_value() == "share"
+    assert "军事产能占比" in page.locator(".charts h2").inner_text()
+    assert page.locator("[data-toggle][aria-pressed=false]").count() == 1
     page.locator("[data-showall]").click()
     page.locator("[data-tab=overview]").click()
     page.locator("#status").click()
@@ -65,6 +92,10 @@ def exercise(page, folder, args):
     first, second, third = data["frames"][:3]
     first["initial"] = True
     first["players"][0]["name"] = "黃金 <img src=x onerror=alert(1)>"
+    first["players"][1]["name"] = "Washington"
+    first["players"][2].update(name="Washington", nameKey="TXT_KEY_LEADER_WASHINGTON")
+    first["players"][1]["cities"][0].update(name="London", nameKey="London")
+    first["players"][1]["cities"][1].update(name="Londres", nameKey="TXT_KEY_CITY_NAME_LONDON")
     page.evaluate("""() => {
         window.testData = "";
         window.showOpenFilePicker = async () => [{getFile: async () =>
@@ -75,9 +106,19 @@ def exercise(page, folder, args):
     wait_for("mode==='file' && here.turn===92")
     assert page.locator(".who[data-player='0'] img").count() == 1
     assert "黃金" in page.locator(".who[data-player='0']").inner_text()
+    assert page.locator("#status").inner_text() == "实时跟踪"
+    assert "Washington" in page.locator(".who[data-player='1']").inner_text()
+    assert "华盛顿" in page.locator(".who[data-player='2']").inner_text()
+    page.locator(".who[data-player='1']").click()
+    assert "London" in page.locator(".cities .cityname").nth(0).inner_text()
+    assert "伦敦" in page.locator(".cities .cityname").nth(1).inner_text()
+    page.locator("[data-tab=overview]").click()
     page.evaluate("s=>window.testData+=s", line(second)[100:])
     wait_for("here.turn===93")
     page.locator("#prev").click()
+    assert page.locator("#turn").inner_text() == "第 92 回合"
+    page.locator("#language").click()
+    assert page.locator("#status").inner_text().lower() == "watching"
     page.evaluate("s=>window.testData+=s", line(third))
     wait_for("turns.length===3")
     assert page.locator("#turn").inner_text() == "Turn 92"
@@ -107,6 +148,7 @@ def exercise(page, folder, args):
         assert url.startswith("http://127.0.0.1:")
         page.goto(url)
         wait_for("mode==='server' && here.turn===92")
+        assert page.locator("#status").inner_text() == "本地日志"
         wait_for("Array.from(document.images).every(i=>i.complete)")
         assert page.evaluate("Array.from(document.images).every(i=>i.naturalWidth>0)")
         with log.open("ab") as f:
@@ -134,7 +176,7 @@ def main():
             exercise(browser.new_page(), Path(temp), args)
         finally:
             browser.close()
-    print("Browser overview, details, trends, standalone watch, rewind and loopback tests passed.")
+    print("English and Simplified Chinese browser overview, details, trends, standalone watch, rewind and loopback tests passed.")
 
 
 if __name__ == "__main__":

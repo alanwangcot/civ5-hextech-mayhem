@@ -3,7 +3,7 @@ include("InstanceManager")
 include("IconSupport")
 include("SupportFunctions")
 
-local zh=Locale.GetCurrentLanguage().Type:upper()=="ZH_HANT_HK"
+local zh=string.upper(Locale.GetCurrentLanguage().Type)=="ZH_HANT_HK"
 local function L(en,tc) return zh and tc or en end
 local function text(key) return key and Locale.ConvertTextKey(key) or "" end
 local function number(n)
@@ -11,6 +11,10 @@ local function number(n)
     return (string.format("%.1f",n):gsub("%.0$",""))
 end
 local function sign(n) return (n>0 and "+" or "")..number(n) end
+local function turnLabel(n,short)
+    if zh then return "第 "..n.." 回合" end
+    return (short and "T" or "Turn ")..n
+end
 local function turns(n)
     if n==0 then return L("Ready","已達門檻") end
     if n==1 then return L("1 turn","1 回合") end
@@ -39,10 +43,10 @@ local columns={
     {"[ICON_PRODUCTION]",L("Cities","城市"),L("Production per turn and number of cities","每回合產能與城市數")},
     {"[ICON_GOLD]",L("Gold","金幣"),L("Treasury and net gold per turn","國庫與每回合淨收入")},
     {"[ICON_FAITH]",L("Faith","信仰"),L("Current faith and faith per turn","信仰值與每回合信仰收入")},
-    {"[ICON_STRENGTH]",L("Army","軍力"),L("Military replacement cost and unit count","軍事單位重建產能與數量")},
-    {"[ICON_WAR]",L("Damage","傷害"),L("Damage dealt to major civ units and production value destroyed","對主要文明單位造成的傷害與等值產能")},
+    {"[ICON_STRENGTH]",L("Army","軍力"),L("Military replacement cost and unit count","重建軍事單位所需的產能與單位數量")},
+    {"[ICON_WAR]",L("Damage","傷害"),L("Damage dealt to major civ units and production value destroyed","對主要文明單位造成的傷害與被摧毀單位的產能總值")},
     {"[ICON_GREAT_PEOPLE]",L("People","偉人"),L("Total Great Person points per turn and next birth","每回合偉人點數與下一位偉人誕生時間")},
-    {"[ICON_PRODUCTION]",L("Military","軍產佔比"),L("Share of production spent on military units","軍事單位消耗產能佔比")},
+    {"[ICON_PRODUCTION]",L("Military","軍備佔比"),L("Share of production spent on military units","訓練軍事單位所用的產能佔總產能的比例")},
 }
 local series={
     {"SCIENCEPERTURN",L("Science","科技")},{"TECHSKNOWN",L("Techs","科技數")},
@@ -111,8 +115,8 @@ local function totals(p)
     end
     local share=ratio(p.militaryProduction,p.militaryProduction+p.otherProduction)
     p.values={p.science,production,p.gold,p.faith,army,p.damage,points,share and (100*share) or -1}
-    p.notes={#p.techs..L(" techs"," 項科技"),#p.cities..L(" cities"," 城"),sign(p.gpt)..L(" / turn"," / 回合"),
-        sign(p.fpt)..L(" / turn"," / 回合"),#p.units..L(" units"," 單位"),
+    p.notes={#p.techs..L(" techs"," 項科技"),#p.cities..L(" cities"," 座城市"),sign(p.gpt)..L(" / turn"," / 回合"),
+        sign(p.fpt)..L(" / turn"," / 回合"),#p.units..L(" units"," 個單位"),
         "[ICON_PRODUCTION] "..number(p.destroyed),turns(nextBirth and nextBirth.turns),
         "[ICON_PRODUCTION] "..number(p.militaryProduction)}
     p.nextBirth,p.cityNames,p.share=nextBirth,cityNames,share
@@ -122,7 +126,7 @@ local function value(p,i)
     return number(p.values[i])
 end
 local function since()
-    return L("Since turn ","統計起始回合 ")..snapshot.startTurn
+    return zh and ("自"..turnLabel(snapshot.startTurn).."起統計") or ("Since turn "..snapshot.startTurn)
 end
 
 local function metric(stack,width,height,names,callback)
@@ -252,6 +256,25 @@ local function cities(p)
     end
     return p.notes[2].."    /    "..pop.." [ICON_CITIZEN]    /    "..number(p.values[2]).." [ICON_PRODUCTION] "..L("per turn","每回合")
 end
+-- Purchase reasons in the developer feed are language-independent identifiers.
+-- Use the actual item name from GameInfo for purchases with portraits.
+local reasons={
+    ["Rush production"]="趕工生產",
+    ["Trade payment"]="交易付款",
+    ["Research agreement"]="研究協定",
+    ["Deal fee"]="交易費用",
+    ["City-state buyout"]="收購城邦",
+    ["City-state gift"]="贈予城邦金幣",
+    ["City-state improvement"]="為城邦建造改良設施",
+    ["Barbarian ransom"]="支付蠻族贖金",
+    ["Rush policy or research"]="加速採行政策或研究科技",
+    ["Pantheon"]="創立萬神殿",
+    ["Great Prophet spawn"]="大預言家誕生",
+    ["Tile improvement"]="建造地塊改良設施",
+    ["City-state levy"]="徵召城邦部隊",
+    ["Rush wonder"]="趕造奇觀",
+    ["Patronage"]="贊助偉人",
+}
 local function purchases(p,faith)
     local event=faith and "faith" or "gold"
     local symbol=faith and " [ICON_FAITH]" or " [ICON_GOLD]"
@@ -261,11 +284,13 @@ local function purchases(p,faith)
         local buy=p.purchases[i]
         if buy.event==event then
             local icon=item(buy)
-            local label=buy.label and buy.label~="" and buy.label or L("Payment","支出")
+            local reason=buy.label or ""
+            if zh and reason~="" then reason=reasons[reason] or "支出" end
+            local label=reason~="" and reason or L("Payment","支出")
             if buy.kind=="plot" then label=L("Land purchase","購買地塊")
             elseif buy.kind=="upgrade" then label=L("Upgrade to ","升級為 ")..name(icon)
             elseif icon then label=name(icon) end
-            detail(icon,label,L("Turn ","回合 ")..buy.turn,cityName(p,buy.city),"",nil,
+            detail(icon,label,turnLabel(buy.turn),cityName(p,buy.city),icon and reason or "",nil,
                 number(buy.amount)..symbol,percent(ratio(buy.amount,total)),ratio(buy.amount,total),cityClick(p,buy.city))
             counts=counts+1
         end
@@ -280,7 +305,7 @@ local function faith(p)
     local pantheon=p.pantheon>=0 and GameInfo.Beliefs[p.pantheon]
     local religion=p.religionName~="" and p.religionName or name(p.religion>=0 and GameInfo.Religions[p.religion])
     detail(nil,religion,L("Religion","宗教"),name(pantheon),L("Pantheon","萬神殿"),nil,
-        number(p.prophets).." "..L("Great Prophets","大預言家"),L("Generated","已誕生"))
+        number(p.prophets).." "..L("Great Prophets","位大預言家"),L("Generated","已誕生"))
     for _,id in ipairs(p.beliefs) do
         local belief=GameInfo.Beliefs[id]
         if belief and id~=p.pantheon then
@@ -299,7 +324,7 @@ local function military(p)
         local unit=GameInfo.Units[u.type]
         local strength=number(u.strength).." [ICON_STRENGTH]"
         if u.ranged>0 then strength=strength.."    "..number(u.ranged).." [ICON_RANGE_STRENGTH]" end
-        detail(unit,name(unit),number(u.hp).." / "..number(u.maxHp).." HP",strength,
+        detail(unit,name(unit),number(u.hp).." / "..number(u.maxHp)..L(" HP"," 生命值"),strength,
             L("Effective strength","有效戰力"),ratio(u.hp,u.maxHp),number(u.value).." [ICON_PRODUCTION]",
             L("Replacement cost","重建成本"),ratio(u.value,p.units[1].value),function() focus(p.id,u.id,true) end)
     end
@@ -307,13 +332,13 @@ local function military(p)
         L("Strength reflects wounds before target modifiers","戰力已計入損傷，未計目標加成")
 end
 local function damage(p)
-    detail(nil,L("Major civilizations","主要文明"),since(),number(p.damage).." HP",
-        L("Damage to units","單位傷害"),nil,number(p.equivalent).." [ICON_PRODUCTION]",
+    detail(nil,L("Major civilizations","主要文明"),since(),number(p.damage)..L(" HP"," 點傷害"),
+        L("Damage to units","對單位造成的傷害"),nil,number(p.equivalent).." [ICON_PRODUCTION]",
         L("Production equivalent","等值產能"))
-    detail(nil,L("Units destroyed","殲滅單位"),number(p.kills),L("Damage value","等值產能"),
-        L("Unit cost × HP lost / max HP","單位產能 × 損失生命 / 最大生命"),nil,number(p.destroyed).." [ICON_PRODUCTION]",
-        L("Cost of units killed","殲滅單位總產能"))
-    return number(p.damage).." [ICON_WAR]    /    "..number(p.kills)..L(" kills"," 擊殺")
+    detail(nil,L("Units destroyed","摧毀的單位數"),number(p.kills),L("Damage value","等值產能"),
+        L("Unit cost × HP lost / max HP","單位成本 × 損失生命值 ÷ 最大生命值"),nil,number(p.destroyed).." [ICON_PRODUCTION]",
+        L("Cost of units killed","被摧毀單位的產能總值"))
+    return number(p.damage).." [ICON_WAR]    /    "..number(p.kills)..L(" kills"," 個單位被摧毀")
 end
 local function people(p)
     table.sort(p.greatPeople,function(a,b)
@@ -398,7 +423,7 @@ local function charts()
         local row=legend:GetInstance()
         row.Swatch:SetColorVal(color[1],color[2],color[3],1)
         TruncateString(row.Civ,194,civ(p))
-        row.Score:SetText(latest and (number(samples[latest]).."   /   T"..latest) or "-")
+        row.Score:SetText(latest and (number(samples[latest]).."   /   "..turnLabel(latest,true)) or "-")
         row.Row:SetToolTipString(p.name)
         row.Row:RegisterCallback(Mouse.eLClick,function() inspect(p.id) end)
     end
@@ -406,8 +431,8 @@ local function charts()
     Controls.GraphTitle:SetText(entry and text(entry.Description) or series[graph][2])
     Controls.Hint:SetText(L("Recorded at turn end. Select a civilization in the legend for details.",
         "顯示回合結束時的紀錄。選擇圖例中的文明查看詳情。"))
-    Controls.Begin:SetText(first and ("T"..first) or "")
-    Controls.End:SetText(last and ("T"..last) or "")
+    Controls.Begin:SetText(first and turnLabel(first,true) or "")
+    Controls.End:SetText(last and turnLabel(last,true) or "")
     Controls.NoData:SetHide(first~=nil and last>first)
     if hi==lo then hi=lo+1 end
     Controls.High:SetText(number(hi))
@@ -458,7 +483,7 @@ draw=function(reset)
     elseif mode=="graph" then heading=L("History","歷史圖表");scroller=Controls.LegendScroll end
     local scrollValue=not reset and scroller:GetScrollValue() or 0
     TruncateString(Controls.Heading,350,heading)
-    Controls.Turn:SetText(L("Turn ","回合 ")..data.turn)
+    Controls.Turn:SetText(turnLabel(data.turn))
     Controls.Prev:SetHide(mode~="player")
     Controls.Next:SetHide(mode~="player")
     Controls.Standings:SetHide(mode~="board")

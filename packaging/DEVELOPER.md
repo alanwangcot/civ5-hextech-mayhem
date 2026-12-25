@@ -14,9 +14,11 @@
 
 开发包会记录所有主要文明的即时开销、战斗事件和每回合结束时的数据。即使自己在玩，外部页面也能读到其他玩家的未公开信息。使用前请与同桌玩家约定，妥善保管日志。记录只保存在本机，普通包不记录。
 
-在 Chrome 或 Edge 打开导出的 CHM Observer HTML，点击「Open log」，选择文档目录下的 `My Games\Sid Meier's Civilization 5\Logs\CHMSpectator.jsonl`。看到「Watching」即会自动更新。「Demo」是示例。也可在安装 Python 3.10 及以上版本和 Pillow 后，双击开发包里的 `Observer\Open Observer.cmd` 自动追踪本地日志。详见 `Observer\README.md`。
+外部观战面板默认使用简体中文，点击右上角的「English」可切换为英文。切换语言会保留所选回合、文明和日志连接。
 
-游戏内面板只对大厅中的观战席显示。点击海克斯入口旁的「觀戰面板」查看各文明，选择城市或单位可定位地图。观战席使用游戏本身的全图视野。读档后，游戏内累计开销、伤害和产能占比会重新统计。
+在 Chrome 或 Edge 打开导出的 CHM Observer HTML，点击「打开日志」，选择文档目录下的 `My Games\Sid Meier's Civilization 5\Logs\CHMSpectator.jsonl`。看到「实时跟踪」即会自动更新。「示例」使用模拟数据。也可在安装 Python 3.10 及以上版本和 Pillow 后，双击开发包里的 `Observer\Open Observer.cmd` 自动追踪本地日志。详见 `Observer\README.md`。
+
+游戏内面板只对大厅中的观战席显示。游戏设为繁体中文时，观战面板自动使用繁体中文，其他语言下界面使用英文。点击海克斯入口旁的「觀戰面板」查看各文明，选择城市或单位可定位地图。观战席使用游戏本身的全图视野。读档后，游戏内累计开销、伤害和产能占比会重新统计。
 
 ## 奇观落成预览
 

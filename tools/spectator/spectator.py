@@ -1,22 +1,18 @@
 """Build an offline HTML observer or follow one local CHM development game's log."""
 from argparse import ArgumentParser
 from base64 import b64encode
-from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import json
 import os
 import re
-import sqlite3
 import webbrowser
 
+from catalog import catalogs
 from example import example
 from icons import Icons
 
 HERE = Path(__file__).resolve().parent
-TABLES = {"civ": "Civilizations", "unit": "Units", "tech": "Technologies",
-          "building": "Buildings", "project": "Projects", "process": "Processes",
-          "specialist": "Specialists", "religion": "Religions", "pantheon": "Beliefs"}
 
 
 def civ_home():
@@ -50,45 +46,26 @@ def install():
     return None
 
 
-def catalog(db):
-    lookup = {}
-    translation = db.with_name("Localization-Merged.db")
-    if translation.is_file():
-        with closing(sqlite3.connect(translation.as_uri()+"?mode=ro", uri=True)) as loc:
-            lookup.update(loc.execute("SELECT Tag, Text FROM Language_en_US"))
-    data = {}
-    with closing(sqlite3.connect(db.as_uri()+"?mode=ro", uri=True)) as conn:
-        for kind, table in TABLES.items():
-            field = "ShortDescription" if kind in ("civ", "pantheon") else "Description"
-            data[kind] = {}
-            for number, code, tag in conn.execute(f"SELECT ID,Type,{field} FROM {table}"):
-                name = lookup.get(tag) or code.split("_", 1)[-1].replace("_", " ").title()
-                data[kind][str(number)] = re.sub(r"\[.*?]", "", name).strip()
-        data["eras"] = {str(i): lookup.get(t) or era.split("_")[-1].title() for i, t, era in conn.execute(
-            "SELECT t.ID,e.Description,e.Type FROM Technologies t JOIN Eras e ON t.Era=e.Type")}
-    return data
-
-
 def render(game, db, cache, embed):
-    data = catalog(db)
+    data = catalogs(db.resolve(), game)
     demo = example(db)
     bundle = {}
     if embed:
         atlas = Icons(game, db, cache)
-        keys = {**data, "backdrop": ["notredame"], "yield": (
+        keys = {**data["en"], "backdrop": ["notredame"], "yield": (
             "science gold faith food production culture city strength ranged damage population greatperson happiness"
         ).split()}
         for kind, ids in keys.items():
-            if kind == "eras":
+            if kind in ("eras", "cities", "leaders"):
                 continue
             for key in ids:
                 png = atlas.get(kind, key)
                 if png:
                     bundle[kind+"/"+key] = "data:image/png;base64," + b64encode(png).decode("ascii")
     doc = (HERE / "index.html").read_text(encoding="utf8")
-    js = (HERE / "app.js").read_text(encoding="utf8")
+    js = "\n".join((HERE / file).read_text(encoding="utf8") for file in ("language.js", "app.js"))
     css = (HERE / "style.css").read_text(encoding="utf8")
-    data = json.dumps({"names": data, "demo": demo, "art": bundle},
+    data = json.dumps({"catalogs": data, "demo": demo, "art": bundle},
                       ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     return doc.replace("/*STYLE*/", css).replace("/*DATA*/", data).replace("/*APP*/", js).encode("utf8")
 

@@ -180,6 +180,9 @@ namespace {
         out.begin();
         out.number("id", city.GetID());
         out.text("name", city.getName().c_str());
+        // A default city name has a localization key. A renamed city has
+        // literal text, even if the player chose another city's name.
+        if (!out.live()) out.text("nameKey", city.getNameKey());
         out.flag("capital", city.isCapital());
         out.number("population", city.getPopulation());
         out.number("food", city.getYieldRateTimes100(YIELD_FOOD, false) / 100.0);
@@ -264,6 +267,7 @@ namespace {
         out.begin();
         out.number("id", player.GetID());
         out.text("name", nickname && *nickname ? nickname : player.getName());
+        if (!out.live() && (!nickname || !*nickname)) out.text("nameKey", player.getNameKey());
         out.number("civ", player.getCivilizationType());
         out.flag("alive", player.isAlive());
         out.list("techs");

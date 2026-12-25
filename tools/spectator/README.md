@@ -1,5 +1,9 @@
 # CHM Observer
 
+外部面板默认使用简体中文。点击右上角的 **English** 或 **简体中文** 即可切换语言，已打开的日志和所选回合会保留。点击 **打开日志**，选择开发版生成的 `CHMSpectator.jsonl`。使用 Chrome 或 Edge 时，看到 **实时跟踪** 即表示会自动更新。游戏内的 **觀戰面板** 只对观战席开放，游戏设为繁体中文时会自动显示繁体中文。
+
+The dashboard starts in Simplified Chinese. Select **English** at the top right to switch languages while following the same log and turn. The in-game panel automatically uses Traditional Chinese when Civ V is set to Traditional Chinese.
+
 The development DLL records **all major civilizations** on this PC, including when the local seat is a player. This includes information normally hidden by fog or diplomacy. Agree on its use with the group before play. Keep the log private. Nothing is sent to a remote service.
 
 Only the recording machine needs the developer build. Use the same CHM gameplay revision and DLC across seats. The observer tools add no network messages, simulation commands or saved fields. Keep EUI in its own DLC folder.

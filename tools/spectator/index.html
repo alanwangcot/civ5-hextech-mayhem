@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'">
-<title>CHM Observer · Civilization V</title>
+<title data-i18n>CHM Observer · Civilization V</title>
 <link rel="icon" href="data:,">
 <style>/*STYLE*/</style>
 </head>
@@ -23,15 +23,16 @@
  <symbol id="ico-end" viewBox="0 0 24 24"><path d="m6 6 6 6-6 6m11-12v12"/></symbol>
 </defs></svg>
 <header><div class="wrap head">
- <div class="brand"><svg aria-hidden="true"><use href="#ico-crest"/></svg><span>CHM <b>Observer</b></span></div>
+ <div class="brand"><svg aria-hidden="true"><use href="#ico-crest"/></svg><span>CHM <b data-i18n>Observer</b></span></div>
  <nav aria-label="View">
-  <button data-tab="overview"><svg><use href="#ico-table"/></svg>Overview</button>
-  <button data-tab="empire"><svg><use href="#ico-empire"/></svg>Empire</button>
-  <button data-tab="trends"><svg><use href="#ico-trends"/></svg>Trends</button>
+  <button data-tab="overview"><svg><use href="#ico-table"/></svg><span data-i18n>Overview</span></button>
+  <button data-tab="empire"><svg><use href="#ico-empire"/></svg><span data-i18n>Empire</span></button>
+  <button data-tab="trends"><svg><use href="#ico-trends"/></svg><span data-i18n>Trends</span></button>
  </nav>
  <div class="sources">
+ <button id="language" type="button"></button>
  <button id="status" data-help></button>
- <button data-open class="action"><svg><use href="#ico-folder"/></svg>Open log</button>
+ <button data-open class="action"><svg><use href="#ico-folder"/></svg><span data-i18n>Open log</span></button>
  <button data-help class="iconbtn" aria-label="About the data and controls"><svg><use href="#ico-info"/></svg></button>
  </div>
 </div></header>
@@ -40,27 +41,40 @@
  <div id="identity"></div>
  <section class="time" aria-label="Turn selection">
  <div class="timebar"><button id="prev" class="iconbtn" aria-label="Previous turn"><svg><use href="#ico-prev"/></svg></button><b id="turn"></b><button id="next" class="iconbtn" aria-label="Next turn"><svg><use href="#ico-next"/></svg></button>
- <button id="latest" title="Follow the newest turn"><svg><use href="#ico-end"/></svg>Latest</button></div>
+ <button id="latest" title="Follow the newest turn"><svg><use href="#ico-end"/></svg><span data-i18n>Latest</span></button></div>
  <div class="timeline"><small id="start"></small><input type="range" aria-label="Game turn" id="slider" min="0" value="0"><small id="finish"></small></div>
  </section>
 </div></section>
 <main class="wrap" id="main"></main>
-<footer class="wrap"><span id="foot"></span><button data-help>Data &amp; controls <svg><use href="#ico-info"/></svg></button></footer>
+<footer class="wrap"><span id="foot"></span><button data-help><span data-i18n>Data &amp; controls</span> <svg><use href="#ico-info"/></svg></button></footer>
 <input type="file" id="upload" hidden accept=".jsonl,.txt,.log">
 <dialog id="help">
  <button class="iconbtn close" aria-label="Close" data-close><svg><use href="#ico-close"/></svg></button>
- <div class="kicker">CHM Observer</div><h2>Data &amp; controls</h2>
+ <div class="kicker" data-i18n>CHM Observer</div><h2 data-i18n>Data &amp; controls</h2>
  <p id="sourceText"></p>
- <div class="row"><button class="action" data-open>Open log</button><button data-example>View example match</button><button id="resume" hidden>Return to local log</button></div>
+ <div class="row"><button class="action" data-open><span data-i18n>Open log</span></button><button data-example data-i18n>View example match</button><button id="resume" data-i18n hidden>Return to local log</button></div>
+ <div class="guide" lang="zh-CN">
+ <h3>连接游戏</h3>
+ <p>用文明海斗开发版新建或载入对局。点击“打开日志”，在“文档 › My Games › Sid Meier’s Civilization 5 › Logs”中选择 <strong>CHMSpectator.jsonl</strong>。Chrome 和 Edge 支持持续跟踪文件，普通文件上传只能查看选取时的数据。</p>
+ <p>即使你正在参战，本地面板也会显示所有主要文明的资料。请与同局玩家约定使用方式，并妥善保管日志。游戏内的观战面板仅对观战席开放。</p>
+ <h3>查看对局</h3>
+ <p>点击列标题可排序，点击文明可查看详情。用 ← 和 → 回看其他回合，点击<strong>最新回合</strong>恢复自动跟踪。载入游戏和每回合结束时会记录完整数据，购买与战斗记录会在回合中更新。</p>
+ <h3>数据说明</h3>
+ <p>军事产能占比按投入军事单位的产能占全部实际投入产能的比例计算。溢出产能在使用时计入，购买和免费获得的单位不计入。军队价值按当前生产成本计算。战斗力已考虑受伤影响，未计入针对特定目标的加成。</p>
+ <p>战斗统计只计算对敌方主要文明单位造成的伤害。每次伤害按损失生命值占最大生命值的比例折算产能。歼敌产能按被消灭单位的完整生产成本计算。单位治疗后再次受伤，累计折算产能可能高于歼敌产能。支出只统计日志中记录的交易，不含每回合维护费。</p>
+ <p>伟人诞生时间按当前伟人点数增长速度估算。人口增长与生产完成时间假设产出不变。累计数据只覆盖已记录的回合。示例对局使用虚构玩家和模拟数据。</p>
+ </div>
+ <div class="guide" lang="en" hidden>
  <h3>Connect a game</h3>
  <p>Start or load a game with the CHM developer build. Open <strong>CHMSpectator.jsonl</strong> in Documents › My Games › Sid Meier’s Civilization 5 › Logs. Choose the file in Chrome or Edge to keep following it. A standard file upload gives a single snapshot.</p>
  <p>The local dashboard shows all major civilizations, including while you play. It reads only the selected log. Keep it private during play. The in-game panel requires an observer seat.</p>
  <h3>Explore the match</h3>
- <p>Select a column to sort or a player to inspect their empire. Use ← and → to review turns. <strong>Latest</strong> resumes following. The log captures a snapshot at load and at each completed turn. Purchases and combat can arrive between snapshots.</p>
+ <p>Select a column to sort or a player to inspect their empire. Use ← and → to review turns. <strong/><span data-i18n>Latest</span></strong> resumes following. The log captures a snapshot at load and at each completed turn. Purchases and combat can arrive between snapshots.</p>
  <h3>Reading the numbers</h3>
  <p>Production share counts work applied to military units versus all other orders, counting overflow when used. It excludes bought and free units. Army value uses current production costs. Strength is a health-adjusted baseline without a specific opponent.</p>
  <p>Combat includes damage to major civilizations’ units. Equivalent production weights each hit by the fraction of maximum HP lost. Destroyed value counts the full cost of units killed. Damage can exceed destroyed value when troops heal. Spending covers logged transactions. It does not include recurring upkeep.</p>
  <p>Great Person forecasts use current specialist rates. City growth and production times assume unchanged yields. Totals cover recorded turns only. The example uses fictional players and illustrative numbers.</p>
+ </div>
 </dialog>
 <script type="application/json" id="boot">/*DATA*/</script>
 <script>/*APP*/</script>
