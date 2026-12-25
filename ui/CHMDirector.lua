@@ -15,7 +15,7 @@ function CHMDirector:reset(automatic,keepFront)
     if not keepFront then self.front,self.tour=nil,nil end
     self.cities,self.units,self.shown,self.aired={},{},{},{}
     self.unbuilt={}
-    self.opening,self.holding,self.highlightUntil=false,false,0
+    self.opening,self.holding,self.highlightUntil,self.frontUntil=false,false,0,0
     self.borders,self.sites,self.discoveries={},{},{}
     if automatic then
         self:seedDiscoveries()
@@ -137,13 +137,13 @@ local function cities(self,player,history,offer)
         -- city and a city already damaged on load are not a fresh siege.
         if prev and (owner~=prev.owner or damage>prev.damage) then
             state.reason=owner~=prev.owner and "capture" or "siege"
-            state.expires,state.pending,state.fromFront=self.now+4,true,prev.contact
+            state.expires,state.pending=self.now+4,true
         elseif prev and prev.reason and damage>=prev.damage
             and (prev.expires>self.now or (prev.contact and prev.pending)) then
             -- Simultaneous attacks can wait longer than a single shot.
             -- Keep an unseen attack urgent only while the siege is live.
             state.reason,state.expires=prev.reason,prev.expires
-            state.pending,state.fromFront=prev.pending,prev.fromFront
+            state.pending=prev.pending
         end
         if state.reason then
             local severity=damage/city:GetMaxHitPoints()
@@ -429,26 +429,33 @@ end
 -- Cover every live front once before repeating. Store locations only,
 -- never queues of units or cities that may be gone by the next cut.
 local function chooseFront(self,shots,last)
-    local current,fresh,other
+    local current,activeCity,fresh,other
     for _,shot in ipairs(shots) do
         if last and last.combat and covers(last,shot) then
             current=true
+            if shot.recent then activeCity=true end
         else
             if not other or stronger(shot,other) then other=shot end
             local shown=self.aired[shot.city and "c"..shot.index or shot.index]
-            -- A city changing hands merits another shot even if its
-            -- previous owner was already shown in the current rotation.
-            if not shown or (shot.urgent and shot.reason=="capture") then
+            -- A new attack merits coverage even on a previously shown front.
+            if not shown or shot.urgent then
                 if not fresh or stronger(shot,fresh) then fresh=shot end
             end
         end
     end
     local nextShot=fresh or other
     -- A new hit or capture can shorten a shot, never to less than 3s.
-    if current and (not nextShot or self.now-self.cut<(nextShot.urgent and 3 or 6)) then
+    if current and (not nextShot or (activeCity and not nextShot.urgent)
+        or self.now-self.cut<(nextShot.urgent and 3 or 6)) then
         return
     end
     return nextShot,not fresh
+end
+
+-- Observe the final owner and damage on the next HUD tick. Do not use
+-- city handles from an engine event while ownership may still be changing.
+function CHMDirector:cityChanged()
+    self.sample=0
 end
 
 function CHMDirector:update(delta,turnAge)
@@ -498,31 +505,44 @@ function CHMDirector:update(delta,turnAge)
         if city then cityHistory[index].contact=true end
         if not events[index] then shots[#shots+1]=candidate(plot,reason,owner,tier,score,city) end
     end)
+    local cityAction=false
     for index,event in pairs(events) do
         local state=cityHistory[index]
-        if last and last.city and last.index==index then state.pending=false end
-        event.urgent=state.pending
-        if event.urgent then event.score=event.score+10 end
-        if state.contact or (state.fromFront and state.expires>self.now) then
+        if state.contact or state.expires>self.now then
+            if last and last.city and last.index==index then state.pending=false end
+            event.urgent=state.pending
+            event.recent=state.expires>self.now
+            if event.urgent then event.score=event.score+10 end
             shots[#shots+1]=event
-            events[index]=nil
-        elseif state.expires<=self.now then
-            events[index]=nil
+            cityAction=true
         end
     end
+
     local protected=opening and #shots>0
     if protected then
         -- Enter combat immediately, including on the current city tile.
         if not self.holding and not (last and last.combat) then last=nil end
-        self.holding,self.highlightUntil=true,0
+        self.holding=true
     elseif self.holding then
         -- Leave the camera on the last real front through brief gaps in
         -- visibility. Keep sampling and queuing until the opening ends.
         return
-    elseif self.now<self.highlightUntil then
-        self.sample=math.min(self.sample,self.highlightUntil)
-        return
-    else
+    end
+
+    -- Hits and captures can interrupt a running highlight. After a cutaway
+    -- count six seconds from the actual return, even if the front changes.
+    if self.highlightUntil>0 then
+        if not protected and not cityAction and self.now<self.highlightUntil then
+            self.sample=math.min(self.sample,self.highlightUntil)
+            return
+        end
+        self.highlightUntil=0
+        if #shots>0 then self.frontUntil=self.now+6 end
+    end
+    if #shots==0 then self.frontUntil=0 end
+    if self.now<self.frontUntil then
+        self.sample=math.min(self.sample,self.frontUntil)
+    elseif not protected and not cityAction then
         local target,reason,owner,item=nextHighlight(self,roster)
         if target then
             self.highlightUntil=self.now+3
@@ -532,9 +552,6 @@ function CHMDirector:update(delta,turnAge)
     end
     for key,expires in pairs(self.shown) do
         if expires<=self.now then self.shown[key]=nil end
-    end
-    if not protected then
-        for _,event in pairs(events) do shots[#shots+1]=event end
     end
     if #shots>0 then
         local restart

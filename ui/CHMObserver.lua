@@ -1026,8 +1026,13 @@ Events.NewGameTurn.Add(function()
 end)
 -- Coalesce engine notifications until the city transfer or founding is complete.
 local cityClock=0
+local function checkCombat()
+    if casting and auto then director:cityChanged() end
+end
+Events.SerialEventCitySetDamage.Add(checkCombat)
 local function cityChanged()
     if casting then cityClock,clock=1,3 end
+    checkCombat()
 end
 Events.SerialEventCityCreated.Add(cityChanged)
 Events.SerialEventCityCaptured.Add(cityChanged)

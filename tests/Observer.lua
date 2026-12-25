@@ -81,7 +81,7 @@ local function event()
     function t.Add(fn) t.fire=fn end
     return t
 end
-Events={KeyUpEvent=event(),SerialEventCityCreated=event(),SerialEventCityCaptured=event(),SerialEventCityDestroyed=event(),
+Events={KeyUpEvent=event(),SerialEventCitySetDamage=event(),SerialEventCityCreated=event(),SerialEventCityCaptured=event(),SerialEventCityDestroyed=event(),
         GameplaySetActivePlayer=event(),NewGameTurn=event(),LoadScreenClose=event(),EndTurnTimerUpdate=event(),
         AfterModsActivate=event(),AfterModsDeactivate=event()}
 local translated={Mining="採礦業",Ancient="遠古時代",Archer="弓箭手",Library="圖書館",Maya="馬雅",
@@ -764,7 +764,15 @@ do
     C.Camera.click()
     ContextPtr.tick(1)
     assert(age>=12 and age<12.25)
+    local invalidate,notices=CHMDirector.cityChanged,0
+    CHMDirector.cityChanged=function(self) notices=notices+1;invalidate(self) end
+    Events.SerialEventCitySetDamage.fire()
+    Events.SerialEventCityCaptured.fire()
+    assert(notices==2)
     C.Camera.click()
+    Events.SerialEventCitySetDamage.fire()
+    assert(notices==2)
+    CHMDirector.cityChanged=invalidate
     ContextPtr.tick(4)
     C.Camera.click()
     ContextPtr.tick(.25)

@@ -302,11 +302,15 @@ do
     assert(not shot:update(1))
     built[3],built[5]=1,1
     capital.wonders[13],newcomer.wonders[15]=a:GetID(),b:GetID()
-    local first,why=shot:update(1)
+    assert(not shot:update(4.75))
+    local first,why=shot:update(.25)
     assert(why=="wonder")
     assert(not shot:update(2.9))
     local second
     second,why=shot:update(.1)
+    assert(why=="battle")
+    assert(not shot:update(5.75))
+    second,why=shot:update(.25)
     assert(why=="wonder" and second~=first)
     assert(not shot:update(2.9))
     p,r=shot:update(.1)
@@ -384,13 +388,15 @@ do
     scan()
     reef.revealed[7]=true
     scan()
-    t,kind,viewer,target=shot:update(1)
+    t,kind,viewer,target=shot:update(6)
     assert(t==reef2 and kind=="natural" and viewer==0 and target==10)
     assert(#shot.discoveries==0)
     reef.revealed[5],reef2.revealed[5]=true,true
     scan()
     assert(not shot:update(2.75))
-    t,kind,viewer,target=shot:update(.25)
+    t,kind=shot:update(.25)
+    assert(kind=="battle")
+    t,kind,viewer,target=shot:update(6)
     assert(t==reef and kind=="natural" and viewer==1 and target==10)
     enemy=false;other.known[5]=2;scan()
     enemy=true;scan()
@@ -431,10 +437,16 @@ do
     t,kind=shot:update(.25,15)
     assert(t==border and kind=="border")
     assert(not shot:update(2.75,17.75))
-    t,kind,viewer,target=shot:update(.25,18)
+    t,kind=shot:update(.25,18)
+    assert(t==left.tile and kind=="battle")
+    assert(not shot:update(5.75,23.75))
+    t,kind,viewer,target=shot:update(.25,24)
     assert(t==builder.tile and kind=="wonder" and target==12)
-    assert(not shot:update(2.75,20.75))
-    t,kind=shot:update(.25,21)
+    assert(not shot:update(2.75,26.75))
+    t,kind=shot:update(.25,27)
+    assert(t==left.tile and kind=="battle")
+    assert(not shot:update(5.75,32.75))
+    t,kind=shot:update(.25,33)
     assert(t==reef and kind=="natural")
     assert(#shot.discoveries==0)
     -- Turn rollover interrupts a highlight even if the next sample is far off.
@@ -505,6 +517,60 @@ do
     shot:reset(false,true)
     assert(not shot.holding and #shot.discoveries==0 and shot.front.x==home.tile:GetX())
     Map.GetNumPlots=function() return 0 end
+end
+
+-- A fresh attack blocks the first cutaway, and interrupts an active
+-- one on the next HUD tick. Further damage keeps the camera there even
+-- after the normal six-second interval. A capture wins simultaneous hits.
+do
+    a.cities,b.cities,a.units,b.units={},{},{},{}
+    local home=city(a,10,6,50)
+    local port=city(a,25,6)
+    local builder=city(b,65,30)
+    home.tile.visible[5]=true
+    unit(b,3,12,6,7)
+    local shot=CHMDirector.new()
+    built[2],built[3],built[5]=nil,nil,nil
+    shot:reset(true)
+    assert(shot:update(0,14)==home.tile)
+    home.damage=75
+    built[2],builder.wonders[12]=1,b:GetID()
+    assert(not shot:update(1,15))
+    assert(#shot.discoveries==1)
+    assert(not shot:update(3,18))
+    local t,kind,viewer,target=shot:update(1,19)
+    assert(kind=="wonder" and target==12)
+    built[3],builder.wonders[13]=1,b:GetID()
+    home.damage=90
+    shot:cityChanged()
+    t,kind=shot:update(.25,19.25)
+    assert(t==home.tile and kind=="siege" and #shot.discoveries==1)
+    assert(not shot:update(4.75,24))
+    home.damage=140
+    assert(not shot:update(1,25))
+    assert(not shot:update(.25,25.25))
+    t,kind,viewer,target=shot:update(3.75,29)
+    assert(kind=="wonder" and target==13)
+    built[5],builder.wonders[15]=1,b:GetID()
+    a.cities[2],b.cities[2]=nil,port
+    home.damage=160
+    shot:cityChanged()
+    t,kind,viewer=shot:update(.25,29.25)
+    assert(t==port.tile and kind=="capture" and viewer==1)
+    assert(#shot.discoveries==1)
+    t,kind=shot:update(3,32.25)
+    assert(t==home.tile and kind=="siege")
+    assert(not shot:update(2.75,35))
+    t,kind,viewer,target=shot:update(.25,35.25)
+    assert(t==builder.tile and kind=="wonder" and target==15)
+    assert(#shot.discoveries==0)
+    -- No fighting: a queue can run normally without six seconds of empty map.
+    b.units={}
+    shot:reset()
+    shot.discoveries={{kind="wonder",item=12},{kind="wonder",item=13}}
+    assert(shot:update(0,36)==builder.tile)
+    t,kind,viewer,target=shot:update(3,39)
+    assert(kind=="wonder" and target==13)
 end
 
 -- A siege outlasts the opening and the four-second damage event. Even
