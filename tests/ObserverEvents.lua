@@ -98,6 +98,12 @@ callbacks.kill(1,12,1,4,5,true,0)
 assert(not snapshot().combat)
 Game.ChmObserverSnapshot=nil
 assert(snapshot().players[1].kills==0)
+Game.ChmObserverLedger=fixed(nil)
+callbacks.kill(1,12,1,4,5,true,0)
+callbacks.upgrade(0,10,11,false)
+assert(not snapshot().combat and not snapshot().upgrades)
+Game.ChmObserverLedger=nil
+assert(snapshot().players[1].kills==0 and snapshot().players[1].upgrades==0)
 seat=0
 callbacks.upgrade(0,10,11,false)
 seat=3
@@ -143,6 +149,10 @@ Game.GetActivePlayer=function() return seat end
 Game.ChmObserverSnapshot=fixed(nil)
 dofile("ui/CHMObserverEvents.lua") -- hook() rejects duplicate subscriptions
 Game.ChmObserverSnapshot=nil
+Game.ChmObserverLedger=fixed(nil)
+dofile("ui/CHMObserverEvents.lua") -- the standalone ledger also owns all history
+assert(not snapshot().combat)
+Game.ChmObserverLedger=nil
 GameEvents=nil
 dofile("ui/CHMObserverEvents.lua")
 local missing=snapshot()

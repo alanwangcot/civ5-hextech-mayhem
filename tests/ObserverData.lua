@@ -145,6 +145,58 @@ assert(gp.type==2 and gp.points==40.1 and gp.rate==6.5 and gp.turns==4 and b.gre
 assert(#a.units==1 and a.units[1].value==30 and a.units[1].hp==50)
 assert(math.abs(a.units[1].ranged-7.68)<0.00001 and b.units[1].ranged==8)
 
+-- The DLL returns cumulative history in arbitrary seat order. Apply only its
+-- ledger to the correct live player, including fractional gold before rates.
+local ledgerA={id=0,gold=103.27,prophets=0,capitalX=7,goldSpent=90,faithSpent=0,upgrades=1,upgradeGold=90,
+    militaryProduction=71.5,otherProduction=159,damage=119,received=7,destroyed=30,losses=0,kills=1,lost=0,
+    deficitLost=0,deficitLosses=0,opponents={{id=1,damage=119,kills=1,destroyed=30}},
+    purchases={{kind="upgrade",item=0,amount=90}},name="ignore",science=0,cities={}}
+local ledgerB={id=1,gold=0.57,prophets=2,capitalX=40,goldSpent=0,faithSpent=60,upgrades=0,upgradeGold=0,
+    militaryProduction=0,otherProduction=0,damage=7,received=119,destroyed=0,losses=110,kills=0,lost=2,
+    deficitLost=1,deficitLosses=80,opponents={{id=0,received=119,lost=1,losses=30}},purchases={}}
+local ledger={turn=turn,startTurn=33,ledger=true,players={ledgerB,ledgerA}}
+local reads=0
+Game.ChmObserverLedger=function() reads=reads+1;return ledger end
+observer=false
+assert(not data.available() and not data.snapshot() and reads==0)
+observer=true
+local merged=assert(data.snapshot())
+assert(reads==1 and merged.turn==turn and merged.startTurn==33 and merged.ledger)
+assert(not merged.limited and not merged.currentProduction and #merged.players==2)
+local m,n=merged.players[1],merged.players[2]
+assert(m.id==0 and n.id==1 and m.capitalX==7 and n.capitalX==40)
+assert(m.name=="Nick" and m.science==79.35 and #m.cities==1 and #m.units==1)
+assert(n.gold==0.57 and n.science==81.62 and m.gold==103.27)
+assert(m.prophets==0 and n.prophets==2 and m.upgrades==1 and m.upgradeGold==90 and m.purchases[1].amount==90)
+assert(m.militaryProduction==71.5 and m.otherProduction==159 and n.militaryProduction==0)
+assert(m.damage==119 and m.destroyed==30 and m.opponents[1].id==1)
+assert(n.deficitLost==1 and n.deficitLosses==80 and n.lost==2 and n.losses==110 and n.opponents[1].losses==30)
+Game.ChmObserverSnapshot=value({native=true})
+assert(data.snapshot().native and reads==1)
+Game.ChmObserverSnapshot=value(nil)
+assert(not data.snapshot() and reads==1)
+Game.ChmObserverSnapshot=nil
+ledger.turn=turn-1
+assert(not data.snapshot())
+ledger.turn=turn
+ledger.players={ledgerA}
+assert(not data.snapshot())
+ledger.players={ledgerA,ledgerA}
+assert(not data.snapshot())
+ledger.players={ledgerB,ledgerA}
+ledgerA.damage=nil
+assert(not data.snapshot())
+ledgerA.damage=119
+Game.ChmObserverLedger=function() turn=turn+1;return ledger end
+assert(not data.snapshot()) -- turn changed during the read
+turn=ledger.turn
+Game.ChmObserverLedger=value(nil)
+assert(not data.snapshot())
+Game.ChmObserverLedger=false
+assert(not data.available() and not data.snapshot())
+Game.ChmObserverLedger=nil
+assert(data.snapshot().limited)
+
 -- Captures by city-states and hot seat changes must be reflected immediately.
 rival.Cities=list{}
 Players[4].Cities=list{capital}

@@ -1,5 +1,5 @@
--- Use the developer DLL's complete ledger when present. Stock BNW exposes
--- current state, but no history of combat, purchases or production allocation.
+-- The developer DLL provides a complete snapshot. The standalone observer
+-- DLL adds a ledger to BNW's live Lua state. Without either DLL, use local events.
 CHMObserverData={}
 
 function CHMObserverData.available()
@@ -8,6 +8,7 @@ function CHMObserverData.available()
     if not (seat and seat.IsObserver and seat:IsObserver()) then return false end
     if Game.IsFinalInitialized and not Game.IsFinalInitialized() then return false end
     if Game.ChmObserverSnapshot~=nil then return type(Game.ChmObserverSnapshot)=="function" end
+    if Game.ChmObserverLedger~=nil and type(Game.ChmObserverLedger)~="function" then return false end
     return (Game.GetGameTurn and Teams and GameDefines and GameDefines.MAX_MAJOR_CIVS
         and YieldTypes and YieldTypes.YIELD_FOOD and GameInfo and GameInfo.Technologies
         and GameInfo.Specialists and GameInfo.UnitClasses and GameInfo.Units) and true or false
@@ -153,9 +154,8 @@ local function rates(player,gold)
     local costs=player:CalculateUnitCost()+player:CalculateUnitSupply()
         +player:GetBuildingGoldMaintenance()+player:GetImprovementGoldMaintenance()
     local income=player:CalculateGrossGoldTimes100()-100*costs
-    -- GetGold only exposes whole coins. The deficit penalty may differ by
-    -- less than one beaker when the treasury is exhausted.
-    local deficit=math.min(0,100*gold+income)
+    -- BNW's Lua GetGold exposes whole coins. The ledger supplies hundredths.
+    local deficit=math.min(0,math.floor(100*gold+0.5)+income)
     local science=player:GetScienceFromCitiesTimes100(false)+player:GetScienceFromHappinessTimes100()
         +player:GetScienceFromResearchAgreementsTimes100()+deficit
     return income,science
@@ -178,9 +178,9 @@ local function alliedScience(id,player,d)
     return 0
 end
 
-local function playerState(id,player,team,d,capitals)
+local function playerState(id,player,team,d,capitals,row)
     local nick=player:GetNickName()
-    local gold=player:GetGold()
+    local gold=row and row.gold or player:GetGold()
     local income,science=rates(player,gold)
     if not player:IsAnarchy() then science=science+alliedScience(id,player,d) end
     local tech=player:GetCurrentResearch() or -1
@@ -209,12 +209,12 @@ local function playerState(id,player,team,d,capitals)
         p.beliefs=Game.GetBeliefsInReligion(religion) or {}
     end
     for c in player:Cities() do
-        rememberCapital(c,capitals)
+        if not row then rememberCapital(c,capitals) end
         local city=cityState(c)
         p.cities[#p.cities+1]=city
         -- BNW exposes the rate for the active order. This is a live split,
         -- not a reconstruction of hammers actually spent on previous turns.
-        if city.kind~="idle" and city.production>0 then
+        if not row and city.kind~="idle" and city.production>0 then
             local unit=city.kind=="unit" and GameInfo.Units[city.item]
             if unit and ((unit.Combat or 0)>0 or (unit.RangedCombat or 0)>0 or (unit.NukeDamageLevel or -1)>=0) then
                 p.militaryProduction=p.militaryProduction+city.production
@@ -228,9 +228,33 @@ local function playerState(id,player,team,d,capitals)
     return p
 end
 
+-- Only merge ledger fields. City, research and army data stay live. Reject
+-- partial or stale snapshots instead of presenting missing history as zeros.
+local ledgerNumbers={"gold","prophets","capitalX","goldSpent","faithSpent","upgrades","upgradeGold",
+    "militaryProduction","otherProduction","damage","received","destroyed","losses","kills","lost",
+    "deficitLost","deficitLosses"}
+
 local function stock()
     local turn=Game.GetGameTurn()
+    local rows
     local data={turn=turn,startTurn=turn,initial=false,limited=true,currentProduction=true,players={}}
+    if Game.ChmObserverLedger~=nil then
+        local ledger=Game.ChmObserverLedger()
+        if type(ledger)~="table" or not ledger.ledger or ledger.turn~=turn
+            or type(ledger.startTurn)~="number" or ledger.startTurn<0 or ledger.startTurn>turn
+            or type(ledger.players)~="table" then return nil end
+        rows={}
+        for _,row in ipairs(ledger.players) do
+            if type(row)~="table" or type(row.id)~="number" or rows[row.id]
+                or type(row.purchases)~="table" or type(row.opponents)~="table" then return nil end
+            for _,key in ipairs(ledgerNumbers) do
+                if type(row[key])~="number" then return nil end
+            end
+            rows[row.id]=row
+        end
+        data.ledger,data.startTurn=true,ledger.startTurn
+        data.limited,data.currentProduction=false,false
+    end
     local capitals,d={},catalog()
     for id=0,GameDefines.MAX_MAJOR_CIVS-1 do
         local player=Players[id]
@@ -238,8 +262,22 @@ local function stock()
             and (player:GetCivilizationType() or -1)>=0 then
             local teamID=player:GetTeam() or -1
             local team=teamID>=0 and Teams[teamID]
-            if team then data.players[#data.players+1]=playerState(id,player,team,d,capitals) end
+            if team then
+                local row=rows and rows[id]
+                if rows and not row then return nil end
+                local p=playerState(id,player,team,d,capitals,row)
+                if row then
+                    for _,key in ipairs(ledgerNumbers) do p[key]=row[key] end
+                    p.purchases,p.opponents=row.purchases,row.opponents
+                    rows[id]=nil
+                end
+                data.players[#data.players+1]=p
+            end
         end
+    end
+    if rows then
+        if next(rows) or Game.GetGameTurn()~=turn then return nil end
+        return data
     end
     -- A city-state can hold a major capital. Never substitute a replacement
     -- capital or the starting settler's location for a city yet to be founded.

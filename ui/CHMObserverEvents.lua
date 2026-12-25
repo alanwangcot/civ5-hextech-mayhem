@@ -1,12 +1,16 @@
 -- BNW-only local history. No gameplay events are sent, no save data is
--- written, and a developer DLL always owns its own ledger.
+-- written, and either native provider owns its entire ledger.
 CHMObserverEvents={}
 local seat,since,turn,records,seen
 local pending,removed,created
 local checkCapture
 
+local function native()
+    return Game and (Game.ChmObserverSnapshot~=nil or Game.ChmObserverLedger~=nil)
+end
+
 local function observer()
-    if not Game or Game.ChmObserverSnapshot~=nil or not Game.GetActivePlayer then return end
+    if not Game or native() or not Game.GetActivePlayer then return end
     local id=Game.GetActivePlayer()
     local p=id and id>=0 and Players and Players[id]
     if p and p.IsObserver and p:IsObserver() and
@@ -188,7 +192,7 @@ local function purchased(kind)
 end
 
 local function listen(name,fn)
-    if Game and Game.ChmObserverSnapshot~=nil then return false end
+    if native() then return false end
     local event=GameEvents and GameEvents[name]
     if not event or not event.Add then return false end
     event.Add(fn)
