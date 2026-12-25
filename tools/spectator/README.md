@@ -2,19 +2,28 @@
 
 ## 独立安装
 
-关闭游戏，将压缩包中的 `CHMObserver` 文件夹放在文明 V 的 `Assets\DLC` 下。原版 BNW 观战只需要这个文件夹。海克斯对局再装同一玩法版本的 `HextechMayhem`，两个目录并列。EUI 的 `UI_bc1` 也独立保留。不要把海克斯包放进观战目录。要回到原版，请把海克斯移出 DLC 目录，单独改名仍会加载。请使用干净目录替换旧合并版。
+关闭游戏，选择一个版本，解压到文明 V 的 `Assets\DLC`。两个版本使用同一套界面，升级时请把旧版目录整个移出 DLC，保留压缩包里的目录名。
+
+- `CHMObserver-BNW-Core.zip` 解压为 `GameObserver`。原版 BNW 对局只在观战电脑上安装。观战席从进入地图或读档起，累计主要文明之间的单位伤害、消灭和损失产能、赤字解散、单位升级、购买支出和实际生产投入。受伤不折算产能。因赤字解散的单位只记己方损失。中途进场或重载后不补算此前记录。
+- `CHMObserver-BNW.zip` 解压为 `CHMObserver`，只含界面，沿用当前游戏核心。可用来回退或排查多人兼容性问题。
+
+原版房主和玩家可保留原版安装。混合联机仍需用不同电脑实测进房、连续回合及读档重连。若出现版本不符或重复重同步，先退出游戏，把 `GameObserver` 移出 DLC，换用纯界面包。
+
+海克斯对局让 `HextechMayhem` 和观战目录并列。保留原目录名，游戏会优先加载海克斯核心。海克斯开发版提供完整记录，普通版使用其已有接口。要观战原版，请把海克斯整个移出 DLC，单独改名仍会加载。EUI 的 `UI_bc1` 可独立保留。
 
 - 在多人大厅进入观察者席位。进入地图后，点击「觀戰面板」。右下角的小地图以金色标出首都、浅色标出城市，灰色表示城邦。点地图可切换到手动镜头，视野框随平移和缩放更新。
 - 原版有七个轮播主题。海克斯对局额外显示「符文」，列出各选手已选的符文、轮次和品级。悬停查看效果。未完成的选择不公开。
-- 原版和没有完整记录接口的海克斯版本可直接读取当前状态，包括科技、城市、人口、产出、军力、信仰和伟人进度。军备占比显示当前生产项目的每回合产能分配。大预言家数量仅在信仰门槛与原版公式吻合时显示。国库只能读到整数，赤字时科技值可能有小数误差。
-- 观战席从本次进入或读档开始记录主要文明之间的军事单位击杀、对应产能、付费升级与城市购买。费用按事件当时的游戏价格统计，不含购地、外交等支出。原版不提供完整的伤害、解散原因和累计生产账本，未能确认的数值用横线表示。原版战损只统计已归因且生命值耗尽的军事单位，直接移除可能漏计，战后俘获可能计为击杀。
-- 下文所述完整历史统计和外部实时日志由海克斯开发版提供。单独的观战 DLC 不替换游戏核心，不会生成该日志。
+- 纯界面版和缺少完整记录接口的海克斯版本可直接读取当前状态，包括科技、城市、人口、产出、军力、信仰和伟人进度。军备占比显示当前生产项目的每回合产能分配。大预言家数量仅在信仰门槛与原版公式吻合时显示。国库只能读到整数，赤字时科技值可能有小数误差。
+- 使用纯界面统计时，观战席从本次进入或读档开始记录主要文明之间的军事单位击杀、对应产能、付费升级与城市购买。费用按事件当时的游戏价格统计，不含购地、外交等支出。原版 Lua 不提供完整的伤害、解散原因和累计生产账本，未能确认的数值用横线表示。纯界面版的战损只统计已归因且生命值耗尽的军事单位，直接移除可能漏计，战后俘获可能计为击杀。
+- 外部网页的实时日志仍由海克斯开发版生成。独立观战核心只向本机的游戏内观战席提供数据。
 
 ## Standalone installation
 
-Place `CHMObserver` directly under `Assets/DLC` while the game is closed. It works with BNW alone. For CHM matches, install `HextechMayhem` beside it. EUI can stay in its own folder. Move the entire CHM folder outside DLC for vanilla games. Replace older combined builds using clean directories.
+With Civ V closed, install one folder under `Assets/DLC`. Move the old version outside DLC first. Keep the folder name unchanged. `GameObserver` includes the BNW observer core. `CHMObserver` is the UI-only fallback. Only the observer needs the package. Mixed-client lobby entry, resync and rejoin need separate machines to verify.
 
-The observer HUD reads live data on both paths. Click the custom minimap to aim the camera. CHM adds an **Augments** topic with completed picks and tooltips. Stock BNW records confirmed purchases at event prices, upgrades and lethal military losses between major civilizations since joining or loading. Direct removals may be missed and captured units may count as kills. The production split is for current orders. Dashes indicate missing data. The external log, complete damage, deficit losses and actual cumulative production require the CHM development core.
+The BNW core records damage, confirmed kills, deficit disbands, upgrades, purchases and production locally from the time the observer joins or loads. Damage alone earns no production credit. Deficit disbands count only against the owner. Each reload starts a new record. The UI-only fallback uses confirmed Lua events and current orders. Dashes indicate missing data.
+
+Keep EUI in its own folder. Install `HextechMayhem` alongside the observer for CHM games. CHM takes precedence and adds completed picks to the Augments topic. The CHM developer core provides full statistics and the external log. Move CHM outside DLC for vanilla games.
 
 ## 外部观战面板
 

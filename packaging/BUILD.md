@@ -27,6 +27,26 @@ python tools/package.py --game $game --dev-panel
 
 链接器在 `build/release/`、`build/fixture/` 或 `build/dev/` 对应目录中保留 `CvGameCore_<Build ID>.map`。收到异常报告时，先核对 DLL 构建版本和异常模块。若异常位于该游戏核心，可用本次链接的 MAP 将模块内偏移对应到附近的函数。
 
+## 独立观战包
+
+```powershell
+python tools/build.py --vc $vc --windows-sdk $sdk --bnw-observer --build-id 0.1.0
+python tools/package_observer.py --game $game --bnw-observer
+python tools/package_observer.py --game $game
+python tests/test_observer_package.py --game $game dist/CHMObserver-BNW-Core.zip
+python tests/test_observer_package.py --game $game dist/CHMObserver-BNW.zip
+$source = "C:/Program Files (x86)/Steam/steamapps/common/Sid Meier's Civilization V SDK/CvGameCoreSource"
+python tests/test_observer_sync.py --sdk $source --game $game
+```
+
+`--bnw-observer` 从原版 SDK 分开构建，统计保存在观战进程内，不写存档或联机消息。带核心包的目录名必须保留为 `GameObserver`。实测游戏选择同名 DLL 时还受目录顺序影响。应让 `Expansion2`、`GameObserver`、`HextechMayhem` 依次排列，清单优先级分别为 200、250、275。纯界面包沿用 `CHMObserver`。一次只安装其中一个观战包。
+
+为匹配零售版 BNW 的外交冷却，独立核心会初始化 SDK 中 `CvDiplomacyAI::DoRequest` 的 `bRandPassed`。原版 SDK 在未实际掷骰时可能不写入该值。零售版实测会记一次请求失败，等待 15 回合后再检查。实际掷骰路径和海克斯核心保持原样。
+
+比对零售版与补丁版时，从同一存档、同一时间片开始。核对 `Game.CalculateSyncChecksum()` 前应确认 `Game.GetTurnSlice() % 4` 相同。这个函数轮换统计字段，还可能刷新军力缓存。另核对 `RandCalls.csv` 中的回合、时间片、范围、随机结果、种子与调用位置，并对照存档中的外交记录。
+
+用进程的已加载模块路径核对实际选择。原版观战应加载 `GameObserver` 下的 DLL，提供 `Game.ChmObserverLedger`。海克斯应加载 `HextechMayhem` 下的 DLL，开发版提供 `Game.ChmObserverSnapshot`。两者都只允许观察者读取。正式联机验收应让纯原版房主和带补丁的观察者分开运行，检查进房、交战、赤字解散、连续回合和重连。离线测试无法覆盖大厅准入和真实网络同步。
+
 ## Windows 安装程序
 
 生成普通联机版 ZIP 后，在 Windows 上使用 WiX 3.14.1 和 Visual Studio 2022 的 x86 C++ 生成工具构建 MSI。
