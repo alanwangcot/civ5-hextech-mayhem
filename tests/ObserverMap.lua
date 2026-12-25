@@ -84,7 +84,12 @@ map:update(0,true)
 assert(draws==4160 and resizes==1)
 local before=reads
 plots[5].owner,plots[7].capital,plots[8].city,plots[31].owner=0,false,false,1
-map:update(0.25)
+local visits=0
+map:update(0.25,false,function(p,i,owner)
+    assert(p==plots[i] and owner==p.owner)
+    visits=visits+1
+end)
+assert(visits==reads-before and visits>0)
 assert(reads-before<350 and draws==4164)
 assert(dots[5][1]==dots[4][1] and dots[7][1]>dots[8][1] and dots[7][3]>0.8)
 plots[4159].owner=1

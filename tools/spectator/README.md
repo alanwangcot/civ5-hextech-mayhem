@@ -35,6 +35,10 @@
 
 清屏状态下仍然可以操控镜头。没有交战前线时，空格和 Shift + 空格会依次定位移民、斥候和城市。手动定位成功后会关闭自动导播，按 A 可重新开启。
 
+从第 50 回合起，自动导播优先展示战场、城市和移民。只有没有其他目标时才跟随普通探索单位。手动按空格仍可切到斥候。
+
+首次发现一处自然奇观或一个对手的领土时，自动导播会展示约 3 秒。对手包括观战分组的另一侧以及实际交战的主要文明。未宣战也能发现对面队伍的领土。按游戏内共享视野计算，大堡礁两格合计一次。清屏后仍会切镜，重新开导播时跳过已知地点。
+
 自动导播会在主要文明建成世界奇观时切到建造城市约 3 秒，再根据当前局势选取镜头。多座奇观同时完工时逐个展示。读档、重新开启自动导播和城市易主不会重播已有奇观。
 
 ## Standalone installation
@@ -44,6 +48,8 @@ With Civ V closed, install one folder under `Assets/DLC`. Move the old version o
 After hiding the broadcast, move the pointer to the top center of the map and click **Restore broadcast**. You can also press Backspace or Esc.
 
 While broadcasting, use **A** for auto camera, **C** for cities, **Space** for the main battle and **Shift + Space** for the next front. **Shift + 1–8** selects the current capital by roster order, west then east. With no active front, both Space shortcuts cycle through settlers, scouts and cities. Arrow keys and successful jumps return to manual control. Camera shortcuts work with the overlay hidden.
+
+From turn 50, ordinary exploration is the auto camera's last choice. Manual Space still includes scouts. A newly discovered natural wonder or the first sighting of a rival's territory gets about three seconds. Rivals include players on the opposite broadcast side at peace and any major civilization at war with the discovering team. Shared vision and both halves of the Great Barrier Reef count once. Enabling auto camera skips known sites.
 
 Auto camera shows a newly completed world wonder for about three seconds, then resumes live coverage. Simultaneous completions get separate shots. Loading a game, capturing a city or enabling auto camera skips existing wonders.
 

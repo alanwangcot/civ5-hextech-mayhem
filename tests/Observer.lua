@@ -712,6 +712,77 @@ do
     C.Leave.click()
     pressNone()
 end
+-- Exercise discovery through the real HUD and minimap with two players.
+-- The observer sees every tile. Only changes in a major's knowledge count.
+do
+    local tiles={}
+    local function make(i,owner,feature)
+        local tile={known={},seen={}}
+        function tile:GetX() return i end
+        function tile:GetY() return 0 end
+        function tile:GetPlotIndex() return i end
+        function tile:GetFeatureType() return feature or -1 end
+        function tile:GetOwner() return owner end
+        function tile:GetTerrainType() return 0 end
+        function tile:IsCity() return false end
+        function tile:IsMountain() return false end
+        function tile:IsRevealed(team) return team==2 or self.seen[team] end
+        function tile:GetRevealedOwner(team) return team==2 and owner or self.known[team] or -1 end
+        tiles[i]=tile
+        return tile
+    end
+    local eastLand,westLand,peak=make(0,0),make(1,1),make(2,-1,8)
+    GameInfo.Features={[8]={NaturalWonder=true,Description=expect("Fuji","富士山")}}
+    GameInfoTypes={TERRAIN_GRASS=0,TERRAIN_PLAINS=1,TERRAIN_DESERT=2,TERRAIN_TUNDRA=3,
+        TERRAIN_SNOW=4,TERRAIN_COAST=5,TERRAIN_OCEAN=6}
+    function UIManager:GetGameGridTopLeft() return {x=0,y=0} end
+    function UIManager:GetGameGridBottomRight() return {x=3,y=1} end
+    function C.CHMMapAtlas:SetMapSize() end
+    function C.CHMMapAtlas:SetPlot() end
+    for _,player in pairs(Players) do
+        function player:GetPlayerColors() return {},{x=0,y=0,z=1} end
+    end
+    Map={GetNumPlots=function() return 3 end,GetGridSize=function() return 3,1 end,
+        GetPlotByIndex=function(i) return tiles[i] end,PlotDirection=function() end,
+        IsWrapX=function() return false end, IsWrapY=function() return false end,
+        PlotDistance=function(x,y,a,b) return math.abs(x-a) end}
+    local function sweep()
+        for i=1,12 do ContextPtr.tick(.25) end
+    end
+    C.Launch.click()
+    C.Camera.click()
+    westLand.known[0]=1
+    ContextPtr.tick(3)
+    assert(looked==westLand and C.Shot.text:find(expect("Maya spotted Russia’s border","Maya 發現 Russia領土")))
+    looked=nil
+    ContextPtr.tick(2.75)
+    assert(not looked)
+    ContextPtr.tick(.25)
+    assert(looked==plot)
+    C.WestMove.click();west.Row.click();C.TeamsDone.click()
+    eastLand.known[1]=0
+    looked=nil
+    sweep()
+    assert(looked~=eastLand) -- same broadcast side during peace
+    local oldWar=Teams[1].IsAtWar
+    Teams[1].IsAtWar=function(_,t) return t==0 end
+    sweep()
+    assert(looked~=eastLand) -- no replay when starting a war
+    C.Camera.click()
+    eastLand.known[1]=nil
+    C.Camera.click()
+    C.Clear.click()
+    eastLand.known[1]=0
+    sweep()
+    assert(C.Broadcast.hidden and looked==eastLand) -- actual war overrides side
+    C.Restore.click()
+    peak.seen[1]=true
+    sweep()
+    assert(looked==peak and C.Shot.text:find(expect("Russia found Fuji","Russia 發現 富士山")))
+    C.Leave.click()
+    Teams[1].IsAtWar=oldWar
+    Map=nil
+end
 -- Even with duplicate civilizations, matches use seat IDs. Test both axes.
 active=2
 local crowded={}

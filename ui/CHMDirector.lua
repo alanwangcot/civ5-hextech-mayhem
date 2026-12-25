@@ -14,7 +14,9 @@ function CHMDirector:reset(automatic)
     self.last,self.turn,self.front,self.tour=nil,nil,nil,nil
     self.cities,self.units,self.shown={},{},{}
     self.unbuilt={}
+    self.borders,self.sites,self.discoveries={},{},{}
     if automatic then
+        self:seedDiscoveries()
         -- A global creation count survives capture and razing. Start with
         -- only unbuilt world wonders each time the director takes over.
         for class in GameInfo.BuildingClasses() do
@@ -202,13 +204,100 @@ local function units(self,player,enemies,history,offer,early)
     end
 end
 
-local function participants()
+local function majors()
     local roster={}
     for id=0,GameDefines.MAX_MAJOR_CIVS-1 do
         local p=Players[id]
         if p and p:IsAlive() and not p:IsObserver() then roster[#roster+1]=p end
     end
+    return roster
+end
+
+local function participants()
+    local roster=majors()
     return roster,wars(roster)
+end
+
+local function enqueue(self,index,kind,viewer,item)
+    local queue=self.discoveries
+    -- One location can reveal both a wonder and its owner's border.
+    for _,shot in ipairs(queue) do
+        if shot.index==index and shot.viewer==viewer then return end
+    end
+    queue[#queue+1]={index=index,kind=kind,viewer=viewer,item=item}
+end
+
+-- BNW learns a border's owner separately from revealing its terrain.
+-- Check only teams with discoveries left, using the minimap's existing
+-- sweep. The initial pass records prior knowledge without queuing shots.
+function CHMDirector:observe(plot,index,owner,opposes)
+    local site=self.sites[index]
+    if site then
+        for team,viewer in pairs(site.pending) do
+            if plot:IsRevealed(team,false) then
+                site.pending[team]=nil
+                if opposes then enqueue(self,index,"natural",viewer,site.feature) end
+            end
+        end
+    end
+    local border=self.borders[owner]
+    if border then
+        for team,viewer in pairs(border) do
+            if plot:GetRevealedOwner(team,false)==owner then
+                border[team]=nil
+                if opposes and opposes(viewer,owner) then enqueue(self,index,"border",viewer,owner) end
+            end
+        end
+        if not next(border) then self.borders[owner]=nil end
+    end
+end
+
+function CHMDirector:seedDiscoveries()
+    local roster=majors()
+    local viewers={}
+    for _,p in ipairs(roster) do
+        local team=p:GetTeam()
+        viewers[team]=viewers[team] or p:GetID()
+    end
+    local function pending(except)
+        local list={}
+        for team,id in pairs(viewers) do
+            if team~=except then list[team]=id end
+        end
+        return list
+    end
+    for _,p in ipairs(roster) do
+        self.borders[p:GetID()]=pending(p:GetTeam())
+    end
+    if not Map then return end
+    for i=0,Map.GetNumPlots()-1 do
+        local plot=Map.GetPlotByIndex(i)
+        local feature=plot:GetFeatureType()
+        local info=feature>=0 and GameInfo.Features[feature]
+        if info and (info.NaturalWonder==true or info.NaturalWonder==1) then
+            -- Adjacent tiles of the Great Barrier Reef share one discovery.
+            local site
+            for dir=0,5 do
+                local near=Map.PlotDirection(plot:GetX(),plot:GetY(),dir)
+                site=near and self.sites[near:GetPlotIndex()]
+                if site and site.feature==feature then break end
+                site=nil
+            end
+            self.sites[i]=site or {feature=feature,pending=pending()}
+        end
+        self:observe(plot,i,plot:GetOwner())
+    end
+end
+
+local function nextDiscovery(self)
+    while #self.discoveries>0 do
+        local shot=table.remove(self.discoveries,1)
+        local plot=Map.GetPlotByIndex(shot.index)
+        local player=Players[shot.viewer]
+        if player:IsAlive() and (shot.kind=="natural" or plot:GetOwner()==shot.item) then
+            return plot,shot.kind,shot.viewer,shot.item
+        end
+    end
 end
 
 -- Cities are targets, not extra soldiers. Require a visible opponent
@@ -302,13 +391,15 @@ function CHMDirector:update(delta)
     if self.turn and turn<self.turn then self:reset(true) end
     self.sample=self.now+1
     local roster,fronts,sides=participants()
-    local wonder,owner,building=completedWonder(self,roster)
-    if wonder then
+    local target,owner,item=completedWonder(self,roster)
+    local reason="wonder"
+    if not target then target,reason,owner,item=nextDiscovery(self) end
+    if target then
         -- Interrupt the normal hold immediately. After three seconds
         -- rescore the current map, including any fighting that just began.
         self.sample,self.turn=self.now+3,turn
-        self.last={index=wonder:GetPlotIndex(),tier=3}
-        return wonder,"wonder",owner,building
+        self.last={index=target:GetPlotIndex(),tier=3}
+        return target,reason,owner,item
     end
     local best,last=nil,self.last
     local early=Game.GetElapsedGameTurns()<50

@@ -767,10 +767,25 @@ local shots={
     siege=L("Under attack","城市受襲"),capture=L("Changed hands","城市易主"),city=L("City","城市")
 }
 local manualCaption=0
-local function showShot(reason,owner,building)
+local function opposes(viewer,owner)
+    if Teams[Players[viewer]:GetTeam()]:IsAtWar(Players[owner]:GetTeam()) then return true end
+    if not hud.default then return false end
+    local a=hud.moves[viewer] or hud.default[viewer]
+    local b=hud.moves[owner] or hud.default[owner]
+    return a and b and a~=b
+end
+local function visitTile(plot,index,owner)
+    director:observe(plot,index,owner,opposes)
+end
+local function showShot(reason,owner,item)
     local title
     if reason=="wonder" then
-        title=L("Wonder","奇觀落成").."  /  "..text(GameInfo.Buildings[building].Description)
+        title=L("Wonder","奇觀落成").."  /  "..text(GameInfo.Buildings[item].Description)
+    elseif reason=="natural" then
+        title=Players[owner]:GetCivilizationShortDescription()..L(" found "," 發現 ")..text(GameInfo.Features[item].Description)
+    elseif reason=="border" then
+        title=Players[owner]:GetCivilizationShortDescription()..L(" spotted "," 發現 ")..
+            Players[item]:GetCivilizationShortDescription()..L("’s border","領土")
     else
         title=shots[reason].."  /  "..Players[owner]:GetCivilizationShortDescription()
     end
@@ -1034,9 +1049,13 @@ ContextPtr:SetUpdate(function(delta)
         if clock>=3 and mode~="graph" then draw(false) end
         return
     end
+    if clean and auto and not hud.teams and clock>=3 then
+        renderBroadcast()
+        clock=0
+    end
+    if not clean and clock>=3 then refreshHUD() end
+    if not clean or auto then minimap:update(elapsed,false,auto and visitTile) end
     if not clean then
-        if clock>=3 then refreshHUD() end
-        minimap:update(elapsed)
         if picker:isOpen() then
             cityClock=cityClock+elapsed
             if cityClock>=1 then picker:refresh();cityClock=0 end
@@ -1052,12 +1071,12 @@ ContextPtr:SetUpdate(function(delta)
         end
     end
     if auto then
-        local plot,reason,owner,building=director:update(elapsed)
+        local plot,reason,owner,item=director:update(elapsed)
         if plot then
             UI.LookAt(plot,0)
             minimap:lookAt(plot)
             manualCaption=0
-            showShot(reason,owner,building)
+            showShot(reason,owner,item)
         end
     end
 end)

@@ -9,6 +9,7 @@ GameInfo={Units={
     {Class="UNITCLASS_WORKER",Found=0}
 }}
 Map={
+    GetNumPlots=function() return 0 end,
     GetGridSize=function() return 80,48 end,IsWrapX=function() return wrap end,IsWrapY=function() return false end,
     PlotDistance=function(ax,ay,bx,by)
         distances=distances+1
@@ -310,6 +311,86 @@ do
     -- Completion and capture between two samples. Do not credit the conqueror.
     built[5],capital.wonders[15]=1,b:GetID()
     assert(not shot:update(1))
+end
+
+-- Establish the game's shared terrain and border knowledge at activation.
+-- Each simulated sweep passes the owner already read by the minimap.
+do
+    local tiles={}
+    local shot=CHMDirector.new()
+    local function tile(i,owner,feature)
+        local t=plot(i,0)
+        t.known,t.revealed,t.owner,t.feature={},{},owner,feature or -1
+        function t:GetOwner() return self.owner end
+        function t:GetFeatureType() return self.feature end
+        function t:GetRevealedOwner(team,debug)
+            assert((team==5 or team==7) and debug==false)
+            return self.known[team] or -1
+        end
+        function t:IsRevealed(team,debug)
+            assert((team==5 or team==7) and debug==false)
+            return self.revealed[team]
+        end
+        tiles[i]=t
+        return t
+    end
+    local old,border,more=tile(0,0),tile(1,1),tile(2,1)
+    local reef,reef2=tile(3,-1,10),tile(4,-1,10)
+    local fuji,other,minorLand=tile(5,-1,8),tile(6,2),tile(7,4)
+    old.known[5]=0
+    fuji.revealed[7]=true
+    GameInfo.Features={[10]={NaturalWonder=true},[8]={NaturalWonder=1}}
+    Map.GetNumPlots=function() return 8 end
+    Map.GetPlotByIndex=function(i) return tiles[i] end
+    Map.PlotDirection=function(x,y,dir) if dir==0 then return tiles[x-1] end end
+    local enemy=true
+    local function scan()
+        for i=0,7 do
+            local t=tiles[i]
+            shot:observe(t,i,t.owner,function() return enemy end)
+        end
+    end
+    shot:reset(true)
+    scan()
+    assert(#shot.discoveries==0)
+    local _,normal=shot:update(0)
+    assert(normal=="battle")
+    -- The terrain may be known well before a border appears.
+    border.revealed[7]=true
+    scan()
+    assert(#shot.discoveries==0)
+    border.known[7],more.known[7],minorLand.known[7]=1,1,4
+    scan()
+    assert(#shot.discoveries==1)
+    local t,kind,viewer,target=shot:update(1)
+    assert(t==border and kind=="border" and viewer==0 and target==1)
+    scan()
+    assert(not shot:update(2.75))
+    t,kind=shot:update(.25)
+    assert(kind=="battle")
+    -- One discovery per real team for both halves of the reef. A different
+    -- team may discover the same wonder later, even after another saw it.
+    reef2.revealed[7]=true
+    scan()
+    reef.revealed[7]=true
+    scan()
+    t,kind,viewer,target=shot:update(1)
+    assert(t==reef2 and kind=="natural" and viewer==0 and target==10)
+    assert(#shot.discoveries==0)
+    reef.revealed[5],reef2.revealed[5]=true,true
+    scan()
+    assert(not shot:update(2.75))
+    t,kind,viewer,target=shot:update(.25)
+    assert(t==reef and kind=="natural" and viewer==1 and target==10)
+    enemy=false;other.known[5]=2;scan()
+    enemy=true;scan()
+    assert(#shot.discoveries==0) -- a later war is not a new discovery
+    fuji.revealed[5]=true
+    scan()
+    assert(#shot.discoveries==1)
+    shot:reset(false);shot:reset(true);scan()
+    assert(#shot.discoveries==0) -- never replay before a reload or manual pan
+    Map.GetNumPlots=function() return 0 end
 end
 
 -- No pairwise sweep over distant stacks.

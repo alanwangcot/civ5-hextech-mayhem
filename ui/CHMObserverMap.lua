@@ -40,13 +40,14 @@ local function territory(owner)
     return {0.13+0.70*flag.x,0.15+0.70*flag.y,0.16+0.70*flag.z}
 end
 
-local function paint(self,first,last)
+local function paint(self,first,last,visit)
     local atlas=C.CHMMapAtlas
     local colors,terrain,owners=self.colors,self.terrain,self.owners
     local getPlot=Map.GetPlotByIndex
     for i=first,last do
         local plot=getPlot(i)
         local id,ground=plot:GetOwner(),plot:GetTerrainType()
+        if visit then visit(plot,i,id) end
         local color
         if id>=0 then
             color=owners[id]
@@ -161,7 +162,7 @@ function CHMObserverMap.new(onFocus)
         if plot then self:lookAt(plot);onFocus(plot) end
     end)
 
-    function self:update(elapsed,force)
+    function self:update(elapsed,force,visit)
         if not Map or not observer() then
             if self.cols then self:reset() end
             return
@@ -180,14 +181,14 @@ function CHMObserverMap.new(onFocus)
         end
         local n=self.rows*self.cols
         if force then
-            paint(self,0,n-1)
+            paint(self,0,n-1,visit)
             self.nextPlot=0
             C.CHMMapPanel:SetHide(false)
         else
             -- Sweep in strips over three seconds. Unchanged plots never cross
             -- the drawing API again, including on forced city/turn refreshes.
             local last=min(n,self.nextPlot+math.ceil(n*elapsed/3))
-            paint(self,self.nextPlot,last-1)
+            paint(self,self.nextPlot,last-1,visit)
             self.nextPlot=last%n
         end
         camera(self)
