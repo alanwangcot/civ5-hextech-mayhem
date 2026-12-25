@@ -1,0 +1,264 @@
+-- Use the developer DLL's complete ledger when present. Stock BNW exposes
+-- current state, but no history of combat, purchases or production allocation.
+CHMObserverData={}
+
+function CHMObserverData.available()
+    local id=Game and Game.GetActivePlayer and Game.GetActivePlayer()
+    local seat=id and id>=0 and Players and Players[id]
+    if not (seat and seat.IsObserver and seat:IsObserver()) then return false end
+    if Game.IsFinalInitialized and not Game.IsFinalInitialized() then return false end
+    if Game.ChmObserverSnapshot~=nil then return type(Game.ChmObserverSnapshot)=="function" end
+    return (Game.GetGameTurn and Teams and GameDefines and GameDefines.MAX_MAJOR_CIVS
+        and YieldTypes and YieldTypes.YIELD_FOOD and GameInfo and GameInfo.Technologies
+        and GameInfo.Specialists and GameInfo.UnitClasses and GameInfo.Units) and true or false
+end
+
+-- Cache only database definitions. Player objects and all game state are read
+-- afresh on each call, including after a city capture or a change of seat.
+local definitions
+local modifiers={
+    UNITCLASS_SCIENTIST="Scientist",UNITCLASS_ENGINEER="Engineer",UNITCLASS_MERCHANT="Merchant",
+    UNITCLASS_WRITER="Writer",UNITCLASS_ARTIST="Artist",UNITCLASS_MUSICIAN="Musician",
+}
+local function catalog()
+    if definitions then return definitions end
+    local d={techs={},specialists={},woundPolicies={},woundTraits={},sciencePolicies={}}
+    for t in GameInfo.Technologies() do d.techs[#d.techs+1]=t.ID end
+    local byType,byClass={},{}
+    for s in GameInfo.Specialists() do
+        local key=s.GreatPeopleUnitClass
+        local class=key and GameInfo.UnitClasses[key]
+        local unit=class and class.DefaultUnit and GameInfo.Units[class.DefaultUnit]
+        if unit then
+            local def={id=s.ID,class=class.ID,base=s.GreatPeopleRateChange or 0,
+                unit=unit.ID,overrides={},buildings={},modifier=modifiers[key]}
+            byType[s.Type],byClass[key]=def,def
+            d.specialists[#d.specialists+1]=def
+        end
+    end
+    for b in GameInfo.Buildings() do
+        local s=byType[b.SpecialistType]
+        if s and (b.GreatPeopleRateChange or 0)~=0 then
+            s.buildings[#s.buildings+1]={id=b.ID,rate=b.GreatPeopleRateChange}
+        end
+    end
+    for row in GameInfo.Civilization_UnitClassOverrides() do
+        local s=byClass[row.UnitClassType]
+        if s then
+            local unit=row.UnitType and GameInfo.Units[row.UnitType]
+            s.overrides[row.CivilizationType]=unit and unit.ID or -1
+        end
+    end
+    for row in GameInfo.Policies() do
+        if row.MinorScienceAllies==true or row.MinorScienceAllies==1 then
+            d.sciencePolicies[#d.sciencePolicies+1]=row.ID
+        end
+        if (row.WoundedUnitDamageMod or 0)~=0 then
+            d.woundPolicies[row.ID]=row.WoundedUnitDamageMod
+        end
+    end
+    for row in GameInfo.Leader_Traits() do
+        local trait=GameInfo.Traits[row.TraitType]
+        if trait and (trait.FightWellDamaged==true or trait.FightWellDamaged==1) then
+            d.woundTraits[row.LeaderType]=true
+        end
+    end
+    definitions=d
+    return d
+end
+
+local function production(city)
+    if city:IsProductionUnit() then return "unit",city:GetProductionUnit() end
+    if city:IsProductionBuilding() then return "building",city:GetProductionBuilding() end
+    if city:IsProductionProject() then return "project",city:GetProductionProject() end
+    if city:IsProductionProcess() then return "process",city:GetProductionProcess() end
+    if city:IsProductionSpecialist() then return "specialist",city:GetProductionSpecialist() end
+    return "idle",-1
+end
+
+local function cityState(c)
+    local kind,item=production(c)
+    local surplus=c:FoodDifferenceTimes100(false)
+    local growth=surplus>0 and not c:IsForcedAvoidGrowth() and c:GetFoodTurnsLeft() or -1
+    return {id=c:GetID(),name=c:GetName(),capital=c:IsCapital(),population=c:GetPopulation(),
+        food=c:GetYieldRateTimes100(YieldTypes.YIELD_FOOD,false)/100,surplus=surplus/100,
+        growthTurns=growth,foodStored=c:GetFoodTimes100()/100,foodNeeded=c:GrowthThreshold(),
+        production=c:GetCurrentProductionDifferenceTimes100(false,false)/100,
+        kind=kind,item=item,progress=c:GetProductionTimes100()/100,
+        cost=item>=0 and kind~="process" and c:GetProductionNeeded() or 0}
+end
+
+-- Match CvCityCitizens::DoSpecialists. Policy and league modifiers are
+-- included in the player's rates already. Use the actual civ unit override.
+local function greatPeople(p,player,city,d)
+    local civ=GameInfo.Civilizations[p.civ]
+    for _,s in ipairs(d.specialists) do
+        local unit=(civ and s.overrides[civ.Type]) or s.unit
+        local points=city:GetSpecialistGreatPersonProgressTimes100(s.id)
+        local base=city:GetSpecialistCount(s.id)*s.base
+        for _,b in ipairs(s.buildings) do
+            base=base+city:GetNumActiveBuilding(b.id)*b.rate
+        end
+        if unit>=0 and (points>0 or base>0) then
+            local mod=city:GetGreatPeopleRateModifier()+player:GetGreatPeopleRateModifier()
+            if s.modifier then
+                local classRate=player["GetGreat"..s.modifier.."RateModifier"]
+                local golden=player["GetGoldenAgeGreat"..s.modifier.."RateModifier"]
+                if classRate then mod=mod+classRate(player) end
+                if golden and player:IsGoldenAge() then mod=mod+golden(player) end
+            end
+            local rate=base*(100+mod)
+            local threshold=city:GetSpecialistUpgradeThreshold(s.class)
+            local turns=rate>0 and math.ceil(math.max(0,threshold*100-points)/rate) or nil
+            p.greatPeople[#p.greatPeople+1]={type=unit,city=city:GetID(),
+                points=points/100,rate=rate/100,threshold=threshold,turns=turns}
+        end
+    end
+end
+
+local function army(p,player,d)
+    local injury=GameDefines.WOUNDED_DAMAGE_MULTIPLIER or 33
+    local leader=GameInfo.Leaders[player:GetLeaderType()]
+    if leader and d.woundTraits[leader.Type] then
+        injury=injury+(GameDefines.TRAIT_WOUNDED_DAMAGE_MOD or -33)
+    end
+    for id,modifier in pairs(d.woundPolicies) do
+        if player:HasPolicy(id) and not player:IsPolicyBlocked(id) then injury=injury+modifier end
+    end
+    injury=math.max(0,injury)
+    for u in player:Units() do
+        if not u:IsDead() and not u:IsDelayedDeath() and u:GetPlot()
+            and (u:IsCombatUnit() or u:IsCanAttackRanged() or (u:NukeDamageLevel() or -1)>=0) then
+            local id=u:GetUnitType()
+            local info=GameInfo.Units[id]
+            local max=u:GetMaxHitPoints()
+            local scale=math.max(0,max-math.floor(u:GetDamage()*injury/100))/(100*max)
+            p.units[#p.units+1]={id=u:GetID(),type=id,hp=u:GetCurrHitPoints(),maxHp=max,
+                strength=u:GetMaxAttackStrength(nil,nil,nil)*scale,
+                ranged=u:GetMaxRangedCombatStrength(nil,nil,true,true)*scale,
+                value=info and (info.Cost or 0)>0 and player:GetUnitProductionNeeded(id) or 0}
+        end
+    end
+end
+
+local function rememberCapital(c,capitals)
+    if c:IsOriginalCapital() then capitals[c:GetOriginalOwner()]=c:GetX() end
+end
+
+-- The aggregate gold and science getters update two serialized expense
+-- caches. Use the individual components of CvTreasury instead. Even the
+-- other-player science getter calls the aggregate on allied city-states.
+local function rates(player,gold)
+    if player:IsAnarchy() then return 0,0 end
+    local costs=player:CalculateUnitCost()+player:CalculateUnitSupply()
+        +player:GetBuildingGoldMaintenance()+player:GetImprovementGoldMaintenance()
+    local income=player:CalculateGrossGoldTimes100()-100*costs
+    -- GetGold only exposes whole coins. The deficit penalty may differ by
+    -- less than one beaker when the treasury is exhausted.
+    local deficit=math.min(0,100*gold+income)
+    local science=player:GetScienceFromCitiesTimes100(false)+player:GetScienceFromHappinessTimes100()
+        +player:GetScienceFromResearchAgreementsTimes100()+deficit
+    return income,science
+end
+
+local function alliedScience(id,player,d)
+    for _,policy in ipairs(d.sciencePolicies) do
+        if player:HasPolicy(policy) and not player:IsPolicyBlocked(policy) then
+            local bonus=0
+            for index=GameDefines.MAX_MAJOR_CIVS,(GameDefines.MAX_CIV_PLAYERS or GameDefines.MAX_MAJOR_CIVS)-1 do
+                local minor=Players[index]
+                if minor and minor:IsAlive() and minor:IsAllies(id) then
+                    local _,research=rates(minor,minor:GetGold())
+                    bonus=bonus+math.floor(math.max(0,research)*(GameDefines.MINOR_CIV_SCIENCE_BONUS_MULTIPLIER or 25)/100)
+                end
+            end
+            return bonus
+        end
+    end
+    return 0
+end
+
+local function playerState(id,player,team,d,capitals)
+    local nick=player:GetNickName()
+    local gold=player:GetGold()
+    local income,science=rates(player,gold)
+    if not player:IsAnarchy() then science=science+alliedScience(id,player,d) end
+    local tech=player:GetCurrentResearch() or -1
+    local religion=player:GetReligionCreatedByPlayer() or -1
+    local p={id=id,civ=player:GetCivilizationType(),alive=player:IsAlive(),
+        name=nick and nick~="" and nick or player:GetName(),techs={},research=tech,
+        science=math.max(0,science)/100,
+        researchProgress=tech>=0 and player:GetResearchProgress(tech) or 0,
+        researchCost=tech>=0 and player:GetResearchCost(tech) or 0,
+        cities={},units={},greatPeople={},gold=gold,gpt=income/100,
+        faith=player:GetFaith(),fpt=player:GetTotalFaithPerTurn(),pantheon=player:GetBeliefInPantheon() or -1,
+        religion=religion,religionName="",beliefs={},
+        -- Arithmetic placeholders only. The UI hides these when limited=true.
+        purchases={},opponents={},goldSpent=0,faithSpent=0,upgrades=0,upgradeGold=0,
+        militaryProduction=0,otherProduction=0,damage=0,received=0,destroyed=0,losses=0,
+        kills=0,lost=0,deficitLost=0,deficitLosses=0}
+    for _,t in ipairs(d.techs) do
+        if team:IsHasTech(t) then p.techs[#p.techs+1]=t end
+    end
+    -- GetBeliefsInReligion dereferences a founded religion. Do not pass
+    -- NO_RELIGION or the shared pantheon ID to that binding.
+    if religion>0 then
+        local title=Game.GetReligionName(religion)
+        local record=GameInfo.Religions[religion]
+        if title and record and title~=record.Description then p.religionName=title end
+        p.beliefs=Game.GetBeliefsInReligion(religion) or {}
+    end
+    for c in player:Cities() do
+        rememberCapital(c,capitals)
+        local city=cityState(c)
+        p.cities[#p.cities+1]=city
+        -- BNW exposes the rate for the active order. This is a live split,
+        -- not a reconstruction of hammers actually spent on previous turns.
+        if city.kind~="idle" and city.production>0 then
+            local unit=city.kind=="unit" and GameInfo.Units[city.item]
+            if unit and ((unit.Combat or 0)>0 or (unit.RangedCombat or 0)>0 or (unit.NukeDamageLevel or -1)>=0) then
+                p.militaryProduction=p.militaryProduction+city.production
+            else
+                p.otherProduction=p.otherProduction+city.production
+            end
+        end
+        greatPeople(p,player,c,d)
+    end
+    army(p,player,d)
+    return p
+end
+
+local function stock()
+    local turn=Game.GetGameTurn()
+    local data={turn=turn,startTurn=turn,initial=false,limited=true,currentProduction=true,players={}}
+    local capitals,d={},catalog()
+    for id=0,GameDefines.MAX_MAJOR_CIVS-1 do
+        local player=Players[id]
+        if player and player:IsEverAlive() and not player:IsObserver()
+            and (player:GetCivilizationType() or -1)>=0 then
+            local teamID=player:GetTeam() or -1
+            local team=teamID>=0 and Teams[teamID]
+            if team then data.players[#data.players+1]=playerState(id,player,team,d,capitals) end
+        end
+    end
+    -- A city-state can hold a major capital. Never substitute a replacement
+    -- capital or the starting settler's location for a city yet to be founded.
+    for id=GameDefines.MAX_MAJOR_CIVS,(GameDefines.MAX_CIV_PLAYERS or GameDefines.MAX_MAJOR_CIVS)-1 do
+        local minor=Players[id]
+        if minor and minor:IsAlive() then
+            for c in minor:Cities() do rememberCapital(c,capitals) end
+        end
+    end
+    for _,p in ipairs(data.players) do p.capitalX=capitals[p.id] or -1 end
+    return data
+end
+
+local lastError
+function CHMObserverData.snapshot()
+    if not CHMObserverData.available() then return nil end
+    -- A native refusal or error must never be retried through the Lua path.
+    local ok,result=pcall(Game.ChmObserverSnapshot or stock)
+    if ok then lastError=nil;return result end
+    if result~=lastError then print("CHM observer snapshot failed",result);lastError=result end
+    return nil
+end
