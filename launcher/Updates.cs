@@ -111,13 +111,19 @@ namespace ChmLauncher
 
         public static void Extract(string archive, Release release, string destination)
         {
+            ExtractFolder(archive, release, destination, "HextechMayhem/");
+            if (Dlc.BuildAt(destination) != release.buildId)
+                throw new InvalidDataException(Locale.Text("包内 Build ID 与发布版本不符，或缺少必需文件。"));
+        }
+
+        internal static void ExtractFolder(string archive, Release release, string destination, string prefix)
+        {
             using (var input = File.OpenRead(archive))
             {
                 VerifySignature(input, release.signature);
                 input.Position = 0;
                 using (var zip = new ZipArchive(input, ZipArchiveMode.Read))
                 {
-                    const string prefix = "HextechMayhem/";
                     string target = Path.GetFullPath(destination) + Path.DirectorySeparatorChar;
                     foreach (var entry in zip.Entries)
                     {
@@ -143,8 +149,6 @@ namespace ChmLauncher
                     }
                 }
             }
-            if (Dlc.BuildAt(destination) != release.buildId)
-                throw new InvalidDataException(Locale.Text("包内 Build ID 与发布版本不符，或缺少必需文件。"));
         }
 
         internal static void VerifySignature(Stream input, string signature)
@@ -165,7 +169,7 @@ namespace ChmLauncher
         }
     }
 
-    internal sealed class Dlc
+    internal sealed partial class Dlc
     {
         public readonly string Root;
         private readonly string work;
@@ -197,13 +201,18 @@ namespace ChmLauncher
 
         private static bool IsChm(string path)
         {
-            string manifest = Path.Combine(path, "CHM.Civ5Pkg");
+            return HasPackage(path, "CHM.Civ5Pkg", PackageGuid);
+        }
+
+        private static bool HasPackage(string path, string name, string expected)
+        {
+            string manifest = Path.Combine(path, name);
             if (!File.Exists(manifest))
                 return false;
             try
             {
                 var guid = XDocument.Load(manifest).Root.Element("GUID");
-                return guid != null && String.Equals(guid.Value.Trim(), PackageGuid, StringComparison.OrdinalIgnoreCase);
+                return guid != null && String.Equals(guid.Value.Trim(), expected, StringComparison.OrdinalIgnoreCase);
             }
             catch (System.Xml.XmlException)
             {

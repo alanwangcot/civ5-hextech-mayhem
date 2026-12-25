@@ -180,3 +180,17 @@ ZIP 文件|*.zip	ZIP files|*.zip
 所有玩家每轮品级相同，前三轮至少有一轮为棱彩。	All players share a tier each round. At least one of the first three is Prismatic.
 混合 {0}%     ·     全棱彩 {1}%     ·     第 3 轮棱彩，其余白银 {2}%	Mixed {0}%     ·     All Prismatic {1}%     ·     Silver except for a Prismatic round 3 {2}%
 关闭	Close
+观战 DLC	Observer DLC
+单独安装、更新或移除观战 DLC。	Install, update or remove the observer DLC separately.
+无法识别观战 DLC 目录，请检查 {0}	Unrecognized observer DLC folder. Check {0}
+请先把纯界面版 CHMObserver 移出 DLC 目录。	Move the UI-only CHMObserver folder outside the DLC directory first.
+已安装较新的观战 DLC。	A newer observer DLC is already installed.
+此开发包没有匹配的观战 DLC。	This developer build has no matching observer DLC.
+原版 BNW 和海克斯均可使用。只改动观战 DLC，海克斯的安装状态保持不变。	Works with BNW and Hextech Mayhem. Only the observer DLC changes. Your Hextech Mayhem installation stays as it is.
+更新或移除时，原目录会保留在游戏目录的 .chm-launcher 内。	Updates and removal keep the old folder in .chm-launcher in your game folder.
+安装观战	Install
+更新观战	Update
+移除观战	Remove
+观战 DLC 已移出游戏，原目录保存在 .chm-launcher 内。	Observer DLC removed. The original folder is in .chm-launcher.
+正在安装观战 DLC…	Installing observer DLC…
+观战 DLC 已安装。进入观察者席位，点击「观战面板」开始转播。	Observer DLC installed. Join as an observer and click Spectator to start broadcasting.

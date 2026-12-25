@@ -77,6 +77,18 @@ namespace ChmLauncher
                         break;
                     dlc.Install(args[2], new Updates.Release { buildId = args[3], signature = args[4] }, migrate);
                     return;
+#if CHM_DEV
+                case "--install-observer":
+                    if (args.Length != 5 || !Updates.IsBuild(args[3]))
+                        break;
+                    dlc.InstallObserver(args[2], new Updates.Release { buildId = args[3], signature = args[4] });
+                    return;
+                case "--remove-observer":
+                    if (args.Length != 2)
+                        break;
+                    dlc.RemoveObserver();
+                    return;
+#endif
                 case "--restore":
                     dlc.Restore();
                     return;
@@ -173,6 +185,9 @@ namespace ChmLauncher
             };
             restore.Click += async delegate { await Run(Restore); };
             remove.Click += async delegate { await Run(Remove); };
+#if CHM_DEV
+            observer.Click += async delegate { await Run(ManageObserver); };
+#endif
             report.Click += async delegate { await Run(ReportProblem); };
             retry.Click += async delegate { await Run(RetryManualReport); };
             restartUpdate.Click += delegate { RestartForUpdate(); };
@@ -403,6 +418,9 @@ namespace ChmLauncher
             copy.Enabled = installed != null;
             restore.Enabled = available && previous != null;
             remove.Enabled = available && (dlc.Exists || dlc.RecoveryPending);
+#if CHM_DEV
+            observer.Enabled = available;
+#endif
             locate.Enabled = !busy && !playing;
             report.Enabled = !busy && settings != null;
             patchNotes.Enabled = encyclopedia.Enabled = !busy;

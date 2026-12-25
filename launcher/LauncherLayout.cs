@@ -61,7 +61,19 @@ namespace ChmLauncher
             content.Controls.Add(new Panel {
                 Height = 1, Dock = DockStyle.Top, Margin = new Padding(0, 9, 0, 0), BackColor = Brand.Line
             }, 0, 5);
+#if CHM_DEV
+            var management = Grid(2, 1);
+            management.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            management.Controls.Add(HomeCaption("管理与支持", 13, Brand.Text, true), 0, 0);
+            Brand.StyleButton(observer, foreground: Brand.Aqua);
+            observer.Anchor = AnchorStyles.Right;
+            observer.Size = new Size(122, 27);
+            observer.Margin = Padding.Empty;
+            management.Controls.Add(observer, 1, 0);
+            content.Controls.Add(management, 0, 6);
+#else
             content.Controls.Add(HomeCaption("管理与支持", 13, Brand.Text, true), 0, 6);
+#endif
             content.Controls.Add(CreateTools(), 0, 7);
             content.Controls.Add(CreateDirectory(), 0, 8);
             content.Controls.Add(CreateReportActions(), 0, 9);
@@ -303,6 +315,10 @@ namespace ChmLauncher
             current.Text = Locale.Text("使用已装版本");
             restore.Text = Locale.Text("恢复上一版");
             remove.Text = Locale.Text("移除模组");
+#if CHM_DEV
+            observer.Text = Locale.Text("观战 DLC");
+            tips.SetToolTip(observer, Locale.Text("单独安装、更新或移除观战 DLC。"));
+#endif
             copy.Text = Locale.Text("复制版本号");
             pin.Text = Locale.Text("固定当前版本");
             automatic.Text = Locale.Text("自动发送崩溃日志");
