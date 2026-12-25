@@ -82,7 +82,8 @@ def apply_stock(source_root, stage_root):
     runpy.run_path(str(ROOT / "native/spectator/patch_hooks.py"))["apply"](edit, stock=True)
     anchor = '    <ClCompile Include="CvGame.cpp" />'
     edit(PROJECT_FILE, anchor, anchor + '\n    <ClCompile Include="spectator\\ChmSpectator.cpp" />')
-    _write(stage, files, ["spectator/ChmSpectator.h", "spectator/ChmSpectator.cpp"])
+    _write(stage, files, ["spectator/ChmSpectator.h", "spectator/ChmSpectator.cpp",
+                         "spectator/ChmObserverView.h"])
 
 
 def apply(source_root, stage_root):

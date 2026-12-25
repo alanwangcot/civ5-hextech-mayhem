@@ -37,9 +37,12 @@ python tests/test_observer_package.py --game $game dist/CHMObserver-BNW-Core.zip
 python tests/test_observer_package.py --game $game dist/CHMObserver-BNW.zip
 $source = "C:/Program Files (x86)/Steam/steamapps/common/Sid Meier's Civilization V SDK/CvGameCoreSource"
 python tests/test_observer_sync.py --sdk $source --game $game
+python tests/test_observer_display.py --sdk $source --game $game
 ```
 
 `--bnw-observer` 从原版 SDK 分开构建，统计保存在观战进程内，不写存档或联机消息。带核心包的目录名必须保留为 `GameObserver`。实测游戏选择同名 DLL 时还受目录顺序影响。应让 `Expansion2`、`GameObserver`、`HextechMayhem` 依次排列，清单优先级分别为 200、250、275。纯界面包沿用 `CHMObserver`。一次只安装其中一个观战包。
+
+地块显示修复需要更新对局实际加载的核心。原版使用独立观战核心，海克斯对局使用海克斯核心。显示测试对两套核心分别模拟过期的地块记录，检查观察者看到的产出、改良、遗迹、道路与其他队伍的可见信息是否相互独立。
 
 为匹配零售版 BNW 的外交冷却，独立核心会初始化 SDK 中 `CvDiplomacyAI::DoRequest` 的 `bRandPassed`。原版 SDK 在未实际掷骰时可能不写入该值。零售版实测会记一次请求失败，等待 15 回合后再检查。实际掷骰路径和海克斯核心保持原样。
 

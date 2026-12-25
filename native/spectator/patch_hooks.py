@@ -4,6 +4,8 @@
 def apply(edit, stock=False):
     flag = "CHM_BNW_OBSERVER" if stock else "CHM_DEV_PANEL"
 
+    _observer_map(edit, "CHM_BNW_OBSERVER" if stock else "CHM_GAMECORE")
+
     def enabled(code):
         return f"\n#ifdef {flag}\n" + code + "\n#endif\n"
 
@@ -52,6 +54,63 @@ def apply(edit, stock=False):
         _dev_snapshot(edit, enabled, after)
 
     _accounting(edit, enabled, after, flag)
+
+
+def _observer_map(edit, flag):
+    # When CHM is present its DLL supersedes the standalone observer core.
+    # Keep the same rendering fix in both. Never write a team's revealed
+    # owner/improvement/route: those caches are serialized simulation state.
+    def hook(code):
+        return f"\n#ifdef {flag}\n{code}\n#endif\n"
+
+    plot, lua = "CvPlot.cpp", "Lua/CvLuaPlot.cpp"
+    header = '#include "CvGameCoreDLLPCH.h"'
+    for file in (plot, "CvDllPlot.cpp"):
+        edit(file, header, header + hook('#include "spectator/ChmObserverView.h"'))
+    include = "#include <CvGameCoreDLLPCH.h>"
+    edit(lua, include, include + hook('#include "../spectator/ChmObserverView.h"'))
+
+    # Use the existing display-only getYield path. It already includes
+    # improvements and bonuses. No extra yield calculation or city update.
+    debug = "GC.getGame().isDebugMode()"
+    def extend_debug(signature, condition):
+        active = condition.replace(debug, "(" + debug + " || ChmObserverView::Active())")
+        edit.within(plot, signature, condition,
+                    f"\n#ifdef {flag}\n    {active}\n#else\n    {condition}\n#endif\n")
+
+    extend_debug("int CvPlot::calculateYield(", "if(bDisplay && " + debug + ")")
+    # Removing a ruin need not change yield. Queue a 3D layout update
+    # even when the saved discovery record and yields didn't change.
+    extend_debug("void CvPlot::setImprovementType(", "if(" + debug + ")")
+    edit.within(plot, "void CvPlot::setRouteType(", "updateYield();",
+                "updateYield();" + hook("        ChmObserverView::RefreshRoute(*this);"))
+    changed = "if(m_bRoutePillaged != bPillaged)\n\t{"
+    edit.within(plot, "void CvPlot::SetRoutePillaged(", changed,
+                changed + hook("        ChmObserverView::RefreshRoute(*this);"))
+
+    for kind, var in (("Improvement", "eThisImprovement"), ("Route", "eRoute")):
+        anchor = f"{kind}Types {var} = getRevealed{kind}Type(eActiveTeam, bDebug);"
+        edit.within(plot, "void CvPlot::updateLayout(", anchor,
+                    anchor + hook(f"    if (ChmObserverView::Active()) {var} = get{kind}Type();"))
+    for method in ("Improvement", "Resource"):
+        anchor = "getRevealedImprovementType(GC.getGame().getActiveTeam(), true)"
+        edit.within(plot, "void CvPlot::getVisible" + method + "State(", anchor,
+                    hook("        ChmObserverView::Active() ? getImprovementType() :") + "        " + anchor)
+    expr = "m_pPlot->getRevealedImprovementType(eTeam, bDebug)"
+    edit("CvDllPlot.cpp", expr,
+         hook("        ChmObserverView::LocalTeam(eTeam) ? m_pPlot->getImprovementType() :") + "        " + expr)
+
+    # Plot help and EUI call the Lua getters with both values of bDebug.
+    # The director also queries opponents' knowledge; leave that untouched.
+    for field in ("Owner", "Team", "ImprovementType", "RouteType"):
+        edit.within(lua, "int CvLuaPlot::lGetRevealed" + field + "(", "if (!bDebug)",
+                    hook(f"""    if (ChmObserverView::LocalTeam(eTeam))
+        lua_pushinteger(L, pkPlot->get{field}());
+    else""") + "\tif (!bDebug)")
+    call = "BasicLuaMethod(L, &CvPlot::isRevealedGoody)"
+    edit.within(lua, "int CvLuaPlot::lIsRevealedGoody(", call,
+                hook("        ChmObserverView::LocalTeam((TeamTypes)lua_tointeger(L, 2)) ? lIsGoody(L) :")
+                + "        " + call)
 
 
 def _dev_snapshot(edit, enabled, after):
