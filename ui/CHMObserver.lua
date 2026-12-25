@@ -794,7 +794,7 @@ end
 setAuto=function(on,keepFront)
     manualCaption=0
     auto=on
-    if not keepFront then director:reset(on) end
+    director:reset(on,keepFront)
     Controls.CameraText:SetText(auto and L("Auto camera","自動鏡頭") or L("Manual camera","手動鏡頭"))
     local tip=auto and L("Manual camera","切換手動鏡頭") or L("Auto camera","自動導播")
     Controls.Camera:SetToolTipString(tip.."  [A][NEWLINE]"..L(
@@ -1000,7 +1000,25 @@ local function seatChanged()
 end
 Events.GameplaySetActivePlayer.Add(seatChanged)
 Events.LoadScreenClose.Add(seatChanged)
+-- Keep turn time independent of the HUD, manual camera and modal screens.
+-- The synchronized countdown also corrects the age after joining mid-turn.
+local timedTurn,turnAge,synced=nil,0,false
+local function checkTurn()
+    local turn=Game.GetGameTurn()
+    if timedTurn~=turn then
+        timedTurn,turnAge,synced=turn,0,false
+    end
+end
+Events.EndTurnTimerUpdate.Add(function(fraction)
+    if PreGame.GetGameOption("GAMEOPTION_SIMULTANEOUS_TURNS")~=1 then return end
+    local length=getEndTurnTimerLength()
+    if length>0 then
+        checkTurn()
+        turnAge,synced=length*fraction,true
+    end
+end)
 Events.NewGameTurn.Add(function()
+    checkTurn()
     if not casting or not world() then return end
     if mode then draw(false) else refreshHUD() end
     picker:refresh()
@@ -1023,6 +1041,9 @@ ContextPtr:SetUpdate(function(delta)
     if checkClock<0.25 then return end
     local elapsed=checkClock
     checkClock=0
+    checkTurn()
+    if not synced and not Game.IsPaused() then turnAge=turnAge+elapsed end
+    synced=false
     if active~=Game.GetActivePlayer() then seatChanged() end
     if not casting then Controls.Launch:SetHide(not world());return end
     if not observer() then stop(true);return end
@@ -1071,7 +1092,7 @@ ContextPtr:SetUpdate(function(delta)
         end
     end
     if auto then
-        local plot,reason,owner,item=director:update(elapsed)
+        local plot,reason,owner,item=director:update(elapsed,turnAge)
         if plot then
             UI.LookAt(plot,0)
             minimap:lookAt(plot)

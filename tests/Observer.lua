@@ -82,7 +82,7 @@ local function event()
     return t
 end
 Events={KeyUpEvent=event(),SerialEventCityCreated=event(),SerialEventCityCaptured=event(),SerialEventCityDestroyed=event(),
-        GameplaySetActivePlayer=event(),NewGameTurn=event(),LoadScreenClose=event(),
+        GameplaySetActivePlayer=event(),NewGameTurn=event(),LoadScreenClose=event(),EndTurnTimerUpdate=event(),
         AfterModsActivate=event(),AfterModsDeactivate=event()}
 local translated={Mining="採礦業",Ancient="遠古時代",Archer="弓箭手",Library="圖書館",Maya="馬雅",
                   Russia="俄國",Taoism="道教",Goddess="狩獵女神",ScienceHistory="每回合科技值"}
@@ -178,6 +178,10 @@ Game={GetGameTurn=function() return turn end,GetElapsedGameTurns=function() retu
     reads=reads+1
     return {turn=turn,startTurn=4,players={p,q}}
 end}
+local paused,simultaneous=false,1
+function Game.IsPaused() return paused end
+function PreGame.GetGameOption(key) assert(key=="GAMEOPTION_SIMULTANEOUS_TURNS");return simultaneous end
+function getEndTurnTimerLength() return 60 end
 Game.GetBuildingClassCreatedCount=function(id) assert(id==31);return wonderCount end
 city.GetNumRealBuilding=function(_,id) assert(id==42);return wonderCount end
 city.GetBuildingOriginalOwner=function() return 0 end
@@ -711,6 +715,40 @@ do
     assert(C.Panel.hidden and not C.Broadcast.hidden)
     C.Leave.click()
     pressNone()
+end
+-- The opening window starts with the turn, including time the camera is
+-- off. A synced timer overrides local time in simultaneous games only.
+do
+    local update,age=CHMDirector.update
+    CHMDirector.update=function(_,dt,seconds) age=seconds end
+    turn=turn+1
+    Events.NewGameTurn.fire()
+    ContextPtr.tick(11)
+    C.Launch.click()
+    C.Camera.click()
+    ContextPtr.tick(1)
+    assert(age>=12 and age<12.25)
+    C.Camera.click()
+    ContextPtr.tick(4)
+    C.Camera.click()
+    ContextPtr.tick(.25)
+    assert(age>16)
+    turn=turn+1
+    Events.NewGameTurn.fire()
+    ContextPtr.tick(.25)
+    assert(age==.25)
+    Events.EndTurnTimerUpdate.fire(.25)
+    ContextPtr.tick(.25)
+    assert(age==15)
+    paused=true;ContextPtr.tick(5);paused=false
+    assert(age==15)
+    simultaneous=0
+    Events.EndTurnTimerUpdate.fire(.75)
+    ContextPtr.tick(1)
+    assert(age==16)
+    simultaneous=1
+    C.Leave.click()
+    CHMDirector.update=update
 end
 -- Exercise discovery through the real HUD and minimap with two players.
 -- The observer sees every tile. Only changes in a major's knowledge count.

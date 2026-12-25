@@ -9,11 +9,13 @@ function CHMDirector.new()
     return self
 end
 
-function CHMDirector:reset(automatic)
+function CHMDirector:reset(automatic,keepFront)
     self.now,self.sample,self.cut=0,0,0
-    self.last,self.turn,self.front,self.tour=nil,nil,nil,nil
+    self.last,self.turn=nil,nil
+    if not keepFront then self.front,self.tour=nil,nil end
     self.cities,self.units,self.shown={},{},{}
     self.unbuilt={}
+    self.opening,self.holding,self.highlightUntil=false,false,0
     self.borders,self.sites,self.discoveries={},{},{}
     if automatic then
         self:seedDiscoveries()
@@ -30,22 +32,14 @@ function CHMDirector:reset(automatic)
     end
 end
 
--- The single-player wonder popup is not delivered to every observer.
--- Resolve a city only when a class is completed. Leave other completions
--- pending for the next shot, without retaining handles to cities.
-local function completedWonder(self,roster)
+-- Record every completion at the time we see it, even while covering a
+-- front or showing a different highlight. Locate its city only on playback.
+local function queueWonders(self)
     for i=#self.unbuilt,1,-1 do
         local w=self.unbuilt[i]
         if Game.GetBuildingClassCreatedCount(w.class)>0 then
             table.remove(self.unbuilt,i)
-            for _,player in ipairs(roster) do
-                for city in player:Cities() do
-                    if city:GetNumRealBuilding(w.building)>0
-                        and city:GetBuildingOriginalOwner(w.building)==player:GetID() then
-                        return city:Plot(),player:GetID(),w.building
-                    end
-                end
-            end
+            self.discoveries[#self.discoveries+1]={kind="wonder",item=w.building}
         end
     end
 end
@@ -289,13 +283,24 @@ function CHMDirector:seedDiscoveries()
     end
 end
 
-local function nextDiscovery(self)
+local function nextHighlight(self,roster)
     while #self.discoveries>0 do
         local shot=table.remove(self.discoveries,1)
-        local plot=Map.GetPlotByIndex(shot.index)
-        local player=Players[shot.viewer]
-        if player:IsAlive() and (shot.kind=="natural" or plot:GetOwner()==shot.item) then
-            return plot,shot.kind,shot.viewer,shot.item
+        if shot.kind=="wonder" then
+            for _,player in ipairs(roster) do
+                for city in player:Cities() do
+                    if city:GetNumRealBuilding(shot.item)>0
+                        and city:GetBuildingOriginalOwner(shot.item)==player:GetID() then
+                        return city:Plot(),shot.kind,player:GetID(),shot.item
+                    end
+                end
+            end
+        else
+            local plot=Map.GetPlotByIndex(shot.index)
+            local player=Players[shot.viewer]
+            if player:IsAlive() and (shot.kind=="natural" or plot:GetOwner()==shot.item) then
+                return plot,shot.kind,shot.viewer,shot.item
+            end
         end
     end
 end
@@ -384,23 +389,18 @@ function CHMDirector:hotspot(cycle)
     return best.plot,best.reason,best.owner
 end
 
-function CHMDirector:update(delta)
-    self.now=self.now+delta
-    if self.now<self.sample then return end
+function CHMDirector:update(delta,turnAge)
     local turn=Game.GetGameTurn()
     if self.turn and turn<self.turn then self:reset(true) end
-    self.sample=self.now+1
+    self.now=self.now+delta
+    -- Turn age comes from the HUD clock, independent of camera toggles.
+    -- Never let sampling delay a new turn or the end of the protected window.
+    local opening=turnAge~=nil and turnAge<15
+    if self.turn==turn and self.opening==opening and self.now<self.sample then return end
+    if self.turn~=turn or not opening then self.holding=false end
+    self.opening,self.sample=opening,self.now+1
     local roster,fronts,sides=participants()
-    local target,owner,item=completedWonder(self,roster)
-    local reason="wonder"
-    if not target then target,reason,owner,item=nextDiscovery(self) end
-    if target then
-        -- Interrupt the normal hold immediately. After three seconds
-        -- rescore the current map, including any fighting that just began.
-        self.sample,self.turn=self.now+3,turn
-        self.last={index=target:GetPlotIndex(),tier=3}
-        return target,reason,owner,item
-    end
+    queueWonders(self)
     local best,last=nil,self.last
     local early=Game.GetElapsedGameTurns()<50
     local function offer(plot,reason,owner,tier,score,key,moving)
@@ -420,16 +420,54 @@ function CHMDirector:update(delta)
     local cityHistory,unitHistory={},{}
     for _,p in ipairs(roster) do
         cities(self,p,cityHistory,offer)
-        units(self,p,sides[p:GetTeam()],unitHistory,offer,early)
+        local enemies=sides[p:GetTeam()]
+        units(self,p,enemies,unitHistory,offer,early)
+        if opening and #enemies>0 then besieged(p,enemies) end
     end
     self.cities,self.units,self.turn=cityHistory,unitHistory,turn
-    hotspots(fronts,offer)
+    local protected,stillAtFront=false,false
+    hotspots(fronts,function(plot,reason,owner,tier,score)
+        if opening then
+            -- A declaration alone is insufficient. Once a live contact
+            -- exists, discard peaceful candidates and rank fronts only.
+            if not protected then protected=true;best=nil end
+            local city=cityHistory[plot:GetPlotIndex()]
+            if city and city.reason then
+                reason,tier,score=city.reason,2,score+10
+            end
+            if last and last.tier~=3 and Map.PlotDistance(last.x,last.y,plot:GetX(),plot:GetY())<=2 then
+                stillAtFront=true
+            end
+        end
+        offer(plot,reason,owner,tier,score)
+    end)
+    if protected then
+        -- Even an ungarrisoned city's ranged contact is a real front.
+        best.tier=math.max(best.tier,1)
+        -- Refresh the label even when the camera was already on this city.
+        if not self.holding then last=nil end
+        self.holding,self.highlightUntil=true,0
+    elseif self.holding then
+        -- Leave the camera on the last real front through brief gaps in
+        -- visibility. Keep sampling and queuing until the opening ends.
+        return
+    elseif self.now<self.highlightUntil then
+        self.sample=math.min(self.sample,self.highlightUntil)
+        return
+    else
+        local target,reason,owner,item=nextHighlight(self,roster)
+        if target then
+            self.highlightUntil=self.now+3
+            self.last={index=target:GetPlotIndex(),tier=3}
+            return target,reason,owner,item
+        end
+    end
     for key,expires in pairs(self.shown) do
         if expires<=self.now then self.shown[key]=nil end
     end
     if not best then return end
     local x,y=best.plot:GetX(),best.plot:GetY()
-    if last and last.tier~=3 then
+    if last and last.tier~=3 and (not protected or stillAtFront) then
         local dist=Map.PlotDistance(last.x,last.y,x,y)
         if dist==0 or (dist<=2 and best.tier==1 and last.tier==1) then return end
         local follow=best.key and best.key==last.key and dist>=2

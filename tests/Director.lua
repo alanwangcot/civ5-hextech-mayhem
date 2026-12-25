@@ -390,6 +390,108 @@ do
     assert(#shot.discoveries==1)
     shot:reset(false);shot:reset(true);scan()
     assert(#shot.discoveries==0) -- never replay before a reload or manual pan
+    -- The first 15 seconds belong to an active front. Live contacts take
+    -- precedence over a peaceful shot and follow a relocating fight.
+    for _,t in pairs(tiles) do t.known,t.revealed={},{} end
+    a.cities,b.cities,a.units,b.units={},{},{},{}
+    local home=city(a,4,4)
+    local builder=city(b,72,9)
+    built[2],built[3]=nil,nil
+    shot:reset(true)
+    t,kind=shot:update(0,40)
+    assert(kind=="city")
+    local left,right=unit(a,3,30,5,5),unit(b,3,31,5,7)
+    turn=turn+1
+    t,kind=shot:update(.25,0)
+    assert(t==left.tile and kind=="battle")
+    border.known[7]=1;scan()
+    assert(not shot:update(1,1))
+    built[2],builder.wonders[12]=1,b:GetID()
+    left.hidden=true
+    assert(not shot:update(1,2)) -- contact gap cannot release a queued shot
+    left.hidden=false
+    reef.revealed[7]=true;scan()
+    left.tile,right.tile=plot(55,11),plot(56,11)
+    left.tile.visible[5],right.tile.visible[7]=true,true
+    t,kind=shot:update(1,3)
+    assert(t==left.tile and kind=="battle")
+    assert(#shot.discoveries==3)
+    assert(not shot:update(11.75,14.75))
+    -- Release at 15.00 even though the ordinary one-second sampler isn't due.
+    t,kind=shot:update(.25,15)
+    assert(t==border and kind=="border")
+    assert(not shot:update(2.75,17.75))
+    t,kind,viewer,target=shot:update(.25,18)
+    assert(t==builder.tile and kind=="wonder" and target==12)
+    assert(not shot:update(2.75,20.75))
+    t,kind=shot:update(.25,21)
+    assert(t==reef and kind=="natural")
+    assert(#shot.discoveries==0)
+    -- Turn rollover interrupts a highlight even if the next sample is far off.
+    turn=turn+1
+    t,kind=shot:update(.25,0)
+    assert(t==left.tile and kind=="battle")
+
+    -- A declaration without contact does not reserve the camera. A live city
+    -- bombardment is enough even before the city's first damage or garrison.
+    a.units,b.units={},{}
+    shot:reset(true)
+    old.known[5]=0;scan()
+    t,kind=shot:update(0,1)
+    assert(t==old and kind=="border")
+    home.tile.visible[5]=true
+    local attacker=unit(b,3,6,4,7)
+    t,kind=shot:update(1,2)
+    assert(t==home.tile and kind=="battle")
+    home.damage=20
+    attacker.tile=plot(7,4);attacker.tile.visible[7]=true
+    shot:reset(true)
+    t,kind=shot:update(0,3)
+    assert(t==home.tile and kind=="siege")
+    other.known[5]=2;scan()
+    built[3],builder.wonders[13]=1,b:GetID()
+    assert(not shot:update(1,4))
+    assert(#shot.discoveries==2)
+    -- Recheck queued shots on playback. Ownership changed while waiting.
+    other.owner,builder.wonders[13]=0,nil
+    home.wonders[13]=b:GetID()
+    fuji.revealed[5]=true;scan()
+    assert(not shot:update(1,5))
+    assert(#shot.discoveries==3)
+    attacker.dead=true
+    assert(not shot:update(1,6) and not shot:update(8.75,14.75))
+    t,kind=shot:update(.25,15)
+    assert(t==fuji and kind=="natural" and #shot.discoveries==0)
+
+    -- Enabling auto after the opening doesn't buy another 15 seconds.
+    attacker.dead=false
+    shot:reset(true)
+    fuji.revealed[7]=true;scan()
+    t,kind=shot:update(0,21)
+    assert(t==fuji and kind=="natural")
+
+    -- The same tile gets a fresh battle caption. A turn with no front
+    -- cannot inherit a previous opening hold, even on very short turns.
+    home.damage=0
+    attacker.tile=plot(6,4);attacker.tile.visible[7]=true
+    shot:reset(true)
+    t,kind=shot:update(0,20)
+    assert(t==home.tile and kind=="city")
+    turn=turn+1
+    t,kind=shot:update(.25,0)
+    assert(t==home.tile and kind=="battle")
+    attacker.dead=true
+    reef.revealed[5]=true;scan()
+    assert(not shot:update(1,1))
+    turn=turn+1
+    t,kind=shot:update(.25,0)
+    assert(t==reef and kind=="natural")
+    attacker.dead=false
+    t,kind=shot:update(1,1)
+    assert(t==home.tile and kind=="battle")
+    assert(shot:hotspot(false)==home.tile)
+    shot:reset(false,true)
+    assert(not shot.holding and #shot.discoveries==0 and shot.front.x==home.tile:GetX())
     Map.GetNumPlots=function() return 0 end
 end
 
@@ -405,4 +507,4 @@ d:reset()
 distances=0
 p,r=d:update(0)
 assert(r=="battle" and distances<25*(#a.units+#b.units))
-print("Observer camera: movement, hold, siege, capture, hostile visibility, manual fronts, density, map seam and reload passed.")
+print("Observer camera: movement, hold, siege, capture, hostile visibility, manual fronts, turn protection, queued highlights, density, map seam and reload passed.")
