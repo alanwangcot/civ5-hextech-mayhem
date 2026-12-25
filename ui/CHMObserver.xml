@@ -397,6 +397,15 @@
     </ScrollPanel>
     <Label ID="CHMCPEmpty" Offset="225,107" Font="TwCenMT16" Color0="166,205,199,255"/>
   </Box>
+  <!-- Keep a mouse target outside Broadcast. The artwork only appears on hover. -->
+  <Button ID="Restore" Anchor="C,T" Offset="0,5" Size="224,44" Hidden="1" ConsumeMouse="1" StateOffsetIncrement="0,0">
+    <ShowOnMouseOver>
+      <Box Size="224,44" Color="9,30,39,247"/>
+      <Box Size="224,2" Color="217,185,124,255"/>
+      <Box Anchor="C,B" Size="224,2" Color="83,173,182,255"/>
+      <Label ID="RestoreText" Anchor="C,C" Font="TwCenMT20" Color0="250,233,190,255"/>
+    </ShowOnMouseOver>
+  </Button>
   <Button ID="Launch" Anchor="C,T" Offset="185,42" Size="180,40" Hidden="1" StateOffsetIncrement="0,0">
     <Box Size="180,40" Color="9,30,39,244"/>
     <Box Size="180,2" Color="217,185,124,255"/>

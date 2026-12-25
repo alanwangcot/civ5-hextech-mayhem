@@ -46,10 +46,18 @@ function CHMCleanView.new()
     return setmetatable({mode="normal"},CHMCleanView)
 end
 
+-- Hiding a parent does not necessarily clear its edit box's keyboard focus.
+local function editing(panel,field)
+    local parent=lookup(panel)
+    if not parent or parent:IsHidden() then return false end
+    local box=lookup(field)
+    return box and not box:IsHidden() and box:HasFocus() or false
+end
+
 function CHMCleanView:editing()
-    local chat=lookup("WorldView/DiploCorner/ChatEntry")
-    local search=lookup("CHMDraft/DevSearch")
-    return (chat and chat:HasFocus()) or (search and search:HasFocus()) or false
+    if editing("WorldView/DiploCorner","WorldView/DiploCorner/ChatEntry") then return true end
+    local shade=lookup("CHMDraft/Shade")
+    return shade and not shade:IsHidden() and editing("CHMDraft/DevToolbar","CHMDraft/DevSearch") or false
 end
 
 -- Hover previews and the wonder tracker can show themselves between updates.

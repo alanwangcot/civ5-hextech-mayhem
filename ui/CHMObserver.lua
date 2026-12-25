@@ -773,8 +773,10 @@ setAuto=function(on)
         or L("Follow settlers, exploration, battles and sieges","自動跟隨移民、探索、戰場與受襲城市"))
     Controls.Shot:SetText(auto and L("Director","自動導播") or L("Manual","手動鏡頭"))
 end
+local cleanKeyPending=false
 local function stop(reset)
-    casting,clean=false,false
+    casting,clean,cleanKeyPending=false,false,false
+    Controls.Restore:SetHide(true)
     hide()
     picker:reset()
     minimap:reset()
@@ -797,7 +799,9 @@ refreshHUD=function()
 end
 local function toggleClean()
     if not casting or not world() then return end
+    cleanKeyPending=false
     clean=not clean
+    Controls.Restore:SetHide(not clean)
     if clean then
         hide()
         picker:hide()
@@ -818,8 +822,9 @@ Controls.CastCombatText:SetText(L("Combat","戰鬥"))
 Controls.CastGraphsText:SetText(L("Graphs","圖表"))
 Controls.LocateText:SetText("[ICON_CAPITAL] "..L("Cities","定位城市"))
 Controls.ClearText:SetText(L("Hide [Bksp]","清屏 [退格]"))
-Controls.Clear:SetToolTipString(L("Backspace hides or restores the overlay. Esc also restores it.",
-    "按退格鍵隱藏或還原轉播介面。清屏後也可按 Esc 還原。"))
+Controls.RestoreText:SetText(L("Restore broadcast","還原轉播"))
+Controls.Clear:SetToolTipString(L("To restore, move the mouse to the top center and click Restore broadcast, or press Backspace or Esc.",
+    "清屏後，移到畫面頂端中央點擊「還原轉播」，或按退格鍵或 Esc。"))
 Controls.LeaveText:SetText(L("Exit HUD","退出轉播"))
 Controls.Leave:SetToolTipString(L("Return to the game interface","返回遊戲介面"))
 Controls.CastBoard:RegisterCallback(Mouse.eLClick,function() open("board") end)
@@ -833,13 +838,24 @@ Controls.Camera:RegisterCallback(Mouse.eLClick,function()
     if casting and world() then setAuto(not auto) end
 end)
 Controls.Clear:RegisterCallback(Mouse.eLClick,toggleClean)
+Controls.Restore:RegisterCallback(Mouse.eLClick,function()
+    if clean then toggleClean() end
+end)
 Controls.Leave:RegisterCallback(Mouse.eLClick,function() stop(false) end)
 
+-- The game can route a key release to WorldView instead of this context.
+-- Merge both notifications in the next frame so one release toggles only once.
+local backspace=Keys.VK_BACK or 0x08
+Events.KeyUpEvent.Add(function(key)
+    if clean and (key==backspace or key==Keys.VK_ESCAPE) and world() and not chrome:editing() then
+        cleanKeyPending=true
+    end
+end)
 ContextPtr:SetInputHandler(function(msg,key)
     if not casting or (msg~=KeyEvents.KeyDown and msg~=KeyEvents.KeyUp) then return false end
     if not world() or chrome:editing() then return false end
-    if key==0x08 then -- Backspace. Consume repeats, toggle once on release.
-        if msg==KeyEvents.KeyUp then toggleClean() end
+    if key==backspace then
+        if msg==KeyEvents.KeyUp then cleanKeyPending=true end
         return true
     end
     if msg~=KeyEvents.KeyDown then return false end
@@ -877,6 +893,10 @@ Events.SerialEventCityCreated.Add(cityChanged)
 Events.SerialEventCityCaptured.Add(cityChanged)
 Events.SerialEventCityDestroyed.Add(cityChanged)
 ContextPtr:SetUpdate(function(delta)
+    if cleanKeyPending then
+        cleanKeyPending=false
+        if active==Game.GetActivePlayer() then toggleClean() end
+    end
     checkClock=checkClock+delta
     if checkClock<0.25 then return end
     local elapsed=checkClock
@@ -885,6 +905,7 @@ ContextPtr:SetUpdate(function(delta)
     if not casting then Controls.Launch:SetHide(not world());return end
     if not observer() then stop(true);return end
     if not world() then
+        Controls.Restore:SetHide(true)
         if chrome.mode~="normal" then
             hide()
             picker:hide()
@@ -894,7 +915,10 @@ ContextPtr:SetUpdate(function(delta)
         return
     end
     if chrome.mode=="normal" then
-        if clean then chrome:apply("clean") else refreshHUD() end
+        if clean then
+            chrome:apply("clean")
+            Controls.Restore:SetHide(false)
+        else refreshHUD() end
         return
     end
     chrome:refresh()

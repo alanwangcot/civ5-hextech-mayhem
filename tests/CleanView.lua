@@ -49,6 +49,19 @@ local function exercise(size)
     controls["WorldView/DiploCorner/ChatEntry"].focused=false
     assert(not view:editing())
     view:apply("broadcast")
+    -- BNW can leave focus on an EditBox after its ancestor is hidden.
+    controls["WorldView/DiploCorner/ChatEntry"].focused=true
+    assert(not view:editing())
+    controls["WorldView/DiploCorner/ChatEntry"].focused=false
+    controls["CHMDraft/DevSearch"].focused=true
+    assert(view:editing())
+    controls["CHMDraft/DevToolbar"].hidden=true
+    assert(not view:editing())
+    controls["CHMDraft/DevToolbar"].hidden=false
+    controls["CHMDraft/Shade"].hidden=true
+    assert(not view:editing())
+    controls["CHMDraft/Shade"].hidden=false
+    controls["CHMDraft/DevSearch"].focused=false
     for _,id in ipairs({"WorldView/DiploCorner","WorldView/ActionInfoPanel","WorldView/InfoCorner",
         "WorldView/MPList/MPListScroll","WorldView/MPTurnPanel/MultiplayerStack","TopPanel",
         "WorldView/MiniMapPanel","CHMDraft/Launcher","CHMDraft/WonderTracker","CHMDraft/WarToasts"}) do

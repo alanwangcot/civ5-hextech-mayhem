@@ -67,7 +67,7 @@ function ContextPtr:BuildInstanceForControl(key,target,parent)
 end
 
 Mouse={eLClick=1}
-Keys={VK_ESCAPE=27,VK_LEFT=37,VK_UP=38,VK_RIGHT=39,VK_DOWN=40}
+Keys={VK_BACK=8,VK_ESCAPE=27,VK_LEFT=37,VK_UP=38,VK_RIGHT=39,VK_DOWN=40}
 KeyEvents={KeyDown=256,KeyUp=257}
 GameViewTypes={GAMEVIEW_NONE=0}
 local render=1
@@ -79,7 +79,7 @@ local function event()
     function t.Add(fn) t.fire=fn end
     return t
 end
-Events={SerialEventCityCreated=event(),SerialEventCityCaptured=event(),SerialEventCityDestroyed=event(),
+Events={KeyUpEvent=event(),SerialEventCityCreated=event(),SerialEventCityCaptured=event(),SerialEventCityDestroyed=event(),
         GameplaySetActivePlayer=event(),NewGameTurn=event(),LoadScreenClose=event(),
         AfterModsActivate=event(),AfterModsDeactivate=event()}
 local translated={Mining="採礦業",Ancient="遠古時代",Archer="弓箭手",Library="圖書館",Maya="馬雅",
@@ -275,11 +275,45 @@ assert(not C.CHMCPPanel.hidden and not looked)
 children[C.CHMCPCities][1].Row.click()
 assert(C.CHMCPPanel.hidden and looked==plot and C.CameraText.text==expect("Manual camera","手動鏡頭"))
 C.Clear.click()
-assert(C.Broadcast.hidden and topPanel.hidden and C.Launch.hidden)
+assert(C.Broadcast.hidden and topPanel.hidden and C.Launch.hidden and not C.Restore.hidden)
+assert(C.RestoreText.text==expect("Restore broadcast","還原轉播"))
 assert(ContextPtr.key(KeyEvents.KeyDown,8) and C.Broadcast.hidden)
-assert(ContextPtr.key(KeyEvents.KeyUp,8) and not C.Broadcast.hidden)
+assert(ContextPtr.key(KeyEvents.KeyUp,8))
+Events.KeyUpEvent.fire(8)
+ContextPtr.tick(0.01)
+assert(not C.Broadcast.hidden and C.Restore.hidden)
+-- Both delivery orders and repeated keydowns must only hide once.
+assert(ContextPtr.key(KeyEvents.KeyDown,8) and ContextPtr.key(KeyEvents.KeyDown,8))
+Events.KeyUpEvent.fire(8)
+assert(ContextPtr.key(KeyEvents.KeyUp,8))
+ContextPtr.tick(0.01)
+assert(C.Broadcast.hidden and not C.Restore.hidden)
+-- Simulate an input chain that never reaches the observer's own handler.
+Events.KeyUpEvent.fire(8)
+ContextPtr.tick(0.01)
+assert(not C.Broadcast.hidden and C.Restore.hidden)
+C.Clear.click()
+Events.KeyUpEvent.fire(27)
+ContextPtr.tick(0.01)
+assert(not C.Broadcast.hidden and C.Restore.hidden)
 C.Clear.click()
 assert(ContextPtr.key(KeyEvents.KeyDown,27) and not C.Broadcast.hidden)
+Events.KeyUpEvent.fire(27)
+ContextPtr.tick(0.01)
+assert(not C.Broadcast.hidden and C.Restore.hidden)
+-- No keyboard. Keep the recovery button available after leaving a popup.
+C.Clear.click()
+popup=true
+ContextPtr.tick(0.5)
+assert(C.Restore.hidden)
+Events.KeyUpEvent.fire(8)
+popup=false
+ContextPtr.tick(0.5)
+assert(not C.Restore.hidden and C.Broadcast.hidden)
+C.Restore.click()
+assert(C.Restore.hidden and not C.Broadcast.hidden and topPanel.hidden)
+C.Restore.click()
+assert(not C.Broadcast.hidden)
 C.Leave.click()
 assert(C.Broadcast.hidden and not C.Launch.hidden and not topPanel.hidden)
 -- The map split uses the actual coordinates, not the seat ordering.
@@ -459,13 +493,14 @@ cityUp=false
 ContextPtr.tick(0.5)
 C.Camera.click()
 C.Clear.click()
+Events.KeyUpEvent.fire(8)
 active=0
 local previous=reads
 Events.GameplaySetActivePlayer.fire()
 rank.Row.click()
 C.Combat.click()
 assert(C.Panel.hidden and C.Launch.hidden and C.Broadcast.hidden and not topPanel.hidden and reads==previous)
-assert(not ContextPtr.key(KeyEvents.KeyUp,8))
+assert(C.Restore.hidden and not ContextPtr.key(KeyEvents.KeyUp,8))
 active=2
 ContextPtr.tick(1)
 assert(not C.Launch.hidden)

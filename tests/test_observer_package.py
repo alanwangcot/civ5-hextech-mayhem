@@ -45,6 +45,10 @@ def check(archive, mods, game):
         screen = package.read(f"{folder}/UI/CHMObserver.xml")
         assert b"CHM_Interface.dds" not in screen
         tree = ET.fromstring(screen)
+        restore = tree.find("./Button[@ID='Restore']")
+        assert restore is not None and restore.get("Hidden") == "1" and restore.get("Anchor") == "C,T"
+        assert restore.find("ShowOnMouseOver/Label[@ID='RestoreText']") is not None
+        assert all(child.tag == "ShowOnMouseOver" for child in restore)
         assert tree.find(".//ReplayMap[@ID='CHMMapAtlas']") is not None
         assert tree.find(".//*[@ID='CastAugments']").get("Hidden") == "1"
         for element in tree.find(".//*[@ID='CHMMapPanel']").iter():

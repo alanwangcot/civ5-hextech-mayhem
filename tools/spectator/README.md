@@ -12,6 +12,7 @@
 海克斯对局让 `HextechMayhem` 和观战目录并列。保留原目录名，游戏会优先加载海克斯核心。海克斯开发版提供完整记录，普通版使用其已有接口。要观战原版，请把海克斯整个移出 DLC，单独改名仍会加载。EUI 的 `UI_bc1` 可独立保留。
 
 - 在多人大厅进入观察者席位。进入地图后，点击「觀戰面板」。右下角的小地图以金色标出首都、浅色标出城市，灰色表示城邦。点地图可切换到手动镜头，视野框随平移和缩放更新。
+- 清屏后，把鼠标移到屏幕顶部正中，点击悬停时显示的「還原轉播」。也可以按退格键或 Esc 恢复。
 - 原版有七个轮播主题。海克斯对局额外显示「符文」，列出各选手已选的符文、轮次和品级。悬停查看效果。未完成的选择不公开。
 - 纯界面版和缺少完整记录接口的海克斯版本可直接读取当前状态，包括科技、城市、人口、产出、军力、信仰和伟人进度。军备占比显示当前生产项目的每回合产能分配。大预言家数量仅在信仰门槛与原版公式吻合时显示。国库只能读到整数，赤字时科技值可能有小数误差。
 - 使用纯界面统计时，观战席从本次进入或读档开始记录主要文明之间的军事单位击杀、对应产能、付费升级与城市购买。费用按事件当时的游戏价格统计，不含购地、外交等支出。原版 Lua 不提供完整的伤害、解散原因和累计生产账本，未能确认的数值用横线表示。纯界面版的战损只统计已归因且生命值耗尽的军事单位，直接移除可能漏计，战后俘获可能计为击杀。
@@ -20,6 +21,8 @@
 ## Standalone installation
 
 With Civ V closed, install one folder under `Assets/DLC`. Move the old version outside DLC first. Keep the folder name unchanged. `GameObserver` includes the BNW observer core. `CHMObserver` is the UI-only fallback. Only the observer needs the package. Mixed-client lobby entry, resync and rejoin need separate machines to verify.
+
+After hiding the broadcast, move the pointer to the top center of the map and click **Restore broadcast**. You can also press Backspace or Esc.
 
 The BNW core records damage, confirmed kills, deficit disbands, upgrades, purchases and production locally from the time the observer joins or loads. Damage alone earns no production credit. Deficit disbands count only against the owner. Each reload starts a new record. The UI-only fallback uses confirmed Lua events and current orders. Dashes indicate missing data.
 
