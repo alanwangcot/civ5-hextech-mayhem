@@ -143,6 +143,10 @@ local popup=false
 UI={IsPopupUp=function() return popup end,LookAt=function(p) looked=p end,IsCityScreenUp=function() return cityUp end}
 local replay={REPLAYDATASET_SCIENCEPERTURN={[0]=7,[1]=8,[2]=14}}
 local plot={GetPlotIndex=function() return 8 end,GetX=function() return 8 end,GetY=function() return 0 end}
+function plot:IsVisible(team,debug)
+    assert(team==1 and not debug)
+    return false
+end
 local city={GetID=function() return 7 end,GetName=function() return "Capital" end,GetGameTurnFounded=function() return 0 end,
     GetX=plot.GetX,GetY=plot.GetY,GetDamage=function() return 0 end,GetPopulation=function() return 6 end,
     IsCapital=function() return true end,Plot=function() return plot end}

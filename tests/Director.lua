@@ -29,6 +29,13 @@ local function plot(x,y)
     end
     return p
 end
+function Map.PlotXYWithRangeCheck(x,y,dx,dy,r)
+    local col,row=x+dx,y+dy
+    if wrap then col=col%80 end
+    if col>=0 and col<80 and row>=0 and row<48 and Map.PlotDistance(x,y,col,row)<=r then
+        return plot(col,row)
+    end
+end
 local function iterate(rows)
     local i=0
     return function() i=i+1; return rows[i] end
@@ -166,7 +173,9 @@ assert(not d:update(1))
 p,r=d:update(2)
 assert(r=="battle" and p:GetX()>=38 and p:GetX()<=41)
 assert(d:hotspot(true)==quiet) -- advance from the auto camera's current front
-assert(not d:update(12))
+assert(not d:update(5))
+assert(d:update(1)==quiet)
+assert(d:update(6)==busy)
 -- Concealed units, one-way contact, civilians and delayed removal cannot
 -- outweigh a real fight elsewhere.
 b.units[2].hidden=true
@@ -537,8 +546,93 @@ do
     assert(shot:update(0,55)==moving.tile)
 end
 
+-- Two adjacent cities under attack get distinct shots. A field battle
+-- still gets a turn even with a more heavily damaged city on screen.
+do
+    a.cities,b.cities,a.units,b.units={},{},{},{}
+    local first=city(a,10,10,150)
+    local second=city(a,14,10,40)
+    local centre=unit(b,3,12,10,7)
+    first.tile.visible[5],second.tile.visible[5]=true,true
+    local line=unit(a,3,40,10,5)
+    local foe=unit(b,3,41,10,7)
+    local moving=unit(b,1,30,3)
+    local shot=CHMDirector.new()
+    assert(shot:hotspot(false)==first.tile)
+    assert(shot:hotspot(true)==second.tile)
+    assert(shot:hotspot(true)==line.tile)
+    assert(shot:hotspot(true)==first.tile)
+    shot:reset(true)
+    assert(shot:update(0,0)==first.tile)
+    for age=1,24 do
+        moving.tile=plot(age,3)
+        local focus=shot:update(1,age)
+        if age==6 or age==24 then assert(focus==second.tile)
+        elseif age==12 then assert(focus==line.tile)
+        elseif age==18 then assert(focus==first.tile)
+        else assert(not focus) end
+    end
+    -- Withdrawals remove a target without waiting for a stale rotation.
+    centre.dead=true
+    assert(shot:update(1,25)==line.tile)
+    assert(not shot:update(6,31))
+    foe.dead=true
+    assert(shot:update(3,34)==moving.tile)
+    centre.dead=false
+    -- A new attack interrupts a normal hold after 3s. A second hit on
+    -- the same city does not bounce the camera between adjacent units.
+    shot:reset(true)
+    assert(shot:update(0,23)==first.tile)
+    second.damage=55
+    assert(not shot:update(1,24))
+    assert(not shot:update(1,25))
+    local focus,why=shot:update(1,26)
+    assert(focus==second.tile and why=="siege")
+    second.damage=100
+    assert(not shot:update(1,27))
+    assert(not shot:update(2,29))
+    assert(shot:update(3,32)==first.tile)
+    -- Both targets may come under fresh attack together.
+    centre.dead=true
+    foe.dead=false
+    shot:reset()
+    assert(shot:update(0,23)==line.tile)
+    first.damage,second.damage=155,110
+    centre.dead=false
+    assert(not shot:update(1,24))
+    assert(shot:update(2,26)==first.tile)
+    assert(shot:update(3,29)==second.tile)
+    -- Newly captured cities that have lost their attacker get a shot too.
+    a.cities[1],a.cities[2],b.cities[1]=second,nil,first
+    first.damage=50
+    assert(shot:update(3,32)==first.tile)
+end
+
+-- Approaching a pair of cities creates two new targets even if a unit
+-- between them was just shown. The adjacent fighting gets no third slot.
+do
+    a.cities,b.cities,a.units,b.units={},{},{},{}
+    local left,right=city(a,7,9),city(a,11,9)
+    unit(a,3,9,10,5)
+    unit(b,3,9,9,7)
+    local shot=CHMDirector.new()
+    assert(shot:update(0,0))
+    left.tile.visible[5],right.tile.visible[5]=true,true
+    left.damage,right.damage=20,30
+    assert(shot:update(3,3)==right.tile)
+    assert(shot:update(3,6)==left.tile)
+    assert(shot:update(6,12)==right.tile)
+    -- Capturing a city already seen jumps ahead of an unseen skirmish.
+    unit(a,3,38,31,5)
+    unit(b,3,39,31,7)
+    a.cities[1],a.cities[2],b.cities[1]=right,nil,left
+    local target,reason,owner=shot:update(3,15)
+    assert(target==left.tile and reason=="capture" and owner==1)
+    assert(shot:update(6,21):GetY()==31)
+end
+
 -- No pairwise sweep over distant stacks.
-a.units,b.units={},{}
+a.units,b.units,a.cities,b.cities={},{},{},{}
 for row=1,40,3 do
     for x=1,72,3 do
         unit(a,3,x,row,5)
@@ -549,4 +643,9 @@ d:reset()
 distances=0
 p,r=d:update(0)
 assert(r=="battle" and distances<25*(#a.units+#b.units))
-print("Observer camera: movement, hold, siege, capture, hostile visibility, manual fronts, turn protection, queued highlights, density, map seam and reload passed.")
+for i=1,15 do
+    distances=0
+    assert(d:update(6))
+    assert(distances<25*(#a.units+#b.units))
+end
+print("Observer camera: movement, hold, siege, capture, hostile visibility, manual fronts, turn protection, persistent sieges, simultaneous attacks, front rotation, queued highlights, density, map seam and reload passed.")

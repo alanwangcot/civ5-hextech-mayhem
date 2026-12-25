@@ -37,6 +37,10 @@
 
 每回合开头的 15 秒内，自动导播一旦发现主要文明的部队交锋或城市遭到围攻，就只拍前线。短暂失去接触时保留上一个前线镜头。只宣战、没有接触时照常轮播。首次发现对手领土、发现自然奇观和建成世界奇观会按检测顺序排队。满 15 秒后逐个展示，每个约 3 秒。新回合有交战时优先回到前线。手动接管随时生效。
 
+围城判断贯穿整回合。交战双方能看见对方的城市和攻城单位时，受损城市周围 4 格内有敌军就算前线。满血空城进入任一方射程也算前线，最多检查 4 格。无需驻军或持续掉血。只要有这样的前线，移民和普通探索就不会抢镜。
+
+有多处交战时，导播优先拍刚易主或刚受击的城市，再看其他受围城市和兵力密集的野战。通常每处约 6 秒，同一片野战合并，相邻两座城分别展示。优先拍本轮还没拍过的前线。新受击或易主可将当前镜头缩短至约 3 秒，已拍过的城市易主后可以再次入镜。前线消失时直接转到仍在交战的地点。空格可随时定位主要战场，Shift + 空格可手动轮换。
+
 两侧文明卡显示城市数、人口、粮食、已知科技、每回合科技、产能和军队产能。金币、信仰和累计文化旁是各自的每回合变化，悬停可看当前可用文化。基础旅游业绩大于零时才显示，未计入对特定文明的修正。每张卡按游戏政策树顺序最多列出六项，未开启的分支隐藏。数字只计分支内已选政策，开门为 0，点满为 5。意识形态按已选信条计数。
 
 从第 50 回合起，自动导播优先展示战场、城市和移民。只有没有其他目标时才跟随普通探索单位。手动按空格仍可切到斥候。
@@ -54,6 +58,10 @@ After hiding the broadcast, move the pointer to the top center of the map and cl
 While broadcasting, use **A** for auto camera, **C** for cities, **Space** for the main battle and **Shift + Space** for the next front. **Shift + 1–8** selects the current capital by roster order, west then east. With no active front, both Space shortcuts cycle through settlers, scouts and cities. Arrow keys and successful jumps return to manual control. Camera shortcuts work with the overlay hidden.
 
 During the first 15 seconds of each turn, the automatic camera stays on active fronts as soon as it detects fighting between major civilizations. It holds through brief breaks in visibility. With no contact the regular rotation continues. Border discoveries, natural wonders and world wonder completions wait in detection order during front coverage. At 15 seconds the camera starts showing them for about three seconds each. A new turn with fighting takes priority. Manual controls always work.
+
+Sieges count throughout the turn. Both sides must see the opposing city or attacker. A damaged city with a visible enemy within four tiles remains a front. A full-health city also qualifies within either side's firing range, up to four tiles. No garrison or fresh damage is required. Settlers and exploration never outrank a live front.
+
+The camera covers newly captured or hit cities first, then ongoing sieges and concentrations of troops. It normally holds for six seconds and visits other fronts before repeating. Nearby troops share a shot, while adjacent cities get separate shots. A new attack or capture can shorten a shot to three seconds. A change of ownership can bring a city back into the rotation immediately after that hold. If contact ends, the camera moves directly to another live front.
 
 Civilization cards show the city count and pair gold, faith and lifetime culture with their rates. Hover for unspent culture. Base tourism appears only when positive, before modifiers against individual rivals. Up to six unlocked policy branches appear in game order. Zero means the opener alone. Counts exclude openers and finishers and include adopted ideology tenets.
 

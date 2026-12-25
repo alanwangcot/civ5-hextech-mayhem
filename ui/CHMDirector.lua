@@ -13,7 +13,7 @@ function CHMDirector:reset(automatic,keepFront)
     self.now,self.sample,self.cut=0,0,0
     self.last,self.turn=nil,nil
     if not keepFront then self.front,self.tour=nil,nil end
-    self.cities,self.units,self.shown={},{},{}
+    self.cities,self.units,self.shown,self.aired={},{},{},{}
     self.unbuilt={}
     self.opening,self.holding,self.highlightUntil=false,false,0
     self.borders,self.sites,self.discoveries={},{},{}
@@ -112,11 +112,11 @@ local function hotspots(fronts,offer)
                 local n=own+enemy
                 local score=n+math.min(own,enemy)/n-distance/(10*n)
                 if center.siege then
-                    offer(center.plot,"siege",center.owner,2,center.siege+score/100)
+                    offer(center.plot,"siege",center.owner,2,center.siege+score/100,true)
                 elseif center.count>0 or inRange then
                     -- An undefended city in either side's firing range is
                     -- already a battle, even at full health.
-                    offer(center.plot,"battle",center.owner,1,score)
+                    offer(center.plot,"battle",center.owner,1,score,center.city)
                 end
             end
         end
@@ -137,13 +137,17 @@ local function cities(self,player,history,offer)
         -- city and a city already damaged on load are not a fresh siege.
         if prev and (owner~=prev.owner or damage>prev.damage) then
             state.reason=owner~=prev.owner and "capture" or "siege"
-            state.expires=self.now+4
-        elseif prev and prev.expires and prev.expires>self.now and damage>=prev.damage then
+            state.expires,state.pending,state.fromFront=self.now+4,true,prev.contact
+        elseif prev and prev.reason and damage>=prev.damage
+            and (prev.expires>self.now or (prev.contact and prev.pending)) then
+            -- Simultaneous attacks can wait longer than a single shot.
+            -- Keep an unseen attack urgent only while the siege is live.
             state.reason,state.expires=prev.reason,prev.expires
+            state.pending,state.fromFront=prev.pending,prev.fromFront
         end
         if state.reason then
             local severity=damage/city:GetMaxHitPoints()
-            local urgency=state.expires-self.now+(state.reason=="capture" and 5 or 0)
+            local urgency=math.max(0,state.expires-self.now)+(state.reason=="capture" and 5 or 0)
             offer(plot,state.reason,owner,2,urgency+severity)
         else
             local score=math.min(city:GetPopulation(),25)+(city:IsCapital() and 18 or 0)
@@ -316,10 +320,45 @@ local function besieged(player,enemies)
             if plot:IsVisible(front.team,false) then
                 local cell=contact(front,plot,player:GetID(),player:GetTeam())
                 if damage>0 then cell.siege=damage/city:GetMaxHitPoints() end
-                cell.owner=player:GetID()
+                cell.owner,cell.city=player:GetID(),true
             end
         end
     end
+end
+
+local function stronger(a,b)
+    if a.tier~=b.tier then return a.tier>b.tier end
+    if a.city~=b.city then return a.city end
+    if a.score~=b.score then return a.score>b.score end
+    return a.index<b.index
+end
+
+-- Nearby units share one view. Separate cities always get their own
+-- shots, even if they are only four tiles apart or share an attacker.
+local function covers(view,shot)
+    if shot.city then return view.city and view.index==shot.index end
+    return Map.PlotDistance(view.x,view.y,shot.x,shot.y)<=radius
+end
+
+-- Mark one small hex area per cut. A long war with many fronts still
+-- needs just one lookup per candidate, independent of the number shown.
+local function markFront(aired,shot)
+    if shot.city then aired["c"..shot.index]=true end
+    for dx=-radius,radius do
+        for dy=-radius,radius do
+            local plot=Map.PlotXYWithRangeCheck(shot.x,shot.y,dx,dy,radius)
+            if plot then aired[plot:GetPlotIndex()]=true end
+        end
+    end
+end
+
+local function position(shot)
+    return {index=shot.index,x=shot.x,y=shot.y,city=shot.city}
+end
+
+local function candidate(plot,reason,owner,tier,score,city)
+    return {plot=plot,reason=reason,owner=owner,tier=tier,score=score,city=city==true,
+        index=plot:GetPlotIndex(),x=plot:GetX(),y=plot:GetY()}
 end
 
 -- Re-score live contacts on each press. Cycle between fronts, not each
@@ -334,9 +373,8 @@ function CHMDirector:hotspot(cycle)
         end
     end
     local shots={}
-    local function add(plot,reason,owner,tier,score)
-        shots[#shots+1]={plot=plot,reason=reason,owner=owner,tier=tier,score=score,
-            index=plot:GetPlotIndex(),x=plot:GetX(),y=plot:GetY()}
+    local function add(plot,reason,owner,tier,score,city)
+        shots[#shots+1]=candidate(plot,reason,owner,tier,score,city)
     end
     hotspots(fronts,add)
     local tour=#shots==0
@@ -350,11 +388,7 @@ function CHMDirector:hotspot(cycle)
         end
         if #shots==0 then self.tour=nil;return end
     end
-    table.sort(shots,function(a,b)
-        if a.tier~=b.tier then return a.tier>b.tier end
-        if a.score~=b.score then return a.score>b.score end
-        return a.index<b.index
-    end)
+    table.sort(shots,stronger)
     if tour then
         local previous=self.tour or (self.last and self.last.index)
         local best,seen,advance=shots[1],{},false
@@ -378,17 +412,43 @@ function CHMDirector:hotspot(cycle)
         for _,shot in ipairs(shots) do
             local distinct=true
             for _,other in ipairs(seen) do
-                if Map.PlotDistance(shot.x,shot.y,other.x,other.y)<=radius then distinct=false;break end
+                if covers(other,shot) then distinct=false;break end
             end
             if distinct then
                 if advance then best=shot;break end
                 seen[#seen+1]=shot
-                advance=Map.PlotDistance(shot.x,shot.y,last.x,last.y)<=radius
+                advance=covers(shot,last)
             end
         end
     end
-    self.front={x=best.x,y=best.y,turn=turn}
+    self.front=position(best)
+    self.front.turn=turn
     return best.plot,best.reason,best.owner
+end
+
+-- Cover every live front once before repeating. Store locations only,
+-- never queues of units or cities that may be gone by the next cut.
+local function chooseFront(self,shots,last)
+    local current,fresh,other
+    for _,shot in ipairs(shots) do
+        if last and last.combat and covers(last,shot) then
+            current=true
+        else
+            if not other or stronger(shot,other) then other=shot end
+            local shown=self.aired[shot.city and "c"..shot.index or shot.index]
+            -- A city changing hands merits another shot even if its
+            -- previous owner was already shown in the current rotation.
+            if not shown or (shot.urgent and shot.reason=="capture") then
+                if not fresh or stronger(shot,fresh) then fresh=shot end
+            end
+        end
+    end
+    local nextShot=fresh or other
+    -- A new hit or capture can shorten a shot, never to less than 3s.
+    if current and (not nextShot or self.now-self.cut<(nextShot.urgent and 3 or 6)) then
+        return
+    end
+    return nextShot,not fresh
 end
 
 function CHMDirector:update(delta,turnAge)
@@ -404,9 +464,15 @@ function CHMDirector:update(delta,turnAge)
     local roster,fronts,sides=participants()
     queueWonders(self)
     local best,last=nil,self.last
+    local shots,events={},{}
     local early=Game.GetElapsedGameTurns()<50
     local function offer(plot,reason,owner,tier,score,key,moving)
         local index=plot:GetPlotIndex()
+        if tier>0 then
+            -- A newly hit or captured city can outlive its last attacker.
+            events[index]=candidate(plot,reason,owner,tier,score,true)
+            return
+        end
         -- After the opening, ordinary exploration is a last resort. A
         -- moving scout can still appear as part of an actual battle.
         if not early and reason=="scout" then tier=-1 end
@@ -427,25 +493,27 @@ function CHMDirector:update(delta,turnAge)
         if #enemies>0 then besieged(p,enemies) end
     end
     self.cities,self.units,self.turn=cityHistory,unitHistory,turn
-    local protected,stillAtFront=false,false
-    hotspots(fronts,function(plot,reason,owner,tier,score)
-        if opening then
-            -- A declaration alone is insufficient. Once a live contact
-            -- exists, discard peaceful candidates and rank fronts only.
-            if not protected then protected=true;best=nil end
-            local city=cityHistory[plot:GetPlotIndex()]
-            if city and city.reason then
-                reason,tier,score=city.reason,2,score+10
-            end
-            if last and last.tier~=3 and Map.PlotDistance(last.x,last.y,plot:GetX(),plot:GetY())<=2 then
-                stillAtFront=true
-            end
-        end
-        offer(plot,reason,owner,tier,score)
+    hotspots(fronts,function(plot,reason,owner,tier,score,city)
+        local index=plot:GetPlotIndex()
+        if city then cityHistory[index].contact=true end
+        if not events[index] then shots[#shots+1]=candidate(plot,reason,owner,tier,score,city) end
     end)
+    for index,event in pairs(events) do
+        local state=cityHistory[index]
+        if last and last.city and last.index==index then state.pending=false end
+        event.urgent=state.pending
+        if event.urgent then event.score=event.score+10 end
+        if state.contact or (state.fromFront and state.expires>self.now) then
+            shots[#shots+1]=event
+            events[index]=nil
+        elseif state.expires<=self.now then
+            events[index]=nil
+        end
+    end
+    local protected=opening and #shots>0
     if protected then
-        -- Refresh the label even when the camera was already on this city.
-        if not self.holding then last=nil end
+        -- Enter combat immediately, including on the current city tile.
+        if not self.holding and not (last and last.combat) then last=nil end
         self.holding,self.highlightUntil=true,0
     elseif self.holding then
         -- Leave the camera on the last real front through brief gaps in
@@ -465,17 +533,33 @@ function CHMDirector:update(delta,turnAge)
     for key,expires in pairs(self.shown) do
         if expires<=self.now then self.shown[key]=nil end
     end
-    if not best then return end
-    local x,y=best.plot:GetX(),best.plot:GetY()
-    if last and last.tier~=3 and (not protected or stillAtFront) then
-        local dist=Map.PlotDistance(last.x,last.y,x,y)
-        if dist==0 or (dist<=2 and best.tier==1 and last.tier==1) then return end
-        local follow=best.key and best.key==last.key and dist>=2
-        local hold=(follow or best.tier>last.tier or best.tier==2) and 3 or 9
-        if self.now-self.cut<hold then return end
+    if not protected then
+        for _,event in pairs(events) do shots[#shots+1]=event end
     end
-    self.last={x=x,y=y,index=best.index,tier=best.tier,key=best.key}
-    self.front=best.tier>0 and {x=x,y=y,turn=turn} or nil
+    if #shots>0 then
+        local restart
+        best,restart=chooseFront(self,shots,last)
+        if not best then return end
+        if last and last.tier<=0 and self.now-self.cut<3 then return end
+        if restart then self.aired={} end
+        if best.city then cityHistory[best.index].pending=false end
+        self.front=position(best)
+        self.front.turn,self.front.combat,self.front.tier=turn,true,best.tier
+        markFront(self.aired,best)
+        self.last=self.front
+    else
+        self.aired={}
+        if not best then return end
+        local x,y=best.plot:GetX(),best.plot:GetY()
+        if last and last.tier~=3 then
+            local dist=Map.PlotDistance(last.x,last.y,x,y)
+            if dist==0 then return end
+            local follow=best.key and best.key==last.key and dist>=2
+            if self.now-self.cut<((follow or best.tier>last.tier) and 3 or 9) then return end
+        end
+        self.last={x=x,y=y,index=best.index,tier=best.tier,key=best.key}
+        self.front=nil
+    end
     self.cut=self.now
     if best.key then self.shown[best.key]=self.now+26 end
     return best.plot,best.reason,best.owner
