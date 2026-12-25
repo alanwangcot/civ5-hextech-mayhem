@@ -10,6 +10,7 @@ file:close()
 
 local function control(id)
     local c={id=id,scroll=0}
+    function c:SetFontByName(v) self.font=v end
     function c:SetText(v) assert(type(v)=="string");self.text=v end
     function c:SetToolTipString(v) assert(type(v)=="string");self.tip=v end
     function c:SetTexture(v) self.texture=v end
@@ -71,8 +72,8 @@ KeyEvents={KeyDown=256,KeyUp=257}
 GameViewTypes={GAMEVIEW_NONE=0}
 local render=1
 function GetGameViewRenderType() return render end
-local screenY=768
-UIManager={GetScreenSizeVal=function() return 1024,screenY end}
+local screenX,screenY=2560,1440
+UIManager={GetScreenSizeVal=function() return screenX,screenY end}
 local function event()
     local t={}
     function t.Add(fn) t.fire=fn end
@@ -148,7 +149,7 @@ for id,player in pairs(Players) do
     Teams[id]={GetAtWarCount=function(_,major) assert(major);return 0 end,IsAtWar=function() return false end}
 end
 local p={id=0,civ=0,capitalX=39,name="A",alive=true,techs={0},science=75,research=0,researchProgress=5,researchCost=20,
-    cities={{id=7,name="Capital",capital=true,population=6,production=13,kind="unit",item=0,progress=12,
+    cities={{id=7,name="Capital",capital=true,population=6,food=16.5,production=13,kind="unit",item=0,progress=12,
              cost=39,surplus=4,growthTurns=5,foodStored=10,foodNeeded=30}},
     gold=123,gpt=-2.5,faith=91,fpt=3,pantheon=0,religion=0,religionName="",prophets=1,beliefs={0},
     units={{id=8,type=0,hp=40,maxHp=100,strength=5.6,ranged=9.6,value=39}},
@@ -194,6 +195,9 @@ ContextPtr.tick(0.25)
 assert(C.Pending.hidden and not C.Score.hidden and not C.Compare.hidden and not C.TeamEdit.hidden)
 local west,east=children[C.WestPlayers][1],children[C.EastPlayers][1]
 assert(west.Nickname.text=="A" and east.Nickname.text=="B")
+assert(west.Population.text=="6" and west.Food.text=="16.5" and west.Known.text=="1" and west.Science.text=="75")
+assert(east.Population.text=="0" and east.Food.text=="0" and east.Known.text=="0")
+assert(west.Row.tip:find(expect("Gross food per turn","每回合糧食總產出")))
 assert(C.TeamHint.text:find(expect("Capital X tied","橫座標相同")))
 C.ResetTeams.click()
 west.Row.click()
@@ -218,9 +222,40 @@ assert(not topics[2].Selected.hidden and lines[1].Left.text=="1")
 topics[6].Metric.click()
 ContextPtr.tick(11)
 assert(not topics[6].Selected.hidden and lines[3].Left.text=="1.60×" and C.Countdown.hidden)
+-- Direct trade is 80/40. The 10 production forced disband belongs only
+-- to the owner's aggregate. Damage alone never creates a matchup ratio.
+assert(not C.Duels.hidden and C.CastDeck.height==286)
+local function duel(index)
+    local n=0
+    for _,v in ipairs(children[C.DuelGrid]) do
+        if v.Divider then
+            n=n+1
+            if n==index then return v end
+        end
+    end
+end
+local pair=duel(1)
+assert(pair.Left.text=="2.00×" and pair.Right.text=="0.50×" and pair.Row.tip:find("80 / 40"))
+local foe=p.opponents[1]
+p.cities[2]={id=9,name="Port",population=3,food=10.7,production=4,surplus=-6}
+foe.destroyed,foe.losses=0,0
+ContextPtr.tick(3)
+assert(pair.Divider.text=="-" and pair.Left.text=="" and pair.Right.text=="")
+assert(west.Population.text=="9" and west.Food.text=="27.2")
+p.cities[2]=nil
+foe.destroyed=80
+ContextPtr.tick(3)
+assert(pair.Left.text==expect("No loss","無損失") and pair.Right.text=="0.00×")
+foe.losses=40
+C.EastMove.click()
+east.Row.click()
+assert(C.Duels.hidden and C.CastDeck.height==184)
+C.ResetTeams.click()
+C.TeamsDone.click()
+assert(not C.Duels.hidden and pair.Left.text=="2.00×" and pair.Right.text=="0.50×")
 C.Rotate.click()
 ContextPtr.tick(10)
-assert(not topics[7].Selected.hidden)
+assert(not topics[7].Selected.hidden and C.Duels.hidden and C.CastDeck.height==184)
 topics[2].Metric.click()
 west.Row.click()
 assert(not C.Inspector.hidden and C.Broadcast.hidden)
@@ -251,6 +286,11 @@ assert(C.Broadcast.hidden and not C.Launch.hidden and not topPanel.hidden)
 q.capitalX=5
 C.Launch.click()
 assert(west.Nickname.text=="B" and east.Nickname.text=="A" and C.TeamEdit.hidden)
+q.opponents={{id=0,destroyed=40,losses=80}}
+topics[6].Metric.click()
+assert(pair.Left.text=="0.50×" and pair.Right.text=="2.00×")
+topics[2].Metric.click()
+q.opponents={}
 popup=true
 ContextPtr.tick(1)
 assert(C.Broadcast.hidden and not topPanel.hidden)
@@ -433,29 +473,52 @@ C.Launch.click()
 active=0
 ContextPtr.tick(1)
 assert(C.Launch.hidden and C.Panel.hidden and reads==previous+1)
--- All 21 playing seats fit via paging even in a 720px-tall window.
+-- Even with duplicate civilizations, matches use seat IDs. Test both axes.
 active=2
-screenY=720
 local crowded={}
 for i=0,20 do
     local id=i<2 and i or i+1
     local player={}
     for k,v in pairs(p) do player[k]=v end
     player.id,player.name,player.capitalX=id,"Seat "..i,i
+    player.opponents={}
     Players[id]=Players[0]
     crowded[#crowded+1]=player
 end
+crowded[1].opponents={{id=crowded[12].id,destroyed=50,losses=20}}
+crowded[7].opponents={{id=crowded[18].id,destroyed=180,losses=90}}
 Game.ChmObserverSnapshot=function() return {players=crowded,turn=60,startTurn=20} end
 Events.GameplaySetActivePlayer.fire()
 C.Launch.click()
-assert(not C.WestPage.hidden and not C.EastPage.hidden and C.WestTitle.text:find("11") and C.EastTitle.text:find("10"))
-assert(#children[C.WestPlayers]==6 and lines[1].Left.text=="825" and lines[1].Right.text=="750")
+assert(C.WestPage.hidden and C.EastPage.hidden and C.WestTitle.text:find("11") and C.EastTitle.text:find("10"))
+assert(#children[C.WestPlayers]==11 and lines[1].Left.text=="825" and lines[1].Right.text=="750")
+topics[6].Metric.click()
+assert(not C.DuelWestPage.hidden and not C.DuelEastPage.hidden)
+local named=false
+for _,item in ipairs(children[C.DuelGrid]) do
+    if item.Name and item.Name.text:find("Seat 11") then named=true end
+end
+assert(named,"duplicate civilizations must be identifiable in the matrix")
+assert(duel(1).Left.text=="2.50×" and duel(1).Right.text=="0.40×")
+assert(duel(2).Divider.text=="-" and duel(36).Divider.text=="-")
+C.DuelWestPage.click()
+assert(duel(1).Divider.text=="-")
+C.DuelEastPage.click()
+assert(duel(1).Left.text=="2.00×" and duel(1).Right.text=="0.50×")
+assert(duel(1).Row.tip:find("Seat 6") and duel(1).Row.tip:find("Seat 17"))
+-- On a narrow screen leave room below both rails for the combat grid.
+screenX,screenY=1024,720
+ContextPtr.tick(3)
+assert(not C.WestPage.hidden and not C.EastPage.hidden and C.CastDeck.height<400)
+topics[1].Metric.click()
 C.WestPage.click()
-assert(west.Nickname.text=="Seat 6")
+assert(west.Nickname.text=="Seat 3")
+C.WestPage.click()
+C.WestPage.click()
 C.WestPage.click()
 assert(west.Nickname.text=="Seat 0")
 C.EastPage.click()
-assert(east.Nickname.text=="Seat 17")
+assert(east.Nickname.text=="Seat 14")
 C.WestMove.click()
 west.Row.click()
 C.TeamsDone.click()
@@ -476,4 +539,4 @@ assert(C.Panel.hidden)
 Game.ChmObserverSnapshot=nil
 Events.GameplaySetActivePlayer.fire()
 assert(C.Launch.hidden and C.Panel.hidden)
-print("Observer broadcast, team assignment, rotation, clean view, camera, rankings, city growth, economy, combat trades, opponent losses, upgrade spending, production share, focus, charts and seat changes passed",eui and "EUI" or "BNW",language)
+print("Observer broadcast, team assignment, food and research, paired ratios, rotation, clean view, camera, rankings, city growth, economy, combat trades, opponent losses, upgrade spending, production share, focus, charts and seat changes passed",eui and "EUI" or "BNW",language)

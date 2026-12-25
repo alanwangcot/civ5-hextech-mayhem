@@ -135,8 +135,11 @@ end
 local function totals(p)
     local production,army,points,nextBirth=0,0,0,nil
     local cityNames={}
+    p.population,p.food=0,0
     for _,c in ipairs(p.cities) do
         production=production+c.production
+        p.population=p.population+c.population
+        p.food=p.food+c.food
         cityNames[c.id]=c.name
     end
     for _,u in ipairs(p.units) do army=army+u.value end
@@ -326,9 +329,7 @@ local function research(p)
     return current.."    /    "..p.notes[1]
 end
 local function cities(p)
-    local pop=0
     for _,c in ipairs(p.cities) do
-        pop=pop+c.population
         local build=item(c)
         local growth=turns(c.growthTurns)
         if c.surplus<0 then growth=L("Starving","飢荒")
@@ -341,7 +342,7 @@ local function cities(p)
             ratio(c.foodStored,c.foodNeeded),queue,number(c.production).." [ICON_PRODUCTION]"..progress,
             ratio(c.progress,c.cost),cityClick(p,c.id))
     end
-    return p.notes[2].."    /    "..pop.." [ICON_CITIZEN]    /    "..number(p.values[2]).." [ICON_PRODUCTION] "..L("per turn","每回合")
+    return p.notes[2].."    /    "..p.population.." [ICON_CITIZEN]    /    "..number(p.food).." [ICON_FOOD]    /    "..number(p.values[2]).." [ICON_PRODUCTION] "..L("per turn","每回合")
 end
 -- Purchase reasons in the developer feed are language-independent identifiers.
 -- Use the actual item name from GameInfo for purchases with portraits.
@@ -782,7 +783,7 @@ ContextPtr:SetUpdate(function(delta)
         if plot then
             UI.LookAt(plot,0)
             local title=shots[reason].."  /  "..Players[owner]:GetCivilizationShortDescription()
-            TruncateString(Controls.Shot,137,title)
+            TruncateString(Controls.Shot,186,title)
         end
     end
 end)
