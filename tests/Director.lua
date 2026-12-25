@@ -62,6 +62,7 @@ local function player(id,team)
     function p:GetTeam() return team end
     function p:Cities() return iterate(self.cities) end
     function p:Units() scans=scans+1; return iterate(self.units) end
+    function p:GetUnitByID(id) return self.units[id] end
     Players[id]=p
     Teams[team]={IsAtWar=function(t,enemy) assert(team~=enemy); return t[enemy] end}
     return p
@@ -70,6 +71,7 @@ local function unit(p,kind,x,y,visible)
     local u={tile=plot(x,y),id=#p.units+1}
     if visible then u.tile.visible[visible]=true end
     function u:GetID() return self.id end
+    function u:GetDamage() return self.damage or 0 end
     function u:GetUnitType() return kind end
     function u:GetPlot() return self.tile end
     function u:IsCargo() return self.cargo end
@@ -84,6 +86,13 @@ local function unit(p,kind,x,y,visible)
     end
     p.units[#p.units+1]=u
     return u
+end
+-- Sustained field battles need more than a pair of sentries. Keep each
+-- supporting unit on its own tile so the usual density scoring applies.
+local function reinforce(p,x,y,visible)
+    unit(p,3,x-1,y,visible)
+    unit(p,3,x,y-1,visible)
+    unit(p,3,x,y+1,visible)
 end
 local function city(p,x,y,damage)
     local c={tile=plot(x,y),damage=damage or 0}
@@ -154,6 +163,9 @@ unit(a,3,38,7,5)
 unit(ally,3,39,7,5)
 unit(b,3,40,7,7)
 unit(b,3,41,7,7)
+reinforce(a,4,19,5)
+unit(a,3,38,8,5)
+unit(ally,3,41,8,5)
 p,r=d:update(0)
 assert(r=="city")
 -- At peace the two cities rotate. Military stacks are not front lines.
@@ -197,7 +209,9 @@ a.units,b.units,ally.units={},{},{}
 unit(a,3,0,8,5)
 unit(b,3,79,8,7)
 d:reset()
-p,r=d:update(0)
+assert(select(2,d:update(0))=="city")
+a.units[1].damage=15
+p,r=d:update(3)
 assert(r=="battle")
 -- Both ends of the wrapped map are a single front. Unrelated old city
 -- damage does not steal focus. A real siege across the seam ranks first.
@@ -269,6 +283,8 @@ do
     assert(r=="scout")
     recon.tile.visible[5]=true
     ship.tile=plot(63,2);ship.tile.visible[7]=true
+    assert(not shot:update(1))
+    recon.damage=10
     p,r=shot:update(3)
     assert(r=="battle")
     a.units,b.units={},{}
@@ -283,6 +299,7 @@ do
     a.units,b.units={},{}
     local army=unit(a,3,35,18,5)
     unit(b,3,36,18,7)
+    reinforce(a,35,18,5)
     old.wonders[11]=b:GetID()
     shot:reset(true)
     assert(shot:update(0)==army.tile)
@@ -417,6 +434,7 @@ do
     t,kind=shot:update(0,40)
     assert(kind=="city")
     local left,right=unit(a,3,30,5,5),unit(b,3,31,5,7)
+    reinforce(b,30,5,7)
     turn=turn+1
     t,kind=shot:update(.25,0)
     assert(t==left.tile and kind=="battle")
@@ -429,6 +447,8 @@ do
     reef.revealed[7]=true;scan()
     left.tile,right.tile=plot(55,11),plot(56,11)
     left.tile.visible[5],right.tile.visible[7]=true,true
+    b.units={right}
+    reinforce(b,55,11,7)
     t,kind=shot:update(1,3)
     assert(t==left.tile and kind=="battle")
     assert(#shot.discoveries==3)
@@ -542,7 +562,7 @@ do
     assert(kind=="wonder" and target==12)
     built[3],builder.wonders[13]=1,b:GetID()
     home.damage=90
-    shot:cityChanged()
+    shot:combatChanged()
     t,kind=shot:update(.25,19.25)
     assert(t==home.tile and kind=="siege" and #shot.discoveries==1)
     assert(not shot:update(4.75,24))
@@ -554,7 +574,7 @@ do
     built[5],builder.wonders[15]=1,b:GetID()
     a.cities[2],b.cities[2]=nil,port
     home.damage=160
-    shot:cityChanged()
+    shot:combatChanged()
     t,kind,viewer=shot:update(.25,29.25)
     assert(t==port.tile and kind=="capture" and viewer==1)
     assert(#shot.discoveries==1)
@@ -622,6 +642,7 @@ do
     first.tile.visible[5],second.tile.visible[5]=true,true
     local line=unit(a,3,40,10,5)
     local foe=unit(b,3,41,10,7)
+    reinforce(a,40,10,5)
     local moving=unit(b,1,30,3)
     local shot=CHMDirector.new()
     assert(shot:hotspot(false)==first.tile)
@@ -681,8 +702,9 @@ do
     local left,right=city(a,7,9),city(a,11,9)
     unit(a,3,9,10,5)
     unit(b,3,9,9,7)
+    reinforce(a,8,10,5)
     local shot=CHMDirector.new()
-    assert(shot:update(0,0))
+    assert(select(2,shot:update(0,0))=="battle")
     left.tile.visible[5],right.tile.visible[5]=true,true
     left.damage,right.damage=20,30
     assert(shot:update(3,3)==right.tile)
@@ -691,10 +713,131 @@ do
     -- Capturing a city already seen jumps ahead of an unseen skirmish.
     unit(a,3,38,31,5)
     unit(b,3,39,31,7)
+    reinforce(a,38,31,5)
     a.cities[1],a.cities[2],b.cities[1]=right,nil,left
     local target,reason,owner=shot:update(3,15)
     assert(target==left.tile and reason=="capture" and owner==1)
     assert(shot:update(6,21):GetY()==31)
+end
+
+-- Two sentries apiece can see the other side of a pass. A wounded
+-- veteran, healing, a patrol and a distant hit are not a fight here.
+do
+    a.units,b.units,a.cities,b.cities={},{},{},{}
+    local capital,port=city(a,5,6),city(b,70,6)
+    local guard=unit(a,3,31,15,5)
+    local patrol=unit(a,2,30,16,5)
+    local enemy=unit(b,3,33,15,7)
+    unit(b,3,33,16,7)
+    local distant=unit(b,3,50,15,7)
+    guard.damage=47
+    local shot=CHMDirector.new()
+    turn=42
+    local focus,why=shot:update(0,0)
+    assert(focus==capital.tile and why=="city" and not shot.holding)
+    assert(select(2,shot:hotspot(false))=="battle")
+    guard.damage,distant.damage=37,20
+    assert(not shot:update(1,1) and not shot.holding)
+    patrol.tile=plot(30,15);patrol.tile.visible[5]=true
+    assert(shot:update(9,10)==port.tile and not shot.holding)
+    -- First damage wakes the camera on a HUD tick, even during a city shot.
+    guard.damage=40
+    shot:combatChanged()
+    focus,why=shot:update(.25,10.25)
+    assert(why=="battle" and focus==guard.tile and shot.holding)
+    assert(not shot:update(4.75,15) and not shot.holding)
+    -- A return volley extends this front. A stationary wounded soldier
+    -- cannot hold the lens past six seconds from that last volley.
+    enemy.damage=23
+    shot:combatChanged()
+    assert(not shot:update(.25,15.25))
+    assert(not shot:update(5.75,21))
+    focus,why=shot:update(.25,21.25)
+    assert(why=="city" and focus==capital.tile)
+    enemy.damage=34
+    shot:combatChanged()
+    assert(shot:update(.25,21.5)==enemy.tile)
+    turn=turn+1
+    assert(select(2,shot:update(.25,0))=="city" and not shot.holding)
+    shot:reset(true)
+    assert(select(2,shot:update(0,0))=="city")
+    guard.damage=55
+    assert(shot:update(1,1)==guard.tile)
+    assert(not shot:update(8,9) and shot.holding)
+    assert(select(2,shot:update(6,15))=="city")
+    -- Tracks damage after turn 50, but does not replay hits that happened
+    -- with one-way vision. Opening fire on a new declaration still counts.
+    turn=88
+    enemy.hidden,b.units[2].hidden=true,true
+    guard.damage=67
+    assert(select(2,shot:update(9,24))=="city")
+    enemy.hidden,b.units[2].hidden=false,false
+    assert(not shot:update(1,25))
+    Teams[5][7],Teams[7][5]=false,false
+    assert(not shot:update(1,26))
+    Teams[5][7],Teams[7][5]=true,true
+    guard.damage=71
+    assert(shot:update(1,27)==guard.tile)
+    -- Do not carry a recent hit to another pass with a fast unit.
+    guard.tile=plot(51,15);guard.tile.visible[5]=true
+    assert(select(2,shot:update(1,28))=="city")
+    shot:unitDamageChanged(0,guard.id,71,0)
+    assert(not shot:update(.25,28.25)) -- graphics initialized, no real hit
+    guard.damage=65
+    shot:unitDamageChanged(0,guard.id,50,71)
+    shot:unitDamageChanged(0,guard.id,65,50)
+    assert(shot:update(.25,28.5)==guard.tile)
+end
+
+-- Only the pass that actually took fire gets a shot. Simultaneous
+-- skirmishes can both be shown before their short windows expire.
+do
+    a.units,b.units,a.cities,b.cities={},{},{},{}
+    local home=city(a,4,4)
+    local left=unit(a,3,11,5,5)
+    unit(b,3,12,5,7)
+    local right=unit(a,3,50,8,5)
+    unit(b,3,51,8,7)
+    local shot=CHMDirector.new()
+    assert(shot:update(0,16)==home.tile)
+    right.damage=10
+    assert(shot:update(1,17)==right.tile)
+    assert(not shot:update(3,20))
+    assert(shot:update(3,23)==home.tile)
+    left.damage,right.damage=8,20
+    assert(shot:update(1,24)==left.tile)
+    assert(shot:update(3,27)==right.tile)
+    assert(shot:update(3,30)==home.tile)
+end
+
+-- Fast combat may delete the victim between samples. Exclude scrapping,
+-- delayed cleanup, non-major kills and duplicate callbacks.
+do
+    a.units,b.units,a.cities,b.cities={},{},{},{}
+    local home=city(a,4,4)
+    local guard=unit(a,3,20,7,5)
+    unit(b,3,21,7,7)
+    local shot=CHMDirector.new()
+    local oldPlot=Map.GetPlotByIndex
+    Map.GetPlotByIndex=function(index)
+        assert(index==guard.tile:GetPlotIndex())
+        return guard.tile
+    end
+    assert(shot:update(0,21)==home.tile)
+    local function lost(source) shot:unitKilled(0,guard.id,3,20,7,true,source) end
+    lost(1)
+    guard.dead=true
+    lost(-1);lost(2);lost(4)
+    assert(not next(shot.losses))
+    lost(1)
+    guard.dying=true
+    a.units={}
+    assert(shot:update(.25,21.25)==guard.tile)
+    a.units[1]=guard
+    assert(not shot:update(3,24.25))
+    lost(1)
+    assert(shot:update(3,27.25)==home.tile)
+    Map.GetPlotByIndex=oldPlot
 end
 
 -- No pairwise sweep over distant stacks.
@@ -714,4 +857,4 @@ for i=1,15 do
     assert(d:update(6))
     assert(distances<25*(#a.units+#b.units))
 end
-print("Observer camera: movement, hold, siege, capture, hostile visibility, manual fronts, turn protection, persistent sieges, simultaneous attacks, front rotation, queued highlights, density, map seam and reload passed.")
+print("Observer camera: movement, hold, siege, capture, hostile visibility, manual fronts, quiet passes, unit damage, lethal hits, turn protection, persistent sieges, simultaneous attacks, front rotation, queued highlights, density, map seam and reload passed.")

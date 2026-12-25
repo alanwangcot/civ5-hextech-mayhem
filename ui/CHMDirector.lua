@@ -14,7 +14,7 @@ function CHMDirector:reset(automatic,keepFront)
     self.last,self.turn=nil,nil
     if not keepFront then self.front,self.tour=nil,nil end
     self.cities,self.units,self.shown,self.aired={},{},{},{}
-    self.unbuilt={}
+    self.unbuilt,self.losses={},{}
     self.opening,self.holding,self.highlightUntil,self.frontUntil=false,false,0,0
     self.borders,self.sites,self.discoveries={},{},{}
     if automatic then
@@ -78,7 +78,8 @@ end
 -- Query a bounded neighbourhood in each sparse contact grid, not all
 -- possible pairs of units. PlotDistance handles hex rows and map seams.
 local radius=4
-local function hotspots(fronts,offer)
+local smallLimit,quietAfter=4,6
+local function hotspots(fronts,offer,quiet)
     if #fronts==0 then return end
     local w,h=Map.GetGridSize()
     local wrapX,wrapY=Map.IsWrapX(),Map.IsWrapY()
@@ -113,10 +114,20 @@ local function hotspots(fronts,offer)
                 local score=n+math.min(own,enemy)/n-distance/(10*n)
                 if center.siege then
                     offer(center.plot,"siege",center.owner,2,center.siege+score/100,true)
-                elseif center.count>0 or inRange then
+                elseif center.city and inRange then
                     -- An undefended city in either side's firing range is
                     -- already a battle, even at full health.
-                    offer(center.plot,"battle",center.owner,1,score,center.city)
+                    offer(center.plot,"battle",center.owner,1,score,true)
+                elseif center.count>0 then
+                    -- Manual jumps include outposts. In auto mode a small
+                    -- field contact needs a hit on this front, not just war.
+                    local small=n<=smallLimit
+                    if quiet and small and not center.hit then
+                        quiet[center.plot:GetPlotIndex()]=true
+                    else
+                        if center.hit then center.hit.inContact=true end
+                        offer(center.plot,"battle",center.owner,1,score,center.city,small)
+                    end
                 end
             end
         end
@@ -170,34 +181,62 @@ local function roleFor(unitType)
     return roles[unitType]
 end
 
-local function units(self,player,enemies,history,offer,early)
+local function unitKey(owner,id)
+    return "u"..owner.."/"..id
+end
+
+-- Baseline even at peace: a declaration and the first volley can land
+-- between samples. A hit belongs to the original fight, not to a rider
+-- or ship that may reach a different outpost before the next sample.
+local function watchDamage(self,unit,plot,state,prev,turn)
+    state.damage=unit:GetDamage()
+    if not prev or not prev.damage then return end
+    local hit=prev.hit
+    if state.damage>prev.damage then
+        hit={x=plot:GetX(),y=plot:GetY(),expires=self.now+quietAfter}
+    elseif not prev.inContact or self.turn~=turn or hit.expires<=self.now
+        or Map.PlotDistance(hit.x,hit.y,plot:GetX(),plot:GetY())>radius then
+        return
+    end
+    self.sample=math.min(self.sample,hit.expires)
+    state.hit=hit
+    return state
+end
+
+local function units(self,player,enemies,history,offer,early,turn)
     local owner,team=player:GetID(),player:GetTeam()
     for unit in player:Units() do
         if not unit:IsDelayedDeath() and not unit:IsDead() and not unit:IsCargo() then
             local plot=unit:GetPlot()
-            local soldier=(early or #enemies>0) and (unit:IsCombatUnit() or unit:IsCanAttackRanged())
+            local soldier=unit:IsCombatUnit() or unit:IsCanAttackRanged()
+            local role=history and roleFor(unit:GetUnitType())
+            local hit
+            if plot and history and (role or soldier) then
+                local key=unitKey(owner,unit:GetID())
+                local prev=self.units[key]
+                local index=plot:GetPlotIndex()
+                local state={index=index}
+                history[key]=state
+                if soldier then hit=watchDamage(self,unit,plot,state,prev,turn) end
+                if role or early then
+                    local moved=prev and prev.index~=index
+                    state.moving=moved and self.now+4 or (prev and prev.moving or 0)
+                    local moving=state.moving>self.now
+                    if role or moving then
+                        local score=role=="settler" and 85 or role and 65 or 15
+                        if moving then score=score+50 end
+                        offer(plot,role or "scout",owner,0,score,key,moving)
+                    end
+                end
+            end
             if plot and soldier then
                 for _,front in ipairs(enemies) do
                     if plot:IsVisible(front.team,false) and not unit:IsInvisible(front.team,false,1) then
                         local cell=contact(front,plot,owner,team)
                         cell.count=cell.count+1
+                        if hit then cell.hit=hit end
                         if unit:IsCanAttackRanged() then cell.range=math.max(cell.range or 0,unit:Range()) end
                     end
-                end
-            end
-            local role=history and roleFor(unit:GetUnitType())
-            if plot and (role or (early and soldier)) then
-                local key="u"..owner.."/"..unit:GetID()
-                local prev=self.units[key]
-                local index=plot:GetPlotIndex()
-                local moved=prev and prev.index~=index
-                local untilTime=moved and self.now+4 or (prev and prev.moving or 0)
-                history[key]={index=index,moving=untilTime}
-                local moving=untilTime>self.now
-                if role or moving then
-                    local score=role=="settler" and 85 or role and 65 or 15
-                    if moving then score=score+50 end
-                    offer(plot,role or "scout",owner,0,score,key,moving)
                 end
             end
         end
@@ -444,17 +483,48 @@ local function chooseFront(self,shots,last)
         end
     end
     local nextShot=fresh or other
-    -- A new hit or capture can shorten a shot, never to less than 3s.
+    -- Cover simultaneous skirmishes before they expire, without
+    -- interrupting an active city attack or cutting faster than 3s.
+    local short=fresh and (fresh.urgent or fresh.small)
     if current and (not nextShot or (activeCity and not nextShot.urgent)
-        or self.now-self.cut<(nextShot.urgent and 3 or 6)) then
+        or self.now-self.cut<(short and 3 or 6)) then
         return
     end
     return nextShot,not fresh
 end
 
--- Observe the final owner and damage on the next HUD tick. Do not use
--- city handles from an engine event while ownership may still be changing.
-function CHMDirector:cityChanged()
+-- Healing and a return volley can both occur before a single HUD tick.
+-- Lower the baseline on healing. Graphics setup can also send a positive
+-- damage event for an old wound, so confirm increases in watchDamage.
+function CHMDirector:unitDamageChanged(owner,id,damage,previous)
+    if damage>previous then
+        self:combatChanged()
+    else
+        local state=self.units[unitKey(owner,id)]
+        if state and state.damage then state.damage=math.min(state.damage,damage) end
+    end
+end
+
+-- A lethal hit can remove the only defender before the next HUD tick.
+-- BNW sends UnitPrekill for live removals and delayed cleanup as well.
+function CHMDirector:unitKilled(owner,id,kind,x,y,delay,source)
+    if not source or source<0 or source>=GameDefines.MAX_MAJOR_CIVS
+        or owner>=GameDefines.MAX_MAJOR_CIVS then return end
+    local victim,killer=Players[owner],Players[source]
+    local team,enemy=victim:GetTeam(),killer:GetTeam()
+    if victim:IsObserver() or killer:IsObserver() or team==enemy or not Teams[team]:IsAtWar(enemy) then return end
+    local u=victim:GetUnitByID(id)
+    if not u or u:GetUnitType()~=kind or u:IsDelayedDeath() or not u:IsDead() or u:IsCargo()
+        or not (u:IsCombatUnit() or u:IsCanAttackRanged()) then return end
+    local plot=u:GetPlot()
+    if not plot then return end
+    self.losses[plot:GetPlotIndex()]={owner=owner,team=team,enemy=enemy,
+        turn=Game.GetGameTurn(),expires=self.now+quietAfter}
+    self.sample=0
+end
+
+-- Observe the final owner and damage on the next HUD tick, after any transfer.
+function CHMDirector:combatChanged()
     self.sample=0
 end
 
@@ -472,7 +542,14 @@ function CHMDirector:update(delta,turnAge)
     queueWonders(self)
     local best,last=nil,self.last
     local shots,events={},{}
+    local scouts,quiet={},{}
     local early=Game.GetElapsedGameTurns()<50
+    local function consider(shot)
+        if not best or shot.tier>best.tier or (shot.tier==best.tier and
+            (shot.score>best.score or shot.score==best.score and shot.index<best.index)) then
+            best=shot
+        end
+    end
     local function offer(plot,reason,owner,tier,score,key,moving)
         local index=plot:GetPlotIndex()
         if tier>0 then
@@ -487,24 +564,40 @@ function CHMDirector:update(delta,turnAge)
             if last and index==last.index then score=score-120
             elseif self.shown[key] then score=score-55 end
         end
-        if not best or tier>best.tier or (tier==best.tier and
-            (score>best.score or score==best.score and index<best.index)) then
-            best={plot=plot,index=index,reason=reason,owner=owner,tier=tier,score=score,key=key}
-        end
+        local shot={plot=plot,index=index,reason=reason,owner=owner,tier=tier,score=score,key=key}
+        if reason=="scout" then scouts[#scouts+1]=shot else consider(shot) end
     end
     local cityHistory,unitHistory={},{}
     for _,p in ipairs(roster) do
         cities(self,p,cityHistory,offer)
         local enemies=sides[p:GetTeam()]
-        units(self,p,enemies,unitHistory,offer,early)
+        units(self,p,enemies,unitHistory,offer,early,turn)
         if #enemies>0 then besieged(p,enemies) end
     end
     self.cities,self.units,self.turn=cityHistory,unitHistory,turn
-    hotspots(fronts,function(plot,reason,owner,tier,score,city)
+    hotspots(fronts,function(plot,reason,owner,tier,score,city,small)
         local index=plot:GetPlotIndex()
         if city then cityHistory[index].contact=true end
-        if not events[index] then shots[#shots+1]=candidate(plot,reason,owner,tier,score,city) end
-    end)
+        if not events[index] then
+            local shot=candidate(plot,reason,owner,tier,score,city)
+            shot.small=small
+            shots[#shots+1]=shot
+        end
+    end,quiet)
+    for index,loss in pairs(self.losses) do
+        if loss.turn~=turn or loss.expires<=self.now or not Teams[loss.team]:IsAtWar(loss.enemy) then
+            self.losses[index]=nil
+        elseif not events[index] then
+            self.sample=math.min(self.sample,loss.expires)
+            local shot=candidate(Map.GetPlotByIndex(index),"battle",loss.owner,1,1)
+            shot.small=true
+            shots[#shots+1]=shot
+        end
+    end
+    -- A quiet picket must not sneak back into the tour as a moving scout.
+    for _,shot in ipairs(scouts) do
+        if not quiet[shot.index] then consider(shot) end
+    end
     local cityAction=false
     for index,event in pairs(events) do
         local state=cityHistory[index]
@@ -557,10 +650,11 @@ function CHMDirector:update(delta,turnAge)
         local restart
         best,restart=chooseFront(self,shots,last)
         if not best then return end
-        if last and last.tier<=0 and self.now-self.cut<3 then return end
+        if last and last.tier<=0 and not best.small and self.now-self.cut<3 then return end
         if restart then self.aired={} end
         if best.city then cityHistory[best.index].pending=false end
         self.front=position(best)
+        self.front.small=best.small
         self.front.turn,self.front.combat,self.front.tier=turn,true,best.tier
         markFront(self.aired,best)
         self.last=self.front
@@ -568,7 +662,7 @@ function CHMDirector:update(delta,turnAge)
         self.aired={}
         if not best then return end
         local x,y=best.plot:GetX(),best.plot:GetY()
-        if last and last.tier~=3 then
+        if last and last.tier~=3 and not last.small then
             local dist=Map.PlotDistance(last.x,last.y,x,y)
             if dist==0 then return end
             local follow=best.key and best.key==last.key and dist>=2

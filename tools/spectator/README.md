@@ -35,9 +35,11 @@
 | Tab / B / T | 开关总览 / 战斗统计 / 历史图表 |
 | 退格 / Esc | 清屏或恢复 / 恢复清屏、关闭当前页面或退出转播 |
 
-清屏状态下仍然可以操控镜头。没有交战前线时，空格和 Shift + 空格会依次定位移民、斥候和城市。手动定位成功后会关闭自动导播，按 A 可重新开启。
+清屏状态下仍然可以操控镜头。手动按空格或 Shift + 空格仍可查看小规模对峙。没有可见的敌对接触时，这两个键会依次定位移民、斥候和城市。手动定位成功后会关闭自动导播，按 A 可重新开启。
 
 每回合开头的 15 秒内，自动导播一旦发现主要文明的部队交锋或城市遭到围攻，就只拍前线。短暂失去接触时保留上一个前线镜头。只宣战、没有接触时照常轮播。首次发现对手领土、发现自然奇观和建成世界奇观会按检测顺序排队。满 15 秒后，在没有城市刚受击或易主时，每个事件展示约 3 秒。播放期间城市掉血或易主会立刻打断短镜头，下一次从队列里的下一条继续。仍有交战时，两个事件之间至少回到前线 6 秒。没有交战时可连续播放。新回合有交战时优先回到前线。手动接管随时生效。
+
+野战按 4 格范围内交战双方互相可见的作战单位计数。合计不超过 4 个时，驻扎、移动、旧伤和回血都不会触发战场镜头。导播照常展示后方城市、移民和其他事件。当这些部队受到新伤害，或有作战单位被敌对主要文明击杀时，导播才会把该处列为战场。每次受击续时约 6 秒，每回合前 15 秒的前线保护仍有效。上回合的受击记录不会锁住新回合。合计达到 5 个时，双方集结本身就算前线。
 
 围城判断贯穿整回合。交战双方能看见对方的城市和攻城单位时，受损城市周围 4 格内有敌军就算前线。满血空城进入任一方射程也算前线，最多检查 4 格。无需驻军或持续掉血。只要有这样的前线，移民和普通探索就不会抢镜。
 
@@ -59,9 +61,11 @@ For a manual install, with Civ V closed, install one folder under `Assets/DLC`. 
 
 After hiding the broadcast, move the pointer to the top center of the map and click **Restore broadcast**. You can also press Backspace or Esc.
 
-While broadcasting, use **A** for auto camera, **C** for cities, **Space** for the main battle and **Shift + Space** for the next front. **Shift + 1–8** selects the current capital by roster order, west then east. With no active front, both Space shortcuts cycle through settlers, scouts and cities. Arrow keys and successful jumps return to manual control. Camera shortcuts work with the overlay hidden.
+While broadcasting, use **A** for auto camera, **C** for cities, **Space** for the main battle and **Shift + Space** for the next front. **Shift + 1–8** selects the current capital by roster order, west then east. Both Space shortcuts can show quiet standoffs. With no visible hostile contact, they cycle through settlers, scouts and cities. Arrow keys and successful jumps return to manual control. Camera shortcuts work with the overlay hidden.
 
 During the first 15 seconds of each turn, the automatic camera stays on active fronts as soon as it detects fighting between major civilizations. It holds through brief breaks in visibility. With no contact the regular rotation continues. Border discoveries, natural wonders and world wonder completions wait in detection order during front coverage. After 15 seconds each highlight gets about three seconds. A city taking damage or changing hands delays the queue and interrupts a running highlight. When combat continues, the director returns to the front for at least six seconds before the next highlight. With no fighting, the queue plays continuously. A new turn with fighting takes priority. Manual controls always work.
+
+In the field, the camera counts mutually visible combat units from both sides within four tiles. With four or fewer units, it continues showing cities, settlers and other events until a unit takes fresh damage or a hostile major civilization kills a combat unit. Moving, healing and old wounds do not trigger a shot. Each hit keeps the skirmish active for about six seconds. The opening 15-second hold still applies, and old hits do not lock the next turn. Five or more units count as a front even before the first shot.
 
 Sieges count throughout the turn. Both sides must see the opposing city or attacker. A damaged city with a visible enemy within four tiles remains a front. A full-health city also qualifies within either side's firing range, up to four tiles. No garrison or fresh damage is required. Settlers and exploration never outrank a live front.
 
