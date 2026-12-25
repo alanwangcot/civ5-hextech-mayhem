@@ -128,10 +128,20 @@ unit(b,3,40,7,7)
 unit(b,3,41,7,7)
 p,r=d:update(0)
 assert(r=="city")
+assert(not d:hotspot(false)) -- visible armies at peace
 Teams[7][5],Teams[5][7]=true,true
+-- Manual mode samples on demand, without changing the current auto shot.
+local jump=CHMDirector.new()
+local busy,reason=jump:hotspot(false)
+assert(reason=="battle" and busy:GetY()==7)
+local quiet=jump:hotspot(true)
+assert(quiet:GetY()==19 and jump:hotspot(true)==busy)
+assert(jump:hotspot(true)==quiet and jump:hotspot(false)==busy)
+assert(not jump.last and not jump.turn and next(jump.units)==nil)
 assert(not d:update(1))
 p,r=d:update(2)
 assert(r=="battle" and p:GetX()>=38 and p:GetX()<=41)
+assert(d:hotspot(true)==quiet) -- advance from the auto camera's current front
 assert(not d:update(12))
 -- Concealed units, one-way contact, civilians and delayed removal cannot
 -- outweigh a real fight elsewhere.
@@ -143,6 +153,7 @@ unit(b,3,39,8,7).cargo=true
 unit(b,5,39,6,7)
 p,r=d:update(1)
 assert(r=="battle" and p:GetY()==19)
+assert(jump:hotspot(true)==quiet) -- stale busy front disappeared
 capital.damage=65
 assert(not d:update(1))
 p,r=d:update(2)
@@ -155,8 +166,29 @@ unit(b,3,79,8,7)
 d:reset()
 p,r=d:update(0)
 assert(r=="battle")
+-- Both ends of the wrapped map are a single front. Unrelated old city
+-- damage does not steal focus. A real siege across the seam ranks first.
+local target=city(a,1,8,85)
+local elsewhere=unit(a,3,35,21,5)
+unit(b,3,36,21,7)
+assert(d:hotspot(true)==elsewhere.tile)
+assert(d:hotspot(true):GetY()==8)
+target.tile.visible[5]=true
+p,r,id=d:hotspot(false)
+assert(p==target.tile and r=="siege" and id==a:GetID())
+assert(d:hotspot(true)==elsewhere.tile and d:hotspot(true)==target.tile)
+a.units[1].dying=true
+assert(d:hotspot(false)==target.tile) -- a city can be undefended
+b.units[1].hidden=true
+assert(d:hotspot(false)==elsewhere.tile)
+b.units[2].dying=true
+assert(not d:hotspot(true))
+a.cities[#a.cities]=nil
+a.units[2],b.units[2]=nil,nil
+a.units[1].dying,b.units[1].hidden=false,false
 wrap=false
 turn=10
+assert(not d:hotspot(false))
 p,r=d:update(1)
 assert(r=="city")
 a.units,b.units={},{}
@@ -181,4 +213,4 @@ d:reset()
 distances=0
 p,r=d:update(0)
 assert(r=="battle" and distances<25*(#a.units+#b.units))
-print("Observer camera: movement, hold, siege, capture, hostile visibility, density, map seam and reload passed.")
+print("Observer camera: movement, hold, siege, capture, hostile visibility, manual fronts, density, map seam and reload passed.")

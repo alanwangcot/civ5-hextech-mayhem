@@ -11,7 +11,7 @@ end
 
 function CHMDirector:reset()
     self.now,self.sample,self.cut=0,0,0
-    self.last,self.turn=nil,nil
+    self.last,self.turn,self.front=nil,nil,nil
     self.cities,self.units,self.shown={},{},{}
 end
 
@@ -36,15 +36,14 @@ local function wars(roster)
     return fronts,sides
 end
 
-local function contact(front,unit,plot,owner,team)
-    if not plot:IsVisible(front.team,false) or unit:IsInvisible(front.team,false,1) then return end
+local function contact(front,plot,owner,team)
     local i=plot:GetPlotIndex()
     local cell=front.cells[i]
     if not cell then
         cell={plot=plot,x=plot:GetX(),y=plot:GetY(),owner=owner,team=team,count=0}
         front.cells[i]=cell
     end
-    cell.count=cell.count+1
+    return cell
 end
 
 -- Query a bounded neighbourhood in each sparse contact grid, not all
@@ -78,7 +77,11 @@ local function hotspots(fronts,offer)
                 -- Densest contact first. Prefer balanced, central shots on ties.
                 local n=own+enemy
                 local score=n+math.min(own,enemy)/n-distance/(10*n)
-                offer(center.plot,"battle",center.owner,1,score)
+                if center.siege then
+                    offer(center.plot,"siege",center.owner,2,center.siege+score/100)
+                else
+                    offer(center.plot,"battle",center.owner,1,score)
+                end
             end
         end
     end
@@ -132,11 +135,16 @@ local function units(self,player,enemies,history,offer,early)
     for unit in player:Units() do
         if not unit:IsDelayedDeath() and not unit:IsDead() and not unit:IsCargo() then
             local plot=unit:GetPlot()
-            local role=roleFor(unit:GetUnitType())
             local soldier=(early or #enemies>0) and (unit:IsCombatUnit() or unit:IsCanAttackRanged())
             if plot and soldier then
-                for _,front in ipairs(enemies) do contact(front,unit,plot,owner,team) end
+                for _,front in ipairs(enemies) do
+                    if plot:IsVisible(front.team,false) and not unit:IsInvisible(front.team,false,1) then
+                        local cell=contact(front,plot,owner,team)
+                        cell.count=cell.count+1
+                    end
+                end
             end
+            local role=history and roleFor(unit:GetUnitType())
             if plot and (role or (early and soldier)) then
                 local key="u"..owner.."/"..unit:GetID()
                 local prev=self.units[key]
@@ -155,18 +163,85 @@ local function units(self,player,enemies,history,offer,early)
     end
 end
 
+local function participants()
+    local roster={}
+    for id=0,GameDefines.MAX_MAJOR_CIVS-1 do
+        local p=Players[id]
+        if p and p:IsAlive() and not p:IsObserver() then roster[#roster+1]=p end
+    end
+    return roster,wars(roster)
+end
+
+-- A manual jump has no continuous damage history. Include a wounded city
+-- only if the opposing team can see it and the owner sees hostile troops
+-- nearby. The city itself adds no troops to the contact count.
+local function besieged(player,enemies)
+    for city in player:Cities() do
+        local damage=city:GetDamage()
+        if damage>0 then
+            local plot=city:Plot()
+            for _,front in ipairs(enemies) do
+                if plot:IsVisible(front.team,false) then
+                    local cell=contact(front,plot,player:GetID(),player:GetTeam())
+                    cell.siege=damage/city:GetMaxHitPoints()
+                    cell.owner=player:GetID()
+                end
+            end
+        end
+    end
+end
+
+-- Re-score live contacts on each press. Cycle between fronts, not each
+-- adjacent unit on a front, and remember coordinates only across presses.
+function CHMDirector:hotspot(cycle)
+    local roster,fronts,sides=participants()
+    for _,p in ipairs(roster) do
+        local enemies=sides[p:GetTeam()]
+        if #enemies>0 then
+            units(self,p,enemies,nil,nil,false)
+            besieged(p,enemies)
+        end
+    end
+    local shots={}
+    hotspots(fronts,function(plot,reason,owner,tier,score)
+        shots[#shots+1]={plot=plot,reason=reason,owner=owner,tier=tier,score=score,
+            index=plot:GetPlotIndex(),x=plot:GetX(),y=plot:GetY()}
+    end)
+    if #shots==0 then self.front=nil;return end
+    table.sort(shots,function(a,b)
+        if a.tier~=b.tier then return a.tier>b.tier end
+        if a.score~=b.score then return a.score>b.score end
+        return a.index<b.index
+    end)
+    local turn=Game.GetGameTurn()
+    local best=shots[1]
+    local last=self.front
+    if cycle and last and turn>=last.turn then
+        local seen={}
+        local advance=false
+        for _,shot in ipairs(shots) do
+            local distinct=true
+            for _,other in ipairs(seen) do
+                if Map.PlotDistance(shot.x,shot.y,other.x,other.y)<=radius then distinct=false;break end
+            end
+            if distinct then
+                if advance then best=shot;break end
+                seen[#seen+1]=shot
+                advance=Map.PlotDistance(shot.x,shot.y,last.x,last.y)<=radius
+            end
+        end
+    end
+    self.front={x=best.x,y=best.y,turn=turn}
+    return best.plot,best.reason,best.owner
+end
+
 function CHMDirector:update(delta)
     self.now=self.now+delta
     if self.now<self.sample then return end
     local turn=Game.GetGameTurn()
     if self.turn and turn<self.turn then self:reset() end
     self.sample=self.now+1
-    local roster={}
-    for id=0,GameDefines.MAX_MAJOR_CIVS-1 do
-        local p=Players[id]
-        if p and p:IsAlive() and not p:IsObserver() then roster[#roster+1]=p end
-    end
-    local fronts,sides=wars(roster)
+    local roster,fronts,sides=participants()
     local best,last=nil,self.last
     local function offer(plot,reason,owner,tier,score,key,moving)
         local index=plot:GetPlotIndex()
@@ -200,6 +275,7 @@ function CHMDirector:update(delta)
         if self.now-self.cut<hold then return end
     end
     self.last={x=x,y=y,index=best.index,tier=best.tier,key=best.key}
+    self.front=best.tier>0 and {x=x,y=y,turn=turn} or nil
     self.cut=self.now
     if best.key then self.shown[best.key]=self.now+26 end
     return best.plot,best.reason,best.owner
