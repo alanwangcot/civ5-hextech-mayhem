@@ -466,18 +466,17 @@ int main() {
     CvPlot hill{0};
     hill.hills=true;
     const int farm=type("IMPROVEMENT_FARM");
-    for(int y:{YIELD_FOOD,YIELD_PRODUCTION}) {
-        hill.freshWater=false;
-        assert(!PlotYield(hill,0,NO_FEATURE,farm,y));
-        hill.freshWater=true;
-        assert(PlotYield(hill,0,NO_FEATURE,NO_IMPROVEMENT,y)==1);
-        assert(PlotYield(hill,0,NO_FEATURE,farm,y)==1);
-        assert(!PlotYield(hill,1,NO_FEATURE,NO_IMPROVEMENT,y));
-        hill.hills=false;
-        assert(!PlotYield(hill,0,NO_FEATURE,farm,y));
-        hill.hills=true;
+    assert(!PlotYield(hill,0,NO_FEATURE,farm,YIELD_FOOD));
+    hill.freshWater=true;
+    for(int improvement:{NO_IMPROVEMENT,farm}) {
+        assert(PlotYield(hill,0,NO_FEATURE,improvement,YIELD_FOOD)==1);
+        assert(!PlotYield(hill,0,NO_FEATURE,improvement,YIELD_PRODUCTION));
     }
     assert(!PlotYield(hill,0,NO_FEATURE,farm,YIELD_GOLD));
+    assert(!PlotYield(hill,1,NO_FEATURE,NO_IMPROVEMENT,YIELD_FOOD));
+    hill.hills=false;
+    assert(!PlotYield(hill,0,NO_FEATURE,farm,YIELD_FOOD));
+    assert(!PlotYield(hill,0,NO_FEATURE,farm,YIELD_PRODUCTION));
 
     give(0,Caravan);
     CvPlot desert{0};

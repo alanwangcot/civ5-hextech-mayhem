@@ -419,7 +419,7 @@
       <Text>Irrigation Works</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P41_HELP">
-      <Text>Hills with access to fresh water yield +1 Food and +1 Production.</Text>
+      <Text>Hills with access to fresh water yield +1 Food.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P42_NAME">
       <Text>Atop the Forbidden City</Text>
@@ -949,7 +949,7 @@
       <Text>水往高處流</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P41_HELP">
-      <Text>有淡水的丘陵 +1 糧食、+1 生產力。</Text>
+      <Text>有淡水的丘陵 +1 糧食。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P42_NAME">
       <Text>紫禁之巔</Text>
