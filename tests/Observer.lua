@@ -107,6 +107,13 @@ local function info(title)
 end
 GameInfo={Technologies=info("Mining"),Eras=info("Ancient"),Units=info("Archer"),Buildings=info("Library"),
           Civilizations=info("Maya"),Religions=info("Taoism"),Beliefs=info("Goddess"),ReplayDataSets={REPLAYDATASET_SCIENCEPERTURN={Description="ScienceHistory"}}}
+local wonderCount=0
+GameInfo.BuildingClasses=function()
+    local row={MaxGlobalInstances=1,ID=31,DefaultBuilding="WONDER"}
+    return function() local result=row;row=nil;return result end
+end
+GameInfo.Buildings.WONDER={ID=42,Description=expect("Pyramids","金字塔")}
+GameInfo.Buildings[42]=GameInfo.Buildings.WONDER
 GameInfo.Civilizations[1]={ShortDescription="Russia",IconAtlas="Atlas",PortraitIndex=0}
 GameInfo.Civilizations[0].DefaultPlayerColor=0
 GameInfo.Civilizations[1].DefaultPlayerColor=0
@@ -171,6 +178,9 @@ Game={GetGameTurn=function() return turn end,GetElapsedGameTurns=function() retu
     reads=reads+1
     return {turn=turn,startTurn=4,players={p,q}}
 end}
+Game.GetBuildingClassCreatedCount=function(id) assert(id==31);return wonderCount end
+city.GetNumRealBuilding=function(_,id) assert(id==42);return wonderCount end
+city.GetBuildingOriginalOwner=function() return 0 end
 dofile("ui/CHMObserver.lua")
 local C=Controls
 assert(C.LaunchText.text=="[ICON_CAPITAL] "..expect("Spectator","觀戰面板"))
@@ -268,9 +278,20 @@ C.Camera.click()
 ContextPtr.tick(1)
 assert(looked==plot and C.CameraText.text==expect("Auto camera","自動鏡頭"))
 looked=nil
+wonderCount=1
+ContextPtr.tick(1)
+assert(looked==plot and C.Shot.text:find(expect("Pyramids","金字塔")))
+looked=nil
+ContextPtr.tick(2.5)
+assert(not looked and C.Shot.text:find(expect("Wonder","奇觀落成")))
+-- Panning during a wonder shot must immediately return control.
+
 assert(not ContextPtr.key(KeyEvents.KeyDown,Keys.VK_LEFT))
 assert(C.CameraText.text==expect("Manual camera","手動鏡頭"))
 C.Camera.click()
+ContextPtr.tick(1)
+assert(looked==plot and not C.Shot.text:find(expect("Wonder","奇觀落成")))
+looked=nil
 C.Locate.click()
 ContextPtr.tick(1)
 assert(not C.CHMCPPanel.hidden and not looked)

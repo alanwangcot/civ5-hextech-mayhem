@@ -767,14 +767,19 @@ local shots={
     siege=L("Under attack","城市受襲"),capture=L("Changed hands","城市易主"),city=L("City","城市")
 }
 local manualCaption=0
-local function showShot(reason,owner)
-    local title=shots[reason].."  /  "..Players[owner]:GetCivilizationShortDescription()
+local function showShot(reason,owner,building)
+    local title
+    if reason=="wonder" then
+        title=L("Wonder","奇觀落成").."  /  "..text(GameInfo.Buildings[building].Description)
+    else
+        title=shots[reason].."  /  "..Players[owner]:GetCivilizationShortDescription()
+    end
     TruncateString(Controls.Shot,186,title)
 end
 setAuto=function(on,keepFront)
     manualCaption=0
     auto=on
-    if not keepFront then director:reset() end
+    if not keepFront then director:reset(on) end
     Controls.CameraText:SetText(auto and L("Auto camera","自動鏡頭") or L("Manual camera","手動鏡頭"))
     local tip=auto and L("Manual camera","切換手動鏡頭") or L("Auto camera","自動導播")
     Controls.Camera:SetToolTipString(tip.."  [A][NEWLINE]"..L(
@@ -1047,12 +1052,12 @@ ContextPtr:SetUpdate(function(delta)
         end
     end
     if auto then
-        local plot,reason,owner=director:update(elapsed)
+        local plot,reason,owner,building=director:update(elapsed)
         if plot then
             UI.LookAt(plot,0)
             minimap:lookAt(plot)
             manualCaption=0
-            showShot(reason,owner)
+            showShot(reason,owner,building)
         end
     end
 end)

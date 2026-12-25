@@ -32,6 +32,20 @@ local function iterate(rows)
     local i=0
     return function() i=i+1; return rows[i] end
 end
+local built={[1]=1}
+local classes={
+    {ID=1,MaxGlobalInstances=1,DefaultBuilding="OLD"},
+    {ID=2,MaxGlobalInstances=1,DefaultBuilding="A"},
+    {ID=3,MaxGlobalInstances=1,DefaultBuilding="B"},
+    {ID=4,MaxGlobalInstances=-1,MaxPlayerInstances=1,DefaultBuilding="NATIONAL"},
+    {ID=5,MaxGlobalInstances=1,DefaultBuilding="C"},
+}
+GameInfo.Buildings={OLD={ID=11},A={ID=12},B={ID=13},NATIONAL={ID=14},C={ID=15}}
+GameInfo.BuildingClasses=function() return iterate(classes) end
+Game.GetBuildingClassCreatedCount=function(id)
+    assert(id~=4,"national wonders are not world wonders")
+    return built[id] or 0
+end
 local function player(id,team)
     local p={cities={},units={}}
     function p:IsAlive() return not self.dead end
@@ -67,6 +81,9 @@ local function city(p,x,y,damage)
     function c:Plot() return self.tile end
     function c:GetDamage() return self.damage end
     function c:GetMaxHitPoints() return 200 end
+    c.wonders={}
+    function c:GetNumRealBuilding(id) return self.wonders[id] and 1 or 0 end
+    function c:GetBuildingOriginalOwner(id) return self.wonders[id] end
     function c:IsCapital() return p.cities[1]==self end
     function c:GetPopulation() return 5 end
     p.cities[#p.cities+1]=c
@@ -215,6 +232,55 @@ local planted=city(a,18,8)
 assert(not d:update(2))
 p,r=d:update(7)
 assert(p==planted.tile and r=="city")
+
+-- A new world wonder interrupts a battle, even during its normal hold.
+-- Keep each shot for 3 seconds and resume the live front, not an old plot.
+do
+    local newcomer=city(b,43,22)
+    local old=city(b,44,24)
+    local shot=CHMDirector.new()
+    a.units,b.units={},{}
+    local army=unit(a,3,35,18,5)
+    unit(b,3,36,18,7)
+    old.wonders[11]=b:GetID()
+    shot:reset(true)
+    assert(shot:update(0)==army.tile)
+    old.wonders[14]=b:GetID()
+    built[4]=1
+    assert(not shot:update(1))
+    built[2],newcomer.wonders[12]=1,b:GetID()
+    local building
+    p,r,id,building=shot:update(1)
+    assert(p==newcomer.tile and r=="wonder" and id==b:GetID() and building==12)
+    assert(not shot:update(2.75))
+    army.tile=plot(37,18);army.tile.visible[5]=true
+    p,r=shot:update(.25)
+    assert(r=="battle" and p:GetX()==36)
+    -- A captured wonder retains its builder and cannot trigger a new shot.
+    old.wonders[11],capital.wonders[11]=nil,b:GetID()
+    assert(not shot:update(1))
+    built[3],built[5]=1,1
+    capital.wonders[13],newcomer.wonders[15]=a:GetID(),b:GetID()
+    local first,why=shot:update(1)
+    assert(why=="wonder")
+    assert(not shot:update(2.9))
+    local second
+    second,why=shot:update(.1)
+    assert(why=="wonder" and second~=first)
+    assert(not shot:update(2.9))
+    p,r=shot:update(.1)
+    assert(r=="battle")
+    shot:reset(true)
+    p,r=shot:update(0)
+    assert(r=="battle") -- no replays when re-enabling
+    built[5],newcomer.wonders[15]=nil,nil
+    turn=turn-1
+    p,r=shot:update(1)
+    assert(r=="battle")
+    -- Completion and capture between two samples. Do not credit the conqueror.
+    built[5],capital.wonders[15]=1,b:GetID()
+    assert(not shot:update(1))
+end
 
 -- No pairwise sweep over distant stacks.
 a.units,b.units={},{}

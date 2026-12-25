@@ -9,10 +9,43 @@ function CHMDirector.new()
     return self
 end
 
-function CHMDirector:reset()
+function CHMDirector:reset(automatic)
     self.now,self.sample,self.cut=0,0,0
     self.last,self.turn,self.front,self.tour=nil,nil,nil,nil
     self.cities,self.units,self.shown={},{},{}
+    self.unbuilt={}
+    if automatic then
+        -- A global creation count survives capture and razing. Start with
+        -- only unbuilt world wonders each time the director takes over.
+        for class in GameInfo.BuildingClasses() do
+            if class.MaxGlobalInstances>0 and Game.GetBuildingClassCreatedCount(class.ID)==0 then
+                local building=GameInfo.Buildings[class.DefaultBuilding]
+                if building then
+                    self.unbuilt[#self.unbuilt+1]={class=class.ID,building=building.ID}
+                end
+            end
+        end
+    end
+end
+
+-- The single-player wonder popup is not delivered to every observer.
+-- Resolve a city only when a class is completed. Leave other completions
+-- pending for the next shot, without retaining handles to cities.
+local function completedWonder(self,roster)
+    for i=#self.unbuilt,1,-1 do
+        local w=self.unbuilt[i]
+        if Game.GetBuildingClassCreatedCount(w.class)>0 then
+            table.remove(self.unbuilt,i)
+            for _,player in ipairs(roster) do
+                for city in player:Cities() do
+                    if city:GetNumRealBuilding(w.building)>0
+                        and city:GetBuildingOriginalOwner(w.building)==player:GetID() then
+                        return city:Plot(),player:GetID(),w.building
+                    end
+                end
+            end
+        end
+    end
 end
 
 -- One front per pair of opposing major teams. Observers' own visibility
@@ -266,9 +299,17 @@ function CHMDirector:update(delta)
     self.now=self.now+delta
     if self.now<self.sample then return end
     local turn=Game.GetGameTurn()
-    if self.turn and turn<self.turn then self:reset() end
+    if self.turn and turn<self.turn then self:reset(true) end
     self.sample=self.now+1
     local roster,fronts,sides=participants()
+    local wonder,owner,building=completedWonder(self,roster)
+    if wonder then
+        -- Interrupt the normal hold immediately. After three seconds
+        -- rescore the current map, including any fighting that just began.
+        self.sample,self.turn=self.now+3,turn
+        self.last={index=wonder:GetPlotIndex(),tier=3}
+        return wonder,"wonder",owner,building
+    end
     local best,last=nil,self.last
     local function offer(plot,reason,owner,tier,score,key,moving)
         local index=plot:GetPlotIndex()
@@ -294,7 +335,7 @@ function CHMDirector:update(delta)
     end
     if not best then return end
     local x,y=best.plot:GetX(),best.plot:GetY()
-    if last then
+    if last and last.tier~=3 then
         local dist=Map.PlotDistance(last.x,last.y,x,y)
         if dist==0 or (dist<=2 and best.tier==1 and last.tier==1) then return end
         local follow=best.key and best.key==last.key and dist>=2
