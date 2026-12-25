@@ -63,6 +63,7 @@ struct CvPlayer {
     bool isObserver() const { return id==2; }
     bool isEverAlive() const { return true; }
     int getCivilizationType() const { return id; }
+    int GetOriginalCapitalX() const { return id==0 ? 34 : -1; }
     int getTeam() const { return id; }
     int GetID() const { return id; }
     int getProductionNeeded(int) const { return id==1 ? 120 : 80; }
@@ -187,6 +188,7 @@ int main() {
         local p=s.players[1]
         assert(p.id==0 and p.militaryProduction==14 and p.otherProduction==25.25)
         assert(s.players[2].militaryProduction==3.75 and s.players[2].damage==60)
+        assert(p.capitalX==34 and s.players[2].capitalX==-1)
         assert(p.goldSpent==250 and p.faithSpent==200 and #p.purchases==5)
         assert(p.upgradeGold==115 and p.upgrades==2)
         assert(p.purchases[4].kind=='upgrade' and p.purchases[4].amount==40)
@@ -287,6 +289,7 @@ def check_log(path):
         (1, 0, 25, False, 0), (1, 0, 35, True, 80),
         (0, 3, 0, True, 80), (0, 3, 0, True, 80)]
     assert [plane["unit"], missile["unit"]] == [1, 2]
+    assert all("capitalX" not in p for p in first["players"])
     # JSON reports each turn independently. Lua above sees cumulative totals.
     assert [(p["militaryProduction"], p["otherProduction"]) for f in (initial, first, second)
             for p in f["players"]] == [(0, 0), (0, 0), (0, 0), (14, 23.25), (0, 0), (0, 0), (0, 2), (3.75, 0), (0, 0)]

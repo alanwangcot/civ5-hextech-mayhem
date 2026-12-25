@@ -1,0 +1,206 @@
+-- Local observer camera. Return a live plot only for a new shot. Keep no
+-- engine handles across updates: cities change hands and units can disappear.
+CHMDirector={}
+CHMDirector.__index=CHMDirector
+
+function CHMDirector.new()
+    local self=setmetatable({},CHMDirector)
+    self:reset()
+    return self
+end
+
+function CHMDirector:reset()
+    self.now,self.sample,self.cut=0,0,0
+    self.last,self.turn=nil,nil
+    self.cities,self.units,self.shown={},{},{}
+end
+
+-- One front per pair of opposing major teams. Observers' own visibility
+-- would incorrectly include hidden armies, submarines and carrier cargo.
+local function wars(roster)
+    local fronts,sides={},{}
+    for _,player in ipairs(roster) do
+        local team=player:GetTeam()
+        if not sides[team] then
+            sides[team]={}
+            for other,enemy in pairs(sides) do
+                if other~=team and Teams[team]:IsAtWar(other) then
+                    local cells={}
+                    fronts[#fronts+1]=cells
+                    sides[team][#sides[team]+1]={team=other,cells=cells}
+                    enemy[#enemy+1]={team=team,cells=cells}
+                end
+            end
+        end
+    end
+    return fronts,sides
+end
+
+local function contact(front,unit,plot,owner,team)
+    if not plot:IsVisible(front.team,false) or unit:IsInvisible(front.team,false,1) then return end
+    local i=plot:GetPlotIndex()
+    local cell=front.cells[i]
+    if not cell then
+        cell={plot=plot,x=plot:GetX(),y=plot:GetY(),owner=owner,team=team,count=0}
+        front.cells[i]=cell
+    end
+    cell.count=cell.count+1
+end
+
+-- Query a bounded neighbourhood in each sparse contact grid, not all
+-- possible pairs of units. PlotDistance handles hex rows and map seams.
+local radius=4
+local function hotspots(fronts,offer)
+    if #fronts==0 then return end
+    local w,h=Map.GetGridSize()
+    local wrapX,wrapY=Map.IsWrapX(),Map.IsWrapY()
+    for _,cells in ipairs(fronts) do
+        for _,center in pairs(cells) do
+            local own,enemy,distance=0,0,0
+            for row=center.y-radius,center.y+radius do
+                local y=wrapY and row%h or row
+                if y>=0 and y<h then
+                    for col=center.x-radius,center.x+radius do
+                        local x=wrapX and col%w or col
+                        local cell=x>=0 and x<w and cells[y*w+x]
+                        if cell then
+                            local d=Map.PlotDistance(center.x,center.y,x,y)
+                            if d<=radius then
+                                if center.team==cell.team then own=own+cell.count
+                                else enemy=enemy+cell.count end
+                                distance=distance+d*cell.count
+                            end
+                        end
+                    end
+                end
+            end
+            if enemy>0 then
+                -- Densest contact first. Prefer balanced, central shots on ties.
+                local n=own+enemy
+                local score=n+math.min(own,enemy)/n-distance/(10*n)
+                offer(center.plot,"battle",center.owner,1,score)
+            end
+        end
+    end
+end
+
+local function cities(self,player,history,offer)
+    local owner=player:GetID()
+    for city in player:Cities() do
+        local plot=city:Plot()
+        local index=plot:GetPlotIndex()
+        local prev=self.cities[index]
+        local damage=city:GetDamage()
+        local state={owner=owner,damage=damage,founded=prev and prev.founded}
+        if self.turn and not prev then state.founded=self.now end
+        history[index]=state
+        -- Remember brief events through the minimum shot hold. A healed
+        -- city and a city already damaged on load are not a fresh siege.
+        if prev and (owner~=prev.owner or damage>prev.damage) then
+            state.reason=owner~=prev.owner and "capture" or "siege"
+            state.expires=self.now+4
+        elseif prev and prev.expires and prev.expires>self.now and damage>=prev.damage then
+            state.reason,state.expires=prev.reason,prev.expires
+        end
+        if state.reason then
+            local severity=damage/city:GetMaxHitPoints()
+            local urgency=state.expires-self.now+(state.reason=="capture" and 5 or 0)
+            offer(plot,state.reason,owner,2,urgency+severity)
+        else
+            local score=math.min(city:GetPopulation(),25)+(city:IsCapital() and 18 or 0)
+            if state.founded and self.now-state.founded<10 then score=105 end
+            offer(plot,"city",owner,0,score,"c"..index)
+        end
+    end
+end
+
+-- Resolve the database once per type, including unique and modded units.
+local roles={}
+local function roleFor(unitType)
+    if roles[unitType]==nil then
+        local info=GameInfo.Units[unitType]
+        local settler=info.Class=="UNITCLASS_SETTLER" or info.Found==true or info.Found==1
+        local scout=info.CombatClass=="UNITCOMBAT_RECON" or info.DefaultUnitAI=="UNITAI_EXPLORE"
+            or info.DefaultUnitAI=="UNITAI_EXPLORE_SEA"
+        roles[unitType]=settler and "settler" or scout and "scout" or false
+    end
+    return roles[unitType]
+end
+
+local function units(self,player,enemies,history,offer,early)
+    local owner,team=player:GetID(),player:GetTeam()
+    for unit in player:Units() do
+        if not unit:IsDelayedDeath() and not unit:IsDead() and not unit:IsCargo() then
+            local plot=unit:GetPlot()
+            local role=roleFor(unit:GetUnitType())
+            local soldier=(early or #enemies>0) and (unit:IsCombatUnit() or unit:IsCanAttackRanged())
+            if plot and soldier then
+                for _,front in ipairs(enemies) do contact(front,unit,plot,owner,team) end
+            end
+            if plot and (role or (early and soldier)) then
+                local key="u"..owner.."/"..unit:GetID()
+                local prev=self.units[key]
+                local index=plot:GetPlotIndex()
+                local moved=prev and prev.index~=index
+                local untilTime=moved and self.now+4 or (prev and prev.moving or 0)
+                history[key]={index=index,moving=untilTime}
+                local moving=untilTime>self.now
+                if role or moving then
+                    local score=role=="settler" and 85 or role and 65 or 15
+                    if moving then score=score+50 end
+                    offer(plot,role or "scout",owner,0,score,key,moving)
+                end
+            end
+        end
+    end
+end
+
+function CHMDirector:update(delta)
+    self.now=self.now+delta
+    if self.now<self.sample then return end
+    local turn=Game.GetGameTurn()
+    if self.turn and turn<self.turn then self:reset() end
+    self.sample=self.now+1
+    local roster={}
+    for id=0,GameDefines.MAX_MAJOR_CIVS-1 do
+        local p=Players[id]
+        if p and p:IsAlive() and not p:IsObserver() then roster[#roster+1]=p end
+    end
+    local fronts,sides=wars(roster)
+    local best,last=nil,self.last
+    local function offer(plot,reason,owner,tier,score,key,moving)
+        local index=plot:GetPlotIndex()
+        if tier==0 and not moving then
+            if last and index==last.index then score=score-120
+            elseif self.shown[key] then score=score-55 end
+        end
+        if not best or tier>best.tier or (tier==best.tier and
+            (score>best.score or score==best.score and index<best.index)) then
+            best={plot=plot,index=index,reason=reason,owner=owner,tier=tier,score=score,key=key}
+        end
+    end
+    local cityHistory,unitHistory={},{}
+    local early=Game.GetElapsedGameTurns()<50
+    for _,p in ipairs(roster) do
+        cities(self,p,cityHistory,offer)
+        units(self,p,sides[p:GetTeam()],unitHistory,offer,early)
+    end
+    self.cities,self.units,self.turn=cityHistory,unitHistory,turn
+    hotspots(fronts,offer)
+    for key,expires in pairs(self.shown) do
+        if expires<=self.now then self.shown[key]=nil end
+    end
+    if not best then return end
+    local x,y=best.plot:GetX(),best.plot:GetY()
+    if last then
+        local dist=Map.PlotDistance(last.x,last.y,x,y)
+        if dist==0 or (dist<=2 and best.tier==1 and last.tier==1) then return end
+        local follow=best.key and best.key==last.key and dist>=2
+        local hold=(follow or best.tier>last.tier or best.tier==2) and 3 or 9
+        if self.now-self.cut<hold then return end
+    end
+    self.last={x=x,y=y,index=best.index,tier=best.tier,key=best.key}
+    self.cut=self.now
+    if best.key then self.shown[best.key]=self.now+26 end
+    return best.plot,best.reason,best.owner
+end

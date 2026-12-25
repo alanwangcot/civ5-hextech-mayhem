@@ -1,0 +1,184 @@
+-- Run from the repository root using the same Lua 5.1 runner as Observer.lua.
+dofile("ui/CHMDirector.lua")
+local turn,wrap,scans,distances=0,true,0,0
+GameDefines={MAX_MAJOR_CIVS=4}
+Game={GetGameTurn=function() return turn end,GetElapsedGameTurns=function() return turn end}
+GameInfo={Units={
+    {Class="UNITCLASS_SETTLER",Found=1},{CombatClass="UNITCOMBAT_RECON"},
+    {CombatClass="UNITCOMBAT_MELEE"},{DefaultUnitAI="UNITAI_EXPLORE_SEA"},
+    {Class="UNITCLASS_WORKER",Found=0}
+}}
+Map={
+    GetGridSize=function() return 80,48 end,IsWrapX=function() return wrap end,IsWrapY=function() return false end,
+    PlotDistance=function(ax,ay,bx,by)
+        distances=distances+1
+        local dx=math.abs(ax-bx)
+        if wrap then dx=math.min(dx,80-dx) end
+        return math.max(dx,math.abs(ay-by))
+    end
+}
+local function plot(x,y)
+    local p={visible={}}
+    function p:GetX() return x end
+    function p:GetY() return y end
+    function p:GetPlotIndex() return y*80+x end
+    function p:IsVisible(team,debug)
+        assert(debug==false)
+        return self.visible[team]
+    end
+    return p
+end
+local function iterate(rows)
+    local i=0
+    return function() i=i+1; return rows[i] end
+end
+local function player(id,team)
+    local p={cities={},units={}}
+    function p:IsAlive() return not self.dead end
+    function p:IsObserver() return self.observer end
+    function p:GetID() return id end
+    function p:GetTeam() return team end
+    function p:Cities() return iterate(self.cities) end
+    function p:Units() scans=scans+1; return iterate(self.units) end
+    Players[id]=p
+    Teams[team]={IsAtWar=function(t,enemy) assert(team~=enemy); return t[enemy] end}
+    return p
+end
+local function unit(p,kind,x,y,visible)
+    local u={tile=plot(x,y),id=#p.units+1}
+    if visible then u.tile.visible[visible]=true end
+    function u:GetID() return self.id end
+    function u:GetUnitType() return kind end
+    function u:GetPlot() return self.tile end
+    function u:IsCargo() return self.cargo end
+    function u:IsDead() return self.dead end
+    function u:IsDelayedDeath() return self.dying end
+    function u:IsCombatUnit() return kind>1 and kind<5 end
+    function u:IsCanAttackRanged() return false end
+    function u:IsInvisible(team,debug,cargo)
+        assert(self.tile.visible[team] and debug==false and cargo==1)
+        return self.hidden
+    end
+    p.units[#p.units+1]=u
+    return u
+end
+local function city(p,x,y,damage)
+    local c={tile=plot(x,y),damage=damage or 0}
+    function c:Plot() return self.tile end
+    function c:GetDamage() return self.damage end
+    function c:GetMaxHitPoints() return 200 end
+    function c:IsCapital() return p.cities[1]==self end
+    function c:GetPopulation() return 5 end
+    p.cities[#p.cities+1]=c
+    return c
+end
+
+Players,Teams={},{}
+local d=CHMDirector.new()
+assert(d:update(0)==nil)
+local a,b=player(0,7),player(1,5)
+local settler,scout=unit(a,1,2,4),unit(b,2,17,4)
+local p,r,id=d:update(1)
+assert(p==settler.tile and r=="settler" and id==0)
+local prior=scans
+for i=1,3 do assert(not d:update(.25)) end
+assert(prior==scans)
+settler.tile=plot(4,4)
+assert(not d:update(.25) and not d:update(1))
+assert(d:update(1)==settler.tile)
+a.units={}
+local capital=city(a,4,4)
+assert(not d:update(1))
+assert(d:update(8)==scout.tile)
+b.units={}
+local inland=city(b,70,15,140)
+local coast=city(a,60,20)
+d:reset()
+p,r=d:update(0)
+assert(p==capital.tile and r=="city") -- old wounds don't trigger a siege
+inland.damage=105
+assert(not d:update(3))
+inland.damage=164
+p,r,id=d:update(1)
+assert(p==inland.tile and r=="siege" and id==1)
+b.cities={}
+a.cities[3]=inland
+inland.damage=80
+assert(not d:update(1)) -- capture at current focus, no repeated camera jolt
+a.cities[2],a.cities[3],b.cities[1]=inland,nil,coast
+assert(not d:update(1))
+p,r,id=d:update(1)
+assert(p==coast.tile and r=="capture" and id==1)
+b.cities={}
+assert(d:update(9)~=coast.tile)
+
+-- The third player shares a team with A. An observer and a city-state
+-- cannot attract the director to their own troops.
+local ally,observer,minor=player(2,7),player(3,8),player(4,9)
+observer.observer=true
+unit(observer,1,10,22)
+unit(minor,1,10,22)
+turn=80
+d:reset()
+unit(a,3,4,19,5)
+unit(b,3,5,19,7)
+unit(a,3,38,7,5)
+unit(ally,3,39,7,5)
+unit(b,3,40,7,7)
+unit(b,3,41,7,7)
+p,r=d:update(0)
+assert(r=="city")
+Teams[7][5],Teams[5][7]=true,true
+assert(not d:update(1))
+p,r=d:update(2)
+assert(r=="battle" and p:GetX()>=38 and p:GetX()<=41)
+assert(not d:update(12))
+-- Concealed units, one-way contact, civilians and delayed removal cannot
+-- outweigh a real fight elsewhere.
+b.units[2].hidden=true
+b.units[3].tile.visible[7]=false
+unit(b,3,42,7,7).dying=true
+unit(b,3,43,7,7).dead=true
+unit(b,3,39,8,7).cargo=true
+unit(b,5,39,6,7)
+p,r=d:update(1)
+assert(r=="battle" and p:GetY()==19)
+capital.damage=65
+assert(not d:update(1))
+p,r=d:update(2)
+assert(p==capital.tile and r=="siege")
+
+-- Wrapped contacts, loss of a target and reload.
+a.units,b.units,ally.units={},{},{}
+unit(a,3,0,8,5)
+unit(b,3,79,8,7)
+d:reset()
+p,r=d:update(0)
+assert(r=="battle")
+wrap=false
+turn=10
+p,r=d:update(1)
+assert(r=="city")
+a.units,b.units={},{}
+unit(b,4,45,1)
+d:reset()
+p,r=d:update(0)
+assert(r=="scout" and p:GetX()==45)
+local planted=city(a,18,8)
+assert(not d:update(2))
+p,r=d:update(7)
+assert(p==planted.tile and r=="city")
+
+-- No pairwise sweep over distant stacks.
+a.units,b.units={},{}
+for row=1,40,3 do
+    for x=1,72,3 do
+        unit(a,3,x,row,5)
+        unit(b,3,x+1,row,7)
+    end
+end
+d:reset()
+distances=0
+p,r=d:update(0)
+assert(r=="battle" and distances<25*(#a.units+#b.units))
+print("Observer camera: movement, hold, siege, capture, hostile visibility, density, map seam and reload passed.")

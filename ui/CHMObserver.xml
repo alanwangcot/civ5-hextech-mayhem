@@ -13,9 +13,9 @@
   <Instance Name="CHMObserverStanding">
     <Button ID="Row" Size="900,50" StateOffsetIncrement="0,0">
       <Box Size="900,50" Color="21,43,50,255"/>
-      <Image ID="CrestShadow" Anchor="L,T" Offset="10,10" Size="32,32" Hidden="1"/>
       <Image ID="CrestBG" Anchor="L,T" Offset="10,9" Size="32,32"/>
-      <Image ID="Crest" Anchor="L,T" Offset="10,9" Size="32,32"/>
+      <Image ID="CrestShadow" Anchor="L,T" Offset="15,14" Size="24,24" Color="0,0,0,128" Hidden="1"/>
+      <Image ID="Crest" Anchor="L,T" Offset="14,13" Size="24,24"/>
       <Label ID="Civ" Offset="50,5" Font="TwCenMT18" Color0="251,219,158,255"/>
       <Label ID="Player" Offset="50,26" Font="TwCenMT16" Color0="179,198,191,255"/>
       <Container Offset="204,0" Size="87,50">
@@ -91,6 +91,223 @@
     </Button>
   </Instance>
 
+  <!-- The transparent root leaves the map interactive. Only the panels eat clicks. -->
+  <Instance Name="CHMCasterPlayer">
+    <Button ID="Row" Size="196,63" StateOffsetIncrement="0,0">
+      <Box Size="196,63" Color="8,25,33,223"/>
+      <Box ID="Stripe" Size="3,63" Color="87,206,223,255"/>
+      <Image ID="BG" Offset="10,6" Size="32,32"/>
+      <Image ID="Shadow" Offset="15,11" Size="24,24" Color="0,0,0,128" Hidden="1"/>
+      <Image ID="Crest" Offset="14,10" Size="24,24"/>
+      <Label ID="Civ" Offset="49,3" Font="TwCenMT18" Color0="249,235,201,255"/>
+      <Label ID="Nickname" Offset="49,22" Font="TwCenMT14" Color0="184,203,206,255"/>
+      <Label ID="AtWar" Anchor="R,T" Offset="8,6" Font="TwCenMT16" String="[ICON_WAR]" Hidden="1"/>
+      <Label ID="Science" Offset="10,40" Font="TwCenMT16" Color0="151,219,249,255"/>
+      <Label ID="Output" Offset="70,40" Font="TwCenMT16" Color0="250,199,140,255"/>
+      <Label ID="Army" Anchor="R,T" Offset="9,40" Font="TwCenMT16" Color0="215,232,221,255"/>
+      <Box Anchor="C,B" Offset="0,2" Size="178,2" Color="55,75,79,215">
+        <Box ID="Strength" Size="1,2"/>
+      </Box>
+      <ShowOnMouseOver><Box Size="196,63" Color="163,225,221,32"/></ShowOnMouseOver>
+    </Button>
+  </Instance>
+  <Instance Name="CHMCasterCompare">
+    <Container ID="Row" Size="648,23">
+      <Label ID="Left" Anchor="L,C" Offset="14,0" Font="TwCenMT18" Color0="151,226,241,255"/>
+      <Box Anchor="L,C" Offset="91,0" Size="158,5" Color="41,65,73,245">
+        <Box ID="LeftBar" Anchor="R,C" Size="1,5" Color="82,198,221,255"/>
+      </Box>
+      <Label ID="Metric" Anchor="C,C" Font="TwCenMT16" Color0="219,226,223,255"/>
+      <Box Anchor="R,C" Offset="91,0" Size="158,5" Color="65,54,55,245">
+        <Box ID="RightBar" Anchor="L,C" Size="1,5" Color="237,137,105,255"/>
+      </Box>
+      <Label ID="Right" Anchor="R,C" Offset="14,0" Font="TwCenMT18" Color0="255,188,163,255"/>
+    </Container>
+  </Instance>
+  <Container ID="Broadcast" Size="F,F" Hidden="1">
+    <Box ID="Score" Anchor="C,T" Offset="0,8" Size="548,54" Color="7,23,31,239" ConsumeMouse="1">
+      <Box Size="201,2" Color="82,198,221,255"/>
+      <Box Size="201,2" Anchor="R,T" Color="237,137,105,255"/>
+      <Box Size="146,2" Anchor="C,T" Color="221,189,131,255"/>
+      <Box Size="146,47" Anchor="C,T" Offset="0,2" Color="28,49,56,248"/>
+      <Label ID="CastTurn" Anchor="C,T" Offset="0,4" Font="TwCenMT20" Color0="255,226,170,255"/>
+      <Label ID="Shot" Anchor="C,T" Offset="0,27" Font="TwCenMT14" Color0="189,214,212,255"/>
+      <Label ID="WestName" Anchor="L,T" Offset="14,6" Font="TwCenMT18" Color0="151,226,241,255"/>
+      <Label ID="WestPower" Anchor="L,T" Offset="14,25" Font="TwCenMT18"/>
+      <Label ID="WestKills" Anchor="L,T" Offset="128,13" Font="TwCenMT22" Color0="151,226,241,255"/>
+      <Label ID="EastName" Anchor="R,T" Offset="14,6" Font="TwCenMT18" Color0="255,188,163,255"/>
+      <Label ID="EastPower" Anchor="R,T" Offset="14,25" Font="TwCenMT18"/>
+      <Label ID="EastKills" Anchor="R,T" Offset="128,13" Font="TwCenMT22" Color0="255,188,163,255"/>
+      <Box Anchor="C,B" Size="548,4" Color="73,87,91,255">
+        <Box ID="WestShare" Anchor="L,C" Size="1,4" Color="82,198,221,255"/>
+        <Box ID="EastShare" Anchor="R,C" Size="1,4" Color="237,137,105,255"/>
+      </Box>
+    </Box>
+    <Container ID="WestRail" Anchor="L,T" Offset="10,76" Size="196,28">
+      <Box Size="196,27" Color="16,40,49,230" ConsumeMouse="1">
+        <Label ID="WestTitle" Anchor="L,C" Offset="10,0" Font="TwCenMT16" Color0="151,226,241,255"/>
+        <Button ID="WestMove" Anchor="R,C" Offset="68,0" Size="58,25" StateOffsetIncrement="0,0">
+          <Box Size="58,25" Color="30,59,65,225"/>
+          <Label ID="WestMoveText" Anchor="C,C" Font="TwCenMT16" Color0="247,217,167,255"/>
+          <ShowOnMouseOver><Box Anchor="C,B" Size="58,2" Color="241,199,128,255"/></ShowOnMouseOver>
+        </Button>
+        <Button ID="WestPage" Anchor="R,C" Size="65,27" StateOffsetIncrement="0,0" Hidden="1">
+          <Label ID="WestPageText" Anchor="C,C" Font="TwCenMT16"/>
+          <ShowOnMouseOver><Box Size="65,27" Color="163,225,221,32"/></ShowOnMouseOver>
+        </Button>
+      </Box>
+      <Stack ID="WestPlayers" Offset="0,28" StackGrowth="Bottom" Padding="3"/>
+    </Container>
+    <Container ID="EastRail" Anchor="R,T" Offset="10,76" Size="196,28">
+      <Box Size="196,27" Color="16,40,49,230" ConsumeMouse="1">
+        <Label ID="EastTitle" Anchor="L,C" Offset="10,0" Font="TwCenMT16" Color0="255,188,163,255"/>
+        <Button ID="EastMove" Anchor="R,C" Offset="68,0" Size="58,25" StateOffsetIncrement="0,0">
+          <Box Size="58,25" Color="30,59,65,225"/>
+          <Label ID="EastMoveText" Anchor="C,C" Font="TwCenMT16" Color0="247,217,167,255"/>
+          <ShowOnMouseOver><Box Anchor="C,B" Size="58,2" Color="241,199,128,255"/></ShowOnMouseOver>
+        </Button>
+        <Button ID="EastPage" Anchor="R,C" Size="65,27" StateOffsetIncrement="0,0" Hidden="1">
+          <Label ID="EastPageText" Anchor="C,C" Font="TwCenMT16"/>
+          <ShowOnMouseOver><Box Size="65,27" Color="163,225,221,32"/></ShowOnMouseOver>
+        </Button>
+      </Box>
+      <Stack ID="EastPlayers" Offset="0,28" StackGrowth="Bottom" Padding="3"/>
+    </Container>
+    <Box ID="Pending" Anchor="C,T" Offset="0,8" Size="460,54" Color="8,26,34,236" Hidden="1">
+      <Box Size="460,2" Color="221,189,131,255"/>
+      <Label ID="Waiting" Anchor="C,T" Offset="0,5" Font="TwCenMT18" Color0="255,226,170,255"/>
+      <Label ID="Unsettled" Anchor="C,T" Offset="0,28" Font="TwCenMT16" Color0="189,214,212,255"/>
+    </Box>
+    <Box ID="TeamEdit" Anchor="C,T" Offset="0,68" Size="524,36" Color="10,34,43,240" Hidden="1" ConsumeMouse="1">
+      <Label ID="TeamHint" Anchor="L,C" Offset="12,0" Font="TwCenMT16" Color0="250,226,178,255"/>
+      <Button ID="ResetTeams" Anchor="R,C" Offset="76,0" Size="78,28" StateOffsetIncrement="0,0">
+        <Box Size="78,28" Color="32,65,70,255"/>
+        <Label ID="ResetText" Anchor="C,C" Font="TwCenMT16"/>
+        <ShowOnMouseOver><Box Size="78,28" Color="163,225,221,32"/></ShowOnMouseOver>
+      </Button>
+      <Button ID="TeamsDone" Anchor="R,C" Offset="4,0" Size="70,28" StateOffsetIncrement="0,0">
+        <Box Size="70,28" Color="51,96,89,255"/>
+        <Label ID="DoneText" Anchor="C,C" Font="TwCenMT16"/>
+        <ShowOnMouseOver><Box Size="70,28" Color="163,225,221,32"/></ShowOnMouseOver>
+      </Button>
+    </Box>
+    <Box ID="CastDeck" Anchor="C,B" Offset="0,10" Size="648,141" Color="8,26,34,236" ConsumeMouse="1">
+      <Container ID="Compare" Size="648,108">
+        <Box Size="324,2" Color="82,198,221,255"/>
+        <Box Anchor="R,T" Size="324,2" Color="237,137,105,255"/>
+        <Stack ID="CastTopics" Offset="0,2" StackGrowth="Right" Padding="1"/>
+        <Button ID="Rotate" Anchor="R,T" Offset="0,2" Size="123,28" StateOffsetIncrement="0,0">
+          <Box Size="123,28" Color="29,61,66,255"/>
+          <Label ID="RotateText" Anchor="C,C" Font="TwCenMT16" Color0="243,216,163,255"/>
+          <Box ID="Countdown" Anchor="L,B" Size="123,2" Color="220,181,109,255"/>
+          <ShowOnMouseOver><Box Size="123,28" Color="163,225,221,32"/></ShowOnMouseOver>
+        </Button>
+        <Stack ID="CastRows" Offset="0,34" StackGrowth="Bottom" Padding="0"/>
+      </Container>
+      <Box Anchor="C,B" Offset="0,33" Size="648,1" Color="78,99,94,255"/>
+      <Button ID="CastBoard" Anchor="L,B" Offset="0,0" Size="75,32" StateOffsetIncrement="0,0">
+        <Box Size="75,32" Color="19,44,52,247"/>
+        <Label ID="CastBoardText" Anchor="C,C" Font="TwCenMT16"/>
+        <ShowOnMouseOver><Box Anchor="C,B" Size="75,2" Color="241,199,128,255"/></ShowOnMouseOver>
+      </Button>
+      <Button ID="CastCombat" Anchor="L,B" Offset="76,0" Size="75,32" StateOffsetIncrement="0,0">
+        <Box Size="75,32" Color="19,44,52,247"/>
+        <Label ID="CastCombatText" Anchor="C,C" Font="TwCenMT16"/>
+        <ShowOnMouseOver><Box Anchor="C,B" Size="75,2" Color="241,199,128,255"/></ShowOnMouseOver>
+      </Button>
+      <Button ID="CastGraphs" Anchor="L,B" Offset="152,0" Size="76,32" StateOffsetIncrement="0,0">
+        <Box Size="76,32" Color="19,44,52,247"/>
+        <Label ID="CastGraphsText" Anchor="C,C" Font="TwCenMT16"/>
+        <ShowOnMouseOver><Box Anchor="C,B" Size="76,2" Color="241,199,128,255"/></ShowOnMouseOver>
+      </Button>
+      <Button ID="Locate" Anchor="L,B" Offset="229,0" Size="94,32" StateOffsetIncrement="0,0">
+        <Box Size="94,32" Color="32,65,70,252"/>
+        <Label ID="LocateText" Anchor="C,C" Font="TwCenMT16"/>
+        <ShowOnMouseOver><Box Anchor="C,B" Size="94,2" Color="241,199,128,255"/></ShowOnMouseOver>
+      </Button>
+      <Button ID="Camera" Anchor="L,B" Offset="324,0" Size="134,32" StateOffsetIncrement="0,0">
+        <Box Size="134,32" Color="32,65,70,252"/>
+        <Label ID="CameraText" Anchor="C,C" Font="TwCenMT16"/>
+        <ShowOnMouseOver><Box Anchor="C,B" Size="134,2" Color="241,199,128,255"/></ShowOnMouseOver>
+      </Button>
+      <Button ID="Clear" Anchor="L,B" Offset="459,0" Size="111,32" StateOffsetIncrement="0,0">
+        <Box Size="111,32" Color="19,44,52,247"/>
+        <Label ID="ClearText" Anchor="C,C" Font="TwCenMT16"/>
+        <ShowOnMouseOver><Box Anchor="C,B" Size="111,2" Color="241,199,128,255"/></ShowOnMouseOver>
+      </Button>
+      <Button ID="Leave" Anchor="L,B" Offset="571,0" Size="77,32" StateOffsetIncrement="0,0">
+        <Box Size="77,32" Color="19,44,52,247"/>
+        <Label ID="LeaveText" Anchor="C,C" Font="TwCenMT16"/>
+        <ShowOnMouseOver><Box Anchor="C,B" Size="77,2" Color="241,199,128,255"/></ShowOnMouseOver>
+      </Button>
+    </Box>
+  </Container>
+  <Instance Name="CHMCPFilter">
+    <Button ID="Row" Size="170,36" StateOffsetIncrement="0,0">
+      <Box Size="170,36" Color="19,41,48,255"/>
+      <Box ID="Selected" Size="170,36" Color="36,74,77,255">
+        <Box Size="3,36" Color="235,199,133,255"/>
+      </Box>
+      <Image ID="BG" Offset="7,2" Size="32,32"/>
+      <Image ID="Shadow" Offset="12,7" Size="24,24" Color="0,0,0,128" Hidden="1"/>
+      <Image ID="Crest" Offset="11,6" Size="24,24"/>
+      <Label ID="Civ" Anchor="L,C" Offset="45,0" Font="TwCenMT16"/>
+      <Label ID="Count" Anchor="R,C" Offset="7,0" Font="TwCenMT16" Color0="161,203,198,255"/>
+      <ShowOnMouseOver><Box Size="170,36" Color="147,228,219,26"/></ShowOnMouseOver>
+    </Button>
+  </Instance>
+  <Instance Name="CHMCPCity">
+    <Button ID="Row" Size="318,32" StateOffsetIncrement="0,0">
+      <Box Size="318,32" Color="21,43,50,255"/>
+      <Box ID="Capital" Size="3,32" Color="232,189,114,255"/>
+      <Label ID="City" Anchor="L,C" Offset="9,0" Font="TwCenMT18"/>
+      <Label ID="Civ" Anchor="L,C" Offset="164,0" Font="TwCenMT16" Color0="166,205,199,255"/>
+      <Label ID="Pop" Anchor="R,C" Offset="10,0" Font="TwCenMT18" Color0="251,219,158,255"/>
+      <ShowOnMouseOver><Box Size="318,32" Color="147,228,219,29"/></ShowOnMouseOver>
+    </Button>
+  </Instance>
+  <Box ID="CHMCPPanel" Anchor="C,C" Size="568,418" Color="10,27,34,250" Hidden="1" ConsumeMouse="1">
+    <Box Size="568,2" Color="203,169,110,255"/>
+    <Box Anchor="C,B" Size="568,2" Color="203,169,110,255"/>
+    <Label ID="CHMCPTitle" Offset="15,12" Font="TwCenMT22" Color0="251,219,158,255"/>
+    <Label ID="CHMCPHint" Offset="216,15" Font="TwCenMT16" Color0="166,205,199,255"/>
+    <Button ID="CHMCPClose" Anchor="R,T" Offset="12,8" Size="34,30" StateOffsetIncrement="0,0">
+      <Box Size="34,30" Color="32,65,70,255"/>
+      <Label Anchor="C,C" Font="TwCenMT22" String="×"/>
+      <ShowOnMouseOver><Box Anchor="C,B" Size="34,2" Color="241,199,128,255"/></ShowOnMouseOver>
+    </Button>
+    <Box Offset="14,44" Size="540,1" Color="78,99,94,255"/>
+    <Button ID="CHMCPAll" Offset="14,52" Size="84,32" StateOffsetIncrement="0,0">
+      <Box Size="84,32" Color="32,65,70,255"/>
+      <Label ID="CHMCPAllText" Anchor="C,C" Font="TwCenMT16"/>
+      <Box ID="CHMCPAllMark" Anchor="C,B" Size="84,2" Color="241,199,128,255"/>
+      <ShowOnMouseOver><Box Size="84,32" Color="147,228,219,26"/></ShowOnMouseOver>
+    </Button>
+    <Button ID="CHMCPMinor" Offset="100,52" Size="103,32" StateOffsetIncrement="0,0">
+      <Box Size="103,32" Color="32,65,70,255"/>
+      <Label ID="CHMCPMinorText" Anchor="C,C" Font="TwCenMT16"/>
+      <Box ID="CHMCPMinorMark" Anchor="C,B" Size="103,2" Color="241,199,128,255"/>
+      <ShowOnMouseOver><Box Size="103,32" Color="147,228,219,26"/></ShowOnMouseOver>
+    </Button>
+    <ScrollPanel ID="CHMCPFilterScroll" Offset="14,90" Size="190,312" Vertical="1">
+      <ScrollBar Style="VertSlider" Anchor="R,C" Length="276"/>
+      <UpButton Style="ScrollBarUp" Anchor="R,T"/>
+      <DownButton Style="ScrollBarDown" Anchor="R,B"/>
+      <Stack ID="CHMCPFilters" Anchor="L,T" StackGrowth="Bottom" Padding="2"/>
+    </ScrollPanel>
+    <Box Offset="215,52" Size="339,32" Color="23,47,53,255">
+      <Label ID="CHMCPCitiesTitle" Anchor="L,C" Offset="9,0" Font="TwCenMT16" Color0="184,211,205,255"/>
+      <Label ID="CHMCPCivTitle" Anchor="L,C" Offset="164,0" Font="TwCenMT16" Color0="184,211,205,255"/>
+      <Label ID="CHMCPPopTitle" Anchor="R,C" Offset="30,0" Font="TwCenMT16" Color0="184,211,205,255"/>
+    </Box>
+    <ScrollPanel ID="CHMCPCityScroll" Offset="215,90" Size="339,312" Vertical="1">
+      <ScrollBar Style="VertSlider" Anchor="R,C" Length="276"/>
+      <UpButton Style="ScrollBarUp" Anchor="R,T"/>
+      <DownButton Style="ScrollBarDown" Anchor="R,B"/>
+      <Stack ID="CHMCPCities" Anchor="L,T" StackGrowth="Bottom" Padding="3"/>
+    </ScrollPanel>
+    <Label ID="CHMCPEmpty" Offset="225,107" Font="TwCenMT16" Color0="166,205,199,255"/>
+  </Box>
   <Button ID="Launch" Anchor="C,T" Offset="185,42" Size="180,40" Hidden="1" StateOffsetIncrement="0,0">
     <Image Size="180,40" Texture="CHM_Interface.dds" TextureOffset="0,622"/>
     <ShowOnMouseOver><Image Size="180,40" Texture="CHM_Interface.dds" TextureOffset="184,622"/></ShowOnMouseOver>

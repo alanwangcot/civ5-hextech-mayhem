@@ -2,6 +2,10 @@
 include("InstanceManager")
 include("IconSupport")
 include("SupportFunctions")
+include("CHMBroadcast")
+include("CHMCityPicker")
+include("CHMDirector")
+include("CHMCleanView")
 
 local zh=string.upper(Locale.GetCurrentLanguage().Type)=="ZH_HANT_HK"
 local function L(en,tc) return zh and tc or en end
@@ -79,17 +83,26 @@ local legend=InstanceManager:new("CHMObserverLegend","Row",Controls.Legend)
 local mode,seat,tab,sortBy,graph=nil,nil,2,1,1
 local combatSort=5
 local snapshot,active,clock,checkClock=nil,-1,0,0
-local draw
+local draw,refreshHUD,setAuto
+local casting,clean,auto=false,false,false
+local director,chrome=CHMDirector.new(),CHMCleanView.new()
+local hud,picker
 local function observer()
     local id=Game.GetActivePlayer()
     return Game.ChmObserverSnapshot and id and id>=0 and Players[id] and Players[id]:IsObserver()
+end
+local function world()
+    return observer() and not UI.IsCityScreenUp() and not UI.IsPopupUp()
+        and GetGameViewRenderType()~=GameViewTypes.GAMEVIEW_NONE
 end
 local function hide()
     mode,snapshot=nil,nil
     Controls.Panel:SetHide(true)
 end
 local function open(view)
-    if not observer() then hide();return end
+    if not casting or not world() or clean then return end
+    picker:hide()
+    Controls.Broadcast:SetHide(true)
     mode=view
     Controls.RankScroll:SetScrollValue(0)
     Controls.DetailScroll:SetScrollValue(0)
@@ -101,14 +114,20 @@ local function inspect(id)
     open("player")
 end
 local function focus(id,objectID,unit)
-    if not observer() then return end
+    if not casting or not world() then return end
     local p=Players[id]
     local object
     if unit then object=p:GetUnitByID(objectID) else object=p:GetCityByID(objectID) end
     if object then
         local plot
         if unit then plot=object:GetPlot() else plot=object:Plot() end
-        if plot then hide();UI.LookAt(plot,0) end
+        if plot then
+            setAuto(false)
+            picker:hide()
+            hide()
+            refreshHUD()
+            UI.LookAt(plot,0)
+        end
     end
 end
 
@@ -563,7 +582,7 @@ end
 draw=function(reset)
     if not mode or not observer() then hide();return end
     local data=Game.ChmObserverSnapshot()
-    if not data or #data.players==0 then hide();return end
+    if not data or #data.players==0 then hide();refreshHUD();return end
     snapshot=data
     for _,p in ipairs(data.players) do
         if mode=="combat" then combatTotals(p) else totals(p) end
@@ -604,33 +623,167 @@ Controls.Next:RegisterCallback(Mouse.eLClick,function() cycle(1) end)
 Controls.Board:RegisterCallback(Mouse.eLClick,function() open("board") end)
 Controls.Combat:RegisterCallback(Mouse.eLClick,function() open("combat") end)
 Controls.History:RegisterCallback(Mouse.eLClick,function() open("graph") end)
-Controls.Close:RegisterCallback(Mouse.eLClick,hide)
-Controls.Launch:RegisterCallback(Mouse.eLClick,function()
-    if mode then hide() else open("board") end
-end)
-
-local function seatChanged()
+Controls.Close:RegisterCallback(Mouse.eLClick,function() hide();refreshHUD() end)
+-- The broadcast is the map view. The existing detail pages replace it only
+-- while inspecting data. A seat change tears down every local camera and mask.
+hud=CHMBroadcast.new(L,{number=number,sign=sign,tradeText=tradeText,turnLabel=turnLabel,
+    civ=civ,bar=bar,metric=metric,inspect=function(id,section) tab=section;inspect(id) end})
+picker=CHMCityPicker.new(L,focus,function() picker:hide() end)
+local shots={
+    settler=L("Settler","移民"),scout=L("Exploration","探索"),battle=L("Front line","交戰前線"),
+    siege=L("Under attack","城市受襲"),capture=L("Changed hands","城市易主"),city=L("City","城市")
+}
+setAuto=function(on)
+    auto=on
+    director:reset()
+    Controls.CameraText:SetText(auto and L("Auto camera","自動鏡頭") or L("Manual camera","手動鏡頭"))
+    Controls.Camera:SetToolTipString(auto and L("Switch to manual control","關閉自動鏡頭，改由手動操控")
+        or L("Follow settlers, exploration, battles and sieges","自動跟隨移民、探索、戰場與受襲城市"))
+    Controls.Shot:SetText(auto and L("Director","自動導播") or L("Manual","手動鏡頭"))
+end
+local function stop(reset)
+    casting,clean=false,false
     hide()
-    seat=nil
+    picker:reset()
+    if reset then hud:reset() else hud.data,hud.moving=nil,false end
+    setAuto(false)
+    Controls.Broadcast:SetHide(true)
+    chrome:reset()
+    Controls.Launch:SetHide(not world())
+end
+refreshHUD=function()
+    if not casting or clean or mode or not world() then return end
+    local data=Game.ChmObserverSnapshot()
+    if not data or #data.players==0 then stop();return end
+    for _,p in ipairs(data.players) do totals(p) end
+    hud:render(data)
+    Controls.Broadcast:SetHide(false)
+    chrome:apply("broadcast")
+    clock=0
+end
+local function toggleClean()
+    if not casting or not world() then return end
+    clean=not clean
+    if clean then
+        hide()
+        picker:hide()
+        if hud.moving then hud:edit(false) end
+        Controls.Broadcast:SetHide(true)
+        chrome:apply("clean")
+    else refreshHUD() end
+end
+Controls.Launch:RegisterCallback(Mouse.eLClick,function()
+    if not world() or casting then return end
+    casting=true
+    Controls.Launch:SetHide(true)
+    refreshHUD()
+end)
+Controls.CastBoardText:SetText(L("Details","總覽"))
+Controls.CastCombatText:SetText(L("Combat","戰鬥"))
+Controls.CastGraphsText:SetText(L("Graphs","圖表"))
+Controls.LocateText:SetText("[ICON_CAPITAL] "..L("Cities","定位城市"))
+Controls.ClearText:SetText(L("Hide [Bksp]","清屏 [退格]"))
+Controls.Clear:SetToolTipString(L("Backspace hides or restores the overlay. Esc also restores it.",
+    "按退格鍵隱藏或還原轉播介面。清屏後也可按 Esc 還原。"))
+Controls.LeaveText:SetText(L("Exit HUD","退出轉播"))
+Controls.Leave:SetToolTipString(L("Return to the game interface","返回遊戲介面"))
+Controls.CastBoard:RegisterCallback(Mouse.eLClick,function() open("board") end)
+Controls.CastCombat:RegisterCallback(Mouse.eLClick,function() open("combat") end)
+Controls.CastGraphs:RegisterCallback(Mouse.eLClick,function() open("graph") end)
+Controls.Locate:RegisterCallback(Mouse.eLClick,function()
+    if not casting or clean or not world() then return end
+    if picker:isOpen() then picker:hide() else picker:show() end
+end)
+Controls.Camera:RegisterCallback(Mouse.eLClick,function()
+    if casting and world() then setAuto(not auto) end
+end)
+Controls.Clear:RegisterCallback(Mouse.eLClick,toggleClean)
+Controls.Leave:RegisterCallback(Mouse.eLClick,function() stop(false) end)
+
+ContextPtr:SetInputHandler(function(msg,key)
+    if not casting or (msg~=KeyEvents.KeyDown and msg~=KeyEvents.KeyUp) then return false end
+    if not world() or chrome:editing() then return false end
+    if key==0x08 then -- Backspace. Consume repeats, toggle once on release.
+        if msg==KeyEvents.KeyUp then toggleClean() end
+        return true
+    end
+    if msg~=KeyEvents.KeyDown then return false end
+    if key==Keys.VK_ESCAPE then
+        if clean then toggleClean()
+        elseif picker:isOpen() then picker:hide()
+        elseif mode then hide();refreshHUD()
+        elseif hud.moving or hud.prompt then hud:edit(false)
+        else stop() end
+        return true
+    end
+    -- Give control back on a deliberate pan. Leave the key for WorldView.
+    if auto and (key==Keys.VK_LEFT or key==Keys.VK_RIGHT or key==Keys.VK_UP or key==Keys.VK_DOWN) then setAuto(false) end
+    return false
+end)
+local function seatChanged()
     active=Game.GetActivePlayer()
-    Controls.Launch:SetHide(not observer() or UI.IsCityScreenUp())
+    seat=nil
+    stop(true)
 end
 Events.GameplaySetActivePlayer.Add(seatChanged)
 Events.LoadScreenClose.Add(seatChanged)
-Events.NewGameTurn.Add(function() if mode then draw(false) end end)
+Events.NewGameTurn.Add(function()
+    if not casting or not world() then return end
+    if mode then draw(false) else refreshHUD() end
+    picker:refresh()
+end)
+-- Coalesce engine notifications until the city transfer or founding is complete.
+local cityClock=0
+local function cityChanged()
+    if casting then cityClock,clock=1,3 end
+end
+Events.SerialEventCityCreated.Add(cityChanged)
+Events.SerialEventCityCaptured.Add(cityChanged)
+Events.SerialEventCityDestroyed.Add(cityChanged)
 ContextPtr:SetUpdate(function(delta)
-    clock=clock+delta
     checkClock=checkClock+delta
     if checkClock<0.25 then return end
+    local elapsed=checkClock
     checkClock=0
     if active~=Game.GetActivePlayer() then seatChanged() end
-    local available=observer() and not UI.IsCityScreenUp()
-    Controls.Launch:SetHide(not available)
-    if not available or not mode then
-        if mode then hide() end
-        clock=0
-    elseif clock>=3 then
-        if mode~="graph" then draw(false) else clock=0 end
+    if not casting then Controls.Launch:SetHide(not world());return end
+    if not observer() then stop(true);return end
+    if not world() then
+        if chrome.mode~="normal" then
+            hide()
+            picker:hide()
+            Controls.Broadcast:SetHide(true)
+            chrome:reset()
+        end
+        return
+    end
+    if chrome.mode=="normal" then
+        if clean then chrome:apply("clean") else refreshHUD() end
+        return
+    end
+    chrome:refresh()
+    clock=clock+elapsed
+    if mode then
+        if clock>=3 and mode~="graph" then draw(false) end
+        return
+    end
+    if not clean then
+        if clock>=3 then refreshHUD() end
+        if picker:isOpen() then
+            cityClock=cityClock+elapsed
+            if cityClock>=1 then picker:refresh();cityClock=0 end
+            return
+        end
+        if hud.moving then return end
+        hud:tick(elapsed)
+    end
+    if auto then
+        local plot,reason,owner=director:update(elapsed)
+        if plot then
+            UI.LookAt(plot,0)
+            local title=shots[reason].."  /  "..Players[owner]:GetCivilizationShortDescription()
+            TruncateString(Controls.Shot,137,title)
+        end
     end
 end)
 seatChanged()

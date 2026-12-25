@@ -16,6 +16,8 @@ local function control(id)
     function c:SetTextureOffsetVal(x,y) assert(x>=0 and y>=0) end
     function c:SetColor(v) assert(v) end
     function c:SetHide(h) self.hidden=h end
+    function c:SetOffsetVal(x,y) self.x=x;self.y=y end
+    function c:IsHidden() return not not self.hidden end
     function c:SetScrollValue(v) self.scroll=v end
     function c:GetScrollValue() return self.scroll end
     function c:SetSizeX(v) assert(v>0);self.width=v end
@@ -51,6 +53,11 @@ build(Controls,xml)
 local children={}
 ContextPtr={}
 function ContextPtr:GetID() return "CHMObserver" end
+local topPanel=control("TopPanel")
+function ContextPtr:LookUpControl(path)
+    if path=="/InGame/TopPanel" then return topPanel end
+end
+function ContextPtr:SetInputHandler(fn) self.key=fn end
 function ContextPtr:SetUpdate(fn) self.tick=fn end
 function ContextPtr:BuildInstanceForControl(key,target,parent)
     build(target,assert(templates[key],key))
@@ -59,12 +66,20 @@ function ContextPtr:BuildInstanceForControl(key,target,parent)
 end
 
 Mouse={eLClick=1}
+Keys={VK_ESCAPE=27,VK_LEFT=37,VK_UP=38,VK_RIGHT=39,VK_DOWN=40}
+KeyEvents={KeyDown=256,KeyUp=257}
+GameViewTypes={GAMEVIEW_NONE=0}
+local render=1
+function GetGameViewRenderType() return render end
+local screenY=768
+UIManager={GetScreenSizeVal=function() return 1024,screenY end}
 local function event()
     local t={}
     function t.Add(fn) t.fire=fn end
     return t
 end
-Events={GameplaySetActivePlayer=event(),NewGameTurn=event(),LoadScreenClose=event(),
+Events={SerialEventCityCreated=event(),SerialEventCityCaptured=event(),SerialEventCityDestroyed=event(),
+        GameplaySetActivePlayer=event(),NewGameTurn=event(),LoadScreenClose=event(),
         AfterModsActivate=event(),AfterModsDeactivate=event()}
 local translated={Mining="採礦業",Ancient="遠古時代",Archer="弓箭手",Library="圖書館",Maya="馬雅",
                   Russia="俄國",Taoism="道教",Goddess="狩獵女神",ScienceHistory="每回合科技值"}
@@ -72,13 +87,14 @@ Locale={ConvertTextKey=function(k) return zh and translated[k] or k end,
         GetCurrentLanguage=function() return {Type=language} end,
         Length=string.len,Substring=string.sub}
 function include(lib)
+    if lib:sub(1,3)=="CHM" then return dofile("ui/"..lib..".lua") end
     if lib=="FLuaVector" then return end
     if eui and (lib=="InstanceManager" or lib=="StackInstanceManager" or lib=="IconHookup" or lib=="IconSupport") then
         dofile(eui.."/zEUI/"..lib..".lua")
     else dofile(game.."/Assets/UI/"..lib..".lua") end
 end
 LuaEvents={PopupTypesForCHMObserver=event(),QuerySerialEventGameMessagePopup=function() end}
-GameDefines={MAX_MAJOR_CIVS=22}
+GameDefines={MAX_MAJOR_CIVS=22,MAX_CIV_PLAYERS=62}
 PreGame={GetCivilization=function(id) return id end,GetCivilizationColor=function() return 0 end}
 Color=function(r,g,b,a) return {x=r,y=g,z=b,w=a} end
 InStrategicView=function() return false end
@@ -102,16 +118,36 @@ GameInfo.IconTextureAtlases=function()
     end
 end
 local active,turn,reads,cityUp,looked=0,11,0,false,nil
-UI={LookAt=function(p) looked=p end,IsCityScreenUp=function() return cityUp end}
+local popup=false
+UI={IsPopupUp=function() return popup end,LookAt=function(p) looked=p end,IsCityScreenUp=function() return cityUp end}
 local replay={REPLAYDATASET_SCIENCEPERTURN={[0]=7,[1]=8,[2]=14}}
+local plot={GetPlotIndex=function() return 8 end,GetX=function() return 8 end,GetY=function() return 0 end}
+local city={GetID=function() return 7 end,GetName=function() return "Capital" end,GetGameTurnFounded=function() return 0 end,
+    GetX=plot.GetX,GetY=plot.GetY,GetDamage=function() return 0 end,GetPopulation=function() return 6 end,
+    IsCapital=function() return true end,Plot=function() return plot end}
 Players={
     [0]={IsObserver=function() return false end,GetReplayData=function() return replay end,
-         GetCityByID=function(_,id) assert(id==7);return {Plot=function() return "city" end} end,
+         GetCityByID=function(_,id) assert(id==7);return city end,
          GetUnitByID=function(_,id) assert(id==8);return {GetPlot=function() return "unit" end} end},
     [1]={IsObserver=function() return false end,GetReplayData=function() return replay end},
     [2]={IsObserver=function() return true end},
 }
-local p={id=0,civ=0,name="A",alive=true,techs={0},science=75,research=0,researchProgress=5,researchCost=20,
+Teams={}
+for id,player in pairs(Players) do
+    player.GetTeam=function() return id end
+    player.GetID=function() return id end
+    player.IsAlive=function() return true end
+    player.IsMinorCiv=function() return false end
+    player.GetCivilizationShortDescription=function() return id==0 and "Maya" or "Russia" end
+    player.GetNickName=function() return id==0 and "A" or "B" end
+    player.Cities=function()
+        local nextCity=id==0 and city or nil
+        return function() local c=nextCity;nextCity=nil;return c end
+    end
+    player.Units=function() return function() end end
+    Teams[id]={GetAtWarCount=function(_,major) assert(major);return 0 end,IsAtWar=function() return false end}
+end
+local p={id=0,civ=0,capitalX=39,name="A",alive=true,techs={0},science=75,research=0,researchProgress=5,researchCost=20,
     cities={{id=7,name="Capital",capital=true,population=6,production=13,kind="unit",item=0,progress=12,
              cost=39,surplus=4,growthTurns=5,foodStored=10,foodNeeded=30}},
     gold=123,gpt=-2.5,faith=91,fpt=3,pantheon=0,religion=0,religionName="",prophets=1,beliefs={0},
@@ -122,12 +158,12 @@ local p={id=0,civ=0,name="A",alive=true,techs={0},science=75,research=0,research
     opponents={{id=1,damage=125,received=75,kills=1,lost=1,destroyed=80,losses=40}},
     purchases={{event="faith",turn=9,amount=100,item=0,kind="unit",city=7},
                {event="gold",turn=6,amount=150,item=0,kind="building",city=7}}}
-local q={id=1,civ=1,name="B",alive=true,techs={},science=24,research=-1,cities={},
+local q={id=1,civ=1,capitalX=-1,name="B",alive=true,techs={},science=24,research=-1,cities={},
          gold=900,gpt=0,faith=0,fpt=0,pantheon=-1,religion=-1,religionName="",prophets=0,beliefs={},
          units={},greatPeople={},militaryProduction=0,otherProduction=0,damage=0,destroyed=0,kills=0,
          received=0,losses=0,lost=0,deficitLosses=0,deficitLost=0,upgradeGold=0,upgrades=0,opponents={},
          goldSpent=0,faithSpent=0,purchases={}}
-Game={GetActivePlayer=function() return active end,ChmObserverSnapshot=function()
+Game={GetGameTurn=function() return turn end,GetElapsedGameTurns=function() return turn end,GetActivePlayer=function() return active end,ChmObserverSnapshot=function()
     assert(active==2,"a non-observer requested other players' data")
     reads=reads+1
     return {turn=turn,startTurn=4,players={p,q}}
@@ -147,6 +183,81 @@ active=2
 Events.GameplaySetActivePlayer.fire()
 assert(not C.Launch.hidden and C.Panel.hidden)
 C.Launch.click()
+assert(C.Launch.hidden and C.Score.hidden and not C.Pending.hidden and C.Broadcast.hidden==false)
+assert(C.Waiting.text:find("1/2") and C.Unsettled.text=="B" and C.Compare.hidden and C.WestRail.hidden and C.EastRail.hidden)
+assert(topPanel.hidden and not children[C.WestPlayers] and not children[C.EastPlayers])
+-- A tie on the boundary is assigned by ID. No assignment was made before
+-- the second capital, even when opening after another player's settlement.
+q.capitalX=39
+Events.SerialEventCityCreated.fire()
+ContextPtr.tick(0.25)
+assert(C.Pending.hidden and not C.Score.hidden and not C.Compare.hidden and not C.TeamEdit.hidden)
+local west,east=children[C.WestPlayers][1],children[C.EastPlayers][1]
+assert(west.Nickname.text=="A" and east.Nickname.text=="B")
+assert(C.TeamHint.text:find(expect("Capital X tied","橫座標相同")))
+C.ResetTeams.click()
+west.Row.click()
+assert(C.WestTitle.text:find("0") and C.EastTitle.text:find("2"))
+C.TeamsDone.click()
+ContextPtr.tick(3)
+assert(C.WestTitle.text:find("0") and C.EastTitle.text:find("2"))
+C.Leave.click()
+C.Launch.click()
+assert(C.WestTitle.text:find("0") and C.EastTitle.text:find("2"))
+C.EastMove.click()
+C.ResetTeams.click()
+C.TeamsDone.click()
+assert(C.WestTitle.text:find("1") and west.Nickname.text=="A")
+local topics=children[C.CastTopics]
+local lines=children[C.CastRows]
+assert(lines[1].Left.text=="75" and lines[1].Right.text=="24")
+ContextPtr.tick(6.5)
+assert(not topics[1].Selected.hidden)
+ContextPtr.tick(0.25)
+assert(not topics[2].Selected.hidden and lines[1].Left.text=="1")
+topics[6].Metric.click()
+ContextPtr.tick(11)
+assert(not topics[6].Selected.hidden and lines[3].Left.text=="1.60×" and C.Countdown.hidden)
+C.Rotate.click()
+ContextPtr.tick(10)
+assert(not topics[7].Selected.hidden)
+topics[2].Metric.click()
+west.Row.click()
+assert(not C.Inspector.hidden and C.Broadcast.hidden)
+C.Close.click()
+assert(not C.Broadcast.hidden and C.Panel.hidden)
+-- Manual switching and a jump take precedence over camera direction.
+C.Camera.click()
+ContextPtr.tick(1)
+assert(looked==plot and C.CameraText.text==expect("Auto camera","自動鏡頭"))
+looked=nil
+assert(not ContextPtr.key(KeyEvents.KeyDown,Keys.VK_LEFT))
+assert(C.CameraText.text==expect("Manual camera","手動鏡頭"))
+C.Camera.click()
+C.Locate.click()
+ContextPtr.tick(1)
+assert(not C.CHMCPPanel.hidden and not looked)
+children[C.CHMCPCities][1].Row.click()
+assert(C.CHMCPPanel.hidden and looked==plot and C.CameraText.text==expect("Manual camera","手動鏡頭"))
+C.Clear.click()
+assert(C.Broadcast.hidden and topPanel.hidden and C.Launch.hidden)
+assert(ContextPtr.key(KeyEvents.KeyDown,8) and C.Broadcast.hidden)
+assert(ContextPtr.key(KeyEvents.KeyUp,8) and not C.Broadcast.hidden)
+C.Clear.click()
+assert(ContextPtr.key(KeyEvents.KeyDown,27) and not C.Broadcast.hidden)
+C.Leave.click()
+assert(C.Broadcast.hidden and not C.Launch.hidden and not topPanel.hidden)
+-- The map split uses the actual coordinates, not the seat ordering.
+q.capitalX=5
+C.Launch.click()
+assert(west.Nickname.text=="B" and east.Nickname.text=="A" and C.TeamEdit.hidden)
+popup=true
+ContextPtr.tick(1)
+assert(C.Broadcast.hidden and not topPanel.hidden)
+popup=false
+ContextPtr.tick(1)
+assert(not C.Broadcast.hidden and topPanel.hidden)
+C.CastBoard.click()
 local rank=children[C.Ranks][1]
 assert(rank.CrestBG.texture=="32.dds")
 assert(C.Heading.text==expect("World standings","各國概況"))
@@ -201,7 +312,7 @@ assert(first.Note.text==expect("40 / 100 HP","40 / 100 生命值"))
 assert(first.First.text:find("5.6") and first.First.text:find("9.6"))
 first.Row.click()
 assert(looked=="unit" and C.Panel.hidden)
-C.Launch.click()
+C.CastBoard.click()
 rank.Row.click()
 tab(6)
 assert(first.First.text==expect("125 HP","125 點傷害") and first.Second.text==expect("75 HP","75 點傷害"))
@@ -288,9 +399,8 @@ Events.NewGameTurn.fire()
 assert(C.Turn.text:find("12") and C.DetailScroll.scroll==0.5)
 assert(first.Note.text:find("-3") and not first.First.text:find("-1"))
 first.Row.click()
-assert(looked=="city" and C.Panel.hidden)
-C.Launch.click()
-C.History.click()
+assert(looked==plot and C.Panel.hidden)
+C.CastGraphs.click()
 assert(C.NoData.hidden and #children[C.Canvas]==9)
 assert(C.GraphTitle.text==expect("ScienceHistory","每回合科技值"))
 assert(C.Begin.text==expect("T0","第 0 回合") and C.End.text==expect("T2","第 2 回合"))
@@ -301,19 +411,21 @@ children[C.Legend][1].Row.click()
 assert(not C.Inspector.hidden)
 C.Close.click()
 assert(C.Panel.hidden)
-C.Launch.click()
+C.CastBoard.click()
 cityUp=true
 ContextPtr.tick(0.5)
 assert(C.Panel.hidden and C.Launch.hidden)
 cityUp=false
 ContextPtr.tick(0.5)
-C.Launch.click()
+C.Camera.click()
+C.Clear.click()
 active=0
 local previous=reads
 Events.GameplaySetActivePlayer.fire()
 rank.Row.click()
 C.Combat.click()
-assert(C.Panel.hidden and C.Launch.hidden and reads==previous)
+assert(C.Panel.hidden and C.Launch.hidden and C.Broadcast.hidden and not topPanel.hidden and reads==previous)
+assert(not ContextPtr.key(KeyEvents.KeyUp,8))
 active=2
 ContextPtr.tick(1)
 assert(not C.Launch.hidden)
@@ -321,7 +433,42 @@ C.Launch.click()
 active=0
 ContextPtr.tick(1)
 assert(C.Launch.hidden and C.Panel.hidden and reads==previous+1)
+-- All 21 playing seats fit via paging even in a 720px-tall window.
 active=2
+screenY=720
+local crowded={}
+for i=0,20 do
+    local id=i<2 and i or i+1
+    local player={}
+    for k,v in pairs(p) do player[k]=v end
+    player.id,player.name,player.capitalX=id,"Seat "..i,i
+    Players[id]=Players[0]
+    crowded[#crowded+1]=player
+end
+Game.ChmObserverSnapshot=function() return {players=crowded,turn=60,startTurn=20} end
+Events.GameplaySetActivePlayer.fire()
+C.Launch.click()
+assert(not C.WestPage.hidden and not C.EastPage.hidden and C.WestTitle.text:find("11") and C.EastTitle.text:find("10"))
+assert(#children[C.WestPlayers]==6 and lines[1].Left.text=="825" and lines[1].Right.text=="750")
+C.WestPage.click()
+assert(west.Nickname.text=="Seat 6")
+C.WestPage.click()
+assert(west.Nickname.text=="Seat 0")
+C.EastPage.click()
+assert(east.Nickname.text=="Seat 17")
+C.WestMove.click()
+west.Row.click()
+C.TeamsDone.click()
+assert(lines[1].Left.text=="750" and lines[1].Right.text=="825")
+C.CastCombat.click()
+assert(not C.Panel.hidden and C.Heading.text==expect("Combat","戰鬥"))
+assert(ContextPtr.key(KeyEvents.KeyDown,27))
+render=GameViewTypes.GAMEVIEW_NONE
+ContextPtr.tick(1)
+assert(not topPanel.hidden and C.Broadcast.hidden)
+render=1
+ContextPtr.tick(1)
+assert(topPanel.hidden and not C.Broadcast.hidden)
 Game.ChmObserverSnapshot=function() return nil end
 Events.GameplaySetActivePlayer.fire()
 C.Launch.click()
@@ -329,4 +476,4 @@ assert(C.Panel.hidden)
 Game.ChmObserverSnapshot=nil
 Events.GameplaySetActivePlayer.fire()
 assert(C.Launch.hidden and C.Panel.hidden)
-print("Observer-only rankings, city growth, economy, combat trades, opponent losses, upgrade spending, production share, focus, charts and seat changes passed",eui and "EUI" or "BNW",language)
+print("Observer broadcast, team assignment, rotation, clean view, camera, rankings, city growth, economy, combat trades, opponent losses, upgrade spending, production share, focus, charts and seat changes passed",eui and "EUI" or "BNW",language)

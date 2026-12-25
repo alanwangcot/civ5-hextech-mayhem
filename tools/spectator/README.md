@@ -34,7 +34,23 @@ Select a column to sort, a civilization for its cities and empire, or a number t
 
 Open **Combat** to compare production destroyed and lost for one turn, the last ten turns, or all recorded turns. Select a civilization to break down its losses by opponent. Select its upgrade cost to review each payment, turn and destination unit.
 
-**In game**, join a real Observer slot in the multiplayer lobby. Select **Spectator** near the CHM button. Choose a civilization and a category or open **Graphs** for Civ V replay history. Select a city or unit to center the camera. **Minimize** returns to the map. The panel checks the active seat in both Lua and the DLL. It uses the game's existing observer vision. Playing seats retain normal map visibility.
+## In-game broadcast
+
+在多人大厅选择观战席，进图后点「觀戰面板」开始转播。繁体中文游戏自动显示繁体中文，其他语言显示英文。玩家席没有转播入口。观战席沿用游戏的地图视野。
+
+- 全部选手建都后，按初始首都的横坐标从小到大平分西队和东队。奇数局西队多一人。分界处横坐标相同，按席位号暂分并提示。点「換邊」，再点任意选手即可移到对侧，可连续调整。「復原」恢复初始分组，「完成」结束调整。分组仅供本机转播，不改变游戏队伍。调整保留到读档或切换席位。
+- 顶栏显示回合、双方军队产能和歼敌数。两侧显示文明、玩家名、科研、产能和军队产能。点选手打开相应的文明详情。底栏每 10 秒轮换一次。点分类可固定，点「已固定」恢复轮播。「總覽」「戰鬥」「圖表」打开完整面板。
+- 点「定位城市」查看所有城市，也可按文明筛选或只看城邦。所有首都置顶，其余城市按文明分组，人口多的排在前面。点击城市立即跳转。
+- 镜头默认手动。点「手動鏡頭」开启自动导播，跟随移民和探索单位，优先关注受袭、易主的主要文明城市和双方能互相看见的密集战场。再次点击、按方向键或手动定位城市和单位都会切回手动。查看数据或选城市期间导播暂停。
+- 按退格键切换清屏，保留地图上的城市旗帜和单位图标，自动导播可继续运行。清屏时按 Esc 也能还原。「退出轉播」恢复游戏界面。读档后，游戏内累计开销、伤害和产能占比会重新统计。
+
+Join a multiplayer **Observer** slot, then select **Spectator** near the CHM button. Both Lua and the DLL check the active seat. Playing seats retain normal map visibility.
+
+- Once everyone has founded a capital, the western half goes on the left. Original capital X positions determine the split. The west gets the extra seat in odd games. Seat order breaks boundary ties, with an on-screen prompt. Choose **Move**, click players to change sides, then **Done**. **Reset** restores the geographical split. These local changes last until a reload or seat change. They have no effect on actual teams, diplomacy or vision.
+- The scoreboard compares army production value and kills. Each side lists civilizations, players, science, production and army value. The bottom panel rotates every ten seconds. Select a topic to pin it or **Pinned** to resume. Select a player for the matching detail page. **Details**, **Combat** and **Graphs** open the full reports.
+- **Cities** filters live locations by civilization or city-state. Capitals come first, followed by each civilization's cities in descending population order. Select a city to jump there.
+- **Manual camera** enables the automatic director. It follows settlers and explorers, prioritizing fresh sieges, ownership changes and clusters of mutually visible enemy units at war. Toggle it again, use the arrow keys or jump to a city or unit to take control.
+- **Backspace** hides and restores the interface. City banners, unit flags and automatic direction can remain active. **Esc** restores the overlay or closes the current panel. **Exit HUD** restores the original game interface.
 
 ## What the numbers mean
 

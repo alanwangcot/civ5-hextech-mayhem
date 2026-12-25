@@ -362,6 +362,8 @@ namespace {
         out.number("otherProduction", out.live() ? t.other : t.turnOther);
         if (out.live())
         {
+            // Original capitals stay fixed across captures, relocations and reloads.
+            out.number("capitalX", player.GetOriginalCapitalX());
             out.number("goldSpent", t.gold);
             out.number("faithSpent", t.faith);
             out.number("upgradeGold", t.upgradeGold);

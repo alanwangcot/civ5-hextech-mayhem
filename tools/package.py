@@ -135,8 +135,10 @@ def make_package(args):
         if panel_fonts - game_fonts:
             raise ValueError(f"BNW cannot load panel fonts {sorted(panel_fonts - game_fonts)}")
         skip = ["CHM_UI_Text.xml", "__pycache__"]
+        observer = ["CHMObserver.xml", "CHMObserver.lua", "CHMBroadcast.lua", "CHMCityPicker.lua",
+                    "CHMDirector.lua", "CHMCleanView.lua"]
         if flavor != "dev":
-            skip.append("CHMObserver*")
+            skip.extend(observer)
         shutil.copytree(ui, dest / "UI", ignore=shutil.ignore_patterns(*skip))
         runpy.run_path(str(ROOT / "tools/ui_strings.py"))["write_ui_strings"](dest / "UI")
         runpy.run_path(str(ROOT / "tools/launcher_catalog.py"))["write_package_catalog"](dest, version)
@@ -162,9 +164,9 @@ def make_package(args):
         original = original[:first_context] + unlock + b"\n" + original[first_context:]
         child = b'<LuaContext FileName="Assets/DLC/HextechMayhem/UI/CHMDraft" ID="CHMDraft"/>'
         if flavor == "dev":
-            for ext in ("lua", "xml"):
-                if not (dest / "UI" / ("CHMObserver." + ext)).is_file():
-                    raise ValueError("Missing observer UI")
+            for filename in observer:
+                if not (dest / "UI" / filename).is_file():
+                    raise ValueError(f"Missing observer UI {filename}")
             child += b'\n<LuaContext FileName="Assets/DLC/HextechMayhem/UI/CHMObserver" ID="CHMObserver"/>'
         (dest / "UI/InGame.xml").write_bytes(original.replace(b"</Context>", child + b"\n</Context>"))
         shutil.copyfile(origin.with_name("InfoTooltipInclude.lua"), dest / "UI/CHMStockInfoTooltip.lua")
