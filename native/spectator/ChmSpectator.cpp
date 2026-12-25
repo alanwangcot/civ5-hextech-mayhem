@@ -1,7 +1,9 @@
 #include "CvGameCoreDLLPCH.h"
-#ifdef CHM_DEV_PANEL
+#if defined(CHM_DEV_PANEL) || defined(CHM_BNW_OBSERVER)
 #include "ChmSpectator.h"
+#ifdef CHM_DEV_PANEL
 #include "../units/CHMUnits.h"
+#endif
 #include "CvCityCitizens.h"
 #include "CvGameCoreUtils.h"
 #include "CvInfos.h"
@@ -53,6 +55,15 @@ namespace {
 
     bool major(int id) { return id >= 0 && id < MAX_MAJOR_CIVS; }
 
+#ifdef CHM_BNW_OBSERVER
+    const CvUnit* capturedUnit = NULL;
+    bool captured(const CvUnit& unit)
+    {
+        return capturedUnit == &unit || unit.getCapturingPlayer() != NO_PLAYER;
+    }
+#else
+    bool captured(const CvUnit& unit) { return ChmUnits::IsBeingCaptured(unit); }
+
     // The cache path supplied by Civ V follows the active Documents profile.
     // Append complete records independently of the game's optional log manager,
     // whose printf buffer can truncate a large late-game snapshot.
@@ -76,6 +87,7 @@ namespace {
         WriteFile(file, line.data(), static_cast<DWORD>(line.size()), &written, NULL);
         CloseHandle(file);
     }
+#endif
 
     // One traversal for the live Lua table and the JSONL snapshots. Lua uses
     // one-based sequence indexes while field values keep their original DB IDs.
@@ -161,11 +173,13 @@ namespace {
             else json << (value ? "true" : "false");
             assign(key);
         }
+#ifdef CHM_DEV_PANEL
         void write()
         {
             json << '\n';
             publish(json.str());
         }
+#endif
     };
 
     void writeCombat(Report& out, const Hits& dealt, const Hits& taken)
@@ -221,6 +235,7 @@ namespace {
         out.text("label", expense.label.c_str());
     }
 
+#ifdef CHM_DEV_PANEL
     void cityState(Report& out, CvCity& city)
     {
         int item = -1;
@@ -311,14 +326,12 @@ namespace {
         out.end();
     }
 
-    void playerState(Report& out, CvPlayer& player)
+    void playerDetails(Report& out, CvPlayer& player)
     {
         const char* nickname = player.getNickName();
         CvTeamTechs* techs = GET_TEAM(player.getTeam()).GetTeamTechs();
         CvPlayerTechs* research = player.GetPlayerTechs();
         TechTypes current = research->GetCurrentResearch();
-        out.begin();
-        out.number("id", player.GetID());
         out.text("name", nickname && *nickname ? nickname : player.getName());
         if (!out.live() && (!nickname || !*nickname)) out.text("nameKey", player.getNameKey());
         out.number("civ", player.getCivilizationType());
@@ -356,7 +369,22 @@ namespace {
         out.end();
         forces(out, player);
         greatPeople(out, player);
+    }
+#endif
 
+    void playerState(Report& out, CvPlayer& player)
+    {
+        out.begin();
+        out.number("id", player.GetID());
+#ifdef CHM_BNW_OBSERVER
+        // The HUD gets live city, unit and research data through BNW Lua.
+        // Do not call calculateGoldRateTimes100 or GetScienceTimes100 here:
+        // both can write the treasury's cached expenses into the save.
+        out.number("gold", player.GetTreasury()->GetGoldTimes100() / 100.0);
+        out.number("prophets", player.GetReligions()->GetNumProphetsSpawned());
+#else
+        playerDetails(out, player);
+#endif
         const Totals& t = totals[player.GetID()];
         out.number("militaryProduction", out.live() ? t.military : t.turnMilitary);
         out.number("otherProduction", out.live() ? t.other : t.turnOther);
@@ -381,9 +409,23 @@ namespace {
         out.end();
     }
 
+    bool observer()
+    {
+        const PlayerTypes local = GC.getGame().getActivePlayer();
+        return local != NO_PLAYER && GET_PLAYER(local).isObserver();
+    }
+
     bool ready()
     {
         return GC.getGame().isFinalInitialized() && GC.getMap().numPlots() > 0;
+    }
+
+    bool recording()
+    {
+#ifdef CHM_BNW_OBSERVER
+        if (!observer()) return false;
+#endif
+        return startTurn >= 0 && ready();
     }
 
     void snapshot(bool initial, lua_State* L)
@@ -394,6 +436,9 @@ namespace {
         out.number("turn", GC.getGame().getGameTurn());
         out.number("startTurn", startTurn >= 0 ? startTurn : GC.getGame().getGameTurn());
         out.flag("initial", initial);
+#ifdef CHM_BNW_OBSERVER
+        out.flag("ledger", true);
+#endif
         out.list("players");
         for (int i = 0; i < MAX_MAJOR_CIVS; ++i)
         {
@@ -405,9 +450,16 @@ namespace {
         out.end();
         out.end();
         reading = false;
+#ifdef CHM_DEV_PANEL
         if (!L) out.write();
+#endif
     }
 }
+
+#ifdef CHM_BNW_OBSERVER
+CaptureScope::CaptureScope(const CvUnit* defender) : previous(capturedUnit) { capturedUnit = defender; }
+CaptureScope::~CaptureScope() { capturedUnit = previous; }
+#endif
 
 bool Reading() { return reading; }
 
@@ -419,10 +471,19 @@ void Reset()
 
 void Initial()
 {
+#ifdef CHM_BNW_OBSERVER
+    if (!observer())
+    {
+        if (startTurn >= 0) Reset();
+        return;
+    }
+#endif
     if (startTurn < 0 && ready())
     {
         startTurn = GC.getGame().getGameTurn();
+#ifdef CHM_DEV_PANEL
         snapshot(true, NULL);
+#endif
     }
 }
 
@@ -430,15 +491,16 @@ void EndTurn()
 {
     Initial();
     if (startTurn < 0) return;
+#ifdef CHM_DEV_PANEL
     snapshot(false, NULL);
+#endif
     for (int i = 0; i < MAX_MAJOR_CIVS; ++i)
         totals[i].turnMilitary = totals[i].turnOther = 0;
 }
 
 int ObserverSnapshot(lua_State* L)
 {
-    const PlayerTypes local = GC.getGame().getActivePlayer();
-    if (!ready() || local == NO_PLAYER || !GET_PLAYER(local).isObserver())
+    if (!ready() || !observer())
     {
         lua_pushnil(L);
         return 1;
@@ -454,6 +516,9 @@ void Production(const CvCity& city, int applied100, int before100)
 {
     const PlayerTypes owner = city.getOwner();
     if (!major(owner) || applied100 <= 0) return;
+#ifdef CHM_BNW_OBSERVER
+    if (!recording()) return;
+#endif
     if (!city.isProductionProcess())
         applied100 = std::min(applied100, std::max(0, city.getProductionNeeded() * 100 - before100));
     const CvUnitEntry* unit = city.isProductionUnit() ? GC.getUnitInfo(city.getProductionUnit()) : NULL;
@@ -466,7 +531,7 @@ void Production(const CvCity& city, int applied100, int before100)
 
 void Spend(int owner, int amount, const char* kind, int item, int city, const char* label, bool faith)
 {
-    if (!major(owner) || amount <= 0 || startTurn < 0 || !ready()) return;
+    if (!major(owner) || amount <= 0 || !recording()) return;
     Totals& t = totals[owner];
     Expense expense = { GC.getGame().getGameTurn(), amount, item, city, faith, kind, label };
     t.purchases.push_back(expense);
@@ -480,12 +545,14 @@ void Spend(int owner, int amount, const char* kind, int item, int city, const ch
             t.upgradeGold += amount;
         }
     }
+#ifdef CHM_DEV_PANEL
     Report out;
     out.begin();
     out.number("player", owner);
     describe(out, expense);
     out.end();
     out.write();
+#endif
 }
 
 void Purchase(int owner, int amount, int city, int unit, int building, int project, bool faith)
@@ -497,7 +564,7 @@ void Purchase(int owner, int amount, int city, int unit, int building, int proje
 static void recordHit(int source, const CvUnit& target, int amount, bool killed)
 {
     const PlayerTypes victim = target.getOwner();
-    if (!major(source) || !major(victim) || source == victim || startTurn < 0 || !ready()) return;
+    if (!major(source) || !major(victim) || source == victim || !recording()) return;
     if (!GET_TEAM(target.getTeam()).isAtWar(GET_PLAYER(static_cast<PlayerTypes>(source)).getTeam())) return;
     const int cost = killed ? valueOf(target) : 0;
     Hits& t = totals[source].against[victim];
@@ -507,6 +574,7 @@ static void recordHit(int source, const CvUnit& target, int amount, bool killed)
         t.destroyed += cost;
         ++t.kills;
     }
+#ifdef CHM_DEV_PANEL
     Report out;
     out.begin();
     out.number("turn", GC.getGame().getGameTurn());
@@ -519,20 +587,28 @@ static void recordHit(int source, const CvUnit& target, int amount, bool killed)
     out.number("fullValue", cost);
     out.end();
     out.write();
+#endif
 }
 
 void Damage(int source, const CvUnit& target, int amount)
 {
     if (amount <= 0) return;
-    recordHit(source, target, amount, target.IsDead() && !ChmUnits::IsBeingCaptured(target));
+#ifdef CHM_BNW_OBSERVER
+    // A script can still veto the kill. Credit the loss only after CanSaveUnit.
+    recordHit(source, target, amount, false);
+#else
+    recordHit(source, target, amount, target.IsDead() && !captured(target));
+#endif
 }
 
 void DirectLoss(int source, const CvUnit& target)
 {
     // Some units are removed directly, e.g. a garrison when the city falls,
     // aircraft on a carrier, or missiles in a captured city. No HP was dealt.
-    // Ignore the kill following setDamage and any delayed cleanup or capture.
-    if (!major(source) || target.IsDead() || target.isDelayedDeath() || ChmUnits::IsBeingCaptured(target)) return;
+#ifdef CHM_DEV_PANEL
+    if (target.IsDead()) return; // The developer feed includes kills in Damage.
+#endif
+    if (!major(source) || target.isDelayedDeath() || captured(target)) return;
     if (!target.IsCombatUnit() && !target.IsCanAttackRanged() && target.GetNukeDamageLevel() < 0) return;
     recordHit(source, target, 0, true);
 }
@@ -540,12 +616,13 @@ void DirectLoss(int source, const CvUnit& target)
 void DeficitLoss(const CvUnit& unit)
 {
     const PlayerTypes owner = unit.getOwner();
-    if (!major(owner) || startTurn < 0 || !ready()) return;
-    if (!unit.isDelayedDeath() || unit.IsDead() || ChmUnits::IsBeingCaptured(unit)) return;
+    if (!major(owner) || !recording()) return;
+    if (!unit.isDelayedDeath() || unit.IsDead() || captured(unit)) return;
     const int cost = valueOf(unit);
     Totals& t = totals[owner];
     ++t.deficitLost;
     t.deficitLosses += cost;
+#ifdef CHM_DEV_PANEL
     Report out;
     out.begin();
     out.text("event", "deficit");
@@ -555,6 +632,7 @@ void DeficitLoss(const CvUnit& unit)
     out.number("fullValue", cost);
     out.end();
     out.write();
+#endif
 }
 }
 #endif

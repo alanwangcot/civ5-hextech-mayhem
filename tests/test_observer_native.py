@@ -64,6 +64,10 @@ struct CvPlayer {
     bool isEverAlive() const { return true; }
     int getCivilizationType() const { return id; }
     int GetOriginalCapitalX() const { return id==0 ? 34 : -1; }
+    CvPlayer* GetTreasury() { return this; }
+    CvPlayer* GetReligions() { return this; }
+    int GetGoldTimes100() const { return 1250+id; }
+    int GetNumProphetsSpawned() const { return id+1; }
     int getTeam() const { return id; }
     int GetID() const { return id; }
     int getProductionNeeded(int) const { return id==1 ? 120 : 80; }
@@ -103,6 +107,7 @@ public:
     const CvUnitEntry& getUnitInfo() const { return types[type]; }
     int GetMaxHitPoints() const { return 100; }
     bool IsDead() const { return dead; }
+    int getCapturingPlayer() const { return captured ? 1-owner : NO_PLAYER; }
 };
 namespace ChmUnits {
     bool IsBeingCaptured(const CvUnit& unit) { return unit.captured; }
@@ -127,7 +132,22 @@ int main() {
     scrapLand({0,false}); // preload
     Initial();
     Initial();
-    check(L, "assert(observe()==nil)"); // A playing seat still writes the external log.
+    check(L, "assert(observe()==nil)");
+#ifdef CHM_BNW_OBSERVER
+    // Outside an observer seat, recording is disabled as well as reads.
+    Spend(0, 500, "playing");
+    Production({0,0}, 100, 0);
+    scrapLand({0,false});
+    GC.active=2;
+    Initial();
+    check(L, R"(
+        local s=observe()
+        local p=s.players[1]
+        assert(s.ledger and p.gold==12.5 and p.prophets==1 and s.players[2].prophets==2)
+        assert(p.cities==nil and p.science==nil and p.gpt==nil)
+        assert(p.losses==0 and p.goldSpent==0 and p.militaryProduction==0)
+    )");
+#endif
 
     scrapLand({0,false,true}); // already dying
     scrapNaval({0,false,false,false,0,true}); // saved or declined
@@ -139,7 +159,9 @@ int main() {
         assert(p.lost==1 and p.losses==80 and p.deficitLost==1 and p.deficitLosses==80)
         assert(p.kills==0 and p.received==0 and p.damage==0 and #p.opponents==0)
     )");
-    GC.active=0;
+#ifdef CHM_DEV_PANEL
+    GC.active=0; // Playing seats still record in the development build.
+#endif
 
     Production({0,0}, 6250, 1875); // 1.25 remaining on a melee unit. Overflow stays banked.
     Production({0,1}, 450, 0);     // ranged
@@ -163,6 +185,11 @@ int main() {
     Damage(0, {1,false}, -12);
     Damage(0, {1,false}, 35);
     Damage(0, {1,true}, 15);
+#ifdef CHM_BNW_OBSERVER
+    // A kill can still be declined by CanSaveUnit. Only the accepted
+    // removal should add production value to the recorded HP damage.
+    check(L, "local p=observe().players[1]; assert(p.damage==50 and p.destroyed==0 and p.kills==0)");
+#endif
     DirectLoss(0, {1,true}); // ordinary kill after the HP hook
     DirectLoss(0, {1,false,true}); // already scheduled for removal
     DirectLoss(0, {1,false,false,true}); // captured
@@ -170,8 +197,18 @@ int main() {
     DirectLoss(-1, {1,false}); // disband or upgrade
     DirectLoss(1, {1,false}); // own unit
     DirectLoss(0, {MAX_MAJOR_CIVS,false}); // minor
+#ifdef CHM_BNW_OBSERVER
+    {
+        CvUnit ship={0,true};
+        CaptureScope capture(&ship); // captor assigned after damage in BNW
+        Damage(1, ship, 25);
+        DirectLoss(1, ship);
+    }
+#else
     Damage(1, {0,true,false,true}, 25); // captured ship, HP only
+#endif
     Damage(1, {0,true}, 35); // lethal retaliation
+    DirectLoss(1, {0,true});
     DirectLoss(0, {3,false,false,false,1}); // aircraft in captured city
     DirectLoss(0, {3,false,false,false,2}); // missile aboard a carrier
     EndTurn();
@@ -231,14 +268,16 @@ int main() {
 '''
 
 
-def deficit_hooks(sdk, work):
+def deficit_hooks(sdk, work, stock=False):
     # Compile the two patched scrap sites from the real SDK. A generic hook on
     # CvUnit::scrap would also catch manual and voluntary AI disbands.
     name = "CvGameCoreDLL_Expansion2"
     project = work / "sdk" / name
     (project / "Lua").mkdir(parents=True)
     shutil.copyfile(sdk / name / (name + ".vs2013.vcxproj"), project / (name + ".vs2013.vcxproj"))
-    runpy.run_path(str(ROOT / "native/integration/apply_sdk.py"))["apply"](sdk, project.parent)
+    apply = "apply_stock" if stock else "apply"
+    flag = "CHM_BNW_OBSERVER" if stock else "CHM_DEV_PANEL"
+    runpy.run_path(str(ROOT / "native/integration/apply_sdk.py"))[apply](sdk, project.parent)
     player = (project / "CvPlayer.cpp").read_text(encoding="latin-1")
     start = player.index("void CvPlayer::DoDeficit()")
     body = player[start:player.index("\n}", start)]
@@ -249,19 +288,20 @@ def deficit_hooks(sdk, work):
     for kind in ("Land", "Naval"):
         unit = "p" + kind + "Unit"
         anchor = body.index(unit + "->scrap();")
-        hook = body[body.rindex("#ifdef CHM_DEV_PANEL", 0, anchor):body.index("#endif", anchor)+6]
+        hook = body[body.rindex("#ifdef " + flag, 0, anchor):body.index("#endif", anchor)+6]
         code += f"void scrap{kind}(CvUnit u) {{ CvUnit* {unit}=&u;\n{hook}\n}}\n"
     return code
 
 
-def native_source(sdk, work):
-    source = (NATIVE / "ChmSpectator.cpp").read_text(encoding="utf-8")
-    # Omit unrelated city/tech/religion/unit enumeration. Keep playerState's
-    # real ledger fields and the complete snapshot loop and public functions.
-    return (WORLD + source[source.index("namespace ChmSpectator {"):source.index("    void cityState(")]
-            + 'void playerState(Report& out, CvPlayer& player) { out.begin(); out.number("id", player.GetID());\n'
-            + source[source.index("        const Totals& t = totals[player.GetID()];"):source.rindex("#endif")]
-            + deficit_hooks(sdk, work) + SCENARIO)
+def native_source(sdk, work, stock=False):
+    source = stock_source()
+    # The development feed also enumerates cities, techs and live units.
+    # Supply empty details here while retaining the complete shared ledger.
+    if not stock:
+        source = (source[:source.index("    void cityState(")] +
+                  "    void playerDetails(Report&, CvPlayer&) {}\n" +
+                  source[source.index("#endif\n\n    void playerState("):])
+    return WORLD + source + deficit_hooks(sdk, work, stock) + SCENARIO
 
 
 def check_log(path):
@@ -295,6 +335,23 @@ def check_log(path):
             for p in f["players"]] == [(0, 0), (0, 0), (0, 0), (14, 23.25), (0, 0), (0, 0), (0, 2), (3.75, 0), (0, 0)]
 
 
+def stock_source():
+    source = (NATIVE / "ChmSpectator.cpp").read_text(encoding="utf-8")
+    return source[source.index("namespace ChmSpectator {"):source.rindex("#endif")]
+
+
+def compile_fixture(work, vs, lua, game, source, macro=None):
+    (work / "fixture.cpp").write_text(source, encoding="utf-8")
+    cmd = ["cl", "/nologo", "/EHsc", "/std:c++17", "/utf-8", *(["/D" + macro] if macro else []), "/I" + str(NATIVE),
+           "/I" + str(lua / "include"), "fixture.cpp", "/link", str(lua / "lib/lua51_Win32.lib")]
+    bat = work / "compile.cmd"
+    bat.write_text('@echo off\ncall "' + str(vs / "VC/Auxiliary/Build/vcvars32.bat") +
+                   '" >nul\nif errorlevel 1 exit /b 1\n' + subprocess.list2cmdline(cmd))
+    subprocess.run(["cmd", "/d", "/c", str(bat)], cwd=work, check=True)
+    env = dict(os.environ, PATH=str(game) + os.pathsep + os.environ["PATH"])
+    subprocess.run([work / "fixture.exe"], cwd=work, env=env, check=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sdk", required=True, type=Path)
@@ -309,17 +366,13 @@ def main():
         "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", "-property", "installationPath"], text=True).strip())
     with tempfile.TemporaryDirectory(prefix="chm-spectator-native-") as folder:
         work = Path(folder)
-        (work / "fixture.cpp").write_text(native_source(args.sdk.resolve(), work), encoding="utf-8")
-        cmd = ["cl", "/nologo", "/EHsc", "/std:c++17", "/utf-8", "/DCHM_DEV_PANEL", "/I" + str(NATIVE),
-               "/I" + str(lua / "include"), "fixture.cpp", "/link", str(lua / "lib/lua51_Win32.lib")]
-        bat = work / "compile.cmd"
-        bat.write_text('@echo off\ncall "' + str(vs / "VC/Auxiliary/Build/vcvars32.bat") +
-                       '" >nul\nif errorlevel 1 exit /b 1\n' + subprocess.list2cmdline(cmd))
-        subprocess.run(["cmd", "/d", "/c", str(bat)], cwd=work, check=True)
-        env = dict(os.environ, PATH=str(game) + os.pathsep + os.environ["PATH"])
-        subprocess.run([work / "fixture.exe"], cwd=work, env=env, check=True)
+        compile_fixture(work, vs, lua, game, native_source(args.sdk.resolve(), work), "CHM_DEV_PANEL")
         check_log(work / "Logs/CHMSpectator.jsonl")
-    print("Native spectator production, upgrades, combat, forced disbands, JSONL and observer access checks passed.")
+    with tempfile.TemporaryDirectory(prefix="bnw-spectator-native-") as folder:
+        work = Path(folder)
+        compile_fixture(work, vs, lua, game, native_source(args.sdk.resolve(), work, stock=True), "CHM_BNW_OBSERVER")
+        assert not (work / "Logs/CHMSpectator.jsonl").exists()
+    print("BNW and CHM native spectator checks passed for production, upgrades, combat, disbands, JSONL and access.")
 
 
 if __name__ == "__main__":

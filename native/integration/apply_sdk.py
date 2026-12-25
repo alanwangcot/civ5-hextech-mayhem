@@ -1,4 +1,4 @@
-"""Apply the CHM hooks to a separate copy of Firaxis' Expansion2 SDK."""
+"""Stage either CHM or the independent observer hooks on a copy of the Firaxis SDK."""
 
 import argparse
 import re
@@ -9,16 +9,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PROJECT = "CvGameCoreDLL_Expansion2"
+PROJECT_FILE = PROJECT + ".vs2013.vcxproj"
 
 
-def apply(source_root, stage_root):
+def _editor(source_root, stage_root):
     source = (source_root / PROJECT).resolve()
     stage = (stage_root / PROJECT).resolve()
     if source == stage or source_root.resolve() in stage.parents:
         raise ValueError("Use a staging directory outside the original SDK")
-    project_file = PROJECT + ".vs2013.vcxproj"
-    if not (stage / project_file).is_file():
-        raise ValueError("Stage the complete Expansion2 SDK before applying CHM")
+    if not (stage / PROJECT_FILE).is_file():
+        raise ValueError("Stage the complete Expansion2 SDK before patching")
     files = {}
 
     def edit(name, old, new, count=1):
@@ -52,6 +52,41 @@ def apply(source_root, stage_root):
         files[name] = [updated, crlf]
 
     edit.transform = transform
+    return stage, files, edit
+
+
+def _write(stage, files, additions):
+    for name in additions:
+        target = stage / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / "native" / name, target)
+    for name, (content, crlf) in files.items():
+        data = (content.replace("\n", "\r\n") if crlf else content).encode("latin-1")
+        (stage / name).write_bytes(data)
+
+
+def apply_stock(source_root, stage_root):
+    """No CHM gameplay, save format, random rolls or network commands."""
+    stage, files, edit = _editor(source_root, stage_root)
+    # The SDK requires a distinct game-core identity for a custom DLL.
+    edit("CvDllVersion.h",
+         "{ 0x83f34ff0, 0x3d60, 0x43e7, { 0xae, 0xdb, 0x82, 0xc7, 0x98, 0x67, 0xee, 0x3f } };",
+         "{ 0x2b1a2296, 0x21d9, 0x49ce, { 0xb4, 0xe0, 0x52, 0xb7, 0x57, 0x4d, 0x08, 0x4c } };")
+    # BNW's published SDK can read an uninitialized result when no request
+    # was eligible. Retail records REQUEST_RANDFAILED on that path. Match its
+    # 15-turn cooldown, otherwise an extra future diplomacy roll can desync.
+    # Keep both the eligibility check and every actual RNG call unchanged.
+    edit.within("CvDiplomacyAI.cpp", "void CvDiplomacyAI::DoRequest(", "bool bRandPassed;",
+                "\n#ifdef CHM_BNW_OBSERVER\n\t\t\tbool bRandPassed = false;\n#else\n"
+                "\t\t\tbool bRandPassed;\n#endif\n")
+    runpy.run_path(str(ROOT / "native/spectator/patch_hooks.py"))["apply"](edit, stock=True)
+    anchor = '    <ClCompile Include="CvGame.cpp" />'
+    edit(PROJECT_FILE, anchor, anchor + '\n    <ClCompile Include="spectator\\ChmSpectator.cpp" />')
+    _write(stage, files, ["spectator/ChmSpectator.h", "spectator/ChmSpectator.cpp"])
+
+
+def apply(source_root, stage_root):
+    stage, files, edit = _editor(source_root, stage_root)
 
     edit("CvGame.h", '#include "CvRandom.h"', '#include "CvRandom.h"\n#include "ChmEngine.h"')
     edit("CvGame.h", "\tCvGame();", """\tCvGame();
@@ -133,17 +168,11 @@ def apply(source_root, stage_root):
     items.extend('    <ClCompile Include="' + str(path.relative_to(native)).replace("/", "\\") + '" />'
                  for path in families)
     anchor = '    <ClCompile Include="CvGame.cpp" />'
-    edit(project_file, anchor, anchor + "\n" + "\n".join(items))
+    edit(PROJECT_FILE, anchor, anchor + "\n" + "\n".join(items))
 
     additions = ["ChmDraft.h", "ChmDraft.cpp", "ChmEngine.h", "ChmEngine.cpp"]
     additions.extend(path.relative_to(native) for path in families + sorted(native.glob("*/*.h")))
-    for name in additions:
-        target = stage / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(ROOT / "native" / name, target)
-    for name, (content, crlf) in files.items():
-        data = (content.replace("\n", "\r\n") if crlf else content).encode("latin-1")
-        (stage / name).write_bytes(data)
+    _write(stage, files, additions)
 
 
 if __name__ == "__main__":

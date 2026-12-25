@@ -1,11 +1,20 @@
 #pragma once
 
-#ifdef CHM_DEV_PANEL
+#if defined(CHM_DEV_PANEL) || defined(CHM_BNW_OBSERVER)
 class CvUnit;
 class CvCity;
 struct lua_State;
 
 namespace ChmSpectator {
+#ifdef CHM_BNW_OBSERVER
+    // The SDK assigns the captor after melee damage and the death callback.
+    class CaptureScope {
+        const CvUnit* previous;
+    public:
+        explicit CaptureScope(const CvUnit* defender);
+        ~CaptureScope();
+    };
+#endif
     void Reset();
     int ObserverSnapshot(lua_State* L);
     void Production(const CvCity& city, int applied100, int before100);

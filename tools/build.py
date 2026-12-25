@@ -3,6 +3,7 @@
 import argparse
 import filecmp
 import os
+import runpy
 from pathlib import Path
 import shutil
 import subprocess
@@ -39,7 +40,7 @@ def sdk_dirs(prop, source):
             for item in prop.split(";") if "$(SolutionDir)" in item]
 
 
-def stage_project(root, stage, stock):
+def stage_project(root, stage, flavor):
     excluded = shutil.ignore_patterns("BuildTemp", "BuildOutput", ".vs", "*.sdf", "*.suo")
     def changed_only(src, dst):
         dst = Path(dst)
@@ -51,7 +52,9 @@ def stage_project(root, stage, stock):
     with tempfile.TemporaryDirectory(dir=stage.parent) as temp:
         patched = Path(temp) / "sdk"
         shutil.copytree(root, patched, ignore=excluded)
-        if not stock:
+        if flavor == "bnw-observer":
+            runpy.run_path(str(ROOT / "native/integration/apply_sdk.py"))["apply_stock"](root, patched)
+        elif flavor != "stock":
             subprocess.run([sys.executable, str(ROOT / "native/integration/apply_sdk.py"),
                             "--source", str(root), "--stage", str(patched)], check=True)
         shutil.copytree(patched, stage, dirs_exist_ok=True, copy_function=changed_only)
@@ -61,7 +64,7 @@ def build(args):
     flavor = args.flavor
     if args.build_id.endswith(("-dev", "-fixture")):
         raise SystemExit("Pass the base Build ID; --dev-panel and --fixture add their respective suffixes")
-    version = args.build_id + ("-" + flavor if flavor in ("dev", "fixture") else "")
+    version = args.build_id + ("-" + flavor if flavor in ("dev", "fixture", "bnw-observer") else "")
     if any(ch not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-" for ch in version):
         raise SystemExit("Build ID must use letters, digits, dot, hyphen or underscore")
     root = args.sdk.resolve()
@@ -88,7 +91,7 @@ def build(args):
     folder = ROOT / "build" / flavor
     stage, objects = folder / "sdk", folder / "obj"
     objects.mkdir(parents=True, exist_ok=True)
-    stage_project(root, stage, flavor == "stock")
+    stage_project(root, stage, flavor)
     project = stage / SDK_PROJECT
 
     config = ET.parse(project / PROJECT_FILE)
@@ -100,13 +103,15 @@ def build(args):
         defines += "#define CHM_M1_FIXTURE 1\n"
     elif flavor == "dev":
         defines += "#define CHM_DEV_PANEL 1\n"
+    elif flavor == "bnw-observer":
+        defines += "#define CHM_BNW_OBSERVER 1\n"
     if not include.exists() or include.read_text() != defines:
         include.write_text(defines, encoding="ascii")
 
     cflags = ["/nologo", "/c", "/MD", "/EHsc", "/O2", "/Ob2", "/Oi", "/Oy",
               "/GS-", "/Gy", "/fp:strict", "/W3", "/Z7", "/Zm180", "/I" + str(project),
               "/FI" + str(include), "/Fo" + str(objects) + "\\"]
-    if flavor != "stock":
+    if flavor not in ("stock", "bnw-observer"):
         cflags.append("/DCHM_GAMECORE")
     cflags.extend("/I" + inc for inc in sdk_dirs(
         compile_config.findtext("m:AdditionalIncludeDirectories", namespaces=NS), stage))
@@ -186,6 +191,8 @@ if __name__ == "__main__":
     modes.add_argument("--fixture", dest="flavor", action="store_const", const="fixture", help="Enable the fixed T0 test hand")
     modes.add_argument("--dev-panel", dest="flavor", action="store_const", const="dev", help="Build the developer panel with normal random drafts")
     modes.add_argument("--stock", dest="flavor", action="store_const", const="stock", help="Build unmodified Firaxis sources as an environment check")
+    modes.add_argument("--bnw-observer", dest="flavor", action="store_const", const="bnw-observer",
+                       help="Build the vanilla BNW core with local observer accounting only")
     parser.set_defaults(flavor="release")
     parser.add_argument("--build-id", default="0.1.0-local", help="Base Build ID, without a package-mode suffix")
     build(parser.parse_args())

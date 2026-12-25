@@ -1,9 +1,11 @@
-"""Read-only hooks for local development builds."""
+"""Read-only event hooks for BNW observers and CHM development builds."""
 
 
-def apply(edit):
+def apply(edit, stock=False):
+    flag = "CHM_BNW_OBSERVER" if stock else "CHM_DEV_PANEL"
+
     def enabled(code):
-        return "\n#ifdef CHM_DEV_PANEL\n" + code + "\n#endif\n"
+        return f"\n#ifdef {flag}\n" + code + "\n#endif\n"
 
     def after(source, anchor, code, count=1):
         edit(source + ".cpp", anchor, anchor + enabled("    ChmSpectator::" + code), count)
@@ -15,20 +17,44 @@ def apply(edit):
 
     edit("Lua/CvLuaGame.cpp", header, header + enabled('#include "../spectator/ChmSpectator.h"'))
     register = "void CvLuaGame::RegisterMembers(lua_State* L)\n{"
+    method = "ChmObserverLedger" if stock else "ChmObserverSnapshot"
     edit("Lua/CvLuaGame.cpp", register,
-         register + enabled('    RegisterMethod(L, ChmSpectator::ObserverSnapshot, "ChmObserverSnapshot");'))
+         register + enabled(f'    RegisterMethod(L, ChmSpectator::ObserverSnapshot, "{method}");'))
 
     # Capture the original amount and queue head before XP, bonuses or a new
     # order can change the city's production. Do not run the calculation twice.
     apply_production = "changeProductionTimes100(getCurrentProductionDifferenceTimes100(false, true));"
-    edit.within("CvCity.cpp", "void CvCity::doProduction(", apply_production, """#ifdef CHM_DEV_PANEL
+    report = "\n        ChmSpectator::Production(*this, applied100, before100);" if stock else ""
+    edit.within("CvCity.cpp", "void CvCity::doProduction(", apply_production, f"""#ifdef {flag}
         const int before100 = getProductionTimes100();
         const int applied100 = getCurrentProductionDifferenceTimes100(false, true);
-        changeProductionTimes100(applied100);
+        changeProductionTimes100(applied100);{report}
 #else
         """ + apply_production + """
 #endif""")
 
+    if stock:
+        # Both a new game and a reload run reset. Wait for update to read
+        # the active seat, once all players are initialized.
+        after("CvGame", "void CvGame::reset(HandicapTypes eHandicap, bool bConstructorCall)\n{", "Reset();")
+        after("CvGame", "void CvGame::update()\n{", "Initial();")
+        advance = "\tincrementGameTurn();\n\tincrementElapsedGameTurns();"
+        edit("CvGame.cpp", advance, enabled("    ChmSpectator::EndTurn();") + advance)
+
+        # Stock assigns the captor only after dealing lethal melee damage.
+        # Keep the known outcome local to this combat without modifying units.
+        edit("CvUnitCombat.cpp", header, header + enabled('#include "spectator/ChmSpectator.h"'))
+        strike = "pkDefender->changeDamage(iAttackerDamageInflicted, pkAttacker->getOwner());"
+        edit.within("CvUnitCombat.cpp", "void CvUnitCombat::ResolveMeleeCombat(", strike,
+                    enabled("    ChmSpectator::CaptureScope capture(kCombatInfo.getDefenderCaptured() ? pkDefender : NULL);")
+                    + "\t\t" + strike)
+    else:
+        _dev_snapshot(edit, enabled, after)
+
+    _accounting(edit, enabled, after, flag)
+
+
+def _dev_snapshot(edit, enabled, after):
     # The two credit hooks can also contribute production to the current order.
     # Processes consume this turn's production without filling a progress bar.
     after("CvCity", "ChmPoolP::credits(*this);",
@@ -74,6 +100,8 @@ def apply(edit):
 
     edit.transform("CvCityCitizens.cpp", add_rate)
 
+
+def _accounting(edit, enabled, after, flag):
     # Record applied damage, after shields and HP clamping, and before kill
     # can remove the victim. This also sees counterattacks and city bombardment.
     after("CvUnit", "int iDiff = m_iDamage - iOldValue;", "Damage(ePlayer, *this, iDiff);")
@@ -132,7 +160,7 @@ def apply(edit):
                             '", ' + item + ', pCity->GetID());'))
     cost = "kUnitOwner.getBuildCost(hUnit->plot(), (BuildTypes)(hUnit->HeadMissionQueueNode()->iData1))"
     anchor = "kUnitOwner.GetTreasury()->ChangeGold(-(" + cost + "));"
-    edit("CvUnitMission.cpp", anchor, """#ifdef CHM_DEV_PANEL
+    edit("CvUnitMission.cpp", anchor, f"""#ifdef {flag}
                 const int buildCost = """ + cost + """;
                 kUnitOwner.GetTreasury()->ChangeGold(-buildCost);
                 ChmSpectator::Spend(kUnitOwner.GetID(), buildCost, "other", hUnit->HeadMissionQueueNode()->iData1, -1, "Tile improvement");
