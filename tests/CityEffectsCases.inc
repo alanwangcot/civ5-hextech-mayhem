@@ -272,9 +272,7 @@ static void tileAndWorkerOrders() {
     assert(p.treasury.gold==75 && GC.popups.size()==23 && !scout->isHasPromotion(mark));
     assert(GC.popups.back().second=="[COLOR_YELLOW]+1[ENDCOLOR][ICON_GOLD]");
     pick(p, 8, 1);
-    pick(p, 81, 1);
-    CvUnit *worker = p.getUnit(2);
-    assert(worker && worker->type == type("UNITCLASS_WORKER"));
+    CvUnit *worker = p.initUnit(type("UNITCLASS_WORKER"), 8, 0, 0, 0, true);
     const int build = type("BUILD_MINE");
     GC.buildInfo[build].imp = mine;
     worker->buildable = true;

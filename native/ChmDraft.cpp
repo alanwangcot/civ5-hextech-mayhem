@@ -189,7 +189,7 @@ int Rules::roundMask(int card) const {
     case 29: return 62;
     case 21: return 63;
     case 41:case 34: return 254;
-    case 26: return 248;
+    case 26:case 81: return 248;
     case 66: return 240;
     case 67:case 69:case 83:case 84:case 85: return 252;
     default: return 255;

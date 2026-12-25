@@ -625,6 +625,7 @@ static void computerCardPool() {
 
 int main() {
     TestRules impi(1);
+    assert(impi.roundMask(81)==248); // P21 starts in the fourth round.
     assert(impi.roundMask(739)==252); // P141 starts in the third round.
     assert(chm::tierOf(133)==1 && impi.roundMask(133)==124 && !impi.roundMask(750));
     computerCardPool();
