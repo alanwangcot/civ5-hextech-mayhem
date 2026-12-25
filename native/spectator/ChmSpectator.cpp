@@ -1,0 +1,461 @@
+#include "CvGameCoreDLLPCH.h"
+#ifdef CHM_DEV_PANEL
+#include "ChmSpectator.h"
+#include "CvCityCitizens.h"
+#include "CvGameCoreUtils.h"
+#include "CvInfos.h"
+#include "CvReligionClasses.h"
+#include "CvStringUtils.h"
+#include "CvTechClasses.h"
+#include "CvTreasury.h"
+#include "Lua/CvLuaArgsHandle.h"
+#include "Lua/CvLuaSupport.h"
+#include <sstream>
+#include <iomanip>
+#include <locale>
+
+namespace ChmSpectator {
+namespace {
+    struct Expense {
+        int turn, amount, item, city;
+        bool faith;
+        std::string kind, label;
+    };
+
+    // Local reporting only. None of this is synchronized or serialized.
+    struct Totals {
+        double military, other, turnMilitary, turnOther, equivalent, destroyed;
+        int gold, faith, damage, kills;
+        std::vector<Expense> purchases;
+        Totals() : military(0), other(0), turnMilitary(0), turnOther(0), equivalent(0), destroyed(0),
+                   gold(0), faith(0), damage(0), kills(0) {}
+    };
+    Totals totals[MAX_MAJOR_CIVS];
+    int startTurn = -1;
+    bool reading = false;
+
+    bool major(int id) { return id >= 0 && id < MAX_MAJOR_CIVS; }
+
+    // The cache path supplied by Civ V follows the active Documents profile.
+    // Append complete records independently of the game's optional log manager,
+    // whose printf buffer can truncate a large late-game snapshot.
+    void publish(const std::string& line)
+    {
+        const char* cache = gDLL->GetCacheFolderPath();
+        if (!cache || !*cache) return;
+        std::wstring path = CvStringUtils::FromUTF8ToUTF16(cache);
+        size_t end = path.find_last_not_of(L"\\/");
+        size_t slash = path.find_last_of(L"\\/", end);
+        if (slash == std::wstring::npos) return;
+        path.resize(slash + 1);
+        path += L"Logs";
+        CreateDirectoryW(path.c_str(), NULL);
+        path += L"\\CHMSpectator.jsonl";
+        HANDLE file = CreateFileW(path.c_str(), FILE_APPEND_DATA,
+            FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_ALWAYS,
+            FILE_ATTRIBUTE_NORMAL, NULL);
+        if (file == INVALID_HANDLE_VALUE) return;
+        DWORD written;
+        WriteFile(file, line.data(), static_cast<DWORD>(line.size()), &written, NULL);
+        CloseHandle(file);
+    }
+
+    // One traversal for the live Lua table and the JSONL snapshots. Lua uses
+    // one-based sequence indexes while field values keep their original DB IDs.
+    class Report {
+        struct Frame {
+            const char* name;
+            int count;
+            bool array;
+            Frame(const char* key, bool list) : name(key), count(0), array(list) {}
+        };
+        std::vector<Frame> stack;
+        std::ostringstream json;
+        lua_State* L;
+
+        void quoted(const char* value)
+        {
+            static const char hex[] = "0123456789abcdef";
+            json << '"';
+            for (const char* p = value; p && *p; ++p)
+            {
+                const unsigned char c = *p;
+                if (c < 32) json << "\\u00" << hex[c / 16] << hex[c % 16];
+                else
+                {
+                    if (c == '"' || c == '\\') json << '\\';
+                    json << *p;
+                }
+            }
+            json << '"';
+        }
+        void prefix(const char* key)
+        {
+            if (stack.empty()) return;
+            if (++stack.back().count > 1 && !L) json << ',';
+            if (key && !L) json << '"' << key << "\":";
+        }
+        void assign(const char* key)
+        {
+            if (!L || stack.empty()) return;
+            if (key) lua_setfield(L, -2, key);
+            else lua_rawseti(L, -2, stack.back().count);
+        }
+    public:
+        explicit Report(lua_State* state = NULL) : L(state)
+        {
+            json.imbue(std::locale::classic());
+            json << std::setprecision(12);
+        }
+        bool live() const { return L != NULL; }
+        void begin(const char* key = NULL, bool array = false)
+        {
+            prefix(key);
+            if (L) lua_newtable(L);
+            else json << (array ? '[' : '{');
+            stack.push_back(Frame(key, array));
+        }
+        void list(const char* key) { begin(key, true); }
+        void end()
+        {
+            Frame frame = stack.back();
+            stack.pop_back();
+            if (!L) json << (frame.array ? ']' : '}');
+            assign(frame.name);
+        }
+        void number(const char* key, double value)
+        {
+            prefix(key);
+            if (L) lua_pushnumber(L, value);
+            else json << value;
+            assign(key);
+        }
+        void text(const char* key, const char* value)
+        {
+            prefix(key);
+            if (L) lua_pushstring(L, value ? value : "");
+            else quoted(value);
+            assign(key);
+        }
+        void flag(const char* key, bool value)
+        {
+            prefix(key);
+            if (L) lua_pushboolean(L, value);
+            else json << (value ? "true" : "false");
+            assign(key);
+        }
+        void write()
+        {
+            json << '\n';
+            publish(json.str());
+        }
+    };
+
+    int valueOf(const CvUnit& unit)
+    {
+        if (unit.getUnitInfo().GetProductionCost() <= 0) return 0;
+        return GET_PLAYER(unit.getOwner()).getProductionNeeded(unit.getUnitType());
+    }
+
+    void describe(Report& out, const Expense& expense)
+    {
+        out.number("turn", expense.turn);
+        out.text("event", expense.faith ? "faith" : "gold");
+        out.number("amount", expense.amount);
+        out.text("kind", expense.kind.c_str());
+        out.number("item", expense.item);
+        out.number("city", expense.city);
+        out.text("label", expense.label.c_str());
+    }
+
+    void cityState(Report& out, CvCity& city)
+    {
+        int item = -1;
+        const char* kind = "idle";
+        if (city.isProductionUnit()) { kind = "unit"; item = city.getProductionUnit(); }
+        else if (city.isProductionBuilding()) { kind = "building"; item = city.getProductionBuilding(); }
+        else if (city.isProductionProject()) { kind = "project"; item = city.getProductionProject(); }
+        else if (city.isProductionProcess()) { kind = "process"; item = city.getProductionProcess(); }
+        else if (city.isProductionSpecialist()) { kind = "specialist"; item = city.getProductionSpecialist(); }
+        out.begin();
+        out.number("id", city.GetID());
+        out.text("name", city.getName().c_str());
+        out.flag("capital", city.isCapital());
+        out.number("population", city.getPopulation());
+        out.number("food", city.getYieldRateTimes100(YIELD_FOOD, false) / 100.0);
+        int surplus = city.foodDifferenceTimes100(false);
+        out.number("surplus", surplus / 100.0);
+        out.number("growthTurns", surplus > 0 && !city.GetCityCitizens()->IsForcedAvoidGrowth()
+            ? city.getFoodTurnsLeft() : -1);
+        out.number("foodStored", city.getFoodTimes100() / 100.0);
+        out.number("foodNeeded", city.growthThreshold());
+        out.number("production", city.getCurrentProductionDifferenceTimes100(false, false) / 100.0);
+        out.text("kind", kind);
+        out.number("item", item);
+        out.number("progress", city.getProductionTimes100() / 100.0);
+        out.number("cost", item < 0 || city.isProductionProcess() ? 0 : city.getProductionNeeded());
+        out.end();
+    }
+
+    void greatPeople(Report& out, CvPlayer& player)
+    {
+        out.list("greatPeople");
+        int idx;
+        for (CvCity* city = player.firstCity(&idx); city; city = player.nextCity(&idx))
+        {
+            CvCityCitizens* citizens = city->GetCityCitizens();
+            for (int i = 0; i < GC.getNumSpecialistInfos(); ++i)
+            {
+                SpecialistTypes type = static_cast<SpecialistTypes>(i);
+                CvSpecialistInfo* info = GC.getSpecialistInfo(type);
+                if (!info || info->getGreatPeopleUnitClass() == NO_UNITCLASS) continue;
+                UnitClassTypes cls = static_cast<UnitClassTypes>(info->getGreatPeopleUnitClass());
+                int unit = player.getCivilizationInfo().getCivilizationUnits(cls);
+                if (unit == NO_UNIT) continue;
+                int points = citizens->GetSpecialistGreatPersonProgressTimes100(type);
+                int rate = citizens->ChmSpectatorRate100(type);
+                if (points <= 0 && rate <= 0) continue;
+                int threshold = citizens->GetSpecialistUpgradeThreshold(cls);
+                int gap = std::max(0, threshold * 100 - points);
+                out.begin();
+                out.number("type", unit);
+                out.number("city", city->GetID());
+                out.number("points", points / 100.0);
+                out.number("rate", rate / 100.0);
+                out.number("threshold", threshold);
+                if (rate > 0) out.number("turns", (gap + rate - 1) / rate);
+                out.end();
+            }
+        }
+        out.end();
+    }
+
+    void forces(Report& out, CvPlayer& player)
+    {
+        out.list("units");
+        int idx;
+        for (CvUnit* unit = player.firstUnit(&idx); unit; unit = player.nextUnit(&idx))
+        {
+            if (unit->isDelayedDeath() || unit->IsDead() || !unit->plot()) continue;
+            if (!unit->IsCombatUnit() && !unit->IsCanAttackRanged() && unit->GetNukeDamageLevel() < 0) continue;
+            // Neutral target. Apply the SDK wound penalty without pulling RNG.
+            int maxHp = unit->GetMaxHitPoints();
+            int injury = unit->getDamage() * (GC.getWOUNDED_DAMAGE_MULTIPLIER() + player.GetWoundedUnitDamageMod()) / 100;
+            double scale = std::max(0, maxHp - injury) / (100.0 * maxHp);
+            out.begin();
+            out.number("id", unit->GetID());
+            out.number("type", unit->getUnitType());
+            out.number("hp", unit->GetCurrHitPoints());
+            out.number("maxHp", maxHp);
+            out.number("strength", unit->GetMaxAttackStrength(NULL, NULL, NULL) * scale);
+            out.number("ranged", unit->GetMaxRangedCombatStrength(NULL, NULL, true, true) * scale);
+            out.number("value", valueOf(*unit));
+            out.end();
+        }
+        out.end();
+    }
+
+    void playerState(Report& out, CvPlayer& player)
+    {
+        const char* nickname = player.getNickName();
+        CvTeamTechs* techs = GET_TEAM(player.getTeam()).GetTeamTechs();
+        CvPlayerTechs* research = player.GetPlayerTechs();
+        TechTypes current = research->GetCurrentResearch();
+        out.begin();
+        out.number("id", player.GetID());
+        out.text("name", nickname && *nickname ? nickname : player.getName());
+        out.number("civ", player.getCivilizationType());
+        out.flag("alive", player.isAlive());
+        out.list("techs");
+        for (int i = 0; i < GC.getNumTechInfos(); ++i)
+            if (techs->HasTech(static_cast<TechTypes>(i))) out.number(NULL, i);
+        out.end();
+        out.number("science", player.GetScienceTimes100() / 100.0);
+        out.number("research", current);
+        out.number("researchProgress", current == NO_TECH ? 0 : research->GetResearchProgress(current));
+        out.number("researchCost", current == NO_TECH ? 0 : research->GetResearchCost(current));
+        out.list("cities");
+        int idx;
+        for (CvCity* city = player.firstCity(&idx); city; city = player.nextCity(&idx))
+            cityState(out, *city);
+        out.end();
+        CvGameReligions* religions = GC.getGame().GetGameReligions();
+        ReligionTypes founded = player.GetReligions()->GetReligionCreatedByPlayer();
+        const CvReligion* faith = founded > RELIGION_PANTHEON ? religions->GetReligion(founded, player.GetID()) : NULL;
+        out.number("gold", player.GetTreasury()->GetGoldTimes100() / 100.0);
+        out.number("gpt", player.calculateGoldRateTimes100() / 100.0);
+        out.number("faith", player.GetFaith());
+        out.number("fpt", player.GetTotalFaithPerTurn());
+        out.number("pantheon", religions->GetBeliefInPantheon(player.GetID()));
+        out.number("religion", founded);
+        out.number("prophets", player.GetReligions()->GetNumProphetsSpawned());
+        // GetName() returns a localization key for ordinary religions. Let
+        // each viewer resolve that key in its own language unless renamed.
+        out.text("religionName", faith ? faith->m_szCustomName : "");
+        out.list("beliefs");
+        if (faith)
+            for (int i = 0; i < faith->m_Beliefs.GetNumBeliefs(); ++i)
+                out.number(NULL, faith->m_Beliefs.GetBelief(i));
+        out.end();
+        forces(out, player);
+        greatPeople(out, player);
+
+        const Totals& t = totals[player.GetID()];
+        out.number("militaryProduction", out.live() ? t.military : t.turnMilitary);
+        out.number("otherProduction", out.live() ? t.other : t.turnOther);
+        if (out.live())
+        {
+            out.number("goldSpent", t.gold);
+            out.number("faithSpent", t.faith);
+            out.number("damage", t.damage);
+            out.number("equivalent", t.equivalent);
+            out.number("destroyed", t.destroyed);
+            out.number("kills", t.kills);
+            out.list("purchases");
+            for (size_t n = 0; n < t.purchases.size(); ++n)
+            {
+                out.begin();
+                describe(out, t.purchases[n]);
+                out.end();
+            }
+            out.end();
+        }
+        out.end();
+    }
+
+    bool ready()
+    {
+        return GC.getGame().isFinalInitialized() && GC.getMap().numPlots() > 0;
+    }
+
+    void snapshot(bool initial, lua_State* L)
+    {
+        reading = true;
+        Report out(L);
+        out.begin();
+        out.number("turn", GC.getGame().getGameTurn());
+        out.number("startTurn", startTurn >= 0 ? startTurn : GC.getGame().getGameTurn());
+        out.flag("initial", initial);
+        out.list("players");
+        for (int i = 0; i < MAX_MAJOR_CIVS; ++i)
+        {
+            CvPlayer& player = GET_PLAYER(static_cast<PlayerTypes>(i));
+            if (!player.isEverAlive() || player.getCivilizationType() == NO_CIVILIZATION ||
+                player.getTeam() == NO_TEAM || player.isObserver()) continue;
+            playerState(out, player);
+        }
+        out.end();
+        out.end();
+        reading = false;
+        if (!L) out.write();
+    }
+}
+
+bool Reading() { return reading; }
+
+void Reset()
+{
+    startTurn = -1;
+    for (int i = 0; i < MAX_MAJOR_CIVS; ++i) totals[i] = Totals();
+}
+
+void Initial()
+{
+    if (startTurn < 0 && ready())
+    {
+        startTurn = GC.getGame().getGameTurn();
+        snapshot(true, NULL);
+    }
+}
+
+void EndTurn()
+{
+    Initial();
+    if (startTurn < 0) return;
+    snapshot(false, NULL);
+    for (int i = 0; i < MAX_MAJOR_CIVS; ++i)
+        totals[i].turnMilitary = totals[i].turnOther = 0;
+}
+
+int ObserverSnapshot(lua_State* L)
+{
+    const PlayerTypes local = GC.getGame().getActivePlayer();
+    if (!ready() || local == NO_PLAYER || !GET_PLAYER(local).isObserver())
+    {
+        lua_pushnil(L);
+        return 1;
+    }
+    snapshot(false, L);
+    return 1;
+}
+
+// Include applied CHM credits before a completed order can pop.
+// Excess hammers are counted when spent on their next order. Idle production
+// stays banked. Process output has no cost cap and is counted only once.
+void Production(const CvCity& city, int applied100, int before100)
+{
+    const PlayerTypes owner = city.getOwner();
+    if (!major(owner) || applied100 <= 0) return;
+    if (!city.isProductionProcess())
+        applied100 = std::min(applied100, std::max(0, city.getProductionNeeded() * 100 - before100));
+    const CvUnitEntry* unit = city.isProductionUnit() ? GC.getUnitInfo(city.getProductionUnit()) : NULL;
+    const bool military = unit && (unit->GetCombat() > 0 || unit->GetRangedCombat() > 0 || unit->GetNukeDamageLevel() >= 0);
+    Totals& t = totals[owner];
+    const double amount = applied100 / 100.0;
+    if (military) { t.turnMilitary += amount; t.military += amount; }
+    else { t.turnOther += amount; t.other += amount; }
+}
+
+void Spend(int owner, int amount, const char* kind, int item, int city, const char* label, bool faith)
+{
+    if (!major(owner) || amount <= 0 || startTurn < 0 || !ready()) return;
+    Totals& t = totals[owner];
+    Expense expense = { GC.getGame().getGameTurn(), amount, item, city, faith, kind, label };
+    t.purchases.push_back(expense);
+    if (faith) t.faith += amount;
+    else t.gold += amount;
+    Report out;
+    out.begin();
+    out.number("player", owner);
+    describe(out, expense);
+    out.end();
+    out.write();
+}
+
+void Purchase(int owner, int amount, int city, int unit, int building, int project, bool faith)
+{
+    Spend(owner, amount, unit != NO_UNIT ? "unit" : (building != NO_BUILDING ? "building" : "project"),
+          unit != NO_UNIT ? unit : (building != NO_BUILDING ? building : project), city, "", faith);
+}
+
+void Damage(int source, const CvUnit& target, int amount)
+{
+    const PlayerTypes victim = target.getOwner();
+    if (amount <= 0 || !major(source) || !major(victim) || source == victim || startTurn < 0 || !ready()) return;
+    if (!GET_TEAM(target.getTeam()).isAtWar(GET_PLAYER(static_cast<PlayerTypes>(source)).getTeam())) return;
+    const int cost = valueOf(target);
+    double value = double(cost) * amount / target.GetMaxHitPoints();
+    Totals& t = totals[source];
+    t.damage += amount;
+    t.equivalent += value;
+    if (target.IsDead())
+    {
+        t.destroyed += cost;
+        ++t.kills;
+    }
+    Report out;
+    out.begin();
+    out.number("turn", GC.getGame().getGameTurn());
+    out.number("player", source);
+    out.text("event", "damage");
+    out.number("target", victim);
+    out.number("unit", target.getUnitType());
+    out.number("damage", amount);
+    out.number("value", value);
+    out.flag("kill", target.IsDead());
+    out.number("fullValue", cost);
+    out.end();
+    out.write();
+}
+}
+#endif

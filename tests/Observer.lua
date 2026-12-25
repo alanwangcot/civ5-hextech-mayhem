@@ -1,0 +1,225 @@
+-- Executed by the stock Win32 Lua runner with either installed instance manager.
+local game=assert(os.getenv("CHM_UI_TEST_GAME"))
+local eui=os.getenv("CHM_UI_TEST_EUI")
+local language=os.getenv("CHM_UI_TEST_LANG") or "EN_US"
+local file=assert(io.open("ui/CHMObserver.xml","rb"))
+local xml=file:read("*a")
+file:close()
+
+local function control(id)
+    local c={id=id,scroll=0}
+    function c:SetText(v) assert(type(v)=="string");self.text=v end
+    function c:SetToolTipString(v) assert(type(v)=="string");self.tip=v end
+    function c:SetTexture(v) self.texture=v end
+    function c:SetTextureOffsetVal(x,y) assert(x>=0 and y>=0) end
+    function c:SetColor(v) assert(v) end
+    function c:SetHide(h) self.hidden=h end
+    function c:SetScrollValue(v) self.scroll=v end
+    function c:GetScrollValue() return self.scroll end
+    function c:SetSizeX(v) assert(v>0);self.width=v end
+    function c:SetSizeVal(w,h) self.width=w;self.height=h end
+    function c:GetSizeX() return self.text and #self.text or 0 end
+    function c:ChangeParent(p) self.parent=p end
+    function c:RegisterCallback(k,fn) assert(k==Mouse.eLClick);self.click=fn end
+    function c:ClearCallback(k) self.click=nil end
+    function c:SetAlpha(a) self.alpha=a end
+    function c:CalculateSize() end
+    function c:ReprocessAnchoring() end
+    function c:CalculateInternalSize() end
+    function c:SetStartVal(x,y) assert(x>=0 and y>=0 and x<=570 and y<=320) end
+    c.SetEndVal=c.SetStartVal
+    function c:SetWidth(w) assert(w>0) end
+    function c:SetColorVal(r,g,b,a) assert(r and g and b and a) end
+    return c
+end
+
+local function build(target,s)
+    for id in s:gmatch(' ID="([^"]+)"') do
+        assert(not target[id],"duplicate XML control "..id)
+        target[id]=control(id)
+    end
+end
+local templates={}
+xml=xml:gsub('<Instance Name="([^"]+)">(.-)</Instance>',function(id,body)
+    templates[id]=body
+    return ""
+end)
+Controls={}
+build(Controls,xml)
+local children={}
+ContextPtr={}
+function ContextPtr:GetID() return "CHMObserver" end
+function ContextPtr:SetUpdate(fn) self.tick=fn end
+function ContextPtr:BuildInstanceForControl(key,target,parent)
+    build(target,assert(templates[key],key))
+    children[parent]=children[parent] or {}
+    table.insert(children[parent],target)
+end
+
+Mouse={eLClick=1}
+local function event()
+    local t={}
+    function t.Add(fn) t.fire=fn end
+    return t
+end
+Events={GameplaySetActivePlayer=event(),NewGameTurn=event(),LoadScreenClose=event(),
+        AfterModsActivate=event(),AfterModsDeactivate=event()}
+Locale={ConvertTextKey=function(k) return k end,GetCurrentLanguage=function() return {Type=language} end,
+        Length=string.len,Substring=string.sub}
+function include(lib)
+    if lib=="FLuaVector" then return end
+    if eui and (lib=="InstanceManager" or lib=="StackInstanceManager" or lib=="IconHookup" or lib=="IconSupport") then
+        dofile(eui.."/zEUI/"..lib..".lua")
+    else dofile(game.."/Assets/UI/"..lib..".lua") end
+end
+LuaEvents={PopupTypesForCHMObserver=event(),QuerySerialEventGameMessagePopup=function() end}
+GameDefines={MAX_MAJOR_CIVS=22}
+PreGame={GetCivilization=function(id) return id end,GetCivilizationColor=function() return 0 end}
+Color=function(r,g,b,a) return {x=r,y=g,z=b,w=a} end
+InStrategicView=function() return false end
+
+local function info(title)
+    return {[0]={ID=0,Description=title,IconAtlas="Atlas",PortraitIndex=0,Era=0,GridX=1,Cost=20}}
+end
+GameInfo={Technologies=info("Mining"),Eras=info("Ancient"),Units=info("Archer"),Buildings=info("Library"),
+          Civilizations=info("Maya"),Religions=info("Taoism"),Beliefs=info("Goddess"),ReplayDataSets={}}
+GameInfo.Civilizations[1]={ShortDescription="Russia",IconAtlas="Atlas",PortraitIndex=0}
+GameInfo.Civilizations[0].DefaultPlayerColor=0
+GameInfo.Civilizations[1].DefaultPlayerColor=0
+GameInfo.PlayerColors={[0]={ID=0}}
+GameInfo.IconTextureAtlases=function()
+    local sizes={45,32}
+    return function()
+        local size=table.remove(sizes)
+        if size then
+            return {IconSize=size,Atlas="Atlas",Filename=size..".dds",IconsPerRow=1,IconsPerColumn=1}
+        end
+    end
+end
+local active,turn,reads,cityUp,looked=0,11,0,false,nil
+UI={LookAt=function(p) looked=p end,IsCityScreenUp=function() return cityUp end}
+local replay={REPLAYDATASET_SCIENCEPERTURN={[0]=7,[1]=8,[2]=14}}
+Players={
+    [0]={IsObserver=function() return false end,GetReplayData=function() return replay end,
+         GetCityByID=function(_,id) assert(id==7);return {Plot=function() return "city" end} end,
+         GetUnitByID=function(_,id) assert(id==8);return {GetPlot=function() return "unit" end} end},
+    [1]={IsObserver=function() return false end,GetReplayData=function() return replay end},
+    [2]={IsObserver=function() return true end},
+}
+local p={id=0,civ=0,name="A",alive=true,techs={0},science=75,research=0,researchProgress=5,researchCost=20,
+    cities={{id=7,name="Capital",capital=true,population=6,production=13,kind="unit",item=0,progress=12,
+             cost=39,surplus=4,growthTurns=5,foodStored=10,foodNeeded=30}},
+    gold=123,gpt=-2.5,faith=91,fpt=3,pantheon=0,religion=0,religionName="",prophets=1,beliefs={0},
+    units={{id=8,type=0,hp=40,maxHp=100,strength=5.6,ranged=9.6,value=39}},
+    greatPeople={{type=0,city=7,points=44,rate=4,threshold=100,turns=14}},
+    militaryProduction=100,otherProduction=300,damage=125,equivalent=40.5,destroyed=80,kills=1,goldSpent=150,faithSpent=100,
+    purchases={{event="faith",turn=9,amount=100,item=0,kind="unit",city=7},
+               {event="gold",turn=6,amount=150,item=0,kind="building",city=7}}}
+local q={id=1,civ=1,name="B",alive=true,techs={},science=24,research=-1,cities={},
+         gold=900,gpt=0,faith=0,fpt=0,pantheon=-1,religion=-1,religionName="",prophets=0,beliefs={},
+         units={},greatPeople={},militaryProduction=0,otherProduction=0,damage=0,equivalent=0,destroyed=0,kills=0,
+         goldSpent=0,faithSpent=0,purchases={}}
+Game={GetActivePlayer=function() return active end,ChmObserverSnapshot=function()
+    assert(active==2,"a non-observer requested other players' data")
+    reads=reads+1
+    return {turn=turn,startTurn=4,players={p,q}}
+end}
+dofile("ui/CHMObserver.lua")
+local C=Controls
+assert(C.Launch.hidden and C.Panel.hidden)
+C.Launch.click()
+Events.NewGameTurn.fire()
+ContextPtr.tick(4)
+assert(reads==0 and C.Panel.hidden)
+active=2
+Events.GameplaySetActivePlayer.fire()
+assert(not C.Launch.hidden and C.Panel.hidden)
+C.Launch.click()
+local rank=children[C.Ranks][1]
+assert(rank.CrestBG.texture=="32.dds")
+assert(not C.Panel.hidden and rank.Civ.text=="Maya" and rank.Value8.text=="25%")
+children[C.SortStack][3].Metric.click()
+assert(rank.Player.text=="B")
+children[C.SortStack][1].Metric.click()
+rank.Row.click()
+local first=children[C.Details][1]
+assert(first.Portrait.texture=="45.dds" and not first.Portrait.hidden)
+assert(first.Title.text:find("Capital") and first.Note.text:find("+4") and first.Second.text=="Archer")
+assert(first.FirstBar.width==80 and first.First.text:find("5"))
+local function tab(i) children[C.Tabs][i].Metric.click() end
+tab(1)
+assert(first.Title.text=="Mining" and first.FirstBar.width==60)
+tab(3)
+assert(first.Title.text=="Library" and first.Second.text:find("150"))
+tab(4)
+assert(first.First.text=="Goddess" and children[C.Details][2].Second.text:find("100"))
+tab(5)
+assert(first.First.text:find("5.6") and first.First.text:find("9.6"))
+first.Row.click()
+assert(looked=="unit" and C.Panel.hidden)
+C.Launch.click()
+rank.Row.click()
+tab(6)
+assert(first.First.text=="125 HP" and first.Second.text:find("40.5"))
+assert(children[C.Details][2].Second.text:find("80"))
+tab(7)
+assert(first.Second.text:find("14") and first.First.text:find("+4"))
+p.greatPeople[1].turns=0
+ContextPtr.tick(3)
+assert(not first.Second.text:find("14") and first.Second.text~="-")
+p.greatPeople[1].turns=nil
+ContextPtr.tick(3)
+assert(first.Second.text=="Paused" or first.Second.text=="暫停")
+tab(8)
+assert(first.FirstNote.text=="25%")
+C.Next.click()
+for i=1,8 do tab(i) end
+assert(first.FirstNote.text=="-" and first.FirstTrack.hidden and first.SecondTrack.hidden)
+C.Prev.click()
+tab(2)
+C.DetailScroll:SetScrollValue(0.5)
+turn=12
+p.cities[1].surplus=-3
+p.cities[1].growthTurns=-1
+Events.NewGameTurn.fire()
+assert(C.Turn.text:find("12") and C.DetailScroll.scroll==0.5)
+assert(first.Note.text:find("-3") and not first.First.text:find("-1"))
+first.Row.click()
+assert(looked=="city" and C.Panel.hidden)
+C.Launch.click()
+C.History.click()
+assert(C.NoData.hidden and #children[C.Canvas]==9)
+children[C.GraphChoices][2].Metric.click()
+assert(not C.NoData.hidden)
+children[C.Legend][1].Row.click()
+assert(not C.Inspector.hidden)
+C.Close.click()
+assert(C.Panel.hidden)
+C.Launch.click()
+cityUp=true
+ContextPtr.tick(0.5)
+assert(C.Panel.hidden and C.Launch.hidden)
+cityUp=false
+ContextPtr.tick(0.5)
+C.Launch.click()
+active=0
+local previous=reads
+Events.GameplaySetActivePlayer.fire()
+rank.Row.click()
+assert(C.Panel.hidden and C.Launch.hidden and reads==previous)
+active=2
+ContextPtr.tick(1)
+assert(not C.Launch.hidden)
+C.Launch.click()
+active=0
+ContextPtr.tick(1)
+assert(C.Launch.hidden and C.Panel.hidden and reads==previous+1)
+active=2
+Game.ChmObserverSnapshot=function() return nil end
+Events.GameplaySetActivePlayer.fire()
+C.Launch.click()
+assert(C.Panel.hidden)
+Game.ChmObserverSnapshot=nil
+Events.GameplaySetActivePlayer.fire()
+assert(C.Launch.hidden and C.Panel.hidden)
+print("Observer-only rankings, city growth, economy, combat, production share, focus, charts and seat changes passed",eui and "EUI" or "BNW",language)

@@ -192,7 +192,7 @@ def run(args, temp):
     for overlay in ui_modes:
         for language in ("DE_DE", "ZH_HANT_HK"):
             ui_env = dict(env, CHM_UI_TEST_TEXT=str(temp), CHM_UI_TEST_GAME=str(game), CHM_UI_TEST_LANG=language, **overlay)
-            for script in ("UiSmoke", "network/CombatPreview", "CityYieldTooltip", "TollIncome", "TechHelp", "TechButtons"):
+            for script in ("Observer", "UiSmoke", "network/CombatPreview", "CityYieldTooltip", "TollIncome", "TechHelp", "TechButtons"):
                 subprocess.run([str(exe), f"tests/{script}.lua"], cwd=ROOT, env=ui_env, check=True)
             if args.check_dev_panel:
                 subprocess.run([str(exe), "tests/UiSmoke.lua"], cwd=ROOT,

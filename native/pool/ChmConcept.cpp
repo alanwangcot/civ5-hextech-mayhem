@@ -1,4 +1,7 @@
 #include "CvGameCoreDLLPCH.h"
+#if defined(CHM_DEV_PANEL) && defined(CHM_GAMECORE)
+#include "../spectator/ChmSpectator.h"
+#endif
 #include "ChmConcept.h"
 #include "../prismatic/CHMPrismatic.h"
 #include "../expansion/SilverGoldInternal.h"
@@ -226,6 +229,9 @@ bool Use(CvPlayer& p,Owned& item,int target,int option) {
         CvPlayer& minor=GET_PLAYER((PlayerTypes)target);std::vector<int> ids;int i;
         for(CvUnit* u=minor.firstUnit(&i);u;u=minor.nextUnit(&i)) if(army(*u)) ids.push_back(u->GetID());
         p.GetTreasury()->ChangeGold(-price);
+#if defined(CHM_DEV_PANEL) && defined(CHM_GAMECORE)
+        ChmSpectator::Spend(p.GetID(), price, "other", target, -1, "City-state levy");
+#endif
         std::map<int,int> levied;
         for(size_t n=0;n<ids.size();++n) {
             CvUnit* old=minor.getUnit(ids[n]);CvUnit* u=convert(*old,p,old->getUnitType());

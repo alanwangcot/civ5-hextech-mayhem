@@ -1,4 +1,7 @@
 #include "CvGameCoreDLLPCH.h"
+#if defined(CHM_DEV_PANEL) && defined(CHM_GAMECORE)
+#include "../spectator/ChmSpectator.h"
+#endif
 #include "CHMEconomy.h"
 #include "../effects/CHMCities.h"
 #include "../units/CHMUnits.h"
@@ -299,7 +302,11 @@ bool Use(CvPlayer& player,Owned& item,int target,int option) {
         item.usedTargets.push_back(target);--item.charges;
     } else if(item.card==71) {
         CvCity& city=*player.getCity(target);
-        player.GetTreasury()->ChangeGold(-GoldQuote(player,item,target,option));
+        const int price = GoldQuote(player,item,target,option);
+        player.GetTreasury()->ChangeGold(-price);
+#if defined(CHM_DEV_PANEL) && defined(CHM_GAMECORE)
+        ChmSpectator::Spend(player.GetID(), price, "building", city.getProductionBuilding(), target, "Rush wonder");
+#endif
         item.lastTurn=GET_TEAM(player.getTeam()).GetCurrentEra();
         city.changeProductionTimes100(remainingHundredths(city));
         city.popOrder(0,true,true);

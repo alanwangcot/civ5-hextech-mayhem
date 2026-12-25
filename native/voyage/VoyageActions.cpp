@@ -1,4 +1,7 @@
 #include "CvGameCoreDLLPCH.h"
+#if defined(CHM_DEV_PANEL) && defined(CHM_GAMECORE)
+#include "../spectator/ChmSpectator.h"
+#endif
 #include "CHMVoyage.h"
 #include "../poolsg/ChmPoolSG.h"
 #include "../units/CHMUnits.h"
@@ -128,6 +131,9 @@ bool Use(CvPlayer& p,Owned& card,int target,int option) {
         card.lastTurn=p.GetCurrentEra();
         if(option&1) p.ChangeFaith(-price);
         else p.GetTreasury()->ChangeGold(-price);
+#if defined(CHM_DEV_PANEL) && defined(CHM_GAMECORE)
+        ChmSpectator::Spend(p.GetID(), price, "unit", unit, target, "Patronage", (option & 1) != 0);
+#endif
         c->GetCityCitizens()->DoResetSpecialistGreatPersonProgressTimes100(spec);
         c->GetCityCitizens()->DoSpawnGreatPerson(unit,true,false,card.card);
         ChmPoolSG::SpawnGreat(*c,spec);

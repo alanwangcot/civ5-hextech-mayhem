@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'">
+<title>CHM Observer · Civilization V</title>
+<link rel="icon" href="data:,">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><defs>
+ <symbol id="ico-crest" viewBox="0 0 48 48"><path d="M24 1 44 12v24L24 47 4 36V12ZM24 5l16 9v20l-16 9L8 34V14Z" stroke="currentColor" fill="none"/><path d="M24 7 29 21 39 24 29 27 24 41 19 27 9 24 19 21Z" fill="#daba78"/><path d="M24 7v34l5-14 10-3-10-3Z" fill="#87d9d0"/><path d="M24 16 28 24 24 32 20 24Z" fill="#0e1e24"/></symbol>
+ <symbol id="ico-folder" viewBox="0 0 24 24"><path d="M3 18V5h7l3 3h8v3M2 19l3-8h17l-3 8Z"/></symbol>
+ <symbol id="ico-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 10v10"/></symbol>
+ <symbol id="ico-empire" viewBox="0 0 24 24"><path d="m2 9 10-6 10 6H2ZM5 12v6m5-6v6m4-6v6m5-6v6M3 21h18"/></symbol>
+ <symbol id="ico-trends" viewBox="0 0 24 24"><path d="M3 3v17h18M6 15l5-5 3 2 7-7m-5 0h5v5"/></symbol>
+ <symbol id="ico-prev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+ <symbol id="ico-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+ <symbol id="ico-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+ <symbol id="ico-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+ <symbol id="ico-end" viewBox="0 0 24 24"><path d="m6 6 6 6-6 6m11-12v12"/></symbol>
+</defs></svg>
+<header><div class="wrap head">
+ <div class="brand"><svg aria-hidden="true"><use href="#ico-crest"/></svg><span>CHM <b>Observer</b></span></div>
+ <nav aria-label="View">
+  <button data-tab="overview"><svg><use href="#ico-table"/></svg>Overview</button>
+  <button data-tab="empire"><svg><use href="#ico-empire"/></svg>Empire</button>
+  <button data-tab="trends"><svg><use href="#ico-trends"/></svg>Trends</button>
+ </nav>
+ <div class="sources">
+ <button id="status" data-help></button>
+ <button data-open class="action"><svg><use href="#ico-folder"/></svg>Open log</button>
+ <button data-help class="iconbtn" aria-label="About the data and controls"><svg><use href="#ico-info"/></svg></button>
+ </div>
+</div></header>
+<div id="notice" role="status" hidden></div>
+<section class="mast"><div class="wrap hero">
+ <div id="identity"></div>
+ <section class="time" aria-label="Turn selection">
+ <div class="timebar"><button id="prev" class="iconbtn" aria-label="Previous turn"><svg><use href="#ico-prev"/></svg></button><b id="turn"></b><button id="next" class="iconbtn" aria-label="Next turn"><svg><use href="#ico-next"/></svg></button>
+ <button id="latest" title="Follow the newest turn"><svg><use href="#ico-end"/></svg>Latest</button></div>
+ <div class="timeline"><small id="start"></small><input type="range" aria-label="Game turn" id="slider" min="0" value="0"><small id="finish"></small></div>
+ </section>
+</div></section>
+<main class="wrap" id="main"></main>
+<footer class="wrap"><span id="foot"></span><button data-help>Data &amp; controls <svg><use href="#ico-info"/></svg></button></footer>
+<input type="file" id="upload" hidden accept=".jsonl,.txt,.log">
+<dialog id="help">
+ <button class="iconbtn close" aria-label="Close" data-close><svg><use href="#ico-close"/></svg></button>
+ <div class="kicker">CHM Observer</div><h2>Data &amp; controls</h2>
+ <p id="sourceText"></p>
+ <div class="row"><button class="action" data-open>Open log</button><button data-example>View example match</button><button id="resume" hidden>Return to local log</button></div>
+ <h3>Connect a game</h3>
+ <p>Start or load a game with the CHM developer build. Open <strong>CHMSpectator.jsonl</strong> in Documents › My Games › Sid Meier’s Civilization 5 › Logs. Choose the file in Chrome or Edge to keep following it. A standard file upload gives a single snapshot.</p>
+ <p>The local dashboard shows all major civilizations, including while you play. It reads only the selected log. Keep it private during play. The in-game panel requires an observer seat.</p>
+ <h3>Explore the match</h3>
+ <p>Select a column to sort or a player to inspect their empire. Use ← and → to review turns. <strong>Latest</strong> resumes following. The log captures a snapshot at load and at each completed turn. Purchases and combat can arrive between snapshots.</p>
+ <h3>Reading the numbers</h3>
+ <p>Production share counts work applied to military units versus all other orders, counting overflow when used. It excludes bought and free units. Army value uses current production costs. Strength is a health-adjusted baseline without a specific opponent.</p>
+ <p>Combat includes damage to major civilizations’ units. Equivalent production weights each hit by the fraction of maximum HP lost. Destroyed value counts the full cost of units killed. Damage can exceed destroyed value when troops heal. Spending covers logged transactions. It does not include recurring upkeep.</p>
+ <p>Great Person forecasts use current specialist rates. City growth and production times assume unchanged yields. Totals cover recorded turns only. The example uses fictional players and illustrative numbers.</p>
+</dialog>
+<script type="application/json" id="boot">/*DATA*/</script>
+<script>/*APP*/</script>
+</body>
+</html>
