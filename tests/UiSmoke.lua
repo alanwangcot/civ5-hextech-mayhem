@@ -1161,7 +1161,8 @@ do
         ["0.1.0-build43-dev"]="0.1.0-build43-dev",
         ["0.1.0-build44-dev"]="0.1.0-build44-dev",
         ["0.1.0-build45-dev"]="0.1.0-build45-dev",
-        ["0.1.0-build46-dev"]="0.1.0-build46-dev"
+        ["0.1.0-build46-dev"]="0.1.0-build46-dev",
+        ["0.1.0-build47-dev"]="0.1.0-build47-dev"
     }) do
         Game.ChmGetBuildID=function() return build end
         Controls.OwnedTab.click()

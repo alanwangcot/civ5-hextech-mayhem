@@ -63,6 +63,11 @@
   ],
   "dev": [
     {
+      "id": "0.1.0-build47-dev", "version": "Dev 47", "date": "2026-12-25",
+      "title": ["獨立觀戰與自動導播", "Spectator DLC and automatic camera"],
+      "sections": ["observer47", "director47"]
+    },
+    {
       "id": "0.1.0-build46-dev", "version": "Dev 46", "date": "2026-12-24",
       "title": ["多人戰時通知", "Wartime notifications in multiplayer"],
       "sections": ["wartime46"]
@@ -164,6 +169,21 @@
     }
   ],
   "sections": {
+    "observer47": {
+      "heading": ["觀戰方式", "Watching a match"],
+      "items": [
+        ["在開發版啟動器的管理區開啟「觀戰 DLC」，可單獨安裝、更新或移除。支援原版 BNW、海克斯和 EUI。遊戲內的轉播面板只供觀察者使用。", "Use the observer DLC control in the dev launcher to install, update or remove it separately. The in-game broadcast is for observers only and supports BNW, CHM and EUI."],
+        ["兩側顯示文明與政策，底欄可輪播戰損、經濟和海克斯等資訊。按 A 切換自動導播，空白鍵定位戰場，Shift 加空白鍵切到下一處前線。", "The side panels show civilizations and policies. The bottom panel rotates through combat, the economy and other topics, including augments in CHM games. Press A for auto camera, Space for the main front or Shift + Space for the next one."],
+        ["海克斯開發版在本機記錄所有選手的對局資料，參賽時也會記錄。使用外部觀戰面板前請先取得同桌玩家同意，並妥善保管日誌。", "The CHM dev build logs all players’ match data locally, even while you play. Agree with the group before using the external dashboard and keep the log private."]
+      ]
+    },
+    "director47": {
+      "heading": ["戰場鏡頭", "Front-line coverage"],
+      "items": [
+        ["每回合前 15 秒有交戰時，鏡頭只拍前線。圍城與野戰會輪流入鏡。城市受擊或易主會打斷奇觀和探索鏡頭。", "With fighting underway, the first 15 seconds of each turn are reserved for the front. The camera rotates between sieges and field battles. City hits and captures interrupt wonders and discoveries."],
+        ["戰鬥持續時，每播完一個約 3 秒的事件，至少回到前線 6 秒再播下一個。", "While fighting continues, each three-second highlight is followed by at least six seconds at the front before the next one."]
+      ]
+    },
     "wartime46": {
       "heading": ["海克斯選擇與世界奇觀", "Augment picks and World Wonders"],
       "items": [

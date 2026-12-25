@@ -2,7 +2,9 @@
 
 ## 独立安装
 
-关闭游戏，选择一个版本，解压到文明 V 的 `Assets\DLC`。两个版本使用同一套界面，升级时请把旧版目录整个移出 DLC，保留压缩包里的目录名。
+使用开发版启动器 0.4.23 或更新版本时，先退出游戏，在「管理与支持」中打开「观战 DLC」，可以单独安装、更新或移除观战。更新海克斯不会自动更新观战。旧的观战目录会备份到游戏目录下的 `.chm-launcher`。
+
+手动安装时，关闭游戏，选择一个版本，解压到文明 V 的 `Assets\DLC`。两个版本使用同一套界面，升级时请把旧版目录整个移出 DLC，保留压缩包里的目录名。
 
 - `CHMObserver-BNW-Core.zip` 解压为 `GameObserver`。原版 BNW 对局只在观战电脑上安装。观战席从进入地图或读档起，累计主要文明之间的单位伤害、消灭和损失产能、赤字解散、单位升级、购买支出和实际生产投入。受伤不折算产能。因赤字解散的单位只记己方损失。中途进场或重载后不补算此前记录。
 - `CHMObserver-BNW.zip` 解压为 `CHMObserver`，只含界面，沿用当前游戏核心。可用来回退或排查多人兼容性问题。
@@ -35,7 +37,7 @@
 
 清屏状态下仍然可以操控镜头。没有交战前线时，空格和 Shift + 空格会依次定位移民、斥候和城市。手动定位成功后会关闭自动导播，按 A 可重新开启。
 
-每回合开头的 15 秒内，自动导播一旦发现主要文明的部队交锋或城市遭到围攻，就只拍前线。短暂失去接触时保留上一个前线镜头。只宣战、没有接触时照常轮播。首次发现对手领土、发现自然奇观和建成世界奇观会按检测顺序排队。满 15 秒后逐个展示，每个约 3 秒。新回合有交战时优先回到前线。手动接管随时生效。
+每回合开头的 15 秒内，自动导播一旦发现主要文明的部队交锋或城市遭到围攻，就只拍前线。短暂失去接触时保留上一个前线镜头。只宣战、没有接触时照常轮播。首次发现对手领土、发现自然奇观和建成世界奇观会按检测顺序排队。满 15 秒后，在没有城市刚受击或易主时，每个事件展示约 3 秒。播放期间城市掉血或易主会立刻打断短镜头，下一次从队列里的下一条继续。仍有交战时，两个事件之间至少回到前线 6 秒。没有交战时可连续播放。新回合有交战时优先回到前线。手动接管随时生效。
 
 围城判断贯穿整回合。交战双方能看见对方的城市和攻城单位时，受损城市周围 4 格内有敌军就算前线。满血空城进入任一方射程也算前线，最多检查 4 格。无需驻军或持续掉血。只要有这样的前线，移民和普通探索就不会抢镜。
 
@@ -51,13 +53,15 @@
 
 ## Standalone installation
 
-With Civ V closed, install one folder under `Assets/DLC`. Move the old version outside DLC first. Keep the folder name unchanged. `GameObserver` includes the BNW observer core. `CHMObserver` is the UI-only fallback. Only the observer needs the package. Mixed-client lobby entry, resync and rejoin need separate machines to verify.
+With the dev launcher 0.4.23 or later, close Civ V and use the observer DLC control in the management section. Install, update or remove the observer independently of CHM. Previous folders are backed up under `.chm-launcher`.
+
+For a manual install, with Civ V closed, install one folder under `Assets/DLC`. Move the old version outside DLC first. Keep the folder name unchanged. `GameObserver` includes the BNW observer core. `CHMObserver` is the UI-only fallback. Only the observer needs the package. Mixed-client lobby entry, resync and rejoin need separate machines to verify.
 
 After hiding the broadcast, move the pointer to the top center of the map and click **Restore broadcast**. You can also press Backspace or Esc.
 
 While broadcasting, use **A** for auto camera, **C** for cities, **Space** for the main battle and **Shift + Space** for the next front. **Shift + 1–8** selects the current capital by roster order, west then east. With no active front, both Space shortcuts cycle through settlers, scouts and cities. Arrow keys and successful jumps return to manual control. Camera shortcuts work with the overlay hidden.
 
-During the first 15 seconds of each turn, the automatic camera stays on active fronts as soon as it detects fighting between major civilizations. It holds through brief breaks in visibility. With no contact the regular rotation continues. Border discoveries, natural wonders and world wonder completions wait in detection order during front coverage. At 15 seconds the camera starts showing them for about three seconds each. A new turn with fighting takes priority. Manual controls always work.
+During the first 15 seconds of each turn, the automatic camera stays on active fronts as soon as it detects fighting between major civilizations. It holds through brief breaks in visibility. With no contact the regular rotation continues. Border discoveries, natural wonders and world wonder completions wait in detection order during front coverage. After 15 seconds each highlight gets about three seconds. A city taking damage or changing hands delays the queue and interrupts a running highlight. When combat continues, the director returns to the front for at least six seconds before the next highlight. With no fighting, the queue plays continuously. A new turn with fighting takes priority. Manual controls always work.
 
 Sieges count throughout the turn. Both sides must see the opposing city or attacker. A damaged city with a visible enemy within four tiles remains a front. A full-health city also qualifies within either side's firing range, up to four tiles. No garrison or fresh damage is required. Settlers and exploration never outrank a live front.
 
