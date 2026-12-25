@@ -48,6 +48,17 @@ local columns={
     {"[ICON_GREAT_PEOPLE]",L("People","偉人"),L("Total Great Person points per turn and next birth","每回合偉人點數與下一位偉人誕生時間")},
     {"[ICON_PRODUCTION]",L("Military","軍備佔比"),L("Share of production spent on military units","訓練軍事單位所用的產能佔總產能的比例")},
 }
+local tradeRule=L("Trade ratio = enemy production lost / own production lost","戰損比 = 敵方損失產能 ÷ 己方損失產能")
+local combatColumns={
+    {"[ICON_WAR]",L("Damage","傷害"),L("HP dealt above, HP taken below. Enemy major civilizations only.","上方為造成傷害，下方為承受傷害。僅統計敵對主要文明。")},
+    {"",L("Kills","殲敵"),L("Enemy units destroyed","摧毀的敵方單位數")},
+    {"",L("Lost","損失"),L("Own units lost, including forced disbands from a treasury deficit","己方損失單位數，含國庫赤字導致的強制解散")},
+    {"[ICON_GOLD]",L("Upgrade","升級費"),L("Gold spent on unit upgrades and number of paid upgrades","升級單位花費的金幣與付費升級次數")},
+    {zh and "" or "[ICON_PRODUCTION]",L("Enemy","敵損產能"),L("Full production cost of enemy units killed and average per kill. Nonlethal damage earns no production credit.","殲敵總產能與每個單位的平均成本。僅計入摧毀的單位，未致命的傷害不計產能。")},
+    {zh and "" or "[ICON_PRODUCTION]",L("Own","己損產能"),L("Production lost and average per unit, including forced disbands from a treasury deficit","己損總產能與每個單位的平均成本，含國庫赤字導致的強制解散")},
+    {"[ICON_PRODUCTION]",L("Net","淨差額"),L("Enemy losses minus own losses in production and units","敵損減去己損的產能與單位數差額")},
+    {"",L("Ratio","戰損比"),tradeRule..L(". Deficit disbands count only against their owner.","。因赤字解散的單位只計入己方損失。")},
+}
 local series={
     {"SCIENCEPERTURN",L("Science","科技")},{"TECHSKNOWN",L("Techs","科技數")},
     {"PRODUCTIONPERTURN",L("Production","產能")},{"TOTALGOLD",L("Treasury","國庫")},
@@ -66,6 +77,7 @@ local details=InstanceManager:new("CHMObserverDetail","Row",Controls.Details)
 local lines=InstanceManager:new("CHMObserverLine","Segment",Controls.Canvas)
 local legend=InstanceManager:new("CHMObserverLegend","Row",Controls.Legend)
 local mode,seat,tab,sortBy,graph=nil,nil,2,1,1
+local combatSort=5
 local snapshot,active,clock,checkClock=nil,-1,0,0
 local draw
 local function observer()
@@ -121,7 +133,35 @@ local function totals(p)
         "[ICON_PRODUCTION] "..number(p.militaryProduction)}
     p.nextBirth,p.cityNames,p.share=nextBirth,cityNames,share
 end
+-- A production ratio can exceed one. Never feed infinity to a progress bar.
+local function trade(p)
+    if p.losses>0 then return p.destroyed/p.losses end
+    if p.destroyed>0 then return math.huge end
+end
+local function tradeText(p)
+    local n=trade(p)
+    if not n then return "-" end
+    -- The stock TwCenMT atlas lacks the infinity glyph.
+    if n==math.huge then return L("No loss","無損失") end
+    if n>0 and n<0.005 then return "<0.01×" end
+    return string.format("%.2f",n).."×"
+end
+local function average(cost,count)
+    return count>0 and L("Avg. ","平均 ")..number(cost/count) or "-"
+end
+local function combatTotals(p)
+    local net=p.destroyed-p.losses
+    p.values={p.damage,p.kills,p.lost,p.upgradeGold,p.destroyed,p.losses,net,trade(p) or -1}
+    p.notes={L("Taken ","承受 ")..number(p.received),L("Enemy units","敵方單位"),
+        p.deficitLost>0 and (L("Deficit ","赤字解散 ")..p.deficitLost) or L("Own units","己方單位"),
+        number(p.upgrades)..L(" paid"," 次升級"),average(p.destroyed,p.kills),average(p.losses,p.lost),
+        sign(p.kills-p.lost)..L(" units"," 個單位"),L("Production","產能比")}
+end
 local function value(p,i)
+    if mode=="combat" then
+        if i==7 then return sign(p.values[i]) end
+        if i==8 then return tradeText(p) end
+    end
     if i==8 then return percent(p.share) end
     return number(p.values[i])
 end
@@ -138,7 +178,7 @@ local function metric(stack,width,height,names,callback)
         v.Metric:SetSizeVal(width,height)
         v.Hover:SetSizeX(width-10)
         v.Selected:SetSizeX(width-10)
-        local title=(names==columns and col[1].." " or "")..col[2]
+        local title=(names~=series and col[1]~="" and col[1].." " or "")..col[2]
         v.Caption:SetText(title)
         v.Metric:SetToolTipString(col[3] or col[2])
         v.Metric:RegisterCallback(Mouse.eLClick,function() callback(i) end)
@@ -152,6 +192,10 @@ local sortKeys=metric(Controls.SortStack,87,32,columns,function(i)
     sortBy=i
     open("board")
 end)
+local combatKeys=metric(Controls.CombatSort,87,32,combatColumns,function(i)
+    combatSort=i
+    open("combat")
+end)
 local tabs=metric(Controls.Tabs,112,52,columns,function(i)
     tab=i
     open("player")
@@ -162,17 +206,26 @@ local graphKeys=metric(Controls.GraphChoices,112,32,series,function(i)
 end)
 
 local function standings()
+    local combat=mode=="combat"
+    Controls.SortStack:SetHide(combat)
+    Controls.CombatSort:SetHide(not combat)
+    local selected=combat and combatSort or sortBy
     local ordered,best={},{}
-    for i,key in ipairs(sortKeys) do key.Selected:SetHide(i~=sortBy);best[i]=0 end
+    for i,key in ipairs(combat and combatKeys or sortKeys) do key.Selected:SetHide(i~=selected);best[i]=0 end
     for _,p in ipairs(snapshot.players) do
         ordered[#ordered+1]=p
-        for i,n in ipairs(p.values) do best[i]=math.max(best[i],n) end
+        for i,n in ipairs(p.values) do best[i]=math.max(best[i],math.abs(n)) end
     end
     table.sort(ordered,function(a,b)
         if a.alive~=b.alive then return a.alive end
-        if a.values[sortBy]~=b.values[sortBy] then return a.values[sortBy]>b.values[sortBy] end
+        if a.values[selected]~=b.values[selected] then return a.values[selected]>b.values[selected] end
         return a.id<b.id
     end)
+    if combat then
+        -- The two production bars must have the same scale.
+        best[5]=math.max(best[5],best[6])
+        best[6]=best[5]
+    end
     ranks:ResetInstances()
     for _,p in ipairs(ordered) do
         local row=ranks:GetInstance()
@@ -183,13 +236,28 @@ local function standings()
         for i,n in ipairs(p.values) do
             TruncateString(row["Value"..i],83,value(p,i))
             TruncateString(row["Note"..i],83,p.notes[i])
-            bar(row["Bar"..i],i==8 and p.share or ratio(n,best[i]),70)
+            local fraction
+            if i==8 then
+                if combat then fraction=ratio(p.destroyed,p.destroyed+p.losses) else fraction=p.share end
+            else
+                fraction=ratio(math.abs(n),best[i])
+            end
+            bar(row["Bar"..i],fraction,70)
         end
-        row.Row:SetToolTipString(civ(p).."  /  "..p.name.."[NEWLINE]"..L("Click to inspect","點選查看詳情"))
-        row.Row:RegisterCallback(Mouse.eLClick,function() inspect(p.id) end)
+        -- The same rows are recycled between the two pages.
+        if not combat then row.Bar7:SetColorVal(194/255,165/255,244/255,1)
+        elseif p.destroyed>=p.losses then row.Bar7:SetColorVal(137/255,215/255,179/255,1)
+        else row.Bar7:SetColorVal(239/255,129/255,106/255,1) end
+        local action=combat and L("View losses by opponent","依對手查看戰損") or L("Click to inspect","點選查看詳情")
+        row.Row:SetToolTipString(civ(p).."  /  "..p.name.."[NEWLINE]"..action)
+        row.Row:RegisterCallback(Mouse.eLClick,function()
+            if combat then tab=6 end
+            inspect(p.id)
+        end)
     end
-    Controls.Hint:SetText(L("Select a civilization for details. Click a heading to rank players.   ",
-        "選擇文明查看詳情，點選欄名進行排名。   ")..since())
+    local hint=combat and (tradeRule..L(". Click a civilization for opponents.","。點選文明可依對手查看戰損。"))
+        or L("Select a civilization for details. Click a heading to rank players.","選擇文明查看詳情，點選欄名進行排名。")
+    Controls.Hint:SetText(hint.."    /    "..since())
     scroll(Controls.RankScroll,Controls.Ranks)
 end
 
@@ -298,8 +366,11 @@ local function purchases(p,faith)
     if counts==0 then detail(nil,L("No purchases","尚無購買紀錄"),since(),"","",nil,"","") end
     return number(total)..symbol.." "..L("spent","支出")
 end
+local function upgradeTotal(p)
+    return L("Upgrades ","單位升級 ")..number(p.upgradeGold).." [ICON_GOLD]  ("..number(p.upgrades)..L(" paid)"," 次付費升級)")
+end
 local function money(p)
-    return number(p.gold).." [ICON_GOLD]    /    "..p.notes[3].."    /    "..purchases(p,false)
+    return number(p.gold).." [ICON_GOLD]    /    "..p.notes[3].."    /    "..purchases(p,false).."    /    "..upgradeTotal(p)
 end
 local function faith(p)
     local pantheon=p.pantheon>=0 and GameInfo.Beliefs[p.pantheon]
@@ -333,12 +404,32 @@ local function military(p)
 end
 local function damage(p)
     detail(nil,L("Major civilizations","主要文明"),since(),number(p.damage)..L(" HP"," 點傷害"),
-        L("Damage to units","對單位造成的傷害"),nil,number(p.equivalent).." [ICON_PRODUCTION]",
-        L("Production equivalent","等值產能"))
-    detail(nil,L("Units destroyed","摧毀的單位數"),number(p.kills),L("Damage value","等值產能"),
-        L("Unit cost × HP lost / max HP","單位成本 × 損失生命值 ÷ 最大生命值"),nil,number(p.destroyed).." [ICON_PRODUCTION]",
-        L("Cost of units killed","被摧毀單位的產能總值"))
-    return number(p.damage).." [ICON_WAR]    /    "..number(p.kills)..L(" kills"," 個單位被摧毀")
+        L("Damage dealt to units","對單位造成的傷害"),nil,number(p.received)..L(" HP"," 點傷害"),
+        L("Damage taken by units","己方單位承受的傷害"))
+    detail(nil,L("Trade ratio  ","戰損比  ")..tradeText(p),L("Net production  ","產能淨差額  ")..sign(p.destroyed-p.losses),
+        number(p.losses).." [ICON_PRODUCTION]",L("Own losses  ","己方損失  ")..p.lost..L(" units"," 個單位"),nil,
+        number(p.destroyed).." [ICON_PRODUCTION]",L("Enemy losses  ","敵方損失  ")..p.kills..L(" units"," 個單位"))
+    detail(nil,L("Forced disbands","強制解散"),L("Treasury deficit","國庫赤字"),
+        number(p.deficitLosses).." [ICON_PRODUCTION]",L("Included in own losses","已計入己方總損失"),ratio(p.deficitLosses,p.losses),
+        number(p.deficitLost)..L(p.deficitLost==1 and " unit" or " units"," 個單位"),L("No opponent receives credit","不計入任何對手的殲敵數或產能"))
+    local function showGold() tab=3;open("player") end
+    detail(nil,L("Unit upgrades","單位升級"),L("Click to view payments","點選查看付款紀錄"),
+        number(p.upgradeGold).." [ICON_GOLD]",number(p.upgrades)..L(" paid upgrades"," 次付費升級"),ratio(p.upgradeGold,p.goldSpent),
+        number(p.goldSpent).." [ICON_GOLD]",L("Total spending including upgrades","金幣總支出（含升級費）"),nil,showGold)
+    local opponents={}
+    for _,rival in ipairs(snapshot.players) do opponents[rival.id]=rival end
+    for _,foe in ipairs(p.opponents) do
+        local rival=opponents[foe.id]
+        if rival then
+            detail(GameInfo.Civilizations[rival.civ],civ(rival).."    "..tradeText(foe),
+                L("Kills / lost   ","殲敵 / 陣亡   ")..foe.kills.." / "..foe.lost,
+                number(foe.destroyed).." / "..number(foe.losses).." [ICON_PRODUCTION]   ("..sign(foe.destroyed-foe.losses)..")",
+                L("Enemy / own losses (net)","敵損 / 己損產能（淨差額）"),ratio(foe.destroyed,foe.destroyed+foe.losses),
+                number(foe.damage).." / "..number(foe.received),L("Damage dealt / taken","造成傷害 / 承受傷害"),ratio(foe.damage,foe.damage+foe.received))
+        end
+    end
+    if #p.opponents==0 then detail(nil,L("No major opponents","尚無交戰對手"),since(),"","",nil,"","") end
+    return tradeRule.."    /    "..L("Only kills count toward enemy production destroyed.","摧毀敵方產能只計入已殲滅的單位。")
 end
 local function people(p)
     table.sort(p.greatPeople,function(a,b)
@@ -474,19 +565,22 @@ draw=function(reset)
     local data=Game.ChmObserverSnapshot()
     if not data or #data.players==0 then hide();return end
     snapshot=data
-    for _,p in ipairs(data.players) do totals(p) end
+    for _,p in ipairs(data.players) do
+        if mode=="combat" then combatTotals(p) else totals(p) end
+    end
     local selected=findSeat(0)
     seat=selected.id
     local heading=L("World standings","各國概況")
     local scroller=Controls.RankScroll
     if mode=="player" then heading=civ(selected).."   /   "..selected.name;scroller=Controls.DetailScroll
+    elseif mode=="combat" then heading=L("Combat","戰鬥")
     elseif mode=="graph" then heading=L("History","歷史圖表");scroller=Controls.LegendScroll end
     local scrollValue=not reset and scroller:GetScrollValue() or 0
-    TruncateString(Controls.Heading,350,heading)
+    TruncateString(Controls.Heading,295,heading)
     Controls.Turn:SetText(turnLabel(data.turn))
     Controls.Prev:SetHide(mode~="player")
     Controls.Next:SetHide(mode~="player")
-    Controls.Standings:SetHide(mode~="board")
+    Controls.Standings:SetHide(mode~="board" and mode~="combat")
     Controls.Inspector:SetHide(mode~="player")
     Controls.Graphs:SetHide(mode~="graph")
     Controls.Panel:SetHide(false)
@@ -499,6 +593,7 @@ end
 Controls.LaunchText:SetText("[ICON_CAPITAL] "..L("Spectator","觀戰面板"))
 Controls.PlayerHeading:SetText(L("Civilization   /   Player","文明   /   玩家"))
 Controls.BoardText:SetText(L("Standings","總覽"))
+Controls.CombatText:SetText(L("Combat","戰鬥"))
 Controls.HistoryText:SetText(L("Graphs","歷史圖表"))
 Controls.CloseText:SetText(L("Minimize","收合"))
 Controls.Prev:SetToolTipString(L("Previous civilization","上一個文明"))
@@ -507,6 +602,7 @@ Controls.NoData:SetText(L("Waiting for two recorded turns","等待兩個回合�
 Controls.Prev:RegisterCallback(Mouse.eLClick,function() cycle(-1) end)
 Controls.Next:RegisterCallback(Mouse.eLClick,function() cycle(1) end)
 Controls.Board:RegisterCallback(Mouse.eLClick,function() open("board") end)
+Controls.Combat:RegisterCallback(Mouse.eLClick,function() open("combat") end)
 Controls.History:RegisterCallback(Mouse.eLClick,function() open("graph") end)
 Controls.Close:RegisterCallback(Mouse.eLClick,hide)
 Controls.Launch:RegisterCallback(Mouse.eLClick,function()

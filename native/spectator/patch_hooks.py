@@ -78,6 +78,21 @@ def apply(edit):
     # can remove the victim. This also sees counterattacks and city bombardment.
     after("CvUnit", "int iDiff = m_iDamage - iOldValue;", "Damage(ePlayer, *this, iDiff);")
 
+    # After CanSaveUnit has accepted the removal, before cargo is removed.
+    kill = "auto_ptr<ICvUnit1> pDllThisUnit = GC.WrapUnitPointer(this);"
+    edit.within("CvUnit.cpp", "void CvUnit::kill(bool bDelay", kill,
+                enabled("    ChmSpectator::DirectLoss(ePlayer, *this);") + "\t" + kill)
+
+    # Only DoDeficit forces a disband. Manual scraps and the AI's voluntary
+    # cost cutting also call scrap(). A successful scrap starts delayed death,
+    # but canScrap() or CanSaveUnit can leave the selected unit alive.
+    for unit in ("pLandUnit", "pNavalUnit"):
+        scrap = unit + "->scrap();"
+        edit.within("CvPlayer.cpp", "void CvPlayer::DoDeficit()", scrap,
+                    enabled(f"    const bool chmAlreadyDying = {unit}->isDelayedDeath();") +
+                    "\t\t\t\t\t" + scrap +
+                    enabled(f"    if (!chmAlreadyDying && {unit}) ChmSpectator::DeficitLoss(*{unit});"))
+
     # Charge at the actual debit, never on the send path or cost preview.
     after("CvCity", "GET_PLAYER(getOwner()).GetTreasury()->ChangeGold(-iGoldCost);",
           "Purchase(getOwner(), iGoldCost, GetID(), eUnitType, eBuildingType, eProjectType, false);")

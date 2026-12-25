@@ -16,6 +16,13 @@ namespace ChmUnits
     static State& state() { return GC.getGame().GetChmEngine().units(); }
     static bool battle=false, support=false;
     static const CvUnit* capturedUnit=NULL;
+#ifdef CHM_DEV_PANEL
+    // The game sets the actual captor only after applying melee damage.
+    bool IsBeingCaptured(const CvUnit& unit)
+    {
+        return &unit==capturedUnit || unit.getCapturingPlayer()!=NO_PLAYER;
+    }
+#endif
     CombatScope::CombatScope(const CvUnit* captured) : priorBattle(battle),priorCaptured(capturedUnit)
     { battle=true; capturedUnit=captured; }
     CombatScope::~CombatScope(){battle=priorBattle;capturedUnit=priorCaptured;}

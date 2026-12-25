@@ -15,6 +15,7 @@
  <symbol id="ico-folder" viewBox="0 0 24 24"><path d="M3 18V5h7l3 3h8v3M2 19l3-8h17l-3 8Z"/></symbol>
  <symbol id="ico-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 10v10"/></symbol>
  <symbol id="ico-empire" viewBox="0 0 24 24"><path d="m2 9 10-6 10 6H2ZM5 12v6m5-6v6m4-6v6m5-6v6M3 21h18"/></symbol>
+ <symbol id="ico-combat" viewBox="0 0 24 24"><path d="m3 3 4 1 12 13-2 2L4 7ZM14 20l6-6m-2 4 3 3M10 14l-4 5-2-2 4-5m6-4 3-4 4-1-1 4-4 4M4 14l6 6m-4-2-3 3"/></symbol>
  <symbol id="ico-trends" viewBox="0 0 24 24"><path d="M3 3v17h18M6 15l5-5 3 2 7-7m-5 0h5v5"/></symbol>
  <symbol id="ico-prev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
  <symbol id="ico-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
@@ -27,6 +28,7 @@
  <nav aria-label="View">
   <button data-tab="overview"><svg><use href="#ico-table"/></svg><span data-i18n>Overview</span></button>
   <button data-tab="empire"><svg><use href="#ico-empire"/></svg><span data-i18n>Empire</span></button>
+  <button data-tab="combat"><svg><use href="#ico-combat"/></svg><span data-i18n>Combat</span></button>
   <button data-tab="trends"><svg><use href="#ico-trends"/></svg><span data-i18n>Trends</span></button>
  </nav>
  <div class="sources">
@@ -61,7 +63,8 @@
  <p>点击列标题可排序，点击文明可查看详情。用 ← 和 → 回看其他回合，点击<strong>最新回合</strong>恢复自动跟踪。载入游戏和每回合结束时会记录完整数据，购买与战斗记录会在回合中更新。</p>
  <h3>数据说明</h3>
  <p>军事产能占比按投入军事单位的产能占全部实际投入产能的比例计算。溢出产能在使用时计入，购买和免费获得的单位不计入。军队价值按当前生产成本计算。战斗力已考虑受伤影响，未计入针对特定目标的加成。</p>
- <p>战斗统计只计算对敌方主要文明单位造成的伤害。每次伤害按损失生命值占最大生命值的比例折算产能。歼敌产能按被消灭单位的完整生产成本计算。单位治疗后再次受伤，累计折算产能可能高于歼敌产能。支出只统计日志中记录的交易，不含每回合维护费。</p>
+ <p>在<strong>战斗</strong>页，点击文明可按对手查看损失。战损比为摧毁敌方产能除以己方损失产能。只有敌方损失时显示 ∞，双方都没有产能损失时显示 —。产能净差等于摧毁敌方产能减去己方损失产能。升级花费按实际扣款统计，已包含在国库的金币支出中。免费升级不计入付费升级次数。</p>
+ <p>伤害只记录实际损失的生命值。消灭主要文明的敌方单位时，按完整生产成本计入摧毁敌方产能。己方损失包括战斗中被消灭的单位和因国库亏损被强制解散的单位。强制解散不计入任何对手的战果，主动解散不计入损失。单位升级按实扣金币统计，已计入总支出。支出只统计日志中记录的交易，不含每回合维护费。</p>
  <p>伟人诞生时间按当前伟人点数增长速度估算。人口增长与生产完成时间假设产出不变。累计数据只覆盖已记录的回合。示例对局使用虚构玩家和模拟数据。</p>
  </div>
  <div class="guide" lang="en" hidden>
@@ -72,7 +75,8 @@
  <p>Select a column to sort or a player to inspect their empire. Use ← and → to review turns. <strong/><span data-i18n>Latest</span></strong> resumes following. The log captures a snapshot at load and at each completed turn. Purchases and combat can arrive between snapshots.</p>
  <h3>Reading the numbers</h3>
  <p>Production share counts work applied to military units versus all other orders, counting overflow when used. It excludes bought and free units. Army value uses current production costs. Strength is a health-adjusted baseline without a specific opponent.</p>
- <p>Combat includes damage to major civilizations’ units. Equivalent production weights each hit by the fraction of maximum HP lost. Destroyed value counts the full cost of units killed. Damage can exceed destroyed value when troops heal. Spending covers logged transactions. It does not include recurring upkeep.</p>
+ <p>In <strong>Combat</strong>, select a civilization to inspect each opponent. Loss ratio divides enemy production destroyed by own production lost. ∞ means only the enemy lost production. A dash means neither side lost production. Net production is the difference between the two. Upgrade charges are included in gold spent. Free upgrades are excluded.</p>
+ <p>Damage records HP only. Kills against enemy major civilizations count at full unit cost. Losses include units forcibly disbanded for a treasury deficit, with no credit to an opponent. Voluntary disbands are excluded. Paid upgrades are included in total gold spending. Spending covers logged transactions. It does not include recurring upkeep.</p>
  <p>Great Person forecasts use current specialist rates. City growth and production times assume unchanged yields. Totals cover recorded turns only. The example uses fictional players and illustrative numbers.</p>
  </div>
 </dialog>

@@ -27,7 +27,7 @@ class Feed:
         if not isinstance(row, dict) or type(row.get("turn")) is not int or row["turn"] < 0:
             raise ValueError("Missing game turn")
         turn = row["turn"]
-        if row.get("event") in ("damage", "gold", "faith"):
+        if row.get("event") in ("damage", "deficit", "gold", "faith"):
             if type(row.get("player")) is not int:
                 raise ValueError("Missing player")
             # Two identical charges can be legitimate. Only reloads roll them back.

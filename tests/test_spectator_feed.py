@@ -67,6 +67,12 @@ class TestFeed(unittest.TestCase):
         self.assertEqual(after["frames"], [snapshot(1), snapshot(2)])
         self.assertEqual(self.feed.poll(), Feed(self.log).poll() | {"revision": after["revision"]})
 
+    def test_deficit_disband_belongs_to_its_owner_and_rewinds(self):
+        disband = dict(event="deficit", player=0, turn=9, unit=3, fullValue=80)
+        loaded = self.append(snapshot(8, True), disband, snapshot(9))
+        self.assertEqual(loaded["events"], [disband])
+        self.assertEqual(self.append(snapshot(9, True))["events"], [])
+
     def test_new_match_replaces_previous_timeline(self):
         self.append(event(6), snapshot(6))
         new = self.append(snapshot(0, True))

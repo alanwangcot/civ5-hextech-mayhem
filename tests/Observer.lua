@@ -117,12 +117,15 @@ local p={id=0,civ=0,name="A",alive=true,techs={0},science=75,research=0,research
     gold=123,gpt=-2.5,faith=91,fpt=3,pantheon=0,religion=0,religionName="",prophets=1,beliefs={0},
     units={{id=8,type=0,hp=40,maxHp=100,strength=5.6,ranged=9.6,value=39}},
     greatPeople={{type=0,city=7,points=44,rate=4,threshold=100,turns=14}},
-    militaryProduction=100,otherProduction=300,damage=125,equivalent=40.5,destroyed=80,kills=1,goldSpent=150,faithSpent=100,
+    militaryProduction=100,otherProduction=300,damage=125,destroyed=80,kills=1,goldSpent=150,faithSpent=100,
+    received=75,losses=50,lost=2,deficitLosses=10,deficitLost=1,upgradeGold=0,upgrades=0,
+    opponents={{id=1,damage=125,received=75,kills=1,lost=1,destroyed=80,losses=40}},
     purchases={{event="faith",turn=9,amount=100,item=0,kind="unit",city=7},
                {event="gold",turn=6,amount=150,item=0,kind="building",city=7}}}
 local q={id=1,civ=1,name="B",alive=true,techs={},science=24,research=-1,cities={},
          gold=900,gpt=0,faith=0,fpt=0,pantheon=-1,religion=-1,religionName="",prophets=0,beliefs={},
-         units={},greatPeople={},militaryProduction=0,otherProduction=0,damage=0,equivalent=0,destroyed=0,kills=0,
+         units={},greatPeople={},militaryProduction=0,otherProduction=0,damage=0,destroyed=0,kills=0,
+         received=0,losses=0,lost=0,deficitLosses=0,deficitLost=0,upgradeGold=0,upgrades=0,opponents={},
          goldSpent=0,faithSpent=0,purchases={}}
 Game={GetActivePlayer=function() return active end,ChmObserverSnapshot=function()
     assert(active==2,"a non-observer requested other players' data")
@@ -132,9 +135,11 @@ end}
 dofile("ui/CHMObserver.lua")
 local C=Controls
 assert(C.LaunchText.text=="[ICON_CAPITAL] "..expect("Spectator","觀戰面板"))
+assert(C.CombatText.text==expect("Combat","戰鬥"))
 assert(C.HistoryText.text==expect("Graphs","歷史圖表"))
 assert(C.Launch.hidden and C.Panel.hidden)
 C.Launch.click()
+C.Combat.click()
 Events.NewGameTurn.fire()
 ContextPtr.tick(4)
 assert(reads==0 and C.Panel.hidden)
@@ -199,8 +204,67 @@ assert(looked=="unit" and C.Panel.hidden)
 C.Launch.click()
 rank.Row.click()
 tab(6)
-assert(first.First.text==expect("125 HP","125 點傷害") and first.Second.text:find("40.5"))
+assert(first.First.text==expect("125 HP","125 點傷害") and first.Second.text==expect("75 HP","75 點傷害"))
 assert(children[C.Details][2].Second.text:find("80"))
+-- Own loss totals include deficit disbands once. They have no opposing civilization.
+p.purchases[3]={event="gold",turn=11,amount=55,item=0,kind="upgrade",city=-1}
+p.upgradeGold,p.upgrades,p.goldSpent=55,1,205
+C.Combat.click()
+assert(C.Heading.text==expect("Combat","戰鬥") and C.Inspector.hidden and not C.Standings.hidden)
+assert(C.SortStack.hidden and not C.CombatSort.hidden)
+local battle=children[C.CombatSort]
+assert(battle[8].Caption.text==expect("Ratio","戰損比"))
+assert(rank.Value1.text=="125" and rank.Value2.text=="1" and rank.Value3.text=="2")
+assert(rank.Note3.text==expect("Deficit 1","赤字解散 1"))
+assert(battle[6].Metric.tip:find(expect("treasury deficit","國庫赤字")))
+assert(rank.Value4.text=="55" and rank.Value5.text=="80" and rank.Value6.text=="50")
+assert(rank.Value7.text=="+30" and rank.Value8.text=="1.60×")
+assert(rank.Bar5.width==70 and rank.Bar6.width==44)
+local other=children[C.Ranks][2]
+assert(other.Value8.text=="-" and other.Bar8.hidden)
+q.destroyed,q.kills=65,2
+battle[8].Metric.click()
+assert(rank.Player.text=="B" and rank.Value8.text==expect("No loss","無損失") and rank.Bar8.width==70)
+q.destroyed,q.losses=0,80
+ContextPtr.tick(3)
+assert(other.Value8.text=="0.00×" and other.Bar8.hidden)
+q.destroyed,q.losses,q.lost=50,80,1
+q.received,q.damage=125,75
+ContextPtr.tick(3)
+assert(rank.Player.text=="A" and other.Value7.text=="-30" and other.Value8.text=="0.63×")
+battle[2].Metric.click()
+assert(rank.Player.text=="B")
+battle[3].Metric.click()
+assert(rank.Player.text=="A")
+battle[6].Metric.click()
+assert(rank.Player.text=="B")
+battle[4].Metric.click()
+assert(rank.Player.text=="A")
+rank.Row.click()
+assert(not C.Inspector.hidden and C.Standings.hidden and not children[C.Tabs][6].Selected.hidden)
+assert(children[C.Details][2].Title.text:find("1.60×",1,true))
+assert(children[C.Details][2].First.text:find("50"))
+local deficit=children[C.Details][3]
+assert(deficit.Title.text==expect("Forced disbands","強制解散"))
+assert(deficit.Note.text==expect("Treasury deficit","國庫赤字"))
+assert(deficit.First.text:find("10") and deficit.FirstBar.width==48)
+assert(deficit.Second.text==expect("1 unit","1 個單位"))
+local foe=children[C.Details][5]
+assert(foe.Title.text:find("2.00×",1,true))
+assert(foe.Title.text:find(expect("Russia","俄國")) and foe.First.text:find("80 / 40"))
+assert(foe.Second.text=="125 / 75" and foe.Note.text:find("1 / 1"))
+p.opponents[1].damage,p.opponents[1].received=0,0
+ContextPtr.tick(3)
+assert(foe.Second.text=="0 / 0" and foe.First.text:find("80 / 40"))
+local upgrades=children[C.Details][4]
+assert(upgrades.First.text:find("55") and upgrades.Second.text:find("205"))
+upgrades.Row.click()
+assert(not children[C.Tabs][3].Selected.hidden)
+assert(C.Summary.text:find("55") and C.Summary.text:find("205"))
+assert(first.Title.text==expect("Upgrade to Archer","升級為 弓箭手"))
+C.Board.click()
+assert(not C.SortStack.hidden and C.CombatSort.hidden and rank.Value8.text=="25%")
+rank.Row.click()
 tab(7)
 assert(first.Second.text:find("14") and first.First.text:find("+4"))
 p.greatPeople[1].turns=0
@@ -248,6 +312,7 @@ active=0
 local previous=reads
 Events.GameplaySetActivePlayer.fire()
 rank.Row.click()
+C.Combat.click()
 assert(C.Panel.hidden and C.Launch.hidden and reads==previous)
 active=2
 ContextPtr.tick(1)
@@ -264,4 +329,4 @@ assert(C.Panel.hidden)
 Game.ChmObserverSnapshot=nil
 Events.GameplaySetActivePlayer.fire()
 assert(C.Launch.hidden and C.Panel.hidden)
-print("Observer-only rankings, city growth, economy, combat, production share, focus, charts and seat changes passed",eui and "EUI" or "BNW",language)
+print("Observer-only rankings, city growth, economy, combat trades, opponent losses, upgrade spending, production share, focus, charts and seat changes passed",eui and "EUI" or "BNW",language)

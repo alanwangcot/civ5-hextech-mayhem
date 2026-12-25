@@ -7,6 +7,8 @@ import argparse
 import json
 import os
 from pathlib import Path
+import runpy
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -32,7 +34,7 @@ WORLD = r'''
 #include "ChmSpectator.h"
 
 using PlayerTypes = int;
-enum { MAX_MAJOR_CIVS=3, NO_PLAYER=-1, NO_CIVILIZATION=-1, NO_TEAM=-1, NO_UNIT=-1, NO_BUILDING=-1 };
+enum { MAX_MAJOR_CIVS=4, NO_PLAYER=-1, NO_CIVILIZATION=-1, NO_TEAM=-1, NO_UNIT=-1, NO_BUILDING=-1 };
 struct Engine { const char* GetCacheFolderPath() { return ".\\cache"; } } engine, *gDLL=&engine;
 namespace CvStringUtils {
     std::wstring FromUTF8ToUTF16(const char* path) { return std::wstring(path, path + strlen(path)); }
@@ -64,7 +66,7 @@ struct CvPlayer {
     int getTeam() const { return id; }
     int GetID() const { return id; }
     int getProductionNeeded(int) const { return id==1 ? 120 : 80; }
-} players[MAX_MAJOR_CIVS]={{0},{1},{2}};
+} players[MAX_MAJOR_CIVS]={{0},{1},{2},{3}};
 struct Team {
     bool war=false;
     bool isAtWar(int) const { return war; }
@@ -86,13 +88,24 @@ class CvUnit {
 public:
     int owner;
     bool dead;
+    bool delayed=false, captured=false;
+    int type=0;
+    bool saved=false;
+    void scrap() { if (!saved) delayed=true; }
+    bool isDelayedDeath() const { return delayed; }
+    bool IsCombatUnit() const { return types[type].melee > 0; }
+    bool IsCanAttackRanged() const { return types[type].ranged > 0; }
+    int GetNukeDamageLevel() const { return types[type].nuke; }
     int getOwner() const { return owner; }
     int getTeam() const { return owner; }
-    int getUnitType() const { return 0; }
-    const CvUnitEntry& getUnitInfo() const { return types[0]; }
+    int getUnitType() const { return type; }
+    const CvUnitEntry& getUnitInfo() const { return types[type]; }
     int GetMaxHitPoints() const { return 100; }
     bool IsDead() const { return dead; }
 };
+namespace ChmUnits {
+    bool IsBeingCaptured(const CvUnit& unit) { return unit.captured; }
+}
 '''
 
 SCENARIO = r'''
@@ -110,9 +123,22 @@ int main() {
     lua_register(L, "observe", ObserverSnapshot);
     Reset();
     Spend(0, 50, "preload");
+    scrapLand({0,false}); // preload
     Initial();
     Initial();
     check(L, "assert(observe()==nil)"); // A playing seat still writes the external log.
+
+    scrapLand({0,false,true}); // already dying
+    scrapNaval({0,false,false,false,0,true}); // saved or declined
+    scrapLand({MAX_MAJOR_CIVS,false}); // minor
+    scrapLand({0,false});
+    GC.active=2;
+    check(L, R"(
+        local p=observe().players[1]
+        assert(p.lost==1 and p.losses==80 and p.deficitLost==1 and p.deficitLosses==80)
+        assert(p.kills==0 and p.received==0 and p.damage==0 and #p.opponents==0)
+    )");
+    GC.active=0;
 
     Production({0,0}, 6250, 1875); // 1.25 remaining on a melee unit. Overflow stays banked.
     Production({0,1}, 450, 0);     // ranged
@@ -125,16 +151,31 @@ int main() {
     Purchase(0, 100, 8192, 3, -1, -1, false);
     Purchase(0, 200, 8192, -1, 42, -1, true);
     Spend(0, 35, "plot", 22, 8192, "Tikal 100% \"east\"\\\n");
-    Spend(0, 0, "free");
+    Spend(0, 0, "upgrade", 1); // no cost, no transaction
+    Spend(0, 40, "upgrade", 1);
+    Spend(0, 75, "upgrade", 2);
     Damage(0, {1,false}, 12); // peace
-    teams[0].war=teams[1].war=true;
+    DirectLoss(0, {1,false}); // transfer during peace
+    teams[0].war=teams[1].war=teams[3].war=true;
     Damage(0, {0,false}, 12); // self
     Damage(0, {MAX_MAJOR_CIVS,false}, 12); // minor
     Damage(0, {1,false}, -12);
     Damage(0, {1,false}, 35);
     Damage(0, {1,true}, 15);
+    DirectLoss(0, {1,true}); // ordinary kill after the HP hook
+    DirectLoss(0, {1,false,true}); // already scheduled for removal
+    DirectLoss(0, {1,false,false,true}); // captured
+    DirectLoss(0, {1,false,false,false,3}); // civilian
+    DirectLoss(-1, {1,false}); // disband or upgrade
+    DirectLoss(1, {1,false}); // own unit
+    DirectLoss(0, {MAX_MAJOR_CIVS,false}); // minor
+    Damage(1, {0,true,false,true}, 25); // captured ship, HP only
+    Damage(1, {0,true}, 35); // lethal retaliation
+    DirectLoss(0, {3,false,false,false,1}); // aircraft in captured city
+    DirectLoss(0, {3,false,false,false,2}); // missile aboard a carrier
     EndTurn();
     ++GC.turn;
+    scrapNaval({0,false,false,false,1});
     Production({1,1}, 375, 0);
     Production({0,-1}, 200, 0);
     EndTurn();
@@ -142,18 +183,41 @@ int main() {
     GC.active=2;
     check(L, R"(
         local s=observe()
-        assert(s.startTurn==41 and s.turn==42 and #s.players==2)
+        assert(s.startTurn==41 and s.turn==42 and #s.players==3)
         local p=s.players[1]
         assert(p.id==0 and p.militaryProduction==14 and p.otherProduction==25.25)
-        assert(s.players[2].militaryProduction==3.75 and s.players[2].damage==0)
-        assert(p.goldSpent==135 and p.faithSpent==200 and #p.purchases==3)
+        assert(s.players[2].militaryProduction==3.75 and s.players[2].damage==60)
+        assert(p.goldSpent==250 and p.faithSpent==200 and #p.purchases==5)
+        assert(p.upgradeGold==115 and p.upgrades==2)
+        assert(p.purchases[4].kind=='upgrade' and p.purchases[4].amount==40)
+        assert(p.purchases[5].kind=='upgrade' and p.purchases[5].amount==75)
         assert(p.purchases[2].event=='faith' and p.purchases[2].item==42)
-        assert(p.damage==50 and p.equivalent==60 and p.destroyed==120 and p.kills==1)
+        assert(p.damage==50 and p.equivalent==nil and p.destroyed==280 and p.kills==3)
+        assert(p.received==60 and p.losses==240 and p.lost==3)
+        assert(p.deficitLost==2 and p.deficitLosses==160)
+        assert(#p.opponents==2)
+        local one,three=p.opponents[1],p.opponents[2]
+        assert(one.id==1 and one.damage==50 and one.received==60 and one.equivalent==nil)
+        assert(one.kills==1 and one.destroyed==120 and one.lost==1 and one.losses==80)
+        assert(three.id==3 and three.damage==0 and three.received==0 and three.equivalent==nil)
+        assert(three.kills==2 and three.destroyed==160 and three.lost==0 and three.losses==0)
+        local q,r=s.players[2],s.players[3]
+        assert(q.id==1 and q.received==50 and q.equivalent==nil and q.lost==1)
+        assert(q.deficitLost==0 and q.deficitLosses==0)
+        assert(q.destroyed==80 and q.losses==120 and q.kills==1)
+        assert(#q.opponents==1 and q.opponents[1].id==0)
+        assert(q.upgradeGold==0 and q.upgrades==0)
+        assert(r.id==3 and r.lost==2 and r.losses==160 and #r.opponents==1)
+        assert(r.opponents[1].lost==2 and r.opponents[1].received==0)
+        assert(p.destroyed==q.losses+r.losses and p.losses==q.destroyed+r.destroyed+p.deficitLosses)
     )");
     Reset();
     check(L, R"(
         local p=observe().players[1]
-        assert(p.damage==0 and p.kills==0 and p.equivalent==0 and p.destroyed==0 and #p.purchases==0)
+        assert(p.damage==0 and p.kills==0 and p.equivalent==nil and p.destroyed==0 and #p.purchases==0)
+        assert(p.deficitLost==0 and p.deficitLosses==0)
+        assert(p.received==0 and p.lost==0 and p.losses==0 and #p.opponents==0)
+        assert(p.upgradeGold==0 and p.upgrades==0)
         assert(p.militaryProduction==0 and p.otherProduction==0 and p.goldSpent==0 and p.faithSpent==0)
     )");
     GC.active=0;
@@ -165,34 +229,67 @@ int main() {
 '''
 
 
-def native_source():
+def deficit_hooks(sdk, work):
+    # Compile the two patched scrap sites from the real SDK. A generic hook on
+    # CvUnit::scrap would also catch manual and voluntary AI disbands.
+    name = "CvGameCoreDLL_Expansion2"
+    project = work / "sdk" / name
+    (project / "Lua").mkdir(parents=True)
+    shutil.copyfile(sdk / name / (name + ".vs2013.vcxproj"), project / (name + ".vs2013.vcxproj"))
+    runpy.run_path(str(ROOT / "native/integration/apply_sdk.py"))["apply"](sdk, project.parent)
+    player = (project / "CvPlayer.cpp").read_text(encoding="latin-1")
+    start = player.index("void CvPlayer::DoDeficit()")
+    body = player[start:player.index("\n}", start)]
+    assert player.count("ChmSpectator::DeficitLoss(") == body.count("ChmSpectator::DeficitLoss(") == 2
+    for path in ("CvUnit.cpp", "CvMilitaryAI.cpp"):
+        assert "ChmSpectator::DeficitLoss(" not in (project / path).read_text(encoding="latin-1")
+    code = ""
+    for kind in ("Land", "Naval"):
+        unit = "p" + kind + "Unit"
+        anchor = body.index(unit + "->scrap();")
+        hook = body[body.rindex("#ifdef CHM_DEV_PANEL", 0, anchor):body.index("#endif", anchor)+6]
+        code += f"void scrap{kind}(CvUnit u) {{ CvUnit* {unit}=&u;\n{hook}\n}}\n"
+    return code
+
+
+def native_source(sdk, work):
     source = (NATIVE / "ChmSpectator.cpp").read_text(encoding="utf-8")
     # Omit unrelated city/tech/religion/unit enumeration. Keep playerState's
     # real ledger fields and the complete snapshot loop and public functions.
     return (WORLD + source[source.index("namespace ChmSpectator {"):source.index("    void cityState(")]
             + 'void playerState(Report& out, CvPlayer& player) { out.begin(); out.number("id", player.GetID());\n'
             + source[source.index("        const Totals& t = totals[player.GetID()];"):source.rindex("#endif")]
-            + SCENARIO)
+            + deficit_hooks(sdk, work) + SCENARIO)
 
 
 def check_log(path):
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
-    initial, unit, building, plot, hit, kill, first, second = rows
+    initial, land, unit, building, plot, up1, up2, hit, kill, capture, retaliation, plane, missile, first, naval, second = rows
     live = Feed(path).poll()
     assert live["skipped"] == 0
     assert live["frames"] == [first, second]
-    assert live["events"] == [unit, building, plot, hit, kill]
+    assert live["events"] == [land, unit, building, plot, up1, up2, hit, kill, capture, retaliation, plane, missile, naval]
+    assert land == dict(event="deficit", turn=41, player=0, unit=0, fullValue=80)
+    assert naval == dict(event="deficit", turn=42, player=0, unit=1, fullValue=80)
     assert [(f["turn"], f["initial"]) for f in (initial, first, second)] == [(41, True), (41, False), (42, False)]
-    assert all([p["id"] for p in f["players"]] == [0, 1] for f in (initial, first, second))
+    assert all([p["id"] for p in f["players"]] == [0, 1, 3] for f in (initial, first, second))
     assert all(e["turn"] == 41 and e["player"] == 0 for e in (unit, building, plot, hit, kill))
     assert [(e["event"], e["kind"], e["item"], e["amount"], e["city"]) for e in (unit, building, plot)] == [
         ("gold", "unit", 3, 100, 8192), ("faith", "building", 42, 200, 8192), ("gold", "plot", 22, 35, 8192)]
     assert plot["label"] == 'Tikal 100% "east"\\\n'
-    assert [(e["event"], e["target"], e["damage"], e["kill"], e["value"], e["fullValue"])
-            for e in (hit, kill)] == [("damage", 1, 35, False, 42, 120), ("damage", 1, 15, True, 18, 120)]
+    assert all("value" not in e for e in (hit, kill, capture, retaliation, plane, missile))
+    assert [(e["event"], e["target"], e["damage"], e["kill"], e["fullValue"])
+            for e in (hit, kill)] == [("damage", 1, 35, False, 0), ("damage", 1, 15, True, 120)]
+    assert [(e["kind"], e["item"], e["amount"]) for e in (up1, up2)] == [
+        ("upgrade", 1, 40), ("upgrade", 2, 75)]
+    assert [(e["player"], e["target"], e["damage"], e["kill"], e["fullValue"])
+            for e in (capture, retaliation, plane, missile)] == [
+        (1, 0, 25, False, 0), (1, 0, 35, True, 80),
+        (0, 3, 0, True, 80), (0, 3, 0, True, 80)]
+    assert [plane["unit"], missile["unit"]] == [1, 2]
     # JSON reports each turn independently. Lua above sees cumulative totals.
     assert [(p["militaryProduction"], p["otherProduction"]) for f in (initial, first, second)
-            for p in f["players"]] == [(0, 0), (0, 0), (14, 23.25), (0, 0), (0, 2), (3.75, 0)]
+            for p in f["players"]] == [(0, 0), (0, 0), (0, 0), (14, 23.25), (0, 0), (0, 0), (0, 2), (3.75, 0), (0, 0)]
 
 
 def main():
@@ -209,7 +306,7 @@ def main():
         "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", "-property", "installationPath"], text=True).strip())
     with tempfile.TemporaryDirectory(prefix="chm-spectator-native-") as folder:
         work = Path(folder)
-        (work / "fixture.cpp").write_text(native_source(), encoding="utf-8")
+        (work / "fixture.cpp").write_text(native_source(args.sdk.resolve(), work), encoding="utf-8")
         cmd = ["cl", "/nologo", "/EHsc", "/std:c++17", "/utf-8", "/DCHM_DEV_PANEL", "/I" + str(NATIVE),
                "/I" + str(lua / "include"), "fixture.cpp", "/link", str(lua / "lib/lua51_Win32.lib")]
         bat = work / "compile.cmd"
@@ -219,7 +316,7 @@ def main():
         env = dict(os.environ, PATH=str(game) + os.pathsep + os.environ["PATH"])
         subprocess.run([work / "fixture.exe"], cwd=work, env=env, check=True)
         check_log(work / "Logs/CHMSpectator.jsonl")
-    print("Native spectator production, spending, damage, JSONL and observer access checks passed.")
+    print("Native spectator production, upgrades, combat, forced disbands, JSONL and observer access checks passed.")
 
 
 if __name__ == "__main__":

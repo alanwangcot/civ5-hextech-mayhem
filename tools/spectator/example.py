@@ -81,14 +81,14 @@ def example(db: Path) -> dict:
                 modifier = 0.5 + hp/200
                 units.append(dict(id=1000+uid, type=unit_type, hp=hp, maxHp=100, value=value,
                                   strength=round(combat*modifier, 1), ranged=round(ranged*modifier, 1)))
-            gold = (102, 247, 49, 360, 273, 924, 146, 594)[i]
-            gpt = (18, 26, -3, 36, 46, 63, -6, 21)[i]
+            gold = (102, 247, 49, 360, 273, 924, 130, 594)[i]
+            gpt = (18, 26, -3, 36, 46, 63, -11, 21)[i]
             fpt = (42, 26, 8, 19, 22, 17, 6, 34)[i]
             pantheon = ids["BELIEF_"+belief]
             players.append(dict(id=i, name=name, civ=ids["CIVILIZATION_"+civ], alive=True,
                                 techs=[k for k, _ in techs[:level]], science=(205, 144, 116, 312, 238, 149, 91, 197)[i]+step*(i%4+2),
                                 research=research, researchCost=cost, researchProgress=round(cost*((step+i)%5+1)/6),
-                                cities=cities, gold=gold+step*gpt, gpt=gpt, faith=70+i*22+step*fpt, fpt=fpt,
+                                cities=cities, gold=max(0, gold+step*gpt), gpt=gpt, faith=70+i*22+step*fpt, fpt=fpt,
                                 pantheon=pantheon, religion=ids["RELIGION_"+religion] if religion else -1,
                                 religionName="", prophets=2 if religion else 0,
                                 beliefs=[pantheon] + [ids["BELIEF_"+b] for b in beliefs[religion]] if religion else [],
@@ -99,13 +99,19 @@ def example(db: Path) -> dict:
                 events.append(dict(event=currency, turn=turn, player=i, city=8192+step%len(cities),
                                    amount={1:160,6:320,10:200,13:460}[step], kind=key.split("_")[0].lower(),
                                    item=ids[key], label=""))
+            if step in (2 + i % 3, 8 + i % 4, 14) and (step != 14 or i % 2):
+                upgrade = army[1 if step < 8 else 3]
+                events.append(dict(event="gold", turn=turn, player=i, amount=60+10*((i+step)%9),
+                                   kind="upgrade", item=upgrade, city=-1, label=""))
+            if step == 13 and i == 6:
+                events.append(dict(event="deficit", turn=turn, player=i,
+                                   unit=army[2], fullValue=stats[army[2]][2]))
             if step % (i%3+1) == 0:
                 damage = 18+(i*11+step*23)%50
-                enemy = (i+1+step%3)%8
+                enemy = i ^ (1, 1, 2, 3, 1)[step % 5]
                 target = ids["UNIT_"+_SEATS[enemy][3]]
-                value = stats[target][2]
+                killed = (i*3+step//(i%3+1))%4==0
                 events.append(dict(event="damage", turn=turn, player=i, target=enemy, unit=target,
-                                   damage=damage, value=round(value*damage/100,2),
-                                   kill=(i+step)%4==0, fullValue=value))
+                                   damage=damage, kill=killed, fullValue=stats[target][2] if killed else 0))
         frames.append(dict(turn=turn, startTurn=first_turn, initial=False, players=players))
     return dict(frames=frames, events=events, revision=1, updated=0, skipped=0, demo=True)

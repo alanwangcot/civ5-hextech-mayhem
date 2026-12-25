@@ -100,11 +100,16 @@
     <Box Size="950,2" Color="203,169,110,255"/>
     <Box Anchor="C,B" Size="950,2" Color="203,169,110,255"/>
     <Label ID="Heading" Offset="18,12" Font="TwCenMT22" Color0="251,219,158,255"/>
-    <Label ID="Turn" Anchor="R,T" Offset="432,16" Font="TwCenMT16" Color0="164,201,193,255"/>
-    <Button ID="Board" Anchor="L,T" Offset="531,9" Size="120,31" StateOffsetIncrement="0,0">
-      <Box Size="120,31" Color="32,65,70,255"/>
-      <ShowOnMouseOver><Box Anchor="C,B" Size="110,2" Color="241,199,128,255"/></ShowOnMouseOver>
+    <Label ID="Turn" Anchor="R,T" Offset="504,16" Font="TwCenMT16" Color0="164,201,193,255"/>
+    <Button ID="Board" Anchor="L,T" Offset="458,9" Size="98,31" StateOffsetIncrement="0,0">
+      <Box Size="98,31" Color="32,65,70,255"/>
+      <ShowOnMouseOver><Box Anchor="C,B" Size="88,2" Color="241,199,128,255"/></ShowOnMouseOver>
       <Label ID="BoardText" Anchor="C,C" Font="TwCenMT16" String=""/>
+    </Button>
+    <Button ID="Combat" Anchor="L,T" Offset="559,9" Size="92,31" StateOffsetIncrement="0,0">
+      <Box Size="92,31" Color="32,65,70,255"/>
+      <ShowOnMouseOver><Box Anchor="C,B" Size="82,2" Color="241,199,128,255"/></ShowOnMouseOver>
+      <Label ID="CombatText" Anchor="C,C" Font="TwCenMT16" String=""/>
     </Button>
     <Button ID="History" Anchor="L,T" Offset="654,9" Size="105,31" StateOffsetIncrement="0,0">
       <Box Size="105,31" Color="32,65,70,255"/>
@@ -131,6 +136,7 @@
     <Container ID="Standings" Offset="14,55" Size="922,464">
       <Label ID="PlayerHeading" Offset="8,9" Font="TwCenMT16" Color0="164,201,193,255"/>
       <Stack ID="SortStack" Offset="204,0" StackGrowth="Right" Padding="0"/>
+      <Stack ID="CombatSort" Offset="204,0" StackGrowth="Right" Padding="0" Hidden="1"/>
       <ScrollPanel ID="RankScroll" Anchor="L,T" Offset="0,37" Size="922,427" Vertical="1">
         <ScrollBar Style="VertSlider" Anchor="R,C" Length="391"/>
         <UpButton Style="ScrollBarUp" Anchor="R,T"/>

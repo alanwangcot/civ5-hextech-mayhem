@@ -16,5 +16,7 @@ namespace ChmSpectator {
                const char* label = "", bool faith = false);
     void Purchase(int owner, int amount, int city, int unit, int building, int project, bool faith);
     void Damage(int source, const CvUnit& target, int amount);
+    void DirectLoss(int source, const CvUnit& target);
+    void DeficitLoss(const CvUnit& unit);
 }
 #endif

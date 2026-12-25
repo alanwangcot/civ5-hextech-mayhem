@@ -85,6 +85,11 @@ def exercise(page, folder, args):
     assert page.evaluate("Array.from(document.images).every(i=>i.naturalWidth>0)")
     page.set_viewport_size({"width": 390, "height": 844})
     assert page.evaluate("document.body.scrollWidth<=innerWidth")
+    page.locator("[data-tab=combat]").click()
+    assert page.locator("h1").inner_text() == "战斗总览"
+    assert page.locator("[data-combat-row]").count() == 8
+    assert page.evaluate("document.body.scrollWidth<=innerWidth")
+    page.locator("[data-tab=overview]").click()
     page.set_viewport_size({"width": 1440, "height": 900})
 
     # Exercise the standalone file picker with real browser File objects.
@@ -127,8 +132,66 @@ def exercise(page, folder, args):
     gold = dict(event="gold", turn=95, player=0, amount=130, kind="plot", item=4, city=8192)
     page.evaluate("s=>window.testData+=s", line(gold) * 2)
     wait_for("byPlayer.get(0).spent===260")
+
+    # Open turn. Two upgrades and a free promotion, a wound, a kill, and a
+    # direct removal on the other side without a final HP change.
+    unit = first["players"][0]["units"][0]["type"]
+    events = [dict(gold, kind="upgrade", amount=n, item=unit, city=-1) for n in (40, 75, 0)]
+    hit = dict(event="damage", turn=95, player=0, target=1, unit=unit,
+               damage=20, value=24, fullValue=120, kill=False)
+    events += [hit, dict(hit, damage=30, value=36, kill=True),
+               dict(hit, player=1, target=0, damage=0, value=0, fullValue=60, kill=True),
+               dict(hit, player=2, target=3, damage=100, value=100, fullValue=100, kill=True)]
+    page.evaluate("s=>window.testData+=s", "".join(map(line, events)))
+    # Legacy partial-hit "value" fields are ignored. Only one kill is worth production.
+    wait_for("byPlayer.get(0).spent===375 && byPlayer.get(0).destroyed===120")
+    assert page.evaluate("!('equivalent' in fields) && !('equivalent' in byPlayer.get(0))")
+    page.locator("[data-tab=combat]").click()
+    page.locator("[data-period='1']").click()
+    cells = page.locator("[data-combat-row='0'] td")
+    assert [cells.nth(i).inner_text().strip() for i in range(1, 7)] == [
+        "2.00×", "120", "60", "+60", "1 / 1", "50 / 0"]
+    assert "115" in cells.nth(7).inner_text() and "2 paid upgrades" in cells.nth(7).inner_text()
+    for i, ratio in enumerate(("0.50×", "∞", "0.00×", "—"), 1):
+        assert page.locator(f"[data-combat-row='{i}'] .ratio").inner_text() == ratio
+    page.locator("[data-battle-sort=ratio]").click()
+    assert page.locator("[data-combat-row]").first.get_attribute("data-combat-row") == "2"
+    # A forced disband changes only its owner's total, never a matchup.
+    deficit = dict(event="deficit", turn=95, player=0, unit=unit, fullValue=40)
+    page.evaluate("s=>window.testData+=s", line(deficit))
+    wait_for("byPlayer.get(0).losses===100")
+    assert cells.nth(1).inner_text() == "1.20×" and cells.nth(5).inner_text() == "1 / 2"
+    assert "40" in cells.nth(3).inner_text() and cells.nth(4).inner_text() == "+20"
+    assert page.evaluate("byPlayer.get(1).destroyed===60 && byPlayer.get(0).deficitLost===1")
+    page.locator("[data-combatant='0']").click()
+    assert page.locator("[data-rival='1'] td").nth(1).inner_text() == "2.00×"
+    assert page.locator(".battle-log>div").count() == 4
+    page.locator("[data-deficit]").click()
+    assert page.locator(".battle-log>div").count() == 1
+    assert "Treasury deficit" in page.locator(".battle-log").inner_text()
+    assert "-40" in page.locator(".battle-log").inner_text()
+    page.locator("[data-enemy='1']").click()
+    assert page.locator(".battle-log>div").count() == 3
+    page.locator("[data-battle-filter=kills]").click()
+    assert page.locator(".battle-log>div").count() == 2
+    page.locator("[data-battle-filter=upgrade]").click()
+    assert page.locator(".battle-log>div").count() == 2
+    page.locator("#language").click()
+    assert "升级记录" in page.locator("#matchups").inner_text()
+    assert "付费升级 2 次" in cells.nth(7).inner_text()
+    page.locator("#prev").click()
+    assert cells.nth(1).inner_text() == "—" and page.locator(".battle-log").count() == 0
+    page.locator("#latest").click()
+    page.locator("[data-tab=empire]").click()
+    assert "国库亏损" in page.locator("#panel-damage").text_content()
+    page.locator("[data-upgrade-open='0']").click()
+    assert page.locator(".battle-log>div").count() == 2
+    page.locator("#language").click()
     page.evaluate("s=>window.testData+=s", line(dict(third, initial=True)))
     wait_for("byPlayer.get(0).spent===0")
+    assert cells.nth(1).inner_text() == "—" and page.locator(".battle-log").count() == 0
+    assert page.evaluate("byPlayer.get(0).upgradeGold===0 && byPlayer.get(0).losses===0")
+    assert page.locator("[data-deficit]").is_disabled()
     assert page.evaluate("turns.length") == 3
     page.evaluate("s=>window.testData=s", line(first))
     wait_for("turns.length===1 && here.turn===92")
@@ -176,7 +239,7 @@ def main():
             exercise(browser.new_page(), Path(temp), args)
         finally:
             browser.close()
-    print("English and Simplified Chinese browser overview, details, trends, standalone watch, rewind and loopback tests passed.")
+    print("English and Simplified Chinese browser overview, details, combat, forced disbands, upgrades, trends, standalone watch, rewind and loopback tests passed.")
 
 
 if __name__ == "__main__":

@@ -94,7 +94,7 @@ class Icons:
         for key in _YIELDS:
             self._sources["yield", key] = f"yield{key}64.dds", 0, 0, 64
         self._sources["yield", "city"] = "cityicon100.dds", 0, 0, 100
-        for key in ("notredame", "hagiasophia"):
+        for key in ("notredame", "hagiasophia", "terracottaarmy"):
             self._sources["backdrop", key] = f"wonderconcept{key}.dds", 0, 0, None
 
     @lru_cache(maxsize=16)

@@ -1,6 +1,7 @@
 #include "CvGameCoreDLLPCH.h"
 #ifdef CHM_DEV_PANEL
 #include "ChmSpectator.h"
+#include "../units/CHMUnits.h"
 #include "CvCityCitizens.h"
 #include "CvGameCoreUtils.h"
 #include "CvInfos.h"
@@ -22,13 +23,29 @@ namespace {
         std::string kind, label;
     };
 
+    // Store each attack once. The target's losses are the same entry seen
+    // from the opposite direction, even when both units retaliate on one turn.
+    struct Hits {
+        int damage, kills, destroyed;
+        Hits() : damage(0), kills(0), destroyed(0) {}
+        void add(const Hits& other)
+        {
+            damage += other.damage;
+            kills += other.kills;
+            destroyed += other.destroyed;
+        }
+    };
+
     // Local reporting only. None of this is synchronized or serialized.
     struct Totals {
-        double military, other, turnMilitary, turnOther, equivalent, destroyed;
-        int gold, faith, damage, kills;
+        double military, other, turnMilitary, turnOther;
+        int gold, faith, upgrades, upgradeGold;
+        int deficitLost, deficitLosses;
+        Hits against[MAX_MAJOR_CIVS];
         std::vector<Expense> purchases;
-        Totals() : military(0), other(0), turnMilitary(0), turnOther(0), equivalent(0), destroyed(0),
-                   gold(0), faith(0), damage(0), kills(0) {}
+        Totals() : military(0), other(0), turnMilitary(0), turnOther(0),
+                   gold(0), faith(0), upgrades(0), upgradeGold(0),
+                   deficitLost(0), deficitLosses(0) {}
     };
     Totals totals[MAX_MAJOR_CIVS];
     int startTurn = -1;
@@ -150,6 +167,42 @@ namespace {
             publish(json.str());
         }
     };
+
+    void writeCombat(Report& out, const Hits& dealt, const Hits& taken)
+    {
+        out.number("damage", dealt.damage);
+        out.number("received", taken.damage);
+        out.number("destroyed", dealt.destroyed);
+        out.number("losses", taken.destroyed);
+        out.number("kills", dealt.kills);
+        out.number("lost", taken.kills);
+    }
+
+    void opponents(Report& out, int player)
+    {
+        Hits dealt, taken;
+        out.list("opponents");
+        for (int i = 0; i < MAX_MAJOR_CIVS; ++i)
+        {
+            const Hits& attack = totals[player].against[i];
+            const Hits& defense = totals[i].against[player];
+            if (!attack.damage && !attack.kills && !defense.damage && !defense.kills) continue;
+            dealt.add(attack);
+            taken.add(defense);
+            out.begin();
+            out.number("id", i);
+            writeCombat(out, attack, defense);
+            out.end();
+        }
+        out.end();
+        // Forced disbands add to the owner's losses without crediting an opponent.
+        const Totals& t = totals[player];
+        out.number("deficitLost", t.deficitLost);
+        out.number("deficitLosses", t.deficitLosses);
+        taken.kills += t.deficitLost;
+        taken.destroyed += t.deficitLosses;
+        writeCombat(out, dealt, taken);
+    }
 
     int valueOf(const CvUnit& unit)
     {
@@ -311,10 +364,9 @@ namespace {
         {
             out.number("goldSpent", t.gold);
             out.number("faithSpent", t.faith);
-            out.number("damage", t.damage);
-            out.number("equivalent", t.equivalent);
-            out.number("destroyed", t.destroyed);
-            out.number("kills", t.kills);
+            out.number("upgradeGold", t.upgradeGold);
+            out.number("upgrades", t.upgrades);
+            opponents(out, player.GetID());
             out.list("purchases");
             for (size_t n = 0; n < t.purchases.size(); ++n)
             {
@@ -417,7 +469,15 @@ void Spend(int owner, int amount, const char* kind, int item, int city, const ch
     Expense expense = { GC.getGame().getGameTurn(), amount, item, city, faith, kind, label };
     t.purchases.push_back(expense);
     if (faith) t.faith += amount;
-    else t.gold += amount;
+    else
+    {
+        t.gold += amount;
+        if (expense.kind == "upgrade")
+        {
+            ++t.upgrades;
+            t.upgradeGold += amount;
+        }
+    }
     Report out;
     out.begin();
     out.number("player", owner);
@@ -432,17 +492,15 @@ void Purchase(int owner, int amount, int city, int unit, int building, int proje
           unit != NO_UNIT ? unit : (building != NO_BUILDING ? building : project), city, "", faith);
 }
 
-void Damage(int source, const CvUnit& target, int amount)
+static void recordHit(int source, const CvUnit& target, int amount, bool killed)
 {
     const PlayerTypes victim = target.getOwner();
-    if (amount <= 0 || !major(source) || !major(victim) || source == victim || startTurn < 0 || !ready()) return;
+    if (!major(source) || !major(victim) || source == victim || startTurn < 0 || !ready()) return;
     if (!GET_TEAM(target.getTeam()).isAtWar(GET_PLAYER(static_cast<PlayerTypes>(source)).getTeam())) return;
-    const int cost = valueOf(target);
-    double value = double(cost) * amount / target.GetMaxHitPoints();
-    Totals& t = totals[source];
+    const int cost = killed ? valueOf(target) : 0;
+    Hits& t = totals[source].against[victim];
     t.damage += amount;
-    t.equivalent += value;
-    if (target.IsDead())
+    if (killed)
     {
         t.destroyed += cost;
         ++t.kills;
@@ -455,8 +513,43 @@ void Damage(int source, const CvUnit& target, int amount)
     out.number("target", victim);
     out.number("unit", target.getUnitType());
     out.number("damage", amount);
-    out.number("value", value);
-    out.flag("kill", target.IsDead());
+    out.flag("kill", killed);
+    out.number("fullValue", cost);
+    out.end();
+    out.write();
+}
+
+void Damage(int source, const CvUnit& target, int amount)
+{
+    if (amount <= 0) return;
+    recordHit(source, target, amount, target.IsDead() && !ChmUnits::IsBeingCaptured(target));
+}
+
+void DirectLoss(int source, const CvUnit& target)
+{
+    // Some units are removed directly, e.g. a garrison when the city falls,
+    // aircraft on a carrier, or missiles in a captured city. No HP was dealt.
+    // Ignore the kill following setDamage and any delayed cleanup or capture.
+    if (!major(source) || target.IsDead() || target.isDelayedDeath() || ChmUnits::IsBeingCaptured(target)) return;
+    if (!target.IsCombatUnit() && !target.IsCanAttackRanged() && target.GetNukeDamageLevel() < 0) return;
+    recordHit(source, target, 0, true);
+}
+
+void DeficitLoss(const CvUnit& unit)
+{
+    const PlayerTypes owner = unit.getOwner();
+    if (!major(owner) || startTurn < 0 || !ready()) return;
+    if (!unit.isDelayedDeath() || unit.IsDead() || ChmUnits::IsBeingCaptured(unit)) return;
+    const int cost = valueOf(unit);
+    Totals& t = totals[owner];
+    ++t.deficitLost;
+    t.deficitLosses += cost;
+    Report out;
+    out.begin();
+    out.text("event", "deficit");
+    out.number("turn", GC.getGame().getGameTurn());
+    out.number("player", owner);
+    out.number("unit", unit.getUnitType());
     out.number("fullValue", cost);
     out.end();
     out.write();

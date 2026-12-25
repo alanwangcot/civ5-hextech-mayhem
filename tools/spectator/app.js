@@ -39,23 +39,32 @@ const line = (a,b,color="var(--mint)")=>'<span class="track"><i style="backgroun
 const colors=["#65c9d7","#e5b662","#eb887c","#9d9cff","#84cd94","#ff9ac2","#c6cd7a","#9ac0ff","#f79962","#c496dc","#64d8ae","#c0b6a5"];
 const color = p=>colors[p.id] || "hsl("+p.id*137%360+" 66% 72%)";
 const slots = [["science","Science","science"],["count","Cities","city"],["gold","Treasury","gold"],["faith","Faith","faith"],["army","Military","strength"],["damage","Damage","damage"],["eta","Great people","greatperson"]];
-const fields = {science:"Science per turn",techCount:"Technologies",prod:"Production per turn",pop:"Population",count:"Cities",gold:"Gold reserves",gpt:"Net gold per turn",spent:"Gold spent",faith:"Faith reserves",fpt:"Faith per turn",army:"Army value",soldiers:"Military units",damage:"Damage dealt",received:"Damage received",equivalent:"Damage in production",destroyed:"Production destroyed",losses:"Production lost",share:"Military share (%)",gpp:"Great Person points per turn"};
-let data=demo, mode="demo", tab="overview", sort="science", ascending=false, seat=null, cursor=null;
+const fields = {science:"Science per turn",techCount:"Technologies",prod:"Production per turn",pop:"Population",count:"Cities",gold:"Gold reserves",gpt:"Net gold per turn",spent:"Gold spent",upgradeGold:"Upgrade cost",net:"Net production",faith:"Faith reserves",fpt:"Faith per turn",army:"Army value",soldiers:"Military units",damage:"Damage dealt",received:"Damage received",destroyed:"Production destroyed",losses:"Production lost",deficitLosses:"Production lost to deficits",share:"Military share (%)",gpp:"Great Person points per turn"};
+let data=demo, mode="demo", tab=location.hash==="#combat"?"combat":"overview", sort="science", ascending=false, seat=null, cursor=null;
 let range=0, chart="science", muted=new Set(), journal="all";
 let turns=[],rows=[],here,historyRows=[],byPlayer,visibleEvents=[],handle=null,tag="",lastFile="",watching=false;
 const sourceName=()=>tr(({demo:"Example match",server:"Local log",file:"Watching file",upload:"Uploaded log"})[mode]);
-document.querySelector(".mast").style.setProperty("--painting",'url("'+url("backdrop","notredame")+'")');
+const mast=document.querySelector(".mast");
+mast.style.setProperty("--painting",'url("'+url("backdrop","notredame")+'")');
+mast.style.setProperty("--battle-art",'url("'+url("backdrop","terracottaarmy")+'")');
 function metrics(p,events) {
   const cities=p.cities||[], units=p.units||[], techs=p.techs||[], people=p.greatPeople||[];
   const gp=people.filter(g=>g.turns!=null&&g.turns>=0).sort((a,b)=>a.turns-b.turns||b.rate-a.rate)[0];
-  return {...p,civName:nameOf("civ",p.civ),cities,units,techs,people,gp,eta:gp?.turns??null,techCount:techs.length,pop:sum(cities,"population"),
+  return {...p,net:events.destroyed-events.losses,civName:nameOf("civ",p.civ),cities,units,techs,people,gp,eta:gp?.turns??null,techCount:techs.length,pop:sum(cities,"population"),
     count:cities.length,prod:sum(cities,"production"),army:sum(units,"value"),soldiers:units.length,gpp:sum(people,"rate"),...events};
 }
-function tally() {return {damage:0,received:0,spent:0,faithSpent:0,destroyed:0,losses:0,equivalent:0,kills:0,lost:0}}
+function tally() {return {damage:0,received:0,spent:0,upgradeGold:0,upgrades:0,faithSpent:0,destroyed:0,losses:0,deficitLosses:0,deficitLost:0,kills:0,lost:0}}
 function credit(t,e,against=false) {
   if(against){t.received+=e.damage;if(e.kill){t.lost++;t.losses+=e.fullValue}}
-  else if(e.event==="damage"){t.damage+=e.damage;t.equivalent+=e.value;if(e.kill){t.kills++;t.destroyed+=e.fullValue}}
-  else if(e.event==="gold") t.spent+=e.amount;
+  else if(e.event==="damage"){t.damage+=e.damage;if(e.kill){t.kills++;t.destroyed+=e.fullValue}}
+  else if(e.event==="deficit"){
+    t.deficitLost++;t.deficitLosses+=e.fullValue;
+    t.lost++;t.losses+=e.fullValue;
+  }
+  else if(e.event==="gold"){
+    t.spent+=e.amount;
+    if(isUpgrade(e)){t.upgradeGold+=e.amount;t.upgrades++}
+  }
   else if(e.event==="faith") t.faithSpent+=e.amount;
 }
 function indexMatch() {
@@ -84,9 +93,9 @@ function apply(payload,kind){
   if(!payload?.frames?.length) return;
   const change=mode!==kind || (data.frames.length && (payload.frames.at(-1).turn < data.frames[0].turn ||
       data.frames[0].players.some(p=>!payload.frames[0].players.some(q=>p.id===q.id&&p.civ===q.civ))));
-  const containers=()=>[...document.querySelectorAll("#main .scroll, #main .activity, .roster")];
+  const containers=()=>[...document.querySelectorAll("#main .scroll, #main .activity, .battle-log, .roster")];
   const scrolls=change?[]:containers().map(el=>[el.scrollLeft,el.scrollTop]);
-  if(change){cursor=null;seat=null;muted.clear()}
+  if(change){cursor=null;seat=null;opponent=null;battleFilter="all";muted.clear()}
   mode=kind;data=payload;indexMatch();draw();
   containers().forEach((el,i)=>{ if(scrolls[i]) el.scrollTo(...scrolls[i]) });
 }
@@ -116,13 +125,17 @@ function draw(){
   const nextEvent=cursor==null?visibleEvents.at(-1)?.turn:null;
   const liveActivity=nextEvent>here.turn?" · "+tr("T{0} activity",nextEvent):"";
   $("turn").title=tr(here.initial?"Opening state":"Last completed turn");
-  const caption=[tr("{0} civilizations",rows.length),tr("{0} cities",num(sum(rows,"count"))),tr("{0} citizens",num(sum(rows,"pop")))]
+  const period=tab==="combat"?battlePeriod():null;
+  mast.classList.toggle("combat",!!period);
+  const kills=period?sum(period.players,"kills"):0;
+  const caption=(period?[tr(kills===1?"{0} kill":"{0} kills",num(kills)),tr("{0} production destroyed",num(sum(period.players,"destroyed"))),tr("{0} gold for upgrades",num(sum(period.players,"upgradeGold")))]:
+    [tr("{0} civilizations",rows.length),tr("{0} cities",num(sum(rows,"count"))),tr("{0} citizens",num(sum(rows,"pop")))])
     .map(label=>'<span>'+label+'</span>').join("");
   $("identity").innerHTML=tab==="empire"?'<div class="profile">'+civIcon(p,65)+'<div><div class="kicker">'+playerName(p)+'</div><h1>'+civ(p)+'</h1></div></div>':
-   '<div class="kicker">'+tr("Civilization V")+' &nbsp; · &nbsp; '+tr("Hextech Mayhem")+'</div><h1>'+tr(tab==="overview"?"World standings":"Empire trends")+'</h1><div class="meta">'+caption+'</div>';
+   '<div class="kicker">'+tr("Civilization V")+' &nbsp; · &nbsp; '+tr("Hextech Mayhem")+'</div><h1>'+tr(period?"Combat overview":tab==="overview"?"World standings":"Empire trends")+'</h1><div class="meta">'+caption+'</div>';
   const opened=[...document.querySelectorAll("details[open]")].map(el=>el.id);
   const active=document.activeElement?.id;
-  $("main").innerHTML=tab==="overview"?overview():tab==="trends"?trends():empire(p);
+  $("main").innerHTML=period?combat(period):tab==="overview"?overview():tab==="trends"?trends():empire(p);
   for(const id of opened) if(id&&$(id))$(id).open=true;
   if(active&&$(active)&&active!=="slider") $(active).focus({preventScroll:true});
   $("foot").textContent=(mode==="demo"?tr("Example match · Fictional data"):sourceName()+" · "+new Date(data.updated*1000).toLocaleTimeString(language))+
@@ -185,15 +198,15 @@ function what(e){
  return (e.label?esc(tr(e.label))+" · ":"")+esc(nameOf(e.kind,e.item));
 }
 function activity(events,filter,limit=0){
- const selected=events.filter(e=>(!filter||filter(e))&&(!limit||journal==="all"||e.event===journal)).reverse();
+ const selected=events.filter(e=>(!filter||filter(e))&&(!limit||journal==="all"||e.event===journal||(journal==="damage" && e.event==="deficit"))).reverse();
  if(!selected.length)return '<div class="emptymsg">'+tr("No matching activity in the recorded turns.")+'</div>';
  return '<div class="activity">'+selected.slice(0,limit||undefined).map(e=>{
-   const p=byPlayer.get(e.player),enemy=byPlayer.get(e.target),fight=e.event==="damage";
-   const item=fight?tr(e.kill?"Destroyed {0}":"Hit {0}",(enemy?civ(enemy)+" · ":"")+esc(nameOf("unit",e.unit))):what(e);
+   const p=byPlayer.get(e.player),enemy=byPlayer.get(e.target),fight=isBattle(e);
+   const item=e.event==="deficit"?tr("Disbanded for deficit: {0}",esc(nameOf("unit",e.unit))):fight?tr(e.kill?"Destroyed {0}":"Hit {0}",(enemy?civ(enemy)+" · ":"")+esc(nameOf("unit",e.unit))):what(e);
    const place=!fight&&p?p.cities.find(c=>c.id===e.city):null;
    return '<div><span class="turntag">'+shortTurn(e.turn)+'</span>'+(p?civIcon(p,25):"")+'<b>'+(p?civ(p):"")+'</b><span class="eventname">'+
    (fight?img("unit",e.unit,24):(["unit","building","project","upgrade"].includes(e.kind)?img(e.kind==="upgrade"?"unit":e.kind,e.item,24):""))+item+(place?" · "+cityName(place):"")+
-   '</span><strong class="'+(fight?"red":e.event)+'">'+num(fight?e.damage:e.amount)+" "+(fight?damageUnit():ico(e.event,16))+'</strong></div>';
+   '</span><strong class="'+(fight?"red":e.event)+'">'+num(e.event==="deficit"?-e.fullValue:fight?(e.damage||e.fullValue):e.amount)+" "+(fight?(e.damage?damageUnit():ico("production",16)):ico(e.event,16))+'</strong></div>';
  }).join("")+'</div>';
 }
 
@@ -224,12 +237,10 @@ function empire(p){
     list.map(u=>'<div class="unitrow"><span>#'+num(u.id)+'</span><span>'+num(u.hp)+' / '+num(u.maxHp)+' '+tr("HP")+line(u.hp,u.maxHp,"var(--green)")+'</span><span>'+ico("strength",14)+num(u.strength)+' '+ico("ranged",14)+num(u.ranged)+'</span><b>'+num(u.value)+' '+ico("production",14)+'</b></div>').join("")+'</details>';
  }).join("");
  const mine=e=>e.player===p.id;
- const events=eventsNow(),wars=events.filter(e=>e.event==="damage"&&(mine(e)||e.target===p.id));
- const opponents=rows.filter(x=>x.id!==p.id).map(q=>{
-  const dealt=tally();
-  wars.forEach(e=>{if(mine(e)&&e.target===q.id)credit(dealt,e);else if(e.player===q.id)credit(dealt,e,true)});
-  return dealt.damage||dealt.received?'<tr><td><div class="inline">'+civIcon(q,22)+civ(q)+'</div></td><td>'+num(dealt.damage)+'</td><td>'+num(dealt.received)+'</td><td>'+num(dealt.equivalent)+'</td><td>'+num(dealt.destroyed)+'</td><td>'+num(dealt.losses)+'</td></tr>':"";
- }).join("");
+ const events=eventsNow(),wars=events.filter(e=>isBattle(e)&&(mine(e)||e.target===p.id));
+ const opponents=versus(p.id,wars).map(q=>
+   '<tr><td><div class="inline">'+civIcon(q,22)+civ(q)+'</div></td><td>'+num(q.damage)+'</td><td>'+num(q.received)+'</td><td>'+num(q.destroyed)+'</td><td>'+num(q.losses)+'</td><td>'+ratioText(q)+'</td></tr>'
+ ).join("");
  const research=r?'<div class="inline current">'+img("tech",p.research,46)+'<span class="grow"><small>'+tr("Researching")+'</small><b>'+esc(nameOf("tech",p.research))+'</b>'+line(p.researchProgress,p.researchCost,"var(--blue)")+'</span><small>'+num(p.researchProgress)+' / '+num(p.researchCost)+'</small></div>':'<p class="emptymsg">'+tr("No research selected")+'</p>';
  const list=Object.groupBy?Object.groupBy(p.techs,id=>names.eras[id]||tr("Technologies")):p.techs.reduce((m,id)=>{(m[names.eras[id]||tr("Technologies")]??=[]).push(id);return m},{});
  return '<div class="roster">'+nav+'</div><div class="empgrid"><div class="stack">'+
@@ -239,11 +250,13 @@ function empire(p){
  '<div class="allocation"><span>'+tr("Military units")+' &nbsp; <b>'+num(m)+'</b></span><b>'+pct(m,m+o)+'</b><span>'+tr("Other")+' &nbsp; <b>'+num(o)+'</b></span></div>'+splitBar(m,o)+
  '<small>'+tr("Applied production")+' · '+tr(range===1?"Selected turn":range===10?"Last 10 turns":"Recorded game")+'</small>')+
  card("damage","damage","Warfare",tr("{0} HP dealt",num(p.damage)),
- '<div class="stats">'+stat("HP received",num(p.received))+stat("Kills / lost",p.kills+" / "+p.lost)+stat("Damage equiv.",num(p.equivalent))+stat("Destroyed",num(p.destroyed))+stat("Trade ratio",p.losses?num(p.destroyed/p.losses)+"×":"—")+'</div>'+
- (opponents?'<div class="scroll"><table class="compact"><thead><tr><th>'+tr("Opponent")+'</th><th>'+tr("Dealt")+'</th><th>'+tr("Taken")+'</th><th title="'+tr("Damage converted to production")+'">'+tr("Equiv.")+'</th><th>'+tr("Destroyed")+'</th><th>'+tr("Lost")+'</th></tr></thead><tbody>'+opponents+'</tbody></table></div>':'<div class="emptymsg">'+tr("No combat against major civilizations recorded.")+'</div>')+
+ '<div class="stats">'+stat("HP received",num(p.received))+stat("Kills / lost",p.kills+" / "+p.lost)+stat("Destroyed",num(p.destroyed))+stat("Lost",num(p.losses))+stat("Loss ratio",ratioText(p))+stat("Lost to deficits",num(p.deficitLosses))+'</div>'+
+ (opponents?'<div class="scroll"><table class="compact"><thead><tr><th>'+tr("Opponent")+'</th><th>'+tr("Dealt")+'</th><th>'+tr("Taken")+'</th><th>'+tr("Destroyed")+'</th><th>'+tr("Lost")+'</th><th>'+tr("Loss ratio")+'</th></tr></thead><tbody>'+opponents+'</tbody></table></div>':'<div class="emptymsg">'+tr("No combat against major civilizations recorded.")+'</div>')+
+ '<button class="text-link combat-open" data-combat-open="'+p.id+'">'+tr("View combat")+svg("next")+'</button>'+
  '<details id="battle-log"><summary>'+tr("Combat history")+'</summary>'+activity(wars)+'</details>')+
  card("gold","gold","Treasury",num(p.gold)+' &nbsp; <span class="'+tone(p.gpt)+'">'+signed(p.gpt)+' '+tr("/t")+'</span>',
- '<div class="subhead">'+tr("Gold spent")+' <b>'+num(p.spent)+' '+ico("gold",16)+'</b></div>'+activity(events,e=>mine(e)&&e.event==="gold"))+
+ '<div class="subhead">'+tr("Gold spent")+' <b>'+num(p.spent)+' '+ico("gold",16)+'</b></div>'+
+ '<div class="subhead">'+tr("Of which, upgrades")+'<button class="text-link" data-upgrade-open="'+p.id+'">'+goldSummary(p)+'</button></div>'+activity(events,e=>mine(e)&&e.event==="gold"))+
  card("faith","faith","Religion",num(p.faith)+" "+tr("faith")+" · "+signed(p.fpt)+" "+tr("/t"),
  '<div class="inline current">'+img("religion",p.religion>0?p.religion:0,32)+'<div><b>'+esc(p.religionName|| (p.religion>0?nameOf("religion",p.religion):tr("No founded religion")))+'</b><small>'+tr("Pantheon")+' · '+esc(nameOf("pantheon",p.pantheon))+' &nbsp; · &nbsp; '+tr(p.prophets===1?"{0} prophet generated":"{0} prophets generated",num(p.prophets))+'</small></div></div>'+
  '<div class="beliefs">'+(p.beliefs||[]).filter(id=>id!==p.pantheon).map(id=>'<span>'+esc(nameOf("pantheon",id))+'</span>').join("")+'</div><div class="subhead">'+tr("Faith spent")+' <b>'+num(p.faithSpent)+' '+ico("faith",16)+'</b></div>'+activity(events,e=>mine(e)&&e.event==="faith"))+
@@ -309,7 +322,9 @@ function about(){
    mode==="demo"&&local&&watching?tr("Waiting for the first local turn."):""].filter(Boolean).join(" ");
   $("resume").hidden=!local||mode==="server";$("help").showModal();
 }
+window.addEventListener("hashchange",()=>{if(location.hash==="#combat")switchView("combat")});
 document.addEventListener("click",e=>{
+ if(tab==="combat" && handleCombatClick(e.target))return;
  const b=e.target.closest("button");if(!b||b.disabled)return;
  const d=b.dataset;
  if(b.id==="language"){
@@ -322,7 +337,13 @@ document.addEventListener("click",e=>{
    apply(data,mode);
  }
  else if(d.tab)switchView(d.tab);
- else if(d.player!=null){seat=Number(d.player);switchView("empire",d.section)}
+ else if(d.combatOpen!=null || d.upgradeOpen!=null || d.section==="damage"){
+   seat=Number(d.combatOpen??d.upgradeOpen??d.player);opponent=null;battleRange=0;
+   battleFilter=d.upgradeOpen!=null?"upgrade":"all";
+   switchView("combat");
+   if(d.upgradeOpen!=null)$("matchups").scrollIntoView({block:"nearest"});
+ }
+ else if(d.player!=null){seat=Number(d.player);opponent=null;switchView("empire",d.section)}
  else if(d.sort){ascending=sort===d.sort?!ascending:["civName","eta"].includes(d.sort);sort=d.sort;draw()}
  else if(d.range!=null){range=Number(d.range);draw()}
  else if(d.toggle!=null){const id=Number(d.toggle);if(muted.has(id))muted.delete(id);else if(muted.size<rows.length-1)muted.add(id);draw()}
@@ -354,7 +375,7 @@ function readRows(text,state){
   let r;
   try{r=JSON.parse(line)}catch{skipped++;continue}
   if(!r||!Number.isInteger(r.turn)||r.turn<0){skipped++;continue}
-  if(["damage","faith","gold"].includes(r.event)&&Number.isInteger(r.player)){events.push(r);continue}
+  if(["damage","deficit","faith","gold"].includes(r.event)&&Number.isInteger(r.player)){events.push(r);continue}
   if(!Array.isArray(r.players)||!r.players.length||!r.players.every(p=>p&&Number.isInteger(p.id)&&Number.isInteger(p.civ))){skipped++;continue}
   if(last&&(r.initial||r.turn<last.turn)){
    const ids=x=>x.players.map(p=>p.id+"-"+p.civ).sort().join();

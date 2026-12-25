@@ -52,7 +52,7 @@ def render(game, db, cache, embed):
     bundle = {}
     if embed:
         atlas = Icons(game, db, cache)
-        keys = {**data["en"], "backdrop": ["notredame"], "yield": (
+        keys = {**data["en"], "backdrop": ["notredame", "terracottaarmy"], "yield": (
             "science gold faith food production culture city strength ranged damage population greatperson happiness"
         ).split()}
         for kind, ids in keys.items():
@@ -63,8 +63,8 @@ def render(game, db, cache, embed):
                 if png:
                     bundle[kind+"/"+key] = "data:image/png;base64," + b64encode(png).decode("ascii")
     doc = (HERE / "index.html").read_text(encoding="utf8")
-    js = "\n".join((HERE / file).read_text(encoding="utf8") for file in ("language.js", "app.js"))
-    css = (HERE / "style.css").read_text(encoding="utf8")
+    js = "\n".join((HERE / file).read_text(encoding="utf8") for file in ("language.js", "battle.js", "app.js"))
+    css = "\n".join((HERE / file).read_text(encoding="utf8") for file in ("style.css", "battle.css"))
     data = json.dumps({"catalogs": data, "demo": demo, "art": bundle},
                       ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     return doc.replace("/*STYLE*/", css).replace("/*DATA*/", data).replace("/*APP*/", js).encode("utf8")
