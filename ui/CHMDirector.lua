@@ -84,7 +84,7 @@ local function hotspots(fronts,offer)
     local wrapX,wrapY=Map.IsWrapX(),Map.IsWrapY()
     for _,cells in ipairs(fronts) do
         for _,center in pairs(cells) do
-            local own,enemy,distance,nearest=0,0,0,math.huge
+            local own,enemy,distance,inRange=0,0,0,false
             for row=center.y-radius,center.y+radius do
                 local y=wrapY and row%h or row
                 if y>=0 and y<h then
@@ -97,7 +97,9 @@ local function hotspots(fronts,offer)
                                 if center.team==cell.team then own=own+cell.count
                                 elseif cell.count>0 then
                                     enemy=enemy+cell.count
-                                    nearest=math.min(nearest,d)
+                                    if d<=(GameDefines.CITY_ATTACK_RANGE or 2) or d<=(cell.range or 0) then
+                                        inRange=true
+                                    end
                                 end
                                 distance=distance+d*cell.count
                             end
@@ -111,11 +113,10 @@ local function hotspots(fronts,offer)
                 local score=n+math.min(own,enemy)/n-distance/(10*n)
                 if center.siege then
                     offer(center.plot,"siege",center.owner,2,center.siege+score/100)
-                elseif center.count>0 then
+                elseif center.count>0 or inRange then
+                    -- An undefended city in either side's firing range is
+                    -- already a battle, even at full health.
                     offer(center.plot,"battle",center.owner,1,score)
-                elseif nearest<=(GameDefines.CITY_ATTACK_RANGE or 2) then
-                    -- A city can fire before its walls take damage.
-                    offer(center.plot,"battle",center.owner,0,score)
                 end
             end
         end
@@ -176,6 +177,7 @@ local function units(self,player,enemies,history,offer,early)
                     if plot:IsVisible(front.team,false) and not unit:IsInvisible(front.team,false,1) then
                         local cell=contact(front,plot,owner,team)
                         cell.count=cell.count+1
+                        if unit:IsCanAttackRanged() then cell.range=math.max(cell.range or 0,unit:Range()) end
                     end
                 end
             end
@@ -422,7 +424,7 @@ function CHMDirector:update(delta,turnAge)
         cities(self,p,cityHistory,offer)
         local enemies=sides[p:GetTeam()]
         units(self,p,enemies,unitHistory,offer,early)
-        if opening and #enemies>0 then besieged(p,enemies) end
+        if #enemies>0 then besieged(p,enemies) end
     end
     self.cities,self.units,self.turn=cityHistory,unitHistory,turn
     local protected,stillAtFront=false,false
@@ -442,8 +444,6 @@ function CHMDirector:update(delta,turnAge)
         offer(plot,reason,owner,tier,score)
     end)
     if protected then
-        -- Even an ungarrisoned city's ranged contact is a real front.
-        best.tier=math.max(best.tier,1)
         -- Refresh the label even when the camera was already on this city.
         if not self.holding then last=nil end
         self.holding,self.highlightUntil=true,0

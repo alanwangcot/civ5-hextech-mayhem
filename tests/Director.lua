@@ -69,7 +69,8 @@ local function unit(p,kind,x,y,visible)
     function u:IsDead() return self.dead end
     function u:IsDelayedDeath() return self.dying end
     function u:IsCombatUnit() return kind>1 and kind<5 end
-    function u:IsCanAttackRanged() return false end
+    function u:IsCanAttackRanged() return self.range~=nil end
+    function u:Range() return assert(self.range) end
     function u:IsInvisible(team,debug,cargo)
         assert(self.tile.visible[team] and debug==false and cargo==1)
         return self.hidden
@@ -474,9 +475,11 @@ do
     -- cannot inherit a previous opening hold, even on very short turns.
     home.damage=0
     attacker.tile=plot(6,4);attacker.tile.visible[7]=true
+    attacker.dead=true
     shot:reset(true)
     t,kind=shot:update(0,20)
     assert(t==home.tile and kind=="city")
+    attacker.dead=false
     turn=turn+1
     t,kind=shot:update(.25,0)
     assert(t==home.tile and kind=="battle")
@@ -493,6 +496,45 @@ do
     shot:reset(false,true)
     assert(not shot.holding and #shot.discoveries==0 and shot.front.x==home.tile:GetX())
     Map.GetNumPlots=function() return 0 end
+end
+
+-- A siege outlasts the opening and the four-second damage event. Even
+-- fast-moving settlers cannot take over between volleys or on a heal.
+do
+    a.cities,b.cities,a.units,b.units={},{},{},{}
+    local town=city(a,12,3,60)
+    town.tile.visible[5]=true
+    local invader=unit(b,3,15,3,7)
+    local moving=unit(a,1,48,7)
+    local shot=CHMDirector.new()
+    local target,reason=shot:update(0,14)
+    assert(target==town.tile and reason=="siege")
+    for age=15,29 do
+        moving.tile=plot(48+age,7)
+        if age==16 then town.damage=90 end
+        assert(not shot:update(1,age))
+    end
+    -- A long-range attacker can still reach a fully healed town.
+    town.damage=0
+    invader.range=3
+    shot:reset()
+    target,reason=shot:update(0,30)
+    assert(target==town.tile and reason=="battle")
+    invader.range=nil
+    assert(shot:update(9,39)==moving.tile)
+    invader.tile=plot(14,3);invader.tile.visible[7]=true
+    target,reason=shot:update(3,42)
+    assert(target==town.tile and reason=="battle")
+    for age=43,53 do
+        moving.tile=plot(age,7)
+        assert(not shot:update(1,age))
+    end
+    invader.hidden=true
+    assert(shot:update(1,54)==moving.tile)
+    invader.hidden=false
+    town.tile.visible[5]=false
+    shot:reset()
+    assert(shot:update(0,55)==moving.tile)
 end
 
 -- No pairwise sweep over distant stacks.
