@@ -12,7 +12,7 @@
 
 ## 本地观战
 
-退出游戏后，在开发版启动器 0.4.23 的「管理与支持」中打开「观战 DLC」。选择安装、更新或移除，只改动 `Assets\DLC\GameObserver`。原有观战目录备份到游戏目录下的 `.chm-launcher`。普通海克斯更新不会安装或更新观战。已安装纯界面版时，先把 `CHMObserver` 移出 DLC，避免加载两份界面。
+退出游戏后，在开发版启动器 0.4.23 或更新版本的「管理与支持」中打开「观战 DLC」。选择安装、更新或移除，只改动 `Assets\DLC\GameObserver`。原有观战目录备份到游戏目录下的 `.chm-launcher`。普通海克斯更新不会安装或更新观战。已安装纯界面版时，先把 `CHMObserver` 移出 DLC，避免加载两份界面。
 
 海克斯对局保留 `HextechMayhem` 和 `GameObserver` 两个并列目录。观战原版 BNW 时把 `HextechMayhem` 移出 DLC，保留 `GameObserver`。EUI 可以独立保留。
 
