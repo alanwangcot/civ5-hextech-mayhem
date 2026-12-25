@@ -233,6 +233,36 @@ assert(not d:update(2))
 p,r=d:update(7)
 assert(p==planted.tile and r=="city")
 
+-- At turn 50 both recon units and exploration ships fall behind any city,
+-- even when moving. Manual Space and actual combat retain those units.
+do
+    local shot=CHMDirector.new()
+    local ship=b.units[1]
+    turn=49
+    assert(shot:update(0)==ship.tile)
+    turn=50
+    ship.tile=plot(47,1)
+    p,r=shot:update(9)
+    assert(r=="city")
+    ship.tile=plot(48,1)
+    local recon=unit(a,2,61,2)
+    p,r=shot:update(9)
+    assert(r=="city")
+    recon.tile=plot(62,2)
+    p,r=shot:update(9)
+    assert(r=="city")
+    for i=1,5 do
+        p,r=shot:hotspot(false)
+        if r=="scout" then break end
+    end
+    assert(r=="scout")
+    recon.tile.visible[5]=true
+    ship.tile=plot(63,2);ship.tile.visible[7]=true
+    p,r=shot:update(3)
+    assert(r=="battle")
+    a.units,b.units={},{}
+end
+
 -- A new world wonder interrupts a battle, even during its normal hold.
 -- Keep each shot for 3 seconds and resume the live front, not an old plot.
 do

@@ -311,8 +311,12 @@ function CHMDirector:update(delta)
         return wonder,"wonder",owner,building
     end
     local best,last=nil,self.last
+    local early=Game.GetElapsedGameTurns()<50
     local function offer(plot,reason,owner,tier,score,key,moving)
         local index=plot:GetPlotIndex()
+        -- After the opening, ordinary exploration is a last resort. A
+        -- moving scout can still appear as part of an actual battle.
+        if not early and reason=="scout" then tier=-1 end
         if tier==0 and not moving then
             if last and index==last.index then score=score-120
             elseif self.shown[key] then score=score-55 end
@@ -323,7 +327,6 @@ function CHMDirector:update(delta)
         end
     end
     local cityHistory,unitHistory={},{}
-    local early=Game.GetElapsedGameTurns()<50
     for _,p in ipairs(roster) do
         cities(self,p,cityHistory,offer)
         units(self,p,sides[p:GetTeam()],unitHistory,offer,early)
