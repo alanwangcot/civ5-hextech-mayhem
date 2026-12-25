@@ -75,11 +75,13 @@ end
 
 Players,Teams={},{}
 local d=CHMDirector.new()
-assert(d:update(0)==nil)
+assert(d:update(0)==nil and not d:hotspot(false))
 local a,b=player(0,7),player(1,5)
 local settler,scout=unit(a,1,2,4),unit(b,2,17,4)
 local p,r,id=d:update(1)
 assert(p==settler.tile and r=="settler" and id==0)
+-- Without a war, plain Space also advances, including from the auto shot.
+assert(d:hotspot(false)==scout.tile and d:hotspot(true)==settler.tile)
 local prior=scans
 for i=1,3 do assert(not d:update(.25)) end
 assert(prior==scans)
@@ -128,7 +130,10 @@ unit(b,3,40,7,7)
 unit(b,3,41,7,7)
 p,r=d:update(0)
 assert(r=="city")
-assert(not d:hotspot(false)) -- visible armies at peace
+-- At peace the two cities rotate. Military stacks are not front lines.
+p,r=d:hotspot(false)
+assert(r=="city" and p==inland.tile)
+assert(d:hotspot(false)==capital.tile and d:hotspot(true)==inland.tile)
 Teams[7][5],Teams[5][7]=true,true
 -- Manual mode samples on demand, without changing the current auto shot.
 local jump=CHMDirector.new()
@@ -182,13 +187,23 @@ assert(d:hotspot(false)==target.tile) -- a city can be undefended
 b.units[1].hidden=true
 assert(d:hotspot(false)==elsewhere.tile)
 b.units[2].dying=true
-assert(not d:hotspot(true))
+p,r=d:hotspot(true)
+assert(r=="city" and d.front==nil)
+-- A full-health city can shoot even with no garrison, but only in range.
+target.damage=0
+b.units[1].hidden=false
+p,r=d:hotspot(false)
+assert(p==target.tile and r=="battle")
+target.tile.visible[5]=false
+p,r=d:hotspot(false)
+assert(r=="city")
 a.cities[#a.cities]=nil
 a.units[2],b.units[2]=nil,nil
 a.units[1].dying,b.units[1].hidden=false,false
 wrap=false
 turn=10
-assert(not d:hotspot(false))
+p,r=d:hotspot(false)
+assert(r=="city" and d.front==nil)
 p,r=d:update(1)
 assert(r=="city")
 a.units,b.units={},{}

@@ -33,7 +33,7 @@
 | Tab / B / T | 开关总览 / 战斗统计 / 历史图表 |
 | 退格 / Esc | 清屏或恢复 / 恢复清屏、关闭当前页面或退出转播 |
 
-清屏状态下仍然可以操控镜头。成功定位首都或战场会切回手动镜头。没有对应首都或交战热点时，镜头保持原状。
+清屏状态下仍然可以操控镜头。没有交战前线时，空格和 Shift + 空格会依次定位移民、斥候和城市。手动定位成功后会关闭自动导播，按 A 可重新开启。
 
 ## Standalone installation
 
@@ -41,7 +41,7 @@ With Civ V closed, install one folder under `Assets/DLC`. Move the old version o
 
 After hiding the broadcast, move the pointer to the top center of the map and click **Restore broadcast**. You can also press Backspace or Esc.
 
-While broadcasting, use **A** for auto camera, **C** for cities, **Space** for the main battle and **Shift + Space** for the next front. **Shift + 1–8** selects the current capital by roster order, west then east. Arrow keys return to manual control. Camera shortcuts work with the overlay hidden.
+While broadcasting, use **A** for auto camera, **C** for cities, **Space** for the main battle and **Shift + Space** for the next front. **Shift + 1–8** selects the current capital by roster order, west then east. With no active front, both Space shortcuts cycle through settlers, scouts and cities. Arrow keys and successful jumps return to manual control. Camera shortcuts work with the overlay hidden.
 
 Use the top number row **1–8** for science, cities, economy, faith, army, combat, great people and CHM augments. **Q / E** move between topics. Manual selection pauses rotation. **R** toggles the 10-second rotation. **Tab / B / T** toggle standings, combat details and history.
 

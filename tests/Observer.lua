@@ -625,18 +625,30 @@ do
     press(49,true)
     assert(looked==rightPlot)
     shift=false
+    -- Run the actual director while at peace through both input paths.
+    looked=nil
+    globalOnly(Keys.VK_SPACE)
+    assert(looked==plot and C.Shot.text:find(expect("City","城市")))
+    looked=nil
+    press(Keys.VK_SPACE,true)
+    assert(looked==plot)
+    ContextPtr.tick(3)
+    assert(C.Shot.text==expect("Manual","手動鏡頭"))
+    looked=rightPlot
     local calls={}
     local realHotspot=CHMDirector.hotspot
     CHMDirector.hotspot=function(_,cycle)
         calls[#calls+1]=cycle
         if #calls==1 then return nil end
-        return cycle and rightPlot or plot
+        return cycle and rightPlot or plot,"battle",0
     end
     press(Keys.A,true)
     press(Keys.VK_SPACE,true)
     assert(looked==rightPlot and C.CameraText.text==expect("Auto camera","自動鏡頭"))
+    assert(C.Shot.text==expect("No camera target","暫無鏡頭目標"))
     press(Keys.VK_SPACE,true)
     assert(#calls==2 and looked==plot and C.CameraText.text==expect("Manual camera","手動鏡頭"))
+    assert(C.Shot.text:find(expect("Front line","交戰前線")))
     press(8,true)
     assert(C.Broadcast.hidden)
     press(Keys.C,false)

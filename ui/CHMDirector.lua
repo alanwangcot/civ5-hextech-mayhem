@@ -11,7 +11,7 @@ end
 
 function CHMDirector:reset()
     self.now,self.sample,self.cut=0,0,0
-    self.last,self.turn,self.front=nil,nil,nil
+    self.last,self.turn,self.front,self.tour=nil,nil,nil,nil
     self.cities,self.units,self.shown={},{},{}
 end
 
@@ -55,7 +55,7 @@ local function hotspots(fronts,offer)
     local wrapX,wrapY=Map.IsWrapX(),Map.IsWrapY()
     for _,cells in ipairs(fronts) do
         for _,center in pairs(cells) do
-            local own,enemy,distance=0,0,0
+            local own,enemy,distance,nearest=0,0,0,math.huge
             for row=center.y-radius,center.y+radius do
                 local y=wrapY and row%h or row
                 if y>=0 and y<h then
@@ -66,7 +66,10 @@ local function hotspots(fronts,offer)
                             local d=Map.PlotDistance(center.x,center.y,x,y)
                             if d<=radius then
                                 if center.team==cell.team then own=own+cell.count
-                                else enemy=enemy+cell.count end
+                                elseif cell.count>0 then
+                                    enemy=enemy+cell.count
+                                    nearest=math.min(nearest,d)
+                                end
                                 distance=distance+d*cell.count
                             end
                         end
@@ -79,8 +82,11 @@ local function hotspots(fronts,offer)
                 local score=n+math.min(own,enemy)/n-distance/(10*n)
                 if center.siege then
                     offer(center.plot,"siege",center.owner,2,center.siege+score/100)
-                else
+                elseif center.count>0 then
                     offer(center.plot,"battle",center.owner,1,score)
+                elseif nearest<=(GameDefines.CITY_ATTACK_RANGE or 2) then
+                    -- A city can fire before its walls take damage.
+                    offer(center.plot,"battle",center.owner,0,score)
                 end
             end
         end
@@ -172,20 +178,16 @@ local function participants()
     return roster,wars(roster)
 end
 
--- A manual jump has no continuous damage history. Include a wounded city
--- only if the opposing team can see it and the owner sees hostile troops
--- nearby. The city itself adds no troops to the contact count.
+-- Cities are targets, not extra soldiers. Require a visible opponent
+-- nearby so a previously damaged city cannot steal the camera on its own.
 local function besieged(player,enemies)
     for city in player:Cities() do
-        local damage=city:GetDamage()
-        if damage>0 then
-            local plot=city:Plot()
-            for _,front in ipairs(enemies) do
-                if plot:IsVisible(front.team,false) then
-                    local cell=contact(front,plot,player:GetID(),player:GetTeam())
-                    cell.siege=damage/city:GetMaxHitPoints()
-                    cell.owner=player:GetID()
-                end
+        local plot,damage=city:Plot(),city:GetDamage()
+        for _,front in ipairs(enemies) do
+            if plot:IsVisible(front.team,false) then
+                local cell=contact(front,plot,player:GetID(),player:GetTeam())
+                if damage>0 then cell.siege=damage/city:GetMaxHitPoints() end
+                cell.owner=player:GetID()
             end
         end
     end
@@ -203,16 +205,41 @@ function CHMDirector:hotspot(cycle)
         end
     end
     local shots={}
-    hotspots(fronts,function(plot,reason,owner,tier,score)
+    local function add(plot,reason,owner,tier,score)
         shots[#shots+1]={plot=plot,reason=reason,owner=owner,tier=tier,score=score,
             index=plot:GetPlotIndex(),x=plot:GetX(),y=plot:GetY()}
-    end)
-    if #shots==0 then self.front=nil;return end
+    end
+    hotspots(fronts,add)
+    local tour=#shots==0
+    if tour then
+        -- With no active front, both keys cycle distinct locations. Use
+        -- the director's normal map targets without advancing its timers.
+        self.front=nil
+        for _,p in ipairs(roster) do
+            cities(self,p,{},add)
+            units(self,p,{},{},add,false)
+        end
+        if #shots==0 then self.tour=nil;return end
+    end
     table.sort(shots,function(a,b)
         if a.tier~=b.tier then return a.tier>b.tier end
         if a.score~=b.score then return a.score>b.score end
         return a.index<b.index
     end)
+    if tour then
+        local previous=self.tour or (self.last and self.last.index)
+        local best,seen,advance=shots[1],{},false
+        for _,shot in ipairs(shots) do
+            if not seen[shot.index] then
+                if advance then best=shot;break end
+                seen[shot.index]=true
+                advance=shot.index==previous
+            end
+        end
+        self.tour=best.index
+        return best.plot,best.reason,best.owner
+    end
+    self.tour=nil
     local turn=Game.GetGameTurn()
     local best=shots[1]
     local last=self.front

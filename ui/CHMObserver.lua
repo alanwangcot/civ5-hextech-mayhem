@@ -766,14 +766,20 @@ local shots={
     settler=L("Settler","移民"),scout=L("Exploration","探索"),battle=L("Front line","交戰前線"),
     siege=L("Under attack","城市受襲"),capture=L("Changed hands","城市易主"),city=L("City","城市")
 }
+local manualCaption=0
+local function showShot(reason,owner)
+    local title=shots[reason].."  /  "..Players[owner]:GetCivilizationShortDescription()
+    TruncateString(Controls.Shot,186,title)
+end
 setAuto=function(on,keepFront)
+    manualCaption=0
     auto=on
     if not keepFront then director:reset() end
     Controls.CameraText:SetText(auto and L("Auto camera","自動鏡頭") or L("Manual camera","手動鏡頭"))
     local tip=auto and L("Manual camera","切換手動鏡頭") or L("Auto camera","自動導播")
     Controls.Camera:SetToolTipString(tip.."  [A][NEWLINE]"..L(
-        "Space  Main front   /   Shift + Space  Next front[NEWLINE]Shift + 1–8  Jump to capital",
-        "空白鍵  主要戰場   /   Shift + 空白鍵  下一處戰場[NEWLINE]Shift + 1–8  定位首都"))
+        "Space  Main front   /   Shift + Space  Next front[NEWLINE]No active front? Cycle settlers, scouts and cities.[NEWLINE]Shift + 1–8  Jump to capital",
+        "空白鍵  主要戰場   /   Shift + 空白鍵  下一處戰場[NEWLINE]無戰場時輪看移民、斥候與城市。[NEWLINE]Shift + 1–8  定位首都"))
     Controls.Shot:SetText(auto and L("Director","自動導播") or L("Manual","手動鏡頭"))
 end
 local cleanKeyPending,held,released=false,{},{}
@@ -892,8 +898,15 @@ end
 local function command(key,shift)
     local slot=key>=0x31 and key<=0x38 and key-0x30
     if key==Keys.VK_SPACE then
-        local plot=director:hotspot(shift)
-        if plot then jumpTo(plot,true) end
+        local plot,reason,owner=director:hotspot(shift)
+        if plot then
+            jumpTo(plot,true)
+            showShot(reason,owner)
+            manualCaption=3
+        else
+            Controls.Shot:SetText(L("No camera target","暫無鏡頭目標"))
+            manualCaption=3
+        end
     elseif shift then
         if not slot then return false end
         jumpCapital(slot)
@@ -1027,13 +1040,19 @@ ContextPtr:SetUpdate(function(delta)
         if hud.moving then return end
         hud:tick(elapsed)
     end
+    if manualCaption>0 then
+        manualCaption=manualCaption-elapsed
+        if manualCaption<=0 then
+            Controls.Shot:SetText(auto and L("Director","自動導播") or L("Manual","手動鏡頭"))
+        end
+    end
     if auto then
         local plot,reason,owner=director:update(elapsed)
         if plot then
             UI.LookAt(plot,0)
             minimap:lookAt(plot)
-            local title=shots[reason].."  /  "..Players[owner]:GetCivilizationShortDescription()
-            TruncateString(Controls.Shot,186,title)
+            manualCaption=0
+            showShot(reason,owner)
         end
     end
 end)
