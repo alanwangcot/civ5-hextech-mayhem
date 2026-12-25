@@ -126,7 +126,7 @@ function CHMObserverAugments.new(L,helpers,colors,refresh)
             refresh()
         end
     end
-    function self:draw(rosters,height)
+    function self:draw(rosters,height,maxDeck)
         -- The CHM package generates these strings with the current game speed.
         -- A vanilla observer never loads the catalog or queries the ledger.
         if not CHMCardCatalog then
@@ -134,6 +134,9 @@ function CHMObserverAugments.new(L,helpers,colors,refresh)
         end
         local rows,most=ledger(rosters)
         local limit=height>=1200 and 10 or height>=900 and 8 or 6
+        if #rows>limit or most>picksPerPage or #rows*rowHeight+88>maxDeck then
+            limit=math.min(limit,math.max(1,math.floor((maxDeck-118)/rowHeight)))
+        end
         self.playerPage={}
         for index,row in ipairs(rows) do self.playerPage[row.player.id]=math.ceil(index/limit) end
         local start=playerPage(#rows,limit)

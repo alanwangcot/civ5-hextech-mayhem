@@ -12,7 +12,13 @@ local function control(id)
     local c={id=id,scroll=0}
     function c:SetFontByName(v) self.font=v end
     function c:SetText(v) assert(type(v)=="string");self.text=v end
+    function c:GetText() return self.text or "" end
     function c:SetToolTipString(v) assert(type(v)=="string");self.tip=v end
+    function c:SetTextureAndResize(v) self.texture=v;self.width,self.height=1200,800 end
+    function c:SetTextureSizeVal(w,h) self.textureW,self.textureH=w,h end
+    function c:GetSizeY() return self.height end
+    function c:GetSizeVal() return self.width,self.height end
+    function c:UnloadTexture() self.texture=nil end
     function c:SetTexture(v) self.texture=v end
     function c:SetTextureOffsetVal(x,y) assert(x>=0 and y>=0) end
     function c:SetColor(v) assert(v) end
@@ -81,7 +87,7 @@ local function event()
     function t.Add(fn) t.fire=fn end
     return t
 end
-GameEvents={UnitPrekill=event()}
+GameEvents={DeclareWar=event(),MakePeace=event(),ChmAugmentActivated=event(),PlayerDoTurn=event(),UnitPrekill=event(),UnitSetXY=event(),CityConstructed=event()}
 Events={KeyUpEvent=event(),SerialEventUnitSetDamage=event(),SerialEventCitySetDamage=event(),SerialEventCityCreated=event(),SerialEventCityCaptured=event(),SerialEventCityDestroyed=event(),
         GameplaySetActivePlayer=event(),NewGameTurn=event(),LoadScreenClose=event(),EndTurnTimerUpdate=event(),
         AfterModsActivate=event(),AfterModsDeactivate=event()}
@@ -121,11 +127,15 @@ GameInfo.PolicyBranchTypes=function()
 end
 local wonderCount=0
 GameInfo.BuildingClasses=function()
-    local row={MaxGlobalInstances=1,ID=31,DefaultBuilding="WONDER"}
+    local row={MaxGlobalInstances=1,Type="CLASS_WONDER",ID=31,DefaultBuilding="WONDER"}
     return function() local result=row;row=nil;return result end
 end
-GameInfo.Buildings.WONDER={ID=42,Description=expect("Pyramids","金字塔")}
+GameInfo.Buildings.WONDER={ID=42,WonderSplashImage="Pyramids.dds",BuildingClass="CLASS_WONDER",Description=expect("Pyramids","金字塔")}
 GameInfo.Buildings[42]=GameInfo.Buildings.WONDER
+setmetatable(GameInfo.Buildings,{__call=function(t)
+    local item=t.WONDER
+    return function() local b=item;item=nil;return b end
+end})
 GameInfo.Civilizations[1]={ShortDescription="Russia",IconAtlas="Atlas",PortraitIndex=0}
 GameInfo.Civilizations[0].DefaultPlayerColor=0
 GameInfo.Civilizations[1].DefaultPlayerColor=0
@@ -163,6 +173,8 @@ for id,player in pairs(Players) do
     player.GetTeam=function() return id end
     player.GetID=function() return id end
     player.IsAlive=function() return true end
+    player.IsDoF=function() return false end
+    player.IsDenouncedPlayer=function() return false end
     player.IsMinorCiv=function() return false end
     player.GetCivilizationShortDescription=function() return id==0 and "Maya" or "Russia" end
     player.IsPolicyBranchUnlocked=function(_,branch) return id==0 and branchCounts[branch]~=nil end
@@ -170,6 +182,7 @@ for id,player in pairs(Players) do
     player.GetJONSCultureEverGenerated=function() return 1690 end
     player.GetJONSCulture=function() return 115 end
     player.GetTotalJONSCulturePerTurn=function() return 36 end
+    player.GetExcessHappiness=function() return id==0 and 12 or -4 end
     player.GetTourism=function() return id==0 and tourism or 0 end
     player.GetNickName=function() return id==0 and "A" or "B" end
     player.Cities=function()
@@ -177,7 +190,7 @@ for id,player in pairs(Players) do
         return function() local c=nextCity;nextCity=nil;return c end
     end
     player.Units=function() return function() end end
-    Teams[id]={GetAtWarCount=function(_,major) assert(major);return 0 end,IsAtWar=function() return false end}
+    Teams[id]={GetLeaderID=function() return id end,IsDefensivePact=function() return false end,IsHasResearchAgreement=function() return false end,GetAtWarCount=function(_,major) assert(major);return 0 end,IsAtWar=function() return false end}
 end
 local p={id=0,civ=0,capitalX=39,name="A",alive=true,techs={0},science=75,research=0,researchProgress=5,researchCost=20,
     cities={{id=7,name="Capital",capital=true,population=6,food=16.5,production=13,kind="unit",item=0,progress=12,
@@ -207,6 +220,10 @@ function getEndTurnTimerLength() return 60 end
 Game.GetBuildingClassCreatedCount=function(id) assert(id==31);return wonderCount end
 city.GetNumRealBuilding=function(_,id) assert(id==42);return wonderCount end
 city.GetBuildingOriginalOwner=function() return 0 end
+city.GetBuildingOriginalTime=function() return -500 end
+city.GetProductionBuilding=function() return -1 end
+city.GetBuildingProduction=function() return 0 end
+Game.GetTurnYear=function() return -500 end
 dofile("ui/CHMObserver.lua")
 local C=Controls
 assert(C.LaunchText.text=="[ICON_CAPITAL] "..expect("Spectator","觀戰面板"))
@@ -235,12 +252,15 @@ local west,east=children[C.WestPlayers][1],children[C.EastPlayers][1]
 assert(west.Nickname.text=="A" and east.Nickname.text=="B")
 assert(west.Population.text=="6" and west.Food.text=="16.5" and west.Known.text=="1" and west.Science.text=="75")
 assert(west.Cities.text=="1" and east.Cities.text=="0")
+assert(west.Happiness.text=="+12" and east.Happiness.text=="-4")
+assert(west.Mood.text=="[ICON_HAPPINESS_1]" and east.Mood.text=="[ICON_HAPPINESS_3]")
+assert(west.Wonders.hidden and east.Wonders.hidden)
 assert(west.Gold.text=="123" and west.GoldRate.text=="-2.5")
 assert(west.Faith.text=="91" and west.FaithRate.text=="+3")
 assert(west.Culture.text=="1690" and west.CultureRate.text=="+36" and west.Row.tip:find("115"))
 assert(west.Tourism.text=="28" and not west.Tourism.hidden and not west.TourismIcon.hidden)
 assert(east.Tourism.hidden and east.TourismIcon.hidden and east.Policies.hidden and east.Row.height==130)
-assert(#p.branches==7 and not west.Policy7 and west.Row.height==172 and west.Face.height==west.Row.height)
+assert(#p.branches==7 and not west.Policy7 and west.Row.height==170 and west.Face.height==west.Row.height)
 assert(west.Policy1.text==expect("LIBERTY 5","自主5") and west.Policy4.text==expect("COMMERCE 0","商業0"))
 assert(west.Policy6.text==expect("RATIONALISM 1","理性1") and not west.Policy6.hidden)
 assert(east.Population.text=="0" and east.Food.text=="0" and east.Known.text=="0")
@@ -254,7 +274,7 @@ branchCounts,tourism={0},0
 ContextPtr.tick(3)
 local moved=children[C.EastPlayers][1]
 assert(moved.Nickname.text=="A" and moved.Tourism.hidden and moved.TourismIcon.hidden)
-assert(moved.Row.height==151 and moved.Policy1.text==expect("LIBERTY 0","自主0") and moved.Policy2.hidden)
+assert(moved.Row.height==150 and moved.Policy1.text==expect("LIBERTY 0","自主0") and moved.Policy2.hidden)
 branchCounts={}
 assert(C.WestTitle.text:find("0") and C.EastTitle.text:find("2"))
 C.Leave.click()
@@ -268,16 +288,34 @@ assert(west.Policies.hidden and west.Policy6.hidden and west.Row.height==130 and
 local topics=children[C.CastTopics]
 local lines=children[C.CastRows]
 assert(lines[1].Left.text=="75" and lines[1].Right.text=="24")
+assert(not lines[1].LeftBar and lines[1].Gap.text==expect("West +51","西隊多 51"))
+assert(C.RotateText.text==expect("Next in 7s","輪播  7 秒"))
 ContextPtr.tick(6.5)
-assert(not topics[1].Selected.hidden)
+assert(not topics[1].Selected.hidden and C.RotateText.text==expect("Next in 1s","輪播  1 秒"))
 ContextPtr.tick(0.25)
 assert(not topics[2].Selected.hidden and lines[1].Left.text=="1")
+assert(C.RotateText.text==expect("Next in 10s","輪播  10 秒"))
+topics[3].Metric.click()
+assert(lines[2].Left.text=="-2.5" and lines[2].Gap.text==expect("East +2.5","東隊多 2.5"))
+assert(C.RotateText.text==expect("Pinned","已固定"))
+topics[4].Metric.click()
+assert(not C.CastTable.hidden and C.CastRows.hidden and C.CompareHead.hidden)
+local faithRow=children[C.TableGrid][1]
+assert(faithRow.Religion.text==expect("Pantheon","萬神殿") and faithRow.Beliefs1.text==expect("Goddess","狩獵女神"))
+assert(children[C.TableGrid][2].Beliefs1.text==expect("No pantheon yet","尚未建立萬神殿"))
+GameInfo.Beliefs[1]={ShortDescription="Tithe",Description="Gold per follower"}
+GameInfo.Religions[1]={Description="Faith"}
+p.religion,p.religionName,p.beliefs=1,"River",{0,1,1}
+topics[4].Metric.click()
+assert(faithRow.Religion.text=="River" and faithRow.Beliefs1.text==expect("Goddess · Tithe","狩獵女神 · Tithe"))
+assert(faithRow.Row.tip:find("Gold per follower") and C.FaithWest.text:find("91"))
+p.religion,p.religionName,p.beliefs=0,"",{0}
 topics[6].Metric.click()
 ContextPtr.tick(11)
 assert(not topics[6].Selected.hidden and lines[3].Left.text=="1.60×" and C.Countdown.hidden)
 -- Direct trade is 80/40. The 10 production forced disband belongs only
 -- to the owner's aggregate. Damage alone never creates a matchup ratio.
-assert(not C.Duels.hidden and C.CastDeck.height==286)
+assert(not C.Duels.hidden and C.CastDeck.height==308)
 local function duel(index)
     local n=0
     for _,v in ipairs(children[C.DuelGrid]) do
@@ -302,13 +340,20 @@ assert(pair.Left.text==expect("No loss","無損失") and pair.Right.text=="0.00�
 foe.losses=40
 C.EastMove.click()
 east.Row.click()
-assert(C.Duels.hidden and C.CastDeck.height==184)
+assert(C.Duels.hidden and C.CastDeck.height==206)
 C.ResetTeams.click()
 C.TeamsDone.click()
 assert(not C.Duels.hidden and pair.Left.text=="2.00×" and pair.Right.text=="0.50×")
 C.Rotate.click()
 ContextPtr.tick(10)
-assert(not topics[7].Selected.hidden and C.Duels.hidden and C.CastDeck.height==184)
+assert(not topics[7].Selected.hidden and C.Duels.hidden and not C.CastTable.hidden and C.CastDeck.height==217)
+assert(C.TableTitle.text:find("11") and not C.TableTitle.hidden)
+p.people={UNITCLASS_SCIENTIST={acquired=4,current=1},UNITCLASS_GREAT_ADMIRAL={acquired=2,current=0}}
+topics[7].Metric.click()
+local peopleRow=children[C.TableGrid][4]
+assert(peopleRow.Kind1.text=="4 / 1" and peopleRow.Kind9.text=="2 / 0")
+assert(peopleRow.Acquired.text=="6" and peopleRow.Held.text=="1")
+assert(children[C.TableGrid][5].Acquired.text=="0" and children[C.TableGrid][5].Held.text=="0")
 topics[2].Metric.click()
 west.Row.click()
 assert(not C.Inspector.hidden and C.Broadcast.hidden)
@@ -320,11 +365,28 @@ ContextPtr.tick(1)
 assert(looked==plot and C.CameraText.text==expect("Auto camera","自動鏡頭"))
 looked=nil
 wonderCount=1
+GameEvents.CityConstructed.fire(0,7,42,false,false)
 ContextPtr.tick(1)
+assert(not C.CastWonder.hidden and C.CastWonderArt.texture=="Pyramids.dds")
+assert(C.CastWonderTitle.text==expect("Pyramids","金字塔") and C.CastWonderBy.text:find("Capital"))
+assert(C.CastWonderBy.text:find(expect("1 turn","1 回合")))
 assert(looked==plot and C.Shot.text:find(expect("Pyramids","金字塔")))
+-- An immediate declaration and a peace treaty can share the screen with a wonder.
+GameEvents.DeclareWar.fire(0,1)
+GameEvents.MakePeace.fire(0,1)
+ContextPtr.tick(.25)
+ContextPtr.tick(.01)
+assert(not C.CastFeed.hidden and not C.CastWonder.hidden)
+local news=children[C.CastFeed]
+assert(#news==2 and news[1].Headline.text==expect("War declared","戰爭爆發"))
+assert(news[1].Detail.text==expect("Maya against Russia","馬雅 向 俄國 宣戰"))
+assert(news[2].Headline.text==expect("Peace treaty","簽訂和平條約"))
+assert(C.CastFeed.y>=C.CastWonder.y+C.CastWonder.height)
 looked=nil
 ContextPtr.tick(2.5)
 assert(not looked and C.Shot.text:find(expect("Wonder","奇觀落成")))
+assert(west.Row.height==150 and not west.Wonders.hidden and west.Wonders.y==124)
+assert(west.Wonder1.text==expect("Pyramids","金字塔") and west.Wonder2.text=="")
 -- Panning during a wonder shot must immediately return control.
 
 assert(not ContextPtr.key(KeyEvents.KeyDown,Keys.VK_LEFT))
@@ -340,6 +402,17 @@ children[C.CHMCPCities][1].Row.click()
 assert(C.CHMCPPanel.hidden and looked==plot and C.CameraText.text==expect("Manual camera","手動鏡頭"))
 C.Clear.click()
 assert(C.Broadcast.hidden and topPanel.hidden and C.Launch.hidden and not C.Restore.hidden)
+assert(C.CastWonder.hidden and not C.CastWonderArt.texture and C.CastFeed.hidden)
+do
+    local toast=CHMObserverToast.new(expect,{civ=function() return "Maya" end,turnLabel=tostring})
+    toast:show({owner=0,building=42,city="Capital",turn=turn,turns=6},p)
+    toast:tick(7.99)
+    assert(not C.CastWonder.hidden and C.CastWonderArt.texture)
+    toast:tick(0.02)
+    assert(C.CastWonder.hidden and not C.CastWonderArt.texture)
+    local lines=CHMCastTables.wrap({"AAAA","BBBB","CCCC","DDDD","EEEE"},9)
+    assert(#lines==3 and lines[3]:find("+2",1,true))
+end
 assert(C.RestoreText.text==expect("Restore broadcast","還原轉播"))
 assert(ContextPtr.key(KeyEvents.KeyDown,8) and C.Broadcast.hidden)
 assert(ContextPtr.key(KeyEvents.KeyUp,8))
@@ -908,7 +981,7 @@ assert(duel(1).Divider.text=="-")
 C.DuelEastPage.click()
 assert(duel(1).Left.text=="2.00×" and duel(1).Right.text=="0.50×")
 assert(duel(1).Row.tip:find("Seat 6") and duel(1).Row.tip:find("Seat 17"))
-assert(west.Row.height==172)
+assert(west.Row.height==190 and west.Wonder1.text==expect("Pyramids","金字塔"))
 screenX,screenY=1920,1080
 ContextPtr.tick(3)
 assert(C.WestPageText.text=="1/3  >")

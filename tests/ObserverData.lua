@@ -46,7 +46,18 @@ GameInfo={
     Units=db{{ID=0,Type="BOW",Cost=45,RangedCombat=8},{ID=1,Type="MERCHANT"},{ID=2,Type="UNIQUE"}},
     UnitClasses=db{{ID=8,Type="UNITCLASS_MERCHANT",DefaultUnit="MERCHANT"}},
     Specialists=db{{ID=0,Type="CITIZEN"},{ID=3,Type="TRADER",GreatPeopleUnitClass="UNITCLASS_MERCHANT",GreatPeopleRateChange=3}},
-    Buildings=db{{ID=0},{ID=2,SpecialistType="TRADER",GreatPeopleRateChange=2}},
+    BuildingClasses=db{
+        {ID=0,Type="LIBRARY",MaxGlobalInstances=-1},
+        {ID=1,Type="COLLEGE",MaxGlobalInstances=-1,MaxPlayerInstances=1},
+        {ID=2,Type="TEMPLE",MaxGlobalInstances=1},
+        {ID=3,Type="ORACLE",MaxGlobalInstances=1},
+        {ID=4,Type="GARDEN",MaxGlobalInstances=1},
+        {ID=5,Type="TOWER",MaxGlobalInstances=1},
+    },
+    Buildings=db{{ID=0,BuildingClass="LIBRARY"},{ID=1,BuildingClass="COLLEGE"},
+        {ID=2,BuildingClass="TEMPLE",SpecialistType="TRADER",GreatPeopleRateChange=2},
+        {ID=3,BuildingClass="ORACLE"},{ID=4,BuildingClass="GARDEN"},
+        {ID=5,BuildingClass="TOWER"},{ID=6,BuildingClass="TEMPLE"}},
     Civilization_UnitClassOverrides=db{{CivilizationType="VENICE",UnitClassType="UNITCLASS_MERCHANT",UnitType="UNIQUE"}},
     Leaders=db{{ID=0,Type="A"},{ID=1,Type="B"}},Traits=db{{Type="BUSHIDO",FightWellDamaged=true}},
     Leader_Traits=db{{LeaderType="B",TraitType="BUSHIDO"}},Policies=db{{ID=2,WoundedUnitDamageMod=-25},{ID=4,MinorScienceAllies=true}},
@@ -116,7 +127,8 @@ rival.GetReligionCreatedByPlayer=value(0)
 rival.Cities=list{capital}
 Players[0],Players[1]=player,rival
 Players[2].IsEverAlive=value(true)
-Players[3]={IsEverAlive=value(false)}
+Players[2].IsAlive=value(false)
+Players[3]={IsEverAlive=value(false),IsAlive=value(false)}
 Players[4]=copy(player)
 Players[4].Cities=list{}
 Players[4].IsAllies=function(_,id) return id==1 end
@@ -206,12 +218,28 @@ GameInfo.PolicyBranchTypes=db{
     {ID=0,Type="POLICY_BRANCH_TRADITION",Description="Tradition"},
     {ID=9,Type="POLICY_BRANCH_FREEDOM",Description="Freedom"},
 }
+-- One wonder was already lost to another major, another to a city-state.
+-- The original builder still gets credit, including a replacement building.
+local counts={[2]=1,[3]=1,[4]=1,[5]=0}
+Game.GetBuildingClassCreatedCount=function(id) return assert(counts[id]) end
+local function buildings(c,items)
+    c.GetNumRealBuilding=function(_,id) return items[id] and 1 or 0 end
+    c.GetBuildingOriginalOwner=function(_,id) return assert(items[id])[1] end
+    c.GetBuildingOriginalTime=function(_,id) return assert(items[id])[2] end
+end
+local captured={}
+local current={[0]={0,-1500},[1]={0,-900},[3]={0,-200}}
+buildings(replacement,current)
+buildings(capital,{[6]={0,-200}})
+buildings(captured,{[4]={0,-950}})
+Players[4].Cities=list{captured}
 local owned={[1]=5,[6]=0,[8]=1,[9]=10}
 for _,pl in ipairs({player,rival}) do
     pl.GetJONSCulture=value(42)
     pl.GetJONSCultureEverGenerated=value(1034)
     pl.GetTotalJONSCulturePerTurn=value(31)
     pl.GetTourism=value(0)
+    pl.GetExcessHappiness=value(8)
     pl.IsPolicyBranchUnlocked=function(self,id) return self==player and owned[id]~=nil end
     pl.GetNumPoliciesInBranch=function(self,id)
         assert(self==player and owned[id]~=nil)
@@ -219,6 +247,7 @@ for _,pl in ipairs({player,rival}) do
     end
 end
 rival.GetTourism=value(143)
+rival.GetExcessHappiness=value(-3)
 observer=false
 assert(data.enrichBroadcast(snapshot)==nil and a.branches==nil)
 observer=true
@@ -226,6 +255,8 @@ for _,input in ipairs({snapshot,merged}) do
     assert(data.enrichBroadcast(input)==input)
     local one,two=input.players[1],input.players[2]
     assert(one.culture==42 and one.totalCulture==1034 and one.cpt==31)
+    assert(one.happiness==8 and two.happiness==-3)
+    assert(table.concat(one.wonders,",")=="4,3,6" and #two.wonders==0)
     assert(one.tourism==0 and two.tourism==143 and #two.branches==0)
     local list=one.branches
     assert(#list==4 and list[1].type=="POLICY_BRANCH_LIBERTY" and list[1].count==5)
@@ -233,11 +264,26 @@ for _,input in ipairs({snapshot,merged}) do
     assert(list[3].description=="Rationalism" and list[3].count==1)
     assert(list[4].description=="Freedom" and list[4].count==10)
 end
+-- A razed wonder remains in the builder's list if previously seen.
+-- A new completion updates the list without changing older snapshots.
+Players[4].Cities=list{}
+counts[5]=1
+current[5]={1,1000}
+player.GetExcessHappiness=value(0)
+local updated=data.enrichBroadcast(data.snapshot())
+assert(updated.players[1].happiness==0 and a.happiness==8)
+assert(table.concat(updated.players[1].wonders,",")=="4,3,6")
+assert(updated.players[2].wonders[1]==5 and #b.wonders==0)
 local live={turn=turn,players={{id=0,science=99.9,fpt=2}}}
 Game.ChmObserverSnapshot=value(live)
 owned[6]=2
 assert(data.enrichBroadcast(data.snapshot()).players[1].branches[2].count==2)
 assert(a.branches[2].count==0)
+assert(live.players[1].happiness==0 and table.concat(live.players[1].wonders,",")=="4,3,6")
+-- On rollback, forget completions that can no longer be verified.
+live.turn=turn-1
+assert(table.concat(data.enrichBroadcast(live).players[1].wonders,",")=="3,6")
+live.turn=turn
 
 -- P65 uses the science value from the snapshot rather than a second
 -- science/treasury calculation. City yields and golden age precede P65,

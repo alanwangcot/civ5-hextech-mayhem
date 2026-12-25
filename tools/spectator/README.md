@@ -45,7 +45,13 @@
 
 有多处交战时，导播优先拍刚易主或刚受击的城市，再看其他受围城市和兵力密集的野战。通常每处约 6 秒，同一片野战合并，相邻两座城分别展示。优先拍本轮还没拍过的前线。新受击或易主可将当前镜头缩短至约 3 秒，已拍过的城市易主后可以再次入镜。前线消失时直接转到仍在交战的地点。空格可随时定位主要战场，Shift + 空格可手动轮换。
 
-两侧文明卡显示城市数、人口、粮食、已知科技、每回合科技、产能和军队产能。金币、信仰和累计文化旁是各自的每回合变化，悬停可看当前可用文化。基础旅游业绩大于零时才显示，未计入对特定文明的修正。每张卡按游戏政策树顺序最多列出六项，未开启的分支隐藏。数字只计分支内已选政策，开门为 0，点满为 5。意识形态按已选信条计数。
+两侧文明卡显示净幸福度、城市数、人口、粮食、已知科技、每回合科技、产能和军队产能。金币、信仰和累计文化旁是各自的每回合变化，悬停可看当前可用文化。基础旅游业绩大于零时才显示，未计入对特定文明的修正。每张卡按游戏政策树顺序最多列出六项，未开启的分支隐藏。数字只计分支内已选政策，开门为 0，点满为 5。意识形态按已选信条计数。政策下方列出该文明建成的世界奇观，最多三行。超过三行会标出剩余数量，悬停可查看完整名单。
+
+轮播按钮显示离下次切换还剩几秒。比较页列出双方数值与差额。信仰页按文明列出万神殿和宗教信条。伟人页每格显示累计获得数和现有数，包含自然生成、政策、奇观、海克斯等途径。中途加入或重新读档时，以当时持有的伟人为起点，表头注明统计起始回合。
+
+世界奇观通知依次展示，每条 8 秒。建造时间按实际投入产能的回合统计。若加入时已在施工，只标出能确认的最少回合数。海克斯直接赠送或赶工时显示对应名称。主要文明间的宣战、议和、友好宣言、公开谴责、共同防御条约和研究协定，以及海克斯公开发动的消息会另行显示，每条 5 秒，最多同时两条。清屏会清掉通知，恢复时不补播。
+
+观察者地图显示当前产出、改良、道路和遗迹。请更新当前对局使用的核心。原版对局使用独立观战核心，海克斯对局使用海克斯核心。纯界面包无法单独修复核心返回的旧数据。
 
 从第 50 回合起，自动导播优先展示战场、城市和移民。只有没有其他目标时才跟随普通探索单位。手动按空格仍可切到斥候。
 
@@ -71,7 +77,13 @@ Sieges count throughout the turn. Both sides must see the opposing city or attac
 
 The camera covers newly captured or hit cities first, then ongoing sieges and concentrations of troops. It normally holds for six seconds and visits other fronts before repeating. Nearby troops share a shot, while adjacent cities get separate shots. A new attack or capture can shorten a shot to three seconds. A change of ownership can bring a city back into the rotation immediately after that hold. If contact ends, the camera moves directly to another live front.
 
-Civilization cards show the city count and pair gold, faith and lifetime culture with their rates. Hover for unspent culture. Base tourism appears only when positive, before modifiers against individual rivals. Up to six unlocked policy branches appear in game order. Zero means the opener alone. Counts exclude openers and finishers and include adopted ideology tenets.
+Civilization cards show net happiness and the city count and pair gold, faith and lifetime culture with their rates. Hover for unspent culture. Base tourism appears only when positive, before modifiers against individual rivals. Up to six unlocked policy branches appear in game order. Zero means the opener alone. Counts exclude openers and finishers and include adopted ideology tenets. Up to three lines under the policies list world wonders built by that civilization. Hover for the complete list.
+
+The rotation control counts down to the next page. Comparisons show both values and the difference. Faith lists pantheons and beliefs. The Great People table shows lifetime acquisitions and current holdings for each class, including free units from policies, wonders and augments. Joining late or reloading starts the count with surviving units. The header shows the first observed turn.
+
+World wonders appear one at a time for eight seconds each. The duration counts turns with production invested. Projects already under way at join time show a lower bound when available. Direct grants and rushes identify the responsible augment when known. Public augment activations and major civilization announcements appear independently for five seconds each, up to two at once. These cover war, peace, friendship, denunciations, defensive pacts and research agreements. Clean view discards queued notices.
+
+Live plot yields, improvements, roads and ruins require the updated core selected for the match. Update the standalone observer core for BNW or the CHM core for augment games. A UI-only install cannot correct stale values returned by an older core.
 
 From turn 50, ordinary exploration is the auto camera's last choice. Manual Space still includes scouts. A newly discovered natural wonder or the first sighting of a rival's territory gets about three seconds. Rivals include players on the opposite broadcast side at peace and any major civilization at war with the discovering team. Shared vision and both halves of the Great Barrier Reef count once. Enabling auto camera skips known sites.
 

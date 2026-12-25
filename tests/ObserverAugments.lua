@@ -4,6 +4,7 @@ local function L(en,tc) return zh and tc or en end
 local function control()
     local c={}
     function c:SetText(v) assert(type(v)=="string"); self.text=v end
+    function c:GetText() return self.text or "" end
     function c:SetToolTipString(v) self.tip=v end
     function c:SetColor(v,k) assert(v.x and v.y and v.z and v.w and k==0); self.color=v end
     function c:SetHide(v) self.hidden=v end
@@ -72,6 +73,7 @@ Game={GetGameSpeedType=function() return 0 end}
 Locale={ConvertTextKey=function(s) return s end,Length=string.len,Substring=function(s,i,n) return s:sub(i,i+n-1) end}
 function include(lib)
     if lib=="FLuaVector" then return end
+    if lib=="CHMCastTables" then return dofile("ui/CHMCastTables.lua") end
     assert(Game.ChmGetHistory,"base game tried to load CHM")
     if lib=="CHMObserverAugments" then return dofile("ui/CHMObserverAugments.lua") end
     assert(lib==L("CHM_English","CHM_TraditionalChinese"))
@@ -108,7 +110,7 @@ for i=0,9 do
     Players[i]={GetTeam=function() return i end}
     Teams[i]={GetAtWarCount=function() return 0 end}
     data.players[i+1]={id=i,alive=true,capitalX=i,civ=i,name="Seat "..i,food=10,science=9,
-        gold=45,faith=31,fpt=3,branches={},culture=5,totalCulture=25,cpt=2,tourism=0,
+        gold=45,faith=31,fpt=3,branches={},happiness=6,wonders={},people={},religion=-1,beliefs={},pantheon=-1,culture=5,totalCulture=25,cpt=2,tourism=0,
         cities={},techs={},population=1,units={},greatPeople={},values={0,1,0,0,2,0,3},gpt=1,
         kills=2,destroyed=4,losses=2,upgradeGold=5,prophets=1,militaryProduction=5,otherProduction=5,
         opponents={{id=i+5,destroyed=4,losses=2}}}
@@ -125,7 +127,7 @@ local hud,c=setup()
 assert(#topics==7 and c.WestKills.text=="[ICON_WAR] -")
 for i=3,6 do
     topics[i].Metric.click()
-    assert(rows[3].Left.text=="-" and rows[3].LeftBar.fill==0)
+    if i==4 then assert(not c.CastTable.hidden) else assert(rows[3].Left.text=="-" and rows[3].Gap.text=="-") end
 end
 assert(c.Duels.hidden and rows[1].Left.text=="-")
 data.combat,data.upgrades=true,true
@@ -138,7 +140,7 @@ assert(rows[3].Left.text=="25" and topics[3].Metric.tip:find(L("session","本次
 data.currentProduction,data.prophets=true,true
 hud:render(data)
 topics[4].Metric.click()
-assert(rows[3].Left.text=="5")
+assert(c.CastRows.hidden and c.FaithWest.text:find("155") and c.FaithWest.text:find("15"))
 topics[5].Metric.click()
 assert(rows[3].Left.text=="50%" and rows[3].Metric.text==L("Military now","本回合軍備佔比"))
 data.currentProduction=nil

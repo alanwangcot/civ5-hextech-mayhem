@@ -3,6 +3,13 @@ include("InstanceManager")
 include("IconSupport")
 include("SupportFunctions")
 include("CHMObserverData")
+include("CHMObserverYields")
+include("CHMObserverPeople")
+include("CHMObserverWonderSource")
+include("CHMObserverWonders")
+include("CHMObserverDiplomacy")
+include("CHMObserverAlerts")
+include("CHMObserverToast")
 include("CHMObserverEvents")
 include("CHMObserverMap")
 include("CHMBroadcast")
@@ -115,9 +122,15 @@ local function hide()
     mode,snapshot=nil,nil
     Controls.Panel:SetHide(true)
 end
+local toast=CHMObserverToast.new(L,{civ=civ,turnLabel=turnLabel})
+local function showingBroadcast()
+    return casting and not mode and not clean and world()
+end
+CHMObserverAlerts.listen(showingBroadcast,function(event) toast:push(event) end)
 local function open(view)
     if not casting or not world() or clean then return end
     picker:hide()
+    toast:clear()
     Controls.Broadcast:SetHide(true)
     mode=view
     Controls.RankScroll:SetScrollValue(0)
@@ -804,6 +817,7 @@ setAuto=function(on,keepFront)
 end
 local cleanKeyPending,held,released=false,{},{}
 local function stop(reset)
+    toast:clear()
     casting,clean,cleanKeyPending=false,false,false
     held,released={},{}
     Controls.Restore:SetHide(true)
@@ -820,6 +834,7 @@ local function renderBroadcast()
     local data=snapshotForSeat()
     if not data or #data.players==0 then return false end
     CHMObserverData.enrichBroadcast(data)
+    CHMObserverPeople.apply(data)
     for _,p in ipairs(data.players) do totals(p) end
     hud:render(data)
     return true
@@ -827,6 +842,7 @@ end
 refreshHUD=function()
     if not casting or clean or mode or not world() then return end
     if not renderBroadcast() then stop();return end
+    if Controls.Broadcast:IsHidden() then CHMObserverDiplomacy.update(true) end
     Controls.Broadcast:SetHide(false)
     minimap:update(0)
     chrome:apply("broadcast")
@@ -838,6 +854,7 @@ local function toggleClean()
     clean=not clean
     Controls.Restore:SetHide(not clean)
     if clean then
+        toast:clear()
         hide()
         picker:hide()
         if hud.moving then hud:edit(false) end
@@ -847,6 +864,7 @@ local function toggleClean()
 end
 local function launch()
     if not world() or casting then return end
+    CHMObserverWonders.update(false)
     casting=true
     Controls.Launch:SetHide(true)
     refreshHUD()
@@ -994,6 +1012,8 @@ ContextPtr:SetInputHandler(function(msg,key)
     return claimed
 end)
 local function seatChanged()
+    CHMObserverPeople.sync()
+    CHMObserverWonders.sync()
     if active~=Game.GetActivePlayer() then CHMObserverEvents.reset() end
     active=Game.GetActivePlayer()
     seat=nil
@@ -1018,8 +1038,16 @@ Events.EndTurnTimerUpdate.Add(function(fraction)
         turnAge,synced=length*fraction,true
     end
 end)
+local noticeClock=0
+local function sampleNotices()
+    noticeClock=0
+    local visible=showingBroadcast()
+    CHMObserverWonders.update(visible)
+    CHMObserverDiplomacy.update(visible)
+end
 Events.NewGameTurn.Add(function()
     checkTurn()
+    sampleNotices()
     if not casting or not world() then return end
     if mode then draw(false) else refreshHUD() end
     picker:refresh()
@@ -1044,6 +1072,8 @@ Events.SerialEventCityCreated.Add(cityChanged)
 Events.SerialEventCityCaptured.Add(cityChanged)
 Events.SerialEventCityDestroyed.Add(cityChanged)
 ContextPtr:SetUpdate(function(delta)
+    CHMObserverYields.tick()
+    if casting and not mode and not clean then toast:tick(delta) end
     for key in pairs(released) do released[key]=nil end
     if cleanKeyPending then
         cleanKeyPending=false
@@ -1057,11 +1087,14 @@ ContextPtr:SetUpdate(function(delta)
     if not synced and not Game.IsPaused() then turnAge=turnAge+elapsed end
     synced=false
     if active~=Game.GetActivePlayer() then seatChanged() end
+    noticeClock=noticeClock+elapsed
+    if noticeClock>=1 then sampleNotices() end
     if not casting then Controls.Launch:SetHide(not world());return end
     if not observer() then stop(true);return end
     if not world() then
         Controls.Restore:SetHide(true)
         if chrome.mode~="normal" then
+            toast:clear()
             hide()
             picker:hide()
             Controls.Broadcast:SetHide(true)
@@ -1096,6 +1129,21 @@ ContextPtr:SetUpdate(function(delta)
         end
         if hud.moving then return end
         hud:tick(elapsed)
+        while true do
+            local notice=CHMObserverDiplomacy.take()
+            if not notice then break end
+            toast:push(notice)
+        end
+        if not toast.time then
+            local event=CHMObserverWonders.take()
+            if event then
+                -- A dev purchase can be newer than the three-second HUD snapshot.
+                local data=Game.ChmObserverSnapshot and snapshotForSeat() or hud.data
+                for _,p in ipairs(data.players) do
+                    if p.id==event.owner then toast:show(event,p);break end
+                end
+            end
+        end
     end
     if manualCaption>0 then
         manualCaption=manualCaption-elapsed

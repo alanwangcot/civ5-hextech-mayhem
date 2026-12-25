@@ -374,12 +374,86 @@ local function cultureRate(p,player,cards)
     return rate
 end
 
+-- A wonder's original builder and completion year survive conquest. Once
+-- witnessed, keep that record even if the new owner razes the entire city.
+-- A global creation count alone cannot identify a pre-observation ruin.
+local wonders,wonderTurn
+local function findWonders(city,pending)
+    for i=#pending,1,-1 do
+        local w=pending[i]
+        for _,building in ipairs(w.buildings) do
+            if city:GetNumRealBuilding(building)>0 then
+                w.id=building
+                w.owner=city:GetBuildingOriginalOwner(building)
+                w.year=city:GetBuildingOriginalTime(building)
+                table.remove(pending,i)
+                break
+            end
+        end
+    end
+end
+
+local function builtWonders(data)
+    if not wonders or data.turn<wonderTurn then
+        wonders={}
+        for class in GameInfo.BuildingClasses() do
+            if class.MaxGlobalInstances>0 then
+                wonders[class.Type]={class=class.ID,buildings={}}
+            end
+        end
+        for b in GameInfo.Buildings() do
+            local w=wonders[b.BuildingClass]
+            if w then w.buildings[#w.buildings+1]=b.ID end
+        end
+    end
+    wonderTurn=data.turn
+    local pending={}
+    for _,w in pairs(wonders) do
+        if Game.GetBuildingClassCreatedCount(w.class)==0 then
+            w.id,w.owner,w.year=nil,nil,nil
+        elseif not w.id then
+            pending[#pending+1]=w
+        end
+    end
+    -- Search only for newly completed wonders. A city-state can hold a
+    -- former major city when a spectator joins a game in progress.
+    for id=0,GameDefines.MAX_CIV_PLAYERS-1 do
+        if #pending==0 then break end
+        local player=Players[id]
+        if player and player:IsAlive() and not player:IsObserver() then
+            for city in player:Cities() do
+                findWonders(city,pending)
+                if #pending==0 then break end
+            end
+        end
+    end
+    local lists,years={},{}
+    for _,p in ipairs(data.players) do
+        p.wonders={}
+        lists[p.id]=p.wonders
+    end
+    for _,w in pairs(wonders) do
+        local list=lists[w.owner]
+        if list then
+            years[w.id]=w.year
+            list[#list+1]=w.id
+        end
+    end
+    local function earlier(a,b)
+        if years[a]~=years[b] then return years[a]<years[b] end
+        return a<b
+    end
+    for _,list in pairs(lists) do table.sort(list,earlier) end
+end
+
 -- Supplement all three observer snapshot paths only when rendering the HUD.
 function CHMObserverData.enrichBroadcast(data)
     if not CHMObserverData.available() then return nil end
+    builtWonders(data)
     local cards=cultureCards(data.players)
     for _,p in ipairs(data.players) do
         local player=Players[p.id]
+        p.happiness=player:GetExcessHappiness()
         p.culture=player:GetJONSCulture()
         p.totalCulture=player:GetJONSCultureEverGenerated()
         p.cpt=cultureRate(p,player,cards[p.id])

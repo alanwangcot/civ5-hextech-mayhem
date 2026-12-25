@@ -11,7 +11,7 @@ local function dimensions(width,deck,height)
     -- On short, narrow screens a tall deck can push the map into the
     -- first card. Slide it just inside the rail, keeping clicks aligned.
     local right=18
-    if width<1280 and height and height-bottom-h<134+38+172+8 then right=18+318+8 end
+    if width<1280 and height and height-bottom-h<134+38+230+8 then right=18+344+8 end
     return w,h,bottom,right
 end
 
