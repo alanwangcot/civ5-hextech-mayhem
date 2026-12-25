@@ -66,6 +66,10 @@ struct CvPlayer {
     int GetOriginalCapitalX() const { return id==0 ? 34 : -1; }
     CvPlayer* GetTreasury() { return this; }
     CvPlayer* GetReligions() { return this; }
+    int GetScienceTimes100() const {
+        if (!ChmSpectator::Reading()) abort();
+        return 1412;
+    }
     int GetGoldTimes100() const { return 1250+id; }
     int GetNumProphetsSpawned() const { return id+1; }
     int getTeam() const { return id; }
@@ -161,6 +165,16 @@ int main() {
     )");
 #ifdef CHM_DEV_PANEL
     GC.active=0; // Playing seats still record in the development build.
+    lua_register(L, "publishMap", WorldFrame);
+    lua_register(L, "stats", WorldStats);
+    check(L, R"(
+        local science,x=stats(0)
+        assert(science==14.12 and x==34 and stats(2)==nil and stats(4)==nil)
+        assert(publishMap('{"old":1}',true))
+        assert(publishMap('{"turn":41,"name":"首都"}',true))
+        assert(publishMap('{"turn":42}',false))
+    )");
+    if (Reading()) abort();
 #endif
 
     Production({0,0}, 6250, 1875); // 1.25 remaining on a melee unit. Overflow stays banked.
@@ -368,6 +382,8 @@ def main():
         work = Path(folder)
         compile_fixture(work, vs, lua, game, native_source(args.sdk.resolve(), work), "CHM_DEV_PANEL")
         check_log(work / "Logs/CHMSpectator.jsonl")
+        records = (work / "Logs/CHMWorld.jsonl").read_text(encoding="utf-8").splitlines()
+        assert [json.loads(row) for row in records] == [{"turn":41, "name":"首都"}, {"turn":42}]
     with tempfile.TemporaryDirectory(prefix="bnw-spectator-native-") as folder:
         work = Path(folder)
         compile_fixture(work, vs, lua, game, native_source(args.sdk.resolve(), work, stock=True), "CHM_BNW_OBSERVER")

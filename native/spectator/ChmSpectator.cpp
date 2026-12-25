@@ -67,25 +67,26 @@ namespace {
     // The cache path supplied by Civ V follows the active Documents profile.
     // Append complete records independently of the game's optional log manager,
     // whose printf buffer can truncate a large late-game snapshot.
-    void publish(const std::string& line)
+    bool publish(const std::string& line, bool world = false, bool initial = false)
     {
         const char* cache = gDLL->GetCacheFolderPath();
-        if (!cache || !*cache) return;
+        if (!cache || !*cache) return false;
         std::wstring path = CvStringUtils::FromUTF8ToUTF16(cache);
         size_t end = path.find_last_not_of(L"\\/");
         size_t slash = path.find_last_of(L"\\/", end);
-        if (slash == std::wstring::npos) return;
+        if (slash == std::wstring::npos) return false;
         path.resize(slash + 1);
         path += L"Logs";
         CreateDirectoryW(path.c_str(), NULL);
-        path += L"\\CHMSpectator.jsonl";
-        HANDLE file = CreateFileW(path.c_str(), FILE_APPEND_DATA,
-            FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_ALWAYS,
+        path += world ? L"\\CHMWorld.jsonl" : L"\\CHMSpectator.jsonl";
+        HANDLE file = CreateFileW(path.c_str(), initial ? GENERIC_WRITE : FILE_APPEND_DATA,
+            FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, initial ? CREATE_ALWAYS : OPEN_ALWAYS,
             FILE_ATTRIBUTE_NORMAL, NULL);
-        if (file == INVALID_HANDLE_VALUE) return;
-        DWORD written;
-        WriteFile(file, line.data(), static_cast<DWORD>(line.size()), &written, NULL);
+        if (file == INVALID_HANDLE_VALUE) return false;
+        DWORD written = 0;
+        BOOL ok = WriteFile(file, line.data(), static_cast<DWORD>(line.size()), &written, NULL);
         CloseHandle(file);
+        return ok && written == line.size();
     }
 #endif
 
@@ -497,6 +498,36 @@ void EndTurn()
     for (int i = 0; i < MAX_MAJOR_CIVS; ++i)
         totals[i].turnMilitary = totals[i].turnOther = 0;
 }
+
+#ifdef CHM_DEV_PANEL
+// A separate, local map stream. The UI cannot select a file or submit game
+// actions. A new game or reload starts with a complete replacement map.
+int WorldFrame(lua_State* L)
+{
+    size_t length = 0;
+    const char* data = luaL_checklstring(L, 1, &length);
+    bool initial = lua_toboolean(L, 2) != 0;
+    lua_pushboolean(L, ready() && publish(std::string(data, length) + '\n', true, initial));
+    return 1;
+}
+
+int WorldStats(lua_State* L)
+{
+    const int id = luaL_checkint(L, 1);
+    if (!major(id) || !ready()) return 0;
+    CvPlayer& player = GET_PLAYER(static_cast<PlayerTypes>(id));
+    if (player.isObserver() || !player.isEverAlive()) return 0;
+    // The SDK's science deficit calculation also computes maintenance.
+    // As for turn snapshots, direct those cache writes to a treasury copy.
+    const bool previous = reading;
+    reading = true;
+    const int science = player.GetScienceTimes100();
+    reading = previous;
+    lua_pushnumber(L, science / 100.0);
+    lua_pushinteger(L, player.GetOriginalCapitalX());
+    return 2;
+}
+#endif
 
 int ObserverSnapshot(lua_State* L)
 {

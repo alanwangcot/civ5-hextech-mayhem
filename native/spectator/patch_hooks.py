@@ -20,8 +20,11 @@ def apply(edit, stock=False):
     edit("Lua/CvLuaGame.cpp", header, header + enabled('#include "../spectator/ChmSpectator.h"'))
     register = "void CvLuaGame::RegisterMembers(lua_State* L)\n{"
     method = "ChmObserverLedger" if stock else "ChmObserverSnapshot"
-    edit("Lua/CvLuaGame.cpp", register,
-         register + enabled(f'    RegisterMethod(L, ChmSpectator::ObserverSnapshot, "{method}");'))
+    members = f'    RegisterMethod(L, ChmSpectator::ObserverSnapshot, "{method}");'
+    if not stock:
+        members += '\n    RegisterMethod(L, ChmSpectator::WorldFrame, "ChmWorldFrame");'
+        members += '\n    RegisterMethod(L, ChmSpectator::WorldStats, "ChmWorldStats");'
+    edit("Lua/CvLuaGame.cpp", register, register + enabled(members))
 
     # Capture the original amount and queue head before XP, bonuses or a new
     # order can change the city's production. Do not run the calculation twice.

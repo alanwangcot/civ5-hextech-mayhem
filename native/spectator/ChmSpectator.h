@@ -17,6 +17,10 @@ namespace ChmSpectator {
 #endif
     void Reset();
     int ObserverSnapshot(lua_State* L);
+#ifdef CHM_DEV_PANEL
+    int WorldFrame(lua_State* L);
+    int WorldStats(lua_State* L);
+#endif
     void Production(const CvCity& city, int applied100, int before100);
     void Initial();
     void EndTurn();

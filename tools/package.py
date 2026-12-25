@@ -136,6 +136,8 @@ def make_package(args):
             raise ValueError(f"BNW cannot load panel fonts {sorted(panel_fonts - game_fonts)}")
         skip = ["CHM_UI_Text.xml", "__pycache__"]
         skip.extend(observer["UI_FILES"])
+        if flavor != "dev":
+            skip.extend(("CHMWorld.lua", "CHMWorld.xml"))
         shutil.copytree(ui, dest / "UI", ignore=shutil.ignore_patterns(*skip))
         runpy.run_path(str(ROOT / "tools/ui_strings.py"))["write_ui_strings"](dest / "UI")
         runpy.run_path(str(ROOT / "tools/launcher_catalog.py"))["write_package_catalog"](dest, version)
@@ -160,6 +162,13 @@ def make_package(args):
         first_context = original.index(b"<LuaContext ")
         original = original[:first_context] + unlock + b"\n" + original[first_context:]
         child = b'<LuaContext FileName="Assets/DLC/HextechMayhem/UI/CHMDraft" ID="CHMDraft"/>'
+        if flavor == "dev":
+            # Keep the recorder standalone even when the optional GameObserver
+            # DLC is absent. Unique include names avoid collisions with that DLC.
+            for module in ("Director", "Data", "People", "WonderSource", "Wonders", "Diplomacy", "Alerts"):
+                source = "CHMDirector" if module == "Director" else "CHMObserver" + module
+                shutil.copyfile(ui / (source + ".lua"), dest / "UI" / ("CHMWeb" + module + ".lua"))
+            child += b'\n<LuaContext FileName="Assets/DLC/HextechMayhem/UI/CHMWorld" ID="CHMWorld"/>'
         (dest / "UI/InGame.xml").write_bytes(original.replace(b"</Context>", child + b"\n</Context>"))
         shutil.copyfile(origin.with_name("InfoTooltipInclude.lua"), dest / "UI/CHMStockInfoTooltip.lua")
         runpy.run_path(str(ROOT / "native/cityui/income.py"))["write_income_ui"](origin.parent, dest / "UI")

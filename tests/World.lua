@@ -1,0 +1,252 @@
+-- Use the same readers and director as the packaged web context. No UI,
+-- network, game controls or RNG are exposed by this fixture.
+local function event()
+    local f={}
+    return {Add=function(handler) f[#f+1]=handler end,
+        fire=function(...) for _,fn in ipairs(f) do fn(...) end end}
+end
+local function iterate(list)
+    local i=0
+    return function() i=i+1;return list[i] end
+end
+local function rows(t)
+    return setmetatable(t,{__call=function() return iterate(t) end})
+end
+function include(name)
+    if name=="CHMWebDirector" then return dofile("ui/CHMDirector.lua") end
+    return dofile("ui/"..name:gsub("CHMWeb","CHMObserver")..".lua")
+end
+
+local function run(seat,log)
+local running,turn,active,war=false,0,seat,false
+local outputs,shots={},{}
+local lastAge
+local blocked=false
+Game={
+    Rand=function() error("unexpected synchronized RNG") end,
+    GetGameTurn=function() return turn end,
+    GetElapsedGameTurns=function() return turn end,
+    GetActivePlayer=function() return active end,
+    IsPaused=function() return false end,
+    IsFinalInitialized=function() return running end,
+    GetBuildingClassCreatedCount=function() return 0 end,
+    ChmWorldStats=function(id) return 31,id==0 and 0 or 10 end,
+    ChmGetHistory=function() return {{player=1,action="deal",card=666},{player=1,action="pick",card=664}} end,
+    ChmGetDevGrants=function() return {} end,
+    ChmGetRemaining=function() return 0 end,
+    ChmGetIronCurtain=function() return {shielded={1,2}} end
+}
+ContextPtr={SetUpdate=function(self,tick) self.tick=tick end}
+-- The code is dormant with a nondeveloper DLL.
+dofile("ui/CHMWorld.lua")
+assert(not ContextPtr.tick)
+Game.ChmWorldFrame=function(raw,initial)
+    assert(not raw:find("[\n\r]") and raw:match("^%{.+%}$"))
+    assert(initial==not not raw:find('"initial":true'))
+    outputs[#outputs+1]=raw
+    if log and not blocked then log:write(raw,"\n") end
+    return not blocked
+end
+GameDefines={MAX_MAJOR_CIVS=3,MAX_CIV_PLAYERS=4}
+Events={SerialEventUnitSetDamage=event(),SerialEventCitySetDamage=event(),SerialEventCityCreated=event(),
+    SerialEventCityCaptured=event(),SerialEventCityDestroyed=event(),EndTurnTimerUpdate=event()}
+GameEvents={PlayerDoTurn=event(),CityConstructed=event(),UnitSetXY=event(),UnitPrekill=event(),
+    ChmAugmentActivated=event(),DeclareWar=event(),MakePeace=event()}
+GameInfo={BuildingClasses=rows({}),Buildings=rows({}),Features={},
+    Units={{Class="UNITCLASS_SETTLER",Found=1},{Class="UNITCLASS_WARRIOR",CombatClass="UNITCOMBAT_MELEE"},
+        {Class="UNITCLASS_SCIENTIST"}},
+    UnitClasses={UNITCLASS_SCIENTIST={ID=9}},
+    PolicyBranchTypes=rows({{ID=2,Type="LIBERTY"},LIBERTY={ID=2}})}
+PreGame={GetGameOption=function() return 1 end}
+function getEndTurnTimerLength() return 90 end
+
+local tiles={}
+for i=0,11 do
+    local p={owner=i<5 and 0 or 1,improvement=-1}
+    function p:GetX() return i end
+    function p:GetY() return 0 end
+    function p:GetPlotIndex() return i end
+    function p:GetTerrainType() return 2 end
+    function p:GetPlotType() return 1 end
+    function p:GetResourceType() return -1 end
+    function p:GetFeatureType() return -1 end
+    function p:GetImprovementType() return self.improvement end
+    function p:GetOwner() return self.owner end
+    function p:GetRouteType() return -1 end
+    function p:IsWOfRiver() return i==0 end
+    function p:IsNWOfRiver() return false end
+    function p:IsNEOfRiver() return i==0 end
+    function p:IsImprovementPillaged() return false end
+    function p:IsRoutePillaged() return false end
+    function p:GetYield(kind) return kind==0 and (self.improvement==-1 and 2 or 3) or 0 end
+    function p:IsVisible() return true end
+    function p:GetRevealedOwner() return self.owner end
+    tiles[i]=p
+end
+Map={GetNumPlots=function() return 12 end,GetGridSize=function() return 12,1 end,
+    GetPlotByIndex=function(i) return assert(tiles[i]) end,
+    IsWrapX=function() return false end,IsWrapY=function() return false end,
+    PlotXYWithRangeCheck=function(x,y,dx,dy,r) return dy==0 and math.abs(dx)<=r and tiles[x+dx] or nil end,
+    PlotDistance=function(x,y,a,b) return math.abs(x-a) end}
+
+Players,Teams={},{}
+for id=0,4 do
+    local p={units={},cities={}}
+    function p:GetTeam() return id end
+    function p:GetID() return id end
+    function p:IsObserver() return id==2 end
+    function p:IsEverAlive() return true end
+    function p:IsAlive() return id~=2 end
+    function p:GetCivilizationType() return id end
+    function p:GetNickName() return id==0 and 'Kai"\\名字\n' or "" end
+    function p:GetName() return "Player"..id end
+    function p:GetCivilizationShortDescription() return "Minor"..id end
+    function p:GetPlayerColors() return {x=1,y=0,z=0.5},{x=0,y=0.5,z=1} end
+    function p:GetExcessHappiness() return -3 end
+    function p:GetJONSCulture() return 2 end
+    function p:GetJONSCultureEverGenerated() return 222 end
+    function p:GetTotalJONSCulturePerTurn() return 21 end
+    function p:GetTourism() return 9 end
+    function p:IsPolicyBranchUnlocked() return true end
+    function p:GetNumPoliciesInBranch() return 3 end
+    function p:IsDoF() return false end
+    function p:IsDenouncedPlayer() return false end
+    function p:Units() return iterate(self.units) end
+    function p:Cities() return iterate(self.cities) end
+    function p:GetUnitByID(i) return self.units[i] end
+    Players[id]=p
+    Teams[id]={GetLeaderID=function() return id end,IsAtWar=function() return war end,
+        IsHasResearchAgreement=function() return false end,IsDefensivePact=function() return false end}
+end
+
+local function unit(owner,kind,x)
+    local list=Players[owner].units
+    local u={id=#list+1,t=kind,x=x,hurt=0}
+    function u:GetID() return self.id end
+    function u:GetPlot() return tiles[self.x] end
+    function u:GetUnitType() return self.t end
+    function u:IsCombatUnit() return self.t==2 end
+    function u:IsCanAttackRanged() return false end
+    function u:GetMaxHitPoints() return 100 end
+    function u:GetDamage() return self.hurt end
+    function u:IsGreatPerson() return self.t==3 end
+    function u:IsCargo() return false end
+    function u:IsDead() return self.hurt>=100 end
+    function u:IsDelayedDeath() return false end
+    function u:IsInvisible() return false end
+    function u:IsEmbarked() return false end
+    list[#list+1]=u
+    return u
+end
+local function city(owner,x)
+    local c={hurt=0}
+    function c:GetID() return 1 end
+    function c:Plot() return tiles[x] end
+    function c:GetX() return x end
+    function c:GetY() return 0 end
+    function c:GetName() return "Capital" end
+    function c:GetNameKey() return "TXT_KEY_CAPITAL" end
+    function c:GetDamage() return self.hurt end
+    function c:GetPopulation() return 16 end
+    function c:GetMaxHitPoints() return 200 end
+    function c:IsCapital() return true end
+    function c:GetProductionBuilding() return -1 end
+    function c:GetStrengthValue() return 1987 end
+    Players[owner].cities[1]=c
+    return c
+end
+
+local settler=unit(0,1,2)
+local guard=unit(1,2,7)
+unit(4,2,11)
+dofile("ui/CHMWorld.lua")
+-- Record the inputs and decisions of the real director. Don't give the
+-- fixture a camera or any API for applying those decisions to the game.
+local update=CHMDirector.update
+function CHMDirector:update(dt,age)
+    lastAge=age
+    local plot,reason,owner,item=update(self,dt,age)
+    if plot then
+        shots[#shots+1]=table.concat({turn,age,plot:GetPlotIndex(),reason,owner,item or -1},"/")
+    end
+    return plot,reason,owner,item
+end
+local function tick(dt)
+    ContextPtr.tick(dt or .25)
+    return outputs[#outputs]
+end
+tick()
+assert(#outputs==0)
+running=true
+local first=tick()
+assert(first:find('"ms":0') and first:find('"cities":%[%]') and first:find('"reason":"settler"'))
+assert(first:find('"barbarian":true') and first:find('"owner":4'))
+assert(first:find('"color":"#ff0080"') and first:find('"currentCulture":2') and first:find('"culture":222'))
+assert(first:find('"augments":%[664%]') and not first:find('666'))
+assert(first:find('"rivers":5') and first:find('"yields":%[2,0,0,0,0,0%]'))
+assert(first:find('Kai\\u0022\\u005c名字\\u000a',1,true))
+tick()
+assert(#outputs==1,"don't write an unchanged world")
+settler.x=3
+tiles[1].improvement=2
+local delta=tick()
+assert(delta:find('"unitChanges"') and not delta:find('"units"') and delta:find('"x":3'))
+assert(delta:find('"plots"') and delta:find('"yields":%[3,0,0,0,0,0%]'))
+local scientist=unit(1,3,6)
+GameEvents.UnitSetXY.fire(1,scientist.id,6,0)
+Players[1].units[2]=nil
+Players[0].units={}
+local west=city(0,0)
+city(3,11)
+Events.SerialEventCityCreated.fire()
+local founded=tick()
+assert(founded:find('"unitRemoved"') and founded:find('"cities"') and founded:find('"strength":19'))
+assert(founded:find('"class":9') and founded:find('"total":1') and founded:find('"held":0'))
+war=true
+GameEvents.DeclareWar.fire(1,0)
+GameEvents.ChmAugmentActivated.fire(1,664,-1)
+guard.hurt=17
+Events.SerialEventUnitSetDamage.fire(1,1,17,0)
+local fight=tick()
+assert(fight:find('"hits"') and fight:find('"amount":17') and fight:find('"hp":83'))
+assert(fight:find('"kind":"war"') and fight:find('"kind":"augment"') and fight:find('"protected":2'))
+guard.hurt=100
+GameEvents.UnitPrekill.fire(1,1,2,7,0,false,0)
+local killed=tick()
+assert(killed:find('"unitRemoved"') and killed:find('"reason":"battle"'))
+west.hurt=14
+Events.SerialEventCitySetDamage.fire(0,1,14,0)
+local attacked=tick()
+assert(attacked:find('"city":true') and attacked:find('"amount":14'))
+active=seat==2 and 0 or 2
+turn=10
+Events.EndTurnTimerUpdate.fire(.5)
+local t=tick()
+assert(t:find('"turn":10') and not t:find('"initial"'))
+assert(lastAge==45,"mid-turn timer must not grant a second 15-second hold")
+turn=7
+local reset=tick()
+assert(reset:find('"initial":true') and reset:find('"ms":0') and reset:find('"peopleStartTurn":7'))
+assert(not reset:find('"hits"') and not reset:find('"news"'))
+blocked=true
+turn=8
+tick()
+local writes=#outputs
+for i=1,7 do tick() end
+assert(#outputs==writes,"failed writer should not busy-loop")
+blocked=false
+local fixed=tick()
+assert(#outputs==writes+1 and fixed:find('"initial":true') and fixed:find('"units"'))
+return table.concat(shots,"|")
+end
+
+local path=os.getenv("CHM_WORLD_FIXTURE")
+local log=path and assert(io.open(path,"wb"))
+local oldRandom=math.random
+math.random=function() error("unexpected RNG") end
+local player=run(0,log)
+if log then log:close() end
+local observer=run(2)
+math.random=oldRandom
+assert(player==observer,player.." vs "..observer)
+print("World feed passed with player and observer seats, sparse map, unit deltas, notices, director, reload and recovery")
