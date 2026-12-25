@@ -66,10 +66,23 @@ function CHMCleanView:refresh()
     setVisibility(self.transient,false)
 end
 
+-- A hidden ChatEntry can keep receiving characters, even when disabled.
+-- Keep the original draft out of its send buffer until chat is visible again.
+function CHMCleanView:clearHiddenChat()
+    if self.chat and self.corner:IsHidden() and self.chat:GetText()~="" then
+        self.chat:ClearString()
+    end
+end
+
 function CHMCleanView:apply(mode)
     if mode==self.mode then return end
     if mode=="normal" then self:reset();return end
-    self.hud=self.hud or capture(hud)
+    if not self.hud then
+        self.hud=capture(hud)
+        self.corner=lookup("WorldView/DiploCorner")
+        self.chat=self.corner and lookup("WorldView/DiploCorner/ChatEntry")
+        if self.chat then self.draft=self.chat:GetText() end
+    end
     if mode=="clean" then
         self.transient=capture(transient)
     else
@@ -78,9 +91,15 @@ function CHMCleanView:apply(mode)
     end
     self.mode=mode
     self:refresh()
+    self:clearHiddenChat()
 end
 
 function CHMCleanView:reset()
+    if self.chat then
+        self:clearHiddenChat()
+        if self.draft~="" then self.chat:SetText(self.draft) end
+        self.chat,self.corner,self.draft=nil,nil,nil
+    end
     setVisibility(self.transient,true)
     setVisibility(self.hud,true)
     self.mode,self.hud,self.transient="normal",nil,nil

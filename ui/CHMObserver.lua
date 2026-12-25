@@ -129,6 +129,14 @@ local function inspect(id)
     seat=id
     open("player")
 end
+local function jumpTo(plot,keepFront)
+    if not plot then return end
+    setAuto(false,keepFront)
+    picker:hide()
+    if mode then hide();refreshHUD() end
+    UI.LookAt(plot,0)
+    minimap:lookAt(plot)
+end
 local function focus(id,objectID,unit)
     if not casting or not world() then return end
     local p=Players[id]
@@ -137,14 +145,7 @@ local function focus(id,objectID,unit)
     if object then
         local plot
         if unit then plot=object:GetPlot() else plot=object:Plot() end
-        if plot then
-            setAuto(false)
-            picker:hide()
-            hide()
-            refreshHUD()
-            UI.LookAt(plot,0)
-            minimap:lookAt(plot)
-        end
+        jumpTo(plot)
     end
 end
 
@@ -765,17 +766,20 @@ local shots={
     settler=L("Settler","移民"),scout=L("Exploration","探索"),battle=L("Front line","交戰前線"),
     siege=L("Under attack","城市受襲"),capture=L("Changed hands","城市易主"),city=L("City","城市")
 }
-setAuto=function(on)
+setAuto=function(on,keepFront)
     auto=on
-    director:reset()
+    if not keepFront then director:reset() end
     Controls.CameraText:SetText(auto and L("Auto camera","自動鏡頭") or L("Manual camera","手動鏡頭"))
-    Controls.Camera:SetToolTipString(auto and L("Switch to manual control","關閉自動鏡頭，改由手動操控")
-        or L("Follow settlers, exploration, battles and sieges","自動跟隨移民、探索、戰場與受襲城市"))
+    local tip=auto and L("Manual camera","切換手動鏡頭") or L("Auto camera","自動導播")
+    Controls.Camera:SetToolTipString(tip.."  [A][NEWLINE]"..L(
+        "Space  Main front   /   Shift + Space  Next front[NEWLINE]Shift + 1–8  Jump to capital",
+        "空白鍵  主要戰場   /   Shift + 空白鍵  下一處戰場[NEWLINE]Shift + 1–8  定位首都"))
     Controls.Shot:SetText(auto and L("Director","自動導播") or L("Manual","手動鏡頭"))
 end
-local cleanKeyPending=false
+local cleanKeyPending,held,released=false,{},{}
 local function stop(reset)
     casting,clean,cleanKeyPending=false,false,false
+    held,released={},{}
     Controls.Restore:SetHide(true)
     hide()
     picker:reset()
@@ -786,12 +790,16 @@ local function stop(reset)
     chrome:reset()
     Controls.Launch:SetHide(not world())
 end
-refreshHUD=function()
-    if not casting or clean or mode or not world() then return end
+local function renderBroadcast()
     local data=snapshotForSeat()
-    if not data or #data.players==0 then stop();return end
+    if not data or #data.players==0 then return false end
     for _,p in ipairs(data.players) do totals(p) end
     hud:render(data)
+    return true
+end
+refreshHUD=function()
+    if not casting or clean or mode or not world() then return end
+    if not renderBroadcast() then stop();return end
     Controls.Broadcast:SetHide(false)
     minimap:update(0)
     chrome:apply("broadcast")
@@ -826,14 +834,28 @@ Controls.RestoreText:SetText(L("Restore broadcast","還原轉播"))
 Controls.Clear:SetToolTipString(L("To restore, move the mouse to the top center and click Restore broadcast, or press Backspace or Esc.",
     "清屏後，移到畫面頂端中央點擊「還原轉播」，或按退格鍵或 Esc。"))
 Controls.LeaveText:SetText(L("Exit HUD","退出轉播"))
-Controls.Leave:SetToolTipString(L("Return to the game interface","返回遊戲介面"))
+Controls.Leave:SetToolTipString(L("Return to the game interface","返回遊戲介面").."  [Esc]")
+Controls.Locate:SetToolTipString(L("Find a city","定位城市").."  [C]")
+Controls.CHMCPClose:SetToolTipString(L("Close city list","關閉城市清單").."  [C / Esc]")
+local function pageTip(control,link,label,key)
+    local tip=label.."  ["..key.."]"
+    control:SetToolTipString(tip)
+    link:SetToolTipString(tip)
+end
+pageTip(Controls.CastBoard,Controls.Board,L("Standings","總覽"),"Tab")
+pageTip(Controls.CastCombat,Controls.Combat,L("Combat","戰鬥"),"B")
+pageTip(Controls.CastGraphs,Controls.History,L("Graphs","歷史圖表"),"T")
+Controls.Close:SetToolTipString(L("Back to map","返回地圖").."  [Esc]")
 Controls.CastBoard:RegisterCallback(Mouse.eLClick,function() open("board") end)
 Controls.CastCombat:RegisterCallback(Mouse.eLClick,function() open("combat") end)
 Controls.CastGraphs:RegisterCallback(Mouse.eLClick,function() open("graph") end)
-Controls.Locate:RegisterCallback(Mouse.eLClick,function()
+local function togglePicker()
     if not casting or clean or not world() then return end
+    if mode then hide();refreshHUD() end
+    if not casting then return end
     if picker:isOpen() then picker:hide() else picker:show() end
-end)
+end
+Controls.Locate:RegisterCallback(Mouse.eLClick,togglePicker)
 Controls.Camera:RegisterCallback(Mouse.eLClick,function()
     if casting and world() then setAuto(not auto) end
 end)
@@ -843,33 +865,99 @@ Controls.Restore:RegisterCallback(Mouse.eLClick,function()
 end)
 Controls.Leave:RegisterCallback(Mouse.eLClick,function() stop(false) end)
 
--- The game can route a key release to WorldView instead of this context.
--- Merge both notifications in the next frame so one release toggles only once.
+-- Only the broadcast owns these keys. Keep Ctrl/Alt, number pad, chat,
+-- game popups and the CHM picker available to their normal handlers.
 local backspace=Keys.VK_BACK or 0x08
-Events.KeyUpEvent.Add(function(key)
-    if clean and (key==backspace or key==Keys.VK_ESCAPE) and world() and not chrome:editing() then
-        cleanKeyPending=true
+local pages={[Keys.VK_TAB]="board",[Keys.B]="combat",[Keys.T]="graph"}
+local function shortcutsBlocked(key)
+    if not world() or chrome:editing() or UIManager:GetControl() or UIManager:GetAlt() then return true end
+    local function visible(path)
+        local c=ContextPtr:LookUpControl("/InGame/"..path)
+        return c and not c:IsHidden()
     end
-end)
-ContextPtr:SetInputHandler(function(msg,key)
-    if not casting or (msg~=KeyEvents.KeyDown and msg~=KeyEvents.KeyUp) then return false end
-    if not world() or chrome:editing() then return false end
-    if key==backspace then
-        if msg==KeyEvents.KeyUp then cleanKeyPending=true end
-        return true
-    end
-    if msg~=KeyEvents.KeyDown then return false end
-    if key==Keys.VK_ESCAPE then
+    -- BNW's chat focuses its edit box on Tab release even before typing.
+    if key==Keys.VK_TAB and visible("WorldView/DiploCorner") and visible("WorldView/DiploCorner/ChatPanel") then return true end
+    return visible("CHMDraft/Shade") or visible("CHMDraft/MapMode") or visible("CHMDraft/WonderCurtain")
+end
+
+local function jumpCapital(slot)
+    -- All players may have settled while the interface was hidden.
+    if not hud.teams and (clean or mode) then renderBroadcast() end
+    local id=hud:playerAt(slot)
+    local player=id and Players[id]
+    local city=player and player:IsAlive() and player:GetCapitalCity()
+    if city then jumpTo(city:Plot()) end
+end
+
+local function command(key,shift)
+    local slot=key>=0x31 and key<=0x38 and key-0x30
+    if key==Keys.VK_SPACE then
+        local plot=director:hotspot(shift)
+        if plot then jumpTo(plot,true) end
+    elseif shift then
+        if not slot then return false end
+        jumpCapital(slot)
+    elseif key==Keys.VK_ESCAPE then
         if clean then toggleClean()
         elseif picker:isOpen() then picker:hide()
         elseif mode then hide();refreshHUD()
         elseif hud.moving or hud.prompt then hud:edit(false)
         else stop() end
-        return true
+    elseif key==Keys.VK_LEFT or key==Keys.VK_RIGHT or key==Keys.VK_UP or key==Keys.VK_DOWN then
+        if auto then setAuto(false) end
+        return false -- BNW and EUI still perform the pan.
+    elseif key==Keys.A then
+        setAuto(not auto)
+    elseif clean then
+        return false
+    elseif pages[key] then
+        if mode==pages[key] then hide();refreshHUD() else open(pages[key]) end
+    elseif key==Keys.C then
+        togglePicker()
+    elseif slot or key==Keys.Q or key==Keys.E or key==Keys.R then
+        if slot==8 and type(Game.ChmGetHistory)~="function" then return false end
+        if mode then hide();refreshHUD() end
+        if not casting then return true end
+        picker:hide()
+        if slot then hud:selectTopic(slot)
+        elseif key==Keys.R then hud:toggleRotation()
+        else hud:stepTopic(key==Keys.Q and -1 or 1) end
+    else return false end
+    return true
+end
+
+-- A focused control can swallow the entire local key sequence on entry
+-- (observed with EUI). Both routes still see the engine's key-up. Keep the
+-- result through this frame, whichever release arrives first. A false entry
+-- means the press belonged to chat, another modifier or the game's own UI.
+local function release(key)
+    if not casting then return false end
+    if released[key]~=nil then return released[key] end
+    chrome:clearHiddenChat()
+    local claimed=held[key] -- Preserve ownership through popup transitions.
+    held[key]=nil
+    if key==backspace and claimed~=false then
+        claimed=not shortcutsBlocked(key) and not UIManager:GetShift()
+        if claimed then cleanKeyPending=true end
+    elseif claimed==nil and not shortcutsBlocked(key) then
+        -- An Esc consumed by a game popup must not exit the broadcast.
+        if key~=Keys.VK_ESCAPE or clean then claimed=command(key,UIManager:GetShift()) end
     end
-    -- Give control back on a deliberate pan. Leave the key for WorldView.
-    if auto and (key==Keys.VK_LEFT or key==Keys.VK_RIGHT or key==Keys.VK_UP or key==Keys.VK_DOWN) then setAuto(false) end
-    return false
+    released[key]=claimed or false
+    return released[key]
+end
+Events.KeyUpEvent.Add(function(key) release(key) end)
+ContextPtr:SetInputHandler(function(msg,key)
+    if not casting then return false end
+    if msg==KeyEvents.KeyUp then return release(key) end
+    if msg~=KeyEvents.KeyDown then return false end
+    released[key]=nil
+    if held[key]~=nil then return held[key] end
+    if shortcutsBlocked(key) then held[key]=false;return false end
+    local shift=UIManager:GetShift()
+    local claimed=(key==backspace and not shift) or command(key,shift)
+    if casting then held[key]=claimed end
+    return claimed
 end)
 local function seatChanged()
     if active~=Game.GetActivePlayer() then CHMObserverEvents.reset() end
@@ -893,6 +981,7 @@ Events.SerialEventCityCreated.Add(cityChanged)
 Events.SerialEventCityCaptured.Add(cityChanged)
 Events.SerialEventCityDestroyed.Add(cityChanged)
 ContextPtr:SetUpdate(function(delta)
+    for key in pairs(released) do released[key]=nil end
     if cleanKeyPending then
         cleanKeyPending=false
         if active==Game.GetActivePlayer() then toggleClean() end

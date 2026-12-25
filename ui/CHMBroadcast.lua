@@ -265,7 +265,7 @@ function CHMBroadcast.new(L,helpers)
             end
         end
         C.RotateText:SetText(self.rotate and L("Auto  10s","輪播  10 秒") or L("Pinned","已固定"))
-        C.Rotate:SetToolTipString(self.rotate and L("Pause rotation","暫停輪播") or L("Rotate every 10 seconds","每 10 秒切換項目"))
+        C.Rotate:SetToolTipString("R  "..(self.rotate and L("Pause rotation","暫停輪播") or L("Rotate every 10 seconds","每 10 秒切換項目")))
         bar(C.Countdown,self.rotate and (1-self.elapsed/10),168)
     end
     if hasAugments then
@@ -274,10 +274,22 @@ function CHMBroadcast.new(L,helpers)
             compare()
         end)
     end
-    buttons=helpers.metric(C.CastTopics,hasAugments and 104 or 119,36,topics,function(i)
+    function self:selectTopic(i)
+        if not self.teams or not topics[i] then return false end
         self.topic,self.rotate,self.elapsed=i,false,0
         compare()
-    end)
+        return true
+    end
+    function self:stepTopic(delta)
+        return self:selectTopic((self.topic-1+delta)%#topics+1)
+    end
+    function self:toggleRotation()
+        if not self.teams then return false end
+        self.rotate,self.elapsed=not self.rotate,0
+        compare()
+        return true
+    end
+    buttons=helpers.metric(C.CastTopics,hasAugments and 104 or 119,36,topics,function(i) self:selectTopic(i) end)
     for _,button in ipairs(buttons) do
         button.Caption:SetFontByName("TwCenMT20")
         button.Caption:SetOffsetVal(0,7)
@@ -289,19 +301,21 @@ function CHMBroadcast.new(L,helpers)
     local unavailable=L("Unavailable in this game.","本局無法取得。")
     local tracked=L("Only events recorded since joining this session are counted.",
         "僅統計本次加入遊戲後記錄的事件。")
+    local stepHint=L("Q  Previous topic    E  Next topic","Q  上一項    E  下一項")
     local function trackingTips(data)
         local combat=data.limited and (data.combat and tracked or unavailable) or combatTip
         C.Score:SetToolTipString(data.limited and (L("Military production value and kills. ","軍隊總產能與殲敵數。")..combat) or scoreTip)
-        buttons[6].Metric:SetToolTipString(topics[6][2].."  "..combat)
-        buttons[3].Metric:SetToolTipString(data.limited and (captions.upgradeGold.."  "..(data.upgrades and tracked or unavailable)) or topics[3][2])
-        buttons[4].Metric:SetToolTipString(data.limited and not data.prophets and (captions.prophets.."  "..unavailable) or topics[4][2])
-        buttons[5].Metric:SetToolTipString(data.currentProduction and L("Current military share of production assigned to active orders.",
-            "依城市目前的生產項目與每回合產能計算軍備佔比。") or data.limited and (captions.share.."  "..unavailable) or topics[5][2])
+        topics[6][3]=combat
+        topics[3][3]=data.limited and (captions.upgradeGold.."  "..(data.upgrades and tracked or unavailable))
+        topics[4][3]=data.limited and not data.prophets and (captions.prophets.."  "..unavailable)
+        topics[5][3]=data.currentProduction and L("Current military share of production assigned to active orders.",
+            "依城市目前的生產項目與每回合產能計算軍備佔比。") or data.limited and (captions.share.."  "..unavailable)
+        for i,topic in ipairs(topics) do
+            local title=i.."  "..topic[2].."[NEWLINE]"..stepHint
+            buttons[i].Metric:SetToolTipString(topic[3] and title.."[NEWLINE]"..topic[3] or title)
+        end
     end
-    C.Rotate:RegisterCallback(Mouse.eLClick,function()
-        self.rotate,self.elapsed=not self.rotate,0
-        compare()
-    end)
+    C.Rotate:RegisterCallback(Mouse.eLClick,function() self:toggleRotation() end)
     function self:tick(delta)
         if not self.teams or not self.rotate or self.moving then return end
         self.elapsed=self.elapsed+delta
@@ -320,6 +334,13 @@ function CHMBroadcast.new(L,helpers)
         elseif self.topic==8 then
             augments:focus(id)
         else helpers.inspect(id,self.topic) end
+    end
+    -- Keep the numbering stable across paging and include eliminated rows.
+    function self:playerAt(slot)
+        if not self.rosters or slot<1 or slot>8 then return nil end
+        local west,east=self.rosters[1],self.rosters[2]
+        local p=west[slot] or east[slot-#west]
+        return p and p.id
     end
     drawTeam=function(side,roster,maximum,limit)
         local key=sides[side]
@@ -371,6 +392,10 @@ function CHMBroadcast.new(L,helpers)
                 .."    "..captions.science.."  "..number(p.science).."[NEWLINE]"
                 ..captions.production.."  "..number(p.values[2]).."    "..captions.army.."  "..number(army)
                 .."    "..captions.cities.."  "..#p.cities.."[NEWLINE]"..(self.moving and move or self.topic==8 and topics[8][3] or L("Inspect civilization","檢視文明詳情"))
+            local slot=side==1 and pos or #self.rosters[1]+pos
+            if p.alive and slot<=8 then
+                tip=tip.."[NEWLINE]Shift+"..slot.."  "..L("Go to capital","定位首都")
+            end
             row.Row:SetToolTipString(tip)
             row.Row:RegisterCallback(Mouse.eLClick,function() selectPlayer(p.id) end)
         end
@@ -424,7 +449,7 @@ function CHMBroadcast.new(L,helpers)
             if augments then C.CastAugments:SetHide(true) end
             C.CastDeck:SetSizeVal(1008,43)
             C.CastDeck:ReprocessAnchoring()
-            self.default,self.teams,self.moves=nil,nil,{}
+            self.default,self.teams,self.rosters,self.moves=nil,nil,nil,{}
             self.moving,self.prompt=false,false
             C.TeamEdit:SetHide(true)
             C.Waiting:SetText(turn.."    /    "..L("Waiting for capitals","等待全員建都").."   "..(#data.players-#waiting).."/"..#data.players)

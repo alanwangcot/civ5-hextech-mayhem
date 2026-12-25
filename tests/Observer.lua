@@ -67,13 +67,15 @@ function ContextPtr:BuildInstanceForControl(key,target,parent)
 end
 
 Mouse={eLClick=1}
-Keys={VK_BACK=8,VK_ESCAPE=27,VK_LEFT=37,VK_UP=38,VK_RIGHT=39,VK_DOWN=40}
+Keys={VK_BACK=8,VK_TAB=9,VK_SPACE=32,A=65,B=66,C=67,E=69,Q=81,R=82,T=84,VK_ESCAPE=27,VK_LEFT=37,VK_UP=38,VK_RIGHT=39,VK_DOWN=40}
 KeyEvents={KeyDown=256,KeyUp=257}
 GameViewTypes={GAMEVIEW_NONE=0}
 local render=1
 function GetGameViewRenderType() return render end
 local screenX,screenY=2560,1440
-UIManager={GetScreenSizeVal=function() return screenX,screenY end}
+local shift,ctrl,alt=false,false,false
+UIManager={GetScreenSizeVal=function() return screenX,screenY end,
+    GetShift=function() return shift end,GetControl=function() return ctrl end,GetAlt=function() return alt end}
 local function event()
     local t={}
     function t.Add(fn) t.fire=fn end
@@ -298,6 +300,7 @@ ContextPtr.tick(0.01)
 assert(not C.Broadcast.hidden and C.Restore.hidden)
 C.Clear.click()
 assert(ContextPtr.key(KeyEvents.KeyDown,27) and not C.Broadcast.hidden)
+assert(ContextPtr.key(KeyEvents.KeyUp,27))
 Events.KeyUpEvent.fire(27)
 ContextPtr.tick(0.01)
 assert(not C.Broadcast.hidden and C.Restore.hidden)
@@ -508,6 +511,174 @@ C.Launch.click()
 active=0
 ContextPtr.tick(1)
 assert(C.Launch.hidden and C.Panel.hidden and reads==previous+1)
+-- Simulate a physical press with repeats and both engine release routes.
+local function press(key,claimed)
+    local down=ContextPtr.key(KeyEvents.KeyDown,key)
+    assert(not not down==claimed,"key down "..key)
+    if claimed then assert(ContextPtr.key(KeyEvents.KeyDown,key)) end
+    Events.KeyUpEvent.fire(key)
+    local up=ContextPtr.key(KeyEvents.KeyUp,key)
+    assert(not not up==claimed,"key up "..key)
+    ContextPtr.tick(0.005)
+end
+local function pressNone()
+    for _,k in ipairs({9,32,49,56,65,66,67,69,81,82,84}) do press(k,false) end
+end
+do
+    local rightPlot={GetPlotIndex=function() return 12 end}
+    local rightCity={Plot=function() return rightPlot end}
+    Players[0].GetCapitalCity=function() return city end
+    Players[1].GetCapitalCity=function() return rightCity end
+    active=0
+    Events.GameplaySetActivePlayer.fire()
+    pressNone()
+    active=2
+    Events.GameplaySetActivePlayer.fire()
+    pressNone()
+    C.Launch.click()
+    assert(not C.Broadcast.hidden and west.Nickname.text=="B" and east.Nickname.text=="A")
+    local first=children[C.CastTopics]
+    -- Some EUI loads initially deliver only the global release. A later
+    -- local then global pair must also issue each command exactly once.
+    local function globalOnly(key)
+        Events.KeyUpEvent.fire(key)
+        ContextPtr.tick(0.01)
+    end
+    globalOnly(Keys.C)
+    assert(not C.CHMCPPanel.hidden)
+    globalOnly(Keys.C)
+    assert(C.CHMCPPanel.hidden)
+    globalOnly(49)
+    assert(not first[1].Selected.hidden and C.Countdown.hidden)
+    assert(ContextPtr.key(KeyEvents.KeyDown,Keys.E))
+    assert(ContextPtr.key(KeyEvents.KeyUp,Keys.E))
+    globalOnly(Keys.E)
+    assert(not first[2].Selected.hidden)
+    globalOnly(8)
+    assert(C.Broadcast.hidden and not C.Restore.hidden)
+    shift=true;globalOnly(49);shift=false
+    assert(looked==rightPlot)
+    globalOnly(27)
+    assert(not C.Broadcast.hidden and C.Restore.hidden)
+    ctrl=true
+    assert(not ContextPtr.key(KeyEvents.KeyDown,Keys.B))
+    ctrl=false
+    globalOnly(Keys.B)
+    assert(C.Panel.hidden)
+    for i=1,7 do
+        press(48+i,true)
+        assert(not first[i].Selected.hidden and C.Countdown.hidden)
+    end
+    press(56,false)
+    assert(not first[7].Selected.hidden)
+    press(Keys.E,true)
+    assert(not first[1].Selected.hidden)
+    press(Keys.Q,true)
+    assert(not first[7].Selected.hidden)
+    press(Keys.R,true)
+    ContextPtr.tick(10)
+    assert(not first[1].Selected.hidden and not C.Countdown.hidden)
+    press(Keys.R,true)
+    press(Keys.VK_TAB,true)
+    assert(not C.Panel.hidden and not C.Standings.hidden)
+    press(Keys.B,true)
+    assert(C.Heading.text==expect("Combat","戰鬥"))
+    press(Keys.T,true)
+    assert(not C.Graphs.hidden)
+    press(Keys.T,true)
+    assert(C.Panel.hidden and not C.Broadcast.hidden)
+    press(Keys.B,true)
+    press(Keys.B,true)
+    press(Keys.VK_TAB,true)
+    press(Keys.VK_TAB,true)
+    assert(C.Panel.hidden and not C.Broadcast.hidden)
+    press(Keys.C,true)
+    assert(not C.CHMCPPanel.hidden)
+    press(Keys.C,true)
+    assert(C.CHMCPPanel.hidden)
+    press(Keys.A,true)
+    assert(C.CameraText.text==expect("Auto camera","自動鏡頭"))
+    press(Keys.VK_LEFT,false)
+    assert(C.CameraText.text==expect("Manual camera","手動鏡頭"))
+    press(97,false) -- numpad 1
+    ctrl=true;pressNone()
+    shift=true;pressNone()
+    ctrl=false;alt=true;pressNone()
+    shift=false;pressNone()
+    alt=false;shift=true
+    press(Keys.A,false)
+    press(Keys.VK_TAB,false)
+    press(49,true)
+    assert(looked==rightPlot)
+    press(50,true)
+    assert(looked==plot)
+    press(56,true)
+    assert(looked==plot)
+    shift=false
+    C.WestMove.click()
+    west.Row.click()
+    C.TeamsDone.click()
+    shift=true
+    press(49,true)
+    assert(looked==plot)
+    C.EastMove.click();C.ResetTeams.click();C.TeamsDone.click()
+    press(49,true)
+    assert(looked==rightPlot)
+    shift=false
+    local calls={}
+    local realHotspot=CHMDirector.hotspot
+    CHMDirector.hotspot=function(_,cycle)
+        calls[#calls+1]=cycle
+        if #calls==1 then return nil end
+        return cycle and rightPlot or plot
+    end
+    press(Keys.A,true)
+    press(Keys.VK_SPACE,true)
+    assert(looked==rightPlot and C.CameraText.text==expect("Auto camera","自動鏡頭"))
+    press(Keys.VK_SPACE,true)
+    assert(#calls==2 and looked==plot and C.CameraText.text==expect("Manual camera","手動鏡頭"))
+    press(8,true)
+    assert(C.Broadcast.hidden)
+    press(Keys.C,false)
+    press(Keys.B,false)
+    press(Keys.A,true)
+    shift=true;press(Keys.VK_SPACE,true)
+    assert(#calls==3 and calls[3] and looked==rightPlot and C.Broadcast.hidden)
+    press(50,true)
+    assert(looked==plot and C.Broadcast.hidden)
+    shift=false;press(8,true)
+    assert(not C.Broadcast.hidden and C.CameraText.text==expect("Manual camera","手動鏡頭"))
+    CHMDirector.hotspot=realHotspot
+    local oldLookup=ContextPtr.LookUpControl
+    local fake={}
+    local box=control("fake")
+    function box:HasFocus() return true end
+    function ContextPtr:LookUpControl(path) return fake[path] or oldLookup(self,path) end
+    fake["/InGame/WorldView/DiploCorner"]=box
+    fake["/InGame/WorldView/DiploCorner/ChatPanel"]=box
+    press(Keys.VK_TAB,false)
+    fake["/InGame/WorldView/DiploCorner/ChatEntry"]=box
+    pressNone()
+    globalOnly(Keys.A);globalOnly(Keys.B);globalOnly(8)
+    assert(not C.Broadcast.hidden and C.Panel.hidden and C.CameraText.text==expect("Manual camera","手動鏡頭"))
+    fake={}
+    for _,overlay in ipairs({"Shade","MapMode","WonderCurtain"}) do
+        fake["/InGame/CHMDraft/"..overlay]=box
+        pressNone()
+        fake={}
+    end
+    ContextPtr.LookUpControl=oldLookup
+    cityUp=true;pressNone();cityUp=false
+    popup=true;pressNone()
+    assert(not ContextPtr.key(KeyEvents.KeyDown,Keys.B))
+    ContextPtr.tick(0.5)
+    popup=false
+    ContextPtr.tick(0.5)
+    globalOnly(Keys.B)
+    assert(C.Panel.hidden and not C.Broadcast.hidden)
+    C.Leave.click()
+    pressNone()
+end
 -- Even with duplicate civilizations, matches use seat IDs. Test both axes.
 active=2
 local crowded={}

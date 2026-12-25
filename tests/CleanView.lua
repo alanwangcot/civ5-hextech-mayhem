@@ -20,6 +20,9 @@ local function exercise(size)
             function c:IsHidden() return self.hidden end
             function c:SetHide(v) writes=writes+1;self.hidden=v end
             function c:HasFocus() return self.focused end
+            function c:SetText(v) self.text=v end
+            function c:GetText() return self.text or "" end
+            function c:ClearString() self.text="" end
             controls[prefix..id]=c
         end
     end
@@ -43,12 +46,18 @@ local function exercise(size)
     end
 
     local view=CHMCleanView.new()
+    local chat=controls["WorldView/DiploCorner/ChatEntry"]
+    chat:SetText("Existing chat draft")
     controls["WorldView/EnemyUnitPanel"].hidden=true
     controls["WorldView/DiploCorner/ChatEntry"].focused=true
     assert(view:editing())
     controls["WorldView/DiploCorner/ChatEntry"].focused=false
     assert(not view:editing())
     view:apply("broadcast")
+    assert(chat:GetText()=="")
+    chat:SetText("a1 ")
+    view:clearHiddenChat()
+    assert(chat:GetText()=="")
     -- BNW can leave focus on an EditBox after its ancestor is hidden.
     controls["WorldView/DiploCorner/ChatEntry"].focused=true
     assert(not view:editing())
@@ -88,6 +97,9 @@ local function exercise(size)
     view:apply("broadcast")
     assert(not hidden("PopupTextContainer") and hidden("TopPanel"))
     view:apply("normal")
+    assert(chat:GetText()=="Existing chat draft")
+    view:clearHiddenChat()
+    assert(chat:GetText()=="Existing chat draft")
     for id,c in pairs(controls) do assert(c.hidden==(id=="WorldView/EnemyUnitPanel"),id) end
     controls.TopPanel.hidden=true
     view:apply("clean")

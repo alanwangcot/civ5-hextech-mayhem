@@ -175,6 +175,9 @@ assert(picks[1].Name.color.x~=picks[2].Name.color.x and picks[3].Name.color.z==1
 assert(c.AugmentPicksPage.hidden and c.AugmentPlayersPage.hidden)
 hud:tick(10)
 assert(c.CastAugments.hidden and not topics[1].Selected.hidden and not c.CastRows.hidden)
+assert(hud:stepTopic(-1) and not c.CastAugments.hidden and not hud.rotate)
+assert(hud:stepTopic(1) and not topics[1].Selected.hidden)
+assert(hud:selectTopic(8) and not topics[8].Selected.hidden)
 topics[8].Metric.click()
 screen=1080
 hud:render(data)

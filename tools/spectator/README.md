@@ -18,11 +18,32 @@
 - 使用纯界面统计时，观战席从本次进入或读档开始记录主要文明之间的军事单位击杀、对应产能、付费升级与城市购买。费用按事件当时的游戏价格统计，不含购地、外交等支出。原版 Lua 不提供完整的伤害、解散原因和累计生产账本，未能确认的数值用横线表示。纯界面版的战损只统计已归因且生命值耗尽的军事单位，直接移除可能漏计，战后俘获可能计为击杀。
 - 外部网页的实时日志仍由海克斯开发版生成。独立观战核心只向本机的游戏内观战席提供数据。
 
+## 转播快捷键
+
+进入「觀戰面板」后可用。输入聊天文字、查看游戏弹窗或使用海克斯面板时，快捷键让给相应界面。使用主键盘数字行。鼠标悬停在按钮或选手信息上可查看快捷键。
+
+| 按键 | 操作 |
+| --- | --- |
+| A / 方向键 | 开关自动导播 / 手动移动镜头 |
+| C | 开关城市定位列表 |
+| 空格 / Shift + 空格 | 定位主要战场 / 循环到下一处交战热点 |
+| Shift + 1–8 | 按西队从上到下、再东队从上到下的顺序定位当前首都。手动换边后编号随之改变 |
+| 1–7 / 8 | 科技、城市、经济、信仰、军力、战损、伟人 / 海克斯清单（仅海克斯对局） |
+| Q / E / R | 上一项 / 下一项 / 开关 10 秒轮播。手动选项会暂停轮播 |
+| Tab / B / T | 开关总览 / 战斗统计 / 历史图表 |
+| 退格 / Esc | 清屏或恢复 / 恢复清屏、关闭当前页面或退出转播 |
+
+清屏状态下仍然可以操控镜头。成功定位首都或战场会切回手动镜头。没有对应首都或交战热点时，镜头保持原状。
+
 ## Standalone installation
 
 With Civ V closed, install one folder under `Assets/DLC`. Move the old version outside DLC first. Keep the folder name unchanged. `GameObserver` includes the BNW observer core. `CHMObserver` is the UI-only fallback. Only the observer needs the package. Mixed-client lobby entry, resync and rejoin need separate machines to verify.
 
 After hiding the broadcast, move the pointer to the top center of the map and click **Restore broadcast**. You can also press Backspace or Esc.
+
+While broadcasting, use **A** for auto camera, **C** for cities, **Space** for the main battle and **Shift + Space** for the next front. **Shift + 1–8** selects the current capital by roster order, west then east. Arrow keys return to manual control. Camera shortcuts work with the overlay hidden.
+
+Use the top number row **1–8** for science, cities, economy, faith, army, combat, great people and CHM augments. **Q / E** move between topics. Manual selection pauses rotation. **R** toggles the 10-second rotation. **Tab / B / T** toggle standings, combat details and history.
 
 The BNW core records damage, confirmed kills, deficit disbands, upgrades, purchases and production locally from the time the observer joins or loads. Damage alone earns no production credit. Deficit disbands count only against the owner. Each reload starts a new record. The UI-only fallback uses confirmed Lua events and current orders. Dashes indicate missing data.
 
