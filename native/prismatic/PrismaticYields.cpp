@@ -41,7 +41,7 @@ namespace ChmPrismatic
             const int r=t.getResourceType(GET_PLAYER((PlayerTypes)owner).getTeam());
             if(r!=NO_RESOURCE && r!=GC.getARTIFACT_RESOURCE() && r!=GC.getHIDDEN_ARTIFACT_RESOURCE()) n+=2;
         }
-        if(y==YIELD_PRODUCTION && improvement==id("IMPROVEMENT_FARM") && Has(owner,Canal) && t.isFreshWater()) ++n;
+        if((y==YIELD_FOOD || y==YIELD_PRODUCTION) && Has(owner,Canal) && t.isHills() && t.isFreshWater()) ++n;
         return n;
     }
     static bool calculatingMasterwork = false;

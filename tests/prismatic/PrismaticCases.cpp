@@ -19,9 +19,9 @@ typedef unsigned int uint;
 struct CvPlot {
     int owner;
     CvCity* city=NULL;
-    bool lake=false,river=false;
-    bool isRiver() const {return river;}
-    bool isFreshWater() const {return river;}
+    bool lake=false,hills=false,freshWater=false;
+    bool isHills() const {return hills;}
+    bool isFreshWater() const {return freshWater;}
     bool isWater() const {return lake;}
     int terrain=-1,resource=NO_RESOURCE,hiddenFrom=-1;
     int getTerrainType() const {return terrain;}
@@ -460,14 +460,25 @@ int main() {
     ++GC.elapsed;FaithPurchase(west,83);
     assert(west.production==45 && players[0].influence[1]==194 && players[0].influence[0]==0);
 
-    give(0,Canal);
     assert(players[0].culture==47); // 35 total in the first turn and 12 in the next.
-    CvPlot farm{0};
-    const int improvement=GC.getInfoTypeForString("IMPROVEMENT_FARM");
-    assert(!PlotYield(farm,0,-1,improvement,YIELD_PRODUCTION));
-    farm.river=true;
-    assert(PlotYield(farm,0,-1,improvement,YIELD_PRODUCTION)==1);
-    assert(!PlotYield(farm,0,-1,-1,YIELD_PRODUCTION) && !PlotYield(farm,1,-1,improvement,YIELD_PRODUCTION));
+
+    give(0,Canal);
+    CvPlot hill{0};
+    hill.hills=true;
+    const int farm=type("IMPROVEMENT_FARM");
+    for(int y:{YIELD_FOOD,YIELD_PRODUCTION}) {
+        hill.freshWater=false;
+        assert(!PlotYield(hill,0,NO_FEATURE,farm,y));
+        hill.freshWater=true;
+        assert(PlotYield(hill,0,NO_FEATURE,NO_IMPROVEMENT,y)==1);
+        assert(PlotYield(hill,0,NO_FEATURE,farm,y)==1);
+        assert(!PlotYield(hill,1,NO_FEATURE,NO_IMPROVEMENT,y));
+        hill.hills=false;
+        assert(!PlotYield(hill,0,NO_FEATURE,farm,y));
+        hill.hills=true;
+    }
+    assert(!PlotYield(hill,0,NO_FEATURE,farm,YIELD_GOLD));
+
     give(0,Caravan);
     CvPlot desert{0};
     desert.terrain=type("TERRAIN_DESERT");
@@ -503,5 +514,5 @@ int main() {
     assert(turtleYield(middle,YIELD_PRODUCTION)==4 && turtleYield(middle,YIELD_SCIENCE)==4 && turtleYield(middle,YIELD_CULTURE)==4);
     assert(turtleYield(distant,YIELD_SCIENCE)==2 && !turtleYield(middle,YIELD_GOLD) && !turtleYield(east,YIELD_CULTURE));
     assert(!turtleYield(foreign,YIELD_PRODUCTION));
-    std::puts("P32 Great Wall refund, P34 sea supply, P35 pearls, P38 desert resources, P39 food, P41 fresh water Farms, P42 wonder, P43 process, P53 Influence and maritime Food, P44/P46 faith, P45 pantheon, P55 turtle kills and P60 power passed.");
+    std::puts("P32 Great Wall refund, P34 sea supply, P35 pearls, P38 desert resources, P39 food, P41 fresh water Hills, P42 wonder, P43 process, P53 Influence and maritime Food, P44/P46 faith, P45 pantheon, P55 turtle kills and P60 power passed.");
 }
