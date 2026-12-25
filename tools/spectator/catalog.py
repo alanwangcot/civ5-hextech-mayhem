@@ -1,6 +1,7 @@
 """Resolve the dashboard's display names from the same installation as the game."""
 from contextlib import closing
 import ctypes
+import json
 from pathlib import Path
 import re
 import sqlite3
@@ -111,3 +112,32 @@ def catalogs(db, game=None):
                     zh[kind].setdefault(name, simple)
 
     return {"en": en, "zh-CN": zh}
+
+
+def map_catalog(db, game):
+    """Terrain types are stable across installations. Numeric IDs can differ."""
+    english, chinese = _translations(db, game)
+    types, en, zh = {}, {}, {}
+    tables = {"terrain": "Terrains", "feature": "Features", "resource": "Resources",
+              "improvement": "Improvements", "route": "Routes", "unitclass": "UnitClasses",
+              "branch": "PolicyBranchTypes", "belief": "Beliefs", "unit": "Units"}
+    with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as conn:
+        for kind, table in tables.items():
+            types[kind], en[kind], zh[kind] = {}, {}, {}
+            label = "ShortDescription" if kind == "belief" else "Description"
+            for i, code, tag in conn.execute(f"SELECT ID, Type, {label} FROM {table}"):
+                key = str(i)
+                types[kind][key] = code
+                if kind == "unit":
+                    continue  # Already localized in the main catalog.
+                en[kind][key] = _clean(english.get(tag) or code.split("_", 1)[-1].replace("_", " ").title())
+                zh[kind][key] = _simplify(_clean(chinese[tag])) if tag in chinese else en[kind][key]
+        path = game / "Assets/DLC/HextechMayhem/CHM_Encyclopedia.json"
+        if path.is_file() and conn.execute("SELECT 1 FROM sqlite_master WHERE name='CHM_Augments'").fetchone():
+            cards = {card["code"]: card for card in json.loads(path.read_text(encoding="utf-8-sig"))["cards"]}
+            en["augment"], zh["augment"] = {}, {}
+            for i, code in conn.execute("SELECT CardID,Code FROM CHM_Augments"):
+                if code in cards:
+                    en["augment"][str(i)] = cards[code]["english"]
+                    zh["augment"][str(i)] = _simplify(cards[code]["name"])
+    return {"types": types, "en": en, "zh-CN": zh}

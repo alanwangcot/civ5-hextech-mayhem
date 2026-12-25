@@ -40,7 +40,9 @@ def check(archive, mods, game):
         else:
             assert not dlls
             assert manifest.find("Gameplay") is None
-        assert f"{folder}/Observer/Open Observer.cmd" in files
+        for item in ("Open Observer.cmd", "Open Broadcast.cmd", "world.py", "world.js", "cast.js", "cast.css", "worldmap.js"):
+            assert f"{folder}/Observer/{item}" in files
+        director = package.read(f"{folder}/UI/CHMDirector.lua")
         ui = {PurePosixPath(name).name.lower() for name in files if name.startswith(f"{folder}/UI/")}
         assert not ui.intersection({"ingame.xml", "ingame.lua", "worldview.xml"})
         assert {"chmobserver.xml", "chmobserver.lua", "chmobservermount.lua",
@@ -79,6 +81,17 @@ def check(archive, mods, game):
             root = ET.fromstring(package.read("HextechMayhem/UI/InGame.xml"))
             assert root.find("LuaContext[@ID='CHMObserver']") is None
             assert root.find("LuaContext[@ID='CHMDraft']") is not None
+            dev = package.read("HextechMayhem/build-id.txt").strip().endswith(b"-dev")
+            assert (root.find("LuaContext[@ID='CHMWorld']") is not None) == dev
+            assert ("HextechMayhem/UI/CHMWorld.lua" in package.namelist()) == dev
+            binary = package.read("HextechMayhem/CvGameCore_Expansion2.dll")
+            for feature in (b"ChmWorldFrame", b"ChmWorldStats"):
+                assert (feature in binary) == dev
+            if dev:
+                assert package.read("HextechMayhem/UI/CHMWebDirector.lua") == director
+                ET.fromstring(package.read("HextechMayhem/UI/CHMWorld.xml"))
+                for module in ("Data", "People", "WonderSource", "Wonders", "Diplomacy", "Alerts"):
+                    assert f"HextechMayhem/UI/CHMWeb{module}.lua" in package.namelist()
             for lang in ("English", "TraditionalChinese"):
                 assert f"HextechMayhem/UI/CHM_{lang}.lua" in package.namelist()
     print(f"Verified {folder} in {archive.name} and compatibility with {len(mods)} CHM build(s)")

@@ -4,7 +4,10 @@
 const simplified = {
   "CHM Observer · Civilization V":"文明海斗观战面板 · 文明 5",
   "CHM Observer":"文明海斗观战面板", "Observer":"观战面板", "View":"视图",
-  "Overview":"总览", "Empire":"文明详情", "Trends":"趋势",
+  "Waiting for a map. Start or load a match with the updated development build.":"等待地图数据。请用新版开发版开局或读档。",
+  "Map unavailable. Check the local observer server.":"暂时无法加载地图，请检查本地观战服务。",
+  "Broadcast follows the local game. Return to the local log first.":"地图转播跟随本机对局，请先在数据说明中返回本地日志。",
+  "Broadcast":"地图转播", "Overview":"总览", "Empire":"文明详情", "Trends":"趋势",
   "Open log":"打开日志", "About the data and controls":"查看数据与操作说明",
   "Turn selection":"选择回合", "Game turn":"游戏回合", "Previous turn":"上一回合",
   "Next turn":"下一回合", "Follow the newest turn":"跟随最新回合", "Latest":"最新回合",

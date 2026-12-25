@@ -30,6 +30,7 @@
   <button data-tab="empire"><svg><use href="#ico-empire"/></svg><span data-i18n>Empire</span></button>
   <button data-tab="combat"><svg><use href="#ico-combat"/></svg><span data-i18n>Combat</span></button>
   <button data-tab="trends"><svg><use href="#ico-trends"/></svg><span data-i18n>Trends</span></button>
+  <button id="openWorld" hidden><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg><span data-i18n>Broadcast</span></button>
  </nav>
  <div class="sources">
  <button id="language" type="button"></button>
@@ -57,6 +58,7 @@
  <div class="row"><button class="action" data-open><span data-i18n>Open log</span></button><button data-example data-i18n>View example match</button><button id="resume" data-i18n hidden>Return to local log</button></div>
  <div class="guide" lang="zh-CN">
  <h3>连接游戏</h3>
+ <p>打开本机网页，选择「地图转播」。开发版会把当前对局的地图和变化写入 <strong>CHMWorld.jsonl</strong>，每次开局和读档都会重新开始。拖动地图或点击小地图切换到手动镜头，按 A 恢复导播，按 C 定位城市，按退格键清屏，按 Esc 返回。</p>
  <p>用文明海斗开发版新建或载入对局。点击“打开日志”，在“文档 › My Games › Sid Meier’s Civilization 5 › Logs”中选择 <strong>CHMSpectator.jsonl</strong>。Chrome 和 Edge 支持持续跟踪文件，普通文件上传只能查看选取时的数据。</p>
  <p>即使你正在参战，本地面板也会显示所有主要文明的资料。请与同局玩家约定使用方式，并妥善保管日志。游戏内的观战面板仅对观战席开放。</p>
  <h3>查看对局</h3>
@@ -68,6 +70,7 @@
  <p>伟人诞生时间按当前伟人点数增长速度估算。人口增长与生产完成时间假设产出不变。累计数据只覆盖已记录的回合。示例对局使用虚构玩家和模拟数据。</p>
  </div>
  <div class="guide" lang="en" hidden>
+ <p>Use Broadcast on the local server to follow the current match. The development build replaces <strong>CHMWorld.jsonl</strong> on game start or load. Drag the map for manual control. Press A for the director, C for cities, Backspace for clean view and Esc to return.</p>
  <h3>Connect a game</h3>
  <p>Start or load a game with the CHM developer build. Open <strong>CHMSpectator.jsonl</strong> in Documents › My Games › Sid Meier’s Civilization 5 › Logs. Choose the file in Chrome or Edge to keep following it. A standard file upload gives a single snapshot.</p>
  <p>The local dashboard shows all major civilizations, including while you play. It reads only the selected log. Keep it private during play. The in-game panel requires an observer seat.</p>

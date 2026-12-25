@@ -4,6 +4,7 @@ from contextlib import closing
 from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
+import re
 import sqlite3
 import struct
 import threading
@@ -14,7 +15,7 @@ from PIL import Image
 _TABLES = {
     "civ": "Civilizations", "unit": "Units", "building": "Buildings", "tech": "Technologies",
     "project": "Projects", "process": "Processes", "religion": "Religions",
-    "resource": "Resources", "specialist": "Specialists",
+    "improvement": "Improvements", "resource": "Resources", "specialist": "Specialists",
 }
 _GLYPHS = {
     "strength": "ICON_STRENGTH", "ranged": "ICON_RANGE_STRENGTH", "damage": "ICON_WAR",
@@ -73,6 +74,12 @@ class Icons:
         for folder in (game / "Assets/UI/Art/Icons", game / "Assets/DLC/HextechMayhem/UI"):
             for path in folder.glob("*.dds"):
                 self._files[path.name.lower()] = (path, 0, path.stat().st_size)
+        for path in (game / "Assets/DLC/Shared/StrategicView").rglob("SV_*.dds"):
+            self._files[path.name.lower()] = (path, 0, path.stat().st_size)
+        for name in self._files:
+            if name.startswith("sv_") and not name.endswith("-index.dds"):
+                key = re.sub("[^a-z0-9]", "", name[3:-4])
+                self._sources["terrain", key] = name, 0, 0, None
         with closing(sqlite3.connect(Path(db).resolve().as_uri() + "?mode=ro", uri=True)) as conn:
             for kind, table in _TABLES.items():
                 rows = conn.execute(f"""SELECT t.ID, t.PortraitIndex, a.Filename, a.IconSize, a.IconsPerRow
@@ -82,6 +89,24 @@ class Icons:
                     if filename and filename.lower() in self._files:
                         row, col = divmod(portrait, int(columns))
                         self._sources[kind, str(number)] = filename.lower(), col * size, row * size, size
+            for number, code in conn.execute("SELECT ID,Type FROM Resources"):
+                key = code.removeprefix("RESOURCE_").replace("_", "").lower()
+                if ("terrain", key) in self._sources:
+                    self._sources.setdefault(("resource", str(number)), self._sources["terrain", key])
+            flags = """SELECT u.ID, u.UnitFlagIconOffset, a.Filename, a.IconsPerRow
+                       FROM Units u JOIN IconTextureAtlases a ON a.Atlas=u.UnitFlagAtlas
+                       WHERE a.IconSize=32 AND u.UnitFlagIconOffset>=0"""
+            for number, index, filename, columns in conn.execute(flags):
+                row, col = divmod(index, int(columns))
+                self._sources["flag", str(number)] = filename.lower(), col * 32, row * 32, 32
+            for number, filename in conn.execute("SELECT ID, WonderSplashImage FROM Buildings WHERE WonderSplashImage IS NOT NULL"):
+                self._sources["wonder", str(number)] = filename.lower(), 0, 0, None
+            catalog = game / "Assets/DLC/HextechMayhem/UI/CHM_English.lua"
+            if catalog.is_file():
+                text = catalog.read_text(encoding="utf-8")
+                for number, filename, cell in re.findall(r'\[(\d+)\] = \{code="[^"]+",.*?texture="([^"]+)", cell=(\d+)', text):
+                    row, col = divmod(int(cell), 5)
+                    self._sources["augment", number] = filename.lower(), col * 128, row * 128, 128
             # Individual pantheon beliefs have no artwork. Civ V uses a common symbol.
             pantheon = conn.execute("SELECT ID FROM Religions WHERE Type='RELIGION_PANTHEON'").fetchone()
             self._pantheon = str(pantheon[0]) if pantheon else None
@@ -126,7 +151,7 @@ class Icons:
             index = self._texture(name[:-4] + "-index.dds")
             if size is None:
                 with Image.open(BytesIO(raw)) as picture:
-                    icon = picture.convert("RGB")
+                    icon = picture.convert("RGBA" if kind in ("terrain", "resource") else "RGB")
             elif index:
                 icon = _indexed_crop(raw, index, x, y, size)
             else:
@@ -134,7 +159,7 @@ class Icons:
                     icon = atlas.crop((x, y, x + size, y + size)).convert("RGBA")
             if icon is None or not icon.getbbox():
                 return None
-            if size is not None:
+            if size is not None and kind != "flag":
                 icon = icon.crop(icon.getbbox())
             data = BytesIO()
             icon.save(data, "PNG", compress_level=2)

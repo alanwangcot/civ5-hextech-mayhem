@@ -1,6 +1,6 @@
 "use strict";
 const $ = id => document.getElementById(id);
-const {catalogs, demo, art} = JSON.parse($("boot").textContent);
+const {catalogs, demo, art, maps, replay} = JSON.parse($("boot").textContent);
 $("boot").remove();
 const local = location.protocol === "http:";
 const formatNumbers = () => new Intl.NumberFormat(language, {maximumFractionDigits:1});
@@ -40,6 +40,7 @@ const colors=["#65c9d7","#e5b662","#eb887c","#9d9cff","#84cd94","#ff9ac2","#c6cd
 const color = p=>colors[p.id] || "hsl("+p.id*137%360+" 66% 72%)";
 const slots = [["science","Science","science"],["count","Cities","city"],["gold","Treasury","gold"],["faith","Faith","faith"],["army","Military","strength"],["damage","Damage","damage"],["eta","Great people","greatperson"]];
 const fields = {science:"Science per turn",techCount:"Technologies",prod:"Production per turn",pop:"Population",count:"Cities",gold:"Gold reserves",gpt:"Net gold per turn",spent:"Gold spent",upgradeGold:"Upgrade cost",net:"Net production",faith:"Faith reserves",fpt:"Faith per turn",army:"Army value",soldiers:"Military units",damage:"Damage dealt",received:"Damage received",destroyed:"Production destroyed",losses:"Production lost",deficitLosses:"Production lost to deficits",share:"Military share (%)",gpp:"Great Person points per turn"};
+let castOverlay=null;
 let data=demo, mode="demo", tab=location.hash==="#combat"?"combat":"overview", sort="science", ascending=false, seat=null, cursor=null;
 let range=0, chart="science", muted=new Set(), journal="all";
 let turns=[],rows=[],here,historyRows=[],byPlayer,visibleEvents=[],handle=null,tag="",lastFile="",watching=false;
@@ -324,6 +325,7 @@ function about(){
 }
 window.addEventListener("hashchange",()=>{if(location.hash==="#combat")switchView("combat")});
 document.addEventListener("click",e=>{
+ if(castOverlay)return;
  if(tab==="combat" && handleCombatClick(e.target))return;
  const b=e.target.closest("button");if(!b||b.disabled)return;
  const d=b.dataset;
@@ -363,6 +365,7 @@ document.addEventListener("change",e=>{
  if(e.target.id==="journal"){journal=e.target.value;draw()}
 });
 document.addEventListener("keydown",e=>{
+ if(castOverlay)return;
  if($("help").open||e.target.closest("select,input,textarea")||e.ctrlKey||e.altKey||e.metaKey)return;
  if(["ArrowLeft","ArrowRight"].includes(e.key)){
   chooseTurn(Number($("slider").value)+(e.key==="ArrowLeft"?-1:1));e.preventDefault();
@@ -442,7 +445,8 @@ async function poll(){
  finally{polling=false}
 }
 localizePage();
-apply(demo,"demo");
+if(replay?.feed?.frames?.length)apply(replay.feed,"upload");
+else apply(demo,"demo");
 watching=local;
 if(local)poll();
 setInterval(poll,1500);

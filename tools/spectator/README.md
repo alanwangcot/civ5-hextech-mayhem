@@ -97,6 +97,12 @@ Keep EUI in its own folder. Install `HextechMayhem` alongside the observer for C
 
 ## 外部观战面板
 
+双击独立观战目录中的 `Observer/Open Broadcast.cmd` 直接进入地图转播，也可以从 `Open Observer.cmd` 打开统计页，在顶部选择 **地图转播**。第一次使用需要本机安装 Python 3.10 或更新版本和 Pillow。用配套的海克斯开发版开局或载入对局。本机参战和观战都可以使用，其他人可用同一玩法版本的普通海克斯。原版 BNW 的独立观战核心不输出网页地图。
+
+网页用本机游戏素材绘制独立的斜俯视地图。拖动平移，滚轮缩放，点击小地图定位。按 A 切换自动导播，按 C 选择城市，空格查看近期前线。Y 切换产出，U 切换资源，退格键清屏，F 全屏，Esc 返回。导播复用游戏内镜头脚本，网页手动换边只影响网页分组。镜头和快捷键不会控制游戏。右上角可回看本次加载以来的回合，按 [ 或 ] 前后切换，点击「回到最新」继续跟随。
+
+开发版初次写入 `Logs/CHMWorld.jsonl` 时记录整张地图，之后约每 0.25 秒检查单位与镜头变化，地块约 3 秒扫完一遍。经济和生产统计沿用每回合的 `CHMSpectator.jsonl`。每次新开对局或读档都会重建地图记录。网页可以显示其他文明的未探索区域，日志和包含对局的导出文件请留在本机。
+
 外部面板默认使用简体中文。点击右上角的 **English** 或 **简体中文** 即可切换语言，已打开的日志和所选回合会保留。点击 **打开日志**，选择开发版生成的 `CHMSpectator.jsonl`。使用 Chrome 或 Edge 时，看到 **实时跟踪** 即表示会自动更新。游戏内的 **觀戰面板** 只对观战席开放，游戏设为繁体中文时会自动显示繁体中文。
 
 在 **战斗** 页按本回合、近 10 回合或全部记录比较各文明的战损。点击文明可查看每个对手的战绩，点击 **升级花费** 一栏的金额可查看升级回合、目标兵种和实际扣款。战损比按摧毁敌方产能除以己方损失产能计算。摧毁产能只计算实际消灭的单位。因国库亏损被强制解散的单位按完整生产成本计入己方总损失，不归入任何对手的战果。点击 **亏损解散** 可查看单位和回合。双方都没有产能损失时显示「—」，仅敌方损失时显示「∞」。游戏内从 **觀戰面板** 进入 **戰鬥**。
@@ -109,10 +115,14 @@ Only the recording machine needs the developer build. Use the same CHM gameplay 
 
 ## Open the external dashboard
 
+Open **Broadcast** in the local viewer to watch an independent map drawn from your Civ V installation. The CHM development build writes the complete starting map to CHMWorld.jsonl beside the statistics log, then records changes. The in-game camera and actions are unaffected. Reloading a save starts a fresh map timeline. The director uses the in-game camera rules and the original groups. Moving players between sides affects the browser display only.
+
+Drag to pan, scroll to zoom or click the minimap. A resumes the director. C opens city selection. Y and U toggle yields and resources. F toggles full screen, Backspace hides or restores the overlay and Esc returns to the dashboard. Use [ and ] to step through recorded turns. Choose **Go live** to resume following.
+
 Start or load a match using the developer build. It writes UTF-8 JSON lines to `Documents\My Games\Sid Meier's Civilization 5\Logs\CHMSpectator.jsonl` without requiring Civ V's optional logging switch.
 
 - **Standalone HTML** — Open a locally exported CHM Observer HTML in Chrome or Edge. Choose **Open log** and select the file above. **Watching** means the browser follows the file every 1.5 seconds. A plain file upload gives a single snapshot. Reopen the log if you replace or move it.
-- **Automatic local viewer** — With Python 3.10+ and Pillow installed, double-click **Open Observer.cmd**. It opens a loopback-only page in your browser, follows the log automatically and reads icons from your own installation. Leave the console running while you watch. Close it to stop.
+- **Automatic local viewer** — With Python 3.10+ and Pillow installed, double-click **Open Observer.cmd** for the dashboard or **Open Broadcast.cmd** to start on the map. It opens a loopback-only page in your browser, follows the log automatically and reads icons from your own installation. Leave the console running while you watch. Close it to stop.
 - **Demo** always uses a fictional eight-player match. It is available from the data menu. The standalone export embeds game art and a demo, with no actual match data. Keep that HTML on your PC.
 
 To specify a custom location or make your own HTML, run these commands from the folder containing `spectator.py`.
@@ -121,6 +131,8 @@ To specify a custom location or make your own HTML, run these commands from the 
 python -m pip install Pillow
 python spectator.py --help
 python spectator.py --export "$HOME\Desktop\CHM Observer.html"
+# Include private game data and the latest interactive map snapshot.
+python spectator.py --export-map "$HOME\Desktop\Private map.html"
 ```
 
 If needed, supply `--game` with the game directory, `--db` with the path to the cached Civ5DebugDatabase.db, and `--log` with a custom log path. Run the game with the same DLC and mod once to populate the cache.
