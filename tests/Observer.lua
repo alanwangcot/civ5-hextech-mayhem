@@ -107,6 +107,17 @@ local function info(title)
 end
 GameInfo={Technologies=info("Mining"),Eras=info("Ancient"),Units=info("Archer"),Buildings=info("Library"),
           Civilizations=info("Maya"),Religions=info("Taoism"),Beliefs=info("Goddess"),ReplayDataSets={REPLAYDATASET_SCIENCEPERTURN={Description="ScienceHistory"}}}
+local policyTypes={"LIBERTY","HONOR","PIETY","COMMERCE","EXPLORATION","RATIONALISM","ORDER"}
+local allBranches={5,2,3,0,1,1,4}
+local branchCounts,tourism=allBranches,28
+GameInfo.PolicyBranchTypes=function()
+    local i=#policyTypes+1
+    return function()
+        i=i-1
+        local name=policyTypes[i]
+        if name then return {ID=i,Type="POLICY_BRANCH_"..name,Description=name} end
+    end
+end
 local wonderCount=0
 GameInfo.BuildingClasses=function()
     local row={MaxGlobalInstances=1,ID=31,DefaultBuilding="WONDER"}
@@ -149,6 +160,12 @@ for id,player in pairs(Players) do
     player.IsAlive=function() return true end
     player.IsMinorCiv=function() return false end
     player.GetCivilizationShortDescription=function() return id==0 and "Maya" or "Russia" end
+    player.IsPolicyBranchUnlocked=function(_,branch) return id==0 and branchCounts[branch]~=nil end
+    player.GetNumPoliciesInBranch=function(_,branch) return assert(branchCounts[branch]) end
+    player.GetJONSCultureEverGenerated=function() return 1690 end
+    player.GetJONSCulture=function() return 115 end
+    player.GetTotalJONSCulturePerTurn=function() return 36 end
+    player.GetTourism=function() return id==0 and tourism or 0 end
     player.GetNickName=function() return id==0 and "A" or "B" end
     player.Cities=function()
         local nextCity=id==0 and city or nil
@@ -212,6 +229,15 @@ assert(C.Pending.hidden and not C.Score.hidden and not C.Compare.hidden and not 
 local west,east=children[C.WestPlayers][1],children[C.EastPlayers][1]
 assert(west.Nickname.text=="A" and east.Nickname.text=="B")
 assert(west.Population.text=="6" and west.Food.text=="16.5" and west.Known.text=="1" and west.Science.text=="75")
+assert(west.Cities.text=="1" and east.Cities.text=="0")
+assert(west.Gold.text=="123" and west.GoldRate.text=="-2.5")
+assert(west.Faith.text=="91" and west.FaithRate.text=="+3")
+assert(west.Culture.text=="1690" and west.CultureRate.text=="+36" and west.Row.tip:find("115"))
+assert(west.Tourism.text=="28" and not west.Tourism.hidden and not west.TourismIcon.hidden)
+assert(east.Tourism.hidden and east.TourismIcon.hidden and east.Policies.hidden and east.Row.height==130)
+assert(#p.branches==7 and not west.Policy7 and west.Row.height==172 and west.Face.height==west.Row.height)
+assert(west.Policy1.text==expect("LIBERTY 5","自主5") and west.Policy4.text==expect("COMMERCE 0","商業0"))
+assert(west.Policy6.text==expect("RATIONALISM 1","理性1") and not west.Policy6.hidden)
 assert(east.Population.text=="0" and east.Food.text=="0" and east.Known.text=="0")
 assert(west.Row.tip:find(expect("Gross food per turn","每回合糧食總產出")))
 assert(C.TeamHint.text:find(expect("Capital X tied","橫座標相同")))
@@ -219,7 +245,12 @@ C.ResetTeams.click()
 west.Row.click()
 assert(C.WestTitle.text:find("0") and C.EastTitle.text:find("2"))
 C.TeamsDone.click()
+branchCounts,tourism={0},0
 ContextPtr.tick(3)
+local moved=children[C.EastPlayers][1]
+assert(moved.Nickname.text=="A" and moved.Tourism.hidden and moved.TourismIcon.hidden)
+assert(moved.Row.height==151 and moved.Policy1.text==expect("LIBERTY 0","自主0") and moved.Policy2.hidden)
+branchCounts={}
 assert(C.WestTitle.text:find("0") and C.EastTitle.text:find("2"))
 C.Leave.click()
 C.Launch.click()
@@ -228,6 +259,7 @@ C.EastMove.click()
 C.ResetTeams.click()
 C.TeamsDone.click()
 assert(C.WestTitle.text:find("1") and west.Nickname.text=="A")
+assert(west.Policies.hidden and west.Policy6.hidden and west.Row.height==130 and west.Tourism.hidden)
 local topics=children[C.CastTopics]
 local lines=children[C.CastRows]
 assert(lines[1].Left.text=="75" and lines[1].Right.text=="24")
@@ -257,7 +289,7 @@ p.cities[2]={id=9,name="Port",population=3,food=10.7,production=4,surplus=-6}
 foe.destroyed,foe.losses=0,0
 ContextPtr.tick(3)
 assert(pair.Divider.text=="-" and pair.Left.text=="" and pair.Right.text=="")
-assert(west.Population.text=="9" and west.Food.text=="27.2")
+assert(west.Cities.text=="2" and west.Population.text=="9" and west.Food.text=="27.2")
 p.cities[2]=nil
 foe.destroyed=80
 ContextPtr.tick(3)
@@ -823,6 +855,7 @@ do
 end
 -- Even with duplicate civilizations, matches use seat IDs. Test both axes.
 active=2
+branchCounts=allBranches
 local crowded={}
 for i=0,20 do
     local id=i<2 and i or i+1
@@ -839,7 +872,7 @@ Game.ChmObserverSnapshot=function() return {players=crowded,turn=60,startTurn=20
 Events.GameplaySetActivePlayer.fire()
 C.Launch.click()
 assert(not C.WestPage.hidden and not C.EastPage.hidden and C.WestTitle.text:find("11") and C.EastTitle.text:find("10"))
-assert(#children[C.WestPlayers]==9 and lines[1].Left.text=="825" and lines[1].Right.text=="750")
+assert(#children[C.WestPlayers]==6 and lines[1].Left.text=="825" and lines[1].Right.text=="750")
 topics[6].Metric.click()
 assert(not C.DuelWestPage.hidden and not C.DuelEastPage.hidden)
 local named=false
@@ -854,7 +887,12 @@ assert(duel(1).Divider.text=="-")
 C.DuelEastPage.click()
 assert(duel(1).Left.text=="2.00×" and duel(1).Right.text=="0.50×")
 assert(duel(1).Row.tip:find("Seat 6") and duel(1).Row.tip:find("Seat 17"))
+assert(west.Row.height==172)
+screenX,screenY=1920,1080
+ContextPtr.tick(3)
+assert(C.WestPageText.text=="1/3  >")
 -- On a narrow screen leave room below both rails for the combat grid.
+branchCounts={}
 screenX,screenY=1024,720
 ContextPtr.tick(3)
 assert(not C.WestPage.hidden and not C.EastPage.hidden and C.CastDeck.height<400)

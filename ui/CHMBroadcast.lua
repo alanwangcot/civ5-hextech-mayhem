@@ -188,7 +188,7 @@ function CHMBroadcast.new(L,helpers)
         science="[ICON_RESEARCH] "..L("Science / turn","每回合科技"),mean=L("Avg. techs","平均科技數"),most=L("Most techs","最高科技數"),
         cities=L("Cities","城市數"),pop="[ICON_CITIZEN] "..L("Population","總人口"),production="[ICON_PRODUCTION] "..L("Output / turn","每回合產能"),
         gold="[ICON_GOLD] "..L("Treasury","國庫"),gpt=L("Gold / turn","每回合淨收入"),upgradeGold=L("Upgrades","升級花費"),
-        faith="[ICON_FAITH] "..L("Faith","信仰值"),fpt=L("Faith / turn","每回合信仰"),prophets=L("Prophets","大預言家"),
+        faith="[ICON_PEACE] "..L("Faith","信仰值"),fpt=L("Faith / turn","每回合信仰"),prophets=L("Prophets","大預言家"),
         army="[ICON_STRENGTH] "..L("Army cost","軍隊產能"),units=L("Military units","軍事單位"),share=L("Military share","軍備佔比"),
         destroyed=L("Cost destroyed","摧毀敵方產能"),losses=L("Cost lost","己方損失產能"),trade=L("Trade ratio","戰損比"),
         points=L("Points / turn","每回合偉人點數"),active=L("Active pools","累積中項目"),soon=L("Turns to birth","最快誕生回合數")
@@ -219,6 +219,50 @@ function CHMBroadcast.new(L,helpers)
     C.CastRows:CalculateSize()
     C.CastRows:ReprocessAnchoring()
 
+    -- Two short lines at most. Keep the count visible even for long
+    -- localized names and reserve the second line only once it is needed.
+    local shortNames={
+        TRADITION="傳統",LIBERTY="自主",HONOR="榮譽",PIETY="虔信",
+        PATRONAGE="贊助",AESTHETICS="美學",COMMERCE="商業",EXPLORATION="探索",
+        RATIONALISM="理性",FREEDOM="自由",ORDER="秩序",AUTOCRACY="獨裁"
+    }
+    local function cardHeight(p)
+        return 130+21*math.ceil(math.min(#p.branches,6)/3)
+    end
+    local function policies(row,p)
+        local h=cardHeight(p)
+        row.Row:SetSizeVal(318,h)
+        row.Face:SetSizeVal(318,h)
+        row.Stripe:SetSizeVal(4,h)
+        if row.Hover then row.Hover:SetSizeVal(318,h) end
+        row.Policies:SetHide(#p.branches==0)
+        if #p.branches>0 then row.Policies:SetSizeVal(294,h-130) end
+        for i=1,6 do
+            local b=p.branches[i]
+            local label=row["Policy"..i]
+            label:SetHide(not b)
+            if b then
+                local name=Locale.ConvertTextKey(b.description)
+                local short=shortNames[b.type:gsub("^POLICY_BRANCH_","")]
+                TruncateString(label,89,L(name,short or name),L(" ","")..b.count)
+            end
+        end
+        row.Row:ReprocessAnchoring()
+    end
+    local function amount(label,n,width,rate,large)
+        local s=rate and helpers.sign(n) or number(n)
+        label:SetFontByName(large and "TwCenMT20" or "TwCenMT18")
+        label:SetText(s)
+        if label:GetSizeX()<=width then return end
+        label:SetFontByName("TwCenMT16")
+        if label:GetSizeX()>width then
+            local v=math.abs(n)
+            local small=v>=1000000 and string.format("%.1fm",v/1000000)
+                or v>=10000 and string.format("%.1fk",v/1000) or string.format("%.0f",v)
+            label:SetText((n<0 and "-" or rate and n>0 and "+" or "")..small)
+        end
+    end
+    local profit,loss=Color(1,0.87,0.52,1),Color(1,0.48,0.41,1)
     local duels=matchupGrid(L,helpers)
     local buttons,drawTeam,augments
     local function compare(refresh)
@@ -253,8 +297,8 @@ function CHMBroadcast.new(L,helpers)
         C.CastDeck:ReprocessAnchoring()
         local top=(width<1200 and (self.prompt or self.moving)) and 134 or 102
         local bottom=width<1680 and (deck+20) or 4
-        if CHMObserverMap then bottom=math.max(bottom,CHMObserverMap.reserve(width,deck)) end
-        local limit=math.max(1,math.floor((height-top-38-bottom+4)/118))
+        if CHMObserverMap then bottom=math.max(bottom,CHMObserverMap.reserve(width,deck,height)) end
+        local limit=math.max(1,math.floor((height-top-38-bottom+4)/(self.cardHeight+4)))
         if refresh or limit~=self.limit or top~=self.top or self.showPicks~=showPicks then
             self.showPicks=showPicks
             self.limit,self.top=limit,top
@@ -376,14 +420,24 @@ function CHMBroadcast.new(L,helpers)
             local move=side==1 and L("Move east  >","移至東隊  >") or L("<  Move west","<  移至西隊")
             local arrow=side==1 and "  >" or "  <"
             TruncateString(row.Nickname,146,p.name,self.moving and arrow or "")
-            row.PopLabel:SetText("[ICON_CITIZEN] "..L("Pop.","人口"))
-            row.TechLabel:SetText(L("Techs","科技數"))
-            row.FoodLabel:SetText("[ICON_FOOD] "..L("Food/t","糧食/回合"))
-            row.ScienceLabel:SetText("[ICON_RESEARCH] "..L("Science/t","科技/回合"))
-            row.Population:SetText(tostring(p.population))
-            row.Known:SetText(tostring(#p.techs))
-            TruncateString(row.Food,64,number(p.food))
-            TruncateString(row.Science,64,number(p.science))
+            policies(row,p)
+            row.TechLabel:SetText(L("Tech","科技"))
+            row.CityLabel:SetText(L("Cities","城市"))
+            row.Cities:SetText(tostring(#p.cities))
+            amount(row.Population,p.population,41,false,true)
+            amount(row.Known,#p.techs,24,false,true)
+            amount(row.Food,p.food,46,false,true)
+            amount(row.Science,p.science,49,false,true)
+            amount(row.Gold,p.gold,52)
+            amount(row.GoldRate,p.gpt,57,true)
+            row.GoldRate:SetColor(p.gpt<0 and loss or profit,0)
+            amount(row.Faith,p.faith,52)
+            amount(row.FaithRate,p.fpt,58,true)
+            amount(row.Culture,p.totalCulture,52)
+            amount(row.CultureRate,p.cpt,57,true)
+            row.TourismIcon:SetHide(p.tourism<=0)
+            row.Tourism:SetHide(p.tourism<=0)
+            if p.tourism>0 then amount(row.Tourism,p.tourism,49) end
             TruncateString(row.Output,84,"[ICON_PRODUCTION] "..number(p.values[2]))
             TruncateString(row.Army,84,"[ICON_STRENGTH] "..compact(army))
             local tip=name.."  /  "..p.name.."[NEWLINE]"..captions.pop.."  "..p.population
@@ -391,7 +445,18 @@ function CHMBroadcast.new(L,helpers)
                 .."[NEWLINE]"..L("Known technologies","已知科技數").."  "..#p.techs
                 .."    "..captions.science.."  "..number(p.science).."[NEWLINE]"
                 ..captions.production.."  "..number(p.values[2]).."    "..captions.army.."  "..number(army)
-                .."    "..captions.cities.."  "..#p.cities.."[NEWLINE]"..(self.moving and move or self.topic==8 and topics[8][3] or L("Inspect civilization","檢視文明詳情"))
+                .."    "..captions.cities.."  "..#p.cities
+                .."[NEWLINE]"..captions.gold.."  "..number(p.gold).."  ("..helpers.sign(p.gpt)..")"
+                .."    "..captions.faith.."  "..number(p.faith).."  ("..helpers.sign(p.fpt)..")"
+                .."[NEWLINE][ICON_CULTURE] "..L("Lifetime culture","累計文化").."  "..number(p.totalCulture)
+                .."  ("..helpers.sign(p.cpt)..")    "..L("Available","可用文化").."  "..number(p.culture)
+            if p.tourism>0 then
+                tip=tip.."[NEWLINE][ICON_TOURISM] "..L("Base tourism","基礎旅遊業績").."  "..number(p.tourism)
+            end
+            if #p.branches>0 then
+                tip=tip.."[NEWLINE]"..L("0 means only the opener has been adopted.","0 代表僅開啟該政策樹。")
+            end
+            tip=tip.."[NEWLINE]"..(self.moving and move or self.topic==8 and topics[8][3] or L("Inspect civilization","檢視文明詳情"))
             local slot=side==1 and pos or #self.rosters[1]+pos
             if p.alive and slot<=8 then
                 tip=tip.."[NEWLINE]Shift+"..slot.."  "..L("Go to capital","定位首都")
@@ -467,10 +532,12 @@ function CHMBroadcast.new(L,helpers)
         C.DoneText:SetText(self.moving and L("Done","完成") or L("OK","知道了"))
         C.CastTurn:SetText(turn)
         local rosters,maximum={{},{}},1
+        self.cardHeight=130
         for _,p in ipairs(data.players) do
             local side=self.moves[p.id] or groups[p.id]
             if side then
                 table.insert(rosters[side],p)
+                self.cardHeight=math.max(self.cardHeight,cardHeight(p))
                 maximum=math.max(maximum,p.values[5])
             end
         end

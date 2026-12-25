@@ -197,6 +197,101 @@ assert(not data.available() and not data.snapshot())
 Game.ChmObserverLedger=nil
 assert(data.snapshot().limited)
 
+-- Broadcast supplement is shared by pure Lua, the standalone ledger and
+-- the CHM snapshot. Database row order need not equal the policy screen.
+GameInfo.PolicyBranchTypes=db{
+    {ID=8,Type="POLICY_BRANCH_RATIONALISM",Description="Rationalism"},
+    {ID=6,Type="POLICY_BRANCH_COMMERCE",Description="Commerce"},
+    {ID=1,Type="POLICY_BRANCH_LIBERTY",Description="Liberty"},
+    {ID=0,Type="POLICY_BRANCH_TRADITION",Description="Tradition"},
+    {ID=9,Type="POLICY_BRANCH_FREEDOM",Description="Freedom"},
+}
+local owned={[1]=5,[6]=0,[8]=1,[9]=10}
+for _,pl in ipairs({player,rival}) do
+    pl.GetJONSCulture=value(42)
+    pl.GetJONSCultureEverGenerated=value(1034)
+    pl.GetTotalJONSCulturePerTurn=value(31)
+    pl.GetTourism=value(0)
+    pl.IsPolicyBranchUnlocked=function(self,id) return self==player and owned[id]~=nil end
+    pl.GetNumPoliciesInBranch=function(self,id)
+        assert(self==player and owned[id]~=nil)
+        return owned[id]
+    end
+end
+rival.GetTourism=value(143)
+observer=false
+assert(data.enrichBroadcast(snapshot)==nil and a.branches==nil)
+observer=true
+for _,input in ipairs({snapshot,merged}) do
+    assert(data.enrichBroadcast(input)==input)
+    local one,two=input.players[1],input.players[2]
+    assert(one.culture==42 and one.totalCulture==1034 and one.cpt==31)
+    assert(one.tourism==0 and two.tourism==143 and #two.branches==0)
+    local list=one.branches
+    assert(#list==4 and list[1].type=="POLICY_BRANCH_LIBERTY" and list[1].count==5)
+    assert(list[2].description=="Commerce" and list[2].count==0)
+    assert(list[3].description=="Rationalism" and list[3].count==1)
+    assert(list[4].description=="Freedom" and list[4].count==10)
+end
+local live={turn=turn,players={{id=0,science=99.9,fpt=2}}}
+Game.ChmObserverSnapshot=value(live)
+owned[6]=2
+assert(data.enrichBroadcast(data.snapshot()).players[1].branches[2].count==2)
+assert(a.branches[2].count==0)
+
+-- P65 uses the science value from the snapshot rather than a second
+-- science/treasury calculation. City yields and golden age precede P65,
+-- and G154's cultural alliance multiplier applies to the resulting total.
+local totalCulture=player.GetTotalJONSCulturePerTurn
+player.GetTotalJONSCulturePerTurn=function() error("P65 must not refresh treasury caches") end
+player.GetJONSCulturePerTurnFromCities=value(20)
+player.GetJONSCulturePerTurnFromExcessHappiness=value(1)
+player.GetJONSCulturePerTurnFromTraits=value(2)
+player.GetJONSCulturePerTurnForFree=value(3)
+player.GetCulturePerTurnFromMinorCivs=value(4)
+player.GetCulturePerTurnFromReligion=value(1)
+player.GetCulturePerTurnFromBonusTurns=value(0)
+player.IsGoldenAge=value(true)
+player.IsGoldenAgeCultureBonusDisabled=value(false)
+GameDefines.GOLDEN_AGE_CULTURE_MODIFIER=20
+GameOptionTypes={GAMEOPTION_NO_POLICIES=6}
+Game.IsOption=value(false)
+local history={{card=665,action="bonus",player=0,turn=0},{card=473,action="deal",player=0,turn=1}}
+Game.ChmGetHistory=value(history)
+local function cpt() return data.enrichBroadcast(live).players[1].cpt end
+assert(cpt()==41)
+MinorCivTraitTypes={MINOR_CIV_TRAIT_CULTURED=2}
+Players[4].GetMinorCivTrait=value(2)
+Players[4].IsAllies=function(_,id) return id==0 end
+Game.ChmGetDevGrants=value({{player=0,card=554,turn=2}})
+assert(cpt()==43)
+history[2]={card=473,action="auto",player=0,turn=40}
+Game.GetElapsedGameTurns=value(55)
+Game.GetGameSpeedType=value(1)
+GameInfo.GameSpeeds={[1]={ResearchPercent=67}}
+assert(cpt()==0)
+Game.GetElapsedGameTurns=value(56)
+assert(cpt()==43)
+Game.ChmObserverSnapshot=nil
+history[3]={card=263,action="pick",player=0,turn=5}
+assert(cpt()==44) -- S63 is included natively but missing in the Lua science sample
+live.players[1].science,live.players[1].fpt=3.65,109
+assert(cpt()==39) -- exactly 20 Science in hundredths, gives one extra Culture
+Players[0]=copy(player)
+Players[0].CalculateGrossGoldTimes100=value(-10000)
+live.players[1].science,live.players[1].fpt,live.players[1].gold=0,150,0
+assert(cpt()==38) -- debt absorbed all of the faith-to-science bonus
+Players[0]=player
+player.IsAnarchy=value(true)
+assert(cpt()==0)
+player.IsAnarchy=value(false)
+Game.IsOption=value(true)
+assert(cpt()==0)
+Game.IsOption=value(false)
+player.GetTotalJONSCulturePerTurn=totalCulture
+Game.ChmGetHistory,Game.ChmGetDevGrants=nil,nil
+Players[4].IsAllies=function(_,id) return id==1 end
+
 -- Captures by city-states and hot seat changes must be reflected immediately.
 rival.Cities=list{}
 Players[4].Cities=list{capital}

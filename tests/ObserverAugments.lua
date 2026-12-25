@@ -108,6 +108,7 @@ for i=0,9 do
     Players[i]={GetTeam=function() return i end}
     Teams[i]={GetAtWarCount=function() return 0 end}
     data.players[i+1]={id=i,alive=true,capitalX=i,civ=i,name="Seat "..i,food=10,science=9,
+        gold=45,faith=31,fpt=3,branches={},culture=5,totalCulture=25,cpt=2,tourism=0,
         cities={},techs={},population=1,units={},greatPeople={},values={0,1,0,0,2,0,3},gpt=1,
         kills=2,destroyed=4,losses=2,upgradeGold=5,prophets=1,militaryProduction=5,otherProduction=5,
         opponents={{id=i+5,destroyed=4,losses=2}}}

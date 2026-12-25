@@ -4,14 +4,20 @@ CHMObserverMap={}
 local C=Controls
 local floor,min,max=math.floor,math.min,math.max
 
-local function dimensions(width,deck)
+local function dimensions(width,deck,height)
     local w,bottom=min(364,floor((width-1008)/2)-28),18
     if width<1280 then w,bottom=150,deck+24 end
-    return w,12+floor((w-12)*200/352+0.5),bottom
+    local h=12+floor((w-12)*200/352+0.5)
+    -- On short, narrow screens a tall deck can push the map into the
+    -- first card. Slide it just inside the rail, keeping clicks aligned.
+    local right=18
+    if width<1280 and height and height-bottom-h<134+38+172+8 then right=18+318+8 end
+    return w,h,bottom,right
 end
 
-function CHMObserverMap.reserve(width,deck)
-    local _,h,bottom=dimensions(width,deck)
+function CHMObserverMap.reserve(width,deck,height)
+    local _,h,bottom,right=dimensions(width,deck,height)
+    if right>18 then return deck+20 end
     return h+bottom+8
 end
 
@@ -101,13 +107,13 @@ local function camera(self)
 end
 
 local function layout(self,width,height,deck)
-    local w,h,bottom=dimensions(width,deck)
+    local w,h,bottom,right=dimensions(width,deck,height)
     self.width,self.height,self.deck=width,height,deck
-    self.panelX,self.panelY=width-18-w,height-bottom-h
+    self.panelX,self.panelY=width-right-w,height-bottom-h
     C.CHMMapPanel:SetSizeVal(w,h)
     C.CHMMapRuleTop:SetSizeVal(w,1)
     C.CHMMapRuleBottom:SetSizeVal(w,1)
-    C.CHMMapPanel:SetOffsetVal(18,bottom)
+    C.CHMMapPanel:SetOffsetVal(right,bottom)
     -- Point-up hexes, odd rows shifted half a tile east. Letterbox unusual
     -- map shapes and give the click target exactly the same usable rectangle.
     local pitch=min((w-12)/(self.cols+0.5),(h-12)/(self.rows*0.8660254))

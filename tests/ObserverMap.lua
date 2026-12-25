@@ -104,15 +104,20 @@ local function click(x,y)
 end
 for _,screen in ipairs({{2560,1440},{1920,1080},{1680,1050},{1600,900},{1366,768},{1280,720},{1024,720}}) do
     width,height=unpack(screen)
-    for _,deck in ipairs({43,184,312}) do
+    for _,deck in ipairs({43,184,312,354}) do
         C.CastDeck.h=deck
         map:update(0)
         assert(panel.w+panel.x<(width-1008)/2 or panel.y>deck+14)
-        local reserve=CHMObserverMap.reserve(width,deck)
-        assert(reserve>=panel.y+panel.h+8)
+        local reserve=CHMObserverMap.reserve(width,deck,height)
+        if panel.x==18 then
+            assert(reserve>=panel.y+panel.h+8)
+        else
+            assert(panel.x>=18+318+8 and width-panel.x-panel.w>=18+318+8)
+            assert(panel.y>deck+14 and height-panel.y-panel.h>=134)
+        end
         local top=width<1200 and 134 or 102
         local room=height-top-38-math.max(reserve,width<1680 and deck+20 or 4)+4
-        assert(math.floor(room/118)>=1)
+        assert(math.floor(room/176)>=1)
         if width>=1920 then assert(panel.w==364 and panel.h==212) end
         assert(atlas.w==hit.w and atlas.h==hit.h and atlas.x==hit.x and atlas.y==hit.y)
         for _,xy in ipairs({{0,0},{0,51},{79,0},{79,51},{39,35},{39,36}}) do

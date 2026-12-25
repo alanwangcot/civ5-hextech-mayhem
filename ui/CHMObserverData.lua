@@ -291,6 +291,105 @@ local function stock()
     return data
 end
 
+-- Keep the engine's policy screen order. BNW's GetPolicyBranchChosen
+-- array is not an adoption log. GetNumPoliciesInBranch counts the five
+-- branch policies (or ideology tenets), excluding the opener and finisher.
+local branches
+local function socialPolicies(player)
+    if not branches then
+        branches={}
+        for row in GameInfo.PolicyBranchTypes() do
+            branches[#branches+1]={id=row.ID,type=row.Type,description=row.Description}
+        end
+        table.sort(branches,function(a,b) return a.id<b.id end)
+    end
+    local owned={}
+    for _,b in ipairs(branches) do
+        if player:IsPolicyBranchUnlocked(b.id) then
+            owned[#owned+1]={type=b.type,description=b.description,count=player:GetNumPoliciesInBranch(b.id)}
+        end
+    end
+    return owned
+end
+
+-- P65's culture getter calls GetScienceTimes100 outside the native
+-- spectator read guard, which writes the treasury expense caches. Only
+-- for its holders, use the same component sum and already-sampled science.
+local p65,g73,g154,s63=665,473,554,263
+local function cultureCards(players)
+    local byPlayer={}
+    if not Game.ChmGetHistory then return byPlayer end
+    local function record(e)
+        if e.card==p65 or e.card==g73 or e.card==g154 or e.card==s63 then
+            local cards=byPlayer[e.player] or {}
+            cards[e.card]=e.turn
+            byPlayer[e.player]=cards
+        end
+    end
+    for _,e in ipairs(Game.ChmGetHistory()) do
+        if e.action=="pick" or e.action=="auto" or e.action=="bonus" then record(e) end
+    end
+    if Game.ChmGetDevGrants then
+        for _,p in ipairs(players) do
+            for _,e in ipairs(Game.ChmGetDevGrants(p.id)) do record(e) end
+        end
+    end
+    return byPlayer
+end
+
+local function cultureRate(p,player,cards)
+    if not cards or not cards[p65] then return player:GetTotalJONSCulturePerTurn() end
+    if player:IsAnarchy() or Game.IsOption(GameOptionTypes.GAMEOPTION_NO_POLICIES) then return 0 end
+    if cards[g73] then
+        local elapsed=Game.GetElapsedGameTurns()-cards[g73]
+        local speed=GameInfo.GameSpeeds[Game.GetGameSpeedType()].ResearchPercent
+        if elapsed>0 and elapsed<=math.floor((15*speed+33)/67) then return 0 end
+    end
+    local rate=player:GetJONSCulturePerTurnFromCities()+player:GetJONSCulturePerTurnFromExcessHappiness()
+        +player:GetJONSCulturePerTurnFromTraits()+player:GetJONSCulturePerTurnForFree()
+        +player:GetCulturePerTurnFromMinorCivs()+player:GetCulturePerTurnFromReligion()
+        +player:GetCulturePerTurnFromBonusTurns()
+    if player:IsGoldenAge() and not player:IsGoldenAgeCultureBonusDisabled() then
+        rate=rate+math.floor(rate*GameDefines.GOLDEN_AGE_CULTURE_MODIFIER/100)
+    end
+    local science100=math.floor(p.science*100+0.5)
+    if cards[s63] and not Game.ChmObserverSnapshot then
+        -- S63 is applied before the deficit floor in the CHM DLL.
+        if science100==0 then
+            local _,base=rates(player,p.gold)
+            science100=base+alliedScience(p.id,player,catalog())
+        end
+        science100=math.max(0,science100+15*p.fpt)
+    end
+    rate=rate+math.floor(science100/2000)
+    if cards[g154] then
+        for id=GameDefines.MAX_MAJOR_CIVS,GameDefines.MAX_CIV_PLAYERS-1 do
+            local minor=Players[id]
+            if minor and minor:IsAlive() and minor:IsAllies(p.id)
+                and minor:GetMinorCivTrait()==MinorCivTraitTypes.MINOR_CIV_TRAIT_CULTURED then
+                return rate+math.floor(rate/20)
+            end
+        end
+    end
+    return rate
+end
+
+-- Supplement all three observer snapshot paths only when rendering the HUD.
+function CHMObserverData.enrichBroadcast(data)
+    if not CHMObserverData.available() then return nil end
+    local cards=cultureCards(data.players)
+    for _,p in ipairs(data.players) do
+        local player=Players[p.id]
+        p.culture=player:GetJONSCulture()
+        p.totalCulture=player:GetJONSCultureEverGenerated()
+        p.cpt=cultureRate(p,player,cards[p.id])
+        -- Same base tourism as the BNW/EUI top panel, before bilateral modifiers.
+        p.tourism=player:GetTourism()
+        p.branches=socialPolicies(player)
+    end
+    return data
+end
+
 local lastError
 function CHMObserverData.snapshot()
     if not CHMObserverData.available() then return nil end

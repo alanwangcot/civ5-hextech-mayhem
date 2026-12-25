@@ -52,7 +52,7 @@ local columns={
     {"[ICON_RESEARCH]",L("Science","科技"),L("Science per turn and technologies owned","每回合科技值與已知科技數")},
     {"[ICON_PRODUCTION]",L("Cities","城市"),L("Production per turn and number of cities","每回合產能與城市數")},
     {"[ICON_GOLD]",L("Gold","金幣"),L("Treasury and net gold per turn","國庫與每回合淨收入")},
-    {"[ICON_FAITH]",L("Faith","信仰"),L("Current faith and faith per turn","信仰值與每回合信仰收入")},
+    {"[ICON_PEACE]",L("Faith","信仰"),L("Current faith and faith per turn","信仰值與每回合信仰收入")},
     {"[ICON_STRENGTH]",L("Army","軍力"),L("Military replacement cost and unit count","重建軍事單位所需的產能與單位數量")},
     {"[ICON_WAR]",L("Damage","傷害"),L("Damage dealt to major civ units and production value destroyed","對主要文明單位造成的傷害與被摧毀單位的產能總值")},
     {"[ICON_GREAT_PEOPLE]",L("People","偉人"),L("Total Great Person points per turn and next birth","每回合偉人點數與下一位偉人誕生時間")},
@@ -437,7 +437,7 @@ local reasons={
 }
 local function purchases(p,faith)
     local event=faith and "faith" or "gold"
-    local symbol=faith and " [ICON_FAITH]" or " [ICON_GOLD]"
+    local symbol=faith and " [ICON_PEACE]" or " [ICON_GOLD]"
     local total=faith and p.faithSpent or p.goldSpent
     local counts=0
     local limited=snapshot.limited
@@ -492,7 +492,7 @@ local function faith(p)
             detail(nil,name(belief),L("Belief","信條"),text(belief.Description),"",nil,"","")
         end
     end
-    return number(p.faith).." [ICON_FAITH]    /    "..p.notes[4].."    /    "..purchases(p,true)
+    return number(p.faith).." [ICON_PEACE]    /    "..p.notes[4].."    /    "..purchases(p,true)
 end
 local function military(p)
     table.sort(p.units,function(a,b)
@@ -819,6 +819,7 @@ end
 local function renderBroadcast()
     local data=snapshotForSeat()
     if not data or #data.players==0 then return false end
+    CHMObserverData.enrichBroadcast(data)
     for _,p in ipairs(data.players) do totals(p) end
     hud:render(data)
     return true

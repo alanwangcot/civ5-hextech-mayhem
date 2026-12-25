@@ -93,30 +93,52 @@
 
   <!-- The transparent root leaves the map interactive. Only the panels eat clicks. -->
   <Instance Name="CHMCasterPlayer">
-    <Button ID="Row" Size="318,114" StateOffsetIncrement="0,0">
-      <Box Size="318,114" Color="8,25,33,233"/>
-      <Box ID="Stripe" Size="4,114" Color="87,206,223,255"/>
-      <Image ID="BG" Offset="14,7" Size="45,45"/>
-      <Image ID="Shadow" Offset="21,14" Size="32,32" Color="0,0,0,128" Hidden="1"/>
-      <Image ID="Crest" Offset="20,13" Size="32,32"/>
-      <Label ID="Civ" Offset="69,6" Font="TwCenMT22" Color0="249,235,201,255"/>
-      <Label ID="Nickname" Offset="69,30" Font="TwCenMT18" Color0="184,203,206,255"/>
-      <Label ID="AtWar" Anchor="R,T" Offset="106,10" Font="TwCenMT18" String="[ICON_WAR]" Hidden="1"/>
-      <Label ID="Output" Anchor="R,T" Offset="16,6" Font="TwCenMT20" Color0="250,199,140,255"/>
-      <Label ID="Army" Anchor="R,T" Offset="16,30" Font="TwCenMT20" Color0="215,232,221,255"/>
-      <Box Anchor="C,T" Offset="0,56" Size="288,1" Color="53,82,89,255"/>
-      <Label ID="PopLabel" Offset="15,59" Font="TwCenMT18" Color0="191,217,211,255"/>
-      <Label ID="Population" Anchor="R,T" Offset="188,58" Font="TwCenMT20"/>
-      <Label ID="FoodLabel" Offset="150,59" Font="TwCenMT18" Color0="191,217,211,255"/>
-      <Label ID="Food" Anchor="R,T" Offset="16,58" Font="TwCenMT20" Color0="168,229,153,255"/>
-      <Label ID="TechLabel" Offset="15,83" Font="TwCenMT18" Color0="191,217,211,255"/>
-      <Label ID="Known" Anchor="R,T" Offset="188,82" Font="TwCenMT20"/>
-      <Label ID="ScienceLabel" Offset="150,83" Font="TwCenMT18" Color0="191,217,211,255"/>
-      <Label ID="Science" Anchor="R,T" Offset="16,82" Font="TwCenMT20" Color0="151,219,249,255"/>
-      <Box Anchor="C,B" Offset="0,4" Size="288,3" Color="55,75,79,215">
+    <Button ID="Row" Size="318,130" StateOffsetIncrement="0,0">
+      <Box ID="Face" Size="318,130" Color="8,25,33,237"/>
+      <Box ID="Stripe" Size="4,130" Color="87,206,223,255"/>
+      <Image ID="BG" Offset="14,5" Size="45,45"/>
+      <Image ID="Shadow" Offset="21,12" Size="32,32" Color="0,0,0,128" Hidden="1"/>
+      <Image ID="Crest" Offset="20,11" Size="32,32"/>
+      <Label ID="Civ" Offset="69,4" Font="TwCenMT22" Color0="249,235,201,255"/>
+      <Label ID="Nickname" Offset="69,28" Font="TwCenMT18" Color0="184,203,206,255"/>
+      <Label ID="AtWar" Anchor="R,T" Offset="106,8" Font="TwCenMT18" String="[ICON_WAR]" Hidden="1"/>
+      <Label ID="Output" Anchor="R,T" Offset="16,4" Font="TwCenMT20" Color0="250,199,140,255"/>
+      <Label ID="Army" Anchor="R,T" Offset="16,28" Font="TwCenMT20" Color0="215,232,221,255"/>
+      <Box Anchor="C,T" Offset="0,53" Size="288,1" Color="53,82,89,255"/>
+      <Box Offset="158,58" Size="1,59" Color="47,72,80,235"/>
+      <Label Offset="14,56" Font="TwCenMT18" String="[ICON_CITIZEN]"/>
+      <Label ID="Population" Anchor="R,T" Offset="243,55" Font="TwCenMT20"/>
+      <Label Offset="84,56" Font="TwCenMT18" String="[ICON_FOOD]"/>
+      <Label ID="Food" Anchor="R,T" Offset="169,55" Font="TwCenMT20" Color0="168,229,153,255"/>
+      <Label ID="TechLabel" Offset="168,57" Font="TwCenMT16" Color0="183,211,214,255"/>
+      <Label ID="Known" Anchor="R,T" Offset="89,55" Font="TwCenMT20"/>
+      <Label Offset="236,56" Font="TwCenMT18" String="[ICON_RESEARCH]"/>
+      <Label ID="Science" Anchor="R,T" Offset="14,55" Font="TwCenMT20" Color0="151,219,249,255"/>
+      <Label Offset="14,78" Font="TwCenMT18" String="[ICON_GOLD]"/>
+      <Label ID="Gold" Anchor="R,T" Offset="232,78" Font="TwCenMT18"/>
+      <Label ID="GoldRate" Anchor="R,T" Offset="169,78" Font="TwCenMT18" Color0="255,222,133,255"/>
+      <Label Offset="168,78" Font="TwCenMT18" String="[ICON_PEACE]"/>
+      <Label ID="Faith" Anchor="R,T" Offset="78,78" Font="TwCenMT18"/>
+      <Label ID="FaithRate" Anchor="R,T" Offset="14,78" Font="TwCenMT18" Color0="209,230,237,255"/>
+      <Label Offset="14,100" Font="TwCenMT18" String="[ICON_CULTURE]"/>
+      <Label ID="Culture" Anchor="R,T" Offset="232,100" Font="TwCenMT18"/>
+      <Label ID="CultureRate" Anchor="R,T" Offset="169,100" Font="TwCenMT18" Color0="229,171,241,255"/>
+      <Label ID="CityLabel" Offset="168,101" Font="TwCenMT16" Color0="183,211,214,255"/>
+      <Label ID="Cities" Anchor="R,T" Offset="89,100" Font="TwCenMT18"/>
+      <Label ID="TourismIcon" Offset="236,100" Font="TwCenMT18" String="[ICON_TOURISM]"/>
+      <Label ID="Tourism" Anchor="R,T" Offset="14,100" Font="TwCenMT18" Color0="133,224,214,255"/>
+      <Box ID="Policies" Offset="12,121" Size="294,42" Color="24,47,56,225">
+        <Label ID="Policy1" Offset="5,2" Font="TwCenMT16" Color0="232,218,178,255"/>
+        <Label ID="Policy2" Offset="103,2" Font="TwCenMT16" Color0="232,218,178,255"/>
+        <Label ID="Policy3" Offset="201,2" Font="TwCenMT16" Color0="232,218,178,255"/>
+        <Label ID="Policy4" Offset="5,23" Font="TwCenMT16" Color0="232,218,178,255"/>
+        <Label ID="Policy5" Offset="103,23" Font="TwCenMT16" Color0="232,218,178,255"/>
+        <Label ID="Policy6" Offset="201,23" Font="TwCenMT16" Color0="232,218,178,255"/>
+      </Box>
+      <Box Anchor="C,B" Offset="0,3" Size="288,3" Color="55,75,79,215">
         <Box ID="Strength" Size="1,3"/>
       </Box>
-      <ShowOnMouseOver><Box Size="318,114" Color="163,225,221,32"/></ShowOnMouseOver>
+      <ShowOnMouseOver><Box ID="Hover" Size="318,130" Color="163,225,221,32"/></ShowOnMouseOver>
     </Button>
   </Instance>
   <Instance Name="CHMCasterAugmentPlayer">
