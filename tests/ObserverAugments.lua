@@ -10,7 +10,10 @@ local function control()
     function c:SetAlpha(v) self.alpha=v end
     function c:SetOffsetVal(x,y) self.x,self.y=x,y end
     function c:SetSizeVal(x,y) self.w,self.h=x,y end
-    function c:SetFontByName(v) end
+    function c:SetFontByName(v) self.font=v end
+    function c:GetSizeX()
+        return #(self.text or "")*6
+    end
     function c:CalculateSize() end
     function c:ReprocessAnchoring() end
     function c:RegisterCallback(k,f) self.click=f end
@@ -40,7 +43,7 @@ end
 Mouse={eLClick=1}
 function Color(r,g,b,a) return {x=r,y=g,z=b,w=a} end
 function CivIconHookup(...) end
-function TruncateString(c,width,text) assert(width>0);c:SetText(text) end
+function TruncateString(c,width,text,tail) assert(width>0);c:SetText(text..(tail or "")) end
 local screen=1440
 UIManager={GetScreenSizeVal=function() return 2560,screen end}
 local rows,instances,topics={},{}
@@ -66,7 +69,7 @@ end
 local loaded=0
 GameInfo={GameSpeeds={[0]={ResearchPercent=67,TrainPercent=67}},Units={UNIT_A={Description="Unit A"}}}
 Game={GetGameSpeedType=function() return 0 end}
-Locale={ConvertTextKey=function(s) return s end}
+Locale={ConvertTextKey=function(s) return s end,Length=string.len,Substring=function(s,i,n) return s:sub(i,i+n-1) end}
 function include(lib)
     if lib=="FLuaVector" then return end
     assert(Game.ChmGetHistory,"base game tried to load CHM")
@@ -159,18 +162,23 @@ assert(not topics[8].Selected.hidden and c.CastRows.hidden and c.Duels.hidden)
 assert(not c.CastAugments.hidden and reads==1 and loaded==1)
 local picks=instances.CHMCasterAugment
 local players=instances.CHMCasterAugmentPlayer
-assert(players.n==8 and c.CastDeck.h==504 and picks.n==11)
+assert(players.n==10 and c.CastDeck.h==408 and picks.n==13)
+assert(not c.AugmentHint and not picks[1].Round and picks[1].Row.h==31)
+assert(c.AugmentGrid.h==320 and c.CastAugments.h==320)
 assert(players[1].Player.text=="Seat 0" and players[6].Player.text=="Seat 5")
-assert(players[1].Civilization.color.x~=players[6].Civilization.color.x)
-assert(picks[1].Name.text==CHMStrings.TXT_KEY_CHM_S01_NAME and picks[1].Round.text:find("R1"))
+assert(players[1].Player.color.x~=players[6].Player.color.x)
+assert(picks[1].Name.text==CHMStrings.TXT_KEY_CHM_S01_NAME and picks[1].Row.tip:find("R1"))
 assert(picks[1].Row.tip:find(CHMStrings.TXT_KEY_CHM_S01_DETAIL_R3,1,true))
 assert(picks[2].Row.tip:find("116") and not picks[2].Row.tip:find("{1_"))
-assert(picks[3].Round.text:find(L("Bonus","額外")) and picks[4].Row.tip:find("Unit A"))
+assert(picks[3].Row.tip:find(L("Bonus","額外")) and picks[4].Row.tip:find("Unit A"))
 assert(picks[1].Name.color.x~=picks[2].Name.color.x and picks[3].Name.color.z==1)
-assert(c.AugmentPicksPage.hidden and not c.AugmentPlayersPage.hidden)
+assert(c.AugmentPicksPage.hidden and c.AugmentPlayersPage.hidden)
 hud:tick(10)
 assert(c.CastAugments.hidden and not topics[1].Selected.hidden and not c.CastRows.hidden)
 topics[8].Metric.click()
+screen=1080
+hud:render(data)
+assert(not c.AugmentPlayersPage.hidden and players.n==8 and c.CastDeck.h==374)
 c.AugmentPlayersPage.click()
 assert(not hud.rotate and players.n==2 and players[1].Player.text=="Seat 8")
 c.AugmentPlayersPage.click()
@@ -178,19 +186,40 @@ Game.ChmGetDevGrants=function(id)
     if id==0 then return {{player=0,card=61,tier=2,round=1}} end
     return {}
 end
-for i=1,4 do history[#history+1]=history[3] end
+-- Six players' rows use 280px even when all ten slots are occupied.
+screen=1440
+local all=data.players
+data.players={unpack(all,1,6)}
+for i=1,5 do history[#history+1]=history[3] end
+for player=1,5 do
+    for i=1,10 do
+        history[#history+1]={player=player,card=1,tier=0,round=math.min(i,8),action=i>8 and "bonus" or "pick"}
+    end
+end
 hud:render(data)
-assert(not c.AugmentPicksPage.hidden and picks[8].Row.x+picks[8].Row.w<=996)
+assert(c.AugmentPicksPage.hidden and c.AugmentPlayersPage.hidden and picks.n==60)
+assert(c.CastDeck.h==280 and c.CastAugments.h==192 and c.AugmentGrid.h==192)
+for i=1,60 do
+    local p=picks[i]
+    assert(p.Row.y==math.floor((i-1)/10)*32 and p.Row.w==83 and p.Row.x+p.Row.w<=996)
+    assert(p.Name.text~="" and p.Row.tip~="")
+    if i%10~=0 then assert(p.Row.x+p.Row.w<picks[i+1].Row.x) end
+end
+assert(picks[10].Row.tip:find(L("Dev","測試")) and picks[60].Row.tip:find(L("Bonus","額外")))
+history[#history+1]=history[3]
+hud:render(data)
+assert(not c.AugmentPicksPage.hidden and c.CastDeck.h==310)
 c.AugmentPicksPage.click()
-assert(picks[1].Round.text:find(L("Dev","測試")) and picks[1].Name.text==CHMStrings.TXT_KEY_CHM_P01_NAME)
+assert(picks[1].Row.tip:find(L("Dev","測試")) and picks[1].Name.text==CHMStrings.TXT_KEY_CHM_P01_NAME)
 Game.ChmGetDevGrants=nil
+data.players=all
 history={}
 screen=720
 hud:render(data)
-assert(c.AugmentPicksPage.hidden and players.n==4 and c.CastDeck.h==312)
+assert(c.AugmentPicksPage.hidden and players.n==6 and c.CastDeck.h==310)
 assert(picks[1].Row.tip=="" and picks[1].Name.text==L("No picks yet","尚未選取符文"))
-instances.CHMCasterPlayer[5].Row.click()
-assert(players[1].Player.text=="Seat 8")
+instances.CHMCasterPlayer[2].Row.click()
+assert(players[1].Player.text=="Seat 6")
 data.players[1].capitalX=-1
 hud:render(data)
 assert(c.CastAugments.hidden and c.CastDeck.h==43)

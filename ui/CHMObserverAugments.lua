@@ -49,6 +49,25 @@ local function description(e,info)
     return detail
 end
 
+-- Ten visible picks cover a full draft plus two extra augments.
+local picksPerPage,rowHeight,gridWidth,playerWidth=10,32,996,146
+local pickWidth=gridWidth-playerWidth
+
+local function fitTitle(label,width,title)
+    label:SetFontByName("TwCenMT18")
+    label:SetText(title)
+    if label:GetSizeX()<=width then return end
+    label:SetFontByName("TwCenMT16")
+    if label:GetSizeX()<=width then return end
+    label:SetFontByName("TwCenMT14")
+    if label:GetSizeX()<=width then return end
+    -- Preserve distinguishing endings such as 羅馬 and 鬧市, even at ten
+    -- columns. Stock TruncateString reserves the final argument's width.
+    local n=Locale.Length(title)
+    local tail=math.min(4,math.floor(n/3))
+    TruncateString(label,width,Locale.Substring(title,1,n-tail),Locale.Substring(title,n-tail+1,tail))
+end
+
 function CHMObserverAugments.new(L,helpers,colors,refresh)
     local C=Controls
     local players=InstanceManager:new("CHMCasterAugmentPlayer","Row",C.AugmentGrid)
@@ -56,8 +75,6 @@ function CHMObserverAugments.new(L,helpers,colors,refresh)
     local self={page={players=1,picks=1},pages={players=1,picks=1}}
     local tiers={Color(0.79,0.88,0.92,1),Color(1,0.82,0.42,1),Color(0.84,0.71,1,1)}
     local sides={L("West","西隊"),L("East","東隊")}
-    C.AugmentHint:SetText(L("Hextech augments   ·   Hover over a pick for its effect",
-        "海克斯符文   ·   滑鼠移至符文上查看效果"))
     local function pager(key,index,caption)
         C["Augment"..key.."Page"]:RegisterCallback(Mouse.eLClick,function()
             self.page[index]=self.page[index]%self.pages[index]+1
@@ -80,14 +97,12 @@ function CHMObserverAugments.new(L,helpers,colors,refresh)
     local function drawPick(e,x,y,width,owner,empty)
         local cell=picks:GetInstance()
         cell.Row:SetOffsetVal(x,y)
-        cell.Row:SetSizeVal(width-2,46)
-        cell.Face:SetSizeVal(width-2,46)
-        cell.Hover:SetSizeVal(width-2,46)
+        cell.Row:SetSizeVal(width-2,rowHeight-1)
+        cell.Face:SetSizeVal(width-2,rowHeight-1)
+        cell.Hover:SetSizeVal(width-2,rowHeight-1)
         cell.Row:ReprocessAnchoring()
         if not e then
-            cell.Round:SetText("")
-            cell.Name:SetText(empty and L("No picks yet","尚未選取符文") or "-")
-            cell.Name:SetOffsetVal(0,12)
+            fitTitle(cell.Name,width-6,empty and L("No picks yet","尚未選取符文") or "")
             cell.Name:SetColor(Color(0.6,0.71,0.73,1),0)
             cell.Row:SetToolTipString("")
             return
@@ -99,10 +114,8 @@ function CHMObserverAugments.new(L,helpers,colors,refresh)
         local tierName=CHMStrings["TXT_KEY_CHM_TIER_"..tierKeys[tier]]
         local source=not e.action and L("Dev","測試") or e.action=="bonus" and L("Bonus","額外") or "R"..e.round
         local label=source.."  "..tierName
-        TruncateString(cell.Round,width-8,label)
-        cell.Name:SetOffsetVal(0,21)
         cell.Name:SetColor(tiers[tier],0)
-        TruncateString(cell.Name,width-8,title)
+        fitTitle(cell.Name,width-6,title)
         local tip=title.."  ·  "..code.."[NEWLINE]"..owner.."  /  "..label
         if e.turn then tip=tip.."  /  "..helpers.turnLabel(e.turn) end
         cell.Row:SetToolTipString(tip.."[NEWLINE]"..description(e,info))
@@ -120,43 +133,45 @@ function CHMObserverAugments.new(L,helpers,colors,refresh)
             include(L("CHM_English","CHM_TraditionalChinese"))
         end
         local rows,most=ledger(rosters)
-        local limit=height>=1200 and 8 or height>=900 and 6 or 4
+        local limit=height>=1200 and 10 or height>=900 and 8 or 6
         self.playerPage={}
         for index,row in ipairs(rows) do self.playerPage[row.player.id]=math.ceil(index/limit) end
         local start=playerPage(#rows,limit)
-        local first=pickPage(most,8)
-        local columns=math.max(1,math.min(8,most-first))
+        local first=pickPage(most,picksPerPage)
+        local columns=math.max(1,math.min(picksPerPage,most-first))
         local count=math.min(limit,#rows-start)
         players:ResetInstances()
         picks:ResetInstances()
         for i=1,count do
             local row=rows[start+i]
             local p,side=row.player,row.side
-            local y=(i-1)*48
+            local y=(i-1)*rowHeight
             local id=players:GetInstance()
             local team=sides[side].."  ·  "..helpers.civ(p)
             local owner=team.."  /  "..p.name
             id.Row:SetOffsetVal(0,y)
             id.Row:SetAlpha(p.alive and 1 or 0.6)
             id.Stripe:SetColorVal(unpack(colors[side]))
-            id.Civilization:SetColor(Color(unpack(colors[side])),0)
+            id.Player:SetColor(Color(unpack(colors[side])),0)
             CivIconHookup(p.id,32,id.Crest,id.BG,id.Shadow,false,true)
-            TruncateString(id.Civilization,126,team)
-            TruncateString(id.Player,126,p.name)
+            TruncateString(id.Player,98,p.name)
             id.Row:SetToolTipString(owner)
             local n=math.max(0,math.min(columns,#row.picks-first))
             if n==0 then
-                drawPick(nil,182,y,814,owner,#row.picks==0)
+                drawPick(nil,playerWidth,y,pickWidth,owner,#row.picks==0)
             else
                 for j=1,columns do
-                    local x=math.floor((j-1)*814/columns)
-                    drawPick(row.picks[first+j],182+x,y,math.floor(j*814/columns)-x,owner)
+                    local x=math.floor((j-1)*pickWidth/columns)
+                    drawPick(row.picks[first+j],playerWidth+x,y,math.floor(j*pickWidth/columns)-x,owner)
                 end
             end
         end
-        C.AugmentGrid:SetSizeVal(996,48*count)
-        C.CastAugments:SetSizeVal(996,32+48*count)
-        return 42+32+48*count+46
+        local gridHeight=rowHeight*count
+        local pagerHeight=(self.pages.players>1 or self.pages.picks>1) and 30 or 0
+        C.AugmentGrid:SetSizeVal(gridWidth,gridHeight)
+        C.CastAugments:SetSizeVal(gridWidth,gridHeight+pagerHeight)
+        C.CastAugments:ReprocessAnchoring()
+        return 42+gridHeight+pagerHeight+46
     end
     return self
 end

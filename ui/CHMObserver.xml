@@ -120,24 +120,22 @@
     </Button>
   </Instance>
   <Instance Name="CHMCasterAugmentPlayer">
-    <Button ID="Row" Size="180,46" StateOffsetIncrement="0,0">
-      <Box Size="180,46" Color="23,48,56,250"/>
-      <Box ID="Stripe" Size="3,46" Color="82,198,221,255"/>
-      <Container Offset="10,7" Size="32,32">
+    <Button ID="Row" Size="144,31" StateOffsetIncrement="0,0">
+      <Box Size="144,31" Color="23,48,56,250"/>
+      <Box ID="Stripe" Size="3,31" Color="82,198,221,255"/>
+      <Container Offset="5,0" Size="32,32">
         <Image ID="Shadow" Anchor="C,C" Size="32,32"/>
         <Image ID="BG" Anchor="C,C" Size="32,32"/>
         <Image ID="Crest" Anchor="C,C" Size="32,32"/>
       </Container>
-      <Label ID="Civilization" Offset="49,2" Font="TwCenMT18" Color0="151,226,241,255"/>
-      <Label ID="Player" Offset="49,23" Font="TwCenMT16" Color0="219,226,223,255"/>
+      <Label ID="Player" Anchor="L,C" Offset="40,0" Font="TwCenMT16" Color0="219,226,223,255"/>
     </Button>
   </Instance>
   <Instance Name="CHMCasterAugment">
-    <Button ID="Row" Size="100,46" StateOffsetIncrement="0,0">
-      <Box ID="Face" Size="100,46" Color="15,36,44,250"/>
-      <Label ID="Round" Anchor="C,T" Offset="0,2" Font="TwCenMT16" Color0="170,196,198,255"/>
-      <Label ID="Name" Anchor="C,T" Offset="0,21" Font="TwCenMT18" Color0="232,238,237,255"/>
-      <ShowOnMouseOver><Box ID="Hover" Size="100,46" Color="154,219,225,27"/></ShowOnMouseOver>
+    <Button ID="Row" Size="83,31" StateOffsetIncrement="0,0">
+      <Box ID="Face" Size="83,31" Color="15,36,44,250"/>
+      <Label ID="Name" Anchor="C,C" Font="TwCenMT18" Color0="232,238,237,255"/>
+      <ShowOnMouseOver><Box ID="Hover" Size="83,31" Color="154,219,225,27"/></ShowOnMouseOver>
     </Button>
   </Instance>
   <Instance Name="CHMCasterAxis">
@@ -266,19 +264,18 @@
         </Button>
         <Stack ID="CastRows" Offset="0,44" StackGrowth="Bottom" Padding="0"/>
       </Container>
-      <Container ID="CastAugments" Offset="6,42" Size="996,78" Hidden="1">
-        <Label ID="AugmentHint" Offset="9,6" Font="TwCenMT18" Color0="193,211,213,255"/>
-        <Button ID="AugmentPlayersPage" Anchor="R,T" Offset="152,1" Size="148,28" StateOffsetIncrement="0,0">
+      <Container ID="CastAugments" Offset="6,42" Size="996,32" Hidden="1">
+        <Button ID="AugmentPlayersPage" Anchor="R,B" Offset="152,1" Size="148,28" StateOffsetIncrement="0,0">
           <Box Size="148,28" Color="30,59,65,225"/>
           <Label ID="AugmentPlayersText" Anchor="C,C" Font="TwCenMT18" Color0="193,226,230,255"/>
           <ShowOnMouseOver><Box Anchor="C,B" Size="148,2" Color="241,199,128,255"/></ShowOnMouseOver>
         </Button>
-        <Button ID="AugmentPicksPage" Anchor="R,T" Offset="2,1" Size="148,28" StateOffsetIncrement="0,0">
+        <Button ID="AugmentPicksPage" Anchor="R,B" Offset="2,1" Size="148,28" StateOffsetIncrement="0,0">
           <Box Size="148,28" Color="30,59,65,225"/>
           <Label ID="AugmentPicksText" Anchor="C,C" Font="TwCenMT18" Color0="243,216,163,255"/>
           <ShowOnMouseOver><Box Anchor="C,B" Size="148,2" Color="241,199,128,255"/></ShowOnMouseOver>
         </Button>
-        <Container ID="AugmentGrid" Offset="0,32" Size="996,48"/>
+        <Container ID="AugmentGrid" Size="996,32"/>
       </Container>
       <Container ID="Duels" Offset="6,140" Size="996,34" Hidden="1">
         <Box Size="996,1" Color="73,102,103,255"/>
