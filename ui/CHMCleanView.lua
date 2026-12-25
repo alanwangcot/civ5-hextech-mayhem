@@ -4,7 +4,7 @@ CHMCleanView={}
 CHMCleanView.__index=CHMCleanView
 
 local hud={
-    "TopPanel","WorldView/NewTurn","WorldView/InfoCorner","WorldView/DiploCorner",
+    "TopPanel","PlotHelpManager","WorldView/PlotHelpText","WorldView/NewTurn","WorldView/InfoCorner","WorldView/DiploCorner",
     "WorldView/MiniMapPanel","WorldView/ActionInfoPanel","WorldView/EnemyUnitPanel",
     -- Hide the contents of these panels so the game can still manage their
     -- outer visibility, score-list preference and multiplayer callbacks.
@@ -14,7 +14,7 @@ local hud={
     "WorldView/UnitPanel/DarkBorders","WorldView/ActionInfoPanel/DarkBordersContainer",
     "CHMDraft/Launcher","CHMDraft/WonderTracker","CHMDraft/WarToasts",
 }
-local transient={"AlertStack","PopupTextContainer","PlotHelpManager","WorldView/PlotHelpText"}
+local transient={"AlertStack","PopupTextContainer"}
 
 local function lookup(path)
     return ContextPtr:LookUpControl("/InGame/"..path)

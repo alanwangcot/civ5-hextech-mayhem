@@ -121,9 +121,6 @@ def make_package(args):
         shutil.copy2(ROOT / "packaging/PLAYTEST.md", dest)
         if flavor == "dev":
             shutil.copy2(ROOT / "packaging/DEVELOPER.md", dest)
-            # The dashboard reads the local install's art and database at runtime.
-            shutil.copytree(ROOT / "tools/spectator", dest / "Observer",
-                            ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         make_gameplay_sql(dest / "CHM_Gameplay.sql", args.game, version)
 
         ui = ROOT / "ui"
@@ -135,10 +132,7 @@ def make_package(args):
         if panel_fonts - game_fonts:
             raise ValueError(f"BNW cannot load panel fonts {sorted(panel_fonts - game_fonts)}")
         skip = ["CHM_UI_Text.xml", "__pycache__"]
-        observer = ["CHMObserver.xml", "CHMObserver.lua", "CHMBroadcast.lua", "CHMCityPicker.lua",
-                    "CHMDirector.lua", "CHMCleanView.lua"]
-        if flavor != "dev":
-            skip.extend(observer)
+        skip.extend(runpy.run_path(str(ROOT / "tools/package_observer.py"))["UI_FILES"])
         shutil.copytree(ui, dest / "UI", ignore=shutil.ignore_patterns(*skip))
         runpy.run_path(str(ROOT / "tools/ui_strings.py"))["write_ui_strings"](dest / "UI")
         runpy.run_path(str(ROOT / "tools/launcher_catalog.py"))["write_package_catalog"](dest, version)
@@ -163,11 +157,6 @@ def make_package(args):
         first_context = original.index(b"<LuaContext ")
         original = original[:first_context] + unlock + b"\n" + original[first_context:]
         child = b'<LuaContext FileName="Assets/DLC/HextechMayhem/UI/CHMDraft" ID="CHMDraft"/>'
-        if flavor == "dev":
-            for filename in observer:
-                if not (dest / "UI" / filename).is_file():
-                    raise ValueError(f"Missing observer UI {filename}")
-            child += b'\n<LuaContext FileName="Assets/DLC/HextechMayhem/UI/CHMObserver" ID="CHMObserver"/>'
         (dest / "UI/InGame.xml").write_bytes(original.replace(b"</Context>", child + b"\n</Context>"))
         shutil.copyfile(origin.with_name("InfoTooltipInclude.lua"), dest / "UI/CHMStockInfoTooltip.lua")
         runpy.run_path(str(ROOT / "native/cityui/income.py"))["write_income_ui"](origin.parent, dest / "UI")

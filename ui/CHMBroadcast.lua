@@ -1,4 +1,5 @@
 -- Local broadcast groups never change engine teams, ownership or vision.
+include("FLuaVector")
 CHMBroadcast={}
 
 local function classify(players)
@@ -29,12 +30,12 @@ local function aggregate(players)
         points=0,active=0,military=0,other=0}
     for _,p in ipairs(players) do
         -- Historical totals survive elimination. Current output does not.
-        for _,key in ipairs({"kills","destroyed","losses","upgradeGold"}) do t[key]=t[key]+p[key] end
-        t.military=t.military+p.militaryProduction
-        t.other=t.other+p.otherProduction
+        for _,key in ipairs({"kills","destroyed","losses","upgradeGold"}) do t[key]=t[key]+(p[key] or 0) end
+        t.military=t.military+(p.militaryProduction or 0)
+        t.other=t.other+(p.otherProduction or 0)
         if p.alive then
             t.alive=t.alive+1
-            for _,key in ipairs({"science","gold","gpt","faith","fpt","prophets"}) do t[key]=t[key]+p[key] end
+            for _,key in ipairs({"science","gold","gpt","faith","fpt","prophets"}) do t[key]=t[key]+(p[key] or 0) end
             t.known=t.known+#p.techs
             t.most=math.max(t.most,#p.techs)
             t.cities=t.cities+#p.cities
@@ -70,6 +71,8 @@ local function matchupGrid(L,helpers)
     local labels=InstanceManager:new("CHMCasterAxis","Row",C.DuelGrid)
     local cells=InstanceManager:new("CHMCasterDuel","Row",C.DuelGrid)
     local grid={pages={1,1},index={1,1}}
+    local directions=L("West / East  ·  Hover for production destroyed and lost","每格左為西隊、右為東隊。移入查看雙方摧毀與損失產能。")
+    local partial=L("West / East  ·  Since joining this session","左為西隊、右為東隊。僅統計本次加入後的戰損。")
     local function place(item,x,y,width)
         item.Row:SetOffsetVal(x,y)
         item.Row:SetSizeVal(width-2,31)
@@ -80,7 +83,7 @@ local function matchupGrid(L,helpers)
     local function label(p,side,x,y,width,duplicate)
         local item=labels:GetInstance()
         place(item,x,y,width)
-        item.Name:SetColorVal(unpack(colors[side]))
+        item.Name:SetColor(Color(unpack(colors[side])),0)
         local title=helpers.civ(p)
         if duplicate then title=title.." / "..p.name end
         TruncateString(item.Name,width-10,title)
@@ -104,11 +107,13 @@ local function matchupGrid(L,helpers)
             item.Divider:SetText("-")
             tip=tip.."[NEWLINE]"..L("No production lost between these players","雙方交戰尚無產能損失")
         end
+        if grid.limited then tip=tip.."[NEWLINE]"..partial end
         item.Row:SetToolTipString(tip)
     end
     C.DuelTitle:SetText(L("Matchups","文明戰損比"))
-    C.DuelHint:SetText(L("West / East  ·  Hover for production destroyed and lost","每格左為西隊、右為東隊。移入查看雙方摧毀與損失產能。"))
-    function grid:draw(rosters,height)
+    function grid:draw(rosters,height,limited)
+        self.limited=limited
+        C.DuelHint:SetText(limited and partial or directions)
         local west,east=rosters[1],rosters[2]
         labels:ResetInstances()
         cells:ResetInstances()
@@ -132,8 +137,8 @@ local function matchupGrid(L,helpers)
         local axis=labels:GetInstance()
         place(axis,0,0,156)
         axis.Name:SetText(L("West / East","西隊  /  東隊"))
-        axis.Name:SetColorVal(0.92,0.84,0.67,1)
-        axis.Row:SetToolTipString(L("Rows are west, columns are east. Forced disbands count only in totals.",
+        axis.Name:SetColor(Color(0.92,0.84,0.67,1),0)
+        axis.Row:SetToolTipString(limited and partial or L("Rows are west, columns are east. Forced disbands count only in totals.",
             "每列為西隊文明，每欄為東隊文明。因赤字被強制解散的單位僅計入總損失。"))
         local width=840/count[2]
         for col=1,count[2] do
@@ -144,7 +149,7 @@ local function matchupGrid(L,helpers)
             local a=west[start[1]+row]
             label(a,1,0,row*32,156,seen[1][a.civ]>1)
             local byID={}
-            for _,foe in ipairs(a.opponents) do byID[foe.id]=foe end
+            for _,foe in ipairs(a.opponents or {}) do byID[foe.id]=foe end
             for col=1,count[2] do
                 local b=east[start[2]+col]
                 cell(a,b,byID[b.id],156+(col-1)*width,row*32,width)
@@ -174,6 +179,11 @@ function CHMBroadcast.new(L,helpers)
         {"",L("Combat","戰損"),nil,{"destroyed","losses","trade"}},
         {"",L("People","偉人"),nil,{"points","active","soon"}}
     }
+    local hasAugments=type(Game.ChmGetHistory)=="function"
+    if hasAugments then
+        include("CHMObserverAugments")
+        topics[8]={"",L("Augments","符文"),L("Hextech augments by player","各選手的海克斯符文"),{}}
+    end
     local captions={
         science="[ICON_RESEARCH] "..L("Science / turn","每回合科技"),mean=L("Avg. techs","平均科技數"),most=L("Most techs","最高科技數"),
         cities=L("Cities","城市數"),pop="[ICON_CITIZEN] "..L("Population","總人口"),production="[ICON_PRODUCTION] "..L("Output / turn","每回合產能"),
@@ -183,7 +193,17 @@ function CHMBroadcast.new(L,helpers)
         destroyed=L("Cost destroyed","摧毀敵方產能"),losses=L("Cost lost","己方損失產能"),trade=L("Trade ratio","戰損比"),
         points=L("Points / turn","每回合偉人點數"),active=L("Active pools","累積中項目"),soon=L("Turns to birth","最快誕生回合數")
     }
+    local function available(key)
+        local data=self.data
+        if not data.limited then return true end
+        if key=="share" then return data.currentProduction end
+        if key=="prophets" then return data.prophets end
+        if key=="upgradeGold" then return data.upgrades end
+        if key=="kills" or key=="trade" or key=="destroyed" or key=="losses" then return data.combat end
+        return true
+    end
     local function display(key,t)
+        if not available(key) then return "-" end
         local n=t[key]
         if key=="trade" then return helpers.tradeText(t) end
         if key=="share" and n then return number(n).."%" end
@@ -200,37 +220,43 @@ function CHMBroadcast.new(L,helpers)
     C.CastRows:ReprocessAnchoring()
 
     local duels=matchupGrid(L,helpers)
-    local buttons,drawTeam
+    local buttons,drawTeam,augments
     local function compare(refresh)
         if not self.teams then return end
         for i,b in ipairs(buttons) do b.Selected:SetHide(i~=self.topic) end
+        local showPicks=self.topic==8
+        C.CastRows:SetHide(showPicks)
+        if augments then C.CastAugments:SetHide(not showPicks) end
         for i,key in ipairs(topics[self.topic][4]) do
             local row=measures[i]
             local left,right=self.teams[1],self.teams[2]
             local a,b=left[key] or 0,right[key] or 0
-            if key=="trade" then
+            if not available(key) then
+                a,b=0,0
+            elseif key=="trade" then
                 a=left.destroyed/math.max(1,left.destroyed+left.losses)
                 b=right.destroyed/math.max(1,right.destroyed+right.losses)
             end
             local scale=math.max(math.abs(a),math.abs(b),1)
-            row.Metric:SetText(captions[key])
+            row.Metric:SetText(key=="share" and self.data.currentProduction
+                and L("Military now","本回合軍備佔比") or captions[key])
             TruncateString(row.Left,108,display(key,left))
             TruncateString(row.Right,108,display(key,right))
             bar(row.LeftBar,math.abs(a)/scale,268)
             bar(row.RightBar,math.abs(b)/scale,268)
         end
-        -- At 2560 x 1440 the side rails flank the deck, even on 11v11.
-        -- Reserve the deck height only on narrower screens where they overlap.
         local width,height=UIManager:GetScreenSizeVal()
-        local show=self.topic==6 and #self.rosters[1]>0 and #self.rosters[2]>0
+        local show=self.topic==6 and available("trade") and #self.rosters[1]>0 and #self.rosters[2]>0
         C.Duels:SetHide(not show)
-        local deck=184+(show and duels:draw(self.rosters,height) or 0)
+        local deck=showPicks and augments:draw(self.rosters,height) or 184+(show and duels:draw(self.rosters,height,self.data.limited) or 0)
         C.CastDeck:SetSizeVal(1008,deck)
         C.CastDeck:ReprocessAnchoring()
         local top=(width<1200 and (self.prompt or self.moving)) and 134 or 102
         local bottom=width<1680 and (deck+20) or 4
+        if CHMObserverMap then bottom=math.max(bottom,CHMObserverMap.reserve(width,deck)) end
         local limit=math.max(1,math.floor((height-top-38-bottom+4)/118))
-        if refresh or limit~=self.limit or top~=self.top then
+        if refresh or limit~=self.limit or top~=self.top or self.showPicks~=showPicks then
+            self.showPicks=showPicks
             self.limit,self.top=limit,top
             for side,roster in ipairs(self.rosters) do
                 C[sides[side].."Rail"]:SetOffsetVal(18,top)
@@ -242,7 +268,13 @@ function CHMBroadcast.new(L,helpers)
         C.Rotate:SetToolTipString(self.rotate and L("Pause rotation","暫停輪播") or L("Rotate every 10 seconds","每 10 秒切換項目"))
         bar(C.Countdown,self.rotate and (1-self.elapsed/10),168)
     end
-    buttons=helpers.metric(C.CastTopics,119,36,topics,function(i)
+    if hasAugments then
+        augments=CHMObserverAugments.new(L,helpers,colors,function()
+            self.rotate,self.elapsed=false,0
+            compare()
+        end)
+    end
+    buttons=helpers.metric(C.CastTopics,hasAugments and 104 or 119,36,topics,function(i)
         self.topic,self.rotate,self.elapsed=i,false,0
         compare()
     end)
@@ -250,8 +282,22 @@ function CHMBroadcast.new(L,helpers)
         button.Caption:SetFontByName("TwCenMT20")
         button.Caption:SetOffsetVal(0,7)
     end
-    buttons[6].Metric:SetToolTipString(L("Team totals include all opponents and forced disbands. Below, compare each pair across sides.",
-        "上方為全隊對所有文明的戰績，含因赤字強制解散的損失。下方僅統計兩隊文明之間的對戰。"))
+    local combatTip=L("Team totals include all opponents and forced disbands. Below, compare each pair across sides.",
+        "上方為全隊對所有文明的戰績，含因赤字強制解散的損失。下方僅統計兩隊文明之間的對戰。")
+    local scoreTip=L("Military production value and total kills. Groups use original capital positions.",
+        "顯示軍隊總產能與殲敵數。依初始首都位置分隊，僅影響觀戰畫面。")
+    local unavailable=L("Unavailable in this game.","本局無法取得。")
+    local tracked=L("Only events recorded since joining this session are counted.",
+        "僅統計本次加入遊戲後記錄的事件。")
+    local function trackingTips(data)
+        local combat=data.limited and (data.combat and tracked or unavailable) or combatTip
+        C.Score:SetToolTipString(data.limited and (L("Military production value and kills. ","軍隊總產能與殲敵數。")..combat) or scoreTip)
+        buttons[6].Metric:SetToolTipString(topics[6][2].."  "..combat)
+        buttons[3].Metric:SetToolTipString(data.limited and (captions.upgradeGold.."  "..(data.upgrades and tracked or unavailable)) or topics[3][2])
+        buttons[4].Metric:SetToolTipString(data.limited and not data.prophets and (captions.prophets.."  "..unavailable) or topics[4][2])
+        buttons[5].Metric:SetToolTipString(data.currentProduction and L("Current military share of production assigned to active orders.",
+            "依城市目前的生產項目與每回合產能計算軍備佔比。") or data.limited and (captions.share.."  "..unavailable) or topics[5][2])
+    end
     C.Rotate:RegisterCallback(Mouse.eLClick,function()
         self.rotate,self.elapsed=not self.rotate,0
         compare()
@@ -271,6 +317,8 @@ function CHMBroadcast.new(L,helpers)
         if self.moving then
             self.moves[id]=3-(self.moves[id] or self.default[id])
             self:render(self.data)
+        elseif self.topic==8 then
+            augments:focus(id)
         else helpers.inspect(id,self.topic) end
     end
     drawTeam=function(side,roster,maximum,limit)
@@ -279,7 +327,7 @@ function CHMBroadcast.new(L,helpers)
         local title=side==1 and L("West","西隊") or L("East","東隊")
         C[key.."Name"]:SetText(title)
         C[key.."Power"]:SetText("[ICON_STRENGTH] "..compact(t.army))
-        C[key.."Kills"]:SetText("[ICON_WAR] "..number(t.kills))
+        C[key.."Kills"]:SetText("[ICON_WAR] "..(available("kills") and number(t.kills) or "-"))
         C[key.."Title"]:SetText(title.."  "..#roster)
         C[key.."MoveText"]:SetText(self.moving and L("Done","完成") or L("Move","換邊"))
         local pages=self.pages[side]
@@ -322,7 +370,7 @@ function CHMBroadcast.new(L,helpers)
                 .."[NEWLINE]"..L("Known technologies","已知科技數").."  "..#p.techs
                 .."    "..captions.science.."  "..number(p.science).."[NEWLINE]"
                 ..captions.production.."  "..number(p.values[2]).."    "..captions.army.."  "..number(army)
-                .."    "..captions.cities.."  "..#p.cities.."[NEWLINE]"..(self.moving and move or L("Inspect civilization","檢視文明詳情"))
+                .."    "..captions.cities.."  "..#p.cities.."[NEWLINE]"..(self.moving and move or self.topic==8 and topics[8][3] or L("Inspect civilization","檢視文明詳情"))
             row.Row:SetToolTipString(tip)
             row.Row:RegisterCallback(Mouse.eLClick,function() selectPlayer(p.id) end)
         end
@@ -354,16 +402,16 @@ function CHMBroadcast.new(L,helpers)
         self:edit(true)
     end)
     C.TeamsDone:RegisterCallback(Mouse.eLClick,function() self:edit(false) end)
-    C.Score:SetToolTipString(L("Military production value and total kills. Groups use original capital positions.",
-        "顯示軍隊總產能與殲敵數。依初始首都位置分隊，僅影響觀戰畫面。"))
     function self:reset()
         self.data,self.default,self.teams,self.rosters=nil,nil,nil,nil
         duels.index={1,1}
+        if augments then augments:reset() end
         self.moves,self.page,self.moving,self.prompt={},{1,1},false,false
         self.elapsed,self.topic,self.rotate=0,1,true
     end
     function self:render(data)
         self.data=data
+        trackingTips(data)
         local groups,waiting,tie=classify(data.players)
         local turn=helpers.turnLabel(data.turn)
         C.Pending:SetHide(groups~=nil)
@@ -373,6 +421,7 @@ function CHMBroadcast.new(L,helpers)
         C.Compare:SetHide(not groups)
         if not groups then
             C.Duels:SetHide(true)
+            if augments then C.CastAugments:SetHide(true) end
             C.CastDeck:SetSizeVal(1008,43)
             C.CastDeck:ReprocessAnchoring()
             self.default,self.teams,self.moves=nil,nil,{}

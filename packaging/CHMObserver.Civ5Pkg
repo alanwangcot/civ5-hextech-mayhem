@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Civ5Package>
+  <GUID>{AC848455-3A3D-44D9-87C8-8124E1C2151B}</GUID>
+  <Version>1</Version>
+  <Priority>280</Priority>
+  <PTags><Tag>Version</Tag></PTags>
+  <Name><Value language="en_US">CHM Observer</Value></Name>
+  <Description><Value language="en_US">Local observer HUD for Brave New World.</Value></Description>
+  <UISkin name="Expansion2Primary" set="Expansion2" platform="Common">
+    <GameplaySkin>
+      <Directory>UI</Directory>
+    </GameplaySkin>
+  </UISkin>
+</Civ5Package>

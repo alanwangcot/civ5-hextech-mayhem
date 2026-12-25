@@ -60,7 +60,7 @@ local function exercise(size)
         assert(hidden("WorldView/ActionInfoPanel/DarkBordersContainer"))
     end
     untouched()
-    assert(not hidden("PopupTextContainer"))
+    assert(not hidden("PopupTextContainer") and hidden("PlotHelpManager"))
     view:apply("clean")
     assert(hidden("PopupTextContainer") and hidden("AlertStack") and hidden("PlotHelpManager"))
     if not eui then assert(hidden("WorldView/PlotHelpText")) end

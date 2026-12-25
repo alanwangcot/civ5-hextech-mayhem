@@ -1,5 +1,23 @@
 # CHM Observer
 
+## 独立安装
+
+关闭游戏，将压缩包中的 `CHMObserver` 文件夹放在文明 V 的 `Assets\DLC` 下。原版 BNW 观战只需要这个文件夹。海克斯对局再装同一玩法版本的 `HextechMayhem`，两个目录并列。EUI 的 `UI_bc1` 也独立保留。不要把海克斯包放进观战目录。要回到原版，请把海克斯移出 DLC 目录，单独改名仍会加载。请使用干净目录替换旧合并版。
+
+- 在多人大厅进入观察者席位。进入地图后，点击「觀戰面板」。右下角的小地图以金色标出首都、浅色标出城市，灰色表示城邦。点地图可切换到手动镜头，视野框随平移和缩放更新。
+- 原版有七个轮播主题。海克斯对局额外显示「符文」，列出各选手已选的符文、轮次和品级。悬停查看效果。未完成的选择不公开。
+- 原版和没有完整记录接口的海克斯版本可直接读取当前状态，包括科技、城市、人口、产出、军力、信仰和伟人进度。军备占比显示当前生产项目的每回合产能分配。大预言家数量仅在信仰门槛与原版公式吻合时显示。国库只能读到整数，赤字时科技值可能有小数误差。
+- 观战席从本次进入或读档开始记录主要文明之间的军事单位击杀、对应产能、付费升级与城市购买。费用按事件当时的游戏价格统计，不含购地、外交等支出。原版不提供完整的伤害、解散原因和累计生产账本，未能确认的数值用横线表示。原版战损只统计已归因且生命值耗尽的军事单位，直接移除可能漏计，战后俘获可能计为击杀。
+- 下文所述完整历史统计和外部实时日志由海克斯开发版提供。单独的观战 DLC 不替换游戏核心，不会生成该日志。
+
+## Standalone installation
+
+Place `CHMObserver` directly under `Assets/DLC` while the game is closed. It works with BNW alone. For CHM matches, install `HextechMayhem` beside it. EUI can stay in its own folder. Move the entire CHM folder outside DLC for vanilla games. Replace older combined builds using clean directories.
+
+The observer HUD reads live data on both paths. Click the custom minimap to aim the camera. CHM adds an **Augments** topic with completed picks and tooltips. Stock BNW records confirmed purchases at event prices, upgrades and lethal military losses between major civilizations since joining or loading. Direct removals may be missed and captured units may count as kills. The production split is for current orders. Dashes indicate missing data. The external log, complete damage, deficit losses and actual cumulative production require the CHM development core.
+
+## 外部观战面板
+
 外部面板默认使用简体中文。点击右上角的 **English** 或 **简体中文** 即可切换语言，已打开的日志和所选回合会保留。点击 **打开日志**，选择开发版生成的 `CHMSpectator.jsonl`。使用 Chrome 或 Edge 时，看到 **实时跟踪** 即表示会自动更新。游戏内的 **觀戰面板** 只对观战席开放，游戏设为繁体中文时会自动显示繁体中文。
 
 在 **战斗** 页按本回合、近 10 回合或全部记录比较各文明的战损。点击文明可查看每个对手的战绩，点击 **升级花费** 一栏的金额可查看升级回合、目标兵种和实际扣款。战损比按摧毁敌方产能除以己方损失产能计算。摧毁产能只计算实际消灭的单位。因国库亏损被强制解散的单位按完整生产成本计入己方总损失，不归入任何对手的战果。点击 **亏损解散** 可查看单位和回合。双方都没有产能损失时显示「—」，仅敌方损失时显示「∞」。游戏内从 **觀戰面板** 进入 **戰鬥**。
@@ -18,7 +36,7 @@ Start or load a match using the developer build. It writes UTF-8 JSON lines to `
 - **Automatic local viewer** — With Python 3.10+ and Pillow installed, double-click **Open Observer.cmd**. It opens a loopback-only page in your browser, follows the log automatically and reads icons from your own installation. Leave the console running while you watch. Close it to stop.
 - **Demo** always uses a fictional eight-player match. It is available from the data menu. The standalone export embeds game art and a demo, with no actual match data. Keep that HTML on your PC.
 
-To specify a custom location or make your own HTML, run these commands from this folder.
+To specify a custom location or make your own HTML, run these commands from the folder containing `spectator.py`.
 
 ```powershell
 python -m pip install Pillow
@@ -45,7 +63,7 @@ Open **Combat** to compare production destroyed and lost for one turn, the last 
 - 镜头默认手动。点「手動鏡頭」开启自动导播，跟随移民和探索单位，优先关注受袭、易主的主要文明城市和双方能互相看见的密集战场。再次点击、按方向键或手动定位城市和单位都会切回手动。查看数据或选城市期间导播暂停。
 - 按退格键切换清屏，保留地图上的城市旗帜和单位图标，自动导播可继续运行。清屏时按 Esc 也能还原。「退出轉播」恢复游戏界面。读档后，游戏内累计开销、伤害和产能占比会重新统计。
 
-Join a multiplayer **Observer** slot, then select **Spectator** near the CHM button. Both Lua and the DLL check the active seat. Playing seats retain normal map visibility.
+Join a multiplayer **Observer** slot, then select **Spectator** near the top of the screen. The HUD checks the active seat. Playing seats retain normal map visibility.
 
 - Once everyone has founded a capital, the western half goes on the left. Original capital X positions determine the split. The west gets the extra seat in odd games. Seat order breaks boundary ties, with an on-screen prompt. Choose **Move**, click players to change sides, then **Done**. **Reset** restores the geographical split. These local changes last until a reload or seat change. They have no effect on actual teams, diplomacy or vision.
 - The scoreboard compares army production value and kills. The broadcast layout targets 2560×1440. Each player card pairs population with gross food per turn and known technologies with science per turn. The card also shows production and army value. The bottom panel rotates every ten seconds. Select a topic to pin it or **Pinned** to resume. Select a player for the matching detail page. **Details**, **Combat** and **Graphs** open the full reports.
@@ -54,7 +72,7 @@ Join a multiplayer **Observer** slot, then select **Spectator** near the CHM but
 - **Manual camera** enables the automatic director. It follows settlers and explorers, prioritizing fresh sieges, ownership changes and clusters of mutually visible enemy units at war. Toggle it again, use the arrow keys or jump to a city or unit to take control.
 - **Backspace** hides and restores the interface. City banners, unit flags and automatic direction can remain active. **Esc** restores the overlay or closes the current panel. **Exit HUD** restores the original game interface.
 
-## What the numbers mean
+## What the numbers mean with the development core
 
 - The external viewer takes the state at game start or load and at the end of each turn. Purchases and combat events appear between those snapshots. The latest treasury, HP and other snapshot values catch up when the turn closes. Timers assume current rates. Great Person forecasts use city specialist progress. Prophets use the game's spawned count.
 - Production split uses production actually applied to military units versus other orders, including processes. Overflow counts when applied. Purchased and free units contribute no production. Army value uses the current production cost of each combat unit. Strength reflects wounds and general combat modifiers before a specific target is chosen.

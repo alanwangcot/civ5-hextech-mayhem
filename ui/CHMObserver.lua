@@ -2,6 +2,9 @@
 include("InstanceManager")
 include("IconSupport")
 include("SupportFunctions")
+include("CHMObserverData")
+include("CHMObserverEvents")
+include("CHMObserverMap")
 include("CHMBroadcast")
 include("CHMCityPicker")
 include("CHMDirector")
@@ -25,9 +28,12 @@ local function turns(n)
     return n and n>0 and (number(n)..L(" turns"," 回合")) or "-"
 end
 local function name(record)
+    return record and text(record.Description) or "-"
+end
+local function civ(p)
+    local record=GameInfo.Civilizations[p.civ]
     return record and text(record.ShortDescription or record.Description) or "-"
 end
-local function civ(p) return name(GameInfo.Civilizations[p.civ]) end
 local function ratio(a,b)
     if b and b>0 then return math.min(1,math.max(0,a/b)) end
 end
@@ -88,13 +94,23 @@ local casting,clean,auto=false,false,false
 local director,chrome=CHMDirector.new(),CHMCleanView.new()
 local hud,picker
 local function observer()
-    local id=Game.GetActivePlayer()
-    return Game.ChmObserverSnapshot and id and id>=0 and Players[id] and Players[id]:IsObserver()
+    return CHMObserverData.available()
+end
+local function snapshotForSeat()
+    local data=CHMObserverData.snapshot()
+    if data and data.limited then CHMObserverEvents.apply(data) end
+    return data
 end
 local function world()
     return observer() and not UI.IsCityScreenUp() and not UI.IsPopupUp()
         and GetGameViewRenderType()~=GameViewTypes.GAMEVIEW_NONE
 end
+local minimap=CHMObserverMap.new(function(plot)
+    if not casting or mode or clean or not world() then return end
+    setAuto(false)
+    picker:hide()
+    UI.LookAt(plot,0)
+end)
 local function hide()
     mode,snapshot=nil,nil
     Controls.Panel:SetHide(true)
@@ -127,6 +143,7 @@ local function focus(id,objectID,unit)
             hide()
             refreshHUD()
             UI.LookAt(plot,0)
+            minimap:lookAt(plot)
         end
     end
 end
@@ -179,7 +196,19 @@ local function combatTotals(p)
         number(p.upgrades)..L(" paid"," 次升級"),average(p.destroyed,p.kills),average(p.losses,p.lost),
         sign(p.kills-p.lost)..L(" units"," 個單位"),L("Production","產能比")}
 end
+-- The stock path has live yields but no cumulative HP damage or production ledger.
+-- A zero is meaningful only if the corresponding event feed is available.
+local dash="—"
+local missing=L("Unavailable","無法取得")
+local function available(i,combat)
+    if not snapshot.limited then return true end
+    if not combat then return i~=6 and (i~=8 or snapshot.currentProduction) end
+    if i==1 then return false end
+    if i==4 then return snapshot.upgrades end
+    return snapshot.combat
+end
 local function value(p,i)
+    if not available(i,mode=="combat") then return dash end
     if mode=="combat" then
         if i==7 then return sign(p.values[i]) end
         if i==8 then return tradeText(p) end
@@ -188,7 +217,32 @@ local function value(p,i)
     return number(p.values[i])
 end
 local function since()
+    if snapshot.limited then
+        if snapshot.combat or snapshot.upgrades or snapshot.purchases then
+            local start=snapshot.since or snapshot.startTurn
+            if start then return L("Events since turn ","僅統計自第 ")..start..L(""," 回合起的事件") end
+            return L("Events since joining","僅統計加入後的事件")
+        end
+        return L("Live values only","僅顯示即時數據")
+    end
     return zh and ("自"..turnLabel(snapshot.startTurn).."起統計") or ("Since turn "..snapshot.startTurn)
+end
+local function metricTip(i,combat)
+    local col=(combat and combatColumns or columns)[i]
+    if not snapshot.limited then return col[3] end
+    if not combat and i==8 and snapshot.currentProduction then
+        return L("Current share of production assigned to military units.","本回合各城市分配給軍事單位的產能佔比。")
+    end
+    if not combat and i==6 and snapshot.combat then
+        return L("HP damage unavailable. Production destroyed is shown below.","無法取得傷害值。下方顯示摧毀的產能。").."  "..since()
+    end
+    if not available(i,combat) then return col[2].."  "..dash.."  "..missing end
+    if combat then return col[2].."  /  "..since() end
+    return col[3]
+end
+local function hintWithCoverage(hint)
+    local suffix=snapshot.limited and ("    /    "..dash.." "..missing) or ""
+    Controls.Hint:SetText(hint.."    /    "..since()..suffix)
 end
 
 local function metric(stack,width,height,names,callback)
@@ -211,10 +265,12 @@ local function metric(stack,width,height,names,callback)
     return controls
 end
 local sortKeys=metric(Controls.SortStack,87,32,columns,function(i)
+    if not snapshot or not available(i,false) then return end
     sortBy=i
     open("board")
 end)
 local combatKeys=metric(Controls.CombatSort,87,32,combatColumns,function(i)
+    if not snapshot or not available(i,true) then return end
     combatSort=i
     open("combat")
 end)
@@ -232,15 +288,22 @@ local function standings()
     Controls.SortStack:SetHide(combat)
     Controls.CombatSort:SetHide(not combat)
     local selected=combat and combatSort or sortBy
+    if not available(selected,combat) then
+        selected=available(5,combat) and 5 or available(4,combat) and 4 or nil
+    end
     local ordered,best={},{}
-    for i,key in ipairs(combat and combatKeys or sortKeys) do key.Selected:SetHide(i~=selected);best[i]=0 end
+    for i,key in ipairs(combat and combatKeys or sortKeys) do
+        key.Selected:SetHide(i~=selected)
+        key.Metric:SetToolTipString(metricTip(i,combat))
+        best[i]=0
+    end
     for _,p in ipairs(snapshot.players) do
         ordered[#ordered+1]=p
         for i,n in ipairs(p.values) do best[i]=math.max(best[i],math.abs(n)) end
     end
     table.sort(ordered,function(a,b)
         if a.alive~=b.alive then return a.alive end
-        if a.values[selected]~=b.values[selected] then return a.values[selected]>b.values[selected] end
+        if selected and a.values[selected]~=b.values[selected] then return a.values[selected]>b.values[selected] end
         return a.id<b.id
     end)
     if combat then
@@ -257,13 +320,16 @@ local function standings()
         row.Row:SetAlpha(p.alive and 1 or 0.55)
         for i,n in ipairs(p.values) do
             TruncateString(row["Value"..i],83,value(p,i))
-            TruncateString(row["Note"..i],83,p.notes[i])
+            local note=p.notes[i]
             local fraction
-            if i==8 then
+            if not available(i,combat) then
+                if combat or i~=6 or not snapshot.combat then note=missing end
+            elseif i==8 then
                 if combat then fraction=ratio(p.destroyed,p.destroyed+p.losses) else fraction=p.share end
             else
                 fraction=ratio(math.abs(n),best[i])
             end
+            TruncateString(row["Note"..i],83,note)
             bar(row["Bar"..i],fraction,70)
         end
         -- The same rows are recycled between the two pages.
@@ -279,7 +345,12 @@ local function standings()
     end
     local hint=combat and (tradeRule..L(". Click a civilization for opponents.","。點選文明可依對手查看戰損。"))
         or L("Select a civilization for details. Click a heading to rank players.","選擇文明查看詳情，點選欄名進行排名。")
-    Controls.Hint:SetText(hint.."    /    "..since())
+    if combat and snapshot.limited then
+        hint=snapshot.combat and L("Only destroyed units count. Select a civilization for opponents.",
+            "僅計入已摧毀的單位，點選文明可查看各對手戰損。")
+            or L("Combat history unavailable. Select a civilization for details.","無法取得戰損紀錄，點選文明可查看詳情。")
+    end
+    hintWithCoverage(hint)
     scroll(Controls.RankScroll,Controls.Ranks)
 end
 
@@ -368,9 +439,17 @@ local function purchases(p,faith)
     local symbol=faith and " [ICON_FAITH]" or " [ICON_GOLD]"
     local total=faith and p.faithSpent or p.goldSpent
     local counts=0
+    local limited=snapshot.limited
+    local tracked=not limited or snapshot.purchases
+    local upgrades=not limited or snapshot.upgrades
+    if not tracked and (faith or not upgrades) then
+        local label=faith and L("Faith spent","信仰支出") or L("Gold spent","金幣支出")
+        detail(nil,label,missing,dash,L("Purchase history","購買紀錄"),nil,"","")
+        return label.." "..dash
+    end
     for i=#p.purchases,1,-1 do
         local buy=p.purchases[i]
-        if buy.event==event then
+        if buy.event==event and ((buy.kind=="upgrade" and upgrades) or (buy.kind~="upgrade" and tracked)) then
             local icon=item(buy)
             local reason=buy.label or ""
             if zh and reason~="" then reason=reasons[reason] or "支出" end
@@ -378,15 +457,22 @@ local function purchases(p,faith)
             if buy.kind=="plot" then label=L("Land purchase","購買地塊")
             elseif buy.kind=="upgrade" then label=L("Upgrade to ","升級為 ")..name(icon)
             elseif icon then label=name(icon) end
+            local share=not limited and ratio(buy.amount,total)
             detail(icon,label,turnLabel(buy.turn),cityName(p,buy.city),icon and reason or "",nil,
-                number(buy.amount)..symbol,percent(ratio(buy.amount,total)),ratio(buy.amount,total),cityClick(p,buy.city))
+                number(buy.amount)..symbol,share and percent(share) or "",share,cityClick(p,buy.city))
             counts=counts+1
         end
+    end
+    if limited then
+        if counts==0 then detail(nil,L("No recorded purchases","尚無購買紀錄"),since(),"","",nil,"","") end
+        if not tracked then return L("Gold spent ","金幣支出 ")..dash end
+        return L("Recorded spending ","已記錄支出 ")..number(total)..symbol
     end
     if counts==0 then detail(nil,L("No purchases","尚無購買紀錄"),since(),"","",nil,"","") end
     return number(total)..symbol.." "..L("spent","支出")
 end
 local function upgradeTotal(p)
+    if snapshot.limited and not snapshot.upgrades then return L("Upgrades ","單位升級 ")..dash end
     return L("Upgrades ","單位升級 ")..number(p.upgradeGold).." [ICON_GOLD]  ("..number(p.upgrades)..L(" paid)"," 次付費升級)")
 end
 local function money(p)
@@ -395,8 +481,10 @@ end
 local function faith(p)
     local pantheon=p.pantheon>=0 and GameInfo.Beliefs[p.pantheon]
     local religion=p.religionName~="" and p.religionName or name(p.religion>=0 and GameInfo.Religions[p.religion])
+    local prophets=not snapshot.limited or snapshot.prophets
     detail(nil,religion,L("Religion","宗教"),name(pantheon),L("Pantheon","萬神殿"),nil,
-        number(p.prophets).." "..L("Great Prophets","位大預言家"),L("Generated","已誕生"))
+        prophets and number(p.prophets).." "..L("Great Prophets","位大預言家") or dash,
+        prophets and L("Generated","已誕生") or L("Great Prophets generated","已誕生的大預言家"))
     for _,id in ipairs(p.beliefs) do
         local belief=GameInfo.Beliefs[id]
         if belief and id~=p.pantheon then
@@ -423,19 +511,36 @@ local function military(p)
         L("Strength reflects wounds before target modifiers","戰力已計入損傷，未計目標加成")
 end
 local function damage(p)
-    detail(nil,L("Major civilizations","主要文明"),since(),number(p.damage)..L(" HP"," 點傷害"),
-        L("Damage dealt to units","對單位造成的傷害"),nil,number(p.received)..L(" HP"," 點傷害"),
+    local limited=snapshot.limited
+    local combat=not limited or snapshot.combat
+    local upgrades=not limited or snapshot.upgrades
+    detail(nil,L("Major civilizations","主要文明"),since(),limited and dash or number(p.damage)..L(" HP"," 點傷害"),
+        L("Damage dealt to units","對單位造成的傷害"),nil,limited and dash or number(p.received)..L(" HP"," 點傷害"),
         L("Damage taken by units","己方單位承受的傷害"))
-    detail(nil,L("Trade ratio  ","戰損比  ")..tradeText(p),L("Net production  ","產能淨差額  ")..sign(p.destroyed-p.losses),
-        number(p.losses).." [ICON_PRODUCTION]",L("Own losses  ","己方損失  ")..p.lost..L(" units"," 個單位"),nil,
-        number(p.destroyed).." [ICON_PRODUCTION]",L("Enemy losses  ","敵方損失  ")..p.kills..L(" units"," 個單位"))
-    detail(nil,L("Forced disbands","強制解散"),L("Treasury deficit","國庫赤字"),
-        number(p.deficitLosses).." [ICON_PRODUCTION]",L("Included in own losses","已計入己方總損失"),ratio(p.deficitLosses,p.losses),
-        number(p.deficitLost)..L(p.deficitLost==1 and " unit" or " units"," 個單位"),L("No opponent receives credit","不計入任何對手的殲敵數或產能"))
+    if combat then
+        detail(nil,L("Trade ratio  ","戰損比  ")..tradeText(p),L("Net production  ","產能淨差額  ")..sign(p.destroyed-p.losses),
+            number(p.losses).." [ICON_PRODUCTION]",L("Own losses  ","己方損失  ")..p.lost..L(" units"," 個單位"),nil,
+            number(p.destroyed).." [ICON_PRODUCTION]",L("Enemy losses  ","敵方損失  ")..p.kills..L(" units"," 個單位"))
+    else
+        detail(nil,L("Trade ratio  ","戰損比  ")..dash,missing,dash,L("Own losses","己方損失"),nil,dash,L("Enemy losses","敵方損失"))
+    end
+    if limited then
+        detail(nil,L("Forced disbands","強制解散"),L("Treasury deficit","國庫赤字"),
+            dash,L("Production lost","損失產能"),nil,dash,L("Units disbanded","解散單位數"))
+    else
+        detail(nil,L("Forced disbands","強制解散"),L("Treasury deficit","國庫赤字"),
+            number(p.deficitLosses).." [ICON_PRODUCTION]",L("Included in own losses","已計入己方總損失"),ratio(p.deficitLosses,p.losses),
+            number(p.deficitLost)..L(p.deficitLost==1 and " unit" or " units"," 個單位"),L("No opponent receives credit","不計入任何對手的殲敵數或產能"))
+    end
     local function showGold() tab=3;open("player") end
-    detail(nil,L("Unit upgrades","單位升級"),L("Click to view payments","點選查看付款紀錄"),
-        number(p.upgradeGold).." [ICON_GOLD]",number(p.upgrades)..L(" paid upgrades"," 次付費升級"),ratio(p.upgradeGold,p.goldSpent),
-        number(p.goldSpent).." [ICON_GOLD]",L("Total spending including upgrades","金幣總支出（含升級費）"),nil,showGold)
+    detail(nil,L("Unit upgrades","單位升級"),upgrades and L("Click to view payments","點選查看付款紀錄") or missing,
+        upgrades and number(p.upgradeGold).." [ICON_GOLD]" or dash,
+        upgrades and number(p.upgrades)..L(" paid upgrades"," 次付費升級") or missing,
+        not limited and ratio(p.upgradeGold,p.goldSpent),
+        (not limited or snapshot.purchases) and number(p.goldSpent).." [ICON_GOLD]" or dash,
+        limited and L("Recorded spending","已記錄支出") or L("Total spending including upgrades","金幣總支出（含升級費）"),
+        nil,upgrades and showGold)
+    if not combat then return L("Combat history unavailable","無法取得戰損紀錄") end
     local opponents={}
     for _,rival in ipairs(snapshot.players) do opponents[rival.id]=rival end
     for _,foe in ipairs(p.opponents) do
@@ -445,10 +550,14 @@ local function damage(p)
                 L("Kills / lost   ","殲敵 / 陣亡   ")..foe.kills.." / "..foe.lost,
                 number(foe.destroyed).." / "..number(foe.losses).." [ICON_PRODUCTION]   ("..sign(foe.destroyed-foe.losses)..")",
                 L("Enemy / own losses (net)","敵損 / 己損產能（淨差額）"),ratio(foe.destroyed,foe.destroyed+foe.losses),
-                number(foe.damage).." / "..number(foe.received),L("Damage dealt / taken","造成傷害 / 承受傷害"),ratio(foe.damage,foe.damage+foe.received))
+                limited and dash or number(foe.damage).." / "..number(foe.received),L("Damage dealt / taken","造成傷害 / 承受傷害"),
+                not limited and ratio(foe.damage,foe.damage+foe.received))
         end
     end
-    if #p.opponents==0 then detail(nil,L("No major opponents","尚無交戰對手"),since(),"","",nil,"","") end
+    if #p.opponents==0 then
+        local title=limited and L("No recorded unit losses","尚無單位戰損紀錄") or L("No major opponents","尚無交戰對手")
+        detail(nil,title,since(),"","",nil,"","")
+    end
     return tradeRule.."    /    "..L("Only kills count toward enemy production destroyed.","摧毀敵方產能只計入已殲滅的單位。")
 end
 local function people(p)
@@ -470,11 +579,20 @@ local function people(p)
         or L("No Great Person currently progressing","目前無偉人誕生進度")
 end
 local function spending(p)
+    if snapshot.limited and not snapshot.currentProduction then
+        detail(nil,L("Military share","軍備佔比"),missing,dash,L("Military units","軍事單位"),nil,dash,L("Other production","其他項目"))
+        return L("Production spending history unavailable","無法取得歷史產能支出")
+    end
     local total=p.militaryProduction+p.otherProduction
     local rest=ratio(p.otherProduction,total)
-    detail(nil,L("Military units","軍事單位"),since(),number(p.militaryProduction).." [ICON_PRODUCTION]",
+    detail(nil,L("Military units","軍事單位"),snapshot.currentProduction and turnLabel(snapshot.turn) or since(),
+        number(p.militaryProduction).." [ICON_PRODUCTION]",
         percent(p.share),p.share,L("Other production","其他項目"),
         number(p.otherProduction).." [ICON_PRODUCTION]    "..percent(rest),rest)
+    if snapshot.currentProduction then
+        return L("Current production   ","本回合產能   ")..number(total).." [ICON_PRODUCTION]    /    "..
+            L("Based on each city's active order and production rate","依各城市目前的生產項目與每回合產能計算")
+    end
     return L("Total production spent   ","總投入產能   ")..number(total).." [ICON_PRODUCTION]    /    "..
         L("Excludes purchased and free units","不含購買或免費獲得的單位")
 end
@@ -484,6 +602,7 @@ local function inspector(p)
     for i,key in ipairs(tabs) do
         key.Selected:SetHide(tab~=i)
         TruncateString(key.Value,108,value(p,i))
+        key.Metric:SetToolTipString(metricTip(i,false))
     end
     local summary=sections[tab](p)
     TruncateString(Controls.Summary,888,summary)
@@ -493,7 +612,16 @@ local function inspector(p)
     local hint=L("Select a category or use the arrows to change civilization.","點選分類查看詳情，或用箭頭切換文明。")
     if tab==2 or tab==7 then hint=L("Click a city row to locate it on the map.","點選城市列即可在地圖上定位。")
     elseif tab==5 then hint=L("Click a unit to locate it on the map.","點選單位即可在地圖上定位。") end
-    Controls.Hint:SetText(hint.."    /    "..since())
+    if snapshot.limited then
+        if tab==3 and snapshot.purchases then
+            hint=L("Recorded costs exclude diplomacy and tile purchases.","已記錄的支出不含外交付款及購買地塊。")
+        elseif tab==3 and snapshot.upgrades then
+            hint=L("Only unit upgrades are recorded.","僅記錄單位升級費用。")
+        elseif tab==4 and snapshot.purchases then
+            hint=L("Only purchases of units and buildings are recorded.","僅記錄購買單位與建築的信仰支出。")
+        end
+    end
+    hintWithCoverage(hint)
     scroll(Controls.DetailScroll,Controls.Details)
 end
 
@@ -582,9 +710,12 @@ local function cycle(offset)
 end
 draw=function(reset)
     if not mode or not observer() then hide();return end
-    local data=Game.ChmObserverSnapshot()
+    local data=snapshotForSeat()
     if not data or #data.players==0 then hide();refreshHUD();return end
     snapshot=data
+    local label="[ICON_PRODUCTION] "..(data.currentProduction and L("Army %","軍備/回合") or columns[8][2])
+    sortKeys[8].Caption:SetText(label)
+    tabs[8].Caption:SetText(data.currentProduction and L("Military now","本回合軍備") or label)
     for _,p in ipairs(data.players) do
         if mode=="combat" then combatTotals(p) else totals(p) end
     end
@@ -646,6 +777,7 @@ local function stop(reset)
     casting,clean=false,false
     hide()
     picker:reset()
+    minimap:reset()
     if reset then hud:reset() else hud.data,hud.moving=nil,false end
     setAuto(false)
     Controls.Broadcast:SetHide(true)
@@ -654,11 +786,12 @@ local function stop(reset)
 end
 refreshHUD=function()
     if not casting or clean or mode or not world() then return end
-    local data=Game.ChmObserverSnapshot()
+    local data=snapshotForSeat()
     if not data or #data.players==0 then stop();return end
     for _,p in ipairs(data.players) do totals(p) end
     hud:render(data)
     Controls.Broadcast:SetHide(false)
+    minimap:update(0)
     chrome:apply("broadcast")
     clock=0
 end
@@ -673,12 +806,13 @@ local function toggleClean()
         chrome:apply("clean")
     else refreshHUD() end
 end
-Controls.Launch:RegisterCallback(Mouse.eLClick,function()
+local function launch()
     if not world() or casting then return end
     casting=true
     Controls.Launch:SetHide(true)
     refreshHUD()
-end)
+end
+Controls.Launch:RegisterCallback(Mouse.eLClick,launch)
 Controls.CastBoardText:SetText(L("Details","總覽"))
 Controls.CastCombatText:SetText(L("Combat","戰鬥"))
 Controls.CastGraphsText:SetText(L("Graphs","圖表"))
@@ -722,6 +856,7 @@ ContextPtr:SetInputHandler(function(msg,key)
     return false
 end)
 local function seatChanged()
+    if active~=Game.GetActivePlayer() then CHMObserverEvents.reset() end
     active=Game.GetActivePlayer()
     seat=nil
     stop(true)
@@ -770,6 +905,7 @@ ContextPtr:SetUpdate(function(delta)
     end
     if not clean then
         if clock>=3 then refreshHUD() end
+        minimap:update(elapsed)
         if picker:isOpen() then
             cityClock=cityClock+elapsed
             if cityClock>=1 then picker:refresh();cityClock=0 end
@@ -782,6 +918,7 @@ ContextPtr:SetUpdate(function(delta)
         local plot,reason,owner=director:update(elapsed)
         if plot then
             UI.LookAt(plot,0)
+            minimap:lookAt(plot)
             local title=shots[reason].."  /  "..Players[owner]:GetCivilizationShortDescription()
             TruncateString(Controls.Shot,186,title)
         end

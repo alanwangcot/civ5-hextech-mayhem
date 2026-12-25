@@ -34,7 +34,7 @@ local function control(id)
     function c:SetStartVal(x,y) assert(x>=0 and y>=0 and x<=570 and y<=320) end
     c.SetEndVal=c.SetStartVal
     function c:SetWidth(w) assert(w>0) end
-    function c:SetColorVal(r,g,b,a) assert(r and g and b and a) end
+    function c:SetColorVal(r,g,b,a) assert(id~="Name","Label requires SetColor");assert(r and g and b and a) end
     return c
 end
 
@@ -490,8 +490,8 @@ crowded[7].opponents={{id=crowded[18].id,destroyed=180,losses=90}}
 Game.ChmObserverSnapshot=function() return {players=crowded,turn=60,startTurn=20} end
 Events.GameplaySetActivePlayer.fire()
 C.Launch.click()
-assert(C.WestPage.hidden and C.EastPage.hidden and C.WestTitle.text:find("11") and C.EastTitle.text:find("10"))
-assert(#children[C.WestPlayers]==11 and lines[1].Left.text=="825" and lines[1].Right.text=="750")
+assert(not C.WestPage.hidden and not C.EastPage.hidden and C.WestTitle.text:find("11") and C.EastTitle.text:find("10"))
+assert(#children[C.WestPlayers]==9 and lines[1].Left.text=="825" and lines[1].Right.text=="750")
 topics[6].Metric.click()
 assert(not C.DuelWestPage.hidden and not C.DuelEastPage.hidden)
 local named=false
@@ -512,13 +512,11 @@ ContextPtr.tick(3)
 assert(not C.WestPage.hidden and not C.EastPage.hidden and C.CastDeck.height<400)
 topics[1].Metric.click()
 C.WestPage.click()
-assert(west.Nickname.text=="Seat 3")
-C.WestPage.click()
-C.WestPage.click()
-C.WestPage.click()
+assert(west.Nickname.text=="Seat 2")
+for i=1,5 do C.WestPage.click() end
 assert(west.Nickname.text=="Seat 0")
 C.EastPage.click()
-assert(east.Nickname.text=="Seat 14")
+assert(east.Nickname.text=="Seat 13")
 C.WestMove.click()
 west.Row.click()
 C.TeamsDone.click()

@@ -119,6 +119,27 @@
       <ShowOnMouseOver><Box Size="318,114" Color="163,225,221,32"/></ShowOnMouseOver>
     </Button>
   </Instance>
+  <Instance Name="CHMCasterAugmentPlayer">
+    <Button ID="Row" Size="180,46" StateOffsetIncrement="0,0">
+      <Box Size="180,46" Color="23,48,56,250"/>
+      <Box ID="Stripe" Size="3,46" Color="82,198,221,255"/>
+      <Container Offset="10,7" Size="32,32">
+        <Image ID="Shadow" Anchor="C,C" Size="32,32"/>
+        <Image ID="BG" Anchor="C,C" Size="32,32"/>
+        <Image ID="Crest" Anchor="C,C" Size="32,32"/>
+      </Container>
+      <Label ID="Civilization" Offset="49,2" Font="TwCenMT18" Color0="151,226,241,255"/>
+      <Label ID="Player" Offset="49,23" Font="TwCenMT16" Color0="219,226,223,255"/>
+    </Button>
+  </Instance>
+  <Instance Name="CHMCasterAugment">
+    <Button ID="Row" Size="100,46" StateOffsetIncrement="0,0">
+      <Box ID="Face" Size="100,46" Color="15,36,44,250"/>
+      <Label ID="Round" Anchor="C,T" Offset="0,2" Font="TwCenMT16" Color0="170,196,198,255"/>
+      <Label ID="Name" Anchor="C,T" Offset="0,21" Font="TwCenMT18" Color0="232,238,237,255"/>
+      <ShowOnMouseOver><Box ID="Hover" Size="100,46" Color="154,219,225,27"/></ShowOnMouseOver>
+    </Button>
+  </Instance>
   <Instance Name="CHMCasterAxis">
     <Button ID="Row" Size="156,31" StateOffsetIncrement="0,0">
       <Box ID="Face" Size="156,31" Color="20,46,54,246"/>
@@ -214,6 +235,24 @@
         <ShowOnMouseOver><Box Size="70,28" Color="163,225,221,32"/></ShowOnMouseOver>
       </Button>
     </Box>
+    <Box ID="CHMMapPanel" Anchor="R,B" Offset="18,18" Size="364,212" Color="8,25,33,246" ConsumeMouse="1" Hidden="1">
+      <Box ID="CHMMapRuleTop" Size="364,1" Color="88,128,131,255"/>
+      <Box ID="CHMMapRuleBottom" Anchor="R,B" Size="364,1" Color="56,87,93,255"/>
+      <Box Size="34,2" Color="230,195,127,255"/>
+      <Box Anchor="R,B" Size="34,2" Color="230,195,127,255"/>
+      <ReplayMap ID="CHMMapAtlas" Anchor="L,T" Offset="6,6" Size="352,200"/>
+      <Container ID="CHMMapFocus" Anchor="L,T" Size="22,16" Hidden="1">
+        <Box ID="CHMMapDarkTop" Anchor="C,T" Size="22,3" Color="7,19,28,225"/>
+        <Box ID="CHMMapDarkBottom" Anchor="C,B" Size="22,3" Color="7,19,28,225"/>
+        <Box ID="CHMMapDarkLeft" Anchor="L,C" Size="3,16" Color="7,19,28,225"/>
+        <Box ID="CHMMapDarkRight" Anchor="R,C" Size="3,16" Color="7,19,28,225"/>
+        <Box ID="CHMMapTop" Anchor="C,T" Offset="0,1" Size="22,1" Color="255,244,200,255"/>
+        <Box ID="CHMMapBottom" Anchor="C,B" Offset="0,1" Size="22,1" Color="255,244,200,255"/>
+        <Box ID="CHMMapLeft" Anchor="L,C" Offset="1,0" Size="1,16" Color="255,244,200,255"/>
+        <Box ID="CHMMapRight" Anchor="R,C" Offset="1,0" Size="1,16" Color="255,244,200,255"/>
+      </Container>
+      <Button ID="CHMMapHit" Anchor="L,T" Offset="6,6" Size="352,200" NoStateChange="1" ConsumeMouse="1"/>
+    </Box>
     <Box ID="CastDeck" Anchor="C,B" Offset="0,14" Size="1008,184" Color="8,26,34,240" ConsumeMouse="1">
       <Container ID="Compare" Size="1008,140">
         <Box Size="504,3" Color="82,198,221,255"/>
@@ -226,6 +265,20 @@
           <ShowOnMouseOver><Box Size="168,36" Color="163,225,221,26"/></ShowOnMouseOver>
         </Button>
         <Stack ID="CastRows" Offset="0,44" StackGrowth="Bottom" Padding="0"/>
+      </Container>
+      <Container ID="CastAugments" Offset="6,42" Size="996,78" Hidden="1">
+        <Label ID="AugmentHint" Offset="9,6" Font="TwCenMT18" Color0="193,211,213,255"/>
+        <Button ID="AugmentPlayersPage" Anchor="R,T" Offset="152,1" Size="148,28" StateOffsetIncrement="0,0">
+          <Box Size="148,28" Color="30,59,65,225"/>
+          <Label ID="AugmentPlayersText" Anchor="C,C" Font="TwCenMT18" Color0="193,226,230,255"/>
+          <ShowOnMouseOver><Box Anchor="C,B" Size="148,2" Color="241,199,128,255"/></ShowOnMouseOver>
+        </Button>
+        <Button ID="AugmentPicksPage" Anchor="R,T" Offset="2,1" Size="148,28" StateOffsetIncrement="0,0">
+          <Box Size="148,28" Color="30,59,65,225"/>
+          <Label ID="AugmentPicksText" Anchor="C,C" Font="TwCenMT18" Color0="243,216,163,255"/>
+          <ShowOnMouseOver><Box Anchor="C,B" Size="148,2" Color="241,199,128,255"/></ShowOnMouseOver>
+        </Button>
+        <Container ID="AugmentGrid" Offset="0,32" Size="996,48"/>
       </Container>
       <Container ID="Duels" Offset="6,140" Size="996,34" Hidden="1">
         <Box Size="996,1" Color="73,102,103,255"/>
@@ -348,8 +401,10 @@
     <Label ID="CHMCPEmpty" Offset="225,107" Font="TwCenMT16" Color0="166,205,199,255"/>
   </Box>
   <Button ID="Launch" Anchor="C,T" Offset="185,42" Size="180,40" Hidden="1" StateOffsetIncrement="0,0">
-    <Image Size="180,40" Texture="CHM_Interface.dds" TextureOffset="0,622"/>
-    <ShowOnMouseOver><Image Size="180,40" Texture="CHM_Interface.dds" TextureOffset="184,622"/></ShowOnMouseOver>
+    <Box Size="180,40" Color="9,30,39,244"/>
+    <Box Size="180,2" Color="217,185,124,255"/>
+    <Box Anchor="C,B" Size="180,2" Color="83,173,182,255"/>
+    <ShowOnMouseOver><Box Size="180,40" Color="135,212,211,45"/></ShowOnMouseOver>
     <Label ID="LaunchText" Anchor="C,C" Font="TwCenMT16"/>
   </Button>
   <Box ID="Panel" Anchor="C,C" Size="950,554" Color="10,27,34,249" Hidden="1" ConsumeMouse="1">
