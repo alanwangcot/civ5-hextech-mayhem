@@ -57,6 +57,7 @@ def nearby(zh, en):
             "Tiles must be passable and either yours or unclaimed.")
 
 
+PLANTATION = nearby("種植園資源", "a Plantation resource")
 CONDITIONS = {
     "S132": [RELIGION, ("凱爾特不會抽到。城市或初始開拓者須鄰接未改良的森林", "Requires an unimproved Forest adjacent to a city or your starting Settler. Excludes the Celts")],
     "G161": [RELIGION, ("衣索比亞不會抽到", "Not offered to Ethiopia")],
@@ -81,7 +82,8 @@ CONDITIONS = {
     "S32": [nearby("湖泊", "a lake")],
     "S33": [nearby("已發現的石材或大理石", "revealed Stone or Marble")],
     "S48": [("須有音樂家公會", "Requires a Musicians’ Guild")],
-    "S49": [nearby("種植園資源", "a Plantation resource")],
+    "S49": [PLANTATION],
+    "G162": [PLANTATION],
     "S75": [("須有至少 2 座人口少於 3 的城市", "Requires at least two cities with fewer than 3 citizens each")],
     "S118": [ESPIONAGE, ("須有存活的間諜", "Requires a living Spy")],
     "S123": [RELIGION, ("須已建立萬神殿", "Requires a Pantheon")],

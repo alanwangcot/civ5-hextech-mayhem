@@ -9,7 +9,7 @@ namespace ChmSilverGold
         Markets, Repair, Neighbors, Visitor, Camp, Seats, Iron, Roads, Faiths, Scouts, Museum,
         Tundra, Alps, America, Fish, Polder, Hills, Oasis, Gardens, Bazaar, Legion, Impi, Broadside,
         Missionary, Pilgrims, Temples, Guilds, Garrison, Workshop, Mile, PrizeCrew, Jungle, Exams,
-        Standard, Drydock, Business, Signals, Polar, Merchant };
+        Standard, Drydock, Business, Signals, Polar, Merchant, Plantations=562 };
     bool Implemented(int card);
     bool Eligible(const CvPlayer& player,int card);
     void Pick(CvPlayer& player,ChmEffects::Owned& item,int round);

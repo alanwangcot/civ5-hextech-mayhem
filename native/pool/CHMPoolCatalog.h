@@ -160,6 +160,7 @@ static const Card cards[]={
     {557,1,255,""},
     {558,1,255,""},
     {559,1,63,""},
+    {562,1,255,""},
     {661,2,252,"CIVILIZATION_MOROCCO"},
     {662,2,248,"CIVILIZATION_SIAM"},
     {663,2,7,"CIVILIZATION_VENICE"},

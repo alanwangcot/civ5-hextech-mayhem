@@ -6,7 +6,7 @@
 #include "../effects/CHMCities.h"
 
 namespace ChmSilverGold {
-    bool Implemented(int card) {return card>=Reed && card<=Merchant && card!=Impi;}
+    bool Implemented(int card) {return (card>=Reed && card<=Merchant && card!=Impi) || card==Plantations;}
     CvCity* firstCity(const CvPlayer& p,bool coastal) {
         CvCity* first=NULL;
         int it;

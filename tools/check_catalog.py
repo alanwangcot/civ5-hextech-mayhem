@@ -49,6 +49,7 @@ def check_launcher_limits(db):
     highlands = [("高地", "Highlands"), ("戰略平衡", "Strategic Balance")]
     required = {
         "G33": highlands,
+        "G162": [("種植園資源", "Plantation resource")],
         "G43": [("祖魯", "Zulu"), ("俄羅斯", "Russia")],
         "P13": [("印加", "Inca"), *highlands],
         "P56": [("中國", "China"), ("英格蘭", "England")],
@@ -98,9 +99,9 @@ def check(stock):
     proposals = [c for c in runpy.run_path(str(design/"build.py"))["read_proposals"]() if c["mask"] or c["withdrawn"]]
     scaled_text = runpy.run_path(str(design/"speed.py"))["scaled_text"]
     pool = {c["id"]:c for c in proposals}
-    assert len(pool)==249 and len(cards)==len(expected_codes)+len(pool)
+    assert len(pool)==250 and len(cards)==len(expected_codes)+len(pool)
     library = {c["CardID"]: c for c in runpy.run_path(str(ROOT/"tools/ui_strings.py"))["read_card_catalog"]()}
-    assert set(library)=={c[0] for c in cards} and sum(bool(c[3]) for c in cards)==414
+    assert set(library)=={c[0] for c in cards} and sum(bool(c[3]) for c in cards)==415
     localized = {(lang,speed):dictionary(lang,speed) for lang in ("en_US","ZH_HANT_HK") for speed in (67,100,150,300)}
     icon_uses = Counter((c["sheet"], c["cell"]) for c in library.values() if c["RoundMask"])
     # New IDs stay clear of every legacy tier swap, including G144 (ID 14).
@@ -115,6 +116,9 @@ def check(stock):
             assert (row["Code"],row["RoundMask"])==(prefix+str(number),mask)
             if mask: assert icon_uses[row["sheet"], row["cell"]] == 1, row["Code"]
     assert library[133]["Code"]=="G43" and library[133]["RoundMask"]==124
+    plantation=library[562]
+    assert (plantation["Code"],plantation["RoundMask"],pool[562]["t"])==("G162",255,"G")
+    assert icon_uses[plantation["sheet"],plantation["cell"]]==1
     stele=library[333]
     assert (stele["Code"],stele["RoundMask"],pool[333]["t"])==("G161",7,"G")
     assert icon_uses[stele["sheet"],stele["cell"]]==1
@@ -232,7 +236,7 @@ def check(stock):
         terrace = conn.execute("SELECT PrereqTech FROM Builds JOIN Unit_Builds ON BuildType=Type "
                                "WHERE Type='BUILD_TERRACE_FARM' AND UnitType='UNIT_WORKER'").fetchone()
         assert terrace == ("TECH_CONSTRUCTION",), "P13 must use the stock Worker build and Construction"
-    print(f"414 active cards and {len(cards)} saved card IDs: English and Traditional Chinese, 4 game speeds, 8 rounds, and {db.execute('SELECT count(*) FROM CHM_Values').fetchone()[0]} effect parameters verified")
+    print(f"415 active cards and {len(cards)} saved card IDs: English and Traditional Chinese, 4 game speeds, 8 rounds, and {db.execute('SELECT count(*) FROM CHM_Values').fetchone()[0]} effect parameters verified")
 
 
 if __name__ == "__main__":

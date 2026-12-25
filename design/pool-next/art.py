@@ -36,7 +36,7 @@ def art_for(proposals):
     # category in the live pool (for example, a library book on a culture card).
     family_codes = {
         0: "G152 S83 S89 S91 S107 P92 P111",
-        1: "G155 S71 G97",
+        1: "G155 G162 S71 G97",
         2: "G157 S63 S90 S98 S102 G112 P128",
         3: "S61 S88 S101 S110 P65",
         4: "S132 G161",

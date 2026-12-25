@@ -104,7 +104,7 @@ const char* aiFlavor(int card) {
     case 744: case 745:
         return "FLAVOR_EXPANSION";
     case 14: case 33: case 55: case 92: case 93: case 123: case 144: case 270:
-    case 277: case 292: case 300: case 534: case 700: case 704: case 705: case 710:
+    case 277: case 292: case 300: case 534: case 562: case 700: case 704: case 705: case 710:
     case 733:
         return "FLAVOR_GROWTH";
     case 16: case 31: case 73: case 327: case 484: case 531: case 559: case 694: case 712:

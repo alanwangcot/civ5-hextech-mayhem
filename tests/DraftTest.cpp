@@ -569,6 +569,7 @@ static void randomRewardsSurviveReload() {
 static void computerCardPool() {
     assert(chm::allowedForAI(557) && chm::allowedForAI(558) && chm::allowedForAI(754));
     assert(chm::allowedForAI(559) && chm::tierOf(559)==1 && ChmPoolCatalog::find(559)->mask==63);
+    assert(chm::allowedForAI(562) && chm::tierOf(562)==1 && ChmPoolCatalog::find(562)->mask==255);
     class ComputerRules : public TestRules {
     public:
         ComputerRules(unsigned seed,int mode) : TestRules(seed), firstRoll(mode==100 ? 0 : mode), goldRun(mode==100 ? 8 : 0) {
@@ -587,7 +588,7 @@ static void computerCardPool() {
             // Exclude conditional terrain, civilization, religion and spy offers together.
             if(player==1 && (card==57 || card==72 || card==73 || card==92 || card==93 ||
                card==123 || card==143 || card==146 || card==149 || card==156 || card==326 ||
-               card==530 || card==531)) return false;
+               card==530 || card==531 || card==562)) return false;
             return (player!=1 || chm::allowedForAI(card)) && TestRules::eligible(player,card);
         }
     };
