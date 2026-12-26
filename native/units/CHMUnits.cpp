@@ -6,6 +6,7 @@
 #include "CvGameCoreUtils.h"
 #include "CvInternalGameCoreUtils.h"
 #include "CvTechClasses.h"
+#include <set>
 
 namespace ChmUnits
 {
@@ -23,9 +24,9 @@ namespace ChmUnits
         return &unit==capturedUnit || unit.getCapturingPlayer()!=NO_PLAYER;
     }
 #endif
-    CombatScope::CombatScope(const CvUnit* captured) : priorBattle(battle),priorCaptured(capturedUnit)
+    CombatScope::CombatScope(const CvUnit* captured)
+        : firstFallen(state().fallen.size()),priorBattle(battle),priorCaptured(capturedUnit)
     { battle=true; capturedUnit=captured; }
-    CombatScope::~CombatScope(){battle=priorBattle;capturedUnit=priorCaptured;}
     SupportScope::SupportScope(bool supporting) : prior(support){support=supporting;}
     SupportScope::~SupportScope(){support=prior;}
 
@@ -241,13 +242,8 @@ namespace ChmUnits
         for(int i=0;i<count;++i) ChmEffects::QueueReward(player,item.card,item.target,NO_PROMOTION,xp);
     }
 
-    void OnCapitalReady(CvPlayer& player)
+    static void resolveRevivals(CvPlayer& player)
     {
-        const int ids[] = {Fleet,Gate};
-        for (unsigned i=0; i<2; ++i) {
-            ChmEffects::Owned* item=owned(player.GetID(),ids[i]);
-            if (item) resolveTroop(player,*item);
-        }
         ChmEffects::Owned* revive=owned(player.GetID(),Revival);
         if(!revive) return;
         std::vector<Fallen>& queue=state().fallen;
@@ -272,11 +268,41 @@ namespace ChmUnits
             for(size_t j=0;j<f.promotions.size();++j)u->setHasPromotion((PromotionTypes)f.promotions[j],true);
             ApplyOwnerPromotions(*u);
             TransferPromotionProgress(f.owner,f.previousID,*u);
-            u->setDamage(25);u->testPromotionReady();u->finishMoves();--revive->charges;queue.erase(queue.begin()+i);
+            u->setDamage(25);
+            u->testPromotionReady();
+            u->setMoves(u->maxMoves());
+            u->setMadeAttack(false);
+            --revive->charges;
+            queue.erase(queue.begin()+i);
             ChmEffects::ReportUnit(*u,Revival);
             ++revived[u->getUnitType()];
         }
         ChmEffects::ReportUnits(player,Revival,revived);
+    }
+
+    CombatScope::~CombatScope()
+    {
+        battle=priorBattle;
+        capturedUnit=priorCaptured;
+        // Wait for all damage, movement and captures to finish before placing
+        // replacements. A single combat can kill units from several players.
+        const std::vector<Fallen>& queue=state().fallen;
+        if(battle || firstFallen>=queue.size()) return;
+        std::set<int> owners;
+        for(size_t i=firstFallen;i<queue.size();++i) owners.insert(queue[i].owner);
+        for(std::set<int>::const_iterator it=owners.begin();it!=owners.end();++it)
+            resolveRevivals(GET_PLAYER((PlayerTypes)*it));
+    }
+
+    void OnCapitalReady(CvPlayer& player)
+    {
+        const int ids[] = {Fleet,Gate};
+        for (unsigned i=0; i<2; ++i) {
+            ChmEffects::Owned* item=owned(player.GetID(),ids[i]);
+            if (item) resolveTroop(player,*item);
+        }
+        // Retry if there was no city or legal space when combat ended.
+        if(!battle) resolveRevivals(player);
     }
 
     void OnTurn(CvPlayer& player)
@@ -418,7 +444,7 @@ namespace ChmUnits
             ++reserved;
         }
         if(reserved>=item->charges) return;
-        Fallen f;f.owner=u.getOwner();f.previousID=u.GetID();f.turn=GC.getGame().getElapsedGameTurns()+value(*item,"DelayTurns");
+        Fallen f;f.owner=u.getOwner();f.previousID=u.GetID();f.turn=GC.getGame().getElapsedGameTurns();
         f.plot=u.plot()->GetPlotIndex();
         f.type=u.getUnitType();f.xp=u.getExperience();f.level=u.getLevel();
         for(int i=0;i<GC.getNumPromotionInfos();++i) if(u.isHasPromotion((PromotionTypes)i))f.promotions.push_back(i);

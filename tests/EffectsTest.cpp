@@ -781,17 +781,56 @@ static void eightRoundRewards() {
     pick(p,74,0);
     auto* unit=p.initUnit(soldier,24,0,0,0,true);
     unit->setDamage(80);
-    {ChmUnits::CombatScope combat(nullptr);ChmUnits::CombatDeath(*unit);}
-    unit->kill(false);
-    reload();
     unitNotifications.clear();
-    ++GC.game.turn;
-    ChmUnits::OnTurn(p);
+    {
+        ChmUnits::CombatScope combat(nullptr);
+        ChmUnits::CombatDeath(*unit);
+        unit->kill(false);
+    }
     auto* revived=p.getUnit(p.nextID-1);
     assert(revived->plot()==colony.plot() && revived->getDamage()==25);
     assert(reportedUnits.back()==std::make_pair(74,revived->GetID()));
+    reload();
+    ++GC.game.turn;
     ChmUnits::OnTurn(p);
     assert(unitNotifications==std::vector<std::vector<int> >({{0,74,1,soldier}}));
+
+    // A loss before founding is reserved across a reload and granted once.
+    reset();
+    stockArmy(p);
+    pick(p,74,0);
+    auto* guard=p.initUnit(soldier,4,0,0,0,true);
+    {
+        ChmUnits::CombatScope combat(nullptr);
+        ChmUnits::CombatDeath(*guard);
+        guard->kill(false);
+    }
+    reload();
+    assert(Remaining(p,74)==6 && GC.game.engine.units().fallen.size()==1);
+    pick(p,ChmAtlantis::Card,0);
+    GC.map.plots[5].water=true;
+    auto& home=found(p,1,5);
+    auto* returned=p.getUnit(p.nextID-1);
+    assert(returned->plot()==home.plot() && returned->getMoves()==returned->maxMoves());
+    assert(Remaining(p,74)==5 && GC.game.engine.units().fallen.empty());
+
+    // One combat can kill troops from both sides. The occupied city uses
+    // the nearest legal tile, including walkable Atlantean water.
+    CvPlayer& rival=players[1];
+    auto& rivalHome=found(rival,1,18);
+    pick(rival,74,0);
+    GC.map.plots[4].water=true;
+    auto* ally=p.initUnit(soldier,11,0,0,0,true);
+    auto* enemy=rival.initUnit(soldier,12,0,0,0,true);
+    {
+        ChmUnits::CombatScope combat(nullptr);
+        ChmUnits::CombatDeath(*ally);
+        ChmUnits::CombatDeath(*enemy);
+        ally->kill(false);
+        enemy->kill(false);
+    }
+    assert(p.getUnit(p.nextID-1)->plot()==&GC.map.plots[4] && Remaining(p,74)==4);
+    assert(rival.getUnit(rival.nextID-1)->plot()==rivalHome.plot() && Remaining(rival,74)==5);
 }
 #if __has_include("StagedRewardThresholds.inc")
 #include "StagedRewardThresholds.inc"
@@ -842,7 +881,7 @@ static void rewardsAtEachSpeed() {
         CvCity& city=found(p,1,1);
         assert(city.food==food[i] && p.treasury.gold==treasury[i] && Happiness(0)==2);
         assert(Value(42,"Gold",0)==1 && Value(17,"RefundPercent",0)==30 && Value(17,"MaxRefund",0)==refund[i]);
-        assert(Value(88,"WarningTurns",0)==2 && Value(74,"DelayTurns",0)==1);
+        assert(Value(88,"WarningTurns",0)==2 && Value(74,"Charges",0)==6);
         pick(p,27,0);
         assert(Use(p,27,city.GetID(),0) && GC.game.effects.Find(0,27)->aux==drill[i]);
         for(int n=1;n<=4;++n) {

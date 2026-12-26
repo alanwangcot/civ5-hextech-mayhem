@@ -487,23 +487,31 @@ static void recruitsAndCombat() {
     ranged->xp = 55;
     ranged->level = 4;
     ranged->setHasPromotion(3, true);
+    const int trail=type("PROMOTION_CHM_TRAILBLAZER");
+    ranged->setHasPromotion(trail,true);
+    const int fullMoves=ranged->maxMoves();
+    ranged->finishMoves();
+    ranged->setMadeAttack(true);
+    ranged->setMadeAttack(true);
+    assert(ranged->isOutOfAttacks());
     ChmUnits::CombatDeath(*ranged);
     assert(GC.game.engine.units().fallen.empty());
     {
         ChmUnits::CombatScope combat(nullptr);
         ChmUnits::CombatDeath(*ranged);
         ChmUnits::CombatDeath(*ranged);
+        assert(GC.game.engine.units().fallen.size() == 1);
+        ranged->kill(false);
     }
-    assert(GC.game.engine.units().fallen.size() == 1);
-    ranged->kill(false);
-    reload();
-    ChmUnits::OnTurn(p);
-    assert(Remaining(p, 74) == 6);
-    ++GC.game.turn;
-    ChmUnits::OnTurn(p);
     auto revived = p.getUnit(p.nextID - 1);
-    assert(Remaining(p, 74) == 5 && revived->dmg == 25 && revived->xp == 55 && revived->level == 4 && revived->moves == 0 &&
-           revived->isHasPromotion(3));
+    assert(GC.game.engine.units().fallen.empty() && Remaining(p, 74) == 5);
+    assert(revived->dmg == 25 && revived->xp == 55 && revived->level == 4 && revived->isHasPromotion(3));
+    assert(revived->isHasPromotion(trail) && revived->moves == fullMoves && revived->moves == revived->maxMoves());
+    assert(revived->isHasPromotion(type("PROMOTION_LOGISTICS")) && !revived->isOutOfAttacks());
+    revived->setMadeAttack(true);
+    assert(!revived->isOutOfAttacks());
+    revived->setMadeAttack(true);
+    assert(revived->isOutOfAttacks());
 }
 static void transitAndCopy() {
     reset();
@@ -730,15 +738,12 @@ static void unitUpgradeAndAttackCases() {
         ChmUnits::CombatScope combat(upgraded);
         ChmUnits::CombatDeath(*upgraded);
     }
-    assert(GC.game.engine.units().fallen.empty());
+    assert(GC.game.engine.units().fallen.empty() && Remaining(p,74)==6);
     {
         ChmUnits::CombatScope combat(nullptr);
         ChmUnits::CombatDeath(*upgraded);
+        upgraded->kill(false);
     }
-    upgraded->kill(false);
-    reload();
-    ++GC.game.turn;
-    ChmUnits::OnTurn(p);
     CvUnit *restored = p.getUnit(p.nextID - 1);
     assert(restored->type == infantry && restored->xp == 47 && restored->isHasPromotion(sight));
     reload();

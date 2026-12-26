@@ -29,6 +29,7 @@ namespace ChmUnits
         explicit CombatScope(const CvUnit* captured);
         ~CombatScope();
     private:
+        size_t firstFallen;
         bool priorBattle;
         const CvUnit* priorCaptured;
     };

@@ -174,6 +174,7 @@ struct CvPlot {
     int seenOwner = -2;
     int getRevealedTeam(int) const { return seenOwner == -2 ? owner : seenOwner; }
     bool isCity() const { return city != nullptr; }
+    bool IsAllowsWalkWater(PlayerTypes p) const { return isCity() || ChmAtlantis::Walks(*this,p); }
     CvCity *getPlotCity() const { return city; }
     int getFeatureType() const { return feature; }
     int getTerrainType() const { return terrain; }

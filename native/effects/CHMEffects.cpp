@@ -253,8 +253,10 @@ namespace ChmEffects
             CvPlot* plot = GC.getMap().plotByIndexUnchecked(i);
             const int distance = plotDistance(capital->getX(), capital->getY(), plot->getX(), plot->getY());
             if(sea && distance!=0 && (!plot->isWater() || distance!=1)) continue;
-            if(plot->getOwner()!=player.GetID() || (!sea && plot->isWater()) || plot->isImpassable() || plot->isMountain()) continue;
+            if(plot->getOwner()!=player.GetID() || plot->isImpassable() || plot->isMountain()) continue;
             if (distance >= bestDistance) continue;
+            // Land units can stand in an ocean city and on their owner's Atlantean waters.
+            if(!sea && plot->isWater() && !plot->IsAllowsWalkWater(player.GetID())) continue;
             int stacked = 0;
             bool blocked = false;
             for (int j = 0; j < plot->getNumUnits(); ++j)

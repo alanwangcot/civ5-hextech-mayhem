@@ -1226,16 +1226,16 @@
       <Text>Six Guardian Angels</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_EARLY">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_MID">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_LATE">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_NAME">
       <Text>Hextech Gates</Text>
@@ -2285,13 +2285,13 @@
       <Text>Gain a Worker. After Construction, Workers can build Incan Terrace Farms on Hills.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_EARLY">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_MID">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_LATE">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_PREVIEW_EARLY">
       <Text>Gain 1 {1_Unit}. Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.</Text>
@@ -3738,16 +3738,16 @@
       <Text>Six Guardian Angels</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_EARLY">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_MID">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_LATE">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_NAME">
       <Text>Hextech Gates</Text>
@@ -4797,13 +4797,13 @@
       <Text>Gain a Worker. After Construction, Workers can build Incan Terrace Farms on Hills.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_EARLY">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_MID">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_LATE">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_PREVIEW_EARLY">
       <Text>Gain 1 {1_Unit}. Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.</Text>
@@ -6250,16 +6250,16 @@
       <Text>Six Guardian Angels</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_EARLY">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_MID">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_LATE">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_NAME">
       <Text>Hextech Gates</Text>
@@ -7309,13 +7309,13 @@
       <Text>Gain a Worker. After Construction, Workers can build Incan Terrace Farms on Hills.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_EARLY">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_MID">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_LATE">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_PREVIEW_EARLY">
       <Text>Gain 1 {1_Unit}. Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.</Text>
@@ -8762,16 +8762,16 @@
       <Text>Six Guardian Angels</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_EARLY">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_MID">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_LATE">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_NAME">
       <Text>Hextech Gates</Text>
@@ -9821,13 +9821,13 @@
       <Text>Gain a Worker. After Construction, Workers can build Incan Terrace Farms on Hills.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_EARLY">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_MID">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_LATE">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_PREVIEW_EARLY">
       <Text>Gain 1 {1_Unit}. Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.</Text>
@@ -11274,16 +11274,16 @@
       <Text>Six Guardian Angels</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_EARLY">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_MID">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_LATE">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_NAME">
       <Text>Hextech Gates</Text>
@@ -12333,13 +12333,13 @@
       <Text>Gain a Worker. After Construction, Workers can build Incan Terrace Farms on Hills.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_EARLY">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_MID">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_LATE">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_PREVIEW_EARLY">
       <Text>Gain 1 {1_Unit}. Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.</Text>
@@ -13786,16 +13786,16 @@
       <Text>Six Guardian Angels</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_EARLY">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_MID">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_LATE">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_NAME">
       <Text>Hextech Gates</Text>
@@ -14845,13 +14845,13 @@
       <Text>Gain a Worker. After Construction, Workers can build Incan Terrace Farms on Hills.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_EARLY">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_MID">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_LATE">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_PREVIEW_EARLY">
       <Text>Gain 1 {1_Unit}. Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.</Text>
@@ -16298,16 +16298,16 @@
       <Text>Six Guardian Angels</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_EARLY">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_MID">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_LATE">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_NAME">
       <Text>Hextech Gates</Text>
@@ -17357,13 +17357,13 @@
       <Text>Gain a Worker. After Construction, Workers can build Incan Terrace Farms on Hills.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_EARLY">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_MID">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_LATE">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_PREVIEW_EARLY">
       <Text>Gain 1 {1_Unit}. Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.</Text>
@@ -18810,16 +18810,16 @@
       <Text>Six Guardian Angels</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_EARLY">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_MID">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_LATE">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_NAME">
       <Text>Hextech Gates</Text>
@@ -19869,13 +19869,13 @@
       <Text>Gain a Worker. After Construction, Workers can build Incan Terrace Farms on Hills.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_EARLY">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_MID">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_LATE">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_PREVIEW_EARLY">
       <Text>Gain 1 {1_Unit}. Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.</Text>
@@ -21322,16 +21322,16 @@
       <Text>Six Guardian Angels</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_EARLY">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_MID">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_LATE">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_NAME">
       <Text>Hextech Gates</Text>
@@ -22381,13 +22381,13 @@
       <Text>Gain a Worker. After Construction, Workers can build Incan Terrace Farms on Hills.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_EARLY">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_MID">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_LATE">
-      <Text>Your next 6 land military units killed in combat return with 75 HP next turn near your city closest to where they fell, keeping their XP and promotions.</Text>
+      <Text>Your next 6 land military units killed in combat immediately revive at your nearest city with 75 HP, full Movement and all attacks restored. They keep their XP and promotions.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_PREVIEW_EARLY">
       <Text>Gain 1 {1_Unit}. Twice per turn, move a land military unit from one of your cities to another, keeping its remaining Movement. The destination needs a free tile with no enemy next to it.</Text>
@@ -23834,16 +23834,16 @@
       <Text>六位守護天使</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP">
-      <Text>接下來 6 支在戰鬥中陣亡的陸軍，於下回合在距陣亡處最近的己方城市附近以 75 點生命值歸隊，保留經驗與晉升。</Text>
+      <Text>接下來 6 支在戰鬥中陣亡的陸軍，立即在距陣亡處最近的己方城市以 75 點生命值復活，保留經驗與晉升，恢復全部移動力與攻擊次數。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_EARLY">
-      <Text>接下來 6 支在戰鬥中陣亡的陸軍，於下回合在距陣亡處最近的己方城市附近以 75 點生命值歸隊，保留經驗與晉升。</Text>
+      <Text>接下來 6 支在戰鬥中陣亡的陸軍，立即在距陣亡處最近的己方城市以 75 點生命值復活，保留經驗與晉升，恢復全部移動力與攻擊次數。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_MID">
-      <Text>接下來 6 支在戰鬥中陣亡的陸軍，於下回合在距陣亡處最近的己方城市附近以 75 點生命值歸隊，保留經驗與晉升。</Text>
+      <Text>接下來 6 支在戰鬥中陣亡的陸軍，立即在距陣亡處最近的己方城市以 75 點生命值復活，保留經驗與晉升，恢復全部移動力與攻擊次數。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_HELP_LATE">
-      <Text>接下來 6 支在戰鬥中陣亡的陸軍，於下回合在距陣亡處最近的己方城市附近以 75 點生命值歸隊，保留經驗與晉升。</Text>
+      <Text>接下來 6 支在戰鬥中陣亡的陸軍，立即在距陣亡處最近的己方城市以 75 點生命值復活，保留經驗與晉升，恢復全部移動力與攻擊次數。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_NAME">
       <Text>海克斯飛門</Text>
@@ -24893,13 +24893,13 @@
       <Text>獲得 1 名工人。研究「建築學」後，工人可在丘陵建造印加梯田。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_EARLY">
-      <Text>接下來 6 支在戰鬥中陣亡的陸軍，於下回合在距陣亡處最近的己方城市附近以 75 點生命值歸隊，保留經驗與晉升。</Text>
+      <Text>接下來 6 支在戰鬥中陣亡的陸軍，立即在距陣亡處最近的己方城市以 75 點生命值復活，保留經驗與晉升，恢復全部移動力與攻擊次數。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_MID">
-      <Text>接下來 6 支在戰鬥中陣亡的陸軍，於下回合在距陣亡處最近的己方城市附近以 75 點生命值歸隊，保留經驗與晉升。</Text>
+      <Text>接下來 6 支在戰鬥中陣亡的陸軍，立即在距陣亡處最近的己方城市以 75 點生命值復活，保留經驗與晉升，恢復全部移動力與攻擊次數。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P14_DETAIL_LATE">
-      <Text>接下來 6 支在戰鬥中陣亡的陸軍，於下回合在距陣亡處最近的己方城市附近以 75 點生命值歸隊，保留經驗與晉升。</Text>
+      <Text>接下來 6 支在戰鬥中陣亡的陸軍，立即在距陣亡處最近的己方城市以 75 點生命值復活，保留經驗與晉升，恢復全部移動力與攻擊次數。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P15_PREVIEW_EARLY">
       <Text>獲得 1 支{1_Unit}。每回合可兩次將一支陸軍轉移到另一座己方城市，保留剩餘移動力；目的地須有空位，且相鄰沒有敵軍。</Text>
