@@ -127,7 +127,6 @@ namespace ChmSilverGold {
     int CityYield(const CvCity& c,int y) {
         int id=c.getOwner(),out=tradeYield(c,y,false);
         CvPlayer& p=GET_PLAYER(c.getOwner());
-        if(y==YIELD_FOOD && held(id,Lake) && adjacent(c,NO_TERRAIN,NO_FEATURE,true)) out+=2;
         if(held(id,Shrine) && y==YIELD_GOLD && hasBuilding(c,"BUILDINGCLASS_SHRINE")) out+=2;
         if(held(id,Granary) && (y==YIELD_FAITH || y==YIELD_FOOD) && hasBuilding(c,"BUILDINGCLASS_GRANARY") && c.GetCityReligions()->GetReligiousMajority()>RELIGION_PANTHEON) ++out;
         if(held(id,Writing) && y==YIELD_GOLD) {
