@@ -608,8 +608,8 @@ local function use(card,target,option,label,step,plot)
         draw()
     end
 end
--- The clock starts when this player first sees the hand. A carried hand or a
--- reroll keeps the original clock, even if another tab was open in between.
+-- End Turn can put a previously seen hand back under the cursor. Only that
+-- forced reopening restarts the clock. Manual reopening and rerolls keep it.
 local function stepDraftLocks(delta)
     local refresh=false
     for id,lock in pairs(draftLocks) do
@@ -623,8 +623,12 @@ local function stepDraftLocks(delta)
     if refresh and currentTab=="draft" then draw() end
 end
 local function startDraftLock(player,round)
-    local lock={round=round,left=2,fresh=true}
-    draftLocks[player]=lock
+    local lock=draftLocks[player]
+    if not lock or lock.round~=round then
+        lock={round=round}
+        draftLocks[player]=lock
+    end
+    lock.left,lock.fresh=2,true
     return lock
 end
 local function sendDraft(slot,reroll,displayed)
@@ -1777,6 +1781,10 @@ Events.LoadScreenClose.Add(function()
 end)
 GameEvents.ChmPickRequired.Add(function(id)
     if id~=Game.GetActivePlayer() then return end
+    local lock=draftLocks[id]
+    if lock and (Controls.Shade:IsHidden() or currentTab~="draft") then
+        startDraftLock(id,lock.round)
+    end
     show("draft")
     if not pending then
         notice=ui("PICK_BEFORE_END")

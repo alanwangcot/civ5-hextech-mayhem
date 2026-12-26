@@ -807,6 +807,8 @@ else
 end
 measuredHeights.MorePicks=nil
 GameEvents.ChmPickRequired(0);assert(not Controls.Shade:IsHidden() and #groups.CHMCard.items==3)
+ContextPtr.update(0)
+ContextPtr.update(2)
 current=4
 local acknowledged=draft()
 Game.ChmGetDraft=function() return acknowledged end
@@ -964,9 +966,30 @@ acknowledged=draft()
 acknowledged.round=1;acknowledged.turn=0;acknowledged.slots[2].rerolled=true
 Events.ActivePlayerTurnStart()
 local cueCount=#sounds
+ContextPtr.update(0)
+ContextPtr.update(2)
 Controls.Close.click()
-GameEvents.ChmPickRequired(0)
-assert(not Controls.Shade:IsHidden() and Controls.Status.text==CHMStrings.TXT_KEY_CHM_UI_PICK_BEFORE_END)
+-- End Turn forces a second reading period for this hand, without replaying the cue.
+do
+    local left=groups.CHMCard.items[1]
+    local before=draftSubmissions
+    GameEvents.ChmPickRequired(1)
+    assert(Controls.Shade:IsHidden())
+    GameEvents.ChmPickRequired(0)
+    assert(not Controls.Shade:IsHidden() and Controls.Status.text:find("2"))
+    assert(left.Choose.disabled and left.Shuffle.disabled)
+    ContextPtr.update(3) -- the opening frame can include the previous turn
+    ContextPtr.update(1.875)
+    left.Choose.click()
+    left.Shuffle.click()
+    assert(draftSubmissions==before and Controls.Status.text:find("1"))
+    ContextPtr.update(0.125)
+    assert(not left.Choose.disabled and not left.Shuffle.disabled)
+    assert(#sounds==cueCount and Controls.Status.text==CHMStrings.TXT_KEY_CHM_UI_PICK_BEFORE_END)
+    Controls.Close.click()
+    Controls.Launcher.click()
+    assert(not left.Choose.disabled and not left.Shuffle.disabled)
+end
 Controls.Close.click()
 activeTurn=false;elapsed=1
 Events.SerialEventGameDataDirty()
@@ -1388,7 +1411,11 @@ local function checkWonderCards()
     assert(skipped==2 and Controls.WonderToast:IsHidden() and #shown==closed)
     assert(not Controls.DraftToast:IsHidden(),"waiting for a pick is not timed like a wonder")
     GameEvents.ChmPickRequired(0)
-    assert(not Controls.Shade:IsHidden() and Controls.Status.text==CHMStrings.TXT_KEY_CHM_UI_PICK_BEFORE_END)
+    assert(not Controls.Shade:IsHidden() and Controls.Status.text:find("2"))
+    assert(groups.CHMCard.items[1].Choose.disabled and groups.CHMCard.items[1].Shuffle.disabled)
+    ContextPtr.update(0)
+    ContextPtr.update(2)
+    assert(Controls.Status.text==CHMStrings.TXT_KEY_CHM_UI_PICK_BEFORE_END)
     assert(#sounds==cueCount+1 and not groups.CHMCard.items[1].Choose.disabled)
     Controls.Close.click()
     Events.ActivePlayerTurnEnd()

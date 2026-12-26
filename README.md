@@ -41,7 +41,7 @@
 
 快速速度下，选牌安排在第 **0、10、25、40、60、85、110、130** 回合。每轮看自己的候选，按需刷新，再点选一张。总览记录已选海克斯。「我的符文」里可以为有主动效果的牌指定目标。
 
-**多人战时通知。** 与主要文明交战时，选牌和世界奇观完工会在右下角显示通知。点击通知即可查看。奇观通知可右键关闭，也会在 12 秒后消失。选牌通知会保留到选定为止。尚未选牌时点击「结束回合」会打开选牌界面。
+**多人战时通知。** 与主要文明交战时，选牌和世界奇观完工会在右下角显示通知。点击通知即可查看。奇观通知可右键关闭，也会在 12 秒后消失。选牌通知会保留到选定为止。尚未选牌时点击「结束回合」会打开选牌界面。为防止误点，即使已看过这手牌，也要等 2 秒才能选牌或重抽。
 
 在启动器的海克斯百科中点击「品级概率」，可按游戏速度查看八轮的回合数和各品级概率。游戏中将鼠标悬停在海克斯按钮上，可查看下一轮的概率。打开「品级概率」页，「本局」会根据已揭晓的品级更新预测，「整体」显示开局时的概率。每轮所有玩家的品级相同，前两轮都没出棱彩时，第三轮必出棱彩。
 
@@ -119,7 +119,7 @@ $package = 'dist/HextechMayhem-0.1.0.zip'
 
 Hextech Mayhem adds eight augment drafts to single-player and multiplayer games in Civilization V: Brave New World. Choose one augment each round, reroll individual slots, and view your table's confirmed picks. The launcher includes all 415 augments (126 Silver, 150 Gold and 139 Prismatic) and patch notes from Alpha 58 onward. Search by code, English or Chinese name, or effect. For example, P56 Rain of Bolts is unavailable to England and China. Wonder completion cards use still illustrations and the original narration.
 
-**Wartime notifications.** In multiplayer, while at war with a major civilization, click the bottom-right notices to open a draft or view a completed World Wonder. Right-click a wonder notice to dismiss it or let it expire after 12 seconds. The draft reminder stays until you choose. Pressing End Turn with a pending pick opens the draft.
+**Wartime notifications.** In multiplayer, while at war with a major civilization, click the bottom-right notices to open a draft or view a completed World Wonder. Right-click a wonder notice to dismiss it or let it expire after 12 seconds. The draft reminder stays until you choose. Pressing End Turn with a pending pick opens the draft. To prevent accidental clicks, you have two seconds to read before selecting or rerolling, even if you’ve seen this hand before.
 
 Open **Tier odds** in the launcher encyclopedia to see all eight rounds at your chosen game speed. In game, hover over **Augments** for the next round or open **Tier odds** for the full table. **This match** updates as tiers are revealed. **Overall** shows the starting odds. Players share a tier each round. If neither of the first two rounds is Prismatic, the third is guaranteed to be Prismatic.
 
