@@ -954,10 +954,8 @@ inline void CvUnit::setHasPromotion(int n,bool v) {
         moveAfterAttack+=v?1:-1;
     }
     if(n==GC.getInfoTypeForString("PROMOTION_CHM_SHOOT_AND_SCOOT"))moveAfterAttack+=v?1:-1;
-    if(n==GC.getInfoTypeForString("PROMOTION_CHM_EYES_ON_THE_ROAD")) applyTravelStats(n,v?1:-1,ownerSight);
-    if(n==GC.getInfoTypeForString("PROMOTION_CHM_TRAILBLAZER")) applyTravelStats(n,v?1:-1,trailblazer);
-    else if(n==GC.getInfoTypeForString("PROMOTION_CHM_AGILE_WORKER")) applyTravelStats(n,v?1:-1,agileWorker);
-    else if(n==GC.getInfoTypeForString("PROMOTION_CHM_SCOUT_SIGHT")) applyTravelStats(n,v?1:-1,scoutSight);
+    for(const auto& entry:travelStats)
+        if(n==GC.getInfoTypeForString(entry.first)) applyTravelStats(n,v?1:-1,entry.second);
 }
 #if __has_include("StagedTravelHooks.inc")
 #define VALIDATE_OBJECT
@@ -984,8 +982,10 @@ inline void CvUnit::disembark(CvPlot* origin) {
     origin->changeAdjacentSight(owner,visibilityRange(),true,-1,-1);
 }
 inline void CvUnit::copyTravelOnUpgrade(CvUnit* previous){
-    int id=GC.getInfoTypeForString("PROMOTION_CHM_TRAILBLAZER");
-    setHasPromotion(id,previous->isHasPromotion(id)&&!trailblazer.IsLostWithUpgrade());
+    for(const auto& entry:travelStats) {
+        int id=GC.getInfoTypeForString(entry.first);
+        setHasPromotion(id,previous->isHasPromotion(id)&&!entry.second.IsLostWithUpgrade());
+    }
     setMoves(previous->getMoves());setEmbarked(previous->isEmbarked());finishMoves();
 }
 #endif

@@ -14,7 +14,7 @@ INSERT INTO UnitPromotions
     (Type, Description, Help, CannotBeChosen, LostWithUpgrade, PortraitIndex, IconAtlas)
 VALUES
     ('PROMOTION_CHM_SCIENTIST', 'TXT_KEY_CHM_P06_NAME', 'TXT_KEY_CHM_P06_HELP',
-     1, 1, 0, 'PROMOTION_ATLAS');
+     1, 0, 0, 'PROMOTION_ATLAS');
 INSERT INTO UnitPromotions
     (Type, Description, Help, CannotBeChosen, LostWithUpgrade, CombatPercent, PortraitIndex, IconAtlas)
 VALUES

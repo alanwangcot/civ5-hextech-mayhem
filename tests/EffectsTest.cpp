@@ -224,6 +224,48 @@ static void trailblazerMovementAndSight() {
     }
     std::cout<<"Passed: S04 land 35/120 to 95/180, embarked 0/180 to 60/240, immediate sight and upgrade persistence.\n";
 }
+static void scoutUpgrades() {
+    reset();
+    CvPlayer& p=players[0];
+    const int k=ChmPoolP::Immunity, sight=type("PROMOTION_CHM_DIPLOMATIC_IMMUNITY");
+    const int scoutClass=type("UNITCLASS_SCOUT"), pathfinder=type("UNIT_SHOSHONE_PATHFINDER");
+    p.civ.unitTypes[scoutClass]=pathfinder;
+    GC.unitInfo[pathfinder].cls=scoutClass;
+    GC.unitInfo[pathfinder].combatType=type("UNITCOMBAT_RECON");
+    GC.unitInfo[pathfinder].combat=8;
+    GC.unitInfo[type("UNITCLASS_COMPOSITE_BOWMAN")].combatType=type("UNITCOMBAT_ARCHER");
+    GC.unitInfo[type("UNITCLASS_CROSSBOWMAN")].combatType=type("UNITCOMBAT_ARCHER");
+    // G131 can arrive before founding a city. The reward survives a reload.
+    using ChmPoolP::Immunity;
+#include "ScoutGrant.inc"
+    reload();
+    found(p,1,5);
+    CvUnit* scout=p.getUnit(1);
+    assert(scout && scout->type==pathfinder && scout->isHasPromotion(sight));
+    CvUnit* bow=p.initUnit(type("UNITCLASS_COMPOSITE_BOWMAN"),7,0,0,0,true);
+    const int base=bow->visibilityRange();
+    assert(scout->visibilityRange()==base+2);
+    pick(p,4,0);
+    assert(Use(p,4,scout->GetID(),0));
+    // Ruins change the unit from recon to archery. A paid upgrade follows.
+    bow->copyTravelOnUpgrade(scout);
+    ChmUnits::OnUpgrade(*scout,*bow);
+    assert(bow->isHasPromotion(sight) && bow->visibilityRange()==base+3);
+    CvUnit* crossbow=p.initUnit(type("UNITCLASS_CROSSBOWMAN"),8,0,0,0,true);
+    crossbow->copyTravelOnUpgrade(bow);
+    ChmUnits::OnUpgrade(*bow,*crossbow);
+    assert(crossbow->isHasPromotion(sight) && crossbow->visibilityRange()==base+3);
+    assert(crossbow->isHasPromotion(type("PROMOTION_CHM_TRAILBLAZER")));
+    // Only a legacy Scout's +2 Sight came from this card.
+    for(int cls:{scoutClass,type("UNITCLASS_KNIGHT")}) {
+        CvUnit* old=p.initUnit(cls,9,0,0,0,true);
+        old->setHasPromotion(type("PROMOTION_EXTRA_SIGHT_II"),true);
+        CvUnit* upgraded=p.initUnit(type("UNITCLASS_ARCHER"),10,0,0,0,true);
+        ChmUnits::OnUpgrade(*old,*upgraded);
+        assert(upgraded->isHasPromotion(sight)==(cls==scoutClass));
+    }
+    std::cout<<"Passed: G131 and S04 retain stacked sight through Ancient Ruins and regular upgrades.\n";
+}
 static void promotionsResearchAndPlots() {
     reset();
     CvPlayer &p = players[0];
@@ -919,6 +961,7 @@ int main() {
     firstCityByTransfer();
     exercisedCards.clear(); // Individual effect assertions below still have to cover each card.
     trailblazerMovementAndSight();
+    scoutUpgrades();
     grantsAndStocks();
     promotionsResearchAndPlots();
     automaticPlotYields();

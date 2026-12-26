@@ -21,17 +21,23 @@ namespace ChmUnits {
 
     // The owner's benefits use separate promotions. Never take away a unit's
     // own Prize Ships or move-after-attacking ability when it changes hands.
-    void ApplyOwnerPromotions(CvUnit& unit) {
+    void ApplyOwnerPromotions(CvUnit& unit,const CvUnit* previous) {
         const int owner=unit.getOwner();
         ChmEffects::State& cards=GC.getGame().GetChmEffects();
-        if(IsArcheryLine(unit))
-            unit.setHasPromotion(promotion("PROMOTION_CHM_SHOOT_AND_SCOOT"),
+        // BNW drops owner bonuses on conversion so gifts never reveal extra
+        // tiles. Keep an upgrade's existing bonuses even if its class changes.
+        const CvUnit& source=previous && previous->getOwner()==owner ? *previous : unit;
+        const PromotionTypes scoot=promotion("PROMOTION_CHM_SHOOT_AND_SCOOT");
+        const PromotionTypes prize=promotion("PROMOTION_CHM_PRIZE_CREW");
+        const PromotionTypes sight=promotion("PROMOTION_CHM_EYES_ON_THE_ROAD");
+        if(IsArcheryLine(unit) || source.isHasPromotion(scoot))
+            unit.setHasPromotion(scoot,
                 cards.Find(owner,ChmPoolP::Skirmish) && !unit.isHasPromotion(promotion("PROMOTION_CAN_MOVE_AFTER_ATTACKING")));
-        if(unit.getUnitCombatType()==GC.getInfoTypeForString("UNITCOMBAT_NAVALMELEE"))
-            unit.setHasPromotion(promotion("PROMOTION_CHM_PRIZE_CREW"),
+        if(unit.getUnitCombatType()==GC.getInfoTypeForString("UNITCOMBAT_NAVALMELEE") || source.isHasPromotion(prize))
+            unit.setHasPromotion(prize,
                 cards.Find(owner,ChmSilverGold::PrizeCrew) && !unit.isHasPromotion(promotion("PROMOTION_PRIZE_SHIPS")));
-        if(civilianSight(unit))
-            unit.setHasPromotion(promotion("PROMOTION_CHM_EYES_ON_THE_ROAD"),cards.Find(owner,EyesOnTheRoad)!=NULL);
+        if(civilianSight(unit) || source.isHasPromotion(sight))
+            unit.setHasPromotion(sight,cards.Find(owner,EyesOnTheRoad)!=NULL);
     }
 
     void OwnerCardChanged(CvPlayer& player,int card) {

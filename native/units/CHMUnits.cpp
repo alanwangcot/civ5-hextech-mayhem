@@ -578,6 +578,11 @@ namespace ChmUnits
 
     void OnUpgrade(const CvUnit& before,CvUnit& after)
     {
+        // Older G131 Scouts (including Pathfinders) have the stock +2 Sight.
+        // Convert it once without extending the Conquistador's native sight.
+        if(before.getUnitClassType()==GC.getInfoTypeForString("UNITCLASS_SCOUT") &&
+           before.isHasPromotion(promotion("PROMOTION_EXTRA_SIGHT_II")))
+            after.setHasPromotion(promotion("PROMOTION_CHM_DIPLOMATIC_IMMUNITY"),true);
         TransferPromotionProgress(before.getOwner(),before.GetID(),after);
         if(after.isHasPromotion(promotion("PROMOTION_CHM_HUNTER")) ||
            after.isHasPromotion(promotion("PROMOTION_CHM_COAST_GUARD")) ||

@@ -14,7 +14,7 @@ def apply(edit):
     for file in ("CvPlayer.cpp","CvUnit.cpp"):
         edit(file,'#include "units/CHMUnits.h"','#include "units/CHMUnits.h"\n#include "units/OwnerPromotions.h"')
     anchor = "setGameTurnCreated(pUnit->getGameTurnCreated());"
-    edit.within("CvUnit.cpp","void CvUnit::convert(",anchor,"ChmUnits::ApplyOwnerPromotions(*this);\n\t"+anchor)
+    edit.within("CvUnit.cpp","void CvUnit::convert(",anchor,"ChmUnits::ApplyOwnerPromotions(*this,pUnit);\n\t"+anchor)
     anchor = "ChmEffects::OnTurnStart(*this);"
     edit("CvPlayer.cpp",anchor,"ChmUnits::OnTurn(*this);\n\t"+anchor)
     anchor = "GC.getEMBARKED_UNIT_MOVEMENT() + getExtraNavalMoves()"

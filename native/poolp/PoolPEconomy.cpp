@@ -97,7 +97,7 @@ void Pick(CvPlayer& p,Owned& v) {
         for(uint i=0;i<routes.size();++i) if(routes[i].m_eOriginOwner==p.GetID()) v.cityCredits[routes[i].m_iID]=1;
     }
     if(k==FieldTrip) ChmEffects::QueueClass(p,"UNITCLASS_SCOUT","PROMOTION_EXTRA_MOVES_I");
-    if(k==Immunity) ChmEffects::QueueClass(p,"UNITCLASS_SCOUT","PROMOTION_EXTRA_SIGHT_II");
+    if(k==Immunity) ChmEffects::QueueClass(p,"UNITCLASS_SCOUT","PROMOTION_CHM_DIPLOMATIC_IMMUNITY");
     if(k==FieldTrip) sight(p);
     if(k==NewGame || k==Builders || k==History || k==Heritage) {
         for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it)) {

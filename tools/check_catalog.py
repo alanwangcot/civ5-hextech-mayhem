@@ -211,6 +211,18 @@ def check(stock):
             stock_copy.executescript(path.read_text(encoding="utf-8-sig"))
         available = {v for t in CIV_TABLES for (v,) in stock_copy.execute(f"SELECT Type FROM {t}")}
         check_unit_icons(stock_copy)
+        # Owner-only bonuses are restored by ApplyOwnerPromotions. The
+        # Apostle's native religious penalty expires along with its preaching.
+        dropped = {t for (t,) in stock_copy.execute("SELECT Type FROM UnitPromotions "
+            "WHERE Type GLOB 'PROMOTION_CHM_*' AND LostWithUpgrade=1")}
+        assert dropped=={"PROMOTION_CHM_"+key for key in
+                         ("FOX_APOSTLE","PRIZE_CREW","SHOOT_AND_SCOOT","EYES_ON_THE_ROAD")},dropped
+        assert stock_copy.execute("SELECT LostWithUpgrade FROM UnitPromotions "
+                                  "WHERE Type='PROMOTION_EXTRA_SIGHT_II'").fetchone()==(1,)
+        for name in ("EXTRA_MOVES_I","GOODY_HUT_PICKER","LOGISTICS","SECOND_ATTACK","BOARDING_PARTY_1",
+                     "MEDIC","TARGETING_1","TARGETING_2","AMPHIBIOUS"):
+            assert stock_copy.execute("SELECT LostWithUpgrade FROM UnitPromotions WHERE Type=?",
+                                      ("PROMOTION_"+name,)).fetchone()==(0,),name
         # Strategic View can request the icons during loading as well as in the map UI.
         manifest = ElementTree.parse(ROOT / "packaging/CHM.Civ5Pkg")
         for section in ("Gameplay", "UISkin/Skin", "UISkin/GameplaySkin"):

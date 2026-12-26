@@ -49,6 +49,16 @@ SELECT t.Type,t.EnglishName,t.EnglishHelp,1,0,0,'CHM_AUGMENT_PROMOTION_ATLAS'
 FROM CHM_PromotionText t WHERE t.Type='PROMOTION_CHM_CARTOGRAPHER'
   AND NOT EXISTS (SELECT 1 FROM UnitPromotions p WHERE p.Type=t.Type);
 
+-- G131 grants sight to the unit. BNW's EXTRA_SIGHT_II is an innate bonus
+-- (e.g. the Conquistador) that CvUnit::convert intentionally drops.
+INSERT OR REPLACE INTO CHM_PromotionText VALUES ('PROMOTION_CHM_DIPLOMATIC_IMMUNITY','Diplomatic Immunity',
+    '+2 Sight. This unit keeps the bonus through upgrades, including at Ancient Ruins.',
+    '微服出巡','視野 +2 格。升級後保留此加成，透過遠古遺跡升級也一樣。');
+INSERT INTO UnitPromotions (Type,Description,Help,CannotBeChosen,LostWithUpgrade,VisibilityChange,PortraitIndex,IconAtlas)
+SELECT t.Type,t.EnglishName,t.EnglishHelp,1,0,2,0,'CHM_AUGMENT_PROMOTION_ATLAS'
+FROM CHM_PromotionText t WHERE t.Type='PROMOTION_CHM_DIPLOMATIC_IMMUNITY'
+  AND NOT EXISTS (SELECT 1 FROM UnitPromotions p WHERE p.Type=t.Type);
+
 -- Apply after all CHM promotion inserts, including rows from earlier packages.
 INSERT INTO IconTextureAtlases (Atlas,IconSize,Filename,IconsPerRow,IconsPerColumn)
 SELECT 'CHM_AUGMENT_PROMOTION_ATLAS',size,'CHM_AugmentPromotion' || size || '.dds',1,1

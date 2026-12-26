@@ -27,8 +27,18 @@ static void ownerPromotions() {
     assert(archer.getCanMoveAfterAttackingCount()==1 && !archer.isHasPromotion(move));
     assert(navy.isHasPromotion(crew) && !navy.isHasPromotion(ships));
     assert(worker.isHasPromotion(sight) && worker.visibilityRange()==oldRange+1);
-    // BNW's conversion discards owner promotions and copies trained or innate ones.
-    // Reapply for both directions of a gift and the same owner's upgrade.
+    // BNW drops owner promotions, then CHM rechecks them on upgrades and gifts.
+    // An upgrade may change combat class (e.g. a Galley to a Dromon).
+    const int dromon=type("UNIT_BYZANTINE_DROMON");
+    GC.unitInfo[dromon].combatType=type("UNITCOMBAT_NAVALRANGED");GC.unitInfo[dromon].domain=DOMAIN_SEA;
+    CvUnit& ranged=*holder.initUnit(dromon,11,0,0,0,true);
+    ChmUnits::ApplyOwnerPromotions(ranged);
+    assert(!ranged.isHasPromotion(crew));
+    ChmUnits::ApplyOwnerPromotions(ranged,&navy);
+    assert(ranged.isHasPromotion(crew));
+    CvUnit& theirRanged=*ally.initUnit(dromon,12,0,0,0,true);
+    ChmUnits::ApplyOwnerPromotions(theirRanged,&ranged);
+    assert(!theirRanged.isHasPromotion(crew));
     CvUnit& gifted=*ally.initUnit(ship,5,0,0,0,true);
     gifted.setHasPromotion(boarding,true);
     gifted.setHasPromotion(crew,true);
@@ -61,7 +71,7 @@ static void ownerPromotions() {
         ChmUnits::OwnerCardChanged(holder,card);
     }
     assert(!archer.isHasPromotion(scoot) && upgraded.isHasPromotion(move));
-    assert(!navy.isHasPromotion(crew) && received.isHasPromotion(ships));
+    assert(!navy.isHasPromotion(crew) && !ranged.isHasPromotion(crew) && received.isHasPromotion(ships));
     assert(worker.visibilityRange()==oldRange);
     // After conversion, preserve spent moves and attacks. P03 and P12 both
     // raise the donor's movement limit. The reverse gift must not restore moves.

@@ -130,7 +130,7 @@ def write_unit_hooks(sdk, scratch):
     disembark = method("CvUnit.cpp", "void CvUnit::disembark(")
     travel.append("inline "+disembark[:disembark.index("auto_ptr<ICvUnit1>")]+ "}")
     transfer = method("CvUnit.cpp", "void CvUnit::convert(")
-    owner = "ChmUnits::ApplyOwnerPromotions(*this);"
+    owner = "ChmUnits::ApplyOwnerPromotions(*this,pUnit);"
     assert transfer.index("setHasPromotion(ePromotion, bGivePromotion);") < transfer.index(owner) < transfer.index(
         "ChmUnits::OnUpgrade(*pUnit,*this);") < transfer.index("pUnit->kill(true);")
     assert "pGiftUnit->convert(this, false);" in method("CvUnit.cpp","void CvUnit::gift(")
@@ -140,11 +140,14 @@ def write_unit_hooks(sdk, scratch):
     end = transfer.index("// New unit gets promotion for free",start)
     moves = transfer[transfer.index("setMoves(pUnit->getMoves());"):transfer.index("setFacingDirection(")]
     upgrade = method("CvUnit.cpp", "CvUnit* CvUnit::DoUpgrade(")
+    assert "pNewUnit->convert(this, true);" in upgrade
+    ruins = method("CvPlayer.cpp","void CvPlayer::receiveGoody(")
+    assert "pNewUnit->convert(pUnit, true);" in ruins[ruins.index("if(kGoodyInfo.isUpgradeUnit())"):]
     exhausted = next(line.strip() for line in upgrade.splitlines() if "pNewUnit->finishMoves();" in line)
     travel.append("inline void CvUnit::copyTravelOnUpgrade(CvUnit* pUnit) {\n"
-                  'int ePromotion=GC.getInfoTypeForString("PROMOTION_CHM_TRAILBLAZER");\n'
-                  "auto pkPromotionInfo=&trailblazer;bool bGivePromotion=false;\n"+transfer[start:end]+
-                  "setHasPromotion(ePromotion,bGivePromotion);\n"+moves+"CvUnit* pNewUnit=this;\n"+exhausted+"\n}")
+                  "for(const auto& entry:travelStats){int ePromotion=GC.getInfoTypeForString(entry.first);\n"
+                  "auto pkPromotionInfo=&entry.second;bool bGivePromotion=false;\n"+transfer[start:end]+
+                  "setHasPromotion(ePromotion,bGivePromotion);}\n"+moves+"CvUnit* pNewUnit=this;\n"+exhausted+"\n}")
     (scratch / "StagedTravelHooks.inc").write_text("\n".join(travel),encoding="utf-8")
 
     # Run the complete vanilla plot-extra and yield-cache methods. For calculation,

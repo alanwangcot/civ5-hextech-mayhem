@@ -37,6 +37,9 @@ def main():
         engine = (ROOT / "native/ChmEngine.cpp").read_text()
         grant = engine[engine.index("void ChmEngine::grantEffect("):]
         (scratch / "PickedReward.inc").write_text(grant[grant.index("{")+1:grant.index("\n}")])
+        pool = (ROOT / "native/poolp/PoolPEconomy.cpp").read_text(encoding="utf-8")
+        scout, = (line for line in pool.splitlines() if "if(k==Immunity)" in line)
+        (scratch / "ScoutGrant.inc").write_text(scout+"\n")
         # The real .cpp files use these Firaxis include names. Their test representations
         # are defined together in tests/effects/CvGameCoreDLLPCH.h.
         for source in cpp:
@@ -58,15 +61,15 @@ def main():
         for path in sorted((ROOT/"gameplay").glob("*Promotions.sql")):
             db.executescript(path.read_text(encoding="utf-8"))
         db.executescript((ROOT/"gameplay/stock/ZZUnitPromotions.sql").read_text(encoding="utf-8"))
-        for promo in ("THIRD_HIT","DRAW_SWORD","COAST_GUARD","FRONT_DESK","GLASS_CANNON","HUNTER","CARTOGRAPHER"):
+        for promo in ("THIRD_HIT","DRAW_SWORD","COAST_GUARD","FRONT_DESK","GLASS_CANNON","HUNTER","CARTOGRAPHER","DIPLOMATIC_IMMUNITY"):
             assert db.execute("SELECT LostWithUpgrade,CannotBeChosen FROM UnitPromotions WHERE Type=?",
                               ("PROMOTION_CHM_"+promo,)).fetchall()==[(0,1)]
-        travel_rows=[]
-        for name, key in (("ownerSight","EYES_ON_THE_ROAD"),("trailblazer","TRAILBLAZER"),("agileWorker","AGILE_WORKER"),("scoutSight","SCOUT_SIGHT")):
-            travel = db.execute("SELECT MovesChange,VisibilityChange,ExtraNavalMovement,EmbarkExtraVisibility,"
-                                "LostWithUpgrade FROM UnitPromotions WHERE Type=?", ("PROMOTION_CHM_"+key,)).fetchone()
-            travel_rows.append("static const TravelInfo %s={%s};" % (name,",".join(str(n or 0) for n in travel)))
-        (scratch / "TravelStats.h").write_text("\n".join(travel_rows)+"\n")
+        travel_rows = ['{"%s",{%s}}' % (key,",".join(str(n or 0) for n in vals))
+                       for key,*vals in db.execute("SELECT Type,MovesChange,VisibilityChange,ExtraNavalMovement,"
+                           "EmbarkExtraVisibility,LostWithUpgrade FROM UnitPromotions "
+                           "WHERE MovesChange OR VisibilityChange OR ExtraNavalMovement OR EmbarkExtraVisibility")]
+        (scratch / "TravelStats.h").write_text("static const std::pair<const char*,TravelInfo> travelStats[]={\n"
+                                               +",\n".join(travel_rows)+"\n};\n")
         db.executescript((ROOT/"gameplay/CHM_ZRoundValues.sql").read_text(encoding="utf-8"))
         rows = ["{%d,%s,{%s}}" % (card,json.dumps(key),",".join(map(str,vals)))
                 for card,key,*vals in db.execute("SELECT CardID,Name,R1,R2,R3,R4,R5,R6,R7,R8,SpeedScaled FROM CHM_RoundValues ORDER BY CardID,Name")]
