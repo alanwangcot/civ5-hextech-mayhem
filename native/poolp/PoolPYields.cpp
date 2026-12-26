@@ -202,10 +202,13 @@ int centerYield(const CvPlot& t,int owner,int y) {
     if(y!=YIELD_FOOD && y!=YIELD_PRODUCTION) return 0;
     int n=0;
     if(y==YIELD_PRODUCTION && has(owner,BarracksTown)) {
-        CvPlayer& p=GET_PLAYER((PlayerTypes)owner);int it;
-        for(CvUnit* u=p.firstUnit(&it);u&&n<5;u=p.nextUnit(&it)) {
-            const CvPlot* plot=u->plot();
-            if(plot && u->getDomainType()==DOMAIN_LAND && u->IsCombatUnit() && distance(*plot,t)<=3) ++n;
+        for(int d=0;d<NUM_DIRECTION_TYPES && n<5;++d) {
+            const CvPlot* tile=plotDirection(t.getX(),t.getY(),(DirectionTypes)d);
+            if(!tile) continue;
+            for(int i=0;i<tile->getNumUnits() && n<5;++i) {
+                const CvUnit* u=tile->getUnitByIndex(i);
+                if(u && u->getOwner()==owner && !u->isDelayedDeath() && barracksGuard(*u)) ++n;
+            }
         }
     }
     if(has(owner,Living))

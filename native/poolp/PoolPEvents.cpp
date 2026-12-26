@@ -113,13 +113,16 @@ int trade(const TradeConnection& route,bool origin,int y,int base) {
     }
     return base;
 }
+bool barracksGuard(const CvUnit& u) {
+    return u.getDomainType()==DOMAIN_LAND && u.IsCombatUnit() && u.getUnitCombatType()!=type("UNITCOMBAT_RECON");
+}
 void refreshGarrisons(const CvUnit& u,const CvPlot* from,const CvPlot* to) {
-    if(!has(u.getOwner(),BarracksTown) || u.getDomainType()!=DOMAIN_LAND || !u.IsCombatUnit()) return;
+    if(!has(u.getOwner(),BarracksTown) || !barracksGuard(u)) return;
     CvPlayer& p=GET_PLAYER(u.getOwner());int it;
     for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it)) {
         CvPlot* center=c->plot();
         // A spawn or death has one null endpoint. Movement within range keeps the same count.
-        if((from && distance(*from,*center)<=3)!=(to && distance(*to,*center)<=3))
+        if((from && distance(*from,*center)==1)!=(to && distance(*to,*center)==1))
             center->updateYield();
     }
 }

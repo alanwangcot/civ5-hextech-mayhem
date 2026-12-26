@@ -283,14 +283,19 @@ static void poolEconomyAndArmy() {
     distant.plot()->terrain=GC.getInfoTypeForString("TERRAIN_GRASS");
     CvPlot& center=*distant.plot();
     center.working=&distant;center.worked=true;center.updateYield();
-    assert(center.getYield(YIELD_PRODUCTION)==2+3); // P100 plus guards at 15, 16, 17.
-    assert(distant.workedYields[YIELD_PRODUCTION]==5);
-    CvPlot* old=middle.plot();middle.setXY(13,0);
+    // Only the guard at 17 is adjacent to the center at 18.
+    assert(center.getYield(YIELD_PRODUCTION)==3 && distant.workedYields[YIELD_PRODUCTION]==3);
+    CvPlot* old=secondGuard.plot();secondGuard.setXY(18,0);
+    ChmPoolP::refreshGarrisons(secondGuard,old,secondGuard.plot());
+    assert(center.getYield(YIELD_PRODUCTION)==2 && distant.workedYields[YIELD_PRODUCTION]==2);
+    CvUnit& scout=*p.initUnit(warrior,17,0,0,0,true);
+    scout.info.combatType=type("UNITCOMBAT_RECON");
+    old=middle.plot();middle.setXY(19,0);
     ChmPoolP::refreshGarrisons(middle,old,middle.plot());
-    assert(center.getYield(YIELD_PRODUCTION)==4 && distant.workedYields[YIELD_PRODUCTION]==4);
-    old=middle.plot();middle.setXY(15,0);
+    assert(center.getYield(YIELD_PRODUCTION)==3 && distant.workedYields[YIELD_PRODUCTION]==3);
+    old=middle.plot();middle.setXY(20,0);
     ChmPoolP::refreshGarrisons(middle,old,middle.plot());
-    assert(center.getYield(YIELD_PRODUCTION)==5 && distant.workedYields[YIELD_PRODUCTION]==5);
+    assert(center.getYield(YIELD_PRODUCTION)==2 && distant.workedYields[YIELD_PRODUCTION]==2);
 
     // A swapped work keeps its first city; a destroyed city and a later
     // settlement on the same hex are different places.

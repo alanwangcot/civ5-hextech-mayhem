@@ -19,6 +19,7 @@ namespace ChmPoolP {
     bool inTopThree(const CvCity&);
     int spareLux(CvPlayer&);
     int barracksCount(const CvCity&);
+    bool barracksGuard(const CvUnit&);
     bool nearbyGeneral(const CvCity&);
     int workers(const CvCity&);
     void unitGrants(CvPlayer&,Owned&);

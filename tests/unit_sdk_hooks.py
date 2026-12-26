@@ -104,7 +104,7 @@ def write_unit_hooks(sdk, scratch):
         "static bool seen(", "int honoursBonus(", "int honouredType(", "static void loss(", "void killed(", "static bool honoured(", "void promote(", "void upgrade(",
         "int combatBonus(", "bool doubleFlanking(", "int fortifiedDamage(", "bool noRetaliation(", "int cityDamage(", "void endTurn(", "void experience("))
     events=(ROOT/"native/poolp/PoolPEvents.cpp").read_text()
-    pool.extend(extract(events,sig) for sig in ("static bool claimCity(", "int trade(", "void refreshGarrisons("))
+    pool.extend(extract(events,sig) for sig in ("static bool claimCity(", "int trade(", "bool barracksGuard(", "void refreshGarrisons("))
     pool.extend(extract(economy,sig) for sig in ("void placeWork(", "void builtWonder(", "void razed("))
     yields=(ROOT/"native/poolp/PoolPYields.cpp").read_text()
     pool.extend(extract(economy,sig) for sig in ("bool hasClass(", "bool worked("))
