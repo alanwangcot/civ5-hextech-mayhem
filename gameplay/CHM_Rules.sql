@@ -246,7 +246,7 @@ INSERT INTO CHM_Triggers VALUES (29, 'Use');
 INSERT INTO CHM_Triggers VALUES (29, 'PlotOwnershipChanged');
 
 -- S30  ScienceAsFaith
-INSERT INTO CHM_Augments VALUES (30, 'S30', 'SILVER', 255, NULL, 0, 0, 0, 'ScienceAsFaith');
+INSERT INTO CHM_Augments VALUES (30, 'S30', 'SILVER', 248, NULL, 0, 0, 0, 'ScienceAsFaith');
 INSERT INTO CHM_Values VALUES (30, 'ScienceTurns', 1, 1, 1);
 INSERT INTO CHM_Values VALUES (30, 'MinPayout', 20, 45, 80);
 INSERT INTO CHM_Values VALUES (30, 'MaxPayout', 45, 100, 190);
