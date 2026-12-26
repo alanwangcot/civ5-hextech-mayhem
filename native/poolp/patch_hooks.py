@@ -29,6 +29,9 @@ def apply(edit):
         before=True,within="void CvPlayer::setTurnActive(")
     add("CvCity.cpp","ChmCities::OnGrowth(*this);","ChmPoolP::growth(*this);")
     add("CvPlayer.cpp","changeJONSCulture(-getNextPolicyCost());","ChmPoolP::policy(*this);",within="void CvPlayer::doAdoptPolicy(")
+    # The branch opener is granted directly by the SDK, bypassing doAdoptPolicy.
+    add("CvPolicyClasses.cpp","GetPlayer()->changeJONSCulture(-GetPlayer()->getNextPolicyCost());",
+        "ChmPoolP::policy(*GetPlayer());",within="void CvPlayerPolicies::DoUnlockPolicyBranch(")
     add("CvCity.cpp","int iResult = CreateUnit(eTrainUnit, eTrainAIUnit);",
         "if(iResult!=FFreeList::INVALID_INDEX) ChmPoolP::trained(*this,*kOwner.getUnit(iResult));")
     add("CvCity.cpp","iProductionNeeded = getProductionNeeded(eConstructBuilding) * 100;",

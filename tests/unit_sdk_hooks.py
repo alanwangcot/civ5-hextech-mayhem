@@ -23,6 +23,11 @@ def write_unit_hooks(sdk, scratch):
 
     assert method("CvCity.cpp", "int CvCity::CreateUnit(").count("ChmUnits::OnTrainedOrPurchased(*pUnit);")==1
     assert method("CvCity.cpp", "void CvCity::Purchase(").count("CreateUnit(eUnitType)")==2
+    # P137 pays once on the Culture-spending path for either kind of adoption.
+    opener = method("CvPolicyClasses.cpp", "void CvPlayerPolicies::DoUnlockPolicyBranch(")
+    assert opener.count("ChmPoolP::policy(") == 1
+    assert opener.index("changeJONSCulture(") < opener.index("ChmPoolP::policy(*GetPlayer());") < opener.index("else")
+    assert method("CvPlayer.cpp", "void CvPlayer::doAdoptPolicy(").count("ChmPoolP::policy(*this);") == 1
     # P56 must use the same per-player class replacement for training,
     # purchases, unit upgrades and the city's obsolescence checks.
     assert "ChmHeritage::ReplaceUnit(*this,eThisPlayersUnitType)" in method("CvPlayer.cpp", "bool CvPlayer::canTrain(")
