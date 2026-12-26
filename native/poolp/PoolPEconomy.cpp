@@ -10,17 +10,28 @@
 #include "FStlContainerSerialization.h"
 
 namespace ChmPoolP {
-void World::Read(FDataStream& s) {
+void World::Read(FDataStream& s,int rules) {
     workOrigins.clear();wonderEras.clear();int n=0;s>>n;
     for(int i=0;i<n;++i) {int work,plot;s>>work>>plot;workOrigins[work]=plot;}
     s>>n;for(int i=0;i<n;++i) {int plot,cls,era;s>>plot>>cls>>era;wonderEras[std::make_pair(plot,cls)]=era;}
+    // Older P114 saves identify types empire-wide, without any producing city.
+    trainedTypes.clear();
+    if(rules>=18) {
+        s>>n;
+        for(int i=0;i<n;++i) {int plot,unit;s>>plot>>unit;trainedTypes.insert(std::make_pair(plot,unit));}
+    }
 }
-void World::Write(FDataStream& s) const {
+void World::Write(FDataStream& s,int rules) const {
     s<<(int)workOrigins.size();
     for(std::map<int,int>::const_iterator i=workOrigins.begin();i!=workOrigins.end();++i) s<<i->first<<i->second;
     s<<(int)wonderEras.size();
     for(std::map<std::pair<int,int>,int>::const_iterator i=wonderEras.begin();i!=wonderEras.end();++i)
         s<<i->first.first<<i->first.second<<i->second;
+    if(rules>=18) {
+        s<<(int)trainedTypes.size();
+        for(std::set<std::pair<int,int> >::const_iterator i=trainedTypes.begin();i!=trainedTypes.end();++i)
+            s<<i->first<<i->second;
+    }
 }
 void placeWork(CvCity& c,int w) {if(w>=0) GC.getGame().GetChmEngine().poolPWorld().workOrigins.insert(std::make_pair(w,key(c)));}
 void builtWonder(CvCity& c,int b) {
@@ -74,7 +85,6 @@ void Pick(CvPlayer& p,Owned& v) {
     int it,k=v.card;
     if(k==Rent || k==Standard || k==Loot) p.GetTreasury()->ChangeGold(k==Loot ? speed(120) :
         k==Rent ? speed(60)+p.GetCurrentEra()*speed(10) : speed(100)+p.GetCurrentEra()*speed(25));
-    if(k==Blueprint) for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it)) if(military(u->getUnitType())) v.cityCredits[u->getUnitType()]=1;
     if(k==Forts || k==Zoning || k==Placement) {
         ChmEffects::QueueClass(p,"UNITCLASS_WORKER");
     }
@@ -161,6 +171,8 @@ void razed(CvCity& c) {
     World& history=GC.getGame().GetChmEngine().poolPWorld();
     for(std::map<int,int>::iterator it=history.workOrigins.begin();it!=history.workOrigins.end();++it)
         if(it->second==site) it->second=-1;
+    history.trainedTypes.erase(history.trainedTypes.lower_bound(std::make_pair(site,INT_MIN)),
+                               history.trainedTypes.upper_bound(std::make_pair(site,INT_MAX)));
     history.wonderEras.erase(history.wonderEras.lower_bound(std::make_pair(site,INT_MIN)),
                              history.wonderEras.upper_bound(std::make_pair(site,INT_MAX)));
 }
@@ -265,7 +277,8 @@ void trained(CvCity& c,CvUnit& u) {
     if(!military(u.getUnitType())) return;
     Owned* bank=held(c.getOwner(),Waste);
     if(bank) bank->cityCredits[key(c)]+=c.getProductionNeeded(u.getUnitType())*15/100;
-    Owned* v=held(c.getOwner(),Blueprint);if(v) v->cityCredits[u.getUnitType()]=1;
+    // Only completed training reaches this hook. Remember it even before the P114 pick.
+    GC.getGame().GetChmEngine().poolPWorld().trainedTypes.insert(std::make_pair(key(c),(int)u.getUnitType()));
     if(has(c.getOwner(),Command) && nearbyGeneral(c)) u.changeExperience(10);
 }
 void credits(CvCity& c) {
@@ -303,8 +316,9 @@ bool nearbyGeneral(const CvCity& c) {
 }
 int unitProduction(const CvCity& c,int u) {
     if(!military(u)) return 0;
-    Owned* v=held(c.getOwner(),Blueprint);
-    return (v && v->cityCredits.count(u)?35:0)+(has(c.getOwner(),Command) && nearbyGeneral(c)?25:0);
+    const bool repeat=has(c.getOwner(),Blueprint) &&
+        GC.getGame().GetChmEngine().poolPWorld().trainedTypes.count(std::make_pair(key(c),u));
+    return (repeat?25:0)+(has(c.getOwner(),Command) && nearbyGeneral(c)?25:0);
 }
 int buildingProduction(const CvCity& c,int b) {
     if(b<0) return 0;

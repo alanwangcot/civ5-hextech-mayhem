@@ -2,6 +2,7 @@
 #include "../combat/CombatPreview.h"
 #include "../effects/CHMEffects.h"
 #include <utility>
+#include <set>
 
 class CvUnit;
 class CvCombatInfo;
@@ -17,8 +18,9 @@ namespace ChmPoolP {
     struct World {
         std::map<int,int> workOrigins;
         std::map<std::pair<int,int>,int> wonderEras;
-        void Read(FDataStream&);
-        void Write(FDataStream&) const;
+        std::set<std::pair<int,int> > trainedTypes; // City plot, exact military unit type.
+        void Read(FDataStream&,int rules);
+        void Write(FDataStream&,int rules) const;
     };
     bool Implemented(int card);
     void Pick(CvPlayer&,ChmEffects::Owned&);

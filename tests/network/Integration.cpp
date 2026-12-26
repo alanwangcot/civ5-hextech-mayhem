@@ -805,7 +805,7 @@ static void scarceOffers(bool lateNuclearBan) {
 static void verifyRulesHeader(CvGame& game) {
     FDataStream stream=save(game);
     std::string from;int rules;stream >> from >> rules;
-    check(!from.empty() && rules==17 && stream.words[stream.words.size()-seatStreamWords-8]==3,
+    check(!from.empty() && rules==18 && stream.words[stream.words.size()-seatStreamWords-9]==3,
           "rules, build and both human seats saved");
     const size_t rulesOffset=stream.cursor-1;
     stream.words[rulesOffset]=rules+1;stream.cursor=0;
@@ -909,6 +909,9 @@ static void expansionStateAndEligibility() {
     }
     host.active=0;
     ChmPoolP::World& world=host.chm.poolPWorld();
+    world.trainedTypes.insert(std::make_pair(4,7));
+    world.trainedTypes.insert(std::make_pair(4,12));
+    world.trainedTypes.insert(std::make_pair(8,7));
     world.workOrigins[8]=13;world.wonderEras[std::make_pair(4,5)]=3;
     const int capital[]={26,1400,900,600,3700};
     host.chm.effects().lastCapitalYields[1].assign(capital,capital+5);
@@ -927,7 +930,8 @@ static void expansionStateAndEligibility() {
     check(restored && restored->lastTurn==42 && restored->aux==48 && restored->charges==1 &&
           restored->usedTargets==dates->usedTargets && !guest->chm.effects().Find(1,748),
           "calendar dates, remaining award and excluded first class survive cold join for the correct seat");
-    check(guest->chm.poolPWorld().wonderEras==world.wonderEras && guest->chm.poolPWorld().workOrigins==world.workOrigins &&
+    check(guest->chm.poolPWorld().trainedTypes==world.trainedTypes &&
+          guest->chm.poolPWorld().wonderEras==world.wonderEras && guest->chm.poolPWorld().workOrigins==world.workOrigins &&
           guest->chm.effects().lastCapitalYields[1]==host.chm.effects().lastCapitalYields[1],
           "world provenance and previous-turn diplomatic capital output survive a cold join");
     GC.current=&host;check(host.chm.removeCard(host.players[0],selected,1),"remove owned card from host");
@@ -972,7 +976,7 @@ static void speedAndLegacyCalendar() {
     const size_t header=old.cursor;
     old.words[header-2]=11;old.words[header-1]=wordCount-1;old.words[header]=4;
     old.words.erase(old.words.begin()+header+4+8); // rules 11 had no research percentage.
-    old.words.resize(old.words.size()-seatStreamWords-3); // No rules-13 world tables or rules-14 seat streams.
+    old.words.resize(old.words.size()-seatStreamWords-4); // No rules-13 world tables or rules-14 seat streams.
     old.cursor=0;
     GC.current=&host;host.chm.reset();host.chm.read(old);
     check(host.chm.draft().due(10) && !host.chm.draft().due(45),"rules 11 retains its fixed eight-round calendar on Marathon");
@@ -1013,8 +1017,15 @@ static void portMigrationAfterLoad() {
     FDataStream current=save(original),legacy=current;
     std::string build;int rules;
     legacy >> build >> rules;
-    check(rules==17 && original.chm.effects().owned.empty(),"fresh save uses current port rules");
-    legacy.words[legacy.cursor-1]=16;legacy.cursor=0;
+    check(rules==18 && original.chm.effects().owned.empty(),"fresh save includes the P114 training history");
+    // The previous two versions have no training history. The empty count precedes snapshots, seat streams and the audit flag.
+    legacy.words.erase(legacy.words.end()-seatStreamWords-3);
+    const size_t header=legacy.cursor-1;
+    legacy.words[header]=17;legacy.cursor=0;
+    CvGame dev48;GC.current=&dev48;dev48.chm.read(legacy);
+    check(dev48.chm.poolPWorld().trainedTypes.empty() && save(dev48).words==current.words,
+          "rules 17 gains an empty city training history and preserves all other fields");
+    legacy.words[header]=16;legacy.cursor=0;
 
     const int before=ChmEngineering::portRefreshes;
     CvGame pending;GC.current=&pending;pending.finalReady=false;
@@ -1028,10 +1039,10 @@ static void portMigrationAfterLoad() {
     resumed.chm.finishLoadedMigration();resumed.chm.finishLoadedMigration();
     FDataStream converted=save(resumed);
     check(ChmEngineering::portRefreshes==before+1 && converted.words==current.words,
-          "loaded ports refresh once and advance only the rules marker");
+          "loaded ports refresh once and gain empty training history");
     CvGame clean;GC.current=&clean;clean.chm.read(converted);
     clean.chm.finishLoadedMigration();
-    check(ChmEngineering::portRefreshes==before+1,"rules 17 reload leaves suspended ports alone");
+    check(ChmEngineering::portRefreshes==before+1,"current reload leaves suspended ports alone");
 }
 
 static void terrainMigrationAfterLoad() {
@@ -1044,7 +1055,7 @@ static void terrainMigrationAfterLoad() {
     std::string name;int rules;
     previous >> name >> rules;
     previous.words[previous.cursor-1]=8;previous.cursor=0;
-    previous.words.resize(previous.words.size()-seatStreamWords-7); // v3 lacked the migration flags, rules-13 tables, seat streams and the rules-15 flag.
+    previous.words.resize(previous.words.size()-seatStreamWords-8); // v3 lacked the migration flags, rules-13 tables, seat streams and the rules-15 flag.
     CvGame pending;GC.current=&pending;
     pending.finalReady=false;
     pending.chm.read(previous,3);
@@ -1060,7 +1071,7 @@ static void terrainMigrationAfterLoad() {
     check(resumed.eightRoundCount==1 && resumed.migrationCount==1 && resumed.auditCount==1 && !resumed.chm.effects().Find(0,13)->charges,
           "first completed world update migrates the old passive once");
     FDataStream current=save(resumed);
-    current >> name >> rules;check(rules==17 && !current.words[current.words.size()-seatStreamWords-5] && !current.words.back(),"completed terrain refresh saves new rules");
+    current >> name >> rules;check(rules==18 && !current.words[current.words.size()-seatStreamWords-6] && !current.words.back(),"completed terrain refresh saves new rules");
     current.cursor=0;
     CvGame clean;GC.current=&clean;clean.chm.read(current);
     clean.chm.finishLoadedMigration();

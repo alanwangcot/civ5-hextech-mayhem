@@ -138,7 +138,30 @@ static void mintCondition() {
     assert(!ChmPoolP::wealthScience100(city));
     std::cout<<"Passed: P82 keeps Wealth Gold and grants half as Science in hundredths.\n";
 }
+static void blueprintLibrary() {
+    reset();
+    CvPlayer& p=players[0];
+    CvCity& a=found(p,1,5);
+    CvCity& b=found(p,2,8,false);
+    const int soldier=stockArmy(p),bow=type("UNITCLASS_ARCHER");
+    CvUnit& first=*p.initUnit(soldier,5,0,0,0,true);
+    ChmPoolP::trained(a,first);
+    assert(!ChmPoolP::unitProduction(a,soldier));
+    auto& old=givePool(p,ChmPoolP::Blueprint);
+    old.cityCredits[bow]=1; // Pre-change army-wide credits have no local producer.
+    first.setXY(8,0);
+    assert(ChmPoolP::unitProduction(a,soldier)==25 && !ChmPoolP::unitProduction(b,soldier));
+    assert(!ChmPoolP::unitProduction(a,bow) && !ChmPoolP::unitProduction(b,bow));
+    CvUnit& second=*p.initUnit(soldier,8,0,0,0,true);
+    ChmPoolP::trained(b,second);
+    ChmPoolP::trained(b,second);
+    assert(ChmPoolP::unitProduction(b,soldier)==25);
+    ChmPoolP::razed(a);
+    assert(!ChmPoolP::unitProduction(a,soldier) && ChmPoolP::unitProduction(b,soldier)==25);
+    std::cout<<"Passed: P114 tracks exact types by training city before and after selection and clears razed sites.\n";
+}
 static void poolEconomyAndArmy() {
+    blueprintLibrary();
     mintCondition();
     battleHonours();
     palaceDrafts();

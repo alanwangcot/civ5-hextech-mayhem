@@ -36,7 +36,7 @@ namespace
     // out-of-range values select our handlers. Other values go to Firaxis.
     enum Command { PickCard = 1171, RerollSlot, UseCard, GrantCard, RevokeCard };
     // Rules 17 suspend cached coastal building effects when a port closes.
-    const int rulesVersion = 17;
+    const int rulesVersion = 18;
 
     bool isMajor(int player) { return player >= 0 && player < MAX_MAJOR_CIVS; }
 
@@ -720,8 +720,9 @@ bool ChmEngine::receive(int player, int command, int a, int b, int c, int d)
 
 void ChmEngine::write(FDataStream& stream) const
 {
-    // Rules 16 and 17 share a layout. Keep the migration pending across a pre-world resave.
-    stream << saveBuild_ << (pendingPorts_ ? 16 : rulesVersion);
+    // Keep the original layout when resaving before the legacy port migration.
+    const int rules=pendingPorts_ ? 16 : rulesVersion;
+    stream << saveBuild_ << rules;
     std::vector<int> words;
     draft_.encode(words,GC.getGame().getGameSpeedInfo().getResearchPercent());
     stream << (int)words.size();
@@ -734,7 +735,7 @@ void ChmEngine::write(FDataStream& stream) const
     effects_.Write(stream);
     units_.Write(stream);
     stream << humanSeats_ << (int)pendingTerrainRefresh_ << (int)pendingReviewRefresh_ << (int)pendingEightRoundRefresh_;
-    poolPWorld_.Write(stream);
+    poolPWorld_.Write(stream,rules);
     ChmPoolCiv::WriteSnapshots(effects_,stream);
     for(size_t i=0;i<effects_.grants.size();++i) stream<<effects_.grants[i].sourceCard;
     for(size_t i=0;i<streams_.size();++i) streams_[i].write(stream);
@@ -818,7 +819,7 @@ void ChmEngine::read(FDataStream& stream, unsigned gameVersion)
             if (draft_.seat(p) && GET_PLAYER((PlayerTypes)p).isHuman()) humanSeats_ |= 1 << p;
     }
     if(rules>=13) {
-        poolPWorld_.Read(stream);ChmPoolCiv::ReadSnapshots(effects_,stream);
+        poolPWorld_.Read(stream,rules);ChmPoolCiv::ReadSnapshots(effects_,stream);
         for(size_t i=0;i<effects_.grants.size();++i) stream>>effects_.grants[i].sourceCard;
     }
     if(rules>=14) for(size_t i=0;i<streams_.size();++i) streams_[i].read(stream);
