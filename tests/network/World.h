@@ -85,6 +85,8 @@ typedef int ResourceTypes;
 typedef int ImprovementTypes;
 typedef int BuildingTypes;
 enum { GAMEOPTION_NO_RELIGION=12, NO_BUILDING=-1, NO_PROJECT=-1, NO_RESOURCE=-1, RESOURCE_SUGAR=1, NO_IMPROVEMENT=-1, YIELD_FAITH=5, RELIGION_PANTHEON=0 };
+enum { RESOURCE_IVORY=2, RESOURCE_BANANA, RESOURCE_DEER, RESOURCE_ARTIFACT, RESOURCE_HIDDEN_ARTIFACT };
+enum { RESOURCEUSAGE_BONUS, RESOURCEUSAGE_LUXURY };
 class CvUnit;
 class CvCity;
 class CvPlot {
@@ -230,7 +232,7 @@ struct GameSpeed {
 };
 class CvGame {
 public:
-    CvGame():active(0),turn(0),roll(0),regular(false),smallPrismPool(false),onlyCard(0),banNukes(false),infantry(NO_UNIT),turnCompleteSent(false),
+    CvGame():active(0),turn(0),roll(0),regular(false),smallPrismPool(false),onlyCard(0),secondCard(0),banNukes(false),infantry(NO_UNIT),turnCompleteSent(false),
         networkGame(true),hotseat(false),newSeed(false),timerEnabled(false),controlAllowed(true),finalReady(true),migrationCount(0),reviewCount(0),eightRoundCount(0),auditCount(0),pickPrompts(0),stockControls(0),s_unitMoveTurnSlice(0),m_fCurrentTurnTimerPauseDelta(0),minorCivs(0) {
         for(int i=0;i<MAX_MAJOR_CIVS;++i) {players[i].id=i;players[i].alive=i<2;}
         chm.reset();
@@ -243,7 +245,7 @@ public:
     std::string mapScript;
     const GameSpeed& getGameSpeedInfo() const {return speed;}
     int active, turn, roll;
-    bool regular, smallPrismPool;int onlyCard;bool banNukes; int infantry;
+    bool regular, smallPrismPool;int onlyCard,secondCard;bool banNukes; int infantry;
     bool turnCompleteSent;
     bool timerEnabled,controlAllowed,finalReady;
     int migrationCount,reviewCount,eightRoundCount,auditCount;
@@ -303,8 +305,26 @@ struct Globals {
     CvGame& getGame() const {return *current;}
     bool getLogging() const {return false;}
     int getRandLogging() const {return 0;}
-    struct Improvement {bool IsImprovementResourceTrade(int r) const {return r==RESOURCE_SUGAR;}} improvement;
-    Improvement* getImprovementInfo(int) {return &improvement;}
+    struct Improvement {
+        bool camp;
+        bool IsImprovementResourceTrade(int r) const {
+            return camp ? r==RESOURCE_IVORY || r==RESOURCE_DEER : r==RESOURCE_SUGAR || r==RESOURCE_BANANA;
+        }
+    };
+    Improvement* getImprovementInfo(int i) {
+        static Improvement camp={true},plantation={false};
+        return i==getInfoTypeForString("IMPROVEMENT_CAMP") ? &camp : &plantation;
+    }
+    struct Resource {
+        int usage;
+        int getResourceUsage() const {return usage;}
+    };
+    Resource* getResourceInfo(int r) {
+        static Resource luxury={RESOURCEUSAGE_LUXURY},bonus={RESOURCEUSAGE_BONUS};
+        return r==RESOURCE_IVORY || r==RESOURCE_SUGAR ? &luxury : &bonus;
+    }
+    int getARTIFACT_RESOURCE() const {return RESOURCE_ARTIFACT;}
+    int getHIDDEN_ARTIFACT_RESOURCE() const {return RESOURCE_HIDDEN_ARTIFACT;}
     int getNumUnitInfos() const {return 0;}
     int getNumBuildingInfos() const {return 0;}
     UnitInfo* getBuildingInfo(int) {return NULL;}

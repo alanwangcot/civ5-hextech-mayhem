@@ -67,6 +67,7 @@ private:
     bool loadDefinitions();
     int randomBelow(int player, int exclusive);
     bool eligible(int player, int card) const;
+    bool terrainMatch(int player, int card) const;
     int roundMask(int card) const;
     void pickLeft(int player);
     bool pick(int player, int round, int slot, int revision, bool automatic);

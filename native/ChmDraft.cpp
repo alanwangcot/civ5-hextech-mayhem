@@ -16,18 +16,18 @@ const int nuclearGandhi = 87;
 const int VeniceRepublic = 663;
 
 int take(std::vector<int>& cards, int player, Rules& rules) {
-    int total=static_cast<int>(cards.size());
+    // One roll from the seat stream. Civilization cards keep their triple
+    // weight even on matching terrain. A matching site doubles a normal card.
+    int total=0;
+    int limits[LastCardID];
     for(size_t i=0;i<cards.size();++i) {
         const ChmPoolCatalog::Card* c=ChmPoolCatalog::find(cards[i]);
-        if(c && c->civ[0]) total+=2;
+        total+=c && c->civ[0] ? 3 : rules.terrainMatch(player,cards[i]) ? 2 : 1;
+        limits[i]=total;
     }
-    int roll=rules.randomBelow(player,total);
+    const int roll=rules.randomBelow(player,total);
     size_t index=0;
-    for(;index+1<cards.size();++index) {
-        const ChmPoolCatalog::Card* c=ChmPoolCatalog::find(cards[index]);
-        roll-=c && c->civ[0] ? 3 : 1;
-        if(roll<0) break;
-    }
+    while(roll>=limits[index]) ++index;
     const int card = cards[index];
     cards.erase(cards.begin() + index);
     return card;

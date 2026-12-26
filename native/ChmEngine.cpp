@@ -271,7 +271,7 @@ static bool hasPolarSite(CvPlayer& p,int card)
 
 // Search each workable radius separately. The opening Settler stands in for
 // a city until its owner settles. Do not reveal hidden resources via the draft.
-static bool nearbyOffer(CvPlayer& p,int card,const CvPlot& center)
+static bool nearbyOffer(CvPlayer& p,int card,const CvPlot& center,bool luxuryOnly)
 {
     const int radius=3;
     int desert=0;
@@ -288,22 +288,53 @@ static bool nearbyOffer(CvPlayer& p,int card,const CvPlot& center)
             if((card==92 || card==467) && t->getFeatureType()==GC.getInfoTypeForString("FEATURE_MARSH")) return true;
             if(card==467 && t->getFeatureType()==GC.getInfoTypeForString("FEATURE_FLOOD_PLAINS")) return true;
             if(card==93 && t->isLake()) return true;
+            if(card==13 || card==48) {
+                if(t->isRevealed(p.getTeam(),false) && t->getFeatureType()==GC.getInfoTypeForString("FEATURE_JUNGLE") &&
+                   (card==48 || t->getRevealedImprovementType(p.getTeam())==NO_IMPROVEMENT)) return true;
+                continue;
+            }
             const ResourceTypes resource=t->getResourceType(p.getTeam());
             if(resource==NO_RESOURCE) continue;
             if(card==94 && t->isRevealed(p.getTeam(),false) && (resource==GC.getInfoTypeForString("RESOURCE_STONE") || resource==GC.getInfoTypeForString("RESOURCE_MARBLE"))) return true;
-            if(card==ChmSilverGold::Spice && GC.getImprovementInfo((ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_PLANTATION"))->IsImprovementResourceTrade(resource)) return true;
+            if(card==ChmPrismatic::Caravan && t->isRevealed(p.getTeam(),false) &&
+               t->getTerrainType()==GC.getInfoTypeForString("TERRAIN_DESERT") &&
+               resource!=GC.getARTIFACT_RESOURCE() && resource!=GC.getHIDDEN_ARTIFACT_RESOURCE()) return true;
+            if(card==16 || card==ChmSilverGold::Spice || card==ChmSilverGold::Plantations) {
+                if(luxuryOnly && (!t->isRevealed(p.getTeam(),false) ||
+                   GC.getResourceInfo(resource)->getResourceUsage()!=RESOURCEUSAGE_LUXURY)) continue;
+                const char* improvement=card==16 ? "IMPROVEMENT_CAMP" : "IMPROVEMENT_PLANTATION";
+                if(GC.getImprovementInfo((ImprovementTypes)GC.getInfoTypeForString(improvement))->IsImprovementResourceTrade(resource)) return true;
+            }
         }
     }
     return false;
 }
-static bool hasOfferSite(CvPlayer& p,int card)
+static bool hasOfferSite(CvPlayer& p,int card,bool luxuryOnly=false)
 {
     int it;
-    for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it)) if(nearbyOffer(p,card,*c->plot())) return true;
+    for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it)) if(nearbyOffer(p,card,*c->plot(),luxuryOnly)) return true;
     if(!p.getNumCities()) for(CvUnit* u=p.firstUnit(&it);u;u=p.nextUnit(&it))
-        if(u->isFound() && u->plot() && nearbyOffer(p,card,*u->plot())) return true;
+        if(u->isFound() && u->plot() && nearbyOffer(p,card,*u->plot(),luxuryOnly)) return true;
     return false;
 }
+
+bool ChmEngine::terrainMatch(int seat,int card) const
+{
+    // Called only on eligible cards. Reuse the site gates above and in the
+    // expansion rules, including the placement sites for Bananas and Oases.
+    switch(card) {
+    case 64: case ChmSilverGold::Reed: case ChmSilverGold::Lake: case ChmSilverGold::Banana:
+    case ChmSilverGold::Tundra: case ChmSilverGold::Oasis: case ChmSilverGold::Jungle:
+    case ChmSilverGold::Polar: case ChmPrismatic::Ice:
+        return true;
+    case 13: case 48: case ChmPrismatic::Caravan:
+        return hasOfferSite(GET_PLAYER((PlayerTypes)seat),card);
+    case 16: case ChmSilverGold::Spice: case ChmSilverGold::Plantations:
+        return hasOfferSite(GET_PLAYER((PlayerTypes)seat),card,true);
+    default: return false;
+    }
+}
+
 static bool faithOutlet(CvPlayer& p)
 {
     if(p.GetReligions()->HasCreatedReligion()) return true;

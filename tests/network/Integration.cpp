@@ -41,7 +41,7 @@ void MigrateAuditRetunes() { ++GC.getGame().auditCount; }
 bool betaStrategyFixture=false;
 bool Implemented(int card) {
     if(betaStrategyFixture && ((card>=332 && card<=334) || (card>=545 && card<=559) || card>=744)) return false;
-    if(GC.getGame().onlyCard) return card==GC.getGame().onlyCard;
+    if(GC.getGame().onlyCard) return card==GC.getGame().onlyCard || card==GC.getGame().secondCard;
     if(GC.getGame().smallPrismPool) return (card>=64 && card<=67) || (card>=71 && card<=75) || card==87;
     if(GC.getGame().regular) return chm::tierOf(card)>=0;
     return card==4 || card==6 || card==9 || card==21 || card==42 || card==47 || card==53;
@@ -872,6 +872,52 @@ static void polarOffers() {
     game.onlyCard=162;
     check(!game.chm.bonus(p,2,3) && game.chm.bonus(p,2,4),"P42 first enters the pool in round four");
 }
+
+// Seed 5's first seat roll falls between 1/3 and 1/2. Against one ordinary
+// lower-numbered card this draw wins at weight 2, but loses at weight 1.
+static bool terrainDraw(int card,int seed=5,bool settled=false) {
+    CvGame game;
+    game.onlyCard=14; // Gold only, so the Silver opening consumes no seat rolls.
+    game.init(seed);start(game,0);
+    if(settled) game.players[0].cities.resize(1);
+    const int tier=chm::tierOf(card);
+    game.onlyCard=card;
+    game.secondCard=tier==0 ? 4 : tier==1 ? 14 : 65;
+    check(game.chm.bonus(game.players[0],tier,5),"ordinary alternative available");
+    return game.chm.draft().owns(0,card);
+}
+
+static void terrainOffers() {
+    CvPlot& tile=*plotXYWithRangeCheck(0,0,3,0,3);
+    tile.terrain=GC.getInfoTypeForString("TERRAIN_TUNDRA");
+    check(terrainDraw(123) && terrainDraw(123,5,true),"G32 favored near a starting Settler or city");
+    // Seed 9 is between 1/4 and 1/3. Only civilization-specific cards win it.
+    check(!terrainDraw(123,9) && terrainDraw(261,9),"terrain weight two and civilization weight three");
+    tile.feature=GC.getInfoTypeForString("FEATURE_FOREST");
+    check(!terrainDraw(123) && !terrainDraw(48),"forested Tundra and ordinary Forest do not trigger extra weight");
+    tile.feature=GC.getInfoTypeForString("FEATURE_JUNGLE");
+    check(terrainDraw(13) && terrainDraw(48),"Jungle favors both Woodland cards");
+    tile.improvement=GC.getInfoTypeForString("IMPROVEMENT_FARM");
+    check(!terrainDraw(13) && terrainDraw(48),"S13 needs unimproved Jungle");
+    tile=CvPlot();
+    tile.resource=RESOURCE_SUGAR;
+    check(terrainDraw(110) && terrainDraw(562) && !terrainDraw(16),"Sugar favors only Plantation bonuses");
+    tile.revealed=false;
+    check(!terrainDraw(110) && !terrainDraw(562),"unrevealed Sugar has ordinary weight");
+    tile.revealed=true;tile.resource=RESOURCE_IVORY;
+    check(terrainDraw(16) && !terrainDraw(562),"Ivory favors Camps");
+    tile.owner=1;
+    check(!terrainDraw(16),"foreign Ivory cannot favor Camps");
+    tile.owner=NO_PLAYER;tile.resource=RESOURCE_BANANA;
+    check(!terrainDraw(110) && !terrainDraw(562),"Bananas do not add luxury weight");
+    tile.resource=RESOURCE_DEER;
+    check(!terrainDraw(16) && terrainDraw(158),"Desert Deer favors P38 but is not a Camp luxury");
+    tile.resource=RESOURCE_ARTIFACT;
+    check(!terrainDraw(158),"antiquity sites do not favor Desert Caravan");
+    tile=CvPlot();
+    std::puts("Passed: terrain and luxury weights on opening and settled sites, with civilization priority preserved.");
+}
+
 static void expansionStateAndEligibility() {
     CvGame host;host.regular=true;GC.current=&host;host.init(125);start(host,0);
     CvGame gates;start(gates,0);gates.onlyCard=261;
@@ -1664,6 +1710,7 @@ int main(int argc,char** argv) {
     highlandsDraft("Assets/Maps/HighlandSeabattle/Highlands2.lua",true);
     std::puts("Passed: Highlands P13/G33 exclusions for human and AI drafts, rerolls and random rewards; other maps unchanged.");
     polarOffers();
+    terrainOffers();
     expansionStateAndEligibility();
     speedAndLegacyCalendar();
     savedTurnRedraw();

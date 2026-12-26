@@ -24,6 +24,7 @@ struct Rules {
     // game-wide schedule, rolled once when the game starts.
     virtual int randomBelow(int player, int exclusive) = 0;
     virtual bool eligible(int player, int card) const = 0;
+    virtual bool terrainMatch(int, int) const { return false; }
     virtual int roundMask(int card) const;
 };
 

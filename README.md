@@ -45,6 +45,8 @@
 
 在启动器的海克斯百科中点击「品级概率」，可按游戏速度查看八轮的回合数和各品级概率。游戏中将鼠标悬停在海克斯按钮上，可查看下一轮的概率。打开「品级概率」页，「本局」会根据已揭晓的品级更新预测，「整体」显示开局时的概率。每轮所有玩家的品级相同，前两轮都没出棱彩时，第三轮必出棱彩。
 
+在同一品级内，符合地形条件的 S31、S32、S34、G32、G38、G54、G60、P04 和 P37 抽取权重为普通牌的 2 倍。城市或初始移民 3 格内已探索的己方或无主地块也会影响抽牌。丛林使 G18 权重翻倍，未改良丛林也使 S13 翻倍。沙漠资源对应 P38，种植园奢侈资源对应 S49 和 G162，猎场奢侈资源对应 G135。多格符合时只加权一次。文明专属牌保持 3 倍权重。
+
 原生电脑文明每轮从最多 6 张不重复的候选中选 1 张。电脑结合领袖偏好、胜利战略和当前经济、军事需求评分，也会考虑城市数量、收支、快乐度、周边已探索的地形与改良，以及已选符文的搭配。建城前以移民周围的地块为准。分数接近时，少量随机变化可能改变选择，最终同分则选先抽到的牌。单人开启「读档时使用新随机种子」后，电脑尚未确认的选择也可能改变，已确认的选择保留。所有候选都计入已见记录，额外候选不消耗手动重抽次数。电脑可抽取 202 张海克斯（白银 58 张、黄金 76 张、棱彩 68 张），额外随机奖励也沿用这份白名单。读入旧档时保留已获效果，选牌前替换失效候选。真人仍用完整卡池，断线期间保留手牌和重抽状态。
 
 | 快捷键 | 操作 |
@@ -122,6 +124,8 @@ Hextech Mayhem adds eight augment drafts to single-player and multiplayer games 
 **Wartime notifications.** In multiplayer, while at war with a major civilization, click the bottom-right notices to open a draft or view a completed World Wonder. Right-click a wonder notice to dismiss it or let it expire after 12 seconds. The draft reminder stays until you choose. Pressing End Turn with a pending pick opens the draft. To prevent accidental clicks, you have two seconds to read before selecting or rerolling, even if you’ve seen this hand before.
 
 Open **Tier odds** in the launcher encyclopedia to see all eight rounds at your chosen game speed. In game, hover over **Augments** for the next round or open **Tier odds** for the full table. **This match** updates as tiers are revealed. **Overall** shows the starting odds. Players share a tier each round. If neither of the first two rounds is Prismatic, the third is guaranteed to be Prismatic.
+
+Within a tier, eligible terrain cards S31, S32, S34, G32, G38, G54, G60, P04 and P37 have twice the normal draw weight. Revealed tiles you own or can claim within three tiles of a city or your starting Settler can also double a card’s weight. Jungle favors G18, unimproved Jungle also favors S13, and Desert resources favor P38. Plantation luxuries favor S49 and G162. Camp luxuries favor G135. Multiple matches count once. Civilization-specific cards keep triple weight.
 
 Free military units from augments receive the same starting XP and promotions as units purchased in your capital. Any XP from the augment stacks with that training.
 
