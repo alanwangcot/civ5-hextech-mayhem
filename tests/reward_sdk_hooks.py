@@ -59,6 +59,11 @@ def write_reward_hooks(staged, sdk, scratch):
     length = body("CvPlayer.cpp","int CvPlayer::getGoldenAgeLength(")
     accounting.append("int getGoldenAgeLength() const {" + length.replace("GC.getGame().goldenAgeLength()", "baseGoldenAgeLength()")
                       .replace("getGoldenAgeModifier()", "gaModifier").replace("GetPlayerTraits()->GetGoldenAgeDurationModifier()", "0") + "}")
+    opener = method("CvPolicyClasses.cpp", "void CvPlayerPolicies::DoUnlockPolicyBranch(")
+    accounting.append("void redeemOpener() {\n"
+                      + segment(opener, "if(GetPlayer()->GetNumFreePolicies() == 0)", "// Update cost")
+                        .replace("GetPlayer()", "this")
+                      + "++policiesOwned;\n}")
     adopt = method("CvPlayer.cpp", "void CvPlayer::doAdoptPolicy(")
     accounting.append("void redeemPolicy(bool bTenet) {\n"
                       + segment(adopt, "if (bTenet && GetNumFreeTenets()", "setHasPolicy(ePolicy, true);")

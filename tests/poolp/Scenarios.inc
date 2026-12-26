@@ -219,9 +219,18 @@ static void poolEconomyAndArmy() {
     assert(nearOld.food==5 && nearNew.food==5 && distant.food==5);
     nearOld.population=nearNew.population=3;nearNew.founded=7;distant.population=9;
     givePool(p,ChmPoolP::Seat);
-    ChmPoolP::policy(p);
-    assert(nearNew.population==4 && nearOld.population==3);
+    // Exercise both BNW payment paths. A free opener consumes its policy without spending Culture.
+    p.culture=2*p.getNextPolicyCost();
+    p.ChangeNumFreePolicies(1);
+    p.redeemOpener();
+    assert(!p.GetNumFreePolicies() && nearNew.population==3 && nearOld.population==3);
+    assert(ChmPoolP::held(0,ChmPoolP::Seat)->cityCredits.empty());
+    p.redeemOpener();
+    assert(nearNew.population==4 && nearOld.population==3 && p.culture==p.getNextPolicyCost());
     assert(ChmPoolP::held(0,ChmPoolP::Seat)->cityCredits.at(nearNew.x)==1);
+    p.redeemPolicy(false);
+    assert(nearNew.population==4 && nearOld.population==4 && !p.culture);
+    assert(ChmPoolP::held(0,ChmPoolP::Seat)->cityCredits.at(nearOld.x)==1);
 
     givePool(p,ChmPoolP::Memorial).aux=62;
     givePool(p,ChmPoolP::Waste).cityCredits[capital.x]=40;
