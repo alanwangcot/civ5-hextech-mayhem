@@ -107,8 +107,8 @@
   [
     "Roads Before Wheels",
     "路是人鋪出來的",
-    "Workers can build Roads without The Wheel. Roads and Railroads cost no Gold maintenance.",
-    "工人無須研究「輪子」即可鋪設道路。道路與鐵路免維護費。",
+    "Workers can build Roads without The Wheel. Roads and Railroads cost half the usual Gold maintenance.",
+    "工人無須研究「輪子」即可鋪設道路。道路與鐵路的維護費減半。",
     255
   ],
   [

@@ -21,7 +21,7 @@ def body(file,signature):
 def main():
     functions={
         "Internal.h":["enum Card {","inline bool first(","inline bool cityFirst("],
-        "ChmPoolSG.cpp":["bool Implemented(","bool newer(","CvCity* newest(","bool CapitalAllowsLocal(","static void GrantSpy("],
+        "ChmPoolSG.cpp":["int RoadCost100(","bool Implemented(","bool newer(","CvCity* newest(","bool CapitalAllowsLocal(","static void GrantSpy("],
         "CityYields.cpp":["int CenterYield(","void RefreshCenters(","int BuildModifier(","int TollGold(","static bool majorWar(","int PalaceYield(","int CityStrength(","int FoodDifference("],
         "Actions.cpp":["static CvCity* buyer(","static bool levyable(","static void levy(","bool SwapsFoodProduction(",
                        "int Remaining(","static bool barePlot(","static bool mountainPair(","static void moveMountain(",

@@ -29,6 +29,8 @@ struct Plot {int index=0,x=0,y=0,owner=0,feature=-1,resource=-1,improvement=-1;b
     int terrain=0,kind=PLOT_LAND,route=NO_ROUTE,refreshes=0;bool worked=false,locked=false;
     bool isMountain()const{return kind==PLOT_MOUNTAIN;}bool isFlatlands()const{return kind==PLOT_LAND && !water;}
     bool pillaged=false;bool IsImprovementPillaged()const{return pillaged;}bool IsRoutePillaged()const{return pillaged;}
+    int payer=NO_PLAYER;bool MustPayMaintenanceHere(int)const{return true;}
+    int GetPlayerResponsibleForRoute()const{return payer;}bool isHills()const{return kind==PLOT_HILLS;}
     int getRouteType()const{return route;}bool isBeingWorked()const{return worked;}CvCity* GetAdjacentCity()const;
     void updateYield(){++refreshes;}void setPlotType(int value){kind=value;updateYield();}
     std::vector<int> revealed;bool isRevealed(int team)const{return std::find(revealed.begin(),revealed.end(),team)!=revealed.end();}
@@ -83,6 +85,8 @@ struct CvPlayerEspionage {int spies=0;int GetNumSpies()const{return spies;}void 
 struct CvPlayerTraits {int extraSpies=0;int GetExtraSpies()const{return extraSpies;}};
 struct CvPlayer {int id=0,culture=0,gold=0,sc=0,faith=0;bool alive=true;std::vector<CvCity*> cities;
     int era=0;int GetCurrentEra()const{return era;}int getNumCities()const{return int(cities.size());}
+    int GetRouteGoldMaintenanceMod()const{return 0;}const CvPlayer& getHandicapInfo()const{return *this;}
+    int getRouteCostPercent()const{return 100;}
     int opened=0,research=NO_TECH,exports=0;
     const CvPlayer* GetPlayerTechs()const{return this;}int GetCurrentResearch()const{return research;}
     int getResourceExport(int r)const{return r==SILK?exports:0;}
@@ -165,7 +169,9 @@ struct CvUnitEntry {
     int GetNukeDamageLevel()const{return -1;}int GetUnitClassType()const{return 0;}
 };
 bool singleOrder(const CvCity&,int,int){return false;}
+struct Route {int cost;int GetGoldMaintenance()const{return cost;}};
 struct Globals {
+    Route* getRouteInfo(int i){static Route routes[]={{1},{2}};return &routes[i];}
     bool delegate=false,computer=false;bool delegatesCardActions(int)const{return delegate;}
     bool isComputerSeat(int)const{return computer;}
     int getNumBuildingInfos()const{return 0;}int getCAPITAL_BUILDINGCLASS()const{return 0;}
@@ -226,6 +232,7 @@ std::map<std::pair<int,int>,Owned> cards;
 Owned* held(int p,int c){auto it=cards.find({p,c});return it==cards.end()?NULL:&it->second;}
 bool Has(int p,int c){return held(p,c)!=NULL;}
 bool seen(const std::vector<int>& v,int a){return std::find(v.begin(),v.end(),a)!=v.end();}
+namespace ChmPrismatic {enum {Alpine=1000};using ChmPoolSG::Has;}
 #include "actual.inc"
 void movingMountains() {
     CvPlayer& p=players[0];CvCity city;CvUnit unit;
@@ -340,6 +347,21 @@ void silverCulture() {
 }
 void run(){
     for(int i=0;i<3;++i)players[i].id=i;
+    {
+        Plot road,rail,other,center;CvCity town;
+        road.route=other.route=center.route=0;road.kind=PLOT_HILLS;other.owner=1;center.city=&town;
+        rail.route=1;rail.owner=NO_PLAYER;rail.payer=0;
+        GC.map={&road,&rail,&other,&center};
+        // 1 Road + 2 Railroad + 1 unrelated improvement. Keep the half Gold.
+        assert(RoadCost100(players[0],4)==400);
+        cards[{0,ChmPrismatic::Alpine}];
+        assert(RoadCost100(players[0],4)==350);
+        cards[{0,RoadBuild}];
+        assert(RoadCost100(players[0],4)==250);
+        cards.erase({0,ChmPrismatic::Alpine});
+        assert(RoadCost100(players[0],4)==250);
+        cards.clear();GC.map.clear();
+    }
     int count=0;for(int i=0;i<800;++i)if(Implemented(i))++count;
     assert(count==113 && Implemented(559) && !Implemented(558) && Implemented(327) && Implemented(537) && Implemented(535) && !Implemented(322) && Implemented(531) && !Implemented(487) && !Implemented(507) && !Implemented(509) && !Implemented(518));
     {
