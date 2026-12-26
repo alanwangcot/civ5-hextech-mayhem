@@ -866,16 +866,16 @@
       <Text>Top Donor</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_EARLY">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_MID">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_LATE">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_NAME">
       <Text>Just One More City</Text>
@@ -2060,13 +2060,13 @@
       <Text>Gain the strongest melee or gunpowder land unit you can train without strategic resources, with 30 XP. Whenever one of your melee or gunpowder land units defeats a military unit, gain Gold equal to 30% of the defeated unit’s base Combat Strength.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_EARLY">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_MID">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_LATE">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_DETAIL_EARLY">
       <Text>Gain a Settler. The next city you found starts with a Monument.</Text>
@@ -3378,16 +3378,16 @@
       <Text>Top Donor</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_EARLY">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_MID">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_LATE">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_NAME">
       <Text>Just One More City</Text>
@@ -4572,13 +4572,13 @@
       <Text>Gain the strongest melee or gunpowder land unit you can train without strategic resources, with 30 XP. Whenever one of your melee or gunpowder land units defeats a military unit, gain Gold equal to 30% of the defeated unit’s base Combat Strength.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_EARLY">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_MID">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_LATE">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_DETAIL_EARLY">
       <Text>Gain a Settler. The next city you found starts with a Monument.</Text>
@@ -5890,16 +5890,16 @@
       <Text>Top Donor</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_EARLY">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_MID">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_LATE">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_NAME">
       <Text>Just One More City</Text>
@@ -7084,13 +7084,13 @@
       <Text>Gain the strongest melee or gunpowder land unit you can train without strategic resources, with 30 XP. Whenever one of your melee or gunpowder land units defeats a military unit, gain Gold equal to 30% of the defeated unit’s base Combat Strength.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_EARLY">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_MID">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_LATE">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_DETAIL_EARLY">
       <Text>Gain a Settler. The next city you found starts with a Monument.</Text>
@@ -8402,16 +8402,16 @@
       <Text>Top Donor</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_EARLY">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_MID">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_LATE">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_NAME">
       <Text>Just One More City</Text>
@@ -9596,13 +9596,13 @@
       <Text>Gain the strongest melee or gunpowder land unit you can train without strategic resources, with 30 XP. Whenever one of your melee or gunpowder land units defeats a military unit, gain Gold equal to 30% of the defeated unit’s base Combat Strength.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_EARLY">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_MID">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_LATE">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_DETAIL_EARLY">
       <Text>Gain a Settler. The next city you found starts with a Monument.</Text>
@@ -10914,16 +10914,16 @@
       <Text>Top Donor</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_EARLY">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_MID">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_LATE">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_NAME">
       <Text>Just One More City</Text>
@@ -12108,13 +12108,13 @@
       <Text>Gain the strongest melee or gunpowder land unit you can train without strategic resources, with 30 XP. Whenever one of your melee or gunpowder land units defeats a military unit, gain Gold equal to 30% of the defeated unit’s base Combat Strength.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_EARLY">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_MID">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_LATE">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_DETAIL_EARLY">
       <Text>Gain a Settler. The next city you found starts with a Monument.</Text>
@@ -13426,16 +13426,16 @@
       <Text>Top Donor</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_EARLY">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_MID">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_LATE">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_NAME">
       <Text>Just One More City</Text>
@@ -14620,13 +14620,13 @@
       <Text>Gain the strongest melee or gunpowder land unit you can train without strategic resources, with 30 XP. Whenever one of your melee or gunpowder land units defeats a military unit, gain Gold equal to 30% of the defeated unit’s base Combat Strength.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_EARLY">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_MID">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_LATE">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_DETAIL_EARLY">
       <Text>Gain a Settler. The next city you found starts with a Monument.</Text>
@@ -15938,16 +15938,16 @@
       <Text>Top Donor</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_EARLY">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_MID">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_LATE">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_NAME">
       <Text>Just One More City</Text>
@@ -17132,13 +17132,13 @@
       <Text>Gain the strongest melee or gunpowder land unit you can train without strategic resources, with 30 XP. Whenever one of your melee or gunpowder land units defeats a military unit, gain Gold equal to 30% of the defeated unit’s base Combat Strength.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_EARLY">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_MID">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_LATE">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_DETAIL_EARLY">
       <Text>Gain a Settler. The next city you found starts with a Monument.</Text>
@@ -18450,16 +18450,16 @@
       <Text>Top Donor</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_EARLY">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_MID">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_LATE">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_NAME">
       <Text>Just One More City</Text>
@@ -19644,13 +19644,13 @@
       <Text>Gain the strongest melee or gunpowder land unit you can train without strategic resources, with 30 XP. Whenever one of your melee or gunpowder land units defeats a military unit, gain Gold equal to 30% of the defeated unit’s base Combat Strength.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_EARLY">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_MID">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_LATE">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_DETAIL_EARLY">
       <Text>Gain a Settler. The next city you found starts with a Monument.</Text>
@@ -20962,16 +20962,16 @@
       <Text>Top Donor</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_EARLY">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_MID">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_LATE">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_NAME">
       <Text>Just One More City</Text>
@@ -22156,13 +22156,13 @@
       <Text>Gain the strongest melee or gunpowder land unit you can train without strategic resources, with 30 XP. Whenever one of your melee or gunpowder land units defeats a military unit, gain Gold equal to 30% of the defeated unit’s base Combat Strength.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_EARLY">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_MID">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_LATE">
-      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 35% more Influence.</Text>
+      <Text>Gain 90 Influence with a city-state you have met. Gold gifts to city-states earn 25% more Influence.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_DETAIL_EARLY">
       <Text>Gain a Settler. The next city you found starts with a Monument.</Text>
@@ -23474,16 +23474,16 @@
       <Text>榜一大哥</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP">
-      <Text>對一個已接觸的城邦影響力 +90。贈送金幣給城邦時，所得影響力 +35%。</Text>
+      <Text>對一個已接觸的城邦影響力 +90。贈送金幣給城邦時，所得影響力 +25%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_EARLY">
-      <Text>對一個已接觸的城邦影響力 +90。贈送金幣給城邦時，所得影響力 +35%。</Text>
+      <Text>對一個已接觸的城邦影響力 +90。贈送金幣給城邦時，所得影響力 +25%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_MID">
-      <Text>對一個已接觸的城邦影響力 +90。贈送金幣給城邦時，所得影響力 +35%。</Text>
+      <Text>對一個已接觸的城邦影響力 +90。贈送金幣給城邦時，所得影響力 +25%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_HELP_LATE">
-      <Text>對一個已接觸的城邦影響力 +90。贈送金幣給城邦時，所得影響力 +35%。</Text>
+      <Text>對一個已接觸的城邦影響力 +90。贈送金幣給城邦時，所得影響力 +25%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_NAME">
       <Text>鋪城一時爽</Text>
@@ -24668,13 +24668,13 @@
       <Text>獲得 1 支目前可訓練、無需戰略資源且戰鬥力最高的近戰或火器陸軍，帶有 30 點經驗值。己方近戰或火器陸軍每擊敗 1 支軍事單位，獲得等同敵軍基礎戰鬥力 30% 的金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_EARLY">
-      <Text>對一個已接觸的城邦影響力 +90。贈送金幣給城邦時，所得影響力 +35%。</Text>
+      <Text>對一個已接觸的城邦影響力 +90。贈送金幣給城邦時，所得影響力 +25%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_MID">
-      <Text>對一個已接觸的城邦影響力 +90。贈送金幣給城邦時，所得影響力 +35%。</Text>
+      <Text>對一個已接觸的城邦影響力 +90。贈送金幣給城邦時，所得影響力 +25%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G20_DETAIL_LATE">
-      <Text>對一個已接觸的城邦影響力 +90。贈送金幣給城邦時，所得影響力 +35%。</Text>
+      <Text>對一個已接觸的城邦影響力 +90。贈送金幣給城邦時，所得影響力 +25%。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G21_DETAIL_EARLY">
       <Text>獲得 1 名開拓者。下一座建立的城市免費獲得紀念碑。</Text>

@@ -119,7 +119,7 @@ static void diplomacyAndProduction() {
     teams[0].met.insert(5);
     assert(Use(p, 20, 4, 0) && p.treasury.gold == 0 && players[4].minor.friendship[0] == 35);
     pick(p, 50, 2);
-    assert(Use(p, 50, 4, 0) && ChmEconomy::GiftInfluence(0, 40) == 54 && players[4].minor.friendship[0] == 125);
+    assert(Use(p, 50, 4, 0) && ChmEconomy::GiftInfluence(0, 40) == 50 && players[4].minor.friendship[0] == 125);
     pick(p, 80, 1);
     assert(Use(p, 80, 4, 0) && !Use(p, 80, 4, 0) && Use(p, 80, 5, 0));
     players[4].minor.ally = 0;

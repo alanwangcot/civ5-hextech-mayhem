@@ -418,7 +418,7 @@ INSERT INTO CHM_Triggers VALUES (49, 'UnitKilled');
 -- G20  CityStatePatron
 INSERT INTO CHM_Augments VALUES (50, 'G20', 'GOLD', 255, NULL, 0, 1, 0, 'CityStatePatron');
 INSERT INTO CHM_Values VALUES (50, 'Influence', 90, 90, 90);
-INSERT INTO CHM_Values VALUES (50, 'GiftInfluencePercent', 35, 35, 35);
+INSERT INTO CHM_Values VALUES (50, 'GiftInfluencePercent', 25, 25, 25);
 INSERT INTO CHM_Triggers VALUES (50, 'Use');
 INSERT INTO CHM_Triggers VALUES (50, 'MinorGoldGift');
 
