@@ -122,10 +122,11 @@ static void cityOpening() {
     assert(cap.food == 10 && cap.population == 2 && p.units.size() == 1);
     assert(cap.buildings.free[type("BUILDINGCLASS_LIBRARY")] == 0 &&
            cap.buildings.free[type("BUILDINGCLASS_GRANARY")] == 1);
-    assert(ChmCities::SoloCapitalModifier(cap, YIELD_FOOD) == 35 &&
-           ChmCities::SoloCapitalModifier(cap, YIELD_PRODUCTION) == 30);
+    assert(ChmCities::SoloCapitalModifier(cap, YIELD_FOOD) == 25 &&
+           ChmCities::SoloCapitalModifier(cap, YIELD_PRODUCTION) == 25);
     GC.game.turn=9;OnTurnStart(p);assert(cap.population==2);
-    reload();GC.game.turn=10;OnTurnStart(p);OnTurnStart(p);assert(cap.population==4);
+    reload();GC.game.turn=10;OnTurnStart(p);OnTurnStart(p);assert(cap.population==3);
+    reload();GC.game.turn=11;OnTurnStart(p);assert(cap.population==3);
     cap.building = type("BUILDING_EXAMPLE");
     ChmCities::ApplyCredits(cap);
     ChmCities::ApplyCredits(cap);
@@ -161,7 +162,7 @@ static void cityOpening() {
     cap.buildings.real[aqueduct]=1;
     third.population=5;
     pick(p, 85, 1);
-    assert(cap.population==6 && third.population==7 && fourth.population==2);
+    assert(cap.population==5 && third.population==7 && fourth.population==2);
     assert(cap.buildings.free[lab]==1 && third.buildings.free[aqueduct]==1 && !fourth.buildings.free[aqueduct]);
 }
 static void cartographer() {

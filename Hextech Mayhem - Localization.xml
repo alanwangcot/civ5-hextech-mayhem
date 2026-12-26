@@ -1046,16 +1046,16 @@
       <Text>One-City Challenge</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_EARLY">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_MID">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_LATE">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P03_NAME">
       <Text>Seven-League Boots</Text>
@@ -2168,13 +2168,13 @@
       <Text>Gain a Settler. Your first 2 founded cities each get a free Granary, including cities already founded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_EARLY">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_MID">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_LATE">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P03_PREVIEW_EARLY">
       <Text>Gain a Pathfinder and 1 {1_Unit}. All your melee and gunpowder land units gain +1 Movement.</Text>
@@ -3558,16 +3558,16 @@
       <Text>One-City Challenge</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_EARLY">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_MID">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_LATE">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P03_NAME">
       <Text>Seven-League Boots</Text>
@@ -4680,13 +4680,13 @@
       <Text>Gain a Settler. Your first 2 founded cities each get a free Granary, including cities already founded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_EARLY">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_MID">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_LATE">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P03_PREVIEW_EARLY">
       <Text>Gain a Pathfinder and 1 {1_Unit}. All your melee and gunpowder land units gain +1 Movement.</Text>
@@ -6070,16 +6070,16 @@
       <Text>One-City Challenge</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_EARLY">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_MID">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_LATE">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P03_NAME">
       <Text>Seven-League Boots</Text>
@@ -7192,13 +7192,13 @@
       <Text>Gain a Settler. Your first 2 founded cities each get a free Granary, including cities already founded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_EARLY">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_MID">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_LATE">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P03_PREVIEW_EARLY">
       <Text>Gain a Pathfinder and 1 {1_Unit}. All your melee and gunpowder land units gain +1 Movement.</Text>
@@ -8582,16 +8582,16 @@
       <Text>One-City Challenge</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_EARLY">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_MID">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_LATE">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P03_NAME">
       <Text>Seven-League Boots</Text>
@@ -9704,13 +9704,13 @@
       <Text>Gain a Settler. Your first 2 founded cities each get a free Granary, including cities already founded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_EARLY">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_MID">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_LATE">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P03_PREVIEW_EARLY">
       <Text>Gain a Pathfinder and 1 {1_Unit}. All your melee and gunpowder land units gain +1 Movement.</Text>
@@ -11094,16 +11094,16 @@
       <Text>One-City Challenge</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_EARLY">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_MID">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_LATE">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P03_NAME">
       <Text>Seven-League Boots</Text>
@@ -12216,13 +12216,13 @@
       <Text>Gain a Settler. Your first 2 founded cities each get a free Granary, including cities already founded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_EARLY">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_MID">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_LATE">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P03_PREVIEW_EARLY">
       <Text>Gain a Pathfinder and 1 {1_Unit}. All your melee and gunpowder land units gain +1 Movement.</Text>
@@ -13606,16 +13606,16 @@
       <Text>One-City Challenge</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_EARLY">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_MID">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_LATE">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P03_NAME">
       <Text>Seven-League Boots</Text>
@@ -14728,13 +14728,13 @@
       <Text>Gain a Settler. Your first 2 founded cities each get a free Granary, including cities already founded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_EARLY">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_MID">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_LATE">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P03_PREVIEW_EARLY">
       <Text>Gain a Pathfinder and 1 {1_Unit}. All your melee and gunpowder land units gain +1 Movement.</Text>
@@ -16118,16 +16118,16 @@
       <Text>One-City Challenge</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_EARLY">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_MID">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_LATE">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P03_NAME">
       <Text>Seven-League Boots</Text>
@@ -17240,13 +17240,13 @@
       <Text>Gain a Settler. Your first 2 founded cities each get a free Granary, including cities already founded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_EARLY">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_MID">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_LATE">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P03_PREVIEW_EARLY">
       <Text>Gain a Pathfinder and 1 {1_Unit}. All your melee and gunpowder land units gain +1 Movement.</Text>
@@ -18630,16 +18630,16 @@
       <Text>One-City Challenge</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_EARLY">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_MID">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_LATE">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P03_NAME">
       <Text>Seven-League Boots</Text>
@@ -19752,13 +19752,13 @@
       <Text>Gain a Settler. Your first 2 founded cities each get a free Granary, including cities already founded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_EARLY">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_MID">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_LATE">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P03_PREVIEW_EARLY">
       <Text>Gain a Pathfinder and 1 {1_Unit}. All your melee and gunpowder land units gain +1 Movement.</Text>
@@ -21142,16 +21142,16 @@
       <Text>One-City Challenge</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_EARLY">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_MID">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_LATE">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P03_NAME">
       <Text>Seven-League Boots</Text>
@@ -22264,13 +22264,13 @@
       <Text>Gain a Settler. Your first 2 founded cities each get a free Granary, including cities already founded.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_EARLY">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_MID">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_LATE">
-      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city it gains +35% Food and +30% Production. After 10 consecutive turns with only one city, your capital gains 2 Population once.</Text>
+      <Text>Your capital gains 1 Population and expands its borders 3 times. While it is your only city, it gains +25% Food and +25% Production. After 10 consecutive turns with only one city, your capital gains 1 more Population once.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P03_PREVIEW_EARLY">
       <Text>Gain a Pathfinder and 1 {1_Unit}. All your melee and gunpowder land units gain +1 Movement.</Text>
@@ -23654,16 +23654,16 @@
       <Text>單城挑戰</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP">
-      <Text>首都立即增加 1 人口，並擴張邊界 3 次。每當首都是你的唯一城市時，糧食產量提高 35%，生產力提高 30%。連續 10 回合僅有一座城市時，首都再增加 2 人口，限一次。</Text>
+      <Text>首都立即增加 1 人口，並擴張邊界 3 次。首都是你的唯一城市時，糧食和生產力各提高 25%。連續 10 回合僅有一座城市時，首都再增加 1 人口，限一次。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_EARLY">
-      <Text>首都立即增加 1 人口，並擴張邊界 3 次。每當首都是你的唯一城市時，糧食產量提高 35%，生產力提高 30%。連續 10 回合僅有一座城市時，首都再增加 2 人口，限一次。</Text>
+      <Text>首都立即增加 1 人口，並擴張邊界 3 次。首都是你的唯一城市時，糧食和生產力各提高 25%。連續 10 回合僅有一座城市時，首都再增加 1 人口，限一次。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_MID">
-      <Text>首都立即增加 1 人口，並擴張邊界 3 次。每當首都是你的唯一城市時，糧食產量提高 35%，生產力提高 30%。連續 10 回合僅有一座城市時，首都再增加 2 人口，限一次。</Text>
+      <Text>首都立即增加 1 人口，並擴張邊界 3 次。首都是你的唯一城市時，糧食和生產力各提高 25%。連續 10 回合僅有一座城市時，首都再增加 1 人口，限一次。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_HELP_LATE">
-      <Text>首都立即增加 1 人口，並擴張邊界 3 次。每當首都是你的唯一城市時，糧食產量提高 35%，生產力提高 30%。連續 10 回合僅有一座城市時，首都再增加 2 人口，限一次。</Text>
+      <Text>首都立即增加 1 人口，並擴張邊界 3 次。首都是你的唯一城市時，糧食和生產力各提高 25%。連續 10 回合僅有一座城市時，首都再增加 1 人口，限一次。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P03_NAME">
       <Text>全員開疾跑</Text>
@@ -24776,13 +24776,13 @@
       <Text>獲得 1 名開拓者。你建立的前 2 座城市各免費獲得一座穀倉，包括已建立的城市。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_EARLY">
-      <Text>首都立即增加 1 人口，並擴張邊界 3 次。每當首都是你的唯一城市時，糧食產量提高 35%，生產力提高 30%。連續 10 回合僅有一座城市時，首都再增加 2 人口，限一次。</Text>
+      <Text>首都立即增加 1 人口，並擴張邊界 3 次。首都是你的唯一城市時，糧食和生產力各提高 25%。連續 10 回合僅有一座城市時，首都再增加 1 人口，限一次。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_MID">
-      <Text>首都立即增加 1 人口，並擴張邊界 3 次。每當首都是你的唯一城市時，糧食產量提高 35%，生產力提高 30%。連續 10 回合僅有一座城市時，首都再增加 2 人口，限一次。</Text>
+      <Text>首都立即增加 1 人口，並擴張邊界 3 次。首都是你的唯一城市時，糧食和生產力各提高 25%。連續 10 回合僅有一座城市時，首都再增加 1 人口，限一次。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P02_DETAIL_LATE">
-      <Text>首都立即增加 1 人口，並擴張邊界 3 次。每當首都是你的唯一城市時，糧食產量提高 35%，生產力提高 30%。連續 10 回合僅有一座城市時，首都再增加 2 人口，限一次。</Text>
+      <Text>首都立即增加 1 人口，並擴張邊界 3 次。首都是你的唯一城市時，糧食和生產力各提高 25%。連續 10 回合僅有一座城市時，首都再增加 1 人口，限一次。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P03_PREVIEW_EARLY">
       <Text>獲得 1 名探路者與 1 支{1_Unit}。所有近戰與火器陸軍移動力 +1。</Text>

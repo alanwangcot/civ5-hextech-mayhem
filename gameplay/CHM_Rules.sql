@@ -528,8 +528,8 @@ INSERT INTO CHM_References VALUES (61, 'BUILDINGCLASS_GRANARY');
 -- P02  SingleCapital
 INSERT INTO CHM_Augments VALUES (62, 'P02', 'PRISMATIC', 3, NULL, 0, 0, 0, 'SingleCapital');
 INSERT INTO CHM_Values VALUES (62, 'Population', 1, 1, 1);
-INSERT INTO CHM_Values VALUES (62, 'FoodPercent', 35, 35, 35);
-INSERT INTO CHM_Values VALUES (62, 'ProductionPercent', 30, 30, 30);
+INSERT INTO CHM_Values VALUES (62, 'FoodPercent', 25, 25, 25);
+INSERT INTO CHM_Values VALUES (62, 'ProductionPercent', 25, 25, 25);
 INSERT INTO CHM_Values VALUES (62, 'Plots', 3, 3, 3);
 INSERT INTO CHM_Triggers VALUES (62, 'Picked');
 INSERT INTO CHM_Triggers VALUES (62, 'CityYield');

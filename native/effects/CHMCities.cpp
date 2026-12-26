@@ -266,7 +266,7 @@ namespace ChmCities
             else if(c->lastTurn<0) c->lastTurn=turn();
             else if(turn()>=c->lastTurn+ChmEffects::SpeedAmount(10)) {
                 c->aux=2;
-                cap->changePopulation(2);
+                cap->changePopulation(val(*c,"Population"));
             }
         }
         c=get(p,Boom);
