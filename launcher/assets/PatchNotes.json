@@ -1,6 +1,11 @@
 {
   "release": [
     {
+      "id": "0.1.0-alpha71", "version": "Beta 1.0.12", "date": "2026-12-26",
+      "title": ["城市平衡、陸軍復活與選牌調整", "City balance, unit revivals and draft changes"],
+      "sections": ["cities49", "units49", "draft49"]
+    },
+    {
       "id": "0.1.0-alpha70", "version": "Beta 1.0.11", "date": "2026-12-25",
       "title": ["種植園、礦場與淡水丘陵", "Plantations, Mines and fresh water Hills"],
       "sections": ["terrain48"]
@@ -67,6 +72,11 @@
     }
   ],
   "dev": [
+    {
+      "id": "0.1.0-build49-dev", "version": "Dev 49", "date": "2026-12-26",
+      "title": ["城市平衡、陸軍復活與選牌調整", "City balance, unit revivals and draft changes"],
+      "sections": ["cities49", "units49", "draft49"]
+    },
     {
       "id": "0.1.0-build48-dev", "version": "Dev 48", "date": "2026-12-25",
       "title": ["地塊產出與本機地圖轉播", "Tile yields and local map broadcast"],
@@ -179,6 +189,33 @@
     }
   ],
   "sections": {
+    "cities49": {
+      "heading": ["城市與經濟", "Cities and economy"],
+      "items": [
+        ["P114 同一座城市再次訓練相同兵種時，生產力加成從 35% 降至 25%。選取前的訓練也計入。舊存檔從載入後開始記錄各城訓練的兵種。", "P114 gives +25% Production when a city trains a non-nuclear military unit of a type it has trained before. Training before the pick counts. Older saves start tracking each city’s training when loaded."],
+        ["P02 僅有首都時，糧食和生產力各 +25%。快速速度下連續維持一城 10 回合後再增加 1 人口，限一次。初始人口與擴地獎勵不變。", "P02 gives your capital +25% Food and +25% Production while it’s your only city. After 10 consecutive turns with one city on Quick, gain 1 more citizen once. The initial citizen and border expansions stay the same."],
+        ["P107 僅計算市中心相鄰六格內的己方陸上軍事單位，斥候及其特色替代單位不計。每支 +1 生產力，最多 +5。", "P107 counts only your land military units on the six tiles adjacent to the City Center. Scouts and their unique replacements are excluded. Each qualifying unit adds +1 Production, up to +5."],
+        ["G20 贈送金幣給城邦時的影響力加成從 35% 降至 25%。", "G20 reduces the extra Influence from Gold gifts to city-states from 35% to 25%."],
+        ["G94 道路與鐵路維護費改為減半。工人仍可在研發輪子前鋪路。", "G94 halves Road and Railroad maintenance. Workers can still build Roads before The Wheel."],
+        ["P137 花費文化值開啟政策樹時，人口最少的城市也會增加 1 人口，並獲得下一座一般建築的生產力加成。", "P137 now rewards spending Culture to open a policy tree. Your smallest city gains 1 Population and the Production bonus toward its next ordinary building."],
+        ["S32 鄰湖城市保留 +1 幸福度，移除 +2 糧食。研發行政事務後，每個湖泊地塊仍有 +1 糧食。", "S32 removes the +2 Food from lakeside cities. They keep +1 Happiness, and lake tiles still gain +1 Food at Civil Service."]
+      ]
+    },
+    "units49": {
+      "heading": ["復活與晉升", "Revivals and promotions"],
+      "items": [
+        ["P14 陸軍陣亡後立即在最近的己方城市復活。若市中心已滿，改在最近可用地塊出現。保留經驗與晉升，恢復全部移動力與攻擊次數。仍為 6 次，每次以 75 點生命值復活。", "P14 now revives fallen land troops as soon as combat ends at the nearest city or the closest available tile. They keep XP and promotions and regain full Movement and all attacks. You still get six revivals at 75 HP."],
+        ["G131 的斥候保留 +2 視野。海克斯賦予的晉升在一般升級與遠古遺跡升級後都會保留。", "Units keep augment promotions through regular upgrades and Ancient Ruins upgrades, including the +2 Sight on G131’s Scout."]
+      ]
+    },
+    "draft49": {
+      "heading": ["抽牌與選牌", "Drafts and selection"],
+      "items": [
+        ["S30 從第 4 輪起才會出現。", "S30 is available starting in round 4."],
+        ["符合條件的凍土、叢林等地形海克斯（包括 G32）抽取權重加倍。城市或初始開拓者附近已探索的種植園奢侈資源提高 S49 和 G162 的權重，獵場奢侈資源提高 G135 的權重。多格符合只加權一次。", "Matching terrain augments, including G32 for Tundra and G54 for Jungle, get double draw weight. Revealed Plantation luxuries near a city or starting Settler double the weight of S49 and G162. Camp luxuries do the same for G135. Multiple tiles count once."],
+        ["未選牌就結束回合時，自動重開的選牌畫面也會鎖定選取與重抽 2 秒，避免誤觸。", "When End Turn reopens an unfinished hand, picking and rerolling are disabled for two seconds to prevent accidental clicks."]
+      ]
+    },
     "terrain48": {
       "heading": ["海克斯平衡", "Augment balance"],
       "items": [
