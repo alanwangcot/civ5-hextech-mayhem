@@ -40,6 +40,11 @@ def apply(edit):
       "if(!enterPlot.isWater() && !canMoveAllTerrain())",
       "if(!enterPlot.isWater() && !canMoveAllTerrain() && !ChmEngineering::IsCanal(enterPlot) && "
       "!ChmEngineering::CanSail(*this, enterPlot))")
+    # BNW normally approaches cities only from water. Without this check
+    # its city exception also permits a land ship to enter a dry inland city.
+    a = "!enterPlot.isFriendlyCity(*this, true) && !enterPlot.isEnemyCity(*this)"
+    w("CvUnit.cpp", "bool CvUnit::canEnterTerrain(", a,
+      "(" + a + ") || (ChmEngineering::LandShip(*this) && !enterPlot.isCoastalLand(0))")
     w("CvUnit.cpp", "bool CvUnit::PlotValid(",
       "if(pPlot->isWater() || canMoveAllTerrain())",
       "if(pPlot->isWater() || canMoveAllTerrain() || ChmEngineering::IsCanal(*pPlot) || "

@@ -668,7 +668,16 @@ static void checkLandShips(CvPlayer& p) {
     assert(!ship.canEnterTerrain(from) && !ship.PlotValid(&from));
     assert(!from.isValidDomainForLocation(ship) && !ship.IsCanDefend(&from));
     assert(!SailingCost(ship,from));
-    from.city=tiles[5].water=true; tiles[5].terrain=GC.getDEEP_WATER_TERRAIN();
+    from.city=true;
+    assert(!ship.canEnterTerrain(from) && !ship.PlotValid(&from));
+    from.rivers={2};
+    assert(ship.canEnterTerrain(from) && ship.PlotValid(&from));
+    from.owner=1; // an inland enemy city is not a naval target
+    assert(!ship.canEnterTerrain(from));
+    from.rivers.clear();
+    tiles[5].water=true; tiles[5].terrain=GC.getDEEP_WATER_TERRAIN();
+    assert(ship.canEnterTerrain(from)); // ordinary coastal attack
+    from.owner=0;
     assert(ship.canEnterTerrain(from) && ship.PlotValid(&from) && !CanSail(ship,from));
     from.city=tiles[5].water=false;
     from.improvement=key("IMPROVEMENT_CHM_CANAL");
