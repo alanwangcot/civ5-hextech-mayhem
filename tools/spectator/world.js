@@ -29,9 +29,11 @@
     const feed=replay?.feed||(mode==="server"?data:null);
     const stats=new Map(),production=new Map();
     const events=[];
+    let reportTurn;
     if(feed){
       for(const row of feed.frames){
         if(row.turn>state.turn)break;
+        reportTurn=row.turn;
         for(const p of row.players){
           const spent=production.get(p.id)||{militaryProduction:0,otherProduction:0};
           spent.militaryProduction+=p.militaryProduction||0;
@@ -66,9 +68,12 @@
         if(city.kind===report.kind&&city.item===report.item)city.production=report.production;
       }
       const saved=c.savedProgress;
-      if(saved?.foodNeeded){
+      if(!c.kind&&c.turnProduction&&(!report||reportTurn===state.turn-1)){
+        Object.assign(city,{reported:false,estimated:true,productionTurns:null},c.turnProduction);
+      }else if(saved?.foodNeeded){
         Object.assign(city,saved);
-      }else if(saved&&city.reported&&saved.kind===city.kind&&saved.item===city.item&&saved.progress===city.progress){
+      }else if(saved&&city.reported&&reportTurn===state.turn-1&&saved.kind===city.kind&&
+               saved.item===city.item&&saved.progress===city.progress){
         city.productionBonus=saved.productionBonus;
       }
       city.productionTurns=productionETA(city);

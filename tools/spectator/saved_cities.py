@@ -1,9 +1,12 @@
 """Augment the older build 50 map log from matching multiplayer autosaves."""
+from collections import Counter
 from contextlib import closing
 import re
 import sqlite3
 from struct import Struct, error, pack, unpack_from
 import zlib
+
+from feed import Feed
 
 
 # The BNW stream stores compressed bytes in length-prefixed 64 KiB chunks.
@@ -83,8 +86,9 @@ def _rules(path, database):
         orders = {}
         for kind, table in ((0, "Units"), (1, "Buildings"), (4, "Processes")):
             cost = "0" if kind == 4 else "Cost"
-            for name, item, base in db.execute(f"SELECT Type, ID, {cost} FROM {table}"):
-                orders[kind, _type_key(name)] = (item, base)
+            mod = "NumCityCostMod" if kind == 1 else "0"
+            for name, item, base, extra in db.execute(f"SELECT Type, ID, {cost}, {mod} FROM {table}"):
+                orders[kind, _type_key(name)] = (item, base, extra)
     return orders, speed_pct, era_pct, ai
 
 
@@ -109,37 +113,124 @@ def _threshold(base, column, era, rules):
     return max(1, base)
 
 
-def _order(data, pos, second, orders):
-    # The order list follows the final free promotion in build 50.
-    end = second-2235
-    last = data.rfind(pack("<I", _type_key("PROMOTION_CHM_DIPLOMATIC_IMMUNITY")), pos+958, end)
-    if last < 0:
-        return
-    count, = unpack_from("<I", data, last+8)
-    if not count or last+12+14*count != end:
-        return
-    kind, code = unpack_from("<iI", data, last+12)
-    if (kind, code) not in orders:
-        return
-    item, base = orders[kind, code]
-    if kind == 4:
-        return dict(kind="process", item=item, cost=0), 0
-    # The first array for each type is accumulated production in hundredths.
-    idx = data.find(pack("<I", code), pos+958, last)
-    if idx < 0:
-        return
-    progress, = unpack_from("<i", data, idx+4)
-    overflow, feature = unpack_from("<ii", data, pos+148)
-    return dict(kind=("unit", "building")[kind], item=item, progress=progress/100,
-                productionBonus=overflow/100+feature), base
+class TurnOrders(Feed):
+    """Only the received production commands for the current multiplayer turn."""
+    _start = re.compile(rb"^\[[\d.]+\] Net RECV \(\d+\) :NetInitialAIProcessed, \d+, Game Turn (\d+),")
+    _push = re.compile(rb"^\[[\d.]+\] Net RECV \((\d+)\) :NetPushOrder : City ID (\d+) \((.*)\) "
+                       rb"pushing order (\d+) \(ORDER_\w+\), data is (\d+) \((\w+)\)")
+    _edit = re.compile(rb"^\[[\d.]+\] Net RECV \((\d+)\) :Net(?:Swap|Pop)Order .*city ID is (\d+)")
+
+    def _reset(self):
+        super()._reset()
+        self.turn = None
+        self.orders = {}
+
+    def _line(self, line):
+        if b"NetInitialAIProcessed" in line:
+            start = self._start.match(line)
+            if start and int(start[1]) != self.turn:
+                self.turn = int(start[1])
+                self.orders.clear()
+        elif b"Order" in line:
+            push = self._push.match(line)
+            if push:
+                owner, city, name, kind, item, code = push.groups()
+                self.orders[int(owner), int(city), name.decode("utf8")] = (
+                    int(kind), _type_key(code.decode("ascii")), int(item))
+            else:
+                # The log omits the queue index. Don't keep claiming the last push is current.
+                edit = self._edit.match(line)
+                if edit:
+                    pair = int(edit[1]), int(edit[2])
+                    self.orders = {k: v for k, v in self.orders.items() if k[:2] != pair}
 
 
-def _progress(data, pos, second, after_name, era, rules):
-    order = _order(data, pos, second, rules[0])
+def _pending_players(data):
+    # CvPlayer::Write in build 50, from m_bAlive through m_bEverAlive.
+    # AI and city-states have already started their turn when the save is made.
+    for m in re.finditer(rb"\x01\x01\x00\x00\x01\x01[\x00\x01]{3}\x01", data):
+        owner, _, yields = unpack_from("<3i", data, m.start()+23)
+        if yields == 6 and 0 <= owner < 64:
+            yield owner
+
+
+class CityQueue:
+    def __init__(self, data, pos, second, rules):
+        self.orders, self.speed, self.start, _ = rules
+        overflow, feature = unpack_from("<ii", data, pos+148)
+        self.bonus = overflow+100*feature
+        self.head = self.next = None
+        # The order list follows the final free promotion in build 50.
+        end = second-2235
+        last = data.rfind(pack("<I", _type_key("PROMOTION_CHM_DIPLOMATIC_IMMUNITY")), pos+958, end)
+        if last < 0:
+            return
+        count, = unpack_from("<I", data, last+8)
+        if not count or last+12+14*count != end:
+            return
+        self.stock = data[pos+958:last]
+        self.head = unpack_from("<iI", data, last+12)
+        if count > 1:
+            self.next = unpack_from("<iI", data, last+26)
+        elif data[last+24]:  # bSave repeats a completed order.
+            self.next = self.head
+
+    def read(self, key):
+        if key not in self.orders:
+            return
+        item = self.orders[key][0]
+        kind, code = key
+        if kind == 4:
+            return dict(kind="process", item=item, cost=0, progress=0)
+        # The first array for each type is accumulated production in hundredths.
+        idx = self.stock.find(pack("<I", code))
+        if idx < 0:
+            return
+        progress, = unpack_from("<i", self.stock, idx+4)
+        return dict(kind=("unit", "building")[kind], item=item, progress=progress/100)
+
+    def project(self, report, command, city_count, known_costs):
+        # The multiplayer autosave and previous report both precede the
+        # human player's doProduction(). Apply one tick only if they agree.
+        current = self.read(self.head)
+        if not current or any(report[k] != current[k] for k in ("kind", "item", "progress")):
+            return
+        rate = round(report["production"]*100)
+        cost = report["cost"]*100
+        total = round(current["progress"]*100)+rate+self.bonus
+        finished = cost > 0 and total >= cost
+        target = self.next if finished else self.head
+        if command:
+            if command[:2] not in self.orders or self.orders[command[:2]][0] != command[2]:
+                return
+            target = command[:2]
+        if not finished and target == self.head:
+            if not cost or rate <= 0:
+                return
+            return dict(current, progress=total/100, cost=report["cost"], production=rate/100)
+        if not target:
+            return dict(kind="pending", item=-1, cost=0, progress=0)
+        selected = self.read(target)
+        if not selected or selected["kind"] == "process":
+            return selected
+        if target == self.head:
+            selected["progress"] = 0
+        # A switch can resume an earlier project with stored production.
+        # Only excess hammers from a completed order carry into the next one.
+        bonus = min(total-cost, max(cost, rate)) if finished else 0
+        item, base, per_city = self.orders[target]
+        col = target[0]+1
+        needed = report["cost"] if target == self.head else known_costs.get((selected["kind"], item))
+        if not needed:
+            needed = (base+city_count*per_city)*self.speed[col]//100*self.start[col]//100
+        return dict(selected, productionBonus=bonus/100, production=rate/100, cost=needed)
+
+
+def _progress(data, pos, after_name, era, rules, queue):
+    order = queue.read(queue.head)
     if era is None:
-        # Major civilizations have a full report. Only supplement its first turn.
-        if order and order[0].get("productionBonus"):
-            return order[0]
+        if order and queue.bonus:
+            return dict(order, productionBonus=queue.bonus/100)
         return
 
     population, = unpack_from("<i", data, pos+32)
@@ -161,10 +252,11 @@ def _progress(data, pos, second, after_name, era, rules):
     turns = max(1, (needed*100-stored+surplus-1)//surplus) if surplus > 0 and not locked else -1
     result = dict(foodNeeded=needed, foodStored=stored/100, growthTurns=turns)
     if order:
-        item, base = order
-        result.update(item)
+        result.update(order)
+        _, base, _ = rules[0][queue.head]
         if base > 0:
-            result["cost"] = _threshold(base, 1 if item["kind"] == "unit" else 2, era, rules)
+            result["productionBonus"] = queue.bonus/100
+            result["cost"] = _threshold(base, 1 if order["kind"] == "unit" else 2, era, rules)
             result["production"] = rate(2)/100
     return result
 
@@ -174,24 +266,28 @@ def _key(c):
 
 
 def _read(path, cities, players=None, database=None):
-    faith, progress = {}, {}
+    faith, progress, queues = {}, {}, {}
     try:
         data = _payload(path)
         rules = _rules(path, database) if database else None
         if rules:
             eras = _minor_eras(data, players)
+            pending = set(_pending_players(data))
         for key in map(_key, cities):
             city = _city(data, key)
             if not city:
                 continue
             faith[key], pos, second, after_name = city
             if rules:
-                info = _progress(data, pos, second, after_name, eras.get(key[0]), rules)
+                queue = CityQueue(data, pos, second, rules)
+                if key[0] in pending:
+                    queues[key] = queue
+                info = _progress(data, pos, after_name, eras.get(key[0]), rules, queue)
                 if info:
                     progress[key] = info
     except (OSError, ValueError, error, zlib.error, sqlite3.Error):
-        return {}, {}
-    return faith, progress
+        return {}, {}, {}
+    return faith, progress, queues
 
 
 def _religion(rows, previous, turn, pantheon, founders):
@@ -223,6 +319,7 @@ class SavedCities:
         self.directory = directory
         self.database = database
         self.feed = feed
+        self.net = TurnOrders(feed.path.with_name("net_message_debug.log"))
         self.source = None
         self.records = {}
 
@@ -232,7 +329,9 @@ class SavedCities:
 
     def supplement(self, session, state):
         turn, cities = state["turn"], state.get("cities")
-        if not cities or "majority" in cities[0] or "nameKey" not in cities[0]:
+        if not cities or "nameKey" not in cities[0]:
+            return
+        if "majority" in cities[0] and "religionTurn" not in cities[0]:
             return
         try:
             latest = self._file(turn)
@@ -240,7 +339,7 @@ class SavedCities:
                 return
             source = session, latest, latest.stat().st_mtime_ns
             if self.source != source:
-                current, progress = _read(latest, cities, state["players"], self.database)
+                current, progress, self.queues = _read(latest, cities, state["players"], self.database)
                 older = self._file(turn-1)
                 previous = _read(older, cities)[0] if current and older else {}
                 self.source = source
@@ -251,6 +350,11 @@ class SavedCities:
                 frame = next((f for f in reversed(frames) if f["turn"] <= turn), {})
                 civs = {p["id"]: p["civ"] for p in state["players"] if not p["minor"]}
                 stats = [p for p in frame.get("players", []) if civs.get(p["id"]) == p["civ"]]
+                self.reports = {}
+                if frame.get("turn") == turn-1 and not frame.get("initial"):
+                    self.reports = {(p["id"], c["id"]): c for p in stats for c in p.get("cities", [])}
+                self.known_costs = {p["id"]: {(c["kind"], c["item"]): c["cost"] for c in p.get("cities", [])}
+                                    for p in stats}
                 founders = {p["religion"]: p for p in stats if p.get("religion", -1) > 0}
                 pantheons = {p["id"]: p.get("pantheon", -1) for p in stats}
                 for key, rows in current.items():
@@ -260,7 +364,30 @@ class SavedCities:
                         self.records[key]["savedProgress"] = progress[key]
         except OSError:
             return
-        if self.records and not any("religionTurn" in c for c in cities):
-            updated = [dict(c, **self.records.get(_key(c), {})) for c in cities]
-            if updated != cities:
-                return updated
+        if not self.records:
+            return
+        self.net.poll()
+        counts = Counter(c["owner"] for c in cities)
+        updated = []
+        for c in cities:
+            key = _key(c)
+            city = dict(c, **self.records.get(key, {}))
+            city.pop("turnProduction", None)
+            owner, ident = key[:2]
+            report = self.reports.get((owner, ident))
+            command = self.net.orders.get((owner, ident, key[4])) if self.net.turn == turn else None
+            estimate = None
+            if report and key in self.queues:
+                estimate = self.queues[key].project(report, command, counts[owner], self.known_costs[owner])
+            if not estimate and command:
+                # Show the order alone when the save lacks its production data,
+                # for example when the city was founded after the autosave.
+                kind, _, item = command
+                if 0 <= kind <= 4:
+                    name = ("unit", "building", "project", "specialist", "process")[kind]
+                    estimate = dict(kind=name, item=item, cost=0, progress=0)
+            if estimate:
+                city["turnProduction"] = estimate
+            updated.append(city)
+        if updated != cities:
+            return updated

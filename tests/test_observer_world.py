@@ -130,14 +130,22 @@ class TestWorldFeed(unittest.TestCase):
             CREATE TABLE HandicapInfos AS SELECT 'HANDICAP_DEITY' Type, 55 AIGrowthPercent,
                 50 AITrainPercent, 50 AIConstructPercent, -5 AIPerEraModifier;
             CREATE TABLE Units AS SELECT 'UNIT_WORKBOAT' Type, 2 ID, 50 Cost;
-            CREATE TABLE Buildings AS SELECT 'BUILDING_LIBRARY' Type, 8 ID, 75 Cost;
+            CREATE TABLE Buildings AS SELECT 'BUILDING_LIBRARY' Type, 8 ID, 75 Cost, 0 NumCityCostMod;
             CREATE TABLE Processes (Type, ID);
         """)
         con.close()
-        self.feed = WorldFeed(self.file, SavedCities(folder, Feed(folder / "stats"), db))
-        players = [dict(id=22, team=22, minor=True)]
+        stats = folder / "stats"
+        net = folder / "net_message_debug.log"
+        self.feed = WorldFeed(self.file, SavedCities(folder, Feed(stats), db))
+        players = [dict(id=22, team=22, minor=True), dict(id=0, team=0, minor=False, civ=2)]
         city = dict(owner=22, id=8192, x=1, y=0, nameKey="HANOI")
-        self.add(**dict(self.initial, players=players, cities=[city]))
+        major = dict(city, owner=0, x=0, nameKey="MAJOR")
+        self.add(**dict(self.initial, players=players, cities=[city, major]))
+
+        def report(turn, kind, item, progress, cost, production):
+            row = dict(id=8192, kind=kind, item=item, progress=progress, cost=cost, production=production)
+            with stats.open("a") as stream:
+                stream.write(json.dumps(dict(turn=turn, players=[dict(id=0, civ=2, cities=[row])]))+"\n")
 
         def save(turn, locked):
             raw = bytearray(pack("<ii", 4, 17)+b"0.1.0-build50-dev"+Random(3).randbytes(70000))
@@ -167,6 +175,15 @@ class TestWorldFeed(unittest.TestCase):
             orders = [(0, boat), (1, library)]
             for i, order in enumerate(reversed(orders) if locked else orders):
                 pack_into("<iI", raw, queue+14*i, *order)
+            # Same local city ID and queue. Only the human is awaiting production.
+            human = len(raw)
+            raw.extend(raw[pos:])
+            pack_into("<i", raw, human+8, 0)
+            pack_into("<i", raw, human+278, 0)
+            for off in (958, 16536):
+                pack_into("<i5s", raw, human+off, 5, b"MAJOR")
+            pack_into("<10B", raw, team+160, 1, 1, 0, 0, 1, 1, 0, 0, 0, 1)
+            pack_into("<3i", raw, team+183, 0, 3, 6)
             packed = zlib.compress(raw)
             with (folder / f"AutoSave_{turn:04}.Civ5Save").open("wb") as out:
                 out.write(b"HANDICAP_DEITY ERA_ANCIENT ERA_CLASSICAL GAMESPEED_QUICK")
@@ -174,14 +191,47 @@ class TestWorldFeed(unittest.TestCase):
                     chunk = packed[i:i+65536]
                     out.write(pack("<i", len(chunk))+chunk)
 
+        report(6, "unit", 2, 8, 33, 6)
         save(7, False)
-        first = self.feed.view()["cities"][0]["savedProgress"]
+        start = self.feed.view()
+        first = start["cities"][0]["savedProgress"]
+        self.assertNotIn("turnProduction", start["cities"][0])
+        self.assertEqual(start["cities"][1]["turnProduction"]["progress"], 17.5)
+        change = ("[12.25] Net RECV (0) :NetPushOrder : City ID 8192 (MAJOR) pushing order 1 "
+                  "(ORDER_CONSTRUCT), data is 8 (BUILDING_LIBRARY)\n")
+        net.write_text("[11.0] Net RECV (0) :NetInitialAIProcessed, 0, Game Turn 6, 0/1\n"+change+
+                       "[12.0] Net RECV (0) :NetInitialAIProcessed, 0, Game Turn 7, 0/1\n"+
+                       change.replace("RECV", "SEND")+change.replace("(MAJOR)", "(OTHER)")+change[:50])
+        self.assertIsNone(self.feed.view(start["session"], start["seq"]))
+        with net.open("a") as stream:
+            stream.write(change[50:])
+        delta = self.feed.view(start["session"], start["seq"])
+        switched = delta["changes"][-1]["cities"][1]["turnProduction"]
+        self.assertEqual((switched["item"], switched["progress"], switched["cost"]), (8, 11, 50))
+        self.assertEqual(self.feed.view()["cities"][1]["turnProduction"], switched)
         self.assertEqual(first, dict(foodNeeded=34, foodStored=20, growthTurns=5, kind="unit",
                                      item=2, progress=8, productionBonus=3.5, cost=23, production=6))
         self.add(turn=8, ms=500)
         self.assertNotIn("savedProgress", self.feed.view()["cities"][0])
+        self.assertNotIn("turnProduction", self.feed.view()["cities"][1])
+        report(7, "building", 8, 11, 50, 38)
         save(8, True)
-        changed = self.feed.view()["cities"][0]["savedProgress"]
+        current = self.feed.view()
+        changed = current["cities"][0]["savedProgress"]
+        # The building completed, then the next item resumed with a single overflow.
+        next_order = current["cities"][1]["turnProduction"]
+        self.assertEqual((next_order["item"], next_order["progress"], next_order["productionBonus"]), (2, 8, 2.5))
+        self.assertEqual(self.feed.view(turn=7)["cities"][1]["turnProduction"], switched)
+        # Finish a workboat and immediately order another one of the same type.
+        self.add(turn=9, ms=700)
+        report(8, "unit", 2, 8, 33, 24)
+        save(9, False)
+        with net.open("a") as stream:
+            stream.write("[13.0] Net RECV (0) :NetInitialAIProcessed, 0, Game Turn 9, 0/1\n"
+                         "[13.5] Net RECV (0) :NetPushOrder : City ID 8192 (MAJOR) pushing order 0 "
+                         "(ORDER_TRAIN), data is 2 (UNIT_WORKBOAT)\n")
+        repeat = self.feed.view()["cities"][1]["turnProduction"]
+        self.assertEqual((repeat["item"], repeat["progress"], repeat["productionBonus"]), (2, 0, 2.5))
         self.assertEqual((changed["item"], changed["progress"], changed["cost"], changed["growthTurns"]),
                          (8, 11, 35, -1))
         self.assertEqual(self.feed.view(turn=7)["cities"][0]["savedProgress"], first)

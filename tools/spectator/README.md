@@ -107,7 +107,9 @@ Keep EUI in its own folder. Install `HextechMayhem` alongside the observer for C
 
 人口和城名之间显示多数宗教或万神殿的白色符号。悬停符号可查看圣城信息、多数宗教的信条，以及各宗教的信众人数和每回合压力。没有多数宗教时，悬停城市仍可查看信众分布。悬停地块可查看地块产出和自然奇观名称。
 
-使用 build50 开发版的本机默认日志时，网页会只读匹配同回合的多人自动存档，按城市所属玩家、编号、坐标和名称核对。主要文明的增长和生产取自回合快照，项目和进度相符时补计存档中的溢出与砍树产能。城邦的增长和生产按自动存档估算，特殊加成可能造成误差。回合中途换项目或改分工要等下一份快照才会反映。缺少对应自动存档时，城邦进度留空。
+使用 build50 开发版的本机默认日志时，网页会只读匹配同回合的多人自动存档，按城市所属玩家、编号、坐标和名称核对。主要文明的增长取自回合快照。多人自动存档写入时，人类玩家通常还没结算生产。网页核对玩家状态和上一回合的生产项目、进度后，补算这一次结算。已结算的城邦不会重复计算。缺少对应自动存档时，城邦进度留空。
+
+旧版观战地图还会从本机 `Logs/net_message_debug.log` 读取本回合收到的生产指令，按玩家、城市编号和名称更新项目。联机日志没有记录完整的队列位置，追加或重排项目时可能暂时显示错误。未开消息日志时只能根据回合快照和自动存档推算。回合中改分工、特殊加成也可能影响估算。新版直接读取城市的实时生产队列。
 
 宗教提示标注存档回合。如果还保留上一回合的存档，提示会显示两次存档间的压力变化，其中可能包含传教等操作的影响。新版地图直接显示游戏提供的每回合压力。
 
@@ -131,7 +133,7 @@ Open **Broadcast** in the local viewer to watch an independent map drawn from yo
 
 Drag to pan, scroll to zoom or click the minimap. A resumes the director. C opens city selection. Y and U toggle yields and resources. F toggles full screen, Backspace hides or restores the overlay and Esc returns to the dashboard. Use [ and ] to step through recorded turns. Choose **Go live** to resume following.
 
-The green bar beside the population shows stored food. The gold bar beside the production icon shows progress on the current order. The small numbers give turns until growth and completion. New logs use the game's own countdowns. On build 50 the local viewer can supplement turn reports from matching multiplayer autosaves, including overflow, chops and city-state orders. City-state estimates can miss special modifiers, and changes during a turn wait for the next snapshot.
+The green bar beside the population shows stored food. The gold bar beside the production icon shows progress on the current order. The small numbers give turns until growth and completion. New logs use the game's own countdowns. On build 50 the local viewer can supplement turn reports from matching multiplayer autosaves, including overflow, chops and city-state orders. For human cities still awaiting production at save time, it estimates one production step and follows received orders from the local `Logs/net_message_debug.log` if available. Queue edits, special modifiers and worker reassignments can affect these estimates.
 
 Start or load a match using the developer build. It writes UTF-8 JSON lines to `Documents\My Games\Sid Meier's Civilization 5\Logs\CHMSpectator.jsonl` without requiring Civ V's optional logging switch.
 

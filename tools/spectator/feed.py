@@ -52,6 +52,9 @@ class Feed:
                     self._events = [event for event in self._events if event["turn"] < turn]
         self._frames[turn] = row
 
+    def _line(self, line):
+        self._row(json.loads(line.decode("utf-8-sig")))
+
     def _read(self, stream):
         stat = os.fstat(stream.fileno())
         identity = stat.st_dev, stat.st_ino
@@ -73,7 +76,7 @@ class Feed:
                 if not line.strip():
                     continue
                 try:
-                    self._row(json.loads(line.decode("utf-8-sig")))
+                    self._line(line)
                 except (ValueError, TypeError):
                     self._skipped += 1
             self._offset += len(complete)

@@ -363,6 +363,18 @@ def exercise(page, folder, args):
         assert page.evaluate("painted['6'] < painted['5'] && painted['5'] < painted.LegacyTown && painted.LegacyTown < painted['2']")
         page.mouse.move(720,450)
         assert "按自动存档估算" in tip.inner_text() and "50%" in tip.inner_text()
+
+        # Change the human city's order twice without ever appending a new turn report.
+        player = second["players"][0]
+        town = dict(owner=player["id"], id=player["cities"][0]["id"], name="HumanTown",
+                    x=5, y=5, population=6, hp=200, maxHp=200, religionTurn=94, majority=-1, religions=[])
+        for i, (item, progress, turns) in enumerate(((2, 24, 3), (1, 11, 4))):
+            town["turnProduction"] = dict(kind="unit", item=item, cost=50, progress=progress, production=10)
+            page.evaluate("window.painted={}")
+            with path.open("ab") as f:
+                f.write(line(dict(turn=94, ms=1300+i*100, cities=[town])).encode("utf8"))
+            wait_for(f"painted.HumanTown < painted['{turns}']")
+            assert "按本回合结算" in tip.inner_text() and f"{progress}/50" in tip.inner_text()
         page.keyboard.press("y")
         assert page.locator('[data-cx="yields"]').get_attribute("aria-pressed") == "false"
         page.keyboard.press("Escape")
