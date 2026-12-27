@@ -1,5 +1,6 @@
 """Replay the map data contract without launching the game."""
 import json
+import sqlite3
 from random import Random
 from struct import pack, pack_into
 import sys
@@ -10,7 +11,7 @@ from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools/spectator"))
 from feed import Feed
-from saved_religion import SavedReligion
+from saved_cities import SavedCities
 from world import WorldFeed
 
 
@@ -73,7 +74,7 @@ class TestWorldFeed(unittest.TestCase):
         players = [dict(id=0, civ=1, minor=False, pantheon=66, religion=3, beliefs=[66, 43]),
                    dict(id=1, civ=2, minor=False, religion=12, beliefs=[5, 6])]
         stats.write_text(json.dumps(dict(turn=7, players=players))+"\n", encoding="utf8")
-        self.feed = WorldFeed(self.file, SavedReligion(folder, Feed(stats)))
+        self.feed = WorldFeed(self.file, SavedCities(folder, Feed(stats)))
         city = dict(owner=0, id=8192, x=1, y=0, nameKey="CAPITAL")
         self.add(**dict(self.initial, players=players, cities=[city]))
 
@@ -118,6 +119,72 @@ class TestWorldFeed(unittest.TestCase):
         self.add(turn=10, ms=1500, cities=[dict(city, majority=-1, religions=[])])
         save(10, 3000)
         self.assertEqual(self.feed.view()["cities"][0]["majority"], -1)
+
+    def test_build50_city_progress(self):
+        folder = self.file.parent
+        db = folder / "cities.db"
+        con = sqlite3.connect(db)
+        con.executescript("""
+            CREATE TABLE GameSpeeds AS SELECT 'GAMESPEED_QUICK' Type, 67 GrowthPercent, 67 TrainPercent, 67 ConstructPercent;
+            CREATE TABLE Eras AS SELECT 'ERA_ANCIENT' Type, 100 GrowthPercent, 100 TrainPercent, 100 ConstructPercent;
+            CREATE TABLE HandicapInfos AS SELECT 'HANDICAP_DEITY' Type, 55 AIGrowthPercent,
+                50 AITrainPercent, 50 AIConstructPercent, -5 AIPerEraModifier;
+            CREATE TABLE Units AS SELECT 'UNIT_WORKBOAT' Type, 2 ID, 50 Cost;
+            CREATE TABLE Buildings AS SELECT 'BUILDING_LIBRARY' Type, 8 ID, 75 Cost;
+            CREATE TABLE Processes (Type, ID);
+        """)
+        con.close()
+        self.feed = WorldFeed(self.file, SavedCities(folder, Feed(folder / "stats"), db))
+        players = [dict(id=22, team=22, minor=True)]
+        city = dict(owner=22, id=8192, x=1, y=0, nameKey="HANOI")
+        self.add(**dict(self.initial, players=players, cities=[city]))
+
+        def save(turn, locked):
+            raw = bytearray(pack("<ii", 4, 17)+b"0.1.0-build50-dev"+Random(3).randbytes(70000))
+            team = len(raw)
+            pos = team+256
+            raw.extend(bytes(25000))
+            pack_into("<5i", raw, team, 1, 1, 1, 1, 1)
+            pack_into("<4i", raw, team+128, 22, 1, -1, -1)
+            pack_into("<4i", raw, pos, 6, 8192, 1, 0)
+            for off, value in ((32, 6), (136, 2000), (148, 150), (152, 2), (278, 22)):
+                pack_into("<i", raw, pos+off, value)
+            for i in range(10):
+                pack_into("<i", raw, pos+406+28*i, 6)
+            pack_into("<ii", raw, pos+410, 15, 6)
+            second = pos+16536
+            for off in (pos+958, second):
+                pack_into("<i5s", raw, off, 5, b"HANOI")
+            raw[second+9+3359] = locked
+            religion = second+9+6062
+            pack_into("<iBii", raw, religion, 3, 1, 0, 1)
+            pack_into("<iiBiii", raw, religion+13, 2, -1, 0, 6, 0, 0)
+            boat = zlib.crc32(b"UNIT_WORKBOAT") ^ 0xffffffff
+            library = zlib.crc32(b"BUILDING_LIBRARY") ^ 0xffffffff
+            pack_into("<IiIi", raw, pos+2000, boat, 800, library, 1100)
+            queue = second-2235-28
+            pack_into("<III", raw, queue-12, 0x317de0e5, 0, 2)
+            orders = [(0, boat), (1, library)]
+            for i, order in enumerate(reversed(orders) if locked else orders):
+                pack_into("<iI", raw, queue+14*i, *order)
+            packed = zlib.compress(raw)
+            with (folder / f"AutoSave_{turn:04}.Civ5Save").open("wb") as out:
+                out.write(b"HANDICAP_DEITY ERA_ANCIENT ERA_CLASSICAL GAMESPEED_QUICK")
+                for i in range(0, len(packed), 65536):
+                    chunk = packed[i:i+65536]
+                    out.write(pack("<i", len(chunk))+chunk)
+
+        save(7, False)
+        first = self.feed.view()["cities"][0]["savedProgress"]
+        self.assertEqual(first, dict(foodNeeded=34, foodStored=20, growthTurns=5, kind="unit",
+                                     item=2, progress=8, productionBonus=3.5, cost=23, production=6))
+        self.add(turn=8, ms=500)
+        self.assertNotIn("savedProgress", self.feed.view()["cities"][0])
+        save(8, True)
+        changed = self.feed.view()["cities"][0]["savedProgress"]
+        self.assertEqual((changed["item"], changed["progress"], changed["cost"], changed["growthTurns"]),
+                         (8, 11, 35, -1))
+        self.assertEqual(self.feed.view(turn=7)["cities"][0]["savedProgress"], first)
 
     def test_slow_consumer(self):
         self.add(**self.initial)

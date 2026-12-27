@@ -57,7 +57,7 @@ class WorldFeed(Feed):
             # even if the next autosave hasn't been written yet.
             cities = self._current.get("cities", [])
             if "cities" not in row and any("religionTurn" in c for c in cities):
-                row["cities"] = [{k: v for k, v in c.items() if k not in ("religionTurn", "majority", "religions")}
+                row["cities"] = [{k: v for k, v in c.items() if k not in ("religionTurn", "majority", "religions", "savedProgress")}
                                  for c in cities]
         if "units" in row:
             self._units = {_key(u): u for u in row["units"]}

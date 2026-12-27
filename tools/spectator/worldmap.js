@@ -750,6 +750,7 @@ window.CHMWorldMap = function(canvas, mini, api) {
         title.push((api.zh?"生产  ":"Production  ")+api.name(c.kind,c.item)+pct+
           (c.reported?(api.zh?"（回合快照）":" (turn report)"):""));
       }else if(c.kind==="idle")title.push(api.zh?"未选择生产项目":"No production selected");
+      if(c.savedProgress?.foodNeeded)title.push(api.zh?"增长和生产回合按自动存档估算":"Growth and production turns estimated from autosave");
       if(c.religionTurn!=null)title.push((api.zh?"宗教 · ":"Religion · ")+snapshotLabel(c.religionTurn));
       for(const f of (c.religions||[]).slice().sort((a,b)=>(b.id===c.majority)-(a.id===c.majority))){
         const name=f.name||api.name("religion",f.id);

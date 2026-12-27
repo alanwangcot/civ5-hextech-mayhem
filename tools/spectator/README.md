@@ -103,11 +103,13 @@ Keep EUI in its own folder. Install `HextechMayhem` alongside the observer for C
 
 玩家、电脑和城邦的城名横幅左侧，人口旁的绿色竖条从下往上显示存粮进度，小数字是预计增长一人口还需的回合数，最多显示 99。停滞、饥荒或锁定增长时保留进度条，隐藏数字。
 
-横幅右侧显示生产项目图标，旁边的金色竖条从下往上填充。竖条左边的小数字是预计剩余回合数。新版直接读取游戏的预计回合数，旧版根据同一项目的剩余产能和回合产出估算。持续转换产能的项目只显示图标。悬停可查看项目名和具体进度。旧版地图日志只能从回合快照补充主要文明的生产数据，缺少城邦生产记录。
+横幅右侧显示生产项目图标，旁边的金色竖条从下往上填充。竖条左边的小数字是预计剩余回合数。新版直接读取游戏的预计回合数，溢出和砍树产能只计入第一回合。持续转换产能的项目只显示图标。悬停可查看项目名和具体进度。
 
 人口和城名之间显示多数宗教或万神殿的白色符号。悬停符号可查看圣城信息、多数宗教的信条，以及各宗教的信众人数和每回合压力。没有多数宗教时，悬停城市仍可查看信众分布。悬停地块可查看地块产出和自然奇观名称。
 
-使用 build50 开发版的本机默认日志时，旧地图缺少城市宗教信息。网页会只读匹配同回合的多人自动存档，按城市所属玩家、编号、坐标和名称核对。宗教提示标注存档回合。如果还保留上一回合的存档，提示会显示两次存档间的压力变化，其中可能包含传教等操作的影响。新版地图直接显示游戏提供的每回合压力。
+使用 build50 开发版的本机默认日志时，网页会只读匹配同回合的多人自动存档，按城市所属玩家、编号、坐标和名称核对。主要文明的增长和生产取自回合快照，项目和进度相符时补计存档中的溢出与砍树产能。城邦的增长和生产按自动存档估算，特殊加成可能造成误差。回合中途换项目或改分工要等下一份快照才会反映。缺少对应自动存档时，城邦进度留空。
+
+宗教提示标注存档回合。如果还保留上一回合的存档，提示会显示两次存档间的压力变化，其中可能包含传教等操作的影响。新版地图直接显示游戏提供的每回合压力。
 
 游戏内和网页玩家卡显示同盟城邦、拾取的遗迹数和开启过的黄金时代次数。黄金时代期间显示剩余回合，平时显示当前进度和所需点数。遗迹从本次开局或读档起累计，仅安装界面时显示为「—」。
 
@@ -128,6 +130,8 @@ Only the recording machine needs the developer build. Use the same CHM gameplay 
 Open **Broadcast** in the local viewer to watch an independent map drawn from your Civ V installation. The CHM development build writes the complete starting map to CHMWorld.jsonl beside the statistics log, then records changes. The in-game camera and actions are unaffected. Reloading a save starts a fresh map timeline. The director uses the in-game camera rules and the original groups. Moving players between sides affects the browser display only.
 
 Drag to pan, scroll to zoom or click the minimap. A resumes the director. C opens city selection. Y and U toggle yields and resources. F toggles full screen, Backspace hides or restores the overlay and Esc returns to the dashboard. Use [ and ] to step through recorded turns. Choose **Go live** to resume following.
+
+The green bar beside the population shows stored food. The gold bar beside the production icon shows progress on the current order. The small numbers give turns until growth and completion. New logs use the game's own countdowns. On build 50 the local viewer can supplement turn reports from matching multiplayer autosaves, including overflow, chops and city-state orders. City-state estimates can miss special modifiers, and changes during a turn wait for the next snapshot.
 
 Start or load a match using the developer build. It writes UTF-8 JSON lines to `Documents\My Games\Sid Meier's Civilization 5\Logs\CHMSpectator.jsonl` without requiring Civ V's optional logging switch.
 

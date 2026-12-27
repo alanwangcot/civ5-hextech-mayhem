@@ -79,18 +79,20 @@ def render(game, db, cache, embed, replay=None):
     return doc.replace("/*STYLE*/", css).replace("/*DATA*/", data).replace("/*APP*/", js).encode("utf8")
 
 
-def world_feed(log, feed):
+def world_feed(log, feed, db=None):
     from world import WorldFeed
-    from saved_religion import SavedReligion
+    from saved_cities import SavedCities
     home = civ_home()
-    saved = SavedReligion(home / "Saves/multi/auto", feed) if log == home / "Logs/CHMSpectator.jsonl" else None
+    saved = None
+    if log == home / "Logs/CHMSpectator.jsonl":
+        saved = SavedCities(home / "Saves/multi/auto", feed, db or home / "cache/Civ5DebugDatabase.db")
     return WorldFeed(log.with_name("CHMWorld.jsonl"), saved)
 
 
 def serve(game, db, cache, log, port, launch, broadcast=False):
     from feed import Feed
     feed = Feed(log)
-    world = world_feed(log, feed)
+    world = world_feed(log, feed, db)
     icons = Icons(game, db, cache)
     page = render(game, db, cache, False)
 
@@ -195,7 +197,7 @@ def main():
         if args.export_map:
             from feed import Feed
             feed = Feed(args.log)
-            world = world_feed(args.log, feed).view()
+            world = world_feed(args.log, feed, args.db.resolve()).view()
             if world.get("waiting"):
                 parser.error("No map recorded yet. Start or load a match with the development build.")
             world.update(live=False, turns=[world["turn"]])

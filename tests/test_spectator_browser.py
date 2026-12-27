@@ -349,6 +349,20 @@ def exercise(page, folder, args):
         assert "80%" in tip.inner_text() and "万神殿" in tip.inner_text()
         page.mouse.move(803,458)
         assert "富士" in tip.inner_text()
+
+        # A build 50 city-state's progress comes from the matching start-of-turn save.
+        legacy = dict(owner=22, id=1, name="LegacyTown", x=5, y=5, population=6, hp=200, maxHp=200,
+                      religionTurn=94, majority=-1, religions=[],
+                      savedProgress=dict(foodStored=20, foodNeeded=34, growthTurns=5, kind="unit",
+                                         item=2, cost=23, progress=8, production=6, productionBonus=3.5))
+        page.evaluate("window.painted={}")
+        with path.open("ab") as f:
+            f.write(line(dict(turn=94, ms=1200, cities=[legacy])).encode("utf8"))
+        wait_for("portraits.has('/art/unit/2')")
+        wait_for("!!painted.LegacyTown")
+        assert page.evaluate("painted['6'] < painted['5'] && painted['5'] < painted.LegacyTown && painted.LegacyTown < painted['2']")
+        page.mouse.move(720,450)
+        assert "按自动存档估算" in tip.inner_text() and "50%" in tip.inner_text()
         page.keyboard.press("y")
         assert page.locator('[data-cx="yields"]').get_attribute("aria-pressed") == "false"
         page.keyboard.press("Escape")

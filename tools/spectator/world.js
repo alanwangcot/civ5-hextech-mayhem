@@ -65,6 +65,12 @@
         }
         if(city.kind===report.kind&&city.item===report.item)city.production=report.production;
       }
+      const saved=c.savedProgress;
+      if(saved?.foodNeeded){
+        Object.assign(city,saved);
+      }else if(saved&&city.reported&&saved.kind===city.kind&&saved.item===city.item&&saved.progress===city.progress){
+        city.productionBonus=saved.productionBonus;
+      }
       city.productionTurns=productionETA(city);
       return city;
     });
