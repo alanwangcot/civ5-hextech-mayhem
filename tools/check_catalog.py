@@ -102,6 +102,14 @@ def check(stock):
     assert len(pool)==250 and len(cards)==len(expected_codes)+len(pool)
     library = {c["CardID"]: c for c in runpy.run_path(str(ROOT/"tools/ui_strings.py"))["read_card_catalog"]()}
     assert set(library)=={c[0] for c in cards} and sum(bool(c[3]) for c in cards)==415
+    header = (ROOT / "native/pool/CHMPoolCatalog.h").read_text(encoding="ascii")
+    table = header.split("draftGroup[LastID+1]={", 1)[1].split("};", 1)[0]
+    groups = list(map(int, re.findall(r"\d+", table)))
+    assert len(groups)==max(library)+1
+    for card_id, card in library.items():
+        family = english[f"TXT_KEY_CHM_UI_F{card['family']}"]
+        expected = 2 if family in ("Combat", "Recruitment", "Mobility", "Diplomacy", "Atomic project", "Exploration") else 1
+        assert groups[card_id]==expected, (card["Code"], "run tools/sync_pool.py")
     localized = {(lang,speed):dictionary(lang,speed) for lang in ("en_US","ZH_HANT_HK") for speed in (67,100,150,300)}
     icon_uses = Counter((c["sheet"], c["cell"]) for c in library.values() if c["RoundMask"])
     # New IDs stay clear of every legacy tier swap, including G144 (ID 14).

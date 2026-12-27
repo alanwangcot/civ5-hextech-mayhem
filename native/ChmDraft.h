@@ -9,6 +9,7 @@ namespace chm {
 
 enum { LastCardID = ChmPoolCatalog::LastID, RoundCount = 8 };
 enum Action { Deal, Reroll, Pick, Auto, PublicPrize, DropWarning, GiftSent, GiftAccepted, GiftDeclined, DevGrant, ReplacedOffer, Bonus, Lost };
+enum Replacement { InvalidOffer, FreeRedraw, FinalComputerOffer };
 enum AutoCause { Unspecified, AIControlled, ForcedEnd };
 int tierOf(int card);
 const char* aiFlavor(int card);
@@ -55,7 +56,7 @@ public:
     int roundCount() const { return rounds_; }
     int turnOf(int round, int newGamePercent = 67) const;
     void openTurn(int elapsed, const std::vector<int>& activeMajorSeats, Rules& rules, int newGamePercent = 67);
-    bool replaceOffer(int player,int slot,int elapsed,Rules& rules,bool required);
+    bool replaceOffer(int player,int slot,int elapsed,Rules& rules,Replacement reason);
     bool redrawLoadedHand(int player,int elapsed,Rules& rules);
     bool canReroll(int player, Rules& rules) const;
     bool reroll(int player, int round, int slot, int revision, Rules& rules, int elapsed = -1);
@@ -76,6 +77,7 @@ public:
 private:
     void rollSchedule(Rules& rules);
     void apply(const Event& event);
+    void balanceLastOffer(std::vector<int>& choices, int player, const Seat& hand, Action priorDraw) const;
     int prizeFor(int card, int player, Rules& rules) const;
     std::vector<int> pool(int player, int round, Rules& rules, bool opening) const;
     bool deal(int player, int round, int elapsed, Rules& rules, std::set<std::vector<int> >& dealt);

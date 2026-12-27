@@ -310,6 +310,41 @@ void distinctInitialHands() {
         if (p==4) assert(*hand.begin()==4 && *hand.rbegin()==6);
     }
 }
+void sixOfferGroups() {
+    class Script : public TestRules {
+    public:
+        Script(const char* draws,bool both) : TestRules(1), draws(draws), both(both) {}
+        const char* draws;
+        bool both;
+        int roundMask(int) const {return 1;}
+        bool eligible(int,int c) const {
+            // Six development cards at the low end, six military or diplomacy cards at the high end.
+            return (c>=1 && c<=3) || (c>=6 && c<=8) || (both && c>=279 && c<=285 && c!=283);
+        }
+        int randomBelow(int player,int limit) {
+            if(player<0) return 96; // Silver opening
+            return *draws++=='H' ? limit-1 : 0;
+        }
+    };
+    const struct {const char* draws; bool both; int lastGroup;} cases[]={
+        {"LLLLLL",true,2}, {"HHHHHH",true,1},
+        {"LLHLLL",true,1}, // The original third card counts even after it was discarded.
+        {"LLLLLL",false,1} // No legal alternative, keep the sixth offer.
+    };
+    for(size_t i=0;i<sizeof(cases)/sizeof(*cases);++i) {
+        Script rules(cases[i].draws,cases[i].both);
+        chm::Draft d,joined;
+        d.openTurn(0,std::vector<int>(1,0),rules);
+        for(int slot=3;slot>=2;--slot)
+            assert(d.reroll(0,1,slot,d.seat(0)->revision,rules));
+        for(int j=0;j<5;++j)
+            assert(ChmPoolCatalog::draftGroup[d.history()[j].card]==(cases[i].draws[j]=='H' ? 2 : 1));
+        std::vector<int> saved; d.encode(saved); assert(joined.decode(saved));
+        assert(joined.reroll(0,1,1,joined.seat(0)->revision,rules));
+        assert(joined.seat(0)->seen.size()==6);
+        assert(ChmPoolCatalog::draftGroup[joined.seat(0)->slots[0].card]==cases[i].lastGroup);
+    }
+}
 void fullGame(unsigned seed) {
     const int turns[]={0,10,25,40,60,85,110,130};
     std::vector<int> players; players.push_back(3); players.push_back(1);
@@ -329,8 +364,10 @@ void fullGame(unsigned seed) {
             int count=0;
             while(count<3 && seat.slots[count].card) ++count;
             assert(count>=1);
+            int groups=0,offers=count;
             for(int slot=0;slot<count;++slot) {
                 int card=seat.slots[slot].card;
+                groups|=ChmPoolCatalog::draftGroup[card];
                 assert(allSeen[p].insert(card).second && !seat.owned.count(card));
                 assert(rules.eligible(id,card) && (rules.roundMask(card)&(1<<r)));
             }
@@ -347,9 +384,11 @@ void fullGame(unsigned seed) {
                     continue;
                 }
                 int card=seat.slots[slot-1].card;
+                ++offers; groups|=ChmPoolCatalog::draftGroup[card];
                 assert(copy.seat(id)->slots[slot-1].card==card && allSeen[p].insert(card).second);
                 assert(copy.seat(id)->slots[slot-1].prize==seat.slots[slot-1].prize);
             }
+            assert(offers==6 && groups==3);
             assert(seat.seen==allSeen[p]);
             assert(original.pick(id,r+1,count>1 ? 2 : 1,seat.revision));
         }
@@ -471,10 +510,10 @@ void unavailableWorldWonder() {
     const chm::Seat* hand=d.seat(0);
     assert(hand->slots[0].card==162 && hand->slots[1].card==179);
     rules.fallback=false;
-    d.replaceOffer(0,1,0,rules,true);
+    d.replaceOffer(0,1,0,rules,chm::InvalidOffer);
     assert(hand->slots[0].card==179 && !hand->slots[1].card && !hand->locked);
     assert(!d.pick(0,1,1,2));
-    d.replaceOffer(0,1,0,rules,true);
+    d.replaceOffer(0,1,0,rules,chm::InvalidOffer);
     assert(hand->locked==-1 && !d.canReroll(0,rules));
     std::vector<int> bytes;d.encode(bytes);
     chm::Draft copy;assert(copy.decode(bytes) && copy.seat(0)->locked==-1);
@@ -605,16 +644,22 @@ static void computerCardPool() {
             const chm::Seat* hand=draft.seat(1);
             assert(hand && hand->round==r+1);
             if(mode==100) assert(hand->tier==(r==0 ? 2 : 1));
+            int groups=0;
             for(int i=0;i<3;++i) {
                 int card=hand->slots[i].card;
                 assert(card && chm::allowedForAI(card) && seen.insert(card).second);
+                groups|=ChmPoolCatalog::draftGroup[card];
             }
-            // Even the longest single-tier runs should support six distinct offers.
+            // The AI keeps its best card and may replace the same slot three times.
+            const int slot=2;
             for(int i=0;i<3;++i) {
-                assert(draft.reroll(1,r+1,i+1,hand->revision,rules,turns[r]));
-                int card=hand->slots[i].card;
+                assert(draft.replaceOffer(1,slot,turns[r],rules,i==2 ? chm::FinalComputerOffer : chm::FreeRedraw));
+                int card=hand->slots[slot-1].card;
                 assert(card && chm::allowedForAI(card) && seen.insert(card).second);
+                groups|=ChmPoolCatalog::draftGroup[card];
             }
+            assert(groups==3);
+            for(int i=0;i<3;++i) assert(!hand->slots[i].rerolled);
             const std::vector<int> bonuses=draft.bonusPool(1,hand->tier,r+1,rules);
             for(size_t i=0;i<bonuses.size();++i) assert(chm::allowedForAI(bonuses[i]));
             assert(draft.pick(1,r+1,1,hand->revision,true,chm::AIControlled,turns[r]));
@@ -629,6 +674,7 @@ int main() {
     assert(impi.roundMask(30)==248 && impi.roundMask(81)==248); // S30 and P21 start in round four.
     assert(impi.roundMask(739)==252); // P141 starts in the third round.
     assert(chm::tierOf(133)==1 && impi.roundMask(133)==124 && !impi.roundMask(750));
+    sixOfferGroups();
     computerCardPool();
     randomRewardsSurviveReload();
     scheduleDistribution();
