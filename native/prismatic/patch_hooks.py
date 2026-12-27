@@ -18,9 +18,9 @@ def apply(edit):
           "if(iResult!=FFreeList::INVALID_INDEX) ChmPrismatic::Trained(kOwner.getUnit(iResult));")
     edit("CvUnit.cpp", "if(kPlayer.GetPlayerTraits()->IsEmbarkedAllWater())", "if(kPlayer.GetPlayerTraits()->IsEmbarkedAllWater() || "
          "(getDomainType()==DOMAIN_LAND && ChmPrismatic::Has(getOwner(),ChmPrismatic::Wayfinding)))")
-    edit("CvUnitMovement.cpp", "iRegularCost += GC.getHILLS_EXTRA_MOVEMENT();",
-         "if(pUnit->getDomainType()!=DOMAIN_LAND || !ChmPrismatic::Has(pUnit->getOwner(),ChmPrismatic::Alpine)) "
-         "iRegularCost += GC.getHILLS_EXTRA_MOVEMENT();")
+    # Use the Inca base cost on Hills, including Forest and Jungle.
+    edit("CvUnitMovement.cpp", "(bFasterInHills && pToPlot->isHills())",
+         "(pToPlot->isHills() && (bFasterInHills || ChmPrismatic::Has(pUnit->getOwner(),ChmPrismatic::Alpine)))")
     # Hook the visible and actual plot values together; share the normal final city minimum.
     anchor = 'iYield = calculateNatureYield(eYield, ((ePlayer != NO_PLAYER) ? GET_PLAYER(ePlayer).getTeam() : NO_TEAM));'
     after("CvPlot.cpp",anchor, "iYield += ChmPrismatic::PlotYield(*this,bDisplay ? getRevealedOwner(GC.getGame().getActiveTeam()) : getOwner(),"

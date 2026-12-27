@@ -152,6 +152,7 @@ struct CvPlayer {
     bool IsFriends(int player) const {return friendOf==player;}
     std::vector<std::string> grants;
     unsigned tradeLimit=4;
+    bool fasterInHills=false;
     const CvPlayer* GetTrade() const {return this;}
     unsigned GetNumTradeRoutesPossible() const {return tradeLimit;}
     std::vector<CvUnit> returnedTraders;
@@ -172,7 +173,7 @@ struct CvPlayer {
     int GetRouteGoldMaintenanceMod() const {return 0;} int getRouteCostPercent() const {return 100;}
     const CvPlayer& getHandicapInfo() const {return *this;}
     bool IsRiverTradeRoad() const {return false;}
-    bool IsFasterAlongRiver() const {return false;} bool IsFasterInHills() const {return false;}
+    bool IsFasterAlongRiver() const {return false;} bool IsFasterInHills() const {return fasterInHills;}
     bool IsMoveFriendlyWoodsAsRoad() const {return false;} bool isBorderObstacle() const {return false;}
     CvPlayer* GetPlayerTraits() {return this;}
     bool IsAbleToCrossMountains() const {return false;} bool IsEmbarkedToLandFlatCost() const {return false;}
@@ -234,7 +235,9 @@ struct Game {
     CvLandmass waterBodies[2]={{20},{1}};
     CvLandmass* getLandmass(int i) {return &waterBodies[i];} CvPlot* plotUnchecked(int x,int) {return tiles+x;}
     int getRIVER_EXTRA_MOVEMENT() const {return 10;} int getHILLS_EXTRA_MOVEMENT() const {return 1;}
-    Game* getFeatureInfo(int) {return this;} int getMovementCost() const {return 1;}
+    struct Feature {int cost; int getMovementCost() const {return cost;}} woods{2},other{1};
+    Feature* getFeatureInfo(int f) {return f==FEATURE_FOREST || f==FEATURE_JUNGLE ? &woods : &other;}
+    int getMovementCost() const {return 1;}
     struct Road {int getMovementCost() const {return 30;} int getFlatMovementCost() const {return 30;}} road;
     Road* getRouteInfo(int) {return &road;}
     int getMOVE_DENOMINATOR() const {return 60;} int getDEEP_WATER_TERRAIN() const {return 2;}
@@ -263,7 +266,7 @@ struct Game {
     int numPlots() const {return 14;} CvPlot* plotByIndexUnchecked(int i) {return tiles+i;}
     CvPlot* plot(int x,int) {return tiles+x;}
 } GC;
-using CvMap=Game; using CvGameTrade=Game; using CvTerrainInfo=Game; using CvFeatureInfo=Game; using CvRouteInfo=Game::Road;
+using CvMap=Game; using CvGameTrade=Game; using CvTerrainInfo=Game; using CvFeatureInfo=Game::Feature; using CvRouteInfo=Game::Road;
 struct CvAStarNode {int m_iX,m_iY=0;};
 #include "trade_cache.inc"
 struct CvAStar {
@@ -288,7 +291,7 @@ namespace ChmEffects {
     void QueueReward(CvPlayer& p,int card,const char* name) {assert(card==556);p.grants.push_back(name);}
     void OnCapitalReady(CvPlayer& p) {++p.deployments;}
 }
-namespace ChmPrismatic {enum {Alpine}; bool Has(int,int) {return false;}}
+namespace ChmPrismatic {enum {Alpine=153}; bool Has(int p,int c) {return GC.state.Find(p,c)!=nullptr;}}
 namespace ChmConcept {bool Shield(const CvUnit&) {return false;}}
 namespace ChmPoolCiv {enum {Rivers}; bool Has(int,int) {return false;} bool EarlierBuild(const CvPlayer&,int) {return false;}}
 namespace ChmPoolSG {
@@ -333,6 +336,43 @@ using namespace ChmEngineering;
 static void give(CvPlayer& p,int card) {
     GC.state.owned.push_back({p.id,card});
     Pick(p,GC.state.owned.back());
+}
+
+static void checkAlpine(CvPlayer& p) {
+    CvPlot& from=tiles[0];
+    CvPlot& to=tiles[2];
+    CvUnit unit;
+    unit.where=&from;
+    auto cost=[&](int expected) {
+        assert(to.movementCost(&unit,&from)==expected);
+        assert(CvUnitMovement::MovementCost(&unit,&from,&to,4,240)==expected);
+        assert(CvUnitMovement::MovementCostNoZOC(&unit,&from,&to,4,240)==expected);
+    };
+    auto compare=[&](int ordinary,int inca) {
+        cost(ordinary);
+        p.fasterInHills=true;
+        cost(inca);
+        p.fasterInHills=false;
+        GC.state.owned.push_back({p.id,ChmPrismatic::Alpine});
+        cost(inca);
+        GC.state.owned.pop_back();
+    };
+    to.hill=true;
+    compare(120,60);
+    to.feature=FEATURE_FOREST;
+    compare(180,60); // A civilian also ignores the feature cost on Hills.
+    unit.military=true;
+    to.feature=FEATURE_JUNGLE;
+    compare(180,60);
+    from.rivers={directionXY(&from,&to)};
+    compare(240,240);
+    from.route=to.route=ROUTE_ROAD;
+    compare(30,30); // Bridged roads still use the cheaper route.
+    from.route=to.route=NO_ROUTE;
+    from.rivers.clear();
+    to.hill=false;
+    compare(120,120);
+    to.feature=NO_FEATURE;
 }
 
 static void checkCityCanalArt(CvDllGameContext& dll) {
@@ -881,6 +921,7 @@ int main(int argc,char** argv) {
     for (int i=0;i<14;++i) tiles[i].id=i;
     CvPlayer& p=players[0];
     players[1].id=players[1].team=1; players[2].id=2;
+    checkAlpine(p);
     checkCanalArt();
     checkCanalTrade();
     checkCanalCapacity();
