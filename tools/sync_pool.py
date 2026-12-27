@@ -7,6 +7,7 @@ ROOT=Path(__file__).resolve().parents[1]
 CIVS=dict(zip("奧地利 亞述 巴西 法國 德國 易洛魁 日本 摩洛哥 荷蘭 鄂圖曼 葡萄牙 暹羅 桑海 瑞典 威尼斯".split(),
               "AUSTRIA ASSYRIA BRAZIL FRANCE GERMANY IROQUOIS JAPAN MOROCCO NETHERLANDS OTTOMAN PORTUGAL SIAM SONGHAI SWEDEN VENICE".split()))
 TIERS=("SILVER","GOLD","PRISMATIC")
+EXCLUDED_CIV={"P71":"HUNS","G147":"ETHIOPIA"}
 
 # Match EncyclopediaCatalog.CategoryOf. Economy, Cities and Science share
 # one group. Military and Diplomacy share the other.
@@ -24,7 +25,7 @@ def main():
         tier="SGP".index(c["t"])
         civ=CIVS.get(c["civ"],"")
         meta.append((id,tier,c["mask"],"CIVILIZATION_"+civ if civ else ""))
-        exclude="'CIVILIZATION_HUNS'" if code=="P71" else "NULL"
+        exclude=f"'CIVILIZATION_{EXCLUDED_CIV[code]}'" if code in EXCLUDED_CIV else "NULL"
         sql.append(f"INSERT INTO CHM_Augments VALUES ({id},'{code}','{TIERS[tier]}',{c['mask']},{exclude},0,{int(code in ('S68','S134','G149','G154'))},{int(code in ('G72','S130'))},'Pool_{code}');")
     (ROOT/"gameplay/CHM_YPools.sql").write_text("\n".join(sql)+"\n",encoding="utf8")
     catalog=runpy.run_path(str(ROOT/"tools/ui_strings.py"))["read_card_catalog"]()

@@ -49,6 +49,7 @@ def check_launcher_limits(db):
     highlands = [("高地", "Highlands"), ("戰略平衡", "Strategic Balance")]
     required = {
         "G33": highlands,
+        "G147": [("衣索比亞不會抽到", "Not offered to Ethiopia")],
         "G162": [("種植園資源", "Plantation resource")],
         "G43": [("祖魯", "Zulu"), ("俄羅斯", "Russia")],
         "P13": [("印加", "Inca"), *highlands],
