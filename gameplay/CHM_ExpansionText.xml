@@ -371,7 +371,7 @@
       <Text>Sure-Footed</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P33_HELP">
-      <Text>Land units move onto Hills at no extra cost. Roads and Railroads on Hills cost half the usual maintenance.</Text>
+      <Text>The base cost to enter Hills is 1 movement point, even with Forest or Jungle. Roads and Railroads on Hills cost half the usual maintenance.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P34_NAME">
       <Text>Ocean Freight</Text>
@@ -901,7 +901,7 @@
       <Text>如履平地</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P33_HELP">
-      <Text>陸軍進入丘陵不額外消耗移動力。丘陵上的道路與鐵路維護費減半。</Text>
+      <Text>進入丘陵的基礎消耗為 1 點移動力，即使有森林或叢林也一樣。丘陵上的道路與鐵路維護費減半。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P34_NAME">
       <Text>帝國包郵區</Text>
