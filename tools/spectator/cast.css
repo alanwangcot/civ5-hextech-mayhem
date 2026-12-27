@@ -13,6 +13,12 @@ body:has(#chm-cast){overflow:hidden}
 }
 #chm-cast canvas{display:block;touch-action:none;width:100%;height:100%}
 #chm-cast .cx-map{position:absolute;inset:0;cursor:grab}
+#chm-cast .cx-tooltip{
+  position:absolute;z-index:6;pointer-events:none;white-space:pre-line;overflow-wrap:anywhere;
+  max-width:min(26em,90vw);padding:.66em .9em;line-height:1.55;font-size:.94em;
+  color:#e5f2f1;background:#081b24f7;border:1px solid #94c4cb75;border-radius:6px;box-shadow:0 4px 16px #07131d70
+}
+#chm-cast .cx-tooltip::first-line{font-weight:700;color:var(--cx-gold)}
 #chm-cast .cx-map:active{cursor:grabbing}
 #chm-cast .cx-hud{position:absolute;inset:0;pointer-events:none}
 #chm-cast .cx-hud>*{position:absolute;pointer-events:auto}
@@ -252,7 +258,7 @@ body:has(#chm-cast){overflow:hidden}
   #chm-cast{--rail:22vw;--gap:5px;--top:3.6em;--deck:calc(100% - var(--gap) * 2);font-size:11px}
   #chm-cast .cx-player{padding:.32em .4em}
   #chm-cast .cx-player .cx-values,#chm-cast .cx-points span:last-child,
-  #chm-cast .cx-player .cx-policy,#chm-cast .cx-player .cx-built,#chm-cast .cx-player .cx-info>span:not(.cx-id){display:none}
+  #chm-cast .cx-player .cx-policy:not(.cx-era),#chm-cast .cx-player .cx-built:not(.cx-allies),#chm-cast .cx-player .cx-info>span:not(.cx-id){display:none}
   #chm-cast .cx-history,#chm-cast .cx-leftbar{top:var(--gap);height:var(--top);padding:0}
   #chm-cast .cx-clock{flex-basis:31%;font-size:.92em}
   #chm-cast .cx-inset{bottom:auto;top:calc(var(--top) + 2 * var(--gap))}

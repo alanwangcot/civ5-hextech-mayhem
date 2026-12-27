@@ -100,7 +100,7 @@ window.CHMCast = function CHMCast(api) {
   }
   let world, groups, people, sides, roster="", duplicates, hasStats;
   let auto=true, edit=false, rotate=true, topic=0, deadline=performance.now()+10000;
-  let lastShot, fronts=[], frontIndex=0, yields=false, resources=true, empty=false;
+  let lastShot, fronts=[], frontIndex=0, yields=true, resources=true, empty=false;
   const overrides=new Map();
   const map=window.CHMWorldMap(el(".cx-map"),mini,{...api,manual:()=>setAuto(false)});
   const bind=new AbortController();

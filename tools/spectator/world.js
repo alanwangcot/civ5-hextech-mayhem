@@ -49,7 +49,11 @@
       const info=stats.get(p.id);
       return {...info,...production.get(p.id),...p,name:info?translate(info,names.leaders):p.name};
     });
-    const cities=state.cities.map(c=>({...c,name:translate(c,names.cities)}));
+    const cities=state.cities.map(c=>{
+      // Earlier map logs only have production in completed-turn reports.
+      const report=!c.kind&&stats.get(c.owner)?.cities?.find(city=>city.id===c.id);
+      return {...report,...c,name:translate(c,names.cities),reported:!!report};
+    });
     const news=state.news.map(e=>e.city?{...e,city:names.cities[e.city]||e.city}:e);
     return {...state,events,players,cities,units:[...units.values()],news};
   }

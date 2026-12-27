@@ -77,16 +77,21 @@ local function production(city)
     return "idle",-1
 end
 
-local function cityState(c)
+function CHMObserverData.production(c,row)
     local kind,item=production(c)
+    row.kind,row.item=kind,item
+    row.progress=c:GetProductionTimes100()/100
+    row.cost=item>=0 and kind~="process" and c:GetProductionNeeded() or 0
+    return row
+end
+
+local function cityState(c)
     local surplus=c:FoodDifferenceTimes100(false)
     local growth=surplus>0 and not c:IsForcedAvoidGrowth() and c:GetFoodTurnsLeft() or -1
-    return {id=c:GetID(),name=c:GetName(),capital=c:IsCapital(),population=c:GetPopulation(),
+    return CHMObserverData.production(c,{id=c:GetID(),name=c:GetName(),capital=c:IsCapital(),population=c:GetPopulation(),
         food=c:GetYieldRateTimes100(YieldTypes.YIELD_FOOD,false)/100,surplus=surplus/100,
         growthTurns=growth,foodStored=c:GetFoodTimes100()/100,foodNeeded=c:GrowthThreshold(),
-        production=c:GetCurrentProductionDifferenceTimes100(false,false)/100,
-        kind=kind,item=item,progress=c:GetProductionTimes100()/100,
-        cost=item>=0 and kind~="process" and c:GetProductionNeeded() or 0}
+        production=c:GetCurrentProductionDifferenceTimes100(false,false)/100})
 end
 
 -- Match CvCityCitizens::DoSpecialists. Policy and league modifiers are

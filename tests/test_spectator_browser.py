@@ -202,6 +202,8 @@ def exercise(page, folder, args):
 
     # Use a separate temporary log and a server on an OS-selected loopback port.
     log = folder / "CHMSpectator.jsonl"
+    first["players"][0].update(ruins=4, allies=["Geneva"], goldenAges=2,
+                                goldenProgress=45, goldenThreshold=500, goldenTurns=0)
     log.write_bytes(line(first).encode("utf8"))
     command = [sys.executable, "-u", str(TOOLS / "spectator.py"), "--no-browser",
                "--game", str(args.game), "--db", str(args.db), "--cache", str(cache), "--log", str(log)]
@@ -212,6 +214,7 @@ def exercise(page, folder, args):
         page.goto(url)
         wait_for("mode==='server' && here.turn===92")
         assert page.locator("#status").inner_text() == "本地日志"
+        assert "Geneva" in page.locator("table.compact").first.inner_text()
         wait_for("Array.from(document.images).every(i=>i.complete)")
         assert page.evaluate("Array.from(document.images).every(i=>i.naturalWidth>0)")
         with log.open("ab") as f:
@@ -221,6 +224,62 @@ def exercise(page, folder, args):
         assert len(response.json()["frames"]) == 2
         assert page.request.get(url + "feed", headers={"If-None-Match": response.headers["etag"]}).status == 304
         assert page.request.get(url + "feed", headers={"Sec-Fetch-Site": "cross-site"}).status == 403
+
+        # Center the city with a natural wonder one hex east.
+        fuji = page.evaluate("Number(Object.keys(maps.types.feature).find(i=>maps.types.feature[i].includes('FUJI')))")
+        assert fuji >= 0
+        plots = [dict(i=i, terrain=0, kind=1, feature=fuji if i==61 else -1, improvement=-1, resource=-1,
+                      route=-1, rivers=0, owner=-1, yields=[3,2,0,0,0,0]) for i in range(121)]
+        players = [dict(id=p["id"], civ=p["civ"], name=p["name"], alive=True, capitalX=i,
+                        ruins=4, allies=["Geneva"], goldenAges=2, goldenTurns=i*5,
+                        goldenProgress=45, goldenThreshold=500) for i,p in enumerate(second["players"])]
+        city = dict(owner=players[0]["id"], id=1, name="Capital", x=5, y=5, hp=200, maxHp=200,
+                    population=8, capital=True, strength=15, kind="unit", item=1, cost=50, progress=25, productionTurns=3, majority=1,
+                    religions=[dict(id=0, followers=2, pressure=0, beliefs=[1]),
+                               dict(id=1, followers=6, pressure=12, beliefs=[2,3], name="Moon")])
+        world = dict(initial=True, turn=93, ms=1000, width=11, height=11, plots=plots,
+                     players=players, cities=[city], units=[])
+        path = log.with_name("CHMWorld.jsonl")
+        path.write_bytes(line(world).encode("utf8"))
+        # The canvas must paint the order to the right of the name before hover.
+        page.evaluate("""() => {
+          window.painted = {};
+          window.portraits = new Set();
+          const drawImage = CanvasRenderingContext2D.prototype.drawImage;
+          CanvasRenderingContext2D.prototype.drawImage = function(img,...args) {
+            if(this.canvas.classList.contains('cx-map') && img.src) portraits.add(new URL(img.src).pathname);
+            return drawImage.call(this,img,...args);
+          };
+          const draw = CanvasRenderingContext2D.prototype.fillText;
+          CanvasRenderingContext2D.prototype.fillText = function(label, x, ...args) {
+            if(this.canvas.classList.contains('cx-map')) painted[label]=x;
+            return draw.call(this,label,x,...args);
+          };
+        }""")
+        page.locator("#openWorld").click()
+        page.locator(".cx-player").first.wait_for()
+        assert "Geneva" in page.locator(".cx-allies").first.inner_text()
+        assert "45/500" in page.locator(".cx-era").first.inner_text()
+        assert "剩 5 回合" in page.locator(".cx-era").nth(1).inner_text()
+        wait_for("painted[names.unit[1]] > painted['★ Capital']")
+        wait_for("portraits.has('/art/religion/1') && portraits.has('/art/unit/1')")
+        assert page.locator('[data-cx="yields"]').get_attribute("aria-pressed") == "true"
+        page.mouse.move(720,450)
+        tip = page.locator(".cx-tooltip")
+        tip.wait_for()
+        assert all(text in tip.inner_text() for text in ("50%", "Moon", "6 人", "+12/回合", "信条", "食物 3", "产能 2"))
+        city.update(progress=40, majority=0)
+        with path.open("ab") as f:
+            f.write(line(dict(turn=93, ms=1100, cities=[city])).encode("utf8"))
+        wait_for("document.querySelector('.cx-tooltip').textContent.includes('80%')")
+        wait_for("portraits.has('/art/religion/0')")
+        page.mouse.move(622,434)  # Pantheon symbol outside the city hex.
+        assert "万神殿" in tip.inner_text()
+        page.mouse.move(803,458)
+        assert "富士" in tip.inner_text()
+        page.keyboard.press("y")
+        assert page.locator('[data-cx="yields"]').get_attribute("aria-pressed") == "false"
+        page.keyboard.press("Escape")
     finally:
         proc.terminate()
         proc.wait(timeout=10)

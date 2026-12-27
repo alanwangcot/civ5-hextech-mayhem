@@ -11,13 +11,16 @@ window.CHMWorldMap = function(canvas, mini, api) {
   const terrain={grasslands:"#8ea15e",plains:"#b0a15c",coast:"#3d8399",ocean:"#22475f",tundra:"#9b9875",snow:"#d6dcd0",desert:"#cfad74"};
   const specials=new Set("atoll coralreef crater eldorado fountainofyouth fuji geyser gibraltar kingsolomonsmine krakatoa lakevictoria mesa mountkailash mountsinai mountkilimanjaro sripada uluru cerrodepatosi oasis fallout".split(" "));
   const improvements=new Set("academy ancientruins archaeologicaldig barbariancamp brazilwoodcamp camp chateau citadel cityruins customhouse farm feitoria fishingboats fort holysite kasbah landmark lumbermill manufactory mine offshoreplatform oilwell pasture plantation quarry tradingpost".split(" "));
+  const tip=document.createElement("div"), banners=[];
+  tip.className="cx-tooltip";tip.hidden=true;canvas.after(tip);
+  const labels=api.zh?["食物","产能","金币","科技","文化","信仰"]:["Food","Production","Gold","Science","Culture","Faith"];
   const yields=["food","production","gold","science","culture","faith"];
   const aliases={grass:"grasslands",reef:"coralreef",volcano:"krakatoa",fountainyouth:"fountainofyouth",
     solomonsmines:"kingsolomonsmine",customshouse:"customhouse",well:"oilwell",goodyhut:"ancientruins",dig:"archaeologicaldig",
     barbarianencampment:"barbariancamp",barringercrater:"crater",greatbarrierreef:"coralreef",rockofgibraltar:"gibraltar",
     mtfuji:"fuji",mtkailash:"mountkailash",mtsinai:"mountsinai",kilimanjaro:"mountkilimanjaro",potosi:"cerrodepatosi"};
   let world,players,cities,occupied,width=1,height=1,dpr=1,scale=100,zoomLevel=1;
-  let camera={u:0,v:0},travel,drag,hover,raf=0,dirty=true,disposed=false,showYields=false,resources=true;
+  let camera={u:0,v:0},travel,drag,hover,raf=0,dirty=true,disposed=false,showYields=true,resources=true;
   const units=new Map(), impacts=[];
   const pos=(x,y)=>({u:x+(y&1)*.5,v:-y*step});
   const nearby=(u,base=camera.u)=>world.wrapX ? u+Math.round((base-u)/world.width)*world.width : u;
@@ -363,23 +366,48 @@ window.CHMWorldMap = function(canvas, mini, api) {
   function banner(c,x,y,k) {
     const {fg,bg}=palette(c.owner);
     if(k<39){circle(ctx,x,y,4,bg,fg,1.5);return}
-    const compact=k<77,h=clamp(17,k*.25,37),w=clamp(64,k*(showYields ? 1.16:1.3),206);
-    y-=k*(showYields ? .18:.39);
-    const r=h*.45;
-    box(ctx,x-w/2-1,y-h/2+2,w+2,h+2,h/2,"#0c1117b0");
-    box(ctx,x-w/2,y-h/2,w,h,h/2,bg,fg,1.6);
+    const compact=k<77,h=clamp(18,k*.28,40),w=clamp(62,k*1.13,190);
+    const faith=c.majority>=0, producing=c.item>=0||c.kind==="idle";
+    const work=producing?Math.min(h*4.65,k*1.34):0;
+    const left=x-(w+work)/2+(faith?h*.45:0), right=left+w, end=right+work;
+    y-=k*(showYields ? .20:.39);
+    banners.push({i:idAt(c.x,c.y),y,h,left:left-(faith?h:0),right:end});
+    box(ctx,left-1,y-h/2+2,w+work+2,h+2,h/2,"#0c1117b0");
+    box(ctx,left,y-h/2,w+work,h,h/2,bg,fg,1.6);
     if(!compact&&c.strength){
-      box(ctx,x-h*.88,y-h*1.22,h*1.76,h*.77,r*.7,"#12222bf5","#cbaa6b");
-      image(ctx,art("yield","strength"),x-h*.48,y-h*.82,h*.46);
-      text(ctx,Math.floor(c.strength),x+h*.18,y-h*.82,h*.49,"#fff1ce",h*.88);
+      const civ=players.get(c.owner)?.civ;
+      box(ctx,x-h*1.18,y-h*1.25,h*2.36,h*.77,h*.35,"#12222bf5","#cbaa6b");
+      if(civ>=0)image(ctx,art("civ",civ),x-h*.79,y-h*.87,h*.68);
+      image(ctx,art("yield","strength"),x-h*.12,y-h*.87,h*.46);
+      text(ctx,Math.floor(c.strength),x+h*.57,y-h*.87,h*.49,"#fff1ce",h*.88);
     }
-    box(ctx,x-w/2+h,y-h*.37,w-h-2,h*.74,r,"#081a23ac");
-    text(ctx,String(c.population),x-w/2+h*.51,y,h*.57,fg,h*.75);
-    const cityName=(c.capital?"★ ":"")+c.name;
-    const showIcon=!compact&&players.get(c.owner)?.civ>=0;
-    text(ctx,cityName,x+(showIcon?0:h*.44),y,h*.57,"#fff6d9",w-h*(showIcon?2.14:1.24));
-    if(showIcon)image(ctx,art("civ",players.get(c.owner).civ),x+w/2-h*.49,y,h*.9);
-    if(c.hp<c.maxHp)health(x,y+h/2-1,w*.75,c.hp,c.maxHp);
+    box(ctx,left+h,y-h*.37,w-h-2,h*.74,h*.3,"#081a23ac");
+    text(ctx,String(c.population),left+h*.51,y,h*.57,fg,h*.75);
+    text(ctx,(c.capital?"★ ":"")+c.name,left+(w+h)/2,y,h*.55,"#fff6d9",w-h*1.19);
+    if(faith){
+      const a=left-h*.42;
+      circle(ctx,a,y,h*.49,"#102634","#d9c397",1.5);
+      image(ctx,art("religion",c.majority),a,y,h*.92);
+    }
+    if(producing){
+      // Keep the order visible on the banner, including when the cursor is elsewhere.
+      box(ctx,right,y-h/2,work,h,[2,h/2,h/2,2],"#162732","#d5b777",1.4);
+      const turns=c.reported&&c.production>0?Math.max(1,Math.ceil((c.cost-c.progress)/c.production)):c.productionTurns;
+      const eta=c.cost>0&&turns>0?(c.reported?"≈":"")+turns:"";
+      const track=work-h*1.33, start=right+h*.17;
+      const labelWidth=track-(eta?h*.79:0), lineY=y-(c.cost>0?h*.08:0);
+      const order=c.kind==="idle"?(api.zh?"待选项目":"Idle"):api.name(c.kind,c.item);
+      text(ctx,order,start+labelWidth/2,lineY,h*.49,"#fff1ce",labelWidth);
+      if(eta)text(ctx,eta,start+track-h*.34,lineY,h*.52,"#ffd074",h*.72);
+      if(c.cost>0){
+        const fraction=clamp(0,c.progress/c.cost,1);
+        box(ctx,start,y+h*.24,track,h*.14,1,"#566068");
+        if(fraction)box(ctx,start,y+h*.24,track*fraction,h*.14,1,"#ffbe48");
+      }
+      circle(ctx,end-h*.5,y,h*.51,"#101c25","#e6c787",1.6);
+      image(ctx,art(c.kind,c.item)||art("yield","production"),end-h*.5,y,h*.96);
+    }
+    if(c.hp<c.maxHp)health(left+w/2,y+h/2-1,w*.75,c.hp,c.maxHp);
   }
   function flag(type,color) {
     const key=type+"."+color;
@@ -499,6 +527,7 @@ window.CHMWorldMap = function(canvas, mini, api) {
         text(ctx,"+"+(group.length-2),x-r*2,y+r,r,"#fff",2*r);
       }
     }
+    banners.length=0;
     for(const city of world.cities){
       const point=screenPoint(pos(city.x,city.y));
       if(point)banner(city,...point);
@@ -552,7 +581,7 @@ window.CHMWorldMap = function(canvas, mini, api) {
   function focus(x,y,instant=false) {
     if(!world)return;
     const b=pos(x,y);
-    b.u=nearby(b.u);hover=null;
+    b.u=nearby(b.u);inspect(null);
     const distance=Math.hypot(b.u-camera.u,b.v-camera.v);
     if(instant||distance<.03||matchMedia("(prefers-reduced-motion: reduce)").matches){
       camera=b;travel=null;
@@ -597,6 +626,7 @@ window.CHMWorldMap = function(canvas, mini, api) {
     }
     occupied=nextOccupied;
     for(const hit of world.hits||[])if(hit.amount>0)impacts.push({...hit,start:now});
+    if(hover)inspect(world.plots[hover.i]);
     request(changed);
   }
   function constrain(){
@@ -618,7 +648,7 @@ window.CHMWorldMap = function(canvas, mini, api) {
   }
   function manual(){
     api.manual();
-    hover=travel=null;canvas.title="";
+    travel=null;inspect(null);
   }
   function zoom(multiplier,x=width/2,y=height/2){
     manual();
@@ -637,22 +667,41 @@ window.CHMWorldMap = function(canvas, mini, api) {
     const r=canvas.getBoundingClientRect();
     return [(e.clientX-r.left)*width/r.width,(e.clientY-r.top)*height/r.height];
   }
-  function inspect(p){
-    if(p===hover)return;
-    hover=p;
-    const title=[];
-    if(p){
-      const c=cities.get(p.i);
-      if(c)title.push(c.name+" · "+c.hp+"/"+c.maxHp);
-      for(const {data:u} of units.values())if(idAt(u.x,u.y)===p.i){
-        title.push(api.name("unit",u.type)+" · "+u.hp+"/"+u.maxHp);
-      }
-      if(p.resource>=0&&resources)title.push(api.name("resource",p.resource));
-      if(p.improvement>=0)title.push(api.name("improvement",p.improvement));
-      title.push(api.name("terrain",p.terrain));
+  function inspect(p,x,y){
+    if(!p){if(hover)request();hover=null;tip.hidden=true;return}
+    if(x!==undefined){
+      tip.style.left=x+"px";tip.style.top=y+"px";
+      tip.style.transform="translate("+(x>width/2?"calc(-100% - 14px)":"14px")+","+
+        (y>height/2?"calc(-100% - 14px)":"14px")+")";
     }
-    canvas.title=title.filter(Boolean).join("\n");
-    request();
+    if(p===hover&&x!==undefined)return;
+    hover=p;request();tip.hidden=false;
+    const title=[];
+    const c=cities.get(p.i);
+    if(c){
+      title.push(c.name+" · "+c.hp+"/"+c.maxHp);
+      if(c.item>=0){
+        const pct=c.cost>0?" · "+c.progress+"/"+c.cost+" ("+Math.min(100,Math.floor(100*c.progress/c.cost))+"%)":"";
+        title.push((api.zh?"生产  ":"Production  ")+api.name(c.kind,c.item)+pct+
+          (c.reported?(api.zh?"（回合快照）":" (turn report)"):""));
+      }else if(c.kind==="idle")title.push(api.zh?"未选择生产项目":"No production selected");
+      for(const f of (c.religions||[]).slice().sort((a,b)=>(b.id===c.majority)-(a.id===c.majority))){
+        const name=f.name||api.name("religion",f.id);
+        title.push((f.id===c.majority?"◆ ":"")+name+" · "+f.followers+(api.zh?" 人 · 压力 ":" followers · pressure ")+
+          "+"+f.pressure+(api.zh?"/回合":"/turn"));
+        if(f.beliefs.length)title.push((api.zh?"信条  ":"Beliefs  ")+f.beliefs.map(id=>api.name("belief",id)).join(" · "));
+      }
+    }
+    if(p.feature>=0)title.push(api.name("feature",p.feature));
+    for(const {data:u} of units.values())if(idAt(u.x,u.y)===p.i){
+      title.push(api.name("unit",u.type)+" · "+u.hp+"/"+u.maxHp);
+    }
+    if(p.resource>=0&&resources)title.push(api.name("resource",p.resource));
+    if(p.improvement>=0)title.push(api.name("improvement",p.improvement));
+    title.push(api.name("terrain",p.terrain));
+    if(p.yields)title.push(p.yields.map((n,i)=>n>0?labels[i]+" "+n:"").filter(Boolean).join(" · "));
+    const content=title.filter(Boolean).join("\n");
+    if(tip.textContent!==content)tip.textContent=content;
   }
   canvas.style.touchAction=mini.style.touchAction="none";
   canvas.style.cursor="grab";mini.style.cursor="crosshair";
@@ -668,7 +717,11 @@ window.CHMWorldMap = function(canvas, mini, api) {
   });
   listen(canvas,"pointermove",e=>{
     if(!world)return;
-    if(!drag){inspect(tileAt(...pointer(e)));return}
+    if(!drag){
+      const [x,y]=pointer(e);
+      const city=banners.find(b=>x>=b.left&&x<=b.right&&Math.abs(y-b.y)<=b.h*.52);
+      inspect(city?world.plots[city.i]:tileAt(x,y),x,y);return;
+    }
     const b=unproject(...pointer(e));
     camera.u+=drag.u-b.u;camera.v+=drag.v-b.v;
     constrain();request(true);
@@ -688,11 +741,11 @@ window.CHMWorldMap = function(canvas, mini, api) {
   observer.observe(canvas);observer.observe(mini);resize();
   return {
     update,focus,resize,zoom,pan,
-    toggleResources(){resources=!resources;request(true);return resources},
+    toggleResources(){resources=!resources;if(hover)inspect(hover);request(true);return resources},
     toggleYields(){showYields=!showYields;request(true);return showYields},
     destroy(){
       disposed=true;observer.disconnect();wait.abort();cancelAnimationFrame(raf);
-      canvas.title="";units.clear();images.clear();atlas.clear();flags.clear();gpu?.destroy();gpu=null;
+      tip.remove();units.clear();images.clear();atlas.clear();flags.clear();gpu?.destroy();gpu=null;
     }
   };
 };
