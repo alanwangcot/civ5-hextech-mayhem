@@ -176,8 +176,8 @@ local function city(owner,x)
     function c:IsProductionProcess() return self.process end
     function c:GetProductionProcess() return 1 end
     function c:GetCurrentProductionDifferenceTimes100(food,overflow)
-        assert(not self.process and not food and not overflow)
-        return owner==1 and 0 or 810
+        assert(not self.process and not food)
+        return owner==1 and 0 or (overflow and 935 or 810)
     end
     function c:GetProductionTurnsLeft() assert(owner~=1 and not self.process);return 4+owner end
     function c:GetProductionTimes100() return 2450+owner*100 end
@@ -250,6 +250,7 @@ for record in towns:gmatch("%b{}") do
     assert(record:find('"foodNeeded":40'))
 end
 assert(turns[0]==4 and turns[1]==0 and turns[3]==7)
+assert(select(2,towns:gsub('"productionBonus":1%.25',""))==2)
 assert(progress[0]==24.5 and progress[1]==25.5 and progress[3]==27.5)
 assert(growth[0]==6 and growth[1]==-1 and growth[3]==3)
 west.locked=true

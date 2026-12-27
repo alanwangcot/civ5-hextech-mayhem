@@ -193,8 +193,9 @@ local function formations(refresh)
                     strength=math.floor(c:GetStrengthValue()/100)}
                 CHMObserverData.cityProgress(c,row)
                 if row.cost>0 then
-                    row.productionTurns=c:GetCurrentProductionDifferenceTimes100(false,false)>0
-                        and c:GetProductionTurnsLeft() or 0
+                    local rate=c:GetCurrentProductionDifferenceTimes100(false,false)
+                    row.productionTurns=rate>0 and c:GetProductionTurnsLeft() or 0
+                    row.productionBonus=(c:GetCurrentProductionDifferenceTimes100(false,true)-rate)/100
                 end
                 local key=owner.."/"..id
                 local old=cities[key]

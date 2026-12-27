@@ -262,7 +262,10 @@ namespace {
             ? city.getFoodTurnsLeft() : -1);
         out.number("foodStored", city.getFoodTimes100() / 100.0);
         out.number("foodNeeded", city.growthThreshold());
-        out.number("production", city.getCurrentProductionDifferenceTimes100(false, false) / 100.0);
+        int production = city.getCurrentProductionDifferenceTimes100(false, false);
+        out.number("production", production / 100.0);
+        if (item >= 0 && !city.isProductionProcess() && production > 0)
+            out.number("productionTurns", city.getProductionTurnsLeft());
         out.text("kind", kind);
         out.number("item", item);
         out.number("progress", city.getProductionTimes100() / 100.0);

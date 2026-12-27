@@ -60,7 +60,8 @@
           city.growthTurns=report.growthTurns;
         }
         if(!c.kind){
-          Object.assign(city,{kind:report.kind,item:report.item,cost:report.cost,progress:report.progress,reported:true});
+          Object.assign(city,{kind:report.kind,item:report.item,cost:report.cost,progress:report.progress,
+                              productionTurns:report.productionTurns,reported:true});
         }
         if(city.kind===report.kind&&city.item===report.item)city.production=report.production;
       }

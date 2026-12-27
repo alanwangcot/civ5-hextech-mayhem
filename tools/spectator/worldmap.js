@@ -414,7 +414,7 @@ window.CHMWorldMap = function(canvas, mini, api) {
       box(ctx,right,y-h/2,work,h,[2,h/2,h/2,2],"#162732","#d5b777",1.4);
       if(c.cost>0){
         if(eta)text(ctx,eta,right+etaWidth/2,y+h*.1,h*.5,"#ffd074",etaWidth-h*.08);
-        cityBar(right+etaWidth+h*.07,y,h,c.progress/c.cost,"#ffbe48","#96774d");
+        cityBar(right+etaWidth+h*.07,y,h,(c.progress+(c.productionBonus||0))/c.cost,"#ffbe48","#96774d");
       }
       circle(ctx,end-h*.5,y,h*.51,"#101c25","#e6c787",1.6);
       image(ctx,art(c.kind,c.item)||art("yield","production"),end-h*.5,y,h*.96);
@@ -744,7 +744,9 @@ window.CHMWorldMap = function(canvas, mini, api) {
         title.push((api.zh?"存粮  ":"Stored food  ")+c.foodStored+"/"+c.foodNeeded+turns);
       }
       if(c.item>=0){
-        const pct=c.cost>0?" · "+c.progress+"/"+c.cost+" ("+Math.min(100,Math.floor(100*c.progress/c.cost))+"%)":"";
+        const bonus=c.productionBonus||0;
+        const amount=c.progress+(bonus?" + "+bonus:"");
+        const pct=c.cost>0?" · "+amount+"/"+c.cost+" ("+Math.min(100,Math.floor(100*(c.progress+bonus)/c.cost))+"%)":"";
         title.push((api.zh?"生产  ":"Production  ")+api.name(c.kind,c.item)+pct+
           (c.reported?(api.zh?"（回合快照）":" (turn report)"):""));
       }else if(c.kind==="idle")title.push(api.zh?"未选择生产项目":"No production selected");

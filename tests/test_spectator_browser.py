@@ -225,6 +225,14 @@ def exercise(page, folder, args):
         assert page.request.get(url + "feed", headers={"If-None-Match": response.headers["etag"]}).status == 304
         assert page.request.get(url + "feed", headers={"Sec-Fetch-Site": "cross-site"}).status == 403
 
+        # Rome's scout, Gao's granary and Harar's chop in build 50.
+        assert page.evaluate("""[
+          productionETA({cost:16,progress:0,production:12.74,productionBonus:12.74}),
+          productionETA({cost:40,progress:19.1,production:10,productionBonus:5.56}),
+          productionETA({cost:26,progress:12.6,production:3.15,productionBonus:13}),
+          productionETA({cost:40,progress:19.1,production:10,productionBonus:5.56,productionTurns:1})
+        ]""") == [1, 2, 1, 1]
+
         # Center the city with a natural wonder one hex east.
         fuji = page.evaluate("Number(Object.keys(maps.types.feature).find(i=>maps.types.feature[i].includes('FUJI')))")
         assert fuji >= 0

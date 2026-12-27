@@ -6,8 +6,13 @@ const local = location.protocol === "http:";
 const formatNumbers = () => new Intl.NumberFormat(language, {maximumFractionDigits:1});
 let names=catalogs[language], fmt=formatNumbers();
 const num = n => Number.isFinite(n) ? fmt.format(n) : "—";
-const productionETA = c => c.productionTurns ?? (c.cost>0 && c.production>0
-  ? Math.max(1,Math.ceil((c.cost*100-Math.round(c.progress*100))/Math.round(c.production*100))) : null);
+// CvCity charges overflow and feature production once, on the first turn.
+const productionETA = c => {
+  if(c.productionTurns!=null)return c.productionTurns;
+  if(!(c.cost>0 && c.production>0))return null;
+  const left=c.cost*100-Math.round(c.progress*100)-Math.round((c.productionBonus||0)*100);
+  return Math.max(1,Math.ceil(left/Math.round(c.production*100)));
+};
 const etaText = n => n===0 ? tr("Ready") : tr(n===1?"{0} turn":"{0} turns",num(n));
 const signed = n => (n>0?"+":"")+num(n);
 const tone = n => n<0 ? "loss" : n>0 ? "gain" : "";
