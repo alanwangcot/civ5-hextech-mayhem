@@ -235,13 +235,14 @@ def exercise(page, folder, args):
                         goldenProgress=45, goldenThreshold=500) for i,p in enumerate(second["players"])]
         city = dict(owner=players[0]["id"], id=1, name="Capital", x=5, y=5, hp=200, maxHp=200,
                     population=8, capital=True, strength=15, kind="unit", item=1, cost=50, progress=25, majority=1,
+                    productionTurns=3,
                     religions=[dict(id=0, followers=2, pressure=0, beliefs=[1]),
                                dict(id=1, followers=6, pressure=12, beliefs=[2,3], name="Moon", holy=True)])
         players[1]["human"] = False
         players.append(dict(id=22, civ=0, name="Geneva", minor=True, alive=True))
         # Identical local IDs must retain each owner's own production.
-        ai = dict(city, owner=players[1]["id"], x=2, name="Computer", progress=15)
-        minor = dict(city, owner=22, x=8, name="Geneva", progress=45)
+        ai = dict(city, owner=players[1]["id"], x=2, name="Computer", progress=15, productionTurns=12)
+        minor = dict(city, owner=22, x=8, name="Geneva", progress=45, productionTurns=1)
         world = dict(initial=True, turn=93, ms=1000, width=11, height=11, plots=plots,
                      players=players, cities=[city, ai, minor], units=[])
         path = log.with_name("CHMWorld.jsonl")
@@ -296,8 +297,9 @@ def exercise(page, folder, args):
         symbols = page.evaluate("Object.values(symbols).sort((a,b)=>a[0]-b[0])")
         pops = page.evaluate("[...populations].sort((a,b)=>a-b)")
         assert len(bars) == len(titles) == len(symbols) == len(pops) == 3
-        for pop, symbol, x, bar, icon in zip(pops, symbols, titles, bars, icons):
-            assert pop < symbol[0] < x < bar["x"] < icon
+        turns = page.evaluate("[painted['12'], painted['3'], painted['1']]")
+        for pop, symbol, x, eta, bar, icon in zip(pops, symbols, titles, turns, bars, icons):
+            assert pop < symbol[0] < x < eta < bar["x"] < icon
             assert bar["h"] > bar["w"]
         assert abs(bars[0]["h"]/bars[1]["h"] - 0.6) < 0.01
         assert abs(bars[2]["h"]/bars[1]["h"] - 1.8) < 0.01

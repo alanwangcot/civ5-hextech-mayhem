@@ -51,8 +51,11 @@
     });
     const cities=state.cities.map(c=>{
       // Earlier map logs only have production in completed-turn reports.
-      const report=!c.kind&&stats.get(c.owner)?.cities?.find(city=>city.id===c.id);
-      return {...report,...c,name:translate(c,names.cities),reported:!!report};
+      const report=c.productionTurns==null&&stats.get(c.owner)?.cities?.find(row=>
+        row.id===c.id&&(!c.kind||(row.kind===c.kind&&row.item===c.item)));
+      const city={...report,...c,name:translate(c,names.cities),reported:!c.kind&&!!report};
+      city.productionTurns=productionETA(city);
+      return city;
     });
     const news=state.news.map(e=>e.city?{...e,city:names.cities[e.city]||e.city}:e);
     return {...state,events,players,cities,units:[...units.values()],news};

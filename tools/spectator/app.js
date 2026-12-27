@@ -6,6 +6,8 @@ const local = location.protocol === "http:";
 const formatNumbers = () => new Intl.NumberFormat(language, {maximumFractionDigits:1});
 let names=catalogs[language], fmt=formatNumbers();
 const num = n => Number.isFinite(n) ? fmt.format(n) : "—";
+const productionETA = c => c.productionTurns ?? (c.cost>0 && c.production>0
+  ? Math.max(1,Math.ceil((c.cost*100-Math.round(c.progress*100))/Math.round(c.production*100))) : null);
 const etaText = n => n===0 ? tr("Ready") : tr(n===1?"{0} turn":"{0} turns",num(n));
 const signed = n => (n>0?"+":"")+num(n);
 const tone = n => n<0 ? "loss" : n>0 ? "gain" : "";
@@ -227,7 +229,7 @@ function empire(p){
  const cityList=p.cities.map(c=>{
   const growth=c.surplus<0?tr("Starving"):c.growthTurns>0?etaText(c.growthTurns):tr(c.surplus>0?"Paused":"Stalled");
   const kind=c.kind,item=c.item;
-  const remaining=c.cost>0&&c.production>0?Math.max(1,Math.ceil((c.cost-c.progress)/c.production)):null;
+  const remaining=productionETA(c);
   return '<tr><td class="cityname">'+(c.capital?'<span class="gold" title="'+tr("Capital")+'">★</span> ':"")+cityName(c)+'</td><td>'+num(c.population)+'</td>'+
    '<td class="'+tone(c.surplus)+'" title="'+tr("{0} gross food per turn",num(c.food))+'">'+signed(c.surplus)+'</td><td title="'+num(c.foodStored)+' / '+num(c.foodNeeded)+' '+tr("food")+'"><span class="'+(c.surplus<0?"loss":"")+'">'+growth+'</span>'+line(c.foodStored,c.foodNeeded,c.surplus<0?"var(--red)":"var(--green)")+'</td>'+
    '<td>'+num(c.production)+'</td><td><div class="inline">'+(kind==="process"||kind==="specialist"?"":img(kind,item,29))+'<span>'+(item>=0?esc(nameOf(kind,item)):tr("Idle"))+(c.cost>0?line(c.progress,c.cost,"var(--amber)"):"")+'</span></div></td>'+

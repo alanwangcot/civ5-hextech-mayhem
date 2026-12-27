@@ -368,7 +368,9 @@ window.CHMWorldMap = function(canvas, mini, api) {
     if(k<39){circle(ctx,x,y,4,bg,fg,1.5);return}
     const compact=k<77,h=clamp(18,k*.28,40);
     const faith=c.majority>=0?h*.82:0, producing=c.item>=0;
-    const w=clamp(62,k*1.13,190)+faith, work=producing?h*(c.cost>0?1.28:1):0;
+    const eta=c.cost>0&&c.productionTurns>0?String(c.productionTurns):"";
+    const etaWidth=eta?h*(.16+.31*eta.length):0;
+    const w=clamp(62,k*1.13,190)+faith, work=producing?h*(c.cost>0?1.28:1)+etaWidth:0;
     const left=x-(w+work)/2, right=left+w, end=right+work;
     const symbolX=left+h+faith/2;
     y-=k*(showYields ? .20:.39);
@@ -398,7 +400,8 @@ window.CHMWorldMap = function(canvas, mini, api) {
     if(producing){
       box(ctx,right,y-h/2,work,h,[2,h/2,h/2,2],"#162732","#d5b777",1.4);
       if(c.cost>0){
-        const barX=right+h*.07, barWidth=h*.14, bottom=y+h*.4;
+        if(eta)text(ctx,eta,right+etaWidth/2,y+h*.1,h*.5,"#ffd074",etaWidth-h*.08);
+        const barX=right+etaWidth+h*.07, barWidth=h*.14, bottom=y+h*.4;
         const filled=h*.8*clamp(0,c.progress/c.cost,1);
         box(ctx,barX,y-h*.4,barWidth,h*.8,1,"#060f16","#96774d");
         ctx.fillStyle="#ffbe48";

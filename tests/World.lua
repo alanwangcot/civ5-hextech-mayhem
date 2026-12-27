@@ -170,6 +170,11 @@ local function city(owner,x)
     function c:IsProductionProject() return false end
     function c:IsProductionProcess() return self.process end
     function c:GetProductionProcess() return 1 end
+    function c:GetCurrentProductionDifferenceTimes100(food,overflow)
+        assert(not self.process and not food and not overflow)
+        return owner==1 and 0 or 810
+    end
+    function c:GetProductionTurnsLeft() assert(owner~=1 and not self.process);return 4+owner end
     function c:GetProductionTimes100() return 2450+owner*100 end
     function c:GetProductionNeeded() assert(not self.process);return 50 end
     function c:GetStrengthValue() return 1987 end
@@ -230,11 +235,13 @@ assert(founded:find('"holy":true') and founded:find('"holy":false') and founded:
 assert(founded:find('"beliefs":%[6%]') and founded:find('"beliefs":%[7,9%]') and founded:find('"name":"Moon"'))
 assert(founded:find('"kind":"unit"') and founded:find('"cost":50'))
 local towns=assert(founded:match('"cities":(%b[])'))
-local progress={}
+local progress,turns={},{}
 for record in towns:gmatch("%b{}") do
     local owner=tonumber(record:match('"owner":(%d+)'))
     progress[owner]=tonumber(record:match('"progress":([%d.]+)'))
+    turns[owner]=tonumber(record:match('"productionTurns":(%d+)'))
 end
+assert(turns[0]==4 and turns[1]==0 and turns[3]==7)
 assert(progress[0]==24.5 and progress[1]==25.5 and progress[3]==27.5)
 west.process=true
 local changed=tick()
