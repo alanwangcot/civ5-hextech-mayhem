@@ -85,7 +85,7 @@ namespace ChmPoolP {
     void Pick(CvPlayer&,ChmEffects::Owned&) {assert(false);}
 #if !__has_include("PoolCombatRules.inc")
     int PalaceYield(const CvCity&,int) {return 0;}
-    int plotYield(const CvPlot&,int,int,int) {return 0;}
+    int plotYield(const CvPlot&,int,int,int,bool) {return 0;}
 #endif
 }
 namespace ChmPoolSG {

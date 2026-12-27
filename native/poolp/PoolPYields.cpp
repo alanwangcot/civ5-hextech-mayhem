@@ -169,19 +169,25 @@ static int zoningYield(const CvPlot& t,int owner,int improvement) {
     }
     return best;
 }
-// P93 also skips tiles with a resource its owner can see. P93 and G132 skip tiles that yield nothing on their own, such as flat Desert, Snow and Mountains.
-static bool baseYield(const CvPlot& t,int owner) {
+// P93 and G132 skip tiles that yield nothing on their own, such as flat Desert.
+static bool baseYield(const CvPlot& t,int owner,bool ignoreFeature=false) {
     const TeamTypes team=GET_PLAYER((PlayerTypes)owner).getTeam();
-    for(int y=0;y<NUM_YIELD_TYPES;++y) if(t.calculateNatureYield((YieldTypes)y,team)>0) return true;
+    for(int y=0;y<NUM_YIELD_TYPES;++y) if(t.calculateNatureYield((YieldTypes)y,team,ignoreFeature)>0) return true;
     return false;
 }
-int plotYield(const CvPlot& t,int owner,int improvement,int y) {
+int plotYield(const CvPlot& t,int owner,int improvement,int y,bool ignoreFeature) {
     if(owner<0 || owner>=MAX_MAJOR_CIVS || t.isCity()) return 0;
     int n=0;
     if((y==YIELD_FOOD || y==YIELD_PRODUCTION) && !t.isWater() && improvement==NO_IMPROVEMENT && t.getImprovementType()==NO_IMPROVEMENT &&
-       has(owner,Campus) && t.getResourceType(GET_PLAYER((PlayerTypes)owner).getTeam())==NO_RESOURCE && baseYield(t,owner)) {
+       has(owner,Campus) && t.getResourceType(GET_PLAYER((PlayerTypes)owner).getTeam())==NO_RESOURCE) {
         CvCity* city=t.getWorkingCity();
-        if(city && city->getOwner()==owner && !city->isCapital()) ++n;
+        if(city && city->getOwner()==owner && !city->isCapital()) {
+            // Compare the terrain and feature before any augment bonuses. A chop previews the bare tile.
+            const int food=t.calculateNatureYield(YIELD_FOOD,NO_TEAM,ignoreFeature);
+            const int production=t.calculateNatureYield(YIELD_PRODUCTION,NO_TEAM,ignoreFeature);
+            const int bonus=food>=production ? YIELD_FOOD : YIELD_PRODUCTION;
+            if(y==bonus && (food || production || baseYield(t,owner,ignoreFeature))) ++n;
+        }
     }
     if(improvement!=NO_IMPROVEMENT && has(owner,Zoning) && mixedUse(t,owner) && y==zoningYield(t,owner,improvement)) ++n;
     if((y==YIELD_PRODUCTION || y==YIELD_GOLD) && has(owner,OuterRing)) {

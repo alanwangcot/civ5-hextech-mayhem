@@ -57,7 +57,7 @@ namespace ChmPoolP {
     int PalaceYield(const CvCity& city, int yield);
     int wealthScience100(const CvCity&);
     int cityYield(const CvCity&,int yield);
-    int plotYield(const CvPlot&,int owner,int improvement,int yield);
+    int plotYield(const CvPlot&,int owner,int improvement,int yield,bool ignoreFeature=false);
     int centerYield(const CvPlot&,int owner,int yield);
     int happy(CvPlayer&);
     int unitProduction(const CvCity&,int unit);

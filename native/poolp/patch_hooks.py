@@ -69,7 +69,7 @@ def apply(edit):
     add("CvPlot.cpp","iYield = calculateNatureYield(eYield, ((ePlayer != NO_PLAYER) ? GET_PLAYER(ePlayer).getTeam() : NO_TEAM));",
         "iYield+=ChmPoolP::plotYield(*this,bDisplay?getRevealedOwner(GC.getGame().getActiveTeam()):getOwner(),IsImprovementPillaged()?NO_IMPROVEMENT:eImprovement,eYield);")
     add("CvPlot.cpp","if(eRoute != NO_ROUTE)\n\t{\n\t\teImprovement = getImprovementType();",
-        "iYield+=ChmPoolP::plotYield(*this,getOwner(),eImprovement,eYield);",before=True)
+        "iYield+=ChmPoolP::plotYield(*this,getOwner(),eImprovement,eYield,bIgnoreFeature);",before=True)
     floor="iYield = std::max(iYield, kYield.getMinCity());"
     edit("CvPlot.cpp",floor,floor+"\n\t\tiYield+=ChmPoolP::centerYield(*this,getOwner(),eYield);",2)
     add("CvPlot.cpp","ChmSilverGold::Improved(*this);","ChmPoolP::refreshNeighbors(*this);")
