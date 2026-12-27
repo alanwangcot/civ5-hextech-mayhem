@@ -26,6 +26,7 @@ body:has(#chm-cast){overflow:hidden}
 #chm-cast .cx-religion-tip>div{display:flex;align-items:center;gap:.42em}
 #chm-cast .cx-religion-tip img,#chm-cast .cx-belief::before{width:1em;height:1.2em;flex:none;object-fit:contain}
 #chm-cast .cx-religion-tip .cx-holy{color:#ffedb8}
+#chm-cast .cx-religion-tip small{display:block;margin-top:.3em;color:var(--cx-dim)}
 #chm-cast .cx-belief::before{content:"•";text-align:center;line-height:1.2}
 #chm-cast .cx-map:active{cursor:grabbing}
 #chm-cast .cx-hud{position:absolute;inset:0;pointer-events:none}

@@ -667,6 +667,12 @@ window.CHMWorldMap = function(canvas, mini, api) {
     const r=canvas.getBoundingClientRect();
     return [(e.clientX-r.left)*width/r.width,(e.clientY-r.top)*height/r.height];
   }
+  const snapshotLabel=turn=>api.zh?"第 "+turn+" 回合自动存档":"Turn "+turn+" autosave";
+  function changeLabel(f){
+    const n=f.pressureChange;
+    if(n==null)return "";
+    return (api.zh?"上回合压力变化 ":"Last pressure change ")+(n>0?"+":"")+n;
+  }
   function religionTip(c){
     const faiths=c.religions.slice().sort((a,b)=>(b.id===c.majority)-(a.id===c.majority));
     const name=f=>f.name||api.name("religion",f.id);
@@ -689,13 +695,19 @@ window.CHMWorldMap = function(canvas, mini, api) {
       const prefix=majority&&!f.holy?name(f)+" · ":"";
       const count=f.followers+(api.zh?" 追随者":f.followers===1?" follower":" followers");
       const pressure=f.pressure>0?(api.zh?"（+"+f.pressure+" 压力）":" (+"+f.pressure+" pressure)"):"";
-      row(f,prefix+count+pressure);
+      const change=changeLabel(f);
+      row(f,prefix+count+pressure+(change?" · "+change:""));
       if(majority)for(const id of f.beliefs){
         const belief=document.createElement("div");
         belief.className="cx-belief";
         belief.textContent=api.name("belief",id);
         tip.append(belief);
       }
+    }
+    if(c.religionTurn!=null){
+      const note=document.createElement("small");
+      note.textContent=snapshotLabel(c.religionTurn);
+      tip.append(note);
     }
   }
   let hoverReligion=false;
@@ -720,10 +732,12 @@ window.CHMWorldMap = function(canvas, mini, api) {
         title.push((api.zh?"生产  ":"Production  ")+api.name(c.kind,c.item)+pct+
           (c.reported?(api.zh?"（回合快照）":" (turn report)"):""));
       }else if(c.kind==="idle")title.push(api.zh?"未选择生产项目":"No production selected");
+      if(c.religionTurn!=null)title.push((api.zh?"宗教 · ":"Religion · ")+snapshotLabel(c.religionTurn));
       for(const f of (c.religions||[]).slice().sort((a,b)=>(b.id===c.majority)-(a.id===c.majority))){
         const name=f.name||api.name("religion",f.id);
-        title.push((f.id===c.majority?"◆ ":"")+name+" · "+f.followers+(api.zh?" 人 · 压力 ":" followers · pressure ")+
-          "+"+f.pressure+(api.zh?"/回合":"/turn"));
+        const pressure=f.pressure==null?changeLabel(f):(api.zh?"压力 +":"pressure +")+f.pressure+(api.zh?"/回合":"/turn");
+        title.push((f.id===c.majority?"◆ ":"")+name+" · "+f.followers+(api.zh?" 人":" followers")+
+          (pressure?" · "+pressure:""));
         if(f.beliefs.length)title.push((api.zh?"信条  ":"Beliefs  ")+f.beliefs.map(id=>api.name("belief",id)).join(" · "));
       }
     }

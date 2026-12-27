@@ -79,11 +79,18 @@ def render(game, db, cache, embed, replay=None):
     return doc.replace("/*STYLE*/", css).replace("/*DATA*/", data).replace("/*APP*/", js).encode("utf8")
 
 
+def world_feed(log, feed):
+    from world import WorldFeed
+    from saved_religion import SavedReligion
+    home = civ_home()
+    saved = SavedReligion(home / "Saves/multi/auto", feed) if log == home / "Logs/CHMSpectator.jsonl" else None
+    return WorldFeed(log.with_name("CHMWorld.jsonl"), saved)
+
+
 def serve(game, db, cache, log, port, launch, broadcast=False):
     from feed import Feed
-    from world import WorldFeed
     feed = Feed(log)
-    world = WorldFeed(log.with_name("CHMWorld.jsonl"))
+    world = world_feed(log, feed)
     icons = Icons(game, db, cache)
     page = render(game, db, cache, False)
 
@@ -186,13 +193,13 @@ def main():
         target.parent.mkdir(exist_ok=True, parents=True)
         replay = None
         if args.export_map:
-            from world import WorldFeed
             from feed import Feed
-            world = WorldFeed(args.log.with_name("CHMWorld.jsonl")).view()
+            feed = Feed(args.log)
+            world = world_feed(args.log, feed).view()
             if world.get("waiting"):
                 parser.error("No map recorded yet. Start or load a match with the development build.")
             world.update(live=False, turns=[world["turn"]])
-            replay = {"world": world, "feed": Feed(args.log).poll()}
+            replay = {"world": world, "feed": feed.poll()}
         target.write_bytes(render(args.game, args.db.resolve(), args.cache, True, replay))
         print(target)
     else:
