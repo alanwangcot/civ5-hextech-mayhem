@@ -149,8 +149,8 @@
   [
     "Central Planning",
     "就近入學",
-    "Your Palace gains 1 Scientist slot, and a second after Education. Each Scientist working in these slots also yields +1 Production.",
-    "宮殿額外獲得 1 個科學家席位，研究教育後再獲得 1 個。每個在職席位另 +1 生產力。",
+    "Your Palace gains 1 Scientist slot and a second after Education. Only Scientists assigned to these extra Palace slots grant +1 Production each.",
+    "宮殿額外獲得 1 個科學家席位，研究「教育」後再獲得 1 個。只有指派到這些額外宮殿席位的科學家才有加成，每人 +1 生產力。",
     255
   ],
   [
