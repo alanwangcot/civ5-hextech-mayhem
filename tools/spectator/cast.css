@@ -100,6 +100,9 @@ body:has(#chm-cast){overflow:hidden}
 #chm-cast .cx-values>span>span:nth-child(2){text-align:right}
 #chm-cast .cx-policy,#chm-cast .cx-built{font-size:.81em}
 #chm-cast .cx-policy{display:flex;flex-wrap:wrap;column-gap:.72em;border-top:1px solid var(--cx-line);padding-top:.33em;margin-top:.42em;color:#cbdbdc}
+#chm-cast .cx-era{justify-content:space-between}
+#chm-cast .cx-built.cx-allies{color:#b4ded7}
+#chm-cast .cx-built.cx-allies>span{-webkit-line-clamp:1}
 #chm-cast .cx-policy b{color:#ffedc4}
 #chm-cast .cx-built{display:flex;gap:.5em;color:var(--cx-gold);padding-top:.28em}
 #chm-cast .cx-built>span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}

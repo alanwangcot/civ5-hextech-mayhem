@@ -248,7 +248,7 @@ function CHMBroadcast.new(L,helpers)
         end
         p.wonderLines=CHMCastTables.wrap(p.wonderNames,264)
         p.policyHeight=20*math.ceil(math.min(#p.branches,6)/3)
-        p.cardHeight=130+p.policyHeight+20*#p.wonderLines
+        p.cardHeight=170+p.policyHeight+20*#p.wonderLines
     end
     local function policies(row,p)
         local h=p.cardHeight
@@ -256,6 +256,11 @@ function CHMBroadcast.new(L,helpers)
         row.Face:SetSizeVal(344,h)
         row.Stripe:SetSizeVal(4,h)
         row.Hover:SetSizeVal(344,h)
+        local progress=p.goldenTurns>0 and L(p.goldenTurns.." turns left","剩 "..p.goldenTurns.." 回合")
+            or p.goldenProgress.."/"..p.goldenThreshold
+        row.Era:SetText(L("Ruins ","遺跡 ")..(p.ruins or "—").."     "..L("Golden ages ","黃金時代 ")
+            ..p.goldenAges.."  ·  "..progress)
+        TruncateString(row.Allies,319,L("Allied city-states ","同盟城邦 ")..#p.allies.."   "..table.concat(p.allies," · "))
         row.Policies:SetHide(p.policyHeight==0)
         row.PolicyTitle:SetText(L("Policy","政策"))
         if p.policyHeight>0 then row.Policies:SetSizeVal(324,p.policyHeight) end
@@ -271,7 +276,7 @@ function CHMBroadcast.new(L,helpers)
         end
         row.Wonders:SetHide(#p.wonderLines==0)
         row.WonderTitle:SetText(L("Wonders","奇觀"))
-        row.Wonders:SetOffsetVal(10,124+p.policyHeight)
+        row.Wonders:SetOffsetVal(10,164+p.policyHeight)
         if #p.wonderLines>0 then row.Wonders:SetSizeVal(324,20*#p.wonderLines) end
         for i=1,3 do row["Wonder"..i]:SetText(p.wonderLines[i] or "") end
         row.Row:ReprocessAnchoring()
@@ -517,6 +522,12 @@ function CHMBroadcast.new(L,helpers)
             if p.alive and slot<=8 then
                 tip=tip.."[NEWLINE]Shift+"..slot.."  "..L("Go to capital","定位首都")
             end
+            if #p.allies>0 then
+                tip=tip.."[NEWLINE]"..L("Allied city-states","同盟城邦").."  "..table.concat(p.allies," · ")
+            end
+            if p.ruins then
+                tip=tip.."[NEWLINE]"..L("Ruins collected since game start or load","遺跡自開局或讀檔起累計")
+            end
             row.Row:SetToolTipString(tip)
             row.Row:RegisterCallback(Mouse.eLClick,function() selectPlayer(p.id) end)
         end
@@ -590,7 +601,7 @@ function CHMBroadcast.new(L,helpers)
         C.DoneText:SetText(self.moving and L("Done","完成") or L("OK","知道了"))
         C.CastTurn:SetText(turn)
         local rosters={{},{}}
-        self.cardHeight=130
+        self.cardHeight=170
         for _,p in ipairs(data.players) do
             local side=self.moves[p.id] or groups[p.id]
             if side then

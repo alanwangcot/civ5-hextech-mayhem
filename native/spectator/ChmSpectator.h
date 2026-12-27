@@ -22,6 +22,7 @@ namespace ChmSpectator {
     int WorldStats(lua_State* L);
 #endif
     void Production(const CvCity& city, int applied100, int before100);
+    void Ruin(int owner);
     void Initial();
     void EndTurn();
     bool Reading();

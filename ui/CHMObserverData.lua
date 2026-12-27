@@ -268,6 +268,7 @@ local function stock()
                 local p=playerState(id,player,team,d,capitals,row)
                 if row then
                     for _,key in ipairs(ledgerNumbers) do p[key]=row[key] end
+                    p.ruins=row.ruins
                     p.purchases,p.opponents=row.purchases,row.opponents
                     rows[id]=nil
                 end
@@ -453,6 +454,17 @@ function CHMObserverData.enrichBroadcast(data)
     local cards=cultureCards(data.players)
     for _,p in ipairs(data.players) do
         local player=Players[p.id]
+        p.allies={}
+        for id=GameDefines.MAX_MAJOR_CIVS,GameDefines.MAX_CIV_PLAYERS-1 do
+            local minor=Players[id]
+            if minor and minor:IsAlive() and minor:IsAllies(p.id) then
+                p.allies[#p.allies+1]=minor:GetCivilizationShortDescription()
+            end
+        end
+        p.goldenAges=player:GetNumGoldenAges()
+        p.goldenTurns=player:GetGoldenAgeTurns()
+        p.goldenProgress=player:GetGoldenAgeProgressMeter()
+        p.goldenThreshold=player:GetGoldenAgeProgressThreshold()
         p.happiness=player:GetExcessHappiness()
         p.culture=player:GetJONSCulture()
         p.totalCulture=player:GetJONSCultureEverGenerated()

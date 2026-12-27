@@ -82,7 +82,7 @@ local function roster(now)
             if not minor then
                 -- The native reader suppresses treasury cache writes when
                 -- calculating the science used by the P65 culture modifier.
-                p.science,p.capitalX=Game.ChmWorldStats(id)
+                p.science,p.capitalX,p.ruins=Game.ChmWorldStats(id)
                 majors[#majors+1]=p
                 p.augments={}
                 owned[id]=p.augments

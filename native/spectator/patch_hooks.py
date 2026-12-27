@@ -18,6 +18,8 @@ def apply(edit, stock=False):
         edit(source + ".cpp", header, header + enabled('#include "spectator/ChmSpectator.h"'))
 
     edit("Lua/CvLuaGame.cpp", header, header + enabled('#include "../spectator/ChmSpectator.h"'))
+    # Count the pickup once, even when reward selection is deferred.
+    after("CvPlayer", "pPlot->removeGoody();", "Ruin(GetID());")
     register = "void CvLuaGame::RegisterMembers(lua_State* L)\n{"
     method = "ChmObserverLedger" if stock else "ChmObserverSnapshot"
     members = f'    RegisterMethod(L, ChmSpectator::ObserverSnapshot, "{method}");'

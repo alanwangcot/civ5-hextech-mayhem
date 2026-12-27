@@ -153,6 +153,8 @@ int main() {
     )");
 #endif
 
+    Ruin(0);
+    Ruin(MAX_MAJOR_CIVS);
     scrapLand({0,false,true}); // already dying
     scrapNaval({0,false,false,false,0,true}); // saved or declined
     scrapLand({MAX_MAJOR_CIVS,false}); // minor
@@ -160,6 +162,7 @@ int main() {
     GC.active=2;
     check(L, R"(
         local p=observe().players[1]
+        assert(p.ruins==1 and observe().players[2].ruins==0)
         assert(p.lost==1 and p.losses==80 and p.deficitLost==1 and p.deficitLosses==80)
         assert(p.kills==0 and p.received==0 and p.damage==0 and #p.opponents==0)
     )");
@@ -168,7 +171,8 @@ int main() {
     lua_register(L, "publishMap", WorldFrame);
     lua_register(L, "stats", WorldStats);
     check(L, R"(
-        local science,x=stats(0)
+        local science,x,ruins=stats(0)
+        assert(ruins==1)
         assert(science==14.12 and x==34 and stats(2)==nil and stats(4)==nil)
         assert(publishMap('{"old":1}',true))
         assert(publishMap('{"turn":41,"name":"首都"}',true))

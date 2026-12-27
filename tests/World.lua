@@ -30,7 +30,7 @@ Game={
     IsPaused=function() return false end,
     IsFinalInitialized=function() return running end,
     GetBuildingClassCreatedCount=function() return 0 end,
-    ChmWorldStats=function(id) return 31,id==0 and 0 or 10 end,
+    ChmWorldStats=function(id) return 31,id==0 and 0 or 10,3 end,
     ChmGetHistory=function() return {{player=1,action="deal",card=666},{player=1,action="pick",card=664}} end,
     ChmGetDevGrants=function() return {} end,
     ChmGetRemaining=function() return 0 end,
@@ -92,6 +92,7 @@ Map={GetNumPlots=function() return 12 end,GetGridSize=function() return 12,1 end
 Players,Teams={},{}
 for id=0,4 do
     local p={units={},cities={}}
+    function p:IsAllies(major) return major==0 end
     function p:GetTeam() return id end
     function p:GetID() return id end
     function p:IsObserver() return id==2 end
@@ -102,6 +103,10 @@ for id=0,4 do
     function p:GetName() return "Player"..id end
     function p:GetCivilizationShortDescription() return "Minor"..id end
     function p:GetPlayerColors() return {x=1,y=0,z=0.5},{x=0,y=0.5,z=1} end
+    p.GetNumGoldenAges=function() return 2 end
+    p.GetGoldenAgeProgressMeter=function() return 45 end
+    p.GetGoldenAgeProgressThreshold=function() return 500 end
+    p.GetGoldenAgeTurns=function() return 4 end
     function p:GetExcessHappiness() return -3 end
     function p:GetJONSCulture() return 2 end
     function p:GetJONSCultureEverGenerated() return 222 end
@@ -184,6 +189,7 @@ assert(first:find('"barbarian":true') and first:find('"owner":4'))
 assert(first:find('"color":"#ff0080"') and first:find('"currentCulture":2') and first:find('"culture":222'))
 assert(first:find('"augments":%[664%]') and not first:find('666'))
 assert(first:find('"rivers":5') and first:find('"yields":%[2,0,0,0,0,0%]'))
+assert(first:find('"ruins":3') and first:find('"allies":%["Minor3"%]') and first:find('"goldenAges":2'))
 assert(first:find('Kai\\u0022\\u005c名字\\u000a',1,true))
 tick()
 assert(#outputs==1,"don't write an unchanged world")

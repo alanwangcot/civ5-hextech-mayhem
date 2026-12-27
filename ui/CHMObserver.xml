@@ -131,7 +131,9 @@
       <Label ID="Output" Anchor="L,T" Offset="207,100" Font="TwCenMT18" Color0="250,199,140,255"/>
       <Label Offset="258,101" Font="TwCenMT18" String="[ICON_STRENGTH]"/>
       <Label ID="Army" Anchor="L,T" Offset="281,100" Font="TwCenMT18" Color0="215,232,221,255"/>
-      <Box ID="Policies" Offset="10,124" Size="324,20" Color="21,46,55,240">
+      <Label ID="Era" Offset="14,123" Font="TwCenMT16" Color0="251,218,141,255"/>
+      <Label ID="Allies" Offset="14,143" Font="TwCenMT16" Color0="179,222,216,255"/>
+      <Box ID="Policies" Offset="10,164" Size="324,20" Color="21,46,55,240">
         <Label ID="PolicyTitle" Offset="4,1" Font="TwCenMT16" Color0="136,188,201,255"/>
         <Label ID="Policy1" Offset="56,1" Font="TwCenMT16" Color0="208,227,226,255"/>
         <Label ID="Policy2" Offset="146,1" Font="TwCenMT16" Color0="208,227,226,255"/>

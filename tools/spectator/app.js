@@ -181,6 +181,11 @@ function overview(){
  }).join("");
  const blocks=rows.map(p=>[p,...allocations(p)]).sort((a,b)=>(percent(b[1],b[1]+b[2])||0)-(percent(a[1],a[1]+a[2])||0));
  return '<section class="card board"><div class="scroll"><table class="boardtable"><thead><tr>'+header+'</tr></thead><tbody>'+table+'</tbody></table></div></section>'+
+ (order.some(p=>p.goldenAges!=null)?'<section class="card pad"><div class="scroll"><table class="compact"><thead><tr>'+
+ ["Civilization","Allied city-states","Ruins since start or load","Golden ages","Progress"].map(label=>'<th>'+tr(label)+'</th>').join("")+
+ '</tr></thead><tbody>'+order.map(p=>'<tr><td>'+civ(p)+' · '+playerName(p)+'</td><td>'+num(p.allies?.length)+' '+esc(p.allies?.join(" · "))+
+ '</td><td>'+num(p.ruins)+'</td><td>'+num(p.goldenAges)+'</td><td>'+(p.goldenTurns>0?tr("{0} turns left",p.goldenTurns):
+ num(p.goldenProgress)+' / '+num(p.goldenThreshold))+'</td></tr>').join("")+'</tbody></table></div></section>':"")+
  '<div class="pair"><section class="card pad"><div class="sectiontop"><h2>'+tr("Production split")+'</h2>'+windowSwitch()+'</div>'+
  '<div class="legend"><span>'+tr("Military units")+'</span><span>'+tr("Other production")+'</span></div><div class="splits">'+
  blocks.map(([p,m,o])=>'<button class="split" data-player="'+p.id+'" data-section="allocation">'+civIcon(p,24)+'<span>'+civ(p)+'</span>'+splitBar(m,o)+'<b>'+pct(m,m+o)+'</b></button>').join("")+

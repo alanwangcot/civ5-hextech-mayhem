@@ -196,6 +196,9 @@ window.CHMCast = function CHMCast(api) {
       [meter(t("累计文化","Lifetime culture"),"culture",p.culture),meter(t("每回合文化","Culture per turn"),null,p.cpt,true,"cx-culture")],
       [meter(t("信仰","Faith"),"faith",p.faith),meter(t("每回合信仰","Faith per turn"),null,p.fpt,true)]
     ];
+    const era=p.goldenTurns>0?t("剩 "+p.goldenTurns+" 回合",p.goldenTurns+" turns left"):
+      num(p.goldenProgress)+"/"+num(p.goldenThreshold);
+    const allies=(p.allies||[]).map(esc).join(" · ");
     const action=edit?t("换边","Move to other side"):t("定位首都","Find capital");
     return `<button type="button" class="cx-player ${p.alive===false?"cx-dead":""}" data-cx="empire" data-id="${esc(p.id)}" aria-label="${civName(p)} · ${action}">
       <span class="cx-info">
@@ -206,6 +209,10 @@ window.CHMCast = function CHMCast(api) {
           ${city}${meter(t("净幸福度","Happiness"),"happiness",p.happiness,true,p.happiness<0?"cx-loss":"cx-green")}`}
       </span>
       ${p.alive===false?"":`<span class="cx-values">${stats.map(pair=>`<span>${pair.join("")}</span>`).join("")}</span>`}
+      ${p.goldenAges==null?"":`<span class="cx-policy cx-era">
+        <span title="${t("开局或读档后拾取","Collected since start or load")}">${t("遗迹","Ruins")} <b>${num(p.ruins)}</b></span>
+        <span>${t("黄金时代","Golden ages")} <b>${num(p.goldenAges)}</b> · ${era}</span>
+      </span><span class="cx-built cx-allies" title="${allies}"><b>${t("同盟城邦","Allies")} ${p.allies.length}</b><span>${allies}</span></span>`}
       ${policy?`<span class="cx-policy">${policy}</span>`:""}
       ${wonders?`<span class="cx-built" title="${wonders}"><b>${t("奇观","Built")}</b><span>${wonders}</span></span>`:""}
     </button>`;
