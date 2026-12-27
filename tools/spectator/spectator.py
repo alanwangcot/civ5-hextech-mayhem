@@ -146,7 +146,12 @@ def serve(game, db, cache, log, port, launch, broadcast=False):
             except (ConnectionResetError, BrokenPipeError):
                 pass
 
-    with ThreadingHTTPServer(("127.0.0.1", port), LocalHandler) as server:
+    # A single map can request dozens of portraits and terrain tiles at once.
+    # The default five-connection backlog drops images during that first draw.
+    class ObserverServer(ThreadingHTTPServer):
+        request_queue_size = 128
+
+    with ObserverServer(("127.0.0.1", port), LocalHandler) as server:
         url = f"http://127.0.0.1:{server.server_port}/"
         if broadcast:
             url += "#map"
