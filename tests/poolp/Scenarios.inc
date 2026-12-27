@@ -190,28 +190,51 @@ static void poolEconomyAndArmy() {
     assert(ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_FOOD)==1);
     capital.capital=true;nearOld.capital=false;
     givePool(p,ChmPoolP::Campus);
+    auto campus=[&](int food,int production) {
+        assert(ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_FOOD)==food);
+        assert(ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_PRODUCTION)==production);
+    };
     ring.working=&capital;
-    assert(!ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_PRODUCTION));
+    campus(0,0);
     ring.working=&nearNew;
     ring.nature[YIELD_PRODUCTION]=0;
-    assert(!ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_FOOD));
-    ring.nature[YIELD_PRODUCTION]=1;
-    ring.resource=GC.getInfoTypeForString("RESOURCE_WHEAT");
-    assert(!ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_PRODUCTION));
+    campus(0,0); // No natural yield.
+    ring.nature[YIELD_FAITH]=2;
+    campus(1,0); // A productive tile with equal Food and Production.
+    ring.nature[YIELD_FAITH]=0;
+    ring.nature[YIELD_FOOD]=2;
+    campus(1,0);
+    ring.nature[YIELD_FOOD]=ring.nature[YIELD_PRODUCTION]=1;
+    campus(1,0); // Plains.
+    ring.feature=type("FEATURE_FOREST");
+    ring.clearedNature[YIELD_PRODUCTION]=2;
+    const int chop=type("BUILD_REMOVE_FOREST");
+    GC.buildInfo[chop].removedFeature=ring.feature;
+    assert(ring.projectedTerrainBonus(chop,YIELD_FOOD)==0);
+    assert(ring.projectedTerrainBonus(chop,YIELD_PRODUCTION)==1);
+    ring.feature=NO_FEATURE;
+    ring.nature[YIELD_FOOD]=0;
+    ring.nature[YIELD_PRODUCTION]=2;
+    campus(0,1); // Cleared Hill.
+    ring.resource=type("RESOURCE_IRON");
+    ring.resourceHiddenForTeam=p.getTeam();
+    campus(0,1);
+    ring.resourceHiddenForTeam=NO_TEAM;
+    campus(0,0);
     ring.resource=NO_RESOURCE;
-    assert(ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_PRODUCTION)==1);
-    assert(ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_FOOD)==1);
     assert(!ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_SCIENCE));
     assert(!ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_CULTURE));
-    ring.improvement=GC.getInfoTypeForString("IMPROVEMENT_FARM");
-    assert(!ChmPoolP::plotYield(ring,0,ring.improvement,YIELD_PRODUCTION));
+    const int farm=type("IMPROVEMENT_FARM");
+    assert(!ChmPoolP::plotYield(ring,0,farm,YIELD_PRODUCTION));
+    ring.improvement=farm;
+    campus(0,0); // A pillaged improvement still occupies the tile.
     ring.improvement=NO_IMPROVEMENT;
     ring.city=&nearNew;
-    assert(!ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_PRODUCTION));
+    campus(0,0);
     ring.city=nullptr;
     ring.water=true;
-    assert(!ChmPoolP::plotYield(ring,0,NO_IMPROVEMENT,YIELD_PRODUCTION));
-    std::cout<<"Passed: Country Campus rewards productive, unimproved noncapital land without visible resources.\n";
+    campus(0,0);
+    std::cout<<"Passed: Country Campus boosts the higher natural yield, favors Food on ties and previews clearing.\n";
     int warrior=stockArmy(p),building=GC.getInfoTypeForString("BUILDING_GRANARY");
     givePool(p,ChmPoolP::Migration);givePool(p,ChmPoolP::Citizen);
     capital.population=24;capital.unit=warrior;capital.production=0;

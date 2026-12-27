@@ -209,7 +209,8 @@ struct CvPlot {
     int projectedTerrainBonus(int build,int yield) const;
     // The tile's own yield before improvements. Tests set it where a card depends on it.
     int nature[NUM_YIELD_TYPES] = {};
-    int calculateNatureYield(int y, int) const { return nature[y]; }
+    int clearedNature[NUM_YIELD_TYPES] = {};
+    int calculateNatureYield(int y, int, bool ignoreFeature=false) const { return ignoreFeature ? clearedNature[y] : nature[y]; }
     int calculateImprovementYieldChange(int improvement, int y, int player) const;
 #else
     void updateYield() {}
