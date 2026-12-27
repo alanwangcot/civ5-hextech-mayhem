@@ -79,8 +79,8 @@ bool doubleFlanking(const CvUnit& u) {
 int fortifiedDamage(const CvUnit* u,int damage, ChmCombat::Rows* rows) {
     if(!u || u->getDomainType()!=DOMAIN_LAND || u->getFortifyTurns()<GC.getMAX_FORTIFY_TURNS() || !has(u->getOwner(),Fortify))
         return damage;
-    ChmCombat::bonus(rows,Fortify,-50,"received");
-    return std::max(1,damage/2);
+    const int modifier=ChmCombat::bonus(rows,Fortify,-25,"received");
+    return std::max(1,damage*(100+modifier)/100);
 }
 bool noRetaliation(const CvUnit& a,const CvUnit& d) {
     if(!has(a.getOwner(),Arms) || !melee(a) || !d.IsCombatUnit()) return false;
