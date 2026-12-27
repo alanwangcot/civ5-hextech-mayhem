@@ -317,6 +317,44 @@ static void treasureTrove() {
     OnTurnStart(p);
     assert(deposits()==placed && Remaining(p, 53) == 0);
 
+    // A flexible site and a Silk-only site must always produce both luxuries.
+    const int grass=type("TERRAIN_GRASS"),plains=type("TERRAIN_PLAINS");
+    for(int roll=0;roll<2;++roll) {
+        reset();
+        GC.game.roll=roll;
+        GC.resInfo[silk].usage=GC.resInfo[spice].usage=RESOURCEUSAGE_LUXURY;
+        GC.resInfo[silk].terrains={grass,plains};GC.resInfo[spice].terrains={grass};
+        found(p,1,10);
+        GC.map.plots[9].terrain=grass;
+        GC.map.plots[13].terrain=plains;
+        pick(p,53,0);
+        assert(deposits().size()==2 && deposits().at(9)==spice && deposits().at(13)==silk);
+        assert(GC.map.plots[13].owner==NO_PLAYER);
+    }
+
+    // Only one type fits now. Keep its identity and the missing count through a reload.
+    reset();
+    GC.resInfo[silk].usage=GC.resInfo[spice].usage=RESOURCEUSAGE_LUXURY;
+    GC.resInfo[silk].terrains={plains};GC.resInfo[spice].terrains={grass};
+    found(p,1,10);found(p,2,21,false);
+    GC.map.plots[7].terrain=plains; // neutral capital site outranks the other city's owned tile
+    GC.map.plots[20].terrain=plains;GC.map.plots[20].owner=p.id;
+    GC.map.plots[14].terrain=grass;
+    GC.map.plots[6].terrain=grass;GC.map.plots[6].owner=p.id;
+    GC.map.plots[12].terrain=grass;GC.map.plots[12].owner=1;
+    pick(p,53,0);
+    assert(deposits().size()==1 && deposits().at(7)==silk && GC.game.effects.Find(p.id,53)->aux==1);
+    reload();++GC.game.turn;OnTurnStart(p);
+    assert(deposits().size()==1);
+    GC.map.plots[24].terrain=grass;
+    OnCapitalReady(p);
+    assert(deposits().size()==1);
+    reload();++GC.game.turn;OnTurnStart(p);
+    assert(deposits().size()==2 && deposits().at(24)==spice && !GC.game.effects.Find(p.id,53)->aux);
+    GC.map.plots[9].terrain=grass;
+    ++GC.game.turn;OnTurnStart(p);
+    assert(deposits().size()==2);
+
     // Rules 15: a holder who already placed two luxuries gets no more.
     reset();
     for(int res:{silk,spice,salt}) { GC.resInfo[res].usage=RESOURCEUSAGE_LUXURY;GC.resInfo[res].terrains.insert(0); }

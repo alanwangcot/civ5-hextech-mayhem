@@ -12,7 +12,7 @@ namespace ChmSilverGold {
     static bool eligibleSite(const CvPlayer& p,const CvPlot& pl,int card) {
         if(!openPlot(p,pl,card==Polder)) return false;
         const FeatureTypes feat=pl.getFeatureType();
-        if(card==Banana) return pl.getOwner()==p.GetID() && feat==type("FEATURE_JUNGLE") && pl.canHaveResource((ResourceTypes)type("RESOURCE_BANANA"));
+        if(card==Banana) return feat==type("FEATURE_JUNGLE") && pl.canHaveResource((ResourceTypes)type("RESOURCE_BANANA"));
         if(card==Fish) return pl.isWater() && !pl.isLake() && pl.canHaveResource((ResourceTypes)type("RESOURCE_FISH"));
         if(pl.isWater() || pl.isHills() || feat!=NO_FEATURE) return false;
         if(card==Hills) return pl.getTerrainType()==type("TERRAIN_GRASS") || pl.getTerrainType()==type("TERRAIN_PLAINS");
@@ -26,34 +26,59 @@ namespace ChmSilverGold {
             CvPlot* pl=plotXYWithRangeCheck(city.getX(),city.getY(),dx,dy,3);
             if(!pl || !eligibleSite(GET_PLAYER(city.getOwner()),*pl,card)) continue;
             const int d=distance(*city.plot(),*pl);
-            if(d<bestDistance || (d==bestDistance && (!best || pl->GetPlotIndex()<best->GetPlotIndex()))) {best=pl;bestDistance=d;}
+            bool prefer=!best || d<bestDistance || (d==bestDistance && pl->GetPlotIndex()<best->GetPlotIndex());
+            if((card==Banana || card==Fish) && best && pl->getOwner()!=best->getOwner())
+                prefer=pl->getOwner()==city.getOwner();
+            if(prefer) {best=pl;bestDistance=d;}
         }
         return best;
     }
-    bool hasBananaSite(const CvPlayer& p) {const CvCity* c=p.getCapitalCity();return c && bestSite(*c,Banana);}
+    bool hasBananaSite(const CvPlayer& p) {
+        int it;
+        for(const CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it)) if(bestSite(*c,Banana)) return true;
+        return false;
+    }
     bool hasOasisSite(const CvPlayer& p) {
         int it;CvPlayer& owner=GET_PLAYER(p.GetID());
         for(CvCity* c=owner.firstCity(&it);c;c=owner.nextCity(&it)) if(bestSite(*c,Oasis)) return true;
         return false;
     }
     void terrainGrant(CvPlayer& p,Owned& item) {
-        int card=item.card,n=0;
-        switch(card) {case Banana:n=1;break;case Fish:case Hills:n=3;break;case Polder:n=1;break;case Oasis:n=2;break;default:return;}
+        const int card=item.card;
+        const bool resource=card==Banana || card==Fish;
+        int n=0;
+        switch(card) {
+        case Banana:case Fish:
+            // The initial charge also covers pending grants in older saves.
+            n=item.charges ? (card==Fish ? 3 : 1) : item.aux;
+            if(!n || item.lastTurn==GC.getGame().getGameTurn()) return;
+            item.lastTurn=GC.getGame().getGameTurn();
+            break;
+        case Hills:n=3;break;
+        case Polder:n=1;break;
+        case Oasis:n=2;break;
+        default:return;
+        }
         item.charges=0;
         std::map<int,int> perCity;
-        while(n-->0) {
-            CvPlot* pl=NULL;int count=INT_MAX,cityID=INT_MAX,it;
+        while(n>0) {
+            CvPlot* pl=NULL;int priority=INT_MAX,count=INT_MAX,cityID=INT_MAX,it;
             for(CvCity* c=p.firstCity(&it);c;c=p.nextCity(&it)) {
-                if(card!=Fish && card!=Oasis && !c->isCapital()) continue;
+                if(!resource && card!=Oasis && !c->isCapital()) continue;
                 if(card==Fish && !c->isCoastal(GC.getMIN_WATER_SIZE_FOR_OCEAN())) continue;
                 CvPlot* site=bestSite(*c,card);
                 if(!site) continue;
-                int placed=perCity[c->GetID()];
-                if(placed<count || (placed==count && c->GetID()<cityID)) {pl=site;count=placed;cityID=c->GetID();}
+                // Resources use capital sites first, owned before unclaimed in each group.
+                const int rank=resource ? (c->isCapital()?0:2)+(site->getOwner()==NO_PLAYER) : 0;
+                const int placed=perCity[c->GetID()];
+                if(rank<priority || (rank==priority && (placed<count || (placed==count && c->GetID()<cityID)))) {
+                    pl=site;priority=rank;count=placed;cityID=c->GetID();
+                }
             }
             if(!pl) break;
+            --n;
             ++perCity[cityID];
-            if(card==Banana || card==Fish) {
+            if(resource) {
                 pl->setResourceType((ResourceTypes)type(card==Fish ? "RESOURCE_FISH" : "RESOURCE_BANANA"),1);
                 if(card==Fish) pl->setImprovementType((ImprovementTypes)type("IMPROVEMENT_FISHING_BOATS"),p.GetID());
             } else if(card==Hills) {
@@ -64,6 +89,7 @@ namespace ChmSilverGold {
                 if(card==Polder) pl->setImprovementType((ImprovementTypes)type("IMPROVEMENT_POLDER"),p.GetID());
             }
         }
+        if(resource) item.aux=n;
     }
     int PlotYield(const CvPlot& pl,int owner,int feat,int imp,int y) {
         if(owner<0 || owner>=MAX_MAJOR_CIVS) return 0;

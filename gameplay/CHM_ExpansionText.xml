@@ -23,7 +23,7 @@
       <Text>Going Bananas</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S34_HELP">
-      <Text>Place Bananas on a Jungle tile you own within 3 tiles of your capital. Bananas yield +1 Gold.</Text>
+      <Text>Place Bananas on a flat Jungle tile within 3 tiles of your cities, capital first. Your tiles take priority over unclaimed ones. If no site is available, the search repeats each turn. Your Bananas yield +1 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S35_NAME">
       <Text>Shore Delivery</Text>
@@ -209,7 +209,7 @@
       <Text>Plenty of Fish</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G35_HELP">
-      <Text>Place up to 3 Fish with Fishing Boats within 3 tiles of your coastal cities, spreading them across cities where possible.</Text>
+      <Text>Place 3 Fish with Fishing Boats within 3 tiles of your coastal cities, starting with your capital if coastal. Your waters take priority over unclaimed waters. The search repeats each turn until all 3 are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G36_NAME">
       <Text>Polder Express</Text>
@@ -383,7 +383,7 @@
       <Text>Pearl Divers</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P35_HELP">
-      <Text>Place up to 4 Pearls with Fishing Boats within 3 tiles of your coastal cities, using unclaimed tiles once your own run out. Fishing Boats on Pearls, Crabs or Whales gain +1 Food, +1 Production and +2 Gold.</Text>
+      <Text>Place 4 Pearls with Fishing Boats within 3 tiles of your coastal cities, starting with your capital if coastal. Your waters take priority over unclaimed waters. The search repeats each turn until all 4 are placed. Fishing Boats on Pearls, Crabs or Whales gain +1 Food, +1 Production and +2 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P36_NAME">
       <Text>Maritime Silk Road</Text>
@@ -407,7 +407,7 @@
       <Text>Breadbasket</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P39_HELP">
-      <Text>Gain up to 3 improved resources on your land within 3 tiles of the capital. Place Wheat first, then fill any remaining slots with Bananas, Bison or Cattle where possible. Domestic Food routes from the capital deliver double Food.</Text>
+      <Text>Place 3 improved resources within 3 tiles of your cities, capital first. Use your land before unclaimed land, favoring Wheat, then Bananas, Bison or Cattle. The search repeats each turn until all 3 are placed. Domestic Food routes from your capital deliver double Food.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P40_NAME">
       <Text>Masterwork</Text>
@@ -553,7 +553,7 @@
       <Text>蕉個朋友</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S34_HELP">
-      <Text>在首都 3 格內的一格己方叢林放置香蕉。境內香蕉 +1 金幣。</Text>
+      <Text>在己方城市 3 格內的平坦叢林放置 1 處香蕉。先找首都附近，再找其他城市附近，均優先選己方地塊，其次選無主地塊。若無合適空地，每回合再試。境內香蕉 +1 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S35_NAME">
       <Text>海上包郵</Text>
@@ -739,7 +739,7 @@
       <Text>魚多到滿出來</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G35_HELP">
-      <Text>在沿海城市 3 格內放置最多 3 處魚並建好漁船，盡量分給不同城市。</Text>
+      <Text>在己方沿海城市 3 格內放置 3 處魚並建好漁船。若首都沿海，優先放在首都附近。先選己方水域，再選無主水域。空位不足時每回合嘗試補足。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G36_NAME">
       <Text>荷塘月色</Text>
@@ -913,7 +913,7 @@
       <Text>來一打牡蠣</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P35_HELP">
-      <Text>在沿海城市 3 格內放置最多 4 處珍珠並建好漁船，己方地塊不足時改放在無主地塊。珍珠、螃蟹與鯨魚上的漁船額外提供 1 糧食、1 生產力、2 金幣。</Text>
+      <Text>在己方沿海城市 3 格內放置 4 處珍珠並建好漁船。若首都沿海，優先放在首都附近。先選己方水域，再選無主水域。空位不足時每回合嘗試補足。珍珠、螃蟹與鯨魚上的漁船額外提供 1 糧食、1 生產力、2 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P36_NAME">
       <Text>海上絲綢之路</Text>
@@ -937,7 +937,7 @@
       <Text>天下糧倉</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P39_HELP">
-      <Text>在首都三格內的己方空地放置資源並建好對應的改良設施，最多 3 格。優先放置小麥，不足時嘗試以香蕉、野牛或牛補足。從首都出發的國內糧食商路，運送的糧食加倍。</Text>
+      <Text>在己方城市 3 格內放置 3 處資源並建好改良設施，優先選首都附近。先選己方空地，再選無主空地。優先放置小麥，其次是香蕉、野牛或牛。空位不足時每回合嘗試補足。從首都出發的國內糧食商路運送的糧食加倍。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P40_NAME">
       <Text>巧奪天工</Text>

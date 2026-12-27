@@ -67,82 +67,102 @@ namespace ChmTerrain
         player.updateYield();
     }
 
-    static void luxurySites(const std::vector<int>& area,ResourceTypes type,std::vector<int>& sites)
+    // A capital refresh can also run on picks and city changes during the same turn.
+    // Search owned and neutral tiles at the capital before moving to other cities.
+    static bool resourceSites(CvPlayer& player,Owned& item,int radius,std::set<int> sites[4])
     {
-        sites.clear();
-        for(size_t i=0;i<area.size();++i) {
-            const CvPlot* plot=GC.getMap().plotByIndexUnchecked(area[i]);
-            if(!plot->isCity() && !plot->isImpassable() && plot->getImprovementType()==NO_IMPROVEMENT &&
-               plot->canHaveResource(type))
-                sites.push_back(area[i]);
+        const int turn=GC.getGame().getGameTurn();
+        if(item.aux<=0 || item.lastTurn==turn || !player.getCapitalCity()) return false;
+        item.lastTurn=turn;
+        int iter;
+        for(CvCity* city=player.firstCity(&iter);city;city=player.nextCity(&iter)) {
+            for(int dx=-radius;dx<=radius;++dx) for(int dy=-radius;dy<=radius;++dy) {
+                CvPlot* plot=plotXYWithRangeCheck(city->getX(),city->getY(),dx,dy,radius);
+                if(!plot || plot->isCity() || plot->isImpassable() ||
+                   (plot->getOwner()!=NO_PLAYER && plot->getOwner()!=player.GetID()) ||
+                   plot->getImprovementType()!=NO_IMPROVEMENT || plot->getResourceType()!=NO_RESOURCE) continue;
+                const int group=(city->isCapital() ? 0 : 2)+(plot->getOwner()==NO_PLAYER ? 1 : 0);
+                sites[group].insert(plot->GetPlotIndex());
+            }
         }
+        return true;
     }
 
-    void PlaceLuxuries(CvPlayer& player,int count,int exclude)
+    typedef std::map<int,std::vector<int> > LuxurySites;
+
+    static int placeLuxury(Owned& item,int resource,std::vector<int>& plots,int skip)
     {
-        // The player's own tiles come first; unclaimed tiles 4 from one of their cities are the fallback.
-        std::vector<int> own,ring;
-        for(int i=0;i<GC.getMap().numPlots();++i) {
-            CvPlot* plot=GC.getMap().plotByIndexUnchecked(i);
-            if(plot->getOwner()==player.GetID()) { own.push_back(i); continue; }
-            if(plot->getOwner()!=NO_PLAYER) continue;
-            int iter;
-            for(CvCity* city=player.firstCity(&iter);city;city=player.nextCity(&iter))
-                if(plotDistance(city->getX(),city->getY(),plot->getX(),plot->getY())==4) { ring.push_back(i); break; }
-        }
-        std::vector<int> placed(1,exclude),types,sites;
-        for(int n=0;n<count;++n) {
-            const std::vector<int>* area=&own;
-            types.clear();
-            for(int pass=0;pass<2 && types.empty();++pass) {
-                area=pass ? &ring : &own;
-                for(int r=0;r<GC.getNumResourceInfos();++r) {
-                    if(GC.getResourceInfo((ResourceTypes)r)->getResourceUsage()!=RESOURCEUSAGE_LUXURY ||
-                       std::find(placed.begin(),placed.end(),r)!=placed.end()) continue;
-                    luxurySites(*area,(ResourceTypes)r,sites);
-                    if(!sites.empty()) types.push_back(r);
-                }
+        plots.erase(std::remove(plots.begin(),plots.end(),skip),plots.end());
+        const int plot=plots[ChmEffects::Random(item.player,(int)plots.size(),"CHM Treasure Trove site")];
+        GC.getMap().plotByIndexUnchecked(plot)->setResourceType((ResourceTypes)resource,1);
+        item.target=resource;
+        --item.aux;
+        return plot;
+    }
+
+    void PlaceLuxuries(CvPlayer& player,Owned& item)
+    {
+        std::set<int> sites[4];
+        if(!resourceSites(player,item,3,sites)) return;
+        LuxurySites first;
+        for(int group=0;group<4;++group) {
+            LuxurySites options;
+            for(int r=0;r<GC.getNumResourceInfos();++r) {
+                if(r==item.target || GC.getResourceInfo((ResourceTypes)r)->getResourceUsage()!=RESOURCEUSAGE_LUXURY) continue;
+                for(std::set<int>::const_iterator i=sites[group].begin();i!=sites[group].end();++i)
+                    if(GC.getMap().plotByIndexUnchecked(*i)->canHaveResource((ResourceTypes)r)) options[r].push_back(*i);
             }
-            if(types.empty()) return;
-            const int type=types[ChmEffects::Random(player.GetID(),(int)types.size(),"CHM Treasure Trove")];
-            luxurySites(*area,(ResourceTypes)type,sites);
-            GC.getMap().plotByIndexUnchecked(sites[ChmEffects::Random(player.GetID(),(int)sites.size(),"CHM Treasure Trove site")])
-                ->setResourceType((ResourceTypes)type,1);
-            placed.push_back(type);
+            if(options.empty()) continue;
+            if(first.empty()) first=options;
+            if(item.aux==1) break;
+
+            // Choose two different types together so the first never takes the other's only site.
+            std::vector<std::pair<int,int> > pairs;
+            for(LuxurySites::const_iterator a=first.begin();a!=first.end();++a)
+                for(LuxurySites::const_iterator b=options.begin();b!=options.end();++b)
+                    if(a->first!=b->first && (a->second.size()>1 || b->second.size()>1 || a->second[0]!=b->second[0]))
+                        pairs.push_back(std::make_pair(a->first,b->first));
+            if(pairs.empty()) continue;
+            const std::pair<int,int>& pair=pairs[ChmEffects::Random(item.player,(int)pairs.size(),"CHM Treasure Trove")];
+            std::vector<int>& second=options[pair.second];
+            const int taken=placeLuxury(item,pair.first,first[pair.first],second.size()==1 ? second[0] : -1);
+            placeLuxury(item,pair.second,second,taken);
+            return;
+        }
+        if(!first.empty()) {
+            LuxurySites::iterator chosen=first.begin();
+            std::advance(chosen,ChmEffects::Random(item.player,(int)first.size(),"CHM Treasure Trove"));
+            placeLuxury(item,chosen->first,chosen->second,-1);
         }
     }
 
     static void scatterSalt(CvPlayer& player)
     {
         Owned* item=GC.getGame().GetChmEffects().Find(player.GetID(),Salt);
-        if(!item || !item->aux || !player.getNumCities()) return;
+        std::set<int> sites[4];
+        if(!item || !resourceSites(player,*item,value(*item,"Radius"),sites)) return;
         const ResourceTypes salt=(ResourceTypes)GC.getInfoTypeForString("RESOURCE_SALT");
-        const int radius=value(*item,"Radius");
         const int terrains[]={GC.getInfoTypeForString("TERRAIN_PLAINS"),GC.getInfoTypeForString("TERRAIN_GRASS"),
                               GC.getInfoTypeForString("TERRAIN_TUNDRA"),GC.getInfoTypeForString("TERRAIN_DESERT")};
-        std::set<int> buckets[4];
-        int index;
-        for(CvCity* city=player.firstCity(&index);city;city=player.nextCity(&index)) {
-            for(int dx=-radius;dx<=radius;++dx) for(int dy=-radius;dy<=radius;++dy) {
-                CvPlot* plot=plotXYWithRangeCheck(city->getX(),city->getY(),dx,dy,radius);
-                if(!plot || plot->isCity() || plot->isImpassable() || plot->isWater() ||
-                   (plot->getOwner()!=NO_PLAYER && plot->getOwner()!=player.GetID()) ||
-                   plot->getImprovementType()!=NO_IMPROVEMENT || plot->getResourceType()!=NO_RESOURCE) continue;
+        for(int group=0;group<4 && item->aux;++group) {
+            std::vector<int> buckets[4];
+            for(std::set<int>::const_iterator i=sites[group].begin();i!=sites[group].end();++i) {
+                CvPlot* plot=GC.getMap().plotByIndexUnchecked(*i);
+                // Multiple cities may share a tile already filled around the capital.
+                if(plot->isWater() || plot->getResourceType()!=NO_RESOURCE) continue;
                 if(!(plot->isFlatlands() && plot->getFeatureType()==NO_FEATURE) && !plot->canHaveResource(salt)) continue;
                 for(int t=0;t<4;++t)
-                    if(plot->getTerrainType()==terrains[t]) buckets[t].insert(plot->GetPlotIndex());
+                    if(plot->getTerrainType()==terrains[t]) buckets[t].push_back(*i);
             }
-        }
-        int remaining=item->aux;
-        item->aux=0;
-        for(int t=0;t<4 && remaining;++t) {
-            std::vector<int> candidates(buckets[t].begin(),buckets[t].end());
-            while(remaining && !candidates.empty()) {
-                int chosen=ChmEffects::Random(player.GetID(),(int)candidates.size(),"CHM Feeling Salty");
-                GC.getMap().plotByIndexUnchecked(candidates[chosen])->setResourceType(salt,1);
-                candidates[chosen]=candidates.back();
-                candidates.pop_back();
-                --remaining;
+            for(int t=0;t<4 && item->aux;++t) {
+                std::vector<int>& candidates=buckets[t];
+                while(item->aux && !candidates.empty()) {
+                    int chosen=ChmEffects::Random(player.GetID(),(int)candidates.size(),"CHM Feeling Salty");
+                    GC.getMap().plotByIndexUnchecked(candidates[chosen])->setResourceType(salt,1);
+                    candidates[chosen]=candidates.back();
+                    candidates.pop_back();
+                    --item->aux;
+                }
             }
         }
     }

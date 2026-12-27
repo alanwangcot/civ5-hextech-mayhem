@@ -158,7 +158,7 @@ namespace ChmSpecials
     {
         Owned* c=held(p,Pyramid); if(c && c->charges>0) unlockPyramids(p,*c);
         c=held(p,Trove); // Picked before founding: the luxuries wait for the capital.
-        if(c && c->aux>0 && p.getCapitalCity()) { ChmTerrain::PlaceLuxuries(p,c->aux,c->target); c->aux=0; }
+        if(c && c->aux>0) ChmTerrain::PlaceLuxuries(p,*c);
     }
 
     // Any land unit except a trade unit, which follows its route.
