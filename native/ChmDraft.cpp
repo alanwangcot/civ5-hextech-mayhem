@@ -299,7 +299,7 @@ std::vector<int> Draft::pool(int player, int round, Rules& rules, bool opening) 
     int future=0;
     for (int r=round;r<rounds_;++r)
         if (schedule_[r]==tier) future |= 1<<r;
-    int futureMasks[LastCardID+1]={}, flexible=0;
+    int futureMasks[LastCardID+1]={}, flexible[3]={};
     bool present[LastCardID+1]={};
     for (int card=1;card<=LastCardID;++card) {
         if(tierOf(card)!=tier) continue;
@@ -316,27 +316,33 @@ std::vector<int> Draft::pool(int player, int round, Rules& rules, bool opening) 
         // World Congress can ban nuclear weapons before T110. P27 is an
         // additional choice at T110, never the only card saved for it.
         futureMasks[card]=card==nuclearGandhi ? 0 : mask & future;
-        if (futureMasks[card]==future) ++flexible;
+        if (futureMasks[card]==future) ++flexible[ChmPoolCatalog::draftGroup[card]];
         if ((mask & (1<<(round-1))) &&
             !(fixture_ && round==1 && card!=4 && card!=6 && card!=9 && card!=21)) {
             present[card]=true;
             cards.push_back(card);
         }
     }
-    // With a full pool every current card is safe to draw. Near exhaustion,
-    // leave one for each later round of this tier. Early-only cards can
-    // cover T10, so reserve those before unrestricted cards for that round.
-    if (!future || flexible >= countRounds(future)+(opening ? 3 : 1)) return cards;
+    // Protect one card of each group per later round of this tier. This
+    // matters especially for the computer's smaller Silver pool. In a nearly
+    // exhausted deck first preserve the ability to deal any card each round.
+    const int needed=countRounds(future)+(opening ? 3 : 1);
+    if (!future || (flexible[1]>=needed && flexible[2]>=needed)) return cards;
+    const bool byGroup=flexible[1]+flexible[2]>=needed;
     bool reserved[LastCardID+1]={};
     for (int r=rounds_-1;r>=round;--r) {
         if (!(future & (1<<r))) continue;
-        int best=-1, bestScore=99;
+        int best[3]={}, bestScore[3]={99,99,99};
         for (int card=1;card<=LastCardID;++card) {
             if (reserved[card] || !(futureMasks[card] & (1<<r))) continue;
+            const int group=byGroup ? ChmPoolCatalog::draftGroup[card] : 0;
+            if (flexible[group]>=needed) continue;
+            // Prefer future-only cards with the fewest eligible rounds.
             const int score=(present[card] ? 10 : 0)+countRounds(futureMasks[card]);
-            if (score<bestScore) {best=card;bestScore=score;}
+            if (score<bestScore[group]) {best[group]=card;bestScore[group]=score;}
         }
-        if (best>=0) reserved[best]=true;
+        for(int group=0;group<3;++group)
+            if(best[group]) reserved[best[group]]=true;
     }
     std::vector<int> available;
     for (size_t i=0;i<cards.size();++i)
@@ -443,13 +449,35 @@ void Draft::apply(const Event& event) {
     }
     events_.push_back(event);
 }
-bool Draft::replaceOffer(int player,int slot,int elapsed,Rules& rules,bool required) {
+// The first five offers are the three live slots and the two discarded
+// cards. Reloads and invalidations can also change slots without spending a
+// reroll. The computer makes its three free draws together after validation.
+void Draft::balanceLastOffer(std::vector<int>& choices, int player, const Seat& hand, Action priorDraw) const {
+    int groups=0;
+    for(int i=0;i<3;++i) groups |= ChmPoolCatalog::draftGroup[hand.slots[i].card];
+    int discarded=0;
+    for(size_t i=events_.size();i>0 && discarded<2 && groups!=3;--i) {
+        const Event& e=events_[i-1];
+        if(e.player!=player || e.round!=hand.round || e.action!=priorDraw) continue;
+        if(e.oldCard>0 && e.oldCard<=LastCardID) groups |= ChmPoolCatalog::draftGroup[e.oldCard];
+        ++discarded;
+    }
+    if(groups==3) return;
+    std::vector<int> missing;
+    for(size_t i=0;i<choices.size();++i)
+        if(!(groups & ChmPoolCatalog::draftGroup[choices[i]])) missing.push_back(choices[i]);
+    // A depleted pool must still respect eligibility, no repeats and future rounds.
+    if(!missing.empty()) choices.swap(missing);
+}
+bool Draft::replaceOffer(int player,int slot,int elapsed,Rules& rules,Replacement reason) {
     const Seat* state=seat(player);
+    const bool required=reason==InvalidOffer;
     // Remove an illegal offer even if it cannot be replaced. Optional draws
     // keep the slot and protect the fixed opening and later rounds.
     if(!required && fixture_ && state->round==1) return false;
     std::vector<int> choices=pool(player,state->round,rules,required);
     if(!required && choices.empty()) return false;
+    if(reason==FinalComputerOffer) balanceLastOffer(choices,player,*state,ReplacedOffer);
     const int card=choices.empty() ? 0 : take(choices,player,rules);
     Event e={player,state->round,elapsed,state->tier,ReplacedOffer,slot,card,state->slots[slot-1].card,
              prizeFor(card,player,rules),state->revision+1};
@@ -461,7 +489,7 @@ bool Draft::redrawLoadedHand(int player,int elapsed,Rules& rules) {
     if (!hand || hand->locked || hand->turn!=elapsed) return false;
     bool changed=false;
     for(int slot=0;slot<3 && hand->slots[slot].card;++slot) {
-        if(!replaceOffer(player,slot+1,elapsed,rules,false)) break;
+        if(!replaceOffer(player,slot+1,elapsed,rules,FreeRedraw)) break;
         changed=true;
     }
     return changed;
@@ -476,6 +504,9 @@ bool Draft::reroll(int player, int round, int slot, int revision, Rules& rules, 
         state->slots[slot-1].rerolled) return false;
     std::vector<int> choices = pool(player, round, rules, false);
     if (choices.empty()) return false;
+    int used=0;
+    for(int i=0;i<3;++i) if(state->slots[i].rerolled) ++used;
+    if(used==2) balanceLastOffer(choices,player,*state,Reroll);
     const int card = take(choices, player, rules);
     Event event = {player,round,elapsed<0 ? state->turn : elapsed,state->tier,Reroll,slot,card,
                    state->slots[slot-1].card,prizeFor(card,player,rules),revision+1};

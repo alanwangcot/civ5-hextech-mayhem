@@ -461,7 +461,7 @@ void ChmEngine::closeTurn(CvGame& game)
         // Old saves and changing map conditions can invalidate several offers.
         for(int i=0;i<3 && seat->slots[i].card;) {
             if(eligible(player,seat->slots[i].card)) ++i;
-            else draft_.replaceOffer(player,i+1,turn,*this,true);
+            else draft_.replaceOffer(player,i+1,turn,*this,chm::InvalidOffer);
         }
         if(seat->locked && !draft_.dealNext(player,turn,*this)) continue;
 
@@ -483,7 +483,8 @@ void ChmEngine::closeTurn(CvGame& game)
             int slot=i;
             if(i>=3) {
                 slot=best==0 ? 1 : 0;
-                if(!seat->slots[slot].card || !draft_.replaceOffer(player,slot+1,turn,*this,false)) break;
+                const chm::Replacement reason=i==5 ? chm::FinalComputerOffer : chm::FreeRedraw;
+                if(!seat->slots[slot].card || !draft_.replaceOffer(player,slot+1,turn,*this,reason)) break;
             } else if(!seat->slots[slot].card) continue;
             const int value=strategy.score(seat->slots[slot].card)+variation.get(7,"CHM AI preference")-3;
             if(i==0 || value>score) {best=slot;score=value;}
@@ -502,7 +503,7 @@ bool ChmEngine::pick(int player, int round, int slot, int revision, bool automat
         const int offered=current->slots[slot-1].card;
         if(offered && (isComputerSeat(player) || offered==64 || offered==152 || offered==162 || ChmHeritage::Implemented(offered) || ChmPoolCatalog::find(offered)) && !eligible(player,offered)) {
             const size_t before=draft_.history().size();
-            draft_.replaceOffer(player,slot,elapsed,*this,true);
+            draft_.replaceOffer(player,slot,elapsed,*this,chm::InvalidOffer);
             if(draft_.seat(player)->locked==-1) draft_.dealNext(player,elapsed,*this);
             recordOfferUnits(before);
             dirtyUI(); return false;
