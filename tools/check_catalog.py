@@ -92,6 +92,7 @@ def check(stock):
     expected_codes = [f"{group}{number:02d}" for group in "SGP" for number in range(1, 31)] + ["G31"]
     expected_codes[15] = "G135"  # ID 16 was drawn as gold while still shown as S16
     expected_codes[13] = "G144"  # ID 14 moved from silver to gold
+    expected_codes[56] = "P155"  # ID 57 moved from gold to prismatic
     expected_codes += [f"S{i}" for i in range(31,61)]+["G48"]
     expected_codes += [f"G{i}" for i in range(32,62) if i not in (39,48)]
     expected_codes += [f"P{i}" for i in range(31,61) if i!=51]
@@ -164,7 +165,7 @@ def check(stock):
     # Eligibility limits from the augment design.
     barbs = {"S19", "P19"}
     minors = {"S20", "G20", "P20"}
-    natives = {"G06": "ASSYRIA", "G09": "MAYA", "G27": "ENGLAND", "P07": "POLAND",
+    natives = {"G06": "ASSYRIA", "G09": "MAYA", "P155": "ENGLAND", "P07": "POLAND",
                "P12": "PERSIA", "P13": "INCA", "P22": "ROME"}
     retired = {"S05","S11","S15","S23","S28","G10","G13","G28","P08","P19"}
     masks = {"S07":7,"S08":31,"S18":14,"S19":7,"S29":62,"S30":248,"G04":254,"G08":15,"G21":12,"S21":63,"G11":254,"P03":255,"P06":240,"P07":252,"P09":252,"P10":3,"P21":248,"P23":252,"P24":252,"P27":64,"S26":248,"P25":252}
@@ -183,7 +184,7 @@ def check(stock):
                         assert table[f"TXT_KEY_CHM_{code}_{kind}_R{rnd}"]==actual,(code,lang,speed,rnd)
             continue
         assert card_id == index + 1 and code == expected_codes[index]
-        expected_tier={"P45":"GOLD","P54":"GOLD","P56":"GOLD","P57":"GOLD","G48":"SILVER"}.get(code,{"S":"SILVER","G":"GOLD","P":"PRISMATIC"}[code[0]])
+        expected_tier={"P45":"GOLD","P54":"GOLD","P57":"GOLD","G48":"SILVER"}.get(code,{"S":"SILVER","G":"GOLD","P":"PRISMATIC"}[code[0]])
         assert tier == expected_tier
         if card_id<=91:
             assert mask == (0 if code in retired else masks.get(code,3 if int(code[1:])<=3 else 255)), (code,mask)

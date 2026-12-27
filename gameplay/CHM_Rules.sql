@@ -476,8 +476,8 @@ INSERT INTO CHM_Triggers VALUES (56, 'OfferGenerated');
 INSERT INTO CHM_Triggers VALUES (56, 'Picked');
 INSERT INTO CHM_Triggers VALUES (56, 'CapitalReady');
 
--- G27  BorrowLongbow
-INSERT INTO CHM_Augments VALUES (57, 'G27', 'GOLD', 255, 'CIVILIZATION_ENGLAND', 0, 0, 0, 'BorrowLongbow');
+-- P155  BorrowLongbow
+INSERT INTO CHM_Augments VALUES (57, 'P155', 'PRISMATIC', 255, 'CIVILIZATION_ENGLAND', 0, 0, 0, 'BorrowLongbow');
 INSERT INTO CHM_Values VALUES (57, 'Units', 0, 0, 0);
 INSERT INTO CHM_Values VALUES (57, 'RangePromotions', 1, 1, 1);
 INSERT INTO CHM_Triggers VALUES (57, 'Picked');
@@ -885,7 +885,7 @@ INSERT INTO CHM_Augments VALUES (171, 'P52', 'PRISMATIC', 248, 'CIVILIZATION_BAB
 INSERT INTO CHM_Augments VALUES (172, 'P53', 'PRISMATIC', 252, 'CIVILIZATION_SIAM', 0, 1, 0, 'Expansion_P53');
 INSERT INTO CHM_Augments VALUES (173, 'P54', 'GOLD', 128, NULL, 0, 0, 0, 'Expansion_P54');
 INSERT INTO CHM_Augments VALUES (174, 'P55', 'PRISMATIC', 96, NULL, 0, 0, 0, 'Expansion_P55');
-INSERT INTO CHM_Augments VALUES (175, 'P56', 'GOLD', 112, 'CIVILIZATION_CHINA', 0, 0, 0, 'Expansion_P56');
+INSERT INTO CHM_Augments VALUES (175, 'P56', 'PRISMATIC', 112, 'CIVILIZATION_CHINA', 0, 0, 0, 'Expansion_P56');
 INSERT INTO CHM_Augments VALUES (176, 'P57', 'GOLD', 192, NULL, 0, 0, 0, 'Expansion_P57');
 INSERT INTO CHM_Augments VALUES (177, 'P58', 'PRISMATIC', 224, NULL, 0, 0, 0, 'Expansion_P58');
 INSERT INTO CHM_Augments VALUES (178, 'P59', 'PRISMATIC', 248, NULL, 0, 0, 0, 'Expansion_P59');

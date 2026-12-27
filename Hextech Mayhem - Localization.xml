@@ -967,19 +967,19 @@
     <Row Tag="TXT_KEY_CHM_G26_HELP_LATE">
       <Text>Gain the prize shown: 400 Gold, 170 capital Production, 110 capital Food, 180 Culture, 180 Faith or 150 Science.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_NAME">
+    <Row Tag="TXT_KEY_CHM_P155_NAME">
       <Text>Scopiest Weapons</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP">
+    <Row Tag="TXT_KEY_CHM_P155_HELP">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_EARLY">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_EARLY">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_MID">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_MID">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_LATE">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_LATE">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G28_NAME">
@@ -2122,13 +2122,13 @@
     <Row Tag="TXT_KEY_CHM_G26_DETAIL_LATE">
       <Text>Gain the prize shown: 400 Gold, 170 capital Production, 110 capital Food, 180 Culture, 180 Faith or 150 Science.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_EARLY">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_EARLY">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_MID">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_MID">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_LATE">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_LATE">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G28_DETAIL_EARLY">
@@ -3479,19 +3479,19 @@
     <Row Tag="TXT_KEY_CHM_G26_HELP_LATE">
       <Text>Gain the prize shown: 400 Gold, 170 capital Production, 110 capital Food, 180 Culture, 180 Faith or 150 Science.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_NAME">
+    <Row Tag="TXT_KEY_CHM_P155_NAME">
       <Text>Scopiest Weapons</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP">
+    <Row Tag="TXT_KEY_CHM_P155_HELP">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_EARLY">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_EARLY">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_MID">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_MID">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_LATE">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_LATE">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G28_NAME">
@@ -4634,13 +4634,13 @@
     <Row Tag="TXT_KEY_CHM_G26_DETAIL_LATE">
       <Text>Gain the prize shown: 400 Gold, 170 capital Production, 110 capital Food, 180 Culture, 180 Faith or 150 Science.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_EARLY">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_EARLY">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_MID">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_MID">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_LATE">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_LATE">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G28_DETAIL_EARLY">
@@ -5991,19 +5991,19 @@
     <Row Tag="TXT_KEY_CHM_G26_HELP_LATE">
       <Text>Gain the prize shown: 400 Gold, 170 capital Production, 110 capital Food, 180 Culture, 180 Faith or 150 Science.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_NAME">
+    <Row Tag="TXT_KEY_CHM_P155_NAME">
       <Text>Scopiest Weapons</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP">
+    <Row Tag="TXT_KEY_CHM_P155_HELP">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_EARLY">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_EARLY">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_MID">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_MID">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_LATE">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_LATE">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G28_NAME">
@@ -7146,13 +7146,13 @@
     <Row Tag="TXT_KEY_CHM_G26_DETAIL_LATE">
       <Text>Gain the prize shown: 400 Gold, 170 capital Production, 110 capital Food, 180 Culture, 180 Faith or 150 Science.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_EARLY">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_EARLY">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_MID">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_MID">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_LATE">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_LATE">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G28_DETAIL_EARLY">
@@ -8503,19 +8503,19 @@
     <Row Tag="TXT_KEY_CHM_G26_HELP_LATE">
       <Text>Gain the prize shown: 400 Gold, 170 capital Production, 110 capital Food, 180 Culture, 180 Faith or 150 Science.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_NAME">
+    <Row Tag="TXT_KEY_CHM_P155_NAME">
       <Text>Scopiest Weapons</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP">
+    <Row Tag="TXT_KEY_CHM_P155_HELP">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_EARLY">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_EARLY">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_MID">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_MID">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_LATE">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_LATE">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G28_NAME">
@@ -9658,13 +9658,13 @@
     <Row Tag="TXT_KEY_CHM_G26_DETAIL_LATE">
       <Text>Gain the prize shown: 400 Gold, 170 capital Production, 110 capital Food, 180 Culture, 180 Faith or 150 Science.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_EARLY">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_EARLY">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_MID">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_MID">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_LATE">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_LATE">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G28_DETAIL_EARLY">
@@ -11015,19 +11015,19 @@
     <Row Tag="TXT_KEY_CHM_G26_HELP_LATE">
       <Text>Gain the prize shown: 400 Gold, 170 capital Production, 110 capital Food, 180 Culture, 180 Faith or 150 Science.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_NAME">
+    <Row Tag="TXT_KEY_CHM_P155_NAME">
       <Text>Scopiest Weapons</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP">
+    <Row Tag="TXT_KEY_CHM_P155_HELP">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_EARLY">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_EARLY">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_MID">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_MID">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_LATE">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_LATE">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G28_NAME">
@@ -12170,13 +12170,13 @@
     <Row Tag="TXT_KEY_CHM_G26_DETAIL_LATE">
       <Text>Gain the prize shown: 400 Gold, 170 capital Production, 110 capital Food, 180 Culture, 180 Faith or 150 Science.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_EARLY">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_EARLY">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_MID">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_MID">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_LATE">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_LATE">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G28_DETAIL_EARLY">
@@ -13527,19 +13527,19 @@
     <Row Tag="TXT_KEY_CHM_G26_HELP_LATE">
       <Text>Gain the prize shown: 400 Gold, 170 capital Production, 110 capital Food, 180 Culture, 180 Faith or 150 Science.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_NAME">
+    <Row Tag="TXT_KEY_CHM_P155_NAME">
       <Text>Scopiest Weapons</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP">
+    <Row Tag="TXT_KEY_CHM_P155_HELP">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_EARLY">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_EARLY">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_MID">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_MID">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_LATE">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_LATE">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G28_NAME">
@@ -14682,13 +14682,13 @@
     <Row Tag="TXT_KEY_CHM_G26_DETAIL_LATE">
       <Text>Gain the prize shown: 400 Gold, 170 capital Production, 110 capital Food, 180 Culture, 180 Faith or 150 Science.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_EARLY">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_EARLY">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_MID">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_MID">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_LATE">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_LATE">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G28_DETAIL_EARLY">
@@ -16039,19 +16039,19 @@
     <Row Tag="TXT_KEY_CHM_G26_HELP_LATE">
       <Text>Gain the prize shown: 400 Gold, 170 capital Production, 110 capital Food, 180 Culture, 180 Faith or 150 Science.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_NAME">
+    <Row Tag="TXT_KEY_CHM_P155_NAME">
       <Text>Scopiest Weapons</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP">
+    <Row Tag="TXT_KEY_CHM_P155_HELP">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_EARLY">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_EARLY">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_MID">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_MID">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_LATE">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_LATE">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G28_NAME">
@@ -17194,13 +17194,13 @@
     <Row Tag="TXT_KEY_CHM_G26_DETAIL_LATE">
       <Text>Gain the prize shown: 400 Gold, 170 capital Production, 110 capital Food, 180 Culture, 180 Faith or 150 Science.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_EARLY">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_EARLY">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_MID">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_MID">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_LATE">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_LATE">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G28_DETAIL_EARLY">
@@ -18551,19 +18551,19 @@
     <Row Tag="TXT_KEY_CHM_G26_HELP_LATE">
       <Text>Gain the prize shown: 400 Gold, 170 capital Production, 110 capital Food, 180 Culture, 180 Faith or 150 Science.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_NAME">
+    <Row Tag="TXT_KEY_CHM_P155_NAME">
       <Text>Scopiest Weapons</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP">
+    <Row Tag="TXT_KEY_CHM_P155_HELP">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_EARLY">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_EARLY">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_MID">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_MID">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_LATE">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_LATE">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G28_NAME">
@@ -19706,13 +19706,13 @@
     <Row Tag="TXT_KEY_CHM_G26_DETAIL_LATE">
       <Text>Gain the prize shown: 400 Gold, 170 capital Production, 110 capital Food, 180 Culture, 180 Faith or 150 Science.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_EARLY">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_EARLY">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_MID">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_MID">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_LATE">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_LATE">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G28_DETAIL_EARLY">
@@ -21063,19 +21063,19 @@
     <Row Tag="TXT_KEY_CHM_G26_HELP_LATE">
       <Text>Gain the prize shown: 400 Gold, 170 capital Production, 110 capital Food, 180 Culture, 180 Faith or 150 Science.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_NAME">
+    <Row Tag="TXT_KEY_CHM_P155_NAME">
       <Text>Scopiest Weapons</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP">
+    <Row Tag="TXT_KEY_CHM_P155_HELP">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_EARLY">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_EARLY">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_MID">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_MID">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_LATE">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_LATE">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G28_NAME">
@@ -22218,13 +22218,13 @@
     <Row Tag="TXT_KEY_CHM_G26_DETAIL_LATE">
       <Text>Gain the prize shown: 400 Gold, 170 capital Production, 110 capital Food, 180 Culture, 180 Faith or 150 Science.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_EARLY">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_EARLY">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_MID">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_MID">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_LATE">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_LATE">
       <Text>English Longbowmen (range 3) replace your Crossbowmen.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G28_DETAIL_EARLY">
@@ -23575,19 +23575,19 @@
     <Row Tag="TXT_KEY_CHM_G26_HELP_LATE">
       <Text>獲得牌面隨機抽出的獎品：400 金幣、首都 170 生產力、首都 110 糧食、180 文化值、180 信仰值或 150 科技值。</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_NAME">
+    <Row Tag="TXT_KEY_CHM_P155_NAME">
       <Text>最萬用的瞄準鏡</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP">
+    <Row Tag="TXT_KEY_CHM_P155_HELP">
       <Text>英格蘭長弓兵（射程 3）取代弩兵。</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_EARLY">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_EARLY">
       <Text>英格蘭長弓兵（射程 3）取代弩兵。</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_MID">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_MID">
       <Text>英格蘭長弓兵（射程 3）取代弩兵。</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_HELP_LATE">
+    <Row Tag="TXT_KEY_CHM_P155_HELP_LATE">
       <Text>英格蘭長弓兵（射程 3）取代弩兵。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G28_NAME">
@@ -24730,13 +24730,13 @@
     <Row Tag="TXT_KEY_CHM_G26_DETAIL_LATE">
       <Text>獲得牌面隨機抽出的獎品：400 金幣、首都 170 生產力、首都 110 糧食、180 文化值、180 信仰值或 150 科技值。</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_EARLY">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_EARLY">
       <Text>英格蘭長弓兵（射程 3）取代弩兵。</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_MID">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_MID">
       <Text>英格蘭長弓兵（射程 3）取代弩兵。</Text>
     </Row>
-    <Row Tag="TXT_KEY_CHM_G27_DETAIL_LATE">
+    <Row Tag="TXT_KEY_CHM_P155_DETAIL_LATE">
       <Text>英格蘭長弓兵（射程 3）取代弩兵。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G28_DETAIL_EARLY">

@@ -4,7 +4,7 @@ def art_for(proposals):
     artwork = {
         "S": """G06 P29 P44 S07 G47 P23 G26 S53 P05
                 S02 G21 S06 S11 S01 G03 G04 S02 S26 S29 P03
-                S26 P03 G19 G27 S15 P24 S29 S27 S09 P18
+                S26 P03 G19 P155 S15 P24 S29 S27 S09 P18
                 G16 P10 G14 G22 S02 G16 S54 S20 P02 G03
                 G16 S15 G15 S05 S17 G24 S02 S25 P02 G14
                 G59 S01 G28 G29 G06 P52 S26 S10 S24""",
@@ -14,13 +14,13 @@ def art_for(proposals):
                 S44 P14 G14 S26 S22 P22 S30 G26 G21 P17
                 P05 G06 G03 P10 G14 P24 G59 S05 G21 S17
                 S29 P23 S20 G12 P58 G16 S23 S10 G06 G48
-                P15 S46 G27 S23 P23 S02 G04 S25 G23""",
+                P15 S46 P155 S23 P23 S02 G04 S25 G23""",
         "P": """P04 P20 G21 P14 G06 G26 G26 P21 S25 S25 G05
-                P08 G10 P20 G27 G14 G24 P02 S15 P14 P24
+                P08 G10 P20 P155 G14 G24 P02 S15 P14 P24
                 P11 P17 P14 P22 P25 S11 P10 P06 S25 G17
                 G16 G03 P13 G08 G12 S49 G14 G15 G37 G21
                 P24 G11 P25 P39 S09 P57 P47 G02 P10 S30
-                G13 P05 G51 S03 G27 G26 G04 G24 G19 G12
+                G13 P05 G51 S03 P155 G26 G04 G24 G19 G12
                 G02 P52 G16 P17 P24 G06 P18 P49 G58 G15
                 P05 P25 P21""",
     }

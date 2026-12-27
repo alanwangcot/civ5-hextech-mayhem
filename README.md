@@ -26,7 +26,7 @@
 
 ## 特色
 
-- **415 张海克斯。** 白银 126 张、黄金 150 张、棱彩 139 张。「库佩的远行」现为黄金 G160，只有在第 0 回合建都前才能抽到。在启动器的「更新记录」中可查看自 Alpha 58 起的改动。
+- **415 张海克斯。** 白银 126 张、黄金 148 张、棱彩 141 张。「库佩的远行」现为黄金 G160，只有在第 0 回合建都前才能抽到。在启动器的「更新记录」中可查看自 Alpha 58 起的改动。
 - **奇观完工卡。** 金字塔、紫禁城和长城与其他世界奇观一样使用原版静态插图，保留旁白、引文和效果提示。按 Esc 或点击关闭即可返回地图。
 - **一局八轮选牌。** 白银、黄金、棱彩三档海克斯可以改变城市经营、科技、外交和战斗。每人独立抽牌，每个候选槽可刷新一次。
 - **联机公开记录。** 候选只对自己可见。选定的海克斯会出现在所有人的总览里，存档重载或掉线重返后可继续选择。
@@ -49,7 +49,7 @@
 
 在同一品级内，符合地形条件的 S31、S32、S34、G32、G38、G54、G60、P04 和 P37 抽取权重为普通牌的 2 倍。城市或初始移民 3 格内已探索的己方或无主地块也会影响抽牌。丛林使 G18 权重翻倍，未改良丛林也使 S13 翻倍。沙漠资源对应 P38，种植园奢侈资源对应 S49 和 G162，猎场奢侈资源对应 G135。多格符合时只加权一次。文明专属牌保持 3 倍权重。
 
-原生电脑文明每轮从最多 6 张不重复的候选中选 1 张。电脑结合领袖偏好、胜利战略和当前经济、军事需求评分，也会考虑城市数量、收支、快乐度、周边已探索的地形与改良，以及已选符文的搭配。建城前以移民周围的地块为准。分数接近时，少量随机变化可能改变选择，最终同分则选先抽到的牌。单人开启「读档时使用新随机种子」后，电脑尚未确认的选择也可能改变，已确认的选择保留。所有候选都计入已见记录，额外候选不消耗手动重抽次数。电脑可抽取 202 张海克斯（白银 58 张、黄金 76 张、棱彩 68 张），额外随机奖励也沿用这份白名单。读入旧档时保留已获效果，选牌前替换失效候选。真人仍用完整卡池，断线期间保留手牌和重抽状态。
+原生电脑文明每轮从最多 6 张不重复的候选中选 1 张。电脑结合领袖偏好、胜利战略和当前经济、军事需求评分，也会考虑城市数量、收支、快乐度、周边已探索的地形与改良，以及已选符文的搭配。建城前以移民周围的地块为准。分数接近时，少量随机变化可能改变选择，最终同分则选先抽到的牌。单人开启「读档时使用新随机种子」后，电脑尚未确认的选择也可能改变，已确认的选择保留。所有候选都计入已见记录，额外候选不消耗手动重抽次数。电脑可抽取 202 张海克斯（白银 58 张、黄金 75 张、棱彩 69 张），额外随机奖励也沿用这份白名单。读入旧档时保留已获效果，选牌前替换失效候选。真人仍用完整卡池，断线期间保留手牌和重抽状态。
 
 | 快捷键 | 操作 |
 | --- | --- |
@@ -121,7 +121,7 @@ $package = 'dist/HextechMayhem-0.1.0.zip'
 
 **Beta 1.0.13** is the stable release. Hover over the version in the launcher to see its multiplayer Build ID, `0.1.0-alpha72`.
 
-Hextech Mayhem adds eight augment drafts to single-player and multiplayer games in Civilization V: Brave New World. Choose one augment each round, reroll individual slots, and view your table's confirmed picks. The launcher includes all 415 augments (126 Silver, 150 Gold and 139 Prismatic) and patch notes from Alpha 58 onward. Search by code, English or Chinese name, or effect. For example, P56 Rain of Bolts is unavailable to England and China. Wonder completion cards use still illustrations and the original narration.
+Hextech Mayhem adds eight augment drafts to single-player and multiplayer games in Civilization V: Brave New World. Choose one augment each round, reroll individual slots, and view your table's confirmed picks. The launcher includes all 415 augments (126 Silver, 148 Gold and 141 Prismatic) and patch notes from Alpha 58 onward. Search by code, English or Chinese name, or effect. For example, P56 Rain of Bolts is unavailable to England and China. Wonder completion cards use still illustrations and the original narration.
 
 **Wartime notifications.** In multiplayer, while at war with a major civilization, click the bottom-right notices to open a draft or view a completed World Wonder. Right-click a wonder notice to dismiss it or let it expire after 12 seconds. The draft reminder stays until you choose. Pressing End Turn with a pending pick opens the draft. To prevent accidental clicks, you have two seconds to read before selecting or rerolling, even if you’ve seen this hand before.
 

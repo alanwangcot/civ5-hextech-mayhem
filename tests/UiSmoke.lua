@@ -1525,7 +1525,10 @@ local function search(value)
 end
 local function firstDevCard() return groups.CHMDevCard.items[1] end
 byParent[Controls.DevTiers].items[4].Filter.click()
-assert(firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_P01_NAME)
+-- P155 keeps ID 57 and sorts before P01 by permanent ID.
+assert(firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_P155_NAME)
+search("P56")
+assert(firstDevCard().Name.text==CHMStrings.TXT_KEY_CHM_P56_NAME)
 search("S21")
 assert(#groups.CHMDevCard.items==0 and Controls.Status.text==CHMStrings.TXT_KEY_CHM_UI_DEV_NONE)
 byParent[Controls.DevTiers].items[1].Filter.click()

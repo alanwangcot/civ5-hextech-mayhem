@@ -184,11 +184,11 @@ void movedPantheon() {
     std::vector<int> saved;
     d.encode(saved);assert(d.decode(saved) && d.owns(0,165) && d.history().back().tier==2);
 }
-// P54, P56 and P57 moved to gold. Hands and picks saved while they were prismatic still load.
-void movedToGold() {
+// P54 and P57 moved to Gold. P56 returned to Prismatic after a period in Gold.
+void oldPrismaticPicks() {
+    assert(chm::tierOf(173)==1 && chm::tierOf(175)==2 && chm::tierOf(176)==1);
     const int moved[]={173,175,176};
     for(int i=0;i<3;++i) {
-        assert(chm::tierOf(moved[i])==1);
         const int old[]={4,1,0,8,2,2,2,2,2,2,2,2,0,
             0,1,0,2,chm::Deal,1,moved[i],0,0,1,
             0,1,0,2,chm::Pick,1,moved[i],0,0,2};
@@ -209,11 +209,14 @@ void movedToSilver() {
     std::vector<int> saved;
     d.encode(saved);assert(d.decode(saved) && d.owns(0,486) && d.history().back().tier==1);
 }
-// Old hands retain their original tier after S14 -> G144, G138 -> S131, P144 -> G160 and S133 -> G161.
+// Pending offers and confirmed picks keep the tier recorded before a balance change.
 void auditTierMoves() {
     assert(chm::tierOf(14)==1 && chm::tierOf(532)==0 && chm::tierOf(744)==1 && chm::tierOf(333)==1);
-    const int moved[]={14,532,744,333}, oldTier[]={0,1,2,0};
-    for(int i=0;i<4;++i) {
+    assert(chm::tierOf(57)==2 && chm::tierOf(175)==2);
+    TestRules rules(1);
+    assert(rules.roundMask(57)==255 && rules.roundMask(175)==112);
+    const int moved[]={14,532,744,333,57,175}, oldTier[]={0,1,2,0,1,1};
+    for(size_t i=0;i<sizeof(moved)/sizeof(*moved);++i) {
         const int t=oldTier[i];
         const int old[]={4,1,0,8,t,t,t,t,t,t,t,t,0,
             0,1,0,t,chm::Deal,1,moved[i],0,0,1,
@@ -681,7 +684,7 @@ int main() {
     appendedGold();
     promotedCard();
     movedPantheon();
-    movedToGold();
+    oldPrismaticPicks();
     movedToSilver();
     auditTierMoves();
     speedCalendars();

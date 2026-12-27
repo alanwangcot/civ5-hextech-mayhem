@@ -15,7 +15,7 @@ def main():
     with sqlite3.connect(":memory:") as db:
         db.executescript((ROOT / "gameplay/CHM_Rules.sql").read_text(encoding="utf8"))
         assert db.execute("SELECT Tier,RoundMask,NativeCiv FROM CHM_Augments WHERE Code='P56'").fetchone() == (
-            "GOLD", 112, "CIVILIZATION_CHINA")
+            "PRISMATIC", 112, "CIVILIZATION_CHINA")
     with tempfile.TemporaryDirectory(prefix="chm-heritage-") as folder:
         work = Path(folder)
         src = ROOT / "tests/heritage/Heritage.cpp"
