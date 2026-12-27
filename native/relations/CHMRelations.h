@@ -12,6 +12,8 @@ namespace ChmRelations
     void AfterRevoke(CvPlayer& player,int card);
 
     void FirstContact(CvPlayer& minor,int team);
+    int AdwaStrength(int owner);
+    void PreviewAdwa(const CvUnit& unit,const CvUnit* opponent,bool attacking,bool ranged,ChmCombat::Rows& rows);
     int Combat(const CvUnit& unit,const CvUnit* opponent,const CvCity* city, ChmCombat::Rows* rows=NULL);
     int SpyRange(const CvPlayer& player,bool diplomat);
     int SpyRange(const CvPlayer& player,CvCity* city);

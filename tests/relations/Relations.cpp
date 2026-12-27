@@ -6,7 +6,8 @@
 #include "../../native/relations/CHMRelations.h"
 
 typedef unsigned int uint;
-typedef int PlayerTypes, UnitTypes, MinorCivTraitTypes;
+typedef int PlayerTypes, UnitTypes, MinorCivTraitTypes, TraitTypes;
+enum { DOMAIN_LAND, DOMAIN_SEA, DOMAIN_AIR };
 enum { MAX_MAJOR_CIVS=3, MAX_CIV_PLAYERS=9, NO_PLAYER=-1, NO_TEAM=-1, NO_INVISIBLE=-1, NO_DIRECTION=-1 };
 enum { GAMEOPTION_NO_ESPIONAGE, YIELD_FOOD, YIELD_GOLD, YIELD_PRODUCTION, YIELD_CULTURE, YIELD_FAITH };
 enum { MINOR_CIV_TRAIT_MARITIME, MINOR_CIV_TRAIT_MERCANTILE, MINOR_CIV_TRAIT_CULTURED,
@@ -37,8 +38,13 @@ struct CvUnitEntry {
 };
 class CvUnit {
 public:
-    int owner;
+    int owner,domain=DOMAIN_LAND,ranged=0;
+    bool support=false;
     int getOwner() const {return owner;}
+    int getDomainType() const {return domain;}
+    int GetBaseRangedCombatStrength() const {return ranged;}
+    bool isRangedSupportFire() const {return support;}
+    bool IsLargerCivThan(const CvUnit* other) const;
 };
 class CvPlot {
 public:
@@ -96,7 +102,12 @@ public:
 } players[MAX_CIV_PLAYERS];
 CvPlayer& GET_PLAYER(int i) {return players[i];}
 CvTeam& GET_TEAM(int i) {return teams[i];}
+bool CvUnit::IsLargerCivThan(const CvUnit* other) const {
+    return GET_PLAYER(owner).getNumCities()>GET_PLAYER(other->owner).getNumCities();
+}
 struct Globals {
+    struct Trait {int GetCombatBonusVsLargerCiv() const {return 20;}} adwa;
+    Trait* getTraitInfo(int trait) {assert(trait==4);return &adwa;}
     bool noSpies=false;
     int turn=40;
     CvUnitEntry units[4]={{8,0},{0,10},{0,0,1},{0,0}};
@@ -110,7 +121,10 @@ int ChmEffects::SpeedAmount(int n) {return n*3/2;}
 namespace ChmSilverGold {
     std::map<int,ChmEffects::Owned> cards;
     ChmEffects::Owned* held(int player,int card) {return player==0 && cards.count(card)?&cards[card]:NULL;}
-    int type(const char* key) {assert(std::string(key)=="ERA_RENAISSANCE");return 3;}
+    int type(const char* key) {
+        if(std::string(key)=="TRAIT_BONUS_AGAINST_TECH") return 4;
+        assert(std::string(key)=="ERA_RENAISSANCE");return 3;
+    }
     int distance(const CvPlot& a,const CvPlot& b) {return std::abs(a.x-b.x);}
     bool hasBuilding(const CvCity& c,const char* key) {return c.buildings.count(key)!=0;}
 }
@@ -152,11 +166,33 @@ int main() {
     players[1].cities.resize(3);
     CvUnit us{0},them{1},cityState{3};
     CvCity a{1,1999},b{1,40000},diplomat{2,40000},traveler{2,40000};
+    auto adwa=[](const CvUnit& unit,const CvUnit* other,bool attacking,bool ranged) {
+        ChmCombat::Rows rows;
+        PreviewAdwa(unit,other,attacking,ranged,rows);
+        if(rows.empty()) return 0;
+        assert(rows.size()==1 && rows[0].card==Adwa);
+        return rows[0].value;
+    };
+    assert(AdwaStrength(0)==0 && !adwa(us,&them,true,false));
     pick(547);
-    assert(Combat(us,&them,NULL)==0);
+    assert(AdwaStrength(0)==20 && AdwaStrength(1)==0);
+    assert(adwa(us,&them,true,false)==20 && adwa(us,&them,false,false)==20);
+    assert(!adwa(us,NULL,true,false) && !adwa(us,NULL,false,true));
+    assert(!adwa(us,&them,true,true) && adwa(us,&them,false,true)==20);
+    CvUnit bow{0,DOMAIN_LAND,12},ship{0,DOMAIN_SEA,12},impi{0,DOMAIN_LAND,0,true},plane{1,DOMAIN_AIR,20};
+    assert(!adwa(bow,&them,false,true) && adwa(bow,&them,false,false)==20);
+    assert(adwa(ship,&them,false,true)==20 && adwa(impi,&them,false,true)==20 && !adwa(impi,&plane,false,true));
+    players[1].cities.resize(2);
+    assert(!adwa(us,&them,true,false));
+    players[1].cities.resize(1);
+    assert(!adwa(us,&them,false,false));
     players[1].cities.resize(4);
-    assert(Combat(us,&them,NULL)==15 && Combat(us,NULL,&a)==0);
-    assert(Combat(us,&cityState,NULL)==0 && Combat(them,&us,NULL)==0);
+    assert(adwa(us,&them,true,false)==20 && !adwa(us,&cityState,true,false));
+    // The native trait tests city counts, even for a city-state facing a cityless player.
+    owner.cities.clear();minor.cities.resize(1);
+    assert(adwa(us,&cityState,true,false)==20);
+    owner.cities.resize(2);
+    assert(!Combat(us,&them,NULL) && !Combat(us,NULL,&a));
 
     assert(Eligible(owner,550) && !Eligible(owner,552) && !Eligible(owner,553));
     players[1].era=3;
@@ -168,8 +204,9 @@ int main() {
     spies={{&a,false,true},{&b,false,true},{&diplomat,true,true},{&traveler,false,false}};
     pick(550);
     ChmCombat::Rows rows;
-    assert(Combat(us,&them,NULL,&rows)==30 && Combat(us,NULL,&a)==15);
-    assert(rows.size()==2 && rows[0].card==Adwa && rows[0].value==15 &&
+    PreviewAdwa(us,&them,true,false,rows);
+    assert(Combat(us,&them,NULL,&rows)==15 && Combat(us,NULL,&a)==15);
+    assert(rows.size()==2 && rows[0].card==Adwa && rows[0].value==20 &&
            rows[1].card==SpyCombat && rows[1].value==15);
     assert(Combat(us,NULL,&diplomat)==0);
     players[1].treasury.cash=1105;
@@ -195,7 +232,9 @@ int main() {
     assert(SpyRange(owner,&b)==2 && a.tile.sight[5]==0 && a.tile.sight[2]==0);
     assert(b.tile.sight[5]==0 && b.tile.sight[2]==1);
     spies.clear();
-    assert(Combat(us,&them,NULL)==15 && Combat(us,NULL,&a)==0);
+    assert(adwa(us,&them,true,false)==20 && !Combat(us,&them,NULL) && !Combat(us,NULL,&a));
+    revoke(547);
+    assert(!AdwaStrength(0) && !adwa(us,&them,true,false));
 
     owner.cities.resize(3);
     owner.cities[0].buildings={"BUILDINGCLASS_COLOSSEUM","BUILDINGCLASS_THEATRE","BUILDINGCLASS_STADIUM"};

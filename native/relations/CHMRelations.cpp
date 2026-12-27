@@ -69,6 +69,24 @@ namespace ChmRelations
         return spies.GetCityWithSpy(index);
     }
 
+    int AdwaStrength(int owner)
+    {
+        if(!held(owner,Adwa)) return 0;
+        return GC.getTraitInfo((TraitTypes)type("TRAIT_BONUS_AGAINST_TECH"))->GetCombatBonusVsLargerCiv();
+    }
+
+    void PreviewAdwa(const CvUnit& unit,const CvUnit* opponent,bool attacking,bool ranged,ChmCombat::Rows& rows)
+    {
+        if(!opponent || (attacking && ranged)) return;
+        const int strength=AdwaStrength(unit.getOwner());
+        if(!strength || !opponent->IsLargerCivThan(&unit)) return;
+        // Ranged and air strikes can use the defender's ranged strength instead
+        // of normal defense. Ships use normal defense, as do Impi against arrows.
+        if(ranged && unit.getDomainType()!=DOMAIN_SEA &&
+           (unit.isRangedSupportFire() ? opponent->getDomainType()==DOMAIN_AIR : unit.GetBaseRangedCombatStrength()>0)) return;
+        ChmCombat::bonus(&rows,Adwa,strength);
+    }
+
     int Combat(const CvUnit& unit,const CvUnit* opponent,const CvCity* city, ChmCombat::Rows* rows)
     {
         if(!opponent && !city) return 0;
@@ -76,17 +94,14 @@ namespace ChmRelations
         const PlayerTypes enemy=city ? city->getOwner() : opponent->getOwner();
         if(enemy==NO_PLAYER || enemy>=MAX_MAJOR_CIVS || owner==enemy) return 0;
         const CvPlayer& player=GET_PLAYER(owner);
-        int bonus=0;
-        if(!city && held(owner,Adwa) && GET_PLAYER(enemy).getNumCities()>=player.getNumCities()+2)
-            bonus+=ChmCombat::bonus(rows,Adwa,15);
         if(held(owner,SpyCombat)) {
             CvPlayerEspionage& spies=*player.GetEspionage();
             for(uint i=0;i<spies.m_aSpyList.size();++i) {
                 CvCity* target=surveillance(spies,i);
-                if(target && target->getOwner()==enemy) return bonus+ChmCombat::bonus(rows,SpyCombat,15);
+                if(target && target->getOwner()==enemy) return ChmCombat::bonus(rows,SpyCombat,15);
             }
         }
-        return bonus;
+        return 0;
     }
 
     void Turn(CvPlayer& player)

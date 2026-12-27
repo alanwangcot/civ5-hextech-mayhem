@@ -56,6 +56,7 @@ namespace ChmCombat
             if (ChmPoolP::doubleFlanking(unit)) bonus(&rows, ChmPoolP::Packs, 100, "flank");
             bonus(&rows, ChmHeritage::Elephant, ChmHeritage::Flanking(unit), "flank");
         }
+        ChmRelations::PreviewAdwa(unit, other, attacking, ranged, rows);
         ChmRelations::Combat(unit, other, city, &rows);
         ChmPoolP::combatBonus(unit, unit.plot(), !attacking, &rows);
         if (attacking) {
