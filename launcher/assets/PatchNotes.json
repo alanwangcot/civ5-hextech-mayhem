@@ -1,6 +1,11 @@
 {
   "release": [
     {
+      "id": "0.1.0-alpha72", "version": "Beta 1.0.13", "date": "2026-12-27",
+      "title": ["陸地行舟、選牌與地塊調整", "Land Ahoy, draft choices and tile yields"],
+      "sections": ["landAhoy50", "draft50", "terrain50"]
+    },
+    {
       "id": "0.1.0-alpha71", "version": "Beta 1.0.12", "date": "2026-12-26",
       "title": ["城市平衡、陸軍復活與選牌調整", "City balance, unit revivals and draft changes"],
       "sections": ["cities49", "units49", "draft49"]
@@ -72,6 +77,11 @@
     }
   ],
   "dev": [
+    {
+      "id": "0.1.0-build50-dev", "version": "Dev 50", "date": "2026-12-27",
+      "title": ["陸地行舟、選牌與地塊調整", "Land Ahoy, draft choices and tile yields"],
+      "sections": ["landAhoy50", "draft50", "terrain50"]
+    },
     {
       "id": "0.1.0-build49-dev", "version": "Dev 49", "date": "2026-12-26",
       "title": ["城市平衡、陸軍復活與選牌調整", "City balance, unit revivals and draft changes"],
@@ -189,6 +199,26 @@
     }
   ],
   "sections": {
+    "landAhoy50": {
+      "heading": ["P154 陸地行舟", "P154 Land Ahoy!"],
+      "items": [
+        ["戰艦只能在己方、對我方開放邊界的文明或友好、同盟城邦的領土上航行。陸地仍須沿河或鄰接湖泊、海岸或綠洲。進入城市只消耗 1 點移動力。", "Warships can travel over land in your territory, civilizations granting you Open Borders, and friendly or allied City-States. The tile must be on a river or next to a Lake, Coast or Oasis. Entering a city costs 1 Movement."],
+        ["貨船可穿越任何陸地。沿河或鄰接湖泊、海岸或綠洲的內陸城市也可作為海路貿易的起點或終點。這項能力不會讓內陸城市變成沿海城市。", "Cargo Ships can cross any land. Inland cities on rivers or next to a Lake, Coast or Oasis can send or receive your sea trade routes. This ability does not grant coastal city status."]
+      ]
+    },
+    "draft50": {
+      "heading": ["每輪選牌", "Draft choices"],
+      "items": [
+        ["每輪的三張起始牌與三次重抽合計六張，換掉的牌也算在內。只要兩組都有符合條件的新牌，六張中至少一張來自「經濟與生產」「城市與地塊」或「科研與文化」，至少一張來自「軍事與機動」或「外交與探索」。", "The three starting cards and three rerolls count together, including discarded cards. When both groups have eligible new cards, at least one offer comes from Economy & Production, Cities & Terrain, or Science & Culture, and at least one from Military & Mobility or Diplomacy & Exploration."]
+      ]
+    },
+    "terrain50": {
+      "heading": ["丘陵與地塊產出", "Hills and tile yields"],
+      "items": [
+        ["P33 如履平地採用印加的丘陵移動規則。即使有森林或叢林，進入丘陵的基礎消耗也是 1 點移動力。丘陵上的道路與鐵路維護費仍減半。", "P33 Sure-Footed uses the Inca movement rule. Entering Hills costs 1 base movement point even with Forest or Jungle. Road and Railroad maintenance on Hills stays at half price."],
+        ["P93 高手在民間只為符合條件的地塊增加一項產出。地塊本身的糧食與生產力中較高的一項 +1，相同時 +1 糧食。", "P93 Country Campus gives eligible tiles +1 Food or +1 Production, whichever they naturally yield more of. Ties give +1 Food."]
+      ]
+    },
     "cities49": {
       "heading": ["城市與經濟", "Cities and economy"],
       "items": [
