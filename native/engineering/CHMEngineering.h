@@ -24,6 +24,9 @@ namespace ChmEngineering
     bool HasTradeCapacity(const CvPlayer& player);
     void EnforceCanalCapacity(CvPlayer& player);
     bool HasLandAhoy(int player);
+    bool CoastInReach(const CvPlot& site);
+    bool LandAhoyPort(const CvPlot& site);
+    void LandAhoyPorts(CvPlayer& player, ChmEffects::Owned* item);
     bool TradePort(const CvCity& city, int trader, bool destination = false);
     void RecheckSeaTrade(const CvPlayer* owner = NULL);
     void RelocateCanalUnits(CvPlot& tile);

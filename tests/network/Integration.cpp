@@ -101,6 +101,7 @@ namespace ChmEngineering {
 static int portRefreshes=0;
 void RefreshLegacyPorts() { ++portRefreshes; }
 void RecheckLandShips(CvPlayer&) {}
+void LandAhoyPorts(CvPlayer&,ChmEffects::Owned*) {}
 bool Implemented(int card) {return card==545 || card==556 || card==753 || card==754;}
 void AfterRevoke(CvPlayer&,int) {}
 bool Eligible(const CvPlayer&,int) {return true;}

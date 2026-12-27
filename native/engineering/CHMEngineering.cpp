@@ -198,6 +198,30 @@ namespace ChmEngineering
         return GET_TEAM(team).IsAllowsOpenBordersToTeam(unit.getTeam());
     }
 
+    static bool LakeOrCoast(const CvPlot& tile)
+    {
+        return tile.isWater() && (tile.isLake() || tile.getTerrainType() == GC.getSHALLOW_WATER_TERRAIN());
+    }
+
+    bool CoastInReach(const CvPlot& site)
+    {
+        for (int dx = -2; dx <= 2; ++dx)
+            for (int dy = -2; dy <= 2; ++dy)
+            {
+                const CvPlot* tile = plotXYWithRangeCheck(site.getX(), site.getY(), dx, dy, 2);
+                if (tile && LakeOrCoast(*tile)) return true;
+            }
+        return false;
+    }
+
+    bool LandAhoyPort(const CvPlot& site)
+    {
+        const CvCity* city = site.getPlotCity();
+        if (!city) return false;
+        const ChmEffects::Owned* item = GC.getGame().GetChmEffects().Find(city->getOwner(), LandShips);
+        return item && item->aux && CoastInReach(site);
+    }
+
     bool NearWater(const CvPlot& land)
     {
         // A river borders the destination itself. Lakes, Coast and Oases occupy adjacent hexes.
@@ -207,8 +231,7 @@ namespace ChmEngineering
         {
             const CvPlot* side = plotDirection(land.getX(), land.getY(), (DirectionTypes)d);
             if (!side) continue;
-            if (side->getFeatureType() == oasis) return true;
-            if (side->isWater() && (side->getTerrainType() == GC.getSHALLOW_WATER_TERRAIN() || side->isLake())) return true;
+            if (side->getFeatureType() == oasis || LakeOrCoast(*side)) return true;
         }
         return false;
     }
@@ -284,8 +307,8 @@ namespace ChmEngineering
     void AfterRevoke(CvPlayer& player, int card)
     {
         if (card != LandShips) return;
+        LandAhoyPorts(player, NULL);
         RecheckLandShips(player);
-        RecheckSeaTrade(&player);
     }
 
     void Turn(CvPlayer& player)
@@ -326,6 +349,7 @@ namespace ChmEngineering
     void Pick(CvPlayer& player, ChmEffects::Owned& item)
     {
         if (item.card == Spotters) GrantSpotter(player, item);
+        if (item.card == LandShips) LandAhoyPorts(player, &item);
     }
 
     void OnTech(int team, int tech)

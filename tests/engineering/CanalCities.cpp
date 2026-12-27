@@ -39,10 +39,13 @@ struct World {
 } GC;
 #define GET_TEAM(i) GC
 struct CvCity;
+struct CvPlayer;
+namespace ChmEffects {struct Owned {int aux=0;};}
+static ChmEffects::Owned landAhoy[MAX_CIV_PLAYERS];
 struct CvPlot {
     CvCity* city=nullptr;
     int type=0, evacuations=0;
-    bool pillaged=false;
+    bool pillaged=false, nearCoast=false;
     CvCity* getPlotCity() const {return city;}
     int getX() const {return 0;}
     int getY() const {return 0;}
@@ -51,8 +54,14 @@ struct CvPlot {
 static CvPlot* plotDirection(int,int,int d){return &sides[d];}
 namespace ChmEngineering {
     bool IsCanal(const CvPlot& p){return p.type==Canal && !p.pillaged;}
+    bool CoastInReach(const CvPlot& p){return p.nearCoast;}
     int tradeChecks=0;
-    void RecheckSeaTrade(){assert(!IsCanal(tile));++tradeChecks;}
+    const CvPlayer* checkedPlayer=nullptr;
+    void RecheckSeaTrade(const CvPlayer* player=nullptr) {
+        assert(player || !IsCanal(tile));
+        checkedPlayer=player;
+        ++tradeChecks;
+    }
     void RelocateCanalUnits(CvPlot& p){++p.evacuations;}
 }
 struct CvCityBuildings {
@@ -68,7 +77,10 @@ struct CvCity {
     CvCityBuildings buildings{this};
     CvCity(int i):owner(i){sides[i].city=this;}
     int getOwner() const {return owner;}
-    bool isCoastal(int=-1) const {return natural || second || ChmEngineering::IsCanal(tile);}
+    bool isCoastal(int=-1) const {
+        return natural || second || ChmEngineering::IsCanal(tile) ||
+            (landAhoy[owner].aux && ChmEngineering::CoastInReach(sides[owner]));
+    }
     bool isValidBuildingLocation(int) const {return isCoastal();}
     CvPlot* plot(){return &sides[owner];}
     CvCityBuildings* GetCityBuildings(){return &buildings;}
@@ -145,6 +157,43 @@ static void checkPort(CvCity& city,bool active) {
     }
     assert(players[0].ship.bonus==active);
 }
+static void checkLandAhoyPorts(CvCity& town,CvCity& coast) {
+    // Picking before settling enables the bonus for future cities.
+    LandAhoyPorts(players[2],&landAhoy[2]);
+    assert(landAhoy[2].aux && !players[2].portUpdates);
+
+    auto& owner=players[0];
+    auto& card=landAhoy[0];
+    town.plot()->nearCoast=coast.plot()->nearCoast=true;
+    int partnerUpdates=players[1].tradeUpdates;
+    int updates=owner.portUpdates;
+    int cleaned=town.cleaned;
+    int capacity=owner.capacityChecks;
+    LandAhoyPorts(owner,&card); // old save with suspended buildings
+    checkPort(town,true);
+    assert(card.aux && owner.portUpdates==updates+1 && players[1].tradeUpdates==partnerUpdates+1);
+    LandAhoyPorts(owner,&card); // loading again keeps cached effects
+    checkPort(town,true);
+    assert(owner.portUpdates==updates+1 && owner.promos==1);
+    change(Canal,false);
+    change(Canal,true);
+    checkPort(town,true);
+    assert(town.cleaned==cleaned && owner.capacityChecks==capacity);
+    tradeChecks=0;
+    card.aux=0;
+    LandAhoyPorts(owner,nullptr);
+    checkPort(town,false);
+    assert(tradeChecks==1 && checkedPlayer==&owner && owner.capacityChecks==capacity+1);
+    assert(town.cleaned==cleaned+1 && owner.promos==0 && owner.ship.moves==4);
+
+    // Natural ports stay open, but overland routes still need revalidation.
+    updates=players[1].portUpdates;
+    LandAhoyPorts(players[1],&landAhoy[1]);
+    landAhoy[1].aux=0;
+    LandAhoyPorts(players[1],nullptr);
+    assert(tradeChecks==2 && checkedPlayer==&players[1]);
+    assert(players[1].portUpdates==updates && !coast.cleaned && coast.effects[Lighthouse]==1);
+}
 int main() {
     CvCity town(0), coast(1);
     auto& owner=players[0];
@@ -188,5 +237,6 @@ int main() {
     RefreshLegacyPorts();
     checkPort(town,false);
     assert(tradeChecks==before+1 && owner.capacityChecks==3 && players[2].tradeUpdates==0);
-    std::puts("Canal ports, alternate coasts, suspended buildings and Wonders, repairs and legacy reconciliation passed.");
+    checkLandAhoyPorts(town,coast);
+    std::puts("Canal and Land Ahoy ports, alternate coasts, suspended buildings and Wonders, repairs and legacy reconciliation passed.");
 }
