@@ -138,6 +138,11 @@ int directionXY(const CvPlot* a,const CvPlot* b) {
 const CvUnit* GetPlayerUnit(const IDInfo& info) {return static_cast<const CvUnit*>(&info);}
 struct CvPlayer {
     int id=0,team=0,deployments=0;
+    bool minor=false;
+    int friendOf=NO_PLAYER;
+    bool isMinorCiv() const {return minor;}
+    CvPlayer* GetMinorCivAI() {return this;}
+    bool IsFriends(int player) const {return friendOf==player;}
     std::vector<std::string> grants;
     unsigned tradeLimit=4;
     const CvPlayer* GetTrade() const {return this;}
@@ -175,11 +180,12 @@ struct CvTreasury {
 };
 struct CvTeamTechs {
     bool isBridgeBuilding() const {return true;} int getRouteChange(int) const {return 0;}
-    bool isBorderObstacle() const {return false;} bool IsAllowsOpenBordersToTeam(int) const {return false;}
+    int openTo=NO_TEAM,enemy=1;
+    bool isBorderObstacle() const {return false;} bool IsAllowsOpenBordersToTeam(int other) const {return openTo==other;}
     std::set<int> known;
     bool HasTech(int tech) const {return known.count(tech)!=0;}
     bool canEmbarkAllWaterPassage() const {return false;}
-    bool isAtWar(int other) const {return other==1;}
+    bool isAtWar(int other) const {return other==enemy;}
     int getBuildTimeChange(int) const {return 0;} CvTeamTechs* GetTeamTechs() {return this;}
 } teams[MAX_MAJOR_CIVS];
 using CvTeam=CvTeamTechs;
@@ -577,6 +583,38 @@ static void checkLandShips(CvPlayer& p) {
     // A river must touch the destination. An oasis must be on a neighboring tile.
     from.rivers={2};
     assert(ship.PlotValid(&from) && !ship.canEnterTerrain(to));
+    // Even a riverbank needs the owner's permission. Declaring war cancels
+    // passage before the teams are marked at war, in either direction.
+    from.owner=NO_PLAYER;
+    assert(!ship.canEnterTerrain(from) && !from.isValidDomainForLocation(ship));
+    from.owner=1; teams[0].enemy=NO_TEAM;
+    assert(!ship.PlotValid(&from));
+    teams[0].openTo=1;
+    assert(!ship.canEnterTerrain(from));
+    teams[0].openTo=NO_TEAM; teams[1].openTo=0;
+    assert(ship.PlotValid(&from) && ship.IsCanDefend(&from));
+    ChmPoolSG::WarBump(0,1);
+    assert(!from.isValidDomainForLocation(ship));
+    ChmPoolSG::WarBump(NO_TEAM,NO_TEAM);
+    teams[0].enemy=1;
+    assert(!ship.canEnterTerrain(from) && !SailingCost(ship,from));
+    teams[1].openTo=NO_TEAM;
+
+    // A neutral city-state allows ordinary trespassing, but only friends and
+    // allies can land. Losing friendship displaces a ship already ashore.
+    from.owner=2; players[2].minor=true;
+    assert(!ship.canEnterTerrain(from));
+    players[2].friendOf=0;
+    assert(ship.canEnterTerrain(from) && from.isValidDomainForLocation(ship));
+    ChmPoolSG::WarBump(2,0);
+    assert(!ship.canEnterTerrain(from));
+    ChmPoolSG::WarBump(NO_TEAM,NO_TEAM);
+    CvUnit visiting=ship;
+    visiting.where=&from; p.units={&visiting};
+    RecheckLandShips(p); assert(!visiting.jumped);
+    players[2].friendOf=NO_PLAYER;
+    RecheckLandShips(p); assert(visiting.jumped);
+    p.units.clear(); players[2].minor=false; from.owner=0;
     from.rivers.clear();
     from.feature=key("FEATURE_OASIS");
     assert(!ship.canEnterTerrain(from) && ship.PlotValid(&to));
@@ -600,7 +638,7 @@ static void checkLandShips(CvPlayer& p) {
     from.blocked=true; assert(!ship.PlotValid(&from) && !from.isValidDomainForLocation(ship)); from.blocked=false;
 
     // The plot's move and both A* cost paths must agree. Going ashore and
-    // returning to water or a port each use all remaining Movement.
+    // returning to water or a Canal each use all remaining Movement.
     auto cost=[&](const CvPlot& a,const CvPlot& b,int amount) {
         assert(b.movementCost(&ship,&a)==amount);
         assert(CvUnitMovement::MovementCost(&ship,&a,&b,4,240,180)==amount);
@@ -612,12 +650,12 @@ static void checkLandShips(CvPlayer& p) {
         assert(CvUnitMovement::MovementCostNoZOC(&ship,&a,&b,4,240,180)==180);
     };
     ends(sea,from); ends(from,sea);
-    // A port is not ashore. Entering one from the sea costs 1 as in BNW, even on Hills.
+    // Entering a city costs 1 from land or sea, even on Hills. Landing still ends the move.
     from.city=from.hill=true;
-    cost(sea,from,60); cost(from,sea,60); ends(from,to); ends(to,from);
+    cost(sea,from,60); cost(from,sea,60); ends(from,to); cost(to,from,60);
     from.city=from.hill=false;
     from.improvement=key("IMPROVEMENT_CHM_CANAL");
-    cost(sea,from,60); ends(from,to);
+    cost(sea,from,60); ends(from,to); ends(to,from);
     from.pillaged=true; ends(sea,from);
     from.improvement=NO_IMPROVEMENT; from.pillaged=false;
     ship.where=&from;

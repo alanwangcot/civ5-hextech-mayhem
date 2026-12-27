@@ -54,6 +54,7 @@ namespace ChmPoolSG
     bool ApostleAttrition(CvUnit& u,int lossPercent);
     bool ApostleEntry(const CvUnit& u,int team);
     void WarBump(int team,int other);
+    bool DeclaringWar(int mine,int team);
     bool CanRemoveResource(const CvPlot& plot,int player);
     int FeatureTime(const CvPlot& plot,int build,int player,int time);
     int ClearProduction(const CvPlot& plot,int build,int player,const CvCity* city,int production);

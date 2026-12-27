@@ -216,6 +216,7 @@ def stage(sdk, work):
     (work / "canal_cities.inc").write_text(engineering("CanalCities") + "\n" +
         method("CvBuildingClasses", "int CvCityBuildings::GetNumActiveBuilding("), encoding="ascii")
     (work / "actual.inc").write_text("\n".join((
+        "namespace ChmPoolSG {", method("poolsg/Events", "static int bumpTeams[2]", "\n    }"), "}",
         engineering("CHMEngineering"), engineering("CanalTrade"),
         method("CvCity", "bool CvCity::isCoastal("),
         method("CvUnit", "bool CvUnit::canMakeTradeRoute("),

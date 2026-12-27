@@ -30,7 +30,7 @@ def main():
                       "static int chopBonus(","static int improveTech(","static bool foodResource(","bool ResourceBuild(","bool CanRemoveResource(","static bool scrubs(","bool FalloutSafe(","int FeatureTime(",
                       "int ClearProduction(","void ClearFood(","void RemoveResource(",
                       "bool Apostle(int","static void stopPreaching(","bool ApostleSpent(","bool ApostleAttrition(",
-                      "static int bumpTeams[2]","void WarBump(","bool ApostleEntry("],
+                      "static int bumpTeams[2]","void WarBump(","bool DeclaringWar(","bool ApostleEntry("],
         "World.cpp":["static bool sameWonder(","static bool wonderTile(","bool wonderSite(","int Tourism(","void WonderFound(","static void shareMaps(","void EmbassyMap(","void atlasPicked(","bool AlongRiver(","bool RiverRoad("],
         "Military.cpp":["static bool bomber(","void Rebased(","bool CanRebaseAgain(","bool CanInterceptAfterRebase(","int Intercept(","static int targetIndex(","int FinalDamage(","static void assistHit(","void Hit(","static bool healBlocked(",
                         "bool BlocksHeal(const CvUnit","bool BlocksHeal(const CvCity","void BeginHealing(","void FinishedHealing(","int Plundered(","void Gifted("],

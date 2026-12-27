@@ -231,15 +231,15 @@ namespace ChmPoolSG
         if(left>0)r->SetReligiousStrength(left);else stopPreaching(u);
         return true;
     }
-    // Like a Missionary, a Fox Apostle may enter any civilization's territory. When war breaks out,
-    // BNW ejects units that lose their right of entry before the war starts; the apostle's right to
-    // the two warring teams' land is suspended for that ejection, so it leaves like other soldiers.
+    // BNW ejects units before it marks the teams at war. Suspend the two teams'
+    // special entry rights during that check, including city-state friendship.
     static int bumpTeams[2]={NO_TEAM,NO_TEAM};
     void WarBump(int team,int other){bumpTeams[0]=team;bumpTeams[1]=other;}
+    bool DeclaringWar(int mine,int team) {
+        return (mine==bumpTeams[0] && team==bumpTeams[1]) || (mine==bumpTeams[1] && team==bumpTeams[0]);
+    }
     bool ApostleEntry(const CvUnit& u,int team) {
-        if(!Apostle(u.getUnitType()))return false;
-        const int mine=u.getTeam();
-        return !((mine==bumpTeams[0] && team==bumpTeams[1]) || (mine==bumpTeams[1] && team==bumpTeams[0]));
+        return Apostle(u.getUnitType()) && !DeclaringWar(u.getTeam(),team);
     }
     int PalaceGreatPersonPoints(const CvCity& city,int& specialist) {
         const Owned* s=held(city.getOwner(),Masters);

@@ -32,6 +32,8 @@ namespace ChmEngineering
     bool CanalCrossing(const CvUnit& unit, const CvPlot& to);
     bool AllowsBuild(const CvPlot& plot, int player, int build);
     bool LandShip(const CvUnit& unit);
+    bool NearWater(const CvPlot& land);
+    void RecheckLandShips(CvPlayer& player);
     bool CanSail(const CvUnit& unit, const CvPlot& land);
     int SailingCost(const CvUnit& unit, const CvPlot& to);
     bool ChangesShore(const CvUnit& unit, const CvPlot& from, const CvPlot& to);

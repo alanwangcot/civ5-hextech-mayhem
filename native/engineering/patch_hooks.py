@@ -8,7 +8,7 @@ from pathlib import Path
 def apply(edit):
     runpy.run_path(str(Path(__file__).with_name("canal_trade_hooks.py")))["apply"](edit)
     inc = '#include "CvGameCoreDLLPCH.h"'
-    for file in ("CvPlayer.cpp", "CvUnit.cpp", "CvCity.cpp", "CvPlot.cpp", "CvAStar.cpp", "CvUnitMovement.cpp", "CvUnitMission.cpp"):
+    for file in ("CvPlayer.cpp", "CvUnit.cpp", "CvCity.cpp", "CvPlot.cpp", "CvAStar.cpp", "CvUnitMovement.cpp", "CvUnitMission.cpp", "CvMinorCivAI.cpp"):
         edit(file, inc, inc + '\n#include "engineering/CHMEngineering.h"')
 
     # Production costs are used for a normal Gold upgrade. Only the card
@@ -55,6 +55,12 @@ def apply(edit):
       "ChmEngineering::IsCanal(*pPlot)) && !ChmEngineering::CanSail(*this, *pPlot))")
     w("CvUnit.cpp", "bool CvUnit::jumpToNearestValidPlot(",
       "|| pLoopPlot->isWater())", "|| pLoopPlot->isWater() || ChmEngineering::IsCanal(*pLoopPlot) || ChmEngineering::CanSail(*this, *pLoopPlot))")
+    # BNW rechecks units when Open Borders ends, but a loss of friendship
+    # normally just lets the city-state charge influence for trespassing.
+    a = "else if(bWasAboveFriendsThreshold && !bNowAboveFriendsThreshold)\n\t{"
+    w("CvMinorCivAI.cpp", "void CvMinorCivAI::DoFriendshipChangeEffects(", a, a +
+      "\n\t\tif (GC.getGame().GetChmEffects().Find(ePlayer, ChmEngineering::LandShips))"
+      "\n\t\t\tChmEngineering::RecheckLandShips(GET_PLAYER(ePlayer));")
     # Apply the same land combat slot to both directions of a move and swap.
     # Do not change AreUnitsOfSameType globally: it also controls prize ships.
     a = "pLoopUnit->AreUnitsOfSameType(*pUnit, bPretendEmbarked)"
@@ -70,7 +76,7 @@ def apply(edit):
     # Both ordinary A* and ignore-units A* call the movement cost routines.
     # Going ashore or back to water ends the move. Ashore, stay below the fog
     # and ZOC checks but bypass road and feature pricing. Entering a port
-    # from the sea keeps BNW's one-point cost.
+    # city keeps BNW's one-point cost from either land or water.
     move = "CvUnitMovement.cpp"
     a = "if(!pToPlot->isRevealed(pUnit->getTeam()) && pUnit->isHuman())"
     w(move, "bool CvUnitMovement::ConsumesAllMoves(", a,

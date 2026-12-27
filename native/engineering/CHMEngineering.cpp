@@ -1,6 +1,8 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CHMEngineering.h"
+#include "../poolsg/ChmPoolSG.h"
 #include "CvGame.h"
+#include "CvMinorCivAI.h"
 #include "CvPlayerAI.h"
 #include "CvUnit.h"
 #include "CvPlot.h"
@@ -178,9 +180,22 @@ namespace ChmEngineering
             GC.getGame().GetChmEffects().Find(unit.getOwner(), LandShips);
     }
 
-    bool CanSail(const CvUnit& unit, const CvPlot& land)
+    // Ordinary passage permits both hostile territory and trespassing in a
+    // city-state. A warship needs the landowner's permission to go ashore.
+    static bool HasLandingRights(const CvUnit& unit, const CvPlot& land)
     {
-        if (land.isWater() || !LandShip(unit) || land.isMountain() || land.isImpassable()) return false;
+        const PlayerTypes owner = land.getOwner();
+        if (owner == NO_PLAYER) return false;
+        if (owner == unit.getOwner()) return true;
+        const TeamTypes team = land.getTeam();
+        if (GET_TEAM(unit.getTeam()).isAtWar(team) || ChmPoolSG::DeclaringWar(unit.getTeam(), team)) return false;
+        if (GET_PLAYER(owner).isMinorCiv())
+            return GET_PLAYER(owner).GetMinorCivAI()->IsFriends(unit.getOwner()); // Includes allies.
+        return GET_TEAM(team).IsAllowsOpenBordersToTeam(unit.getTeam());
+    }
+
+    bool NearWater(const CvPlot& land)
+    {
         // A river borders the destination itself. Lakes, Coast and Oases occupy adjacent hexes.
         if (land.isRiver()) return true;
         static const int oasis = GC.getInfoTypeForString("FEATURE_OASIS");
@@ -192,6 +207,12 @@ namespace ChmEngineering
             if (side->isWater() && (side->getTerrainType() == GC.getSHALLOW_WATER_TERRAIN() || side->isLake())) return true;
         }
         return false;
+    }
+
+    bool CanSail(const CvUnit& unit, const CvPlot& land)
+    {
+        return !land.isWater() && LandShip(unit) && !land.isMountain() && !land.isImpassable() &&
+            HasLandingRights(unit, land) && NearWater(land);
     }
 
     // A city or an intact Canal is a port. A ship there keeps BNW's naval
@@ -212,10 +233,10 @@ namespace ChmEngineering
         return (to.isHills() ? 2 * move : move * 3 / 2) + ((feature == forest || feature == jungle) ? move : 0);
     }
 
-    // Landing, or returning to water or a port, uses all remaining Movement.
+    // Entering a city costs the normal 1 Movement even from land.
     bool ChangesShore(const CvUnit& unit, const CvPlot& from, const CvPlot& to)
     {
-        return LandShip(unit) && Ashore(from) != Ashore(to);
+        return !to.isCity() && LandShip(unit) && Ashore(from) != Ashore(to);
     }
 
     // BNW lets ships slow land units. A ship standing on land does not.
@@ -234,12 +255,10 @@ namespace ChmEngineering
                (b.getDomainType() == DOMAIN_LAND && LandShip(a));
     }
 
-    void AfterRevoke(CvPlayer& player, int card)
+    void RecheckLandShips(CvPlayer& player)
     {
-        if (card != LandShips) return;
-        // A ship can also be in an inland city which BNW considers a valid
-        // location, even though it cannot leave. Return it to open water or
-        // a coastal city using the same relocation rule as a closed border.
+        // Include inland cities where a ship can be stranded after revocation.
+        // Let BNW relocate the ship just as it does when Open Borders ends.
         std::vector<int> displaced;
         int it;
         for (CvUnit* unit = player.firstUnit(&it); unit; unit = player.nextUnit(&it))
@@ -247,7 +266,8 @@ namespace ChmEngineering
             if (unit->getDomainType() != DOMAIN_SEA || !unit->IsCombatUnit() ||
                 unit->isDelayedDeath() || unit->isCargo() || unit->canMoveAllTerrain()) continue;
             const CvPlot* tile = unit->plot();
-            if (tile && !tile->isWater() && !IsCanal(*tile) && !(tile->isCity() && tile->isCoastalLand()))
+            if (tile && !tile->isWater() && !IsCanal(*tile) && !(tile->isCity() && tile->isCoastalLand()) &&
+                !CanSail(*unit, *tile))
                 displaced.push_back(unit->GetID());
         }
         for (size_t i = 0; i < displaced.size(); ++i)
@@ -255,6 +275,12 @@ namespace ChmEngineering
             CvUnit* unit = player.getUnit(displaced[i]);
             if (unit && !unit->jumpToNearestValidPlot()) unit->kill(false);
         }
+    }
+
+    void AfterRevoke(CvPlayer& player, int card)
+    {
+        if (card != LandShips) return;
+        RecheckLandShips(player);
     }
 
     void Turn(CvPlayer& player)
