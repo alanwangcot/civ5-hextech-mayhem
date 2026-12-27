@@ -894,13 +894,9 @@ void ChmEngine::finishLoadedMigration()
         // former plot yields: Mad Scientist's +3 Science on Academies, Country Campus (693) on resource
         // tiles, Mixed-Use Zoning's (694) +2 and The Outer Ring's (695) +1 Science.
         for(int p=0;p<MAX_MAJOR_CIVS;++p) {
-            // Older P154 saves predate coastal access and may have warships beyond friendly borders.
-            ChmEffects::Owned* landAhoy=effects_.Find(p,ChmEngineering::LandShips);
-            if(landAhoy && !landAhoy->aux) {
-                CvPlayer& owner=GET_PLAYER((PlayerTypes)p);
-                ChmEngineering::LandAhoyPorts(owner,landAhoy);
-                ChmEngineering::RecheckLandShips(owner);
-            }
+            // A previous Land Ahoy save may have a ship ashore beyond friendly borders.
+            if(effects_.Find(p,ChmEngineering::LandShips))
+                ChmEngineering::RecheckLandShips(GET_PLAYER((PlayerTypes)p));
             if(effects_.Find(p,ChmPrismatic::Masterwork) || effects_.Find(p,66) || effects_.Find(p,693) ||
                effects_.Find(p,694) || effects_.Find(p,695) || effects_.Find(p,ChmPrismatic::Ice) ||
                // These bonuses moved from city output into the saved center plot's yields.

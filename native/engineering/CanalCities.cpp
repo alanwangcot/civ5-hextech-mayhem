@@ -119,34 +119,6 @@ namespace ChmEngineering
             if (partners[i]) GET_PLAYER((PlayerTypes)i).GetTrade()->UpdateTradeConnectionValues();
     }
 
-    void LandAhoyPorts(CvPlayer& player, ChmEffects::Owned* item)
-    {
-        // A new pick and an older save both start with the coastal bonus off.
-        // When revoking, the card has already been removed.
-        if (item && item->aux) return;
-        std::vector<CvCity*> ports;
-        int it;
-        for (CvCity* city = player.firstCity(&it); city; city = player.nextCity(&it))
-            if (!city->isCoastal() && CoastInReach(*city->plot())) ports.push_back(city);
-
-        const bool open = item != NULL;
-        if (open) item->aux = 1;
-        else RecheckSeaTrade(&player); // Return broken routes before losing any Colossus slot.
-        for (size_t i = 0; i < ports.size(); ++i)
-        {
-            PortEffects(*ports[i], player, open);
-            UpdatePort(*ports[i], open);
-        }
-        if (!player.getCapitalCity()) return;
-        if (!ports.empty())
-        {
-            GC.GetWaterRouteFinder().ForceReset();
-            GC.getRouteFinder().ForceReset();
-            RefreshConnections(player);
-        }
-        if (!ports.empty() || !open) RefreshTradeValues();
-    }
-
     void CanalChanged(CvPlot& tile, int previousPorts)
     {
         const bool open = IsCanal(tile);

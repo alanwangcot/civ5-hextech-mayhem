@@ -38,8 +38,7 @@ namespace ChmEngineering
         {
             const TradeConnection& route = trade->m_aTradeConnections[i];
             const PlayerTypes trader = route.m_eOriginOwner;
-            if (route.m_eDomain != DOMAIN_SEA || trader == NO_PLAYER) continue;
-            if (owner && owner->GetID() != trader && owner->GetID() != route.m_eDestOwner) continue;
+            if (route.m_eDomain != DOMAIN_SEA || trader == NO_PLAYER || (owner && owner->GetID() != trader)) continue;
             const CvCity* home = GC.getMap().plot(route.m_iOriginX, route.m_iOriginY)->getPlotCity();
             const CvCity* dest = GC.getMap().plot(route.m_iDestX, route.m_iDestY)->getPlotCity();
             if (!home || !dest) continue; // BNW clears connections when removing a city.

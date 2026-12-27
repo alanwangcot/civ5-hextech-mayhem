@@ -8,7 +8,7 @@ from pathlib import Path
 def apply(edit):
     runpy.run_path(str(Path(__file__).with_name("canal_trade_hooks.py")))["apply"](edit)
     inc = '#include "CvGameCoreDLLPCH.h"'
-    for file in ("CvPlayer.cpp", "CvUnit.cpp", "CvCity.cpp", "CvPlot.cpp", "CvAStar.cpp", "CvUnitMovement.cpp", "CvUnitMission.cpp", "CvMinorCivAI.cpp", "CvCityStrategyAI.cpp"):
+    for file in ("CvPlayer.cpp", "CvUnit.cpp", "CvCity.cpp", "CvPlot.cpp", "CvAStar.cpp", "CvUnitMovement.cpp", "CvUnitMission.cpp", "CvMinorCivAI.cpp"):
         edit(file, inc, inc + '\n#include "engineering/CHMEngineering.h"')
 
     # Production costs are used for a normal Gold upgrade. Only the card
@@ -32,13 +32,6 @@ def apply(edit):
     a = "if(pAdjacentPlot->isWater())"
     w("CvPlot.cpp", "bool CvPlot::isCoastalLand(", a,
       "if(isCity() && ChmEngineering::IsCanal(*pAdjacentPlot)) return true;\n\t\t\t" + a)
-    # Only the city center gets P154 coastal status. Keep physical shore,
-    # area IDs and adjacent improvement sites unchanged.
-    w("CvPlot.cpp", "bool CvPlot::isCoastalLand(", "\n\treturn false;\n}",
-      "\n\treturn ChmEngineering::LandAhoyPort(*this);\n}")
-    # Eligible inland ports have no adjacent water area for the AI to count.
-    w("CvCityStrategyAI.cpp", "void CvCityStrategyAI::ChooseProduction(", "else // this should never happen, but...",
-      "else if (!ChmEngineering::HasLandAhoy(m_pCity->getOwner()))")
     w("CvAStar.cpp", "int WaterRouteValid(", "if(pNewPlot->isWater())",
       "if(pNewPlot->isWater() || ChmEngineering::IsCanal(*pNewPlot))")
     # A ship can rest on a Canal as it can in a coastal city. The plot stays
