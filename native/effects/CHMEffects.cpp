@@ -464,7 +464,7 @@ namespace ChmEffects
         if(card==88 && item && item->target<0 && ChmSpecials::DropCooldown(*item)>0) return 0;
         if(card==477 && item) return ChmConcept::DuelCooldown(*item)==0 ? item->charges : 0;
         if((card==29 || card==34) && item) return ChmCities::Cooldown(*item)==0 ? item->charges : 0;
-        // P11 finishes one World Wonder per era.
+        // P11 spends its charge when the player rushes a World Wonder.
         if(card==71 && item && item->lastTurn==(int)GET_TEAM(player.getTeam()).GetCurrentEra()) return 0;
         if(card==77 && item && item->usedTargets.size()==1 && !player.getCity(item->usedTargets[0]))
             return Value(card,"Cities",item->stage); // The first city was lost before the link was made.

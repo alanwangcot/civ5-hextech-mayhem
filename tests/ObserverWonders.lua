@@ -128,31 +128,36 @@ assert(item.constructed and item.turns==2 and item.observedTurns==2 and not moni
 -- Instant engineer/overflow completion with no prior progress.
 home:finish(9,true)
 assert(monitor.take().turns==1)
--- CHM charge loss is observed during CityConstructed. The direct palace
--- bypasses it. A free wall is independent of the real wonder class.
-local charge=1
-Game.ChmGetRemaining=function(id,key) assert(key==71);return id==0 and charge or 0 end
+-- P11 fills the queue on turn 35. Only its next-turn completion makes
+-- a toast. The direct palace and the free wall follow their own paths.
+local paidCity=1
+Game.ChmGetDetail=function(owner,key,building)
+    assert(key==71)
+    if owner==0 and building==10 then return paidCity end
+end
 Game.ChmGetHistory=function()
     return {{player=0,card=71,action="pick",turn=10},{player=0,card=162,action="bonus",turn=15},
         {player=1,card=152,action="pick",turn=15}}
 end
+home.current,home.hammers[10]=10,15000
 monitor.update(true)
-charge=0
-home:finish(10,true)
+assert(not monitor.take())
 home:finish(6,false)
 turn=36 -- direct grant first observed just after rollover
+home:finish(10,true)
+paidCity=nil
 monitor.update(true)
 item=monitor.take()
-assert(item.rushed and source.card(nil,item)==71)
+assert(item.turn==36 and item.lastTurn==35 and item.turns==1 and source.card(item)==71)
 item=monitor.take()
-assert(not item.constructed and item.elapsed==15 and item.turn==35 and source.card(nil,item)==162 and not monitor.take())
+assert(not item.constructed and item.elapsed==15 and item.turn==35 and source.card(item)==162 and not monitor.take())
 home:finish(5,true)
 rival.free[5]=1
 monitor.update(true)
 item=monitor.take()
-assert(item.building==5 and item.owner==0 and not item.freeCopy and not source.card(nil,item))
+assert(item.building==5 and item.owner==0 and not item.freeCopy and not source.card(item))
 item=monitor.take()
-assert(item.owner==1 and item.freeCopy and source.card(nil,item)==152)
+assert(item.owner==1 and item.freeCopy and source.card(item)==152)
 Players[1].cities={}
 rival.owner,rival.id=0,2
 Players[0].cities[2]=rival

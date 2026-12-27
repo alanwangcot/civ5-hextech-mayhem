@@ -24,7 +24,7 @@ local actions={
  [172]={L("Gain Influence","拉攏城邦"),L("Click a city-state you have met to gain 40 Influence with it.","點選已相遇的城邦，立即提高 40 點影響力。"),L("Meet a city-state to spend your Influence.","與一個城邦相遇後，即可提高影響力。")},
  [50]={L("Gain Influence","拉攏城邦"),L("Click a city-state you have met to grant the one-time Influence bonus.","點選已相遇的城邦，立即提高與該城邦的影響力。"),L("Meet a city-state to grant your one-time Influence bonus.","與一個城邦相遇後，即可提高影響力。")},
  [68]={L("Copy unit","複製部隊"),L("Click a non-nuclear land military unit to deploy a copy near your capital with 0 XP. Each class may be copied once.","點選非核陸上軍事單位，在首都附近部署一支零經驗的複製部隊。每種單位類別限一次。"),L("You need an unused unit class, its required strategic resources and space near your capital.","需要尚未複製過的單位類別、足夠的戰略資源，以及首都附近的部署空間。")},
- [71]={L("Rush wonder","趕造奇觀"),L("Click a World Wonder under construction to finish it for the displayed Gold price.","點選建造中的世界奇觀，以畫面上的金額立即完工。"),L("Start a World Wonder in a city. You may rush one per era when you have enough Gold.","先在城市中開工建造世界奇觀。金幣足夠時，每個時代可趕造一次。")},
+ [71]={L("Rush wonder","趕造奇觀"),L("Pay the listed Gold to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.","點選世界奇觀，支付所列金幣補滿生產力。若繼續建造，奇觀將在下回合開始時完工。"),L("Start a World Wonder in a city. You may rush one per era when you have enough Gold.","先在城市中開工建造世界奇觀。金幣足夠時，每個時代可趕造一次。")},
  [75]={L("Transfer unit","調動部隊"),L("Click the row showing the unit and its destination city.","點選列有部隊及目的城市的那一行，即可調動。"),L("You need two cities, a land military unit in one, and a legal unblocked destination in the other.","需要兩座城市；一座有陸上軍事單位駐紮，另一座可讓該單位進駐。")},
  [77]={L("Link cities","締結姊妹市"),L("Click the first city to reserve it, then click a different city to complete the link.","先點選第一座城市，再點選另一座城市，完成姊妹市連結。"),L("You need two different cities. You may reserve the first while waiting for the second.","需要兩座不同的城市。只有一城時也能先指定第一座。")},
  [78]={L("Learn technology","取得科技"),L("Choose a technology known by a civilization you have met. Learn it immediately and receive its full research cost in Gold.","選擇已相遇文明擁有的科技，立即學會，並獲得相當於完整研究成本的金幣。"),L("Meet a civilization that knows a technology you do not.","先遇見擁有你尚未掌握之科技的文明。")},
@@ -60,8 +60,8 @@ function CHMActions.Empty(card)
     return actions[card] and actions[card][3] or ""
 end
 function CHMActions.Completed(card,targetLabel,step)
-    local text=CHMActions.Label(card,step)
-    return L("Completed · ","已完成 · ")..text..(targetLabel and targetLabel~="" and " · "..targetLabel or "")
+    local text=card==71 and L("Wonder production filled","已補滿奇觀生產力") or L("Completed · ","已完成 · ")..CHMActions.Label(card,step)
+    return text..(targetLabel and targetLabel~="" and " · "..targetLabel or "")
 end
 function CHMActions.InvalidTile() return L("That tile cannot be chosen.","此地塊無法選取。") end
 function CHMActions.InvalidDrop()

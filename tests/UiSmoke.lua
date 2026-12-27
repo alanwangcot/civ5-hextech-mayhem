@@ -236,7 +236,7 @@ Game={IsGameMultiPlayer=function()return false end,GetGameSpeedType=function()re
  ChmGetWonderRaces=function()return {} end,ChmGetPendingGrants=function()return {} end,
  ChmGetPreview=function(card,target,option)
     if card==747 then return option==8 and {unit=1,gold=50} or {unit=1,faith=40} end
-    if card==71 then return {gold=160,food=0,production=0} end
+    if card==71 then return {gold=240,food=0,production=0} end
     if card==78 then return {gold=60,food=0,production=0} end
     if card==16 or card==81 then return {gold=5,food=0,production=0} end
     if card==14 or card==64 then return {food=2,production=1} end
@@ -453,6 +453,11 @@ do
         for _,id in ipairs({9,21,91,87,165}) do CHMCardCatalog[id].playtest=true end
         for round=1,8 do
             Game.ChmGetDraft=function() local hand=draft();hand.round=round;return hand end
+            local hammers=CHMStrings["TXT_KEY_CHM_P11_DETAIL_R"..round]
+            local gold=math.floor((({100,130,170,210,250,310,380,450})[round]*percent+33)/67)
+            assert(hasText(hammers,gold..(chinese and " 金幣" or " Gold")))
+            assert(hasText(hammers,chinese and "每點 3 金幣" or "3 Gold per remaining Production"))
+            assert(hasText(hammers,chinese and "下回合開始時" or "start of your next turn"))
             for _,id in ipairs({9,21,91,87,165}) do
                 current=id
                 Controls.DraftTab.click()
@@ -743,7 +748,9 @@ unit.IsInvisible=function() return false end
 curtainLists[0]=nil
 Events.LocalMachineUnitPositionChanged(0,27,{})
 targets(71)
-assert(groups.CHMTargetCard.items[1].Compare.text:find("160"))
+assert(groups.CHMTargetCard.items[1].Compare.text:find("240"))
+assert(hasText(Controls.ActionHint.text,chinese and "下回合開始時" or "start of your next turn"))
+assert(hasText(CHMActions.Completed(71,"Oracle"),chinese and "已補滿奇觀生產力" or "Wonder production filled"))
 groups.CHMTargetCard.items[1].TargetRow.click()
 assert(sent[1]==71 and sent[2]==47 and sent[3]==1)
 GameEvents.ChmCommandResult(0,1173,71,47,1,0,true)

@@ -86,7 +86,7 @@ def quick_strings(language):
         card("G12","Mines and Quarries yield +1 Gold.","礦場與採石場 +1 金幣。")
         card("G25","Farms on Hills yield +1 Food, and you gain +2 Happiness.","丘陵上的農場 +1 糧食。幸福度 +2。")
         gold=(100,130,170,210,250,310,380,450)[i]
-        card("P11",f"Gain {gold} Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.",f"獲得 {gold} 金幣。每個時代一次，可按每點剩餘生產力 2 金幣，直接完成正在建造的世界奇觀。")
+        card("P11",f"Gain {gold} Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.",f"獲得 {gold} 金幣。每個時代一次，可為在建的世界奇觀補滿生產力，每點 3 金幣。若城市繼續建造該奇觀，便會在下回合開始時完工。")
         card("P13","Gain a Worker. After Construction, Workers can build Incan Terrace Farms on Hills.","獲得 1 名工人。研究「建築學」後，工人可在丘陵建造印加梯田。")
     return strings
 # Fixed payouts in the expansion modules do not vary by draft round. The SQL table

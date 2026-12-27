@@ -1093,6 +1093,16 @@ int getDetail(lua_State* L)
 {
     const int player=luaL_checkint(L,1), card=luaL_checkint(L,2), fieldID=luaL_checkint(L,3);
     if(!isMajor(player)) return 0;
+    if(card==71) {
+        const PlayerTypes viewer=GC.getGame().getActivePlayer();
+        if(viewer==NO_PLAYER || (viewer!=player && !GET_PLAYER(viewer).isObserver())) return 0;
+        const ChmEffects::Owned* rush=engine().effects().Find(player,card);
+        if(!rush) return 0;
+        std::map<int,int>::const_iterator city=rush->cityCredits.find(fieldID);
+        if(city==rush->cityCredits.end()) return 0;
+        lua_pushinteger(L,city->second);
+        return 1;
+    }
     if(player!=GC.getGame().getActivePlayer()) {
         const bool publicValue=(card==56 && fieldID==0) ||
             (card==88 && (fieldID==0 || fieldID==1));

@@ -612,7 +612,7 @@ INSERT INTO CHM_Triggers VALUES (70, 'PopulationGrew');
 INSERT INTO CHM_Augments VALUES (71, 'P11', 'PRISMATIC', 255, NULL, 0, 0, 0, 'BuyWonder');
 INSERT INTO CHM_Values VALUES (71, 'Gold', 100, 240, 450);
 INSERT INTO CHM_Values VALUES (71, 'PerEra', 1, 1, 1);
-INSERT INTO CHM_Values VALUES (71, 'GoldPerProduction', 2, 2, 2);
+INSERT INTO CHM_Values VALUES (71, 'GoldPerProduction', 3, 3, 3);
 INSERT INTO CHM_Triggers VALUES (71, 'Picked');
 INSERT INTO CHM_Triggers VALUES (71, 'Use');
 
