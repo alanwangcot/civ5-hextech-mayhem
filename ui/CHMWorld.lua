@@ -190,9 +190,6 @@ local function formations(refresh)
                     population=c:GetPopulation(),capital=c:IsCapital(),hp=maxHp-c:GetDamage(),maxHp=maxHp,
                     strength=math.floor(c:GetStrengthValue()/100)}
                 CHMObserverData.production(c,row)
-                if row.cost>0 and c:GetCurrentProductionDifferenceTimes100(false,false)>0 then
-                    row.productionTurns=c:GetProductionTurnsLeft()
-                end
                 local key=owner.."/"..id
                 local old=cities[key]
                 row.majority=c:GetReligiousMajority()

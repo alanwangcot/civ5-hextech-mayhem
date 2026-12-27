@@ -99,6 +99,7 @@ for id=0,4 do
     function p:GetTeam() return id end
     function p:GetID() return id end
     function p:IsObserver() return id==2 end
+    function p:IsHuman() return id==0 end
     function p:IsEverAlive() return true end
     function p:IsAlive() return id~=2 end
     function p:GetCivilizationType() return id end
@@ -168,9 +169,7 @@ local function city(owner,x)
     function c:IsProductionProject() return false end
     function c:IsProductionProcess() return self.process end
     function c:GetProductionProcess() return 1 end
-    function c:GetCurrentProductionDifferenceTimes100() return 825 end
-    function c:GetProductionTurnsLeft() assert(not self.process);return 4 end
-    function c:GetProductionTimes100() return 2450 end
+    function c:GetProductionTimes100() return 2450+owner*100 end
     function c:GetProductionNeeded() assert(not self.process);return 50 end
     function c:GetStrengthValue() return 1987 end
     Players[owner].cities[1]=c
@@ -218,15 +217,23 @@ local scientist=unit(1,3,6)
 GameEvents.UnitSetXY.fire(1,scientist.id,6,0)
 Players[1].units[2]=nil
 Players[0].units={}
+-- Human, computer and city-state cities all use local city ID 1.
 local west=city(0,0)
+city(1,9)
 city(3,11)
 Events.SerialEventCityCreated.fire()
 local founded=tick()
 assert(founded:find('"unitRemoved"') and founded:find('"cities"') and founded:find('"strength":19'))
 assert(founded:find('"majority":0') and founded:find('"majority":1') and founded:find('"pressure":12'))
 assert(founded:find('"beliefs":%[6%]') and founded:find('"beliefs":%[7,9%]') and founded:find('"name":"Moon"'))
-assert(founded:find('"productionTurns":4'))
-assert(founded:find('"kind":"unit"') and founded:find('"progress":24.5') and founded:find('"cost":50'))
+assert(founded:find('"kind":"unit"') and founded:find('"cost":50'))
+local towns=assert(founded:match('"cities":(%b[])'))
+local progress={}
+for record in towns:gmatch("%b{}") do
+    local owner=tonumber(record:match('"owner":(%d+)'))
+    progress[owner]=tonumber(record:match('"progress":([%d.]+)'))
+end
+assert(progress[0]==24.5 and progress[1]==25.5 and progress[3]==27.5)
 west.process=true
 local changed=tick()
 assert(changed:find('"kind":"process"') and changed:find('"cost":0'))

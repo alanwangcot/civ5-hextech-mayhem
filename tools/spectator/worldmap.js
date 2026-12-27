@@ -367,8 +367,8 @@ window.CHMWorldMap = function(canvas, mini, api) {
     const {fg,bg}=palette(c.owner);
     if(k<39){circle(ctx,x,y,4,bg,fg,1.5);return}
     const compact=k<77,h=clamp(18,k*.28,40),w=clamp(62,k*1.13,190);
-    const faith=c.majority>=0, producing=c.item>=0||c.kind==="idle";
-    const work=producing?Math.min(h*4.65,k*1.34):0;
+    const faith=c.majority>=0, producing=c.item>=0;
+    const work=producing?h*(c.cost>0?1.28:1):0;
     const left=x-(w+work)/2+(faith?h*.45:0), right=left+w, end=right+work;
     y-=k*(showYields ? .20:.39);
     banners.push({i:idAt(c.x,c.y),y,h,left:left-(faith?h:0),right:end});
@@ -390,19 +390,13 @@ window.CHMWorldMap = function(canvas, mini, api) {
       image(ctx,art("religion",c.majority),a,y,h*.92);
     }
     if(producing){
-      // Keep the order visible on the banner, including when the cursor is elsewhere.
       box(ctx,right,y-h/2,work,h,[2,h/2,h/2,2],"#162732","#d5b777",1.4);
-      const turns=c.reported&&c.production>0?Math.max(1,Math.ceil((c.cost-c.progress)/c.production)):c.productionTurns;
-      const eta=c.cost>0&&turns>0?(c.reported?"≈":"")+turns:"";
-      const track=work-h*1.33, start=right+h*.17;
-      const labelWidth=track-(eta?h*.79:0), lineY=y-(c.cost>0?h*.08:0);
-      const order=c.kind==="idle"?(api.zh?"待选项目":"Idle"):api.name(c.kind,c.item);
-      text(ctx,order,start+labelWidth/2,lineY,h*.49,"#fff1ce",labelWidth);
-      if(eta)text(ctx,eta,start+track-h*.34,lineY,h*.52,"#ffd074",h*.72);
       if(c.cost>0){
-        const fraction=clamp(0,c.progress/c.cost,1);
-        box(ctx,start,y+h*.24,track,h*.14,1,"#566068");
-        if(fraction)box(ctx,start,y+h*.24,track*fraction,h*.14,1,"#ffbe48");
+        const barX=right+h*.07, barWidth=h*.14, bottom=y+h*.4;
+        const filled=h*.8*clamp(0,c.progress/c.cost,1);
+        box(ctx,barX,y-h*.4,barWidth,h*.8,1,"#060f16","#96774d");
+        ctx.fillStyle="#ffbe48";
+        ctx.fillRect(barX,bottom-filled,barWidth,filled);
       }
       circle(ctx,end-h*.5,y,h*.51,"#101c25","#e6c787",1.6);
       image(ctx,art(c.kind,c.item)||art("yield","production"),end-h*.5,y,h*.96);

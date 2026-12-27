@@ -234,20 +234,37 @@ def exercise(page, folder, args):
                         ruins=4, allies=["Geneva"], goldenAges=2, goldenTurns=i*5,
                         goldenProgress=45, goldenThreshold=500) for i,p in enumerate(second["players"])]
         city = dict(owner=players[0]["id"], id=1, name="Capital", x=5, y=5, hp=200, maxHp=200,
-                    population=8, capital=True, strength=15, kind="unit", item=1, cost=50, progress=25, productionTurns=3, majority=1,
+                    population=8, capital=True, strength=15, kind="unit", item=1, cost=50, progress=25, majority=1,
                     religions=[dict(id=0, followers=2, pressure=0, beliefs=[1]),
                                dict(id=1, followers=6, pressure=12, beliefs=[2,3], name="Moon")])
+        players[1]["human"] = False
+        players.append(dict(id=22, civ=0, name="Geneva", minor=True, alive=True))
+        # Identical local IDs must retain each owner's own production.
+        ai = dict(city, owner=players[1]["id"], x=2, name="Computer", progress=15)
+        minor = dict(city, owner=22, x=8, name="Geneva", progress=45)
         world = dict(initial=True, turn=93, ms=1000, width=11, height=11, plots=plots,
-                     players=players, cities=[city], units=[])
+                     players=players, cities=[city, ai, minor], units=[])
         path = log.with_name("CHMWorld.jsonl")
         path.write_bytes(line(world).encode("utf8"))
         # The canvas must paint the order to the right of the name before hover.
         page.evaluate("""() => {
           window.painted = {};
           window.portraits = new Set();
+          window.icons = new Set();
+          window.bars = {};
+          const fill = CanvasRenderingContext2D.prototype.fillRect;
+          CanvasRenderingContext2D.prototype.fillRect = function(x,y,w,h) {
+            if(this.canvas.classList.contains('cx-map') && this.fillStyle==='#ffbe48')
+              bars[x]={x,y,w,h};
+            return fill.call(this,x,y,w,h);
+          };
           const drawImage = CanvasRenderingContext2D.prototype.drawImage;
           CanvasRenderingContext2D.prototype.drawImage = function(img,...args) {
-            if(this.canvas.classList.contains('cx-map') && img.src) portraits.add(new URL(img.src).pathname);
+            if(this.canvas.classList.contains('cx-map') && img.src) {
+              const path = new URL(img.src).pathname;
+              portraits.add(path);
+              if(path==='/art/unit/1') icons.add(args[0]);
+            }
             return drawImage.call(this,img,...args);
           };
           const draw = CanvasRenderingContext2D.prototype.fillText;
@@ -261,8 +278,18 @@ def exercise(page, folder, args):
         assert "Geneva" in page.locator(".cx-allies").first.inner_text()
         assert "45/500" in page.locator(".cx-era").first.inner_text()
         assert "剩 5 回合" in page.locator(".cx-era").nth(1).inner_text()
-        wait_for("painted[names.unit[1]] > painted['★ Capital']")
-        wait_for("portraits.has('/art/religion/1') && portraits.has('/art/unit/1')")
+        wait_for("portraits.has('/art/religion/1') && icons.size===3")
+        assert page.evaluate("!(names.unit[1] in painted) && !Object.keys(painted).some(s=>s.includes('≈'))")
+        bars = page.evaluate("Object.values(bars).sort((a,b)=>a.x-b.x)")
+        icons = page.evaluate("[...icons].sort((a,b)=>a-b)")
+        titles = page.evaluate("""Object.keys(painted).filter(s=>s.startsWith('★ '))
+                                  .map(s=>painted[s]).sort((a,b)=>a-b)""")
+        assert len(bars) == len(titles) == 3
+        for x, bar, icon in zip(titles, bars, icons):
+            assert x < bar["x"] < icon
+            assert bar["h"] > bar["w"]
+        assert abs(bars[0]["h"]/bars[1]["h"] - 0.6) < 0.01
+        assert abs(bars[2]["h"]/bars[1]["h"] - 1.8) < 0.01
         assert page.locator('[data-cx="yields"]').get_attribute("aria-pressed") == "true"
         page.mouse.move(720,450)
         tip = page.locator(".cx-tooltip")
@@ -270,10 +297,13 @@ def exercise(page, folder, args):
         assert all(text in tip.inner_text() for text in ("50%", "Moon", "6 人", "+12/回合", "信条", "食物 3", "产能 2"))
         city.update(progress=40, majority=0)
         with path.open("ab") as f:
-            f.write(line(dict(turn=93, ms=1100, cities=[city])).encode("utf8"))
+            f.write(line(dict(turn=93, ms=1100, cities=[city, ai, minor])).encode("utf8"))
         wait_for("document.querySelector('.cx-tooltip').textContent.includes('80%')")
         wait_for("portraits.has('/art/religion/0')")
-        page.mouse.move(622,434)  # Pantheon symbol outside the city hex.
+        updated = page.evaluate("Object.values(bars).sort((a,b)=>a.x-b.x)[1]")
+        assert updated["y"] < bars[1]["y"]
+        assert abs(updated["y"]+updated["h"] - bars[1]["y"]-bars[1]["h"]) < 0.01
+        page.mouse.move(659,434)  # Pantheon symbol outside the city hex.
         assert "万神殿" in tip.inner_text()
         page.mouse.move(803,458)
         assert "富士" in tip.inner_text()
