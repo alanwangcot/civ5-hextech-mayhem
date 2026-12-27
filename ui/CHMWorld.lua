@@ -191,7 +191,7 @@ local function formations(refresh)
                 local row={id=id,owner=owner,x=c:GetX(),y=c:GetY(),name=c:GetName(),nameKey=c:GetNameKey(),
                     population=c:GetPopulation(),capital=c:IsCapital(),hp=maxHp-c:GetDamage(),maxHp=maxHp,
                     strength=math.floor(c:GetStrengthValue()/100)}
-                CHMObserverData.production(c,row)
+                CHMObserverData.cityProgress(c,row)
                 if row.cost>0 then
                     row.productionTurns=c:GetCurrentProductionDifferenceTimes100(false,false)>0
                         and c:GetProductionTurnsLeft() or 0

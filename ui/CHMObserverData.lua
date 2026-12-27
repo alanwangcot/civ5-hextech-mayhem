@@ -77,7 +77,11 @@ local function production(city)
     return "idle",-1
 end
 
-function CHMObserverData.production(c,row)
+function CHMObserverData.cityProgress(c,row)
+    row.surplus=c:FoodDifferenceTimes100(false)/100
+    row.foodStored=c:GetFoodTimes100()/100
+    row.foodNeeded=c:GrowthThreshold()
+    row.growthTurns=row.surplus>0 and not c:IsForcedAvoidGrowth() and c:GetFoodTurnsLeft() or -1
     local kind,item=production(c)
     row.kind,row.item=kind,item
     row.progress=c:GetProductionTimes100()/100
@@ -86,11 +90,8 @@ function CHMObserverData.production(c,row)
 end
 
 local function cityState(c)
-    local surplus=c:FoodDifferenceTimes100(false)
-    local growth=surplus>0 and not c:IsForcedAvoidGrowth() and c:GetFoodTurnsLeft() or -1
-    return CHMObserverData.production(c,{id=c:GetID(),name=c:GetName(),capital=c:IsCapital(),population=c:GetPopulation(),
-        food=c:GetYieldRateTimes100(YieldTypes.YIELD_FOOD,false)/100,surplus=surplus/100,
-        growthTurns=growth,foodStored=c:GetFoodTimes100()/100,foodNeeded=c:GrowthThreshold(),
+    return CHMObserverData.cityProgress(c,{id=c:GetID(),name=c:GetName(),capital=c:IsCapital(),population=c:GetPopulation(),
+        food=c:GetYieldRateTimes100(YieldTypes.YIELD_FOOD,false)/100,
         production=c:GetCurrentProductionDifferenceTimes100(false,false)/100})
 end
 

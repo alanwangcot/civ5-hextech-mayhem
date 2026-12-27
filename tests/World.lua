@@ -157,6 +157,11 @@ local function city(owner,x)
     function c:GetNameKey() return "TXT_KEY_CAPITAL" end
     function c:GetDamage() return self.hurt end
     function c:GetPopulation() return 16 end
+    function c:FoodDifferenceTimes100(bottom) assert(bottom==false);return owner==1 and 0 or 425 end
+    function c:GetFoodTimes100() return 1775+owner*100 end
+    function c:GrowthThreshold() return 40 end
+    function c:IsForcedAvoidGrowth() return self.locked end
+    function c:GetFoodTurnsLeft() assert(owner~=1 and not self.locked);return 6-owner end
     function c:GetMaxHitPoints() return 200 end
     function c:IsCapital() return true end
     function c:GetReligiousMajority() return owner==0 and 1 or 0 end
@@ -235,14 +240,21 @@ assert(founded:find('"holy":true') and founded:find('"holy":false') and founded:
 assert(founded:find('"beliefs":%[6%]') and founded:find('"beliefs":%[7,9%]') and founded:find('"name":"Moon"'))
 assert(founded:find('"kind":"unit"') and founded:find('"cost":50'))
 local towns=assert(founded:match('"cities":(%b[])'))
-local progress,turns={},{}
+local progress,turns,growth={},{},{}
 for record in towns:gmatch("%b{}") do
     local owner=tonumber(record:match('"owner":(%d+)'))
     progress[owner]=tonumber(record:match('"progress":([%d.]+)'))
     turns[owner]=tonumber(record:match('"productionTurns":(%d+)'))
+    growth[owner]=tonumber(record:match('"growthTurns":(%-?%d+)'))
+    assert(tonumber(record:match('"foodStored":([%d.]+)'))==17.75+owner)
+    assert(record:find('"foodNeeded":40'))
 end
 assert(turns[0]==4 and turns[1]==0 and turns[3]==7)
 assert(progress[0]==24.5 and progress[1]==25.5 and progress[3]==27.5)
+assert(growth[0]==6 and growth[1]==-1 and growth[3]==3)
+west.locked=true
+local locked=assert(tick():match('"cities":(%b[])'))
+assert(select(2,locked:gsub('"growthTurns":%-1',""))==2)
 west.process=true
 local changed=tick()
 assert(changed:find('"kind":"process"') and changed:find('"cost":0'))

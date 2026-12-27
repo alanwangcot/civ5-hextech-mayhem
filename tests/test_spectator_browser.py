@@ -235,14 +235,14 @@ def exercise(page, folder, args):
                         goldenProgress=45, goldenThreshold=500) for i,p in enumerate(second["players"])]
         city = dict(owner=players[0]["id"], id=1, name="Capital", x=5, y=5, hp=200, maxHp=200,
                     population=8, capital=True, strength=15, kind="unit", item=1, cost=50, progress=25, majority=1,
-                    productionTurns=3,
+                    productionTurns=3, foodStored=20, foodNeeded=40, growthTurns=7,
                     religions=[dict(id=0, followers=2, pressure=0, beliefs=[1]),
                                dict(id=1, followers=6, pressure=12, beliefs=[2,3], name="Moon", holy=True)])
         players[1]["human"] = False
         players.append(dict(id=22, civ=0, name="Geneva", minor=True, alive=True))
         # Identical local IDs must retain each owner's own production.
-        ai = dict(city, owner=players[1]["id"], x=2, name="Computer", progress=15, productionTurns=12)
-        minor = dict(city, owner=22, x=8, name="Geneva", progress=45, productionTurns=1)
+        ai = dict(city, owner=players[1]["id"], x=2, name="Computer", progress=15, productionTurns=12, foodStored=10, growthTurns=14)
+        minor = dict(city, owner=22, x=8, name="Geneva", progress=45, productionTurns=1, foodStored=30, growthTurns=2)
         world = dict(initial=True, turn=93, ms=1000, width=11, height=11, plots=plots,
                      players=players, cities=[city, ai, minor], units=[])
         path = log.with_name("CHMWorld.jsonl")
@@ -255,10 +255,13 @@ def exercise(page, folder, args):
           window.symbols = {};
           window.populations = new Set();
           window.bars = {};
+          window.foodBars = {};
           const fill = CanvasRenderingContext2D.prototype.fillRect;
           CanvasRenderingContext2D.prototype.fillRect = function(x,y,w,h) {
             if(this.canvas.classList.contains('cx-map') && this.fillStyle==='#ffbe48')
               bars[x]={x,y,w,h};
+            if(this.canvas.classList.contains('cx-map') && this.fillStyle==='#9ddd43')
+              foodBars[x]={x,y,w,h};
             return fill.call(this,x,y,w,h);
           };
           const drawImage = CanvasRenderingContext2D.prototype.drawImage;
@@ -298,8 +301,14 @@ def exercise(page, folder, args):
         pops = page.evaluate("[...populations].sort((a,b)=>a-b)")
         assert len(bars) == len(titles) == len(symbols) == len(pops) == 3
         turns = page.evaluate("[painted['12'], painted['3'], painted['1']]")
-        for pop, symbol, x, eta, bar, icon in zip(pops, symbols, titles, turns, bars, icons):
-            assert pop < symbol[0] < x < eta < bar["x"] < icon
+        food = page.evaluate("Object.values(foodBars).sort((a,b)=>a.x-b.x)")
+        growth = page.evaluate("[painted['14'], painted['7'], painted['2']]")
+        assert len(food) == 3
+        assert abs(food[0]["h"]/food[1]["h"] - 0.5) < 0.01
+        assert abs(food[2]["h"]/food[1]["h"] - 1.5) < 0.01
+        for pop, meter, n, symbol, x, eta, bar, icon in zip(pops, food, growth, symbols, titles, turns, bars, icons):
+            assert pop < meter["x"] < n < symbol[0] < x < eta < bar["x"] < icon
+            assert meter["h"] > meter["w"]
             assert bar["h"] > bar["w"]
         assert abs(bars[0]["h"]/bars[1]["h"] - 0.6) < 0.01
         assert abs(bars[2]["h"]/bars[1]["h"] - 1.8) < 0.01
@@ -307,14 +316,14 @@ def exercise(page, folder, args):
         page.mouse.move(720,450)
         tip = page.locator(".cx-tooltip")
         tip.wait_for()
-        assert all(text in tip.inner_text() for text in ("50%", "Moon", "6 人", "+12/回合", "信条", "食物 3", "产能 2"))
+        assert all(text in tip.inner_text() for text in ("50%", "20/40", "7 回合后增长", "Moon", "6 人", "+12/回合", "信条", "食物 3", "产能 2")), tip.inner_text()
         page.mouse.move(*symbols[1])
         assert tip.locator(".cx-holy").inner_text() == "Moon的圣城"
         rows = tip.locator("div").all_inner_texts()
         assert rows[1] == "6 追随者（+12 压力）" and rows[-1] == "2 追随者"
         assert rows[2:-1] == page.evaluate("[maps[language].belief[2],maps[language].belief[3]]")
         assert "产能" not in tip.inner_text()
-        city.update(progress=40, majority=0)
+        city.update(progress=40, majority=0, foodStored=32, growthTurns=4)
         city["religions"] = [dict(id=0, followers=8, pressure=0, beliefs=[1])]
         with path.open("ab") as f:
             f.write(line(dict(turn=93, ms=1100, cities=[city, ai, minor])).encode("utf8"))
@@ -323,6 +332,9 @@ def exercise(page, folder, args):
         assert tip.locator(".cx-belief").inner_text() == page.evaluate("maps[language].belief[1]")
         wait_for("portraits.has('/art/religion/0')")
         updated = page.evaluate("Object.values(bars).sort((a,b)=>a.x-b.x)[1]")
+        stored = page.evaluate("Object.values(foodBars).sort((a,b)=>a.x-b.x)[1]")
+        assert stored["y"] < food[1]["y"]
+        assert abs(stored["y"]+stored["h"] - food[1]["y"]-food[1]["h"]) < 0.01
         assert updated["y"] < bars[1]["y"]
         assert abs(updated["y"]+updated["h"] - bars[1]["y"]-bars[1]["h"]) < 0.01
         page.mouse.move(titles[1],symbols[1][1])

@@ -363,6 +363,12 @@ window.CHMWorldMap = function(canvas, mini, api) {
     box(ctx,x-w/2-1,y,w+2,6,2,"#0d1521");
     if(f)box(ctx,x-w/2,y+1,w*f,4,1,f>.65?"#95e478":f>.33?"#ffd052":"#ff6658");
   }
+  function cityBar(x,y,h,fraction,color,border) {
+    const w=h*.14, filled=h*.8*clamp(0,fraction,1);
+    box(ctx,x,y-h*.4,w,h*.8,1,"#060f16",border);
+    ctx.fillStyle=color;
+    ctx.fillRect(x,y+h*.4-filled,w,filled);
+  }
   function banner(c,x,y,k) {
     const {fg,bg}=palette(c.owner);
     if(k<39){circle(ctx,x,y,4,bg,fg,1.5);return}
@@ -370,9 +376,12 @@ window.CHMWorldMap = function(canvas, mini, api) {
     const faith=c.majority>=0?h*.82:0, producing=c.item>=0;
     const eta=c.cost>0&&c.productionTurns>0?String(c.productionTurns):"";
     const etaWidth=eta?h*(.16+.31*eta.length):0;
-    const w=clamp(62,k*1.13,190)+faith, work=producing?h*(c.cost>0?1.28:1)+etaWidth:0;
+    const growth=c.growthTurns>0?String(Math.min(99,c.growthTurns)):"";
+    const turnsWidth=growth?h*(.16+.31*growth.length):0;
+    const food=c.foodNeeded>0?h*.28+turnsWidth:0;
+    const w=clamp(62,k*1.13,190)+food+faith, work=producing?h*(c.cost>0?1.28:1)+etaWidth:0;
     const left=x-(w+work)/2, right=left+w, end=right+work;
-    const symbolX=left+h+faith/2;
+    const symbolX=left+h+food+faith/2;
     y-=k*(showYields ? .20:.39);
     banners.push({i:idAt(c.x,c.y),y,h,left,right:end,symbolX,faith});
     box(ctx,left-1,y-h/2+2,w+work+2,h+2,h/2,"#0c1117b0");
@@ -386,7 +395,11 @@ window.CHMWorldMap = function(canvas, mini, api) {
     }
     box(ctx,left+h,y-h*.37,w-h-2,h*.74,h*.3,"#081a23ac");
     text(ctx,String(c.population),left+h*.51,y,h*.57,fg,h*.75);
-    text(ctx,c.name+(c.capital?" ★":""),left+(w+h+faith)/2,y,h*.55,"#fff6d9",w-h*1.19-faith);
+    if(food){
+      cityBar(left+h*1.07,y,h,c.foodStored/c.foodNeeded,"#9ddd43","#6b9450");
+      if(growth)text(ctx,growth,left+h+food-turnsWidth/2,y+h*.1,h*.5,"#bcf867",turnsWidth-h*.08);
+    }
+    text(ctx,c.name+(c.capital?" ★":""),left+(w+h+food+faith)/2,y,h*.55,"#fff6d9",w-h*1.19-food-faith);
     const symbol=faith&&art("religion",c.majority);
     if(symbol){
       // Religion textures are tightly cropped. Keep narrow crosses and bolts upright.
@@ -401,11 +414,7 @@ window.CHMWorldMap = function(canvas, mini, api) {
       box(ctx,right,y-h/2,work,h,[2,h/2,h/2,2],"#162732","#d5b777",1.4);
       if(c.cost>0){
         if(eta)text(ctx,eta,right+etaWidth/2,y+h*.1,h*.5,"#ffd074",etaWidth-h*.08);
-        const barX=right+etaWidth+h*.07, barWidth=h*.14, bottom=y+h*.4;
-        const filled=h*.8*clamp(0,c.progress/c.cost,1);
-        box(ctx,barX,y-h*.4,barWidth,h*.8,1,"#060f16","#96774d");
-        ctx.fillStyle="#ffbe48";
-        ctx.fillRect(barX,bottom-filled,barWidth,filled);
+        cityBar(right+etaWidth+h*.07,y,h,c.progress/c.cost,"#ffbe48","#96774d");
       }
       circle(ctx,end-h*.5,y,h*.51,"#101c25","#e6c787",1.6);
       image(ctx,art(c.kind,c.item)||art("yield","production"),end-h*.5,y,h*.96);
@@ -730,6 +739,10 @@ window.CHMWorldMap = function(canvas, mini, api) {
     const title=[];
     if(c){
       title.push(c.name+" · "+c.hp+"/"+c.maxHp);
+      if(c.foodNeeded>0){
+        const turns=c.growthTurns>0?(api.zh?" · "+c.growthTurns+" 回合后增长":" · Growth in "+c.growthTurns+" turns"):"";
+        title.push((api.zh?"存粮  ":"Stored food  ")+c.foodStored+"/"+c.foodNeeded+turns);
+      }
       if(c.item>=0){
         const pct=c.cost>0?" · "+c.progress+"/"+c.cost+" ("+Math.min(100,Math.floor(100*c.progress/c.cost))+"%)":"";
         title.push((api.zh?"生产  ":"Production  ")+api.name(c.kind,c.item)+pct+

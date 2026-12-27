@@ -50,10 +50,20 @@
       return {...info,...production.get(p.id),...p,name:info?translate(info,names.leaders):p.name};
     });
     const cities=state.cities.map(c=>{
-      // Earlier map logs only have production in completed-turn reports.
-      const report=c.productionTurns==null&&stats.get(c.owner)?.cities?.find(row=>
-        row.id===c.id&&(!c.kind||(row.kind===c.kind&&row.item===c.item)));
-      const city={...report,...c,name:translate(c,names.cities),reported:!c.kind&&!!report};
+      // Earlier map logs may lack growth, production, or both.
+      const report=stats.get(c.owner)?.cities?.find(row=>row.id===c.id);
+      const city={...c,name:translate(c,names.cities)};
+      if(report){
+        if(c.foodNeeded==null){
+          city.foodStored=report.foodStored;
+          city.foodNeeded=report.foodNeeded;
+          city.growthTurns=report.growthTurns;
+        }
+        if(!c.kind){
+          Object.assign(city,{kind:report.kind,item:report.item,cost:report.cost,progress:report.progress,reported:true});
+        }
+        if(city.kind===report.kind&&city.item===report.item)city.production=report.production;
+      }
       city.productionTurns=productionETA(city);
       return city;
     });
