@@ -172,12 +172,16 @@ namespace ChmEngineering
             (to.getRouteType() == NO_ROUTE || to.IsRoutePillaged());
     }
 
+    bool HasLandAhoy(int player)
+    {
+        return GC.getGame().GetChmEffects().Find(player, LandShips) != NULL;
+    }
+
     // Keep the unit naval. Changing its domain would also change promotions,
     // embarked movement, transport and submarine targeting.
     bool LandShip(const CvUnit& unit)
     {
-        return unit.getDomainType() == DOMAIN_SEA && unit.IsCombatUnit() && !unit.isEmbarked() &&
-            GC.getGame().GetChmEffects().Find(unit.getOwner(), LandShips);
+        return unit.getDomainType() == DOMAIN_SEA && unit.IsCombatUnit() && !unit.isEmbarked() && HasLandAhoy(unit.getOwner());
     }
 
     // Ordinary passage permits both hostile territory and trespassing in a
@@ -281,6 +285,7 @@ namespace ChmEngineering
     {
         if (card != LandShips) return;
         RecheckLandShips(player);
+        RecheckSeaTrade(&player);
     }
 
     void Turn(CvPlayer& player)

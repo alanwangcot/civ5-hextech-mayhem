@@ -232,11 +232,11 @@ namespace ChmEffects
         if (info->IsTrade())
         {
             // BNW starts routes in a city and exempts traders from unit stacking.
-            if (info->GetDomainType() != DOMAIN_SEA || capital->isCoastal())
+            if (info->GetDomainType() != DOMAIN_SEA || ChmEngineering::TradePort(*capital, player.GetID()))
                 return capital->plot();
             int index;
             for (const CvCity* city = player.firstCity(&index); city; city = player.nextCity(&index))
-                if (city->isCoastal()) return city->plot();
+                if (ChmEngineering::TradePort(*city, player.GetID())) return city->plot();
             return NULL;
         }
         const bool sea=info->GetDomainType()==DOMAIN_SEA;

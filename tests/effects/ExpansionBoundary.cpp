@@ -59,6 +59,7 @@ namespace ChmVoyage {
     bool Use(CvPlayer&,ChmEffects::Owned&,int,int) {return false;}
 }
 namespace ChmEngineering {
+    bool TradePort(const CvCity& city, int, bool) {return city.isCoastal();}
     bool Implemented(int) {return false;}
     void Pick(CvPlayer&,ChmEffects::Owned&) {assert(false);}
     void Turn(CvPlayer&) {}

@@ -185,6 +185,9 @@ def stage(sdk, work):
     movement = [
         method("CvTreasury", "int CvTreasury::GetImprovementGoldMaintenance("),
         method("CvPlot", "bool CvPlot::isCoastalLand("),
+        method("CvPlot", "bool CvPlot::canTrain("),
+        method("CvAStar", "void TradePathInitialize("),
+        method("CvAStar", "int TradeRouteWaterPathCost("),
         method("CvAStar", "int TradeRouteWaterValid("),
         method("CvAStar", "int WaterRouteValid("),
         method("CvUnitMovement", "void CvUnitMovement::GetCostsForMove("),
@@ -212,6 +215,7 @@ def stage(sdk, work):
         body = (project / "engineering" / (name + ".cpp")).read_text()
         return "\n".join(line for line in body.splitlines() if not line.startswith("#include"))
 
+    (work / "trade_cache.inc").write_text(method("CvAStar", "struct TradePathCacheData", "\n};"), encoding="ascii")
     (work / "canal_units.inc").write_text(engineering("CanalUnits"), encoding="ascii")
     (work / "canal_cities.inc").write_text(engineering("CanalCities") + "\n" +
         method("CvBuildingClasses", "int CvCityBuildings::GetNumActiveBuilding("), encoding="ascii")

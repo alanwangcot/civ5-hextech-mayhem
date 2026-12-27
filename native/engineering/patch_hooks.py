@@ -59,7 +59,7 @@ def apply(edit):
     # normally just lets the city-state charge influence for trespassing.
     a = "else if(bWasAboveFriendsThreshold && !bNowAboveFriendsThreshold)\n\t{"
     w("CvMinorCivAI.cpp", "void CvMinorCivAI::DoFriendshipChangeEffects(", a, a +
-      "\n\t\tif (GC.getGame().GetChmEffects().Find(ePlayer, ChmEngineering::LandShips))"
+      "\n\t\tif (ChmEngineering::HasLandAhoy(ePlayer))"
       "\n\t\t\tChmEngineering::RecheckLandShips(GET_PLAYER(ePlayer));")
     # Apply the same land combat slot to both directions of a move and swap.
     # Do not change AreUnitsOfSameType globally: it also controls prize ships.
@@ -105,13 +105,6 @@ def apply(edit):
     # Only land units embark. Ships can exit ports and Canals normally.
     a = "!pUnit->canEmbarkOnto(*pFromPlot, *pToPlot, true)"
     w("CvAStar.cpp", "int IgnoreUnitsCost(", a, "pUnit->getDomainType() == DOMAIN_LAND && " + a)
-    # Route Cargo Ships as through a coastal city, including the exit into a
-    # different water area. No change to land trade or the map's area IDs.
-    for func, var in (("TradeRouteWaterPathCost", "pToPlot"),
-                      ("TradeRouteWaterValid", "pNewPlot"),
-                      ("TradeRouteWaterValid", "pParentPlot")):
-        w("CvAStar.cpp", f"int {func}(", f"!{var}->isCity()",
-          f"!{var}->isCity() && !ChmEngineering::IsCanal(*{var})")
     # setImprovementType assigns the new type before clearing old pillage
     # damage. In that case SetImprovementPillaged handles the opening itself.
     a = "ImprovementTypes eOldImprovement = getImprovementType();"

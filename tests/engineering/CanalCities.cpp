@@ -51,10 +51,9 @@ struct CvPlot {
 static CvPlot* plotDirection(int,int,int d){return &sides[d];}
 namespace ChmEngineering {
     bool IsCanal(const CvPlot& p){return p.type==Canal && !p.pillaged;}
-    int stopped=0, legacy=0;
-    void StopCanalTrade(CvPlot& p){assert(!IsCanal(p));++stopped;}
+    int tradeChecks=0;
+    void RecheckSeaTrade(){assert(!IsCanal(tile));++tradeChecks;}
     void RelocateCanalUnits(CvPlot& p){++p.evacuations;}
-    void RefreshLegacyTrade(){++legacy;}
 }
 struct CvCityBuildings {
     CvCity* m_pCity;
@@ -126,7 +125,7 @@ void CvCityBuildings::SetNumFreeBuilding(int i,int count) {
 namespace ChmPrismatic {void GrantHarbor(CvPlayer&,CvCity&){}}
 namespace ChmEngineering {
     void EnforceCanalCapacity(CvPlayer& p) {
-        assert((stopped || legacy) && !p.capital->effects[Colossus]);
+        assert(tradeChecks && !p.capital->effects[Colossus]);
         ++p.capacityChecks;
     }
 }
@@ -185,8 +184,9 @@ int main() {
     change(Canal,false);
     checkPort(town,true);
     tile.type=0; // rules 16 save with active buildings on an inland tile
+    int before=tradeChecks;
     RefreshLegacyPorts();
     checkPort(town,false);
-    assert(legacy==1 && owner.capacityChecks==3 && players[2].tradeUpdates==0);
+    assert(tradeChecks==before+1 && owner.capacityChecks==3 && players[2].tradeUpdates==0);
     std::puts("Canal ports, alternate coasts, suspended buildings and Wonders, repairs and legacy reconciliation passed.");
 }

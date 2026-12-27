@@ -209,8 +209,10 @@ def write_unit_hooks(sdk, scratch):
     site = "struct CvCitySiteEvaluator { bool CanFound(CvPlot*,const CvPlayer*,bool) const; };\n"
     port = "struct AtlantisPort { const CvPlot* tile; const CvPlot* plot() const {return tile;} bool isCoastal(int=-1) const; };\n"
     coast = method("CvCity.cpp", "bool CvCity::isCoastal(").replace("CvCity::", "AtlantisPort::")
-    trade = method("CvTradeClasses.cpp", "bool CvGameTrade::IsValidTradeRoutePath (")
-    assert "pOriginCity->isCoastal() && pDestCity->isCoastal(0)" in trade
+    for sig in ("bool CvGameTrade::IsValidTradeRoutePath (", "bool CvGameTrade::CreateTradeRoute("):
+        trade = method("CvTradeClasses.cpp", sig)
+        assert "ChmEngineering::TradePort(*pOriginCity, eOriginPlayer)" in trade
+        assert "ChmEngineering::TradePort(*pDestCity, eOriginPlayer, true)" in trade
     (scratch / "StagedAtlantis.inc").write_text(
         terrain + site + port + "inline int hexDistance(int dx,int) {return std::abs(dx);}\n"
         "#define CvAssert(test) assert(test)\n#define VALIDATE_OBJECT\n"

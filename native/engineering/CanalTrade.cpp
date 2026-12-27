@@ -9,18 +9,11 @@
 
 namespace ChmEngineering
 {
-    static bool Interrupted(const TradeConnection& route, const CvPlot& closed, const CvPlot& origin)
+    // BNW accepts lakes at the destination. Extra inland ports belong to the
+    // route owner, even when the receiving city belongs to another player.
+    bool TradePort(const CvCity& city, int trader, bool destination)
     {
-        // The Cargo Ship may be on the far side of the map when the Canal closes.
-        for (size_t n = 0; n < route.m_aPlotList.size(); ++n)
-            if (route.m_aPlotList[n].m_iX == closed.getX() && route.m_aPlotList[n].m_iY == closed.getY())
-                return true;
-
-        // A route over a lake can miss the Canal that qualified its home port.
-        for (int d = 0; d < NUM_DIRECTION_TYPES; ++d)
-            if (plotDirection(closed.getX(), closed.getY(), (DirectionTypes)d) == &origin)
-                return !origin.getPlotCity()->isCoastal();
-        return false;
+        return city.isCoastal(destination ? 0 : -1) || (HasLandAhoy(trader) && NearWater(*city.plot()));
     }
 
     static bool ReturnTradeUnit(CvGameTrade& trade, int index)
@@ -36,29 +29,21 @@ namespace ChmEngineering
         return true;
     }
 
-    void StopCanalTrade(CvPlot& closed)
+    // BNW follows the saved path without revalidating it. A closed Canal may
+    // cost a port its only access, but P154 never needs a Canal in transit.
+    void RecheckSeaTrade(const CvPlayer* owner)
     {
         CvGameTrade* trade = GC.getGame().GetGameTrade();
         for (size_t i = 0; i < trade->m_aTradeConnections.size(); ++i)
         {
             const TradeConnection& route = trade->m_aTradeConnections[i];
-            if (route.m_eDomain != DOMAIN_SEA || route.m_eOriginOwner == NO_PLAYER) continue;
-            CvPlot* origin = GC.getMap().plot(route.m_iOriginX, route.m_iOriginY);
-            if (Interrupted(route, closed, *origin)) ReturnTradeUnit(*trade, (int)i);
-        }
-    }
-
-    // Older saves keep each route's original plot list. BNW follows that list
-    // without rechecking the terrain, even across a Canal that no longer exists.
-    void RefreshLegacyTrade()
-    {
-        CvGameTrade* trade = GC.getGame().GetGameTrade();
-        for (size_t i = 0; i < trade->m_aTradeConnections.size(); ++i)
-        {
-            const TradeConnection& route = trade->m_aTradeConnections[i];
-            if (route.m_eDomain != DOMAIN_SEA || route.m_eOriginOwner == NO_PLAYER) continue;
-            const CvPlot* home = GC.getMap().plot(route.m_iOriginX, route.m_iOriginY);
-            bool broken = !home->getPlotCity()->isCoastal();
+            const PlayerTypes trader = route.m_eOriginOwner;
+            if (route.m_eDomain != DOMAIN_SEA || trader == NO_PLAYER || (owner && owner->GetID() != trader)) continue;
+            const CvCity* home = GC.getMap().plot(route.m_iOriginX, route.m_iOriginY)->getPlotCity();
+            const CvCity* dest = GC.getMap().plot(route.m_iDestX, route.m_iDestY)->getPlotCity();
+            if (!home || !dest) continue; // BNW clears connections when removing a city.
+            bool broken = !TradePort(*home, trader) || !TradePort(*dest, trader, true);
+            if (!broken && HasLandAhoy(trader)) continue;
             for (size_t n = 0; !broken && n < route.m_aPlotList.size(); ++n)
             {
                 const CvPlot* tile = GC.getMap().plot(route.m_aPlotList[n].m_iX, route.m_aPlotList[n].m_iY);

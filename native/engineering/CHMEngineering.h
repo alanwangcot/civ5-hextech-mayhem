@@ -23,8 +23,9 @@ namespace ChmEngineering
     bool Suspended(const CvCity& city, const CvBuildingEntry& building);
     bool HasTradeCapacity(const CvPlayer& player);
     void EnforceCanalCapacity(CvPlayer& player);
-    void RefreshLegacyTrade();
-    void StopCanalTrade(CvPlot& closed);
+    bool HasLandAhoy(int player);
+    bool TradePort(const CvCity& city, int trader, bool destination = false);
+    void RecheckSeaTrade(const CvPlayer* owner = NULL);
     void RelocateCanalUnits(CvPlot& tile);
     int CanalArt(const CvPlot& plot, int improvement, int route, int team, bool debug);
     void RefreshCanalNeighbours(const CvPlot& plot, int team);

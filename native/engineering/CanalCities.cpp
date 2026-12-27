@@ -126,7 +126,7 @@ namespace ChmEngineering
         {
             // First return ships on broken routes. They may already free the
             // slot lost to a suspended Colossus.
-            StopCanalTrade(tile);
+            RecheckSeaTrade();
             RelocateCanalUnits(tile);
         }
 
@@ -159,7 +159,7 @@ namespace ChmEngineering
     // Reconcile those cities once, after the map and trade routes have loaded.
     void RefreshLegacyPorts()
     {
-        RefreshLegacyTrade();
+        RecheckSeaTrade();
         for (int i = 0; i < MAX_CIV_PLAYERS; ++i)
         {
             CvPlayer& owner = GET_PLAYER((PlayerTypes)i);

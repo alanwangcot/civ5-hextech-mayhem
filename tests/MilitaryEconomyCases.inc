@@ -1,4 +1,5 @@
 #if __has_include("StagedTradeCommands.inc")
+#include "../native/engineering/CHMEngineering.h"
 #define VALIDATE_OBJECT
 #include "StagedTradeCommands.inc"
 #undef VALIDATE_OBJECT
