@@ -161,7 +161,8 @@ local function city(owner,x)
     function c:IsCapital() return true end
     function c:GetReligiousMajority() return owner==0 and 1 or 0 end
     function c:GetNumFollowers(id) return id==self:GetReligiousMajority() and 10 or id==0 and 3 or 0 end
-    function c:GetPressurePerTurn(id) return id*125,0 end
+    function c:IsHolyCityForReligion(id) return owner==0 and id==1 end
+    function c:GetPressurePerTurn(id) return id==1 and 125 or 0,0 end
     function c:IsProductionUnit() return not self.process end
     function c:GetProductionUnit() return 2 end
     function c:IsProductionBuilding() return false end
@@ -225,6 +226,7 @@ Events.SerialEventCityCreated.fire()
 local founded=tick()
 assert(founded:find('"unitRemoved"') and founded:find('"cities"') and founded:find('"strength":19'))
 assert(founded:find('"majority":0') and founded:find('"majority":1') and founded:find('"pressure":12'))
+assert(founded:find('"holy":true') and founded:find('"holy":false') and founded:find('"followers":0'))
 assert(founded:find('"beliefs":%[6%]') and founded:find('"beliefs":%[7,9%]') and founded:find('"name":"Moon"'))
 assert(founded:find('"kind":"unit"') and founded:find('"cost":50'))
 local towns=assert(founded:match('"cities":(%b[])'))

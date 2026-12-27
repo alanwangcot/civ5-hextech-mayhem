@@ -236,7 +236,7 @@ def exercise(page, folder, args):
         city = dict(owner=players[0]["id"], id=1, name="Capital", x=5, y=5, hp=200, maxHp=200,
                     population=8, capital=True, strength=15, kind="unit", item=1, cost=50, progress=25, majority=1,
                     religions=[dict(id=0, followers=2, pressure=0, beliefs=[1]),
-                               dict(id=1, followers=6, pressure=12, beliefs=[2,3], name="Moon")])
+                               dict(id=1, followers=6, pressure=12, beliefs=[2,3], name="Moon", holy=True)])
         players[1]["human"] = False
         players.append(dict(id=22, civ=0, name="Geneva", minor=True, alive=True))
         # Identical local IDs must retain each owner's own production.
@@ -251,6 +251,8 @@ def exercise(page, folder, args):
           window.painted = {};
           window.portraits = new Set();
           window.icons = new Set();
+          window.symbols = {};
+          window.populations = new Set();
           window.bars = {};
           const fill = CanvasRenderingContext2D.prototype.fillRect;
           CanvasRenderingContext2D.prototype.fillRect = function(x,y,w,h) {
@@ -264,12 +266,19 @@ def exercise(page, folder, args):
               const path = new URL(img.src).pathname;
               portraits.add(path);
               if(path==='/art/unit/1') icons.add(args[0]);
+              if(path.startsWith('/art/religion/')) {
+                const [x,y,w,h]=args;
+                symbols[x+w/2]=[x+w/2,y+h/2];
+              }
             }
             return drawImage.call(this,img,...args);
           };
           const draw = CanvasRenderingContext2D.prototype.fillText;
           CanvasRenderingContext2D.prototype.fillText = function(label, x, ...args) {
-            if(this.canvas.classList.contains('cx-map')) painted[label]=x;
+            if(this.canvas.classList.contains('cx-map')) {
+              painted[label]=x;
+              if(label==='8')populations.add(x);
+            }
             return draw.call(this,label,x,...args);
           };
         }""")
@@ -282,11 +291,13 @@ def exercise(page, folder, args):
         assert page.evaluate("!(names.unit[1] in painted) && !Object.keys(painted).some(s=>s.includes('≈'))")
         bars = page.evaluate("Object.values(bars).sort((a,b)=>a.x-b.x)")
         icons = page.evaluate("[...icons].sort((a,b)=>a-b)")
-        titles = page.evaluate("""Object.keys(painted).filter(s=>s.startsWith('★ '))
+        titles = page.evaluate("""Object.keys(painted).filter(s=>s.endsWith(' ★'))
                                   .map(s=>painted[s]).sort((a,b)=>a-b)""")
-        assert len(bars) == len(titles) == 3
-        for x, bar, icon in zip(titles, bars, icons):
-            assert x < bar["x"] < icon
+        symbols = page.evaluate("Object.values(symbols).sort((a,b)=>a[0]-b[0])")
+        pops = page.evaluate("[...populations].sort((a,b)=>a-b)")
+        assert len(bars) == len(titles) == len(symbols) == len(pops) == 3
+        for pop, symbol, x, bar, icon in zip(pops, symbols, titles, bars, icons):
+            assert pop < symbol[0] < x < bar["x"] < icon
             assert bar["h"] > bar["w"]
         assert abs(bars[0]["h"]/bars[1]["h"] - 0.6) < 0.01
         assert abs(bars[2]["h"]/bars[1]["h"] - 1.8) < 0.01
@@ -295,16 +306,25 @@ def exercise(page, folder, args):
         tip = page.locator(".cx-tooltip")
         tip.wait_for()
         assert all(text in tip.inner_text() for text in ("50%", "Moon", "6 人", "+12/回合", "信条", "食物 3", "产能 2"))
+        page.mouse.move(*symbols[1])
+        assert tip.locator(".cx-holy").inner_text() == "Moon的圣城"
+        rows = tip.locator("div").all_inner_texts()
+        assert rows[1] == "6 追随者（+12 压力）" and rows[-1] == "2 追随者"
+        assert rows[2:-1] == page.evaluate("[maps[language].belief[2],maps[language].belief[3]]")
+        assert "产能" not in tip.inner_text()
         city.update(progress=40, majority=0)
+        city["religions"] = [dict(id=0, followers=8, pressure=0, beliefs=[1])]
         with path.open("ab") as f:
             f.write(line(dict(turn=93, ms=1100, cities=[city, ai, minor])).encode("utf8"))
-        wait_for("document.querySelector('.cx-tooltip').textContent.includes('80%')")
+        wait_for("document.querySelector('.cx-religion-tip').textContent.includes('万神殿')")
+        assert tip.locator(".cx-holy").count() == 0
+        assert tip.locator(".cx-belief").inner_text() == page.evaluate("maps[language].belief[1]")
         wait_for("portraits.has('/art/religion/0')")
         updated = page.evaluate("Object.values(bars).sort((a,b)=>a.x-b.x)[1]")
         assert updated["y"] < bars[1]["y"]
         assert abs(updated["y"]+updated["h"] - bars[1]["y"]-bars[1]["h"]) < 0.01
-        page.mouse.move(659,434)  # Pantheon symbol outside the city hex.
-        assert "万神殿" in tip.inner_text()
+        page.mouse.move(titles[1],symbols[1][1])
+        assert "80%" in tip.inner_text() and "万神殿" in tip.inner_text()
         page.mouse.move(803,458)
         assert "富士" in tip.inner_text()
         page.keyboard.press("y")

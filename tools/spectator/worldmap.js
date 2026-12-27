@@ -366,12 +366,13 @@ window.CHMWorldMap = function(canvas, mini, api) {
   function banner(c,x,y,k) {
     const {fg,bg}=palette(c.owner);
     if(k<39){circle(ctx,x,y,4,bg,fg,1.5);return}
-    const compact=k<77,h=clamp(18,k*.28,40),w=clamp(62,k*1.13,190);
-    const faith=c.majority>=0, producing=c.item>=0;
-    const work=producing?h*(c.cost>0?1.28:1):0;
-    const left=x-(w+work)/2+(faith?h*.45:0), right=left+w, end=right+work;
+    const compact=k<77,h=clamp(18,k*.28,40);
+    const faith=c.majority>=0?h*.82:0, producing=c.item>=0;
+    const w=clamp(62,k*1.13,190)+faith, work=producing?h*(c.cost>0?1.28:1):0;
+    const left=x-(w+work)/2, right=left+w, end=right+work;
+    const symbolX=left+h+faith/2;
     y-=k*(showYields ? .20:.39);
-    banners.push({i:idAt(c.x,c.y),y,h,left:left-(faith?h:0),right:end});
+    banners.push({i:idAt(c.x,c.y),y,h,left,right:end,symbolX,faith});
     box(ctx,left-1,y-h/2+2,w+work+2,h+2,h/2,"#0c1117b0");
     box(ctx,left,y-h/2,w+work,h,h/2,bg,fg,1.6);
     if(!compact&&c.strength){
@@ -383,11 +384,16 @@ window.CHMWorldMap = function(canvas, mini, api) {
     }
     box(ctx,left+h,y-h*.37,w-h-2,h*.74,h*.3,"#081a23ac");
     text(ctx,String(c.population),left+h*.51,y,h*.57,fg,h*.75);
-    text(ctx,(c.capital?"★ ":"")+c.name,left+(w+h)/2,y,h*.55,"#fff6d9",w-h*1.19);
-    if(faith){
-      const a=left-h*.42;
-      circle(ctx,a,y,h*.49,"#102634","#d9c397",1.5);
-      image(ctx,art("religion",c.majority),a,y,h*.92);
+    text(ctx,c.name+(c.capital?" ★":""),left+(w+h+faith)/2,y,h*.55,"#fff6d9",w-h*1.19-faith);
+    const symbol=faith&&art("religion",c.majority);
+    if(symbol){
+      // Religion textures are tightly cropped. Keep narrow crosses and bolts upright.
+      const scale=h*.64/Math.max(symbol.naturalWidth,symbol.naturalHeight);
+      const sw=symbol.naturalWidth*scale, sh=symbol.naturalHeight*scale;
+      ctx.save();
+      ctx.shadowColor="#000";ctx.shadowOffsetY=1;ctx.shadowBlur=1;
+      ctx.drawImage(symbol,symbolX-sw/2,y-sh/2,sw,sh);
+      ctx.restore();
     }
     if(producing){
       box(ctx,right,y-h/2,work,h,[2,h/2,h/2,2],"#162732","#d5b777",1.4);
@@ -661,17 +667,52 @@ window.CHMWorldMap = function(canvas, mini, api) {
     const r=canvas.getBoundingClientRect();
     return [(e.clientX-r.left)*width/r.width,(e.clientY-r.top)*height/r.height];
   }
-  function inspect(p,x,y){
+  function religionTip(c){
+    const faiths=c.religions.slice().sort((a,b)=>(b.id===c.majority)-(a.id===c.majority));
+    const name=f=>f.name||api.name("religion",f.id);
+    function row(f,label,heading=false){
+      const line=document.createElement("div");
+      const icon=document.createElement("img");
+      icon.src=api.art("religion",f.id);
+      icon.alt=name(f);
+      if(heading)line.className="cx-holy";
+      line.append(icon,label);
+      tip.append(line);
+    }
+    tip.replaceChildren();
+    for(const f of faiths)if(f.holy){
+      row(f,api.zh?name(f)+"的圣城":"Holy city of "+name(f),true);
+    }
+    for(const f of faiths){
+      if(!f.followers&&!f.pressure)continue;
+      const majority=f.id===c.majority;
+      const prefix=majority&&!f.holy?name(f)+" · ":"";
+      const count=f.followers+(api.zh?" 追随者":f.followers===1?" follower":" followers");
+      const pressure=f.pressure>0?(api.zh?"（+"+f.pressure+" 压力）":" (+"+f.pressure+" pressure)"):"";
+      row(f,prefix+count+pressure);
+      if(majority)for(const id of f.beliefs){
+        const belief=document.createElement("div");
+        belief.className="cx-belief";
+        belief.textContent=api.name("belief",id);
+        tip.append(belief);
+      }
+    }
+  }
+  let hoverReligion=false;
+  function inspect(p,x,y,religion=hoverReligion){
     if(!p){if(hover)request();hover=null;tip.hidden=true;return}
     if(x!==undefined){
       tip.style.left=x+"px";tip.style.top=y+"px";
       tip.style.transform="translate("+(x>width/2?"calc(-100% - 14px)":"14px")+","+
         (y>height/2?"calc(-100% - 14px)":"14px")+")";
     }
-    if(p===hover&&x!==undefined)return;
-    hover=p;request();tip.hidden=false;
-    const title=[];
     const c=cities.get(p.i);
+    religion=!!(religion&&c?.majority>=0&&c.religions?.length);
+    if(p===hover&&x!==undefined&&religion===hoverReligion)return;
+    hover=p;hoverReligion=religion;request();tip.hidden=false;
+    tip.classList.toggle("cx-religion-tip",religion);
+    if(religion){religionTip(c);return}
+    const title=[];
     if(c){
       title.push(c.name+" · "+c.hp+"/"+c.maxHp);
       if(c.item>=0){
@@ -714,7 +755,8 @@ window.CHMWorldMap = function(canvas, mini, api) {
     if(!drag){
       const [x,y]=pointer(e);
       const city=banners.find(b=>x>=b.left&&x<=b.right&&Math.abs(y-b.y)<=b.h*.52);
-      inspect(city?world.plots[city.i]:tileAt(x,y),x,y);return;
+      const religion=!!city&&Math.abs(x-city.symbolX)<city.faith/2;
+      inspect(city?world.plots[city.i]:tileAt(x,y),x,y,religion);return;
     }
     const b=unproject(...pointer(e));
     camera.u+=drag.u-b.u;camera.v+=drag.v-b.v;

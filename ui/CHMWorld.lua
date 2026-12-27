@@ -160,14 +160,16 @@ local function religions(city,player)
     for religion in GameInfo.Religions() do
         local id=religion.ID
         local followers=city:GetNumFollowers(id)
-        if followers>0 then
-            local faith={id=id,followers=followers,
-                pressure=math.floor(city:GetPressurePerTurn(id)/GameDefines.RELIGION_MISSIONARY_PRESSURE_MULTIPLIER)}
+        local pressure=city:GetPressurePerTurn(id)
+        local holy=city:IsHolyCityForReligion(id)
+        if followers>0 or pressure>0 or holy then
+            local faith={id=id,followers=followers,holy=holy,
+                pressure=math.floor(pressure/GameDefines.RELIGION_MISSIONARY_PRESSURE_MULTIPLIER)}
             if id==0 then
                 local belief=player:GetBeliefInPantheon()
                 faith.beliefs=belief>=0 and {belief} or {}
             else
-                faith.beliefs=Game.GetBeliefsInReligion(id)
+                faith.beliefs=followers>0 and Game.GetBeliefsInReligion(id) or {}
                 local name=Game.GetReligionName(id)
                 if name~=religion.Description then faith.name=name end
             end

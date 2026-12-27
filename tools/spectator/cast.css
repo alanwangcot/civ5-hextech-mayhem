@@ -18,7 +18,15 @@ body:has(#chm-cast){overflow:hidden}
   max-width:min(26em,90vw);padding:.66em .9em;line-height:1.55;font-size:.94em;
   color:#e5f2f1;background:#081b24f7;border:1px solid #94c4cb75;border-radius:6px;box-shadow:0 4px 16px #07131d70
 }
-#chm-cast .cx-tooltip::first-line{font-weight:700;color:var(--cx-gold)}
+#chm-cast .cx-tooltip:not(.cx-religion-tip)::first-line{font-weight:700;color:var(--cx-gold)}
+#chm-cast .cx-religion-tip{
+  padding:.46em .78em;color:#fff9df;background:#060f10f5;border-color:#455657;
+  font-size:clamp(13px,.85vw,17px);line-height:1.5;text-shadow:0 1px 1px #000
+}
+#chm-cast .cx-religion-tip>div{display:flex;align-items:center;gap:.42em}
+#chm-cast .cx-religion-tip img,#chm-cast .cx-belief::before{width:1em;height:1.2em;flex:none;object-fit:contain}
+#chm-cast .cx-religion-tip .cx-holy{color:#ffedb8}
+#chm-cast .cx-belief::before{content:"•";text-align:center;line-height:1.2}
 #chm-cast .cx-map:active{cursor:grabbing}
 #chm-cast .cx-hud{position:absolute;inset:0;pointer-events:none}
 #chm-cast .cx-hud>*{position:absolute;pointer-events:auto}
