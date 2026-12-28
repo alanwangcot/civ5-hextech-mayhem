@@ -56,13 +56,16 @@ static void poolCombatPreview(CvPlayer& p,CvUnit& attacker,CvUnit& enemy,CvUnit&
     auto ram=ChmPoolP::held(p.GetID(),ChmPoolP::Ram);ram->lastTurn=GC.game.getGameTurn();ram->cityCredits[attacker.GetID()]=1;
     CvLuaUnit::lGetCombatDamage(&siege);assert(siege.result==35);
     // The original attacker also has Glass Cannon. Test fortification on the support unit alone.
+    support.fortifyTurns=0;
+    assert(rangedFinish(&support,4000)==40 && airFinish(&support,4000)==40);
     support.fortifyTurns=2;
     assert(cityFinish(&support,4000)==40);
-    assert(rangedFinish(&support,4000)==20);
-    assert(airFinish(&support,4000)==20);
+    assert(rangedFinish(&support,4000)==30);
+    assert(airFinish(&support,4000)==30);
     ChmCombat::Rows rows;
-    assert(ChmPoolP::fortifiedDamage(&support,41,&rows)==20);
-    assert(rows.size()==1 && rows[0].card==ChmPoolP::Fortify && rows[0].value==-50);
+    assert(ChmPoolP::fortifiedDamage(&support,41,&rows)==30);
+    assert(rows.size()==1 && rows[0].card==ChmPoolP::Fortify && rows[0].value==-25);
+    assert(ChmPoolP::fortifiedDamage(&support,1,NULL)==1);
     rows.clear();
     grant(ChmPoolP::LastStand);
     grant(ChmPoolP::HomeField);
