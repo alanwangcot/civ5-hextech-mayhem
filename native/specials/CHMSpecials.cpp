@@ -67,7 +67,7 @@ namespace ChmSpecials
         return true;
     }
 
-    // G27, P22 and P71 replace the unit for its class. BNW still checks technology and cost.
+    // P155, P22 and P71 replace the unit for its class. BNW still checks technology and cost.
     int ReplaceUnit(const CvPlayer& p,int unit)
     {
         if(unit==NO_UNIT) return unit;

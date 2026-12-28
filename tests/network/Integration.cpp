@@ -1556,7 +1556,7 @@ static void strategicComputerDraft() {
     game.regular=true;
     game.players[0].human=false;
     GC.current=&game;
-    game.init(72); // Gold: Wonder, city defense, Culture, training, training, Science.
+    game.init(3389); // Gold: city defense, training, Culture, expansion, training, Science.
     start(game,0);
     const FDataStream pending=save(game);
     const unsigned long calls=game.jonRand.getCallCount();
@@ -1587,7 +1587,7 @@ static void strategicComputerDraft() {
     game.players[0].flavors.active=-1;
     game.players[0].team.war=true;
     game.chm.closeTurn(game);
-    check(seat(game,0).locked==505,"wartime AI chooses city defense from the same six");
+    check(seat(game,0).locked==139,"wartime AI chooses city defense from the same six");
     game.players[0].team.war=false;
     rejoin(game,pending);
     game.active=1;

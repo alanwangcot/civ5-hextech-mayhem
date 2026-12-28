@@ -734,7 +734,7 @@ static void borrowedUniques() {
     assert(p.units.empty());
     teams[1].techs.known.insert(type("TECH_INDUSTRIALIZATION"));
     CvUnit *ranged = q.initUnit(1000, 8, 0, 0, 0, true);
-    pick(q, 57, 2); // G27 no longer has an Industrial-era branch.
+    pick(q, 57, 2); // P155 no longer has an Industrial-era branch.
     assert(ChmSpecials::ReplaceUnit(q, crossbow) == bow && !Use(q, 57, ranged->id, 0));
     ranged->range = 10;
     assert(!Use(q,57,ranged->id,0));

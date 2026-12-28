@@ -28,6 +28,9 @@ def main():
         old_columns=[col[1] for col in db.execute("PRAGMA table_info(CHM_RoundValues)")]
         assert old_count <= 429
         previous=dict(db.execute("SELECT Code,CardID FROM CHM_Augments")) if old_count in (399,424,427,428,429) else {}
+        if "G27" in previous:
+            assert previous.pop("G27")==57
+            previous["P155"]=57
         if "S133" in previous:
             assert previous.pop("S133")==333
             previous["G161"]=333
@@ -51,6 +54,8 @@ def main():
             assert db.execute("SELECT BuildID FROM CHM_PackageVersion").fetchone()==("test-eight",)
             assert db.execute("SELECT count(*) FROM CHM_Augments").fetchone()==(429,)
             assert db.execute("SELECT count(*) FROM CHM_Augments WHERE RoundMask != 0").fetchone()==(415,)
+            assert db.execute("SELECT Code,Tier,RoundMask FROM CHM_Augments WHERE CardID=57").fetchone()==("P155","PRISMATIC",255)
+            assert db.execute("SELECT Code,Tier,RoundMask FROM CHM_Augments WHERE CardID=175").fetchone()==("P56","PRISMATIC",112)
             assert db.execute("SELECT Code,Tier,RoundMask FROM CHM_Augments WHERE CardID=333").fetchone()==("G161","GOLD",7)
             assert db.execute("SELECT Code,Tier,RoundMask FROM CHM_Augments WHERE CardID=744").fetchone()==("G160","GOLD",1)
             assert db.execute("SELECT count(*) FROM CHM_Augments WHERE Code='P144'").fetchone()==(0,)

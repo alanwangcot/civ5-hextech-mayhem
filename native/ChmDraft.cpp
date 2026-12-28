@@ -154,8 +154,9 @@ const char* aiFlavor(int card) {
 }
 
 int tierOf(int card) {
-    // G144 (ID 14), G135 (ID 16), G31 (ID 91), P45, P54, P56 and P57 keep their permanent IDs.
-    if(card==14 || card==16 || card==91 || card==165 || card==173 || card==175 || card==176) return 1;
+    // P155 (formerly G27) and the Gold cards below keep their permanent IDs.
+    if(card==57) return 2;
+    if(card==14 || card==16 || card==91 || card==165 || card==173 || card==176) return 1;
     if(card>179) { const ChmPoolCatalog::Card* c=ChmPoolCatalog::find(card);return c ? c->tier : -1; }
     if(card>=92 && card<=179) return card<=122 ? 0 : card<=150 ? 1 : 2;
     return card>=1 && card<=90 ? (card-1)/30 : -1;
@@ -599,9 +600,10 @@ bool Draft::decode(const std::vector<int>& in) {
         Event e = {in[i],in[i+1],in[i+2],in[i+3],in[i+4],in[i+5],in[i+6],in[i+7],in[i+8],in[i+9]};
         // A hand or public award recorded before a tier change retains its
         // original grade, including a later confirmation of that saved hand.
-        const bool historicalTier=e.tier==tierOf(e.card) || (e.card==16 && e.tier==0) || (e.card==486 && e.tier==1) ||
-            ((e.card==14 || e.card==333) && e.tier==0) || (e.card==532 && e.tier==1) ||
-            ((e.card==165 || e.card==173 || e.card==175 || e.card==176 || e.card==744) && e.tier==2);
+        const bool historicalTier=e.tier==tierOf(e.card) ||
+            (e.tier==0 && (e.card==14 || e.card==16 || e.card==333)) ||
+            (e.tier==1 && (e.card==57 || e.card==175 || e.card==486 || e.card==532)) ||
+            (e.tier==2 && (e.card==165 || e.card==173 || e.card==176 || e.card==744));
         if(e.action==DevGrant) {
             if(!devFormat || e.player<0 || stageOfRound(e.round)<0 || tierOf(e.card)<0 ||
                !historicalTier || restored.owns(e.player,e.card)) return false;
