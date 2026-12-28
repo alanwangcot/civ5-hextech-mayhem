@@ -1181,16 +1181,16 @@
       <Text>Gilded Hammers</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP">
-      <Text>Gain 100 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 100 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_EARLY">
-      <Text>Gain 100 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 100 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_MID">
-      <Text>Gain 250 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 250 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_LATE">
-      <Text>Gain 450 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 450 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P12_NAME">
       <Text>The Longest Day</Text>
@@ -2258,13 +2258,13 @@
       <Text>Your capital gains 2 Population and 60 Food. Each time it grows, gain 48 Science (after Writing) and 48 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_EARLY">
-      <Text>Gain 100 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 100 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_MID">
-      <Text>Gain 250 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 250 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_LATE">
-      <Text>Gain 450 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 450 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P12_DETAIL_EARLY">
       <Text>Gain Persia’s Achaemenid Legacy and start a Golden Age. Golden Ages last 50% longer, and during them your units gain +1 Movement and +10% Combat Strength.</Text>
@@ -3693,16 +3693,16 @@
       <Text>Gilded Hammers</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP">
-      <Text>Gain 100 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 100 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_EARLY">
-      <Text>Gain 100 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 100 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_MID">
-      <Text>Gain 250 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 250 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_LATE">
-      <Text>Gain 450 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 450 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P12_NAME">
       <Text>The Longest Day</Text>
@@ -4770,13 +4770,13 @@
       <Text>Your capital gains 2 Population and 60 Food. Each time it grows, gain 48 Science (after Writing) and 48 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_EARLY">
-      <Text>Gain 100 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 100 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_MID">
-      <Text>Gain 250 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 250 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_LATE">
-      <Text>Gain 450 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 450 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P12_DETAIL_EARLY">
       <Text>Gain Persia’s Achaemenid Legacy and start a Golden Age. Golden Ages last 50% longer, and during them your units gain +1 Movement and +10% Combat Strength.</Text>
@@ -6205,16 +6205,16 @@
       <Text>Gilded Hammers</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP">
-      <Text>Gain 100 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 100 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_EARLY">
-      <Text>Gain 100 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 100 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_MID">
-      <Text>Gain 250 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 250 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_LATE">
-      <Text>Gain 450 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 450 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P12_NAME">
       <Text>The Longest Day</Text>
@@ -7282,13 +7282,13 @@
       <Text>Your capital gains 2 Population and 60 Food. Each time it grows, gain 48 Science (after Writing) and 48 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_EARLY">
-      <Text>Gain 100 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 100 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_MID">
-      <Text>Gain 250 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 250 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_LATE">
-      <Text>Gain 450 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 450 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P12_DETAIL_EARLY">
       <Text>Gain Persia’s Achaemenid Legacy and start a Golden Age. Golden Ages last 50% longer, and during them your units gain +1 Movement and +10% Combat Strength.</Text>
@@ -8717,16 +8717,16 @@
       <Text>Gilded Hammers</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP">
-      <Text>Gain 100 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 100 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_EARLY">
-      <Text>Gain 100 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 100 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_MID">
-      <Text>Gain 250 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 250 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_LATE">
-      <Text>Gain 450 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 450 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P12_NAME">
       <Text>The Longest Day</Text>
@@ -9794,13 +9794,13 @@
       <Text>Your capital gains 2 Population and 60 Food. Each time it grows, gain 48 Science (after Writing) and 48 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_EARLY">
-      <Text>Gain 100 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 100 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_MID">
-      <Text>Gain 250 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 250 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_LATE">
-      <Text>Gain 450 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 450 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P12_DETAIL_EARLY">
       <Text>Gain Persia’s Achaemenid Legacy and start a Golden Age. Golden Ages last 50% longer, and during them your units gain +1 Movement and +10% Combat Strength.</Text>
@@ -11229,16 +11229,16 @@
       <Text>Gilded Hammers</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP">
-      <Text>Gain 100 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 100 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_EARLY">
-      <Text>Gain 100 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 100 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_MID">
-      <Text>Gain 250 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 250 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_LATE">
-      <Text>Gain 450 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 450 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P12_NAME">
       <Text>The Longest Day</Text>
@@ -12306,13 +12306,13 @@
       <Text>Your capital gains 2 Population and 60 Food. Each time it grows, gain 48 Science (after Writing) and 48 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_EARLY">
-      <Text>Gain 100 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 100 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_MID">
-      <Text>Gain 250 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 250 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_LATE">
-      <Text>Gain 450 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 450 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P12_DETAIL_EARLY">
       <Text>Gain Persia’s Achaemenid Legacy and start a Golden Age. Golden Ages last 50% longer, and during them your units gain +1 Movement and +10% Combat Strength.</Text>
@@ -13741,16 +13741,16 @@
       <Text>Gilded Hammers</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP">
-      <Text>Gain 100 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 100 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_EARLY">
-      <Text>Gain 100 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 100 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_MID">
-      <Text>Gain 250 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 250 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_LATE">
-      <Text>Gain 450 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 450 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P12_NAME">
       <Text>The Longest Day</Text>
@@ -14818,13 +14818,13 @@
       <Text>Your capital gains 2 Population and 60 Food. Each time it grows, gain 48 Science (after Writing) and 48 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_EARLY">
-      <Text>Gain 100 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 100 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_MID">
-      <Text>Gain 250 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 250 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_LATE">
-      <Text>Gain 450 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 450 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P12_DETAIL_EARLY">
       <Text>Gain Persia’s Achaemenid Legacy and start a Golden Age. Golden Ages last 50% longer, and during them your units gain +1 Movement and +10% Combat Strength.</Text>
@@ -16253,16 +16253,16 @@
       <Text>Gilded Hammers</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP">
-      <Text>Gain 100 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 100 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_EARLY">
-      <Text>Gain 100 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 100 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_MID">
-      <Text>Gain 250 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 250 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_LATE">
-      <Text>Gain 450 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 450 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P12_NAME">
       <Text>The Longest Day</Text>
@@ -17330,13 +17330,13 @@
       <Text>Your capital gains 2 Population and 60 Food. Each time it grows, gain 48 Science (after Writing) and 48 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_EARLY">
-      <Text>Gain 100 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 100 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_MID">
-      <Text>Gain 250 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 250 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_LATE">
-      <Text>Gain 450 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 450 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P12_DETAIL_EARLY">
       <Text>Gain Persia’s Achaemenid Legacy and start a Golden Age. Golden Ages last 50% longer, and during them your units gain +1 Movement and +10% Combat Strength.</Text>
@@ -18765,16 +18765,16 @@
       <Text>Gilded Hammers</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP">
-      <Text>Gain 100 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 100 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_EARLY">
-      <Text>Gain 100 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 100 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_MID">
-      <Text>Gain 250 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 250 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_LATE">
-      <Text>Gain 450 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 450 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P12_NAME">
       <Text>The Longest Day</Text>
@@ -19842,13 +19842,13 @@
       <Text>Your capital gains 2 Population and 60 Food. Each time it grows, gain 48 Science (after Writing) and 48 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_EARLY">
-      <Text>Gain 100 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 100 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_MID">
-      <Text>Gain 250 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 250 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_LATE">
-      <Text>Gain 450 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 450 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P12_DETAIL_EARLY">
       <Text>Gain Persia’s Achaemenid Legacy and start a Golden Age. Golden Ages last 50% longer, and during them your units gain +1 Movement and +10% Combat Strength.</Text>
@@ -21277,16 +21277,16 @@
       <Text>Gilded Hammers</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP">
-      <Text>Gain 100 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 100 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_EARLY">
-      <Text>Gain 100 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 100 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_MID">
-      <Text>Gain 250 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 250 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_LATE">
-      <Text>Gain 450 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 450 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P12_NAME">
       <Text>The Longest Day</Text>
@@ -22354,13 +22354,13 @@
       <Text>Your capital gains 2 Population and 60 Food. Each time it grows, gain 48 Science (after Writing) and 48 Gold.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_EARLY">
-      <Text>Gain 100 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 100 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_MID">
-      <Text>Gain 250 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 250 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_LATE">
-      <Text>Gain 450 Gold. Once per era, you can finish a World Wonder in production by paying 2 Gold per remaining Production.</Text>
+      <Text>Gain 450 Gold. Once per era, pay 3 Gold per remaining Production to fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P12_DETAIL_EARLY">
       <Text>Gain Persia’s Achaemenid Legacy and start a Golden Age. Golden Ages last 50% longer, and during them your units gain +1 Movement and +10% Combat Strength.</Text>
@@ -23789,16 +23789,16 @@
       <Text>鈔能力</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP">
-      <Text>獲得 100 金幣。每個時代一次，可按每點剩餘生產力 2 金幣，直接完成正在建造的世界奇觀。</Text>
+      <Text>獲得 100 金幣。每個時代一次，可為在建的世界奇觀補滿生產力，每點 3 金幣。若城市繼續建造該奇觀，便會在下回合開始時完工。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_EARLY">
-      <Text>獲得 100 金幣。每個時代一次，可按每點剩餘生產力 2 金幣，直接完成正在建造的世界奇觀。</Text>
+      <Text>獲得 100 金幣。每個時代一次，可為在建的世界奇觀補滿生產力，每點 3 金幣。若城市繼續建造該奇觀，便會在下回合開始時完工。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_MID">
-      <Text>獲得 250 金幣。每個時代一次，可按每點剩餘生產力 2 金幣，直接完成正在建造的世界奇觀。</Text>
+      <Text>獲得 250 金幣。每個時代一次，可為在建的世界奇觀補滿生產力，每點 3 金幣。若城市繼續建造該奇觀，便會在下回合開始時完工。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_HELP_LATE">
-      <Text>獲得 450 金幣。每個時代一次，可按每點剩餘生產力 2 金幣，直接完成正在建造的世界奇觀。</Text>
+      <Text>獲得 450 金幣。每個時代一次，可為在建的世界奇觀補滿生產力，每點 3 金幣。若城市繼續建造該奇觀，便會在下回合開始時完工。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P12_NAME">
       <Text>長日當歌</Text>
@@ -24866,13 +24866,13 @@
       <Text>首都增加 2 人口並獲得 60 糧食。此後首都每成長一次，獲得 48 科技值（研究書寫後才獲得）與 48 金幣。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_EARLY">
-      <Text>獲得 100 金幣。每個時代一次，可按每點剩餘生產力 2 金幣，直接完成正在建造的世界奇觀。</Text>
+      <Text>獲得 100 金幣。每個時代一次，可為在建的世界奇觀補滿生產力，每點 3 金幣。若城市繼續建造該奇觀，便會在下回合開始時完工。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_MID">
-      <Text>獲得 250 金幣。每個時代一次，可按每點剩餘生產力 2 金幣，直接完成正在建造的世界奇觀。</Text>
+      <Text>獲得 250 金幣。每個時代一次，可為在建的世界奇觀補滿生產力，每點 3 金幣。若城市繼續建造該奇觀，便會在下回合開始時完工。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P11_DETAIL_LATE">
-      <Text>獲得 450 金幣。每個時代一次，可按每點剩餘生產力 2 金幣，直接完成正在建造的世界奇觀。</Text>
+      <Text>獲得 450 金幣。每個時代一次，可為在建的世界奇觀補滿生產力，每點 3 金幣。若城市繼續建造該奇觀，便會在下回合開始時完工。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P12_DETAIL_EARLY">
       <Text>獲得波斯的「阿契美尼德遺產」，並開始一次黃金時代。黃金時代延長 50%，期間單位移動力 +1、戰鬥力 +10%。</Text>

@@ -71,6 +71,10 @@ def write_unit_hooks(sdk, scratch):
         "void CvUnit::setMadeAttack(", "bool CvUnit::isOutOfAttacks(", "bool CvUnit::canMoveAfterAttacking(")]
     samples.append(method("Lua/CvLuaUnit.cpp", "int CvLuaUnit::lGetCombatDamage("))
     samples.append(method("CvCity.cpp", "int CvCity::getProductionToYieldModifier("))
+    # P11 leaves completion to the same city production check used by Great Engineers.
+    production=method("CvCity.cpp","void CvCity::doProduction(")
+    start=production.index("if(getProduction() >= getProductionNeeded()")
+    (scratch/"StagedFinishOrder.inc").write_text(production[start:production.index("\n\t}",start)],encoding="utf-8")
 
     # Anchor on Firaxis' vanilla preparation and settlement. This region executes
     # the inserted damage hook with each combatant, even if the hook is removed

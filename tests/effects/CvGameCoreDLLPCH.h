@@ -258,6 +258,11 @@ struct CvCity {
     bool isRevealed(int, bool) const { return seen; }
     int process = -1, m_aiProductionToYieldModifier[NUM_YIELD_TYPES] = {};
     int overflowProd = 0, rate = 300, completed = 0;
+#if __has_include("StagedFinishOrder.inc")
+    void finishOrderIfReady() {
+#include "StagedFinishOrder.inc"
+    }
+#endif
     void popOrder(int i, bool finish, bool) {
         if(!finish) { if(i>=0 && i<(int)orders.size()) orders.erase(orders.begin()+i); return; }
         ++completed;

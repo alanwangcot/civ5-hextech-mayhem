@@ -174,17 +174,39 @@ static void diplomacyAndProduction() {
     Preview preview;
     assert(PreviewUse(p,71,1,wonder,preview));
     const int beforeWonder=p.treasury.gold;
-    assert(preview.gold==100);
+    assert(preview.gold==150 && beforeWonder>=150);
     cap.building=market;
     assert(!Use(p,71,1,wonder) && p.treasury.gold==beforeWonder);
     cap.building=wonder;
-    assert(Remaining(p,71)==1 && Use(p, 71, 1, wonder) && cap.completed == 1 && p.treasury.gold == beforeWonder-100);
-    cap.building = wonder;
-    cap.production = 9999;
-    p.treasury.gold = 120;
-    assert(!Use(p, 71, 1, wonder) && Remaining(p,71)==0); // Used this era.
+    p.treasury.gold=149;
+    assert(!Use(p,71,1,wonder) && p.treasury.gold==149 && cap.production==5000 && Remaining(p,71)==1);
+    p.treasury.gold=beforeWonder;
+    assert(Use(p,71,1,wonder) && p.treasury.gold==beforeWonder-150);
+    assert(cap.production==10000 && cap.building==wonder && cap.completed==0 && Remaining(p,71)==0);
+    reload();
+    assert(GC.game.effects.Find(p.id,71)->cityCredits.at(wonder)==cap.GetID());
+    assert(!Use(p,71,1,wonder) && Remaining(p,71)==0);
     ++teams[0].era;
-    assert(Remaining(p,71)==1 && Use(p, 71, 1, wonder) && p.treasury.gold == 119);
+    // An era change cannot spend a second charge on a fully funded order.
+    assert(Remaining(p,71)==1 && !PreviewUse(p,71,1,wonder,preview) && !Use(p,71,1,wonder));
+    assert(p.treasury.gold==beforeWonder-150 && cap.completed==0);
+    // Only the normal city production step finishes the queued Wonder.
+    ++GC.game.turn;
+    OnTurnStart(p);
+    assert(cap.building==wonder && cap.production==10000 && cap.completed==0);
+#if __has_include("StagedFinishOrder.inc")
+    cap.changeProductionTimes100(cap.getCurrentProductionDifferenceTimes100(false,true));
+    cap.finishOrderIfReady();
+    assert(cap.completed==1 && cap.building==NO_BUILDING);
+#endif
+    const int next=type("BUILDING_ANOTHER_WONDER");
+    GC.buildings[next].limit=1;
+    copy.building=next;
+    copy.production=9950;
+    p.treasury.gold=120;
+    assert(PreviewUse(p,71,2,next,preview) && preview.gold==2); // 0.50 Production, rounded up once.
+    copy.production=9999;
+    assert(Use(p,71,2,next) && p.treasury.gold==119 && copy.production==10000 && !copy.completed);
 }
 static int stockArmy(CvPlayer &p) {
     int infantry = type("UNIT_TEST_INFANTRY");

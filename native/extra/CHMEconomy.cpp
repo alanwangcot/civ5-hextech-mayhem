@@ -233,7 +233,9 @@ int CityYield(const CvCity& city,int yield) {
 }
 static int remainingHundredths(CvCity& city) {return std::max(0,city.getProductionNeeded()*100-city.getProductionTimes100());}
 static int wonderPrice(CvCity& city,const Owned& item) {
-    return (remainingHundredths(city)*value(item,"GoldPerProduction")+99)/100;
+    const int remaining=remainingHundredths(city);
+    if(!remaining) return -1;
+    return (remaining*value(item,"GoldPerProduction")+99)/100;
 }
 static bool canRushWonder(CvCity& city) {
     BuildingTypes building=city.getProductionBuilding();
@@ -308,8 +310,10 @@ bool Use(CvPlayer& player,Owned& item,int target,int option) {
         ChmSpectator::Spend(player.GetID(), price, "building", city.getProductionBuilding(), target, "Rush wonder");
 #endif
         item.lastTurn=GET_TEAM(player.getTeam()).GetCurrentEra();
+        // Record which city paid for this Wonder so observers can identify it after a reload.
+        item.cityCredits[option]=target;
+        // Like a Great Engineer, fill the order and let the city's next production step finish it.
         city.changeProductionTimes100(remainingHundredths(city));
-        city.popOrder(0,true,true);
     } else if(item.card==78) {
         const TechTypes tech=(TechTypes)target;
         const int gold=GoldQuote(player,item,target,option);

@@ -401,6 +401,19 @@ static bool readDetail(CvGame& game,int player,int card,int field,int* value=NUL
     return true;
 }
 
+static void wonderRushDetail() {
+    CvGame game;
+    int city=-1;
+    check(!readDetail(game,0,71,8),"No rush record before P11");
+    ChmEffects::Owned rush={};rush.player=0; rush.card=71; rush.cityCredits[8]=42;
+    game.GetChmEffects().Add(rush);
+    check(readDetail(game,0,71,8,&city) && city==42 && !readDetail(game,0,71,9),"P11 identifies the funded Wonder");
+    game.active=1;
+    check(!readDetail(game,0,71,8),"P11 spending stays private from other players");
+    game.players[1].observer=true;
+    check(readDetail(game,0,71,8,&city) && city==42,"observer can attribute a P11 completion");
+}
+
 static void verifyDraftView(CvGame& game) {
     GC.current=&game;
     const int viewer=game.active;
@@ -1727,6 +1740,7 @@ int main(int argc,char** argv) {
               "each native grade and default round mask match the shipped SQL catalog");
     }
     pendingGrantsThroughLua();
+    wonderRushDetail();
     CvGame west,east;
     west.init(2);east.init(2); // One game's pregame seed: seat 0's first hand includes S21.
     east.active=1;

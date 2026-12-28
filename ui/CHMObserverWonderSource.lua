@@ -3,7 +3,6 @@
 CHMObserverWonderSource={}
 local source=CHMObserverWonderSource
 local rush,wall,palace=71,152,162
-local ready={}
 
 local function granted(owner,card,elapsed)
     local function matches(e)
@@ -19,32 +18,15 @@ local function granted(owner,card,elapsed)
     end
 end
 
-function source.reset()
-    ready={}
-end
-
-function source.sample()
-    if not Game.ChmGetRemaining then return end
-    for id=0,GameDefines.MAX_MAJOR_CIVS-1 do
-        local player=Players[id]
-        ready[id]=player and player:IsAlive() and not player:IsObserver() and Game.ChmGetRemaining(id,rush)>0
-    end
-end
-
--- P11 consumes the era charge immediately before popOrder calls
--- CityConstructed. Sample in that callback to distinguish two completions
--- in the same turn. Confirm ownership because removal also clears charges.
+-- P11 fills the production bar before the turn the order completes. Read
+-- the exact project during CityConstructed, before the toast is queued.
 function source.constructed(event)
-    if not Game.ChmGetRemaining then return end
-    local owner=event.owner
-    local before=ready[owner]
-    ready[owner]=Game.ChmGetRemaining(owner,rush)>0
-    if before and not ready[owner] and not event.gold and not event.faith and granted(owner,rush) then
-        event.rushed=true
+    if not event.gold and not event.faith and Game.ChmGetDetail then
+        event.rushed=Game.ChmGetDetail(event.owner,rush,event.building)==event.cityID
     end
 end
 
-function source.card(p,event)
+function source.card(event)
     if not Game.ChmGetHistory then return end
     local building=GameInfo.Buildings[event.building]
     if event.freeCopy then
@@ -54,14 +36,6 @@ function source.card(p,event)
         return
     end
     if event.rushed then return rush end
-    -- The dev ledger also covers a pick and an immediate rush between
-    -- samples. Match the actual purchase, never a treasury change.
-    if p and p.id==event.owner then
-        for _,cost in ipairs(p.purchases) do
-            if cost.label=="Rush wonder" and cost.kind=="building" and cost.item==event.building
-                and cost.city==event.cityID and cost.turn==event.turn then return rush end
-        end
-    end
     -- P42 calls CreateBuilding directly, outside the normal order queue.
     if building.Type=="BUILDING_FORBIDDEN_PALACE" and not event.constructed
         and granted(event.owner,palace,event.elapsed) then return palace end

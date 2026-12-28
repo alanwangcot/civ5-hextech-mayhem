@@ -109,7 +109,6 @@ function CHMObserverWonders.sync()
     end
     seat,turn=id,now
     queue,unbuilt,buildings,work,walls={},{},{},{},{}
-    if CHMObserverWonderSource then CHMObserverWonderSource.reset() end
     if not seat then return false end
     local classes={}
     for class in GameInfo.BuildingClasses() do
@@ -131,7 +130,6 @@ function CHMObserverWonders.sync()
             end
         end
     end
-    if CHMObserverWonderSource then CHMObserverWonderSource.sample() end
     return true
 end
 
@@ -146,7 +144,7 @@ local function worked(owner)
 end
 
 -- CityConstructed follows CreateBuilding and precedes the hammer reset.
--- Read the original builder and any synchronous rush evidence immediately.
+-- Record the original builder and the source while the order is intact.
 local function constructed(owner,cid,building,gold,faith)
     if not CHMObserverWonders.sync() then return end
     local class=buildings[building]
@@ -198,7 +196,6 @@ function CHMObserverWonders.update(visible)
             end
         end
     end
-    if CHMObserverWonderSource then CHMObserverWonderSource.sample() end
     if visible==false then CHMObserverWonders.clear() end
 end
 

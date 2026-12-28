@@ -175,8 +175,9 @@ struct CvGrandStrategyAI {
 };
 class CvPlayer {
 public:
-    CvPlayer():alive(true),human(true),turnActive(true),ended(false),happiness(0) {}
-    bool alive,human,turnActive,ended;
+    CvPlayer():alive(true),human(true),turnActive(true),ended(false),observer(false),happiness(0) {}
+    bool alive,human,turnActive,ended,observer;
+    bool isObserver() const {return observer;}
     int id;
     CvTreasury treasury;
     int happiness;

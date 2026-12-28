@@ -61,7 +61,7 @@ function CHMObserverToast.new(L,helpers)
     end
     function self:show(event,p)
         local info=GameInfo.Buildings[event.building]
-        local card=CHMObserverWonderSource.card(p,event)
+        local card=CHMObserverWonderSource.card(event)
         local civ=helpers.civ(p)
         self.title=Locale.ConvertTextKey(info.Description)
         self.kicker=card==71 and L("WONDER RUSHED","世界奇觀趕工完成")

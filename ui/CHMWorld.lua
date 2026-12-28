@@ -216,7 +216,7 @@ local function notices()
         if not e then break end
         announce({kind="wonder",turn=e.turn,owner=e.owner,building=e.building,city=e.city,
             turns=e.turns or e.observedTurns,partial=not e.turns,
-            card=CHMObserverWonderSource.card(nil,e)})
+            card=CHMObserverWonderSource.card(e)})
     end
 end
 

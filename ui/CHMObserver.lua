@@ -1137,9 +1137,7 @@ ContextPtr:SetUpdate(function(delta)
         if not toast.time then
             local event=CHMObserverWonders.take()
             if event then
-                -- A dev purchase can be newer than the three-second HUD snapshot.
-                local data=Game.ChmObserverSnapshot and snapshotForSeat() or hud.data
-                for _,p in ipairs(data.players) do
+                for _,p in ipairs(hud.data.players) do
                     if p.id==event.owner then toast:show(event,p);break end
                 end
             end
