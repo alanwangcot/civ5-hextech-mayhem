@@ -52,7 +52,7 @@ namespace ChmPrismatic
         for(int i=0;i<3;++i) if(city.GetCityBuildings()->GetNumBuilding((BuildingTypes)type(names[i]))) return true;
         return false;
     }
-    enum ResourcePass { SeaPearls, Wheat, OtherFood };
+    enum ResourcePass { OwnedPrimary, OwnedOtherFood, UnclaimedPrimary, UnclaimedOtherFood, ResourcePasses };
     struct Food {const char* resource;const char* improvement;};
     static std::vector<Food> foodChoices(const CvPlot& tile) {
         static const Food alternatives[]={
@@ -65,48 +65,50 @@ namespace ChmPrismatic
             if(tile.canHaveResource((ResourceTypes)type(alternatives[i].resource))) choices.push_back(alternatives[i]);
         return choices;
     }
-    // Open tiles within 3 of the city held by owner: its player, or NO_PLAYER for unclaimed tiles.
-    static void resourceSites(const CvCity& city,ResourcePass pass,int owner,std::set<int>& out) {
-        ResourceTypes r=(ResourceTypes)type(pass==SeaPearls ? "RESOURCE_PEARLS" : "RESOURCE_WHEAT");
+    static bool resourceSites(const CvCity& city,bool bread,std::set<int> sites[]) {
+        if(!bread && !coast(city)) return false;
+        const ResourceTypes primary=(ResourceTypes)type(bread ? "RESOURCE_WHEAT" : "RESOURCE_PEARLS");
+        bool found=false;
         for(int dx=-3;dx<=3;++dx) for(int dy=-3;dy<=3;++dy) {
             CvPlot* tile=plotXYWithRangeCheck(city.getX(),city.getY(),dx,dy,3);
-            if(!tile || tile->getOwner()!=owner || tile->isCity() || tile->isImpassable() ||
+            if(!tile || (tile->getOwner()!=city.getOwner() && tile->getOwner()!=NO_PLAYER) ||
+               tile->isCity() || tile->isImpassable() || tile->isWater()==bread ||
                tile->getImprovementType()!=NO_IMPROVEMENT || tile->getResourceType()!=NO_RESOURCE ||
-               tile->isWater()!=(pass==SeaPearls) || tile->IsNaturalWonder() || tile->getNumUnits()) continue;
+               tile->IsNaturalWonder() || tile->getNumUnits()) continue;
             if(tile->getFeatureType()!=NO_FEATURE && GC.getFeatureInfo(tile->getFeatureType())->isNoImprovement()) continue;
-            if(pass==OtherFood ? foodChoices(*tile).empty() : !tile->canHaveResource(r)) continue;
+            const bool unclaimed=tile->getOwner()==NO_PLAYER;
+            ResourcePass pass=unclaimed ? UnclaimedPrimary : OwnedPrimary;
+            if(!tile->canHaveResource(primary)) {
+                if(!bread || foodChoices(*tile).empty()) continue;
+                pass=unclaimed ? UnclaimedOtherFood : OwnedOtherFood;
+            }
             bool inProgress=false;
             for(int i=0;i<GC.getNumBuildInfos();++i)
                 if(tile->getBuildProgress((BuildTypes)i)>0) {inProgress=true;break;}
-            if(!inProgress) out.insert(tile->GetPlotIndex());
+            if(inProgress) continue;
+            sites[pass].insert(tile->GetPlotIndex());
+            found=true;
         }
+        return found;
     }
-    static bool breadAvailable(const CvPlayer& p) {
-        const CvCity* cap=p.getCapitalCity();
-        if(!cap) return true;
-        std::set<int> sites;
-        resourceSites(*cap,Wheat,p.GetID(),sites);
-        if(sites.empty()) resourceSites(*cap,OtherFood,p.GetID(),sites);
-        return !sites.empty();
+    static bool resourcesAvailable(const CvPlayer& p,int card) {
+        if(card==Bread && !p.getCapitalCity()) return true;
+        std::set<int> sites[ResourcePasses];
+        int iter;
+        for(const CvCity* c=p.firstCity(&iter);c;c=p.nextCity(&iter))
+            if(resourceSites(*c,card==Bread,sites)) return true;
+        return false;
     }
-    static void scatter(CvPlayer& p,bool bread) {
-        int left=bread ? 3 : 4;
-        // P35 expands to unclaimed water. P39 changes resources but stays inside our borders.
-        for(int pass=0;pass<2 && left>0;++pass) {
-            std::set<int> tiles;
-            if(bread) resourceSites(*p.getCapitalCity(),pass ? OtherFood : Wheat,p.GetID(),tiles);
-            else {
-                int iter;
-                for(CvCity* c=p.firstCity(&iter);c;c=p.nextCity(&iter))
-                    if(coast(*c)) resourceSites(*c,SeaPearls,pass ? NO_PLAYER : p.GetID(),tiles);
-            }
-            std::vector<int> pool(tiles.begin(),tiles.end());
+    static void placeResources(const CvPlayer& p,bool bread,std::set<int> sites[],int& left) {
+        for(int pass=0;pass<ResourcePasses && left>0;++pass) {
+            const bool otherFood=pass==OwnedOtherFood || pass==UnclaimedOtherFood;
+            std::vector<int> pool(sites[pass].begin(),sites[pass].end());
             for(;left>0 && !pool.empty();--left) {
                 int pos=ChmEffects::Random(p.GetID(),(int)pool.size(),"CHM improved resource");
                 CvPlot* tile=GC.getMap().plotByIndexUnchecked(pool[pos]);
                 const char* resource=bread ? "RESOURCE_WHEAT" : "RESOURCE_PEARLS";
                 const char* improvement=bread ? "IMPROVEMENT_FARM" : "IMPROVEMENT_FISHING_BOATS";
-                if(bread && pass) {
+                if(otherFood) {
                     const std::vector<Food> choices=foodChoices(*tile);
                     // Cattle and Bison share Grassland. Give both a chance on the selected tile.
                     const Food& food=choices[choices.size()==1 ? 0 : ChmEffects::Random(p.GetID(),(int)choices.size(),"CHM Breadbasket")];
@@ -114,11 +116,32 @@ namespace ChmPrismatic
                     improvement=food.improvement;
                 }
                 tile->setResourceType((ResourceTypes)type(resource),1);
-                if(bread && pass && tile->getFeatureType()==type("FEATURE_JUNGLE")) tile->setFeatureType(NO_FEATURE);
+                if(otherFood && tile->getFeatureType()==type("FEATURE_JUNGLE")) tile->setFeatureType(NO_FEATURE);
                 tile->setImprovementType((ImprovementTypes)type(improvement),p.GetID());
                 pool[pos]=pool.back();pool.pop_back();
             }
         }
+    }
+    static void scatter(CvPlayer& p,Owned& item) {
+        const int turn=GC.getGame().getElapsedGameTurns();
+        if(!item.aux || item.lastTurn==turn) return;
+        item.lastTurn=turn;
+        const bool bread=item.card==Bread;
+        // Legacy saves use 1 for an untouched grant and 0 for a completed one.
+        // After each attempt a negative balance records just the missing sites.
+        int left=item.aux==1 ? (bread ? 3 : 4) : -item.aux;
+        const CvCity* cap=p.getCapitalCity();
+        std::set<int> capital[ResourcePasses];
+        resourceSites(*cap,bread,capital);
+        placeResources(p,bread,capital,left);
+        if(left>0) {
+            std::set<int> others[ResourcePasses];
+            int iter;
+            for(const CvCity* c=p.firstCity(&iter);c;c=p.nextCity(&iter))
+                if(c!=cap) resourceSites(*c,bread,others);
+            placeResources(p,bread,others,left);
+        }
+        item.aux=-left;
     }
     bool Eligible(const CvPlayer& p,int card) {
         int i;
@@ -135,7 +158,7 @@ namespace ChmPrismatic
                 religions->CanCreatePantheon(p.GetID(),false)==CvGameReligions::FOUNDING_OK &&
                 religions->GetAvailablePantheonBeliefs().size()>=2u;
         }
-        case Bread: return breadAvailable(p);
+        case Bread: case Pearls: return resourcesAvailable(p,card);
         case Review:
             if(GC.getGame().isOption(GAMEOPTION_NO_SCIENCE)) return false;
             for(i=0;i<MAX_MAJOR_CIVS;++i) {
@@ -151,14 +174,10 @@ namespace ChmPrismatic
                     !t.GetTeamTechs()->HasResearchedAllTechs() && !partner.GetTeamTechs()->HasResearchedAllTechs())) return true;
             }
             return false;
-        case Wayfinding: case Harbor: case Pearls: case Silk: case Turtle: case Grid:
+        case Wayfinding: case Harbor: case Silk: case Turtle: case Grid:
             for(const CvCity* c=p.firstCity(&i);c;c=p.nextCity(&i)) {
                 if(card==Grid) { if(power(*c)) return true;continue; }
-                if(!coast(*c)) continue;
-                if(card==Pearls) {
-                    std::set<int> sites;resourceSites(*c,SeaPearls,p.GetID(),sites);resourceSites(*c,SeaPearls,NO_PLAYER,sites);
-                    if(!sites.empty()) return true;
-                } else return true;
+                if(coast(*c)) return true;
             }
             return false;
         default: return true;
@@ -287,8 +306,8 @@ namespace ChmPrismatic
         }
         c=held(p.GetID(),Border);
         if(c) grantWall(*cap,*c);
-        c=held(p.GetID(),Pearls);if(c && c->aux && port) {c->aux=0;scatter(p,false);}
-        c=held(p.GetID(),Bread);if(c && c->aux) {c->aux=0;scatter(p,true);}
+        c=held(p.GetID(),Pearls);if(c && port) scatter(p,*c);
+        c=held(p.GetID(),Bread);if(c) scatter(p,*c);
         c=held(p.GetID(),Palace);
         if(c) grantPalace(*cap,*c);
         c=held(p.GetID(),Dig);

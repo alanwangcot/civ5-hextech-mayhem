@@ -91,7 +91,7 @@ struct Majority {
 };
 struct CvCity {
     int index,x,owner=0,refresh=0,production=0;
-    bool connected=false;
+    bool connected=false,coastal=true;
     CvCityBuildings buildings;
     std::vector<OrderData> orders;
     int getOrderQueueLength() const {return (int)orders.size();}
@@ -184,6 +184,8 @@ struct CvPlayer {
         assert(ignoreHarbors);return connectedByRoad.count(target->GetID())!=0;
     }
     CvCity* nextCity(int* it) {return ++*it<(int)cities.size() ? cities[*it]:NULL;}
+    const CvCity* firstCity(int* it) const { *it=0;return cities.empty() ? NULL:cities[0]; }
+    const CvCity* nextCity(int* it) const {return ++*it<(int)cities.size() ? cities[*it]:NULL;}
     CvUnit* firstUnit(int*) {return NULL;}
     CvUnit* nextUnit(int*) {return NULL;}
     int getCivilizationType() const {return -1;}
@@ -261,7 +263,7 @@ void ChmEffects::ReportReward(const CvPlayer&,int,RewardKind,int,int) {assert(fa
 namespace ChmCities { void GrantProduction(CvCity& c,int n) {c.production+=n;} }
 void CvCity::CreateBuilding(int id) {assert(id==14 && !GC.palace);GC.palace=true;buildings.founded.insert(id);}
 namespace ChmPrismatic {
-static bool coast(const CvCity&) {return true;}
+static bool coast(const CvCity& c) {return c.coastal;}
 static bool older(const CvCity& a,const CvCity& b) {return a.GetID()<b.GetID();}
 static bool tech(const CvPlayer&,const char* name) {return archaeology && std::string(name)=="TECH_ARCHAEOLOGY";}
 static int followers(const CvCity&,bool) {assert(false);return 0;}
@@ -279,7 +281,7 @@ static Owned& give(int p,int card) {
 static void improvedResources() {
     using namespace ChmPrismatic;
     CvPlayer p{0};CvCity cap{1,4},other{2,8};
-    assert(Caravan==158 && Bread==159 && breadAvailable(p));
+    assert(Caravan==158 && Bread==159 && resourcesAvailable(p,Bread));
     Pick(p,give(0,Caravan));
     Pick(p,give(0,Bread));
     assert(held(0,Bread)->aux==1); // The capital can be founded after the pick.
@@ -293,7 +295,7 @@ static void improvedResources() {
     reset();
     for(int i:{1,2,3,5}) plots[i].allowed={wheat,bison};
     plots[6].allowed={cow,bison};
-    assert(breadAvailable(p) && draws==0);
+    assert(resourcesAvailable(p,Bread) && draws==0);
     Refresh(p);Refresh(p);
     const int inn=type("BUILDING_CARAVANSARY");
     assert(cap.buildings.GetNumFreeBuilding(inn) && !other.buildings.GetNumFreeBuilding(inn));
@@ -307,27 +309,69 @@ static void improvedResources() {
         reset();roll=i;
         plots[1].allowed={bison,cow};plots[2].allowed={banana};plots[2].feature=type("FEATURE_JUNGLE");
         plots[3].allowed={wheat,bison};
-        scatter(p,true);
+        Pick(p,give(0,Bread));
         assert(plots[3].resource==wheat && plots[3].improvement==type("IMPROVEMENT_FARM"));
         assert(plots[2].resource==banana && plots[2].improvement==type("IMPROVEMENT_PLANTATION") && plots[2].feature==NO_FEATURE);
         assert(plots[1].resource==(i?cow:bison) && plots[1].improvement==type(i?"IMPROVEMENT_PASTURE":"IMPROVEMENT_CAMP"));
     }
     reset();
-    for(auto& tile:plots) tile.allowed={cow,bison};
-    plots[1].owner=NO_PLAYER;plots[2].owner=1;plots[3].units=1;
+    // An empty site four away is out of range. Foreign tiles, units, work,
+    // improvements and hidden resources must all survive the grant.
+    for(auto& tile:plots) tile.allowed={bison};
+    plots[1].owner=plots[2].owner=1;plots[3].units=1;
     plots[5].improvement=99;plots[6].resource=type("RESOURCE_OIL");plots[6].hiddenFrom=0;plots[7].progress=1;
-    assert(!breadAvailable(p)); // No eligible tile within three of the capital.
+    plots[9].units=1;
+    assert(!resourcesAvailable(p,Bread));
+    plots[9].units=0;plots[9].owner=NO_PLAYER;
+    assert(resourcesAvailable(p,Bread) && draws==0); // Only the second city has a site.
+    Owned& bread=give(0,Bread);
+    Pick(p,bread);
+    assert(plots[9].resource==bison && plots[9].owner==NO_PLAYER && draws==1 && bread.aux==-2);
     plots[7].progress=0;
-    assert(breadAvailable(p) && draws==0); // A fallback alone suffices.
-    scatter(p,true);
-    assert(plots[7].resource==bison && draws==2);
+    Refresh(p); // More callbacks during this turn cannot trigger a second attempt.
+    assert(plots[7].resource==NO_RESOURCE && draws==1);
+    ++GC.elapsed;Refresh(p);
+    assert(plots[7].resource==bison && draws==2 && bread.aux==-1);
+    ++GC.elapsed;Refresh(p);
+    assert(draws==2 && bread.aux==-1);
+    plots[3].units=0;plots[1].owner=NO_PLAYER;
+    ++GC.elapsed;Refresh(p);
+    assert(plots[3].resource==bison && draws==3 && !bread.aux);
+    ++GC.elapsed;Refresh(p);
+    assert(plots[1].resource==NO_RESOURCE && plots[2].resource==NO_RESOURCE && plots[0].resource==NO_RESOURCE);
+    assert(plots[6].resource==type("RESOURCE_OIL") && draws==3);
     reset();
-    for(int i:{1,2,3,5,6}) {
-        plots[i].lake=true;plots[i].allowed={type("RESOURCE_PEARLS")};plots[i].owner=i==5?0:NO_PLAYER;
+    for(int i:{1,2,3}) {plots[i].allowed={cow};plots[i].owner=NO_PLAYER;}
+    plots[9].allowed={wheat};
+    Pick(p,give(0,Bread));
+    assert(plots[9].resource==NO_RESOURCE && draws==3); // Exhaust the capital before other cities.
+    reset();
+    const int pearls=type("RESOURCE_PEARLS");
+    for(int i:{1,2,3,5,6,9}) {
+        plots[i].lake=true;plots[i].allowed={pearls};plots[i].owner=(i==5 || i==9) ? 0 : NO_PLAYER;
     }
-    scatter(p,false); // P35 still favors owned water, then unclaimed water.
-    assert(plots[5].improvement==type("IMPROVEMENT_FISHING_BOATS") && draws==4);
-    give(0,Pearls);
+    Owned& pearl=give(0,Pearls);
+    Pick(p,pearl);
+    assert(plots[5].improvement==type("IMPROVEMENT_FISHING_BOATS") && draws==4 && !pearl.aux);
+    assert(plots[9].resource==NO_RESOURCE);
+    reset();
+    cap.coastal=false;
+    for(int i:{1,5,6,7,9}) {plots[i].lake=true;plots[i].allowed={pearls};}
+    plots[5].units=1;plots[6].progress=1;plots[7].owner=1;plots[9].units=1;
+    assert(!resourcesAvailable(p,Pearls)); // Only an inland city is near tile 1.
+    plots[9].units=0;plots[9].owner=NO_PLAYER;
+    assert(resourcesAvailable(p,Pearls));
+    Pick(p,give(0,Pearls));
+    assert(plots[9].resource==pearls && pearl.aux==-3 && draws==1);
+    plots[5].units=0;plots[6].progress=0;
+    ++GC.elapsed;Refresh(p);
+    assert(plots[5].resource==pearls && plots[6].resource==pearls && plots[7].resource==NO_RESOURCE);
+    assert(plots[1].resource==NO_RESOURCE && pearl.aux==-1 && draws==3);
+    cap.coastal=true;
+    ++GC.elapsed;Refresh(p);
+    assert(plots[1].resource==pearls && !pearl.aux && draws==4);
+    ++GC.elapsed;Refresh(p);
+    assert(plots[7].resource==NO_RESOURCE && draws==4);
     for(const char* name:{"RESOURCE_PEARLS","RESOURCE_CRAB","RESOURCE_WHALE"}) {
         plots[5].resource=type(name);
         assert(PlotYield(plots[5],0,-1,plots[5].improvement,YIELD_FOOD)==1);

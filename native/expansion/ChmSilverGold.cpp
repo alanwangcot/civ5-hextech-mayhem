@@ -120,7 +120,8 @@ namespace ChmSilverGold {
         for(size_t i=0;i<cards.size();++i) if(cards[i].player==p.GetID() && Implemented(cards[i].card)) {
             Owned& item=cards[i];
             cityGrant(p,item);
-            if(item.charges>0) {terrainGrant(p,item);militaryGrant(p,item);}
+            if(item.charges>0 || ((item.card==Banana || item.card==Fish) && item.aux>0)) terrainGrant(p,item);
+            if(item.charges>0) militaryGrant(p,item);
         }
     }
     void TechChange(int team) {

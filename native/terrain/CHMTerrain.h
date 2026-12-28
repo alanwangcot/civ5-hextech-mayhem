@@ -12,7 +12,7 @@ namespace ChmTerrain
     bool RiverCity(const CvCity& city);
     bool IgnoreObservatoryMountain(const CvCity& city,int building);
     void OnCapital(CvPlayer& player);
-    void PlaceLuxuries(CvPlayer& player,int count,int exclude);
+    void PlaceLuxuries(CvPlayer& player,ChmEffects::Owned& item);
     int PlotYield(const CvPlot& plot, int owner, int feature, int improvement, int route, int yield);
     void RefreshMigratedPlayers();
     void RefreshAdjacentFarms(const CvPlot& plot);

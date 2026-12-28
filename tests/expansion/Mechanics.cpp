@@ -2,6 +2,7 @@
 #include "../../native/combat/CombatPreview.h"
 #include <algorithm>
 #include <cassert>
+#include <climits>
 #include <cstdlib>
 #include <iostream>
 #include <set>
@@ -9,6 +10,8 @@
 #include <vector>
 namespace ChmEffects { int SpeedAmount(int quick) {return quick;} }
 typedef int FeatureTypes;
+typedef int ImprovementTypes;
+const int PLOT_HILLS=1;
 typedef int ResourceTypes;
 typedef int PromotionTypes;
 typedef int PlayerTypes;
@@ -45,7 +48,7 @@ struct CvCity {
 };
 struct Entry {int ranged=0;int GetRangedCombat()const{return ranged;}int GetReligiousStrength()const{return 0;}};
 struct CvPlayer {
-    int id=0;bool civil=false,edu=false,banana=false,oasis=false,alive=true;std::vector<CvCity*> cities;int era=1,happy=1;
+    int id=0;bool civil=false,edu=false,oasis=false,alive=true;std::vector<CvCity*> cities;int era=1,happy=1;
     std::vector<CvUnit*> units;
     CvUnit* firstUnit(int* i) const {*i=0;return units.empty()?nullptr:units[0];}
     CvUnit* nextUnit(int* i) const {return ++(*i)<(int)units.size()?units[*i]:nullptr;}
@@ -74,6 +77,11 @@ namespace ChmEffects {
 struct CvPlot {
     int id=0,owner=0,feat=-1,imp=-1,res=-1,terrain=0,route=-1;bool hill=false,water=false,lake=false,coast=false,mountain=false,city=false,
     impassable=false,pillaged=false,resourceLegal=true,featureLegal=true;CvCity* working=nullptr;std::vector<CvUnit*> units;
+    int GetPlotIndex()const{return id;}
+    void setResourceType(int r,int n){assert(n==1 && res==NO_RESOURCE && resourceLegal);res=r;}
+    void setImprovementType(int improvement,int player){assert(player==0);imp=improvement;}
+    void setPlotType(int t){assert(t==PLOT_HILLS);hill=true;}
+    void setFeatureType(int f){feat=f;}
     bool isOwned()const{return owner>=0;}
     bool isCity()const{return city;}bool isImpassable()const{return impassable;}bool isMountain()const{return mountain;}
     bool isHills()const{return hill;}bool isWater()const{return water;}bool isLake()const{return lake;}bool isCoastalLand()const{return coast;}
@@ -116,6 +124,9 @@ struct Game {bool noBarb=false;bool isOption(int)const{return noBarb;}GameReligi
 struct Globals {Map map;Map& getMap(){return map;}int getMIN_WATER_SIZE_FOR_OCEAN()const{return 10;}int getNumSpecialistInfos(){return 256;}Game game;Game& getGame(){return game;}int getMOVE_DENOMINATOR()const{return 60;}} GC;
 struct Team {bool isAtWar(int other)const{return other==1;}} team;
 Team& GET_TEAM(int){return team;}
+CvPlot* plotXYWithRangeCheck(int x,int,int dx,int dy,int radius) {
+    return !dy && std::abs(dx)<=radius ? GC.map.plot(x+dx,0) : nullptr;
+}
 CvPlot* ring[6]={};
 CvPlot* plotDirection(int,int,int i){return ring[i];}
 namespace ChmSilverGold {
@@ -127,7 +138,6 @@ namespace ChmSilverGold {
     int distance(const CvPlot& a,const CvPlot& b){return std::abs(a.id-b.id);}
     int type(const char* key){static std::map<std::string,int> types;auto it=types.find(key);return it==types.end()?types[key]=(int)types.size()+10:it->second;}
     bool tech(const CvPlayer& p,const char* key){return std::string(key)=="TECH_EDUCATION"?p.edu:p.civil;}
-    bool hasBananaSite(const CvPlayer& p){return p.banana;}
     bool hasOasisSite(const CvPlayer& p){return p.oasis;}
     CvCity* firstCity(const CvPlayer& p,bool coast){for(auto c:p.cities) if(!coast || c->coastal)return c;return nullptr;}
     CvUnit triremes[2];int berths=0,launched=0;
@@ -151,6 +161,58 @@ namespace ChmSilverGold {
 #include "Rules.inc"
 }
 #include "CityAndTradeCases.inc"
+static void resourceCases() {
+    using namespace ChmSilverGold;
+    CvPlayer& p=players[0];p=CvPlayer();
+    CvPlot capital{10},other{20},third{30};
+    CvCity a{7,0,10},b{2,0,20},c{1,0,30};
+    a.center=&capital;a.capital=true;b.center=&other;c.center=&third;
+    p.cities={&c,&b,&a};
+    const int jungle=type("FEATURE_JUNGLE"),banana=type("RESOURCE_BANANA");
+    CvPlot near{11},far{13},otherSite{21},thirdSite{31},outside{14};
+    GC.map.tile={&near,&far,&otherSite,&thirdSite,&outside};
+    for(CvPlot* pl:GC.map.tile) {pl->feat=jungle;pl->owner=1;}
+    outside.owner=0;
+    assert(!Eligible(p,Banana));
+    otherSite.owner=NO_PLAYER;
+    assert(Eligible(p,Banana)); // Only an unclaimed Jungle near a non-capital city.
+    otherSite.owner=1;
+    Owned fruit={0,Banana,0,1,-1,0,-1};
+    terrainGrant(p,fruit);
+    assert(fruit.aux==1 && !fruit.charges);
+    otherSite.owner=NO_PLAYER;
+    terrainGrant(p,fruit);
+    assert(otherSite.res==NO_RESOURCE);
+    ++GC.game.turn;terrainGrant(p,fruit);
+    assert(otherSite.res==banana && !fruit.aux && outside.res==NO_RESOURCE);
+    near.owner=NO_PLAYER;far.owner=0;thirdSite.owner=0;
+    Owned second={0,Banana,0,1,-1,0,-1};
+    terrainGrant(p,second);
+    assert(far.res==banana && near.res==NO_RESOURCE && thirdSite.res==NO_RESOURCE);
+    Owned thirdGrant={0,Banana,0,1,-1,0,-1};
+    terrainGrant(p,thirdGrant);
+    assert(near.res==banana && thirdSite.res==NO_RESOURCE); // Capital first, even outside borders.
+
+    const int fish=type("RESOURCE_FISH"),boats=type("IMPROVEMENT_FISHING_BOATS");
+    CvPlot water{11,NO_PLAYER},lake{12},rival{13,1},inland{21},empty{31,NO_PLAYER},ownedSea{33};
+    GC.map.tile={&water,&lake,&rival,&inland,&empty,&ownedSea};
+    for(CvPlot* pl:GC.map.tile) pl->water=true;
+    lake.lake=true;empty.resourceLegal=false;
+    a.coastal=c.coastal=true;
+    Owned grant={0,Fish,0,1,-1,0,-1};
+    terrainGrant(p,grant);
+    assert(water.res==fish && water.imp==boats && ownedSea.res==fish && ownedSea.imp==boats);
+    assert(grant.aux==1 && !grant.charges && lake.res==NO_RESOURCE && rival.res==NO_RESOURCE && inland.res==NO_RESOURCE);
+    Owned pending=grant;
+    empty.resourceLegal=true;b.coastal=true;
+    terrainGrant(p,pending);
+    assert(pending.aux==1 && inland.res==NO_RESOURCE);
+    ++GC.game.turn;terrainGrant(p,pending);
+    assert(inland.res==fish && inland.imp==boats && !pending.aux && empty.res==NO_RESOURCE);
+    ++GC.game.turn;terrainGrant(p,pending);
+    assert(empty.res==NO_RESOURCE);
+    GC.map.tile.clear();p.cities.clear();
+}
 int main() {
     using namespace ChmSilverGold;
     CvPlot pl;CvPlayer& p=players[0];CvCity home{7,0,1},foreign{8,1,2};
@@ -179,7 +241,8 @@ int main() {
     assert(!PlotYield(pl,0,-1,-1,YIELD_SCIENCE) && PlotYield(pl,0,-1,type("IMPROVEMENT_FISHING_BOATS"),YIELD_SCIENCE)==1);
     assert(!PlotYield(pl,1,-1,type("IMPROVEMENT_FISHING_BOATS"),YIELD_SCIENCE));
     pl.water=false;assert(!PlotYield(pl,0,-1,type("IMPROVEMENT_FARM"),YIELD_SCIENCE));
-    pl={};pl.feat=type("FEATURE_JUNGLE");assert(eligibleSite(p,pl,Banana));pl.owner=-1;assert(!eligibleSite(p,pl,Banana));
+    pl={};pl.feat=type("FEATURE_JUNGLE");assert(eligibleSite(p,pl,Banana));pl.owner=NO_PLAYER;assert(eligibleSite(p,pl,Banana));
+    pl.owner=1;assert(!eligibleSite(p,pl,Banana));
     pl.owner=0;pl.res=type("RESOURCE_URANIUM");assert(!eligibleSite(p,pl,Banana));pl.res=-1;pl.imp=4;assert(!eligibleSite(p,pl,Banana));
     pl.imp=-1;pl.resourceLegal=false;assert(!eligibleSite(p,pl,Banana));
     pl={};pl.terrain=type("TERRAIN_DESERT");assert(eligibleSite(p,pl,Oasis));pl.hill=true;assert(!eligibleSite(p,pl,Oasis));
@@ -233,7 +296,8 @@ int main() {
     const int musket=type("UNIT_MUSKETMAN"),musketeer=type("UNIT_FRENCH_MUSKETEER");
     assert(ReplaceUnit(p,musket)==musket);pick(0,America);
     assert(ReplaceUnit(p,musket)==type("UNIT_AMERICAN_MINUTEMAN") && ReplaceUnit(p,musketeer)==musketeer);
+    resourceCases();
     cityAndTradeCases();
-    std::cout<<"Passed: production terrain eligibility and stacking, tundra city floor, coast assignment, shields, per-unit movement, directed domestic pressure and population tie-breaking.\n";
+    std::cout<<"Passed: Banana and Fish site priorities and retries, production terrain eligibility and stacking, tundra city floor, coast assignment, shields, per-unit movement, directed domestic pressure and population tie-breaking.\n";
 }
 

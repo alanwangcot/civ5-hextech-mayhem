@@ -22,7 +22,6 @@ static void cityAndTradeCases() {
     cap.religion.majority=0;assert(!Eligible(p,Missionary));cap.religion.majority=2;
     cap.data.present.insert(type("TEST_ARTIFACT"));assert(Eligible(p,Museum));
     assert(!Eligible(p,Boats));second.coastal=true;assert(Eligible(p,Boats) && Eligible(p,Merchant));
-    assert(!Eligible(p,Banana));p.banana=true;assert(Eligible(p,Banana));
     assert(!Eligible(p,Oasis));p.oasis=true;assert(Eligible(p,Oasis));
     assert(Eligible(p,Repair));p.policy.policies.insert(type("POLICY_CITIZENSHIP"));assert(!Eligible(p,Repair));p.policy.policies.clear();
     cap.data.present.insert(type("BUILDING_PYRAMID"));assert(!Eligible(p,Repair));

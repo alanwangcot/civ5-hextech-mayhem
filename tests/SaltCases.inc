@@ -14,7 +14,7 @@ static void saltPlacements() {
         pick(p,91,1);reload();OnTurnStart(p);found(p,3,25,false);
         std::set<int> deposits;
         for(int i=0;i<GC.map.numPlots();++i) if(GC.map.plots[i].resource==salt) {assert(GC.map.plots[i].quantity==1);deposits.insert(i);}
-        assert(deposits==std::set<int>({13,15}) && GC.map.plots[6].resource==type("RESOURCE_URANIUM"));
+        assert(deposits==std::set<int>({10,11}) && GC.map.plots[6].resource==type("RESOURCE_URANIUM"));
         if(peer) assert(first==deposits);else first=deposits;
     }
     // More than two legal plots: both peers use the synchronized draw, not map order.
@@ -28,7 +28,7 @@ static void saltPlacements() {
         pick(owner,91,1);
         std::set<int> picked;
         for(int i=0;i<GC.map.numPlots();++i) if(GC.map.plots[i].resource==salt) {
-            assert(i>=6 && i<=15 && i!=9 && i!=12);picked.insert(i);
+            assert(i>=6 && i<=11 && i!=9);picked.insert(i);
         }
         assert(picked.size()==2);
         if(!run) rolled=picked;
@@ -60,8 +60,18 @@ static void saltPlacements() {
     CvCity& acquired=initCity(p,1,10,true,true);
     assert(GC.map.plots[8].resource==NO_RESOURCE);
     transferComplete(p,&acquired);
-    assert(GC.map.plots[8].resource==salt && GC.map.plots[7].resource==NO_RESOURCE && !GC.game.effects.Find(0,91)->aux);
-    GC.map.plots[12].terrain=plains;reload();OnTurnStart(p);
+    assert(GC.map.plots[8].resource==salt && GC.map.plots[7].resource==NO_RESOURCE && GC.game.effects.Find(0,91)->aux==1);
+    // An overlapping city cannot count the first deposit twice. Its third ring opens later.
+    found(p,2,6,false);
+    GC.map.plots[2].terrain=plains;
+    GC.map.plots[4].terrain=plains;GC.map.plots[4].owner=1;
+    reload();++GC.game.turn;OnTurnStart(p);
+    assert(GC.map.plots[2].resource==NO_RESOURCE && GC.map.plots[4].resource==NO_RESOURCE && GC.game.effects.Find(0,91)->aux==1);
+    GC.map.plots[3].terrain=plains;OnCapitalReady(p);
+    assert(GC.map.plots[3].resource==NO_RESOURCE);
+    reload();++GC.game.turn;OnTurnStart(p);
+    assert(GC.map.plots[3].resource==salt && GC.map.plots[3].owner==NO_PLAYER && !GC.game.effects.Find(0,91)->aux);
+    GC.map.plots[12].terrain=plains;reload();++GC.game.turn;OnTurnStart(p);
     assert(GC.map.plots[12].resource==NO_RESOURCE);
 }
 

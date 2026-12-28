@@ -911,16 +911,16 @@
       <Text>Treasure Trove</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_EARLY">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_MID">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_LATE">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_NAME">
       <Text>Glass Cannon</Text>
@@ -2087,13 +2087,13 @@
       <Text>Your cities gain +15% Production toward World Wonders. If another civilization beats you to one, you also gain Culture equal to 50% of the lost Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_EARLY">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_MID">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_LATE">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_EARLY">
       <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
@@ -2503,13 +2503,13 @@
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_EARLY"><Text>30 Science</Text></Row>
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_LATE"><Text>150 Science</Text></Row>
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_MID"><Text>75 Science</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_EARLY"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_LATE"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_MID"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_EARLY"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_LATE"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_MID"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_EARLY"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_LATE"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_MID"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_EARLY"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_LATE"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_MID"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
     <Row Tag="TXT_KEY_CHM_G31_NAME"><Text>Feeling Salty</Text></Row>
   </Language_en_US>
   <Language_DE_DE>
@@ -3423,16 +3423,16 @@
       <Text>Treasure Trove</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_EARLY">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_MID">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_LATE">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_NAME">
       <Text>Glass Cannon</Text>
@@ -4599,13 +4599,13 @@
       <Text>Your cities gain +15% Production toward World Wonders. If another civilization beats you to one, you also gain Culture equal to 50% of the lost Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_EARLY">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_MID">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_LATE">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_EARLY">
       <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
@@ -5015,13 +5015,13 @@
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_EARLY"><Text>30 Science</Text></Row>
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_LATE"><Text>150 Science</Text></Row>
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_MID"><Text>75 Science</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_EARLY"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_LATE"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_MID"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_EARLY"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_LATE"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_MID"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_EARLY"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_LATE"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_MID"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_EARLY"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_LATE"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_MID"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
     <Row Tag="TXT_KEY_CHM_G31_NAME"><Text>Feeling Salty</Text></Row>
   </Language_DE_DE>
   <Language_ES_ES>
@@ -5935,16 +5935,16 @@
       <Text>Treasure Trove</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_EARLY">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_MID">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_LATE">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_NAME">
       <Text>Glass Cannon</Text>
@@ -7111,13 +7111,13 @@
       <Text>Your cities gain +15% Production toward World Wonders. If another civilization beats you to one, you also gain Culture equal to 50% of the lost Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_EARLY">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_MID">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_LATE">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_EARLY">
       <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
@@ -7527,13 +7527,13 @@
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_EARLY"><Text>30 Science</Text></Row>
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_LATE"><Text>150 Science</Text></Row>
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_MID"><Text>75 Science</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_EARLY"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_LATE"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_MID"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_EARLY"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_LATE"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_MID"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_EARLY"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_LATE"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_MID"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_EARLY"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_LATE"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_MID"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
     <Row Tag="TXT_KEY_CHM_G31_NAME"><Text>Feeling Salty</Text></Row>
   </Language_ES_ES>
   <Language_FR_FR>
@@ -8447,16 +8447,16 @@
       <Text>Treasure Trove</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_EARLY">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_MID">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_LATE">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_NAME">
       <Text>Glass Cannon</Text>
@@ -9623,13 +9623,13 @@
       <Text>Your cities gain +15% Production toward World Wonders. If another civilization beats you to one, you also gain Culture equal to 50% of the lost Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_EARLY">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_MID">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_LATE">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_EARLY">
       <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
@@ -10039,13 +10039,13 @@
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_EARLY"><Text>30 Science</Text></Row>
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_LATE"><Text>150 Science</Text></Row>
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_MID"><Text>75 Science</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_EARLY"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_LATE"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_MID"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_EARLY"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_LATE"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_MID"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_EARLY"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_LATE"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_MID"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_EARLY"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_LATE"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_MID"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
     <Row Tag="TXT_KEY_CHM_G31_NAME"><Text>Feeling Salty</Text></Row>
   </Language_FR_FR>
   <Language_IT_IT>
@@ -10959,16 +10959,16 @@
       <Text>Treasure Trove</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_EARLY">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_MID">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_LATE">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_NAME">
       <Text>Glass Cannon</Text>
@@ -12135,13 +12135,13 @@
       <Text>Your cities gain +15% Production toward World Wonders. If another civilization beats you to one, you also gain Culture equal to 50% of the lost Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_EARLY">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_MID">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_LATE">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_EARLY">
       <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
@@ -12551,13 +12551,13 @@
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_EARLY"><Text>30 Science</Text></Row>
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_LATE"><Text>150 Science</Text></Row>
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_MID"><Text>75 Science</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_EARLY"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_LATE"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_MID"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_EARLY"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_LATE"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_MID"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_EARLY"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_LATE"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_MID"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_EARLY"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_LATE"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_MID"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
     <Row Tag="TXT_KEY_CHM_G31_NAME"><Text>Feeling Salty</Text></Row>
   </Language_IT_IT>
   <Language_JA_JP>
@@ -13471,16 +13471,16 @@
       <Text>Treasure Trove</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_EARLY">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_MID">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_LATE">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_NAME">
       <Text>Glass Cannon</Text>
@@ -14647,13 +14647,13 @@
       <Text>Your cities gain +15% Production toward World Wonders. If another civilization beats you to one, you also gain Culture equal to 50% of the lost Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_EARLY">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_MID">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_LATE">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_EARLY">
       <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
@@ -15063,13 +15063,13 @@
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_EARLY"><Text>30 Science</Text></Row>
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_LATE"><Text>150 Science</Text></Row>
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_MID"><Text>75 Science</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_EARLY"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_LATE"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_MID"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_EARLY"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_LATE"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_MID"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_EARLY"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_LATE"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_MID"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_EARLY"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_LATE"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_MID"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
     <Row Tag="TXT_KEY_CHM_G31_NAME"><Text>Feeling Salty</Text></Row>
   </Language_JA_JP>
   <Language_RU_RU>
@@ -15983,16 +15983,16 @@
       <Text>Treasure Trove</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_EARLY">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_MID">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_LATE">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_NAME">
       <Text>Glass Cannon</Text>
@@ -17159,13 +17159,13 @@
       <Text>Your cities gain +15% Production toward World Wonders. If another civilization beats you to one, you also gain Culture equal to 50% of the lost Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_EARLY">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_MID">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_LATE">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_EARLY">
       <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
@@ -17575,13 +17575,13 @@
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_EARLY"><Text>30 Science</Text></Row>
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_LATE"><Text>150 Science</Text></Row>
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_MID"><Text>75 Science</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_EARLY"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_LATE"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_MID"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_EARLY"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_LATE"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_MID"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_EARLY"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_LATE"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_MID"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_EARLY"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_LATE"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_MID"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
     <Row Tag="TXT_KEY_CHM_G31_NAME"><Text>Feeling Salty</Text></Row>
   </Language_RU_RU>
   <Language_PL_PL>
@@ -18495,16 +18495,16 @@
       <Text>Treasure Trove</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_EARLY">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_MID">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_LATE">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_NAME">
       <Text>Glass Cannon</Text>
@@ -19671,13 +19671,13 @@
       <Text>Your cities gain +15% Production toward World Wonders. If another civilization beats you to one, you also gain Culture equal to 50% of the lost Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_EARLY">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_MID">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_LATE">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_EARLY">
       <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
@@ -20087,13 +20087,13 @@
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_EARLY"><Text>30 Science</Text></Row>
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_LATE"><Text>150 Science</Text></Row>
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_MID"><Text>75 Science</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_EARLY"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_LATE"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_MID"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_EARLY"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_LATE"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_MID"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_EARLY"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_LATE"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_MID"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_EARLY"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_LATE"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_MID"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
     <Row Tag="TXT_KEY_CHM_G31_NAME"><Text>Feeling Salty</Text></Row>
   </Language_PL_PL>
   <Language_KO_KR>
@@ -21007,16 +21007,16 @@
       <Text>Treasure Trove</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_EARLY">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_MID">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_LATE">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_NAME">
       <Text>Glass Cannon</Text>
@@ -22183,13 +22183,13 @@
       <Text>Your cities gain +15% Production toward World Wonders. If another civilization beats you to one, you also gain Culture equal to 50% of the lost Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_EARLY">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_MID">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_LATE">
-      <Text>Two different random luxury resources appear on unimproved tiles in your territory. If your territory has no room for one, it appears on an unclaimed tile 4 tiles from one of your cities. If you have no capital yet, they appear when you found it.</Text>
+      <Text>Place 2 different random luxury resources within 3 tiles of your cities, capital first. Your empty tiles take priority over unclaimed ones. The search starts once you have a capital and repeats each turn until both are placed.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_EARLY">
       <Text>The next 3 land ranged, mounted ranged or siege units you train gain Glass Cannon. They gain +100% ranged attack strength and take 50% more damage. Both effects persist through upgrades and gifts.</Text>
@@ -22599,13 +22599,13 @@
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_EARLY"><Text>30 Science</Text></Row>
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_LATE"><Text>150 Science</Text></Row>
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_MID"><Text>75 Science</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_EARLY"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_LATE"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_MID"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_EARLY"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_LATE"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_MID"><Text>Place up to 2 Salt within 3 tiles of your cities, on empty Plains first, then Grassland, Tundra and Desert.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_EARLY"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_LATE"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_MID"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_EARLY"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_LATE"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_MID"><Text>Place 2 Salt deposits within 3 tiles of your cities, capital first. Favor your empty tiles over unclaimed ones. Try Plains, then Grassland, Tundra and Desert. The search repeats each turn until both are placed.</Text></Row>
     <Row Tag="TXT_KEY_CHM_G31_NAME"><Text>Feeling Salty</Text></Row>
   </Language_KO_KR>
   <Language_ZH_HANT_HK>
@@ -23519,16 +23519,16 @@
       <Text>聚寶盆</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP">
-      <Text>在己方領土內未改良的地塊隨機出現 2 種不同的奢侈資源。領土內放不下時，改在距己方城市 4 格的無主地塊出現。尚無首都時，取得首都後出現。</Text>
+      <Text>在己方城市 3 格內的空地隨機放置 2 種不同的奢侈資源。先找首都附近，再找其他城市附近，均優先選己方地塊，其次選無主地塊。取得首都後開始放置，空位不足時每回合嘗試補足。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_EARLY">
-      <Text>在己方領土內未改良的地塊隨機出現 2 種不同的奢侈資源。領土內放不下時，改在距己方城市 4 格的無主地塊出現。尚無首都時，取得首都後出現。</Text>
+      <Text>在己方城市 3 格內的空地隨機放置 2 種不同的奢侈資源。先找首都附近，再找其他城市附近，均優先選己方地塊，其次選無主地塊。取得首都後開始放置，空位不足時每回合嘗試補足。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_MID">
-      <Text>在己方領土內未改良的地塊隨機出現 2 種不同的奢侈資源。領土內放不下時，改在距己方城市 4 格的無主地塊出現。尚無首都時，取得首都後出現。</Text>
+      <Text>在己方城市 3 格內的空地隨機放置 2 種不同的奢侈資源。先找首都附近，再找其他城市附近，均優先選己方地塊，其次選無主地塊。取得首都後開始放置，空位不足時每回合嘗試補足。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_HELP_LATE">
-      <Text>在己方領土內未改良的地塊隨機出現 2 種不同的奢侈資源。領土內放不下時，改在距己方城市 4 格的無主地塊出現。尚無首都時，取得首都後出現。</Text>
+      <Text>在己方城市 3 格內的空地隨機放置 2 種不同的奢侈資源。先找首都附近，再找其他城市附近，均優先選己方地塊，其次選無主地塊。取得首都後開始放置，空位不足時每回合嘗試補足。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_NAME">
       <Text>玻璃大砲</Text>
@@ -24695,13 +24695,13 @@
       <Text>建造世界奇觀時生產力 +15%。若被其他文明搶先完工，除金幣補償外，再獲得相當於損失生產力 50% 的文化值。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_EARLY">
-      <Text>在己方領土內未改良的地塊隨機出現 2 種不同的奢侈資源。領土內放不下時，改在距己方城市 4 格的無主地塊出現。尚無首都時，取得首都後出現。</Text>
+      <Text>在己方城市 3 格內的空地隨機放置 2 種不同的奢侈資源。先找首都附近，再找其他城市附近，均優先選己方地塊，其次選無主地塊。取得首都後開始放置，空位不足時每回合嘗試補足。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_MID">
-      <Text>在己方領土內未改良的地塊隨機出現 2 種不同的奢侈資源。領土內放不下時，改在距己方城市 4 格的無主地塊出現。尚無首都時，取得首都後出現。</Text>
+      <Text>在己方城市 3 格內的空地隨機放置 2 種不同的奢侈資源。先找首都附近，再找其他城市附近，均優先選己方地塊，其次選無主地塊。取得首都後開始放置，空位不足時每回合嘗試補足。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G23_DETAIL_LATE">
-      <Text>在己方領土內未改良的地塊隨機出現 2 種不同的奢侈資源。領土內放不下時，改在距己方城市 4 格的無主地塊出現。尚無首都時，取得首都後出現。</Text>
+      <Text>在己方城市 3 格內的空地隨機放置 2 種不同的奢侈資源。先找首都附近，再找其他城市附近，均優先選己方地塊，其次選無主地塊。取得首都後開始放置，空位不足時每回合嘗試補足。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G24_DETAIL_EARLY">
       <Text>接下來訓練的 3 支陸上遠程、騎射或攻城單位獲得「玻璃大砲」晉升：遠程攻擊戰鬥力 +100%，受到的傷害 +50%。升級或贈送後保留兩項效果。</Text>
@@ -25111,13 +25111,13 @@
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_EARLY"><Text>30 科技值</Text></Row>
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_LATE"><Text>150 科技值</Text></Row>
     <Row Tag="TXT_KEY_CHM_G26_SCIENCE_MID"><Text>75 科技值</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_EARLY"><Text>在城市周圍 3 格內放置最多 2 處鹽，優先選空的平原，其次草原、凍土、沙漠。</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_LATE"><Text>在城市周圍 3 格內放置最多 2 處鹽，優先選空的平原，其次草原、凍土、沙漠。</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_DETAIL_MID"><Text>在城市周圍 3 格內放置最多 2 處鹽，優先選空的平原，其次草原、凍土、沙漠。</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP"><Text>在城市周圍 3 格內放置最多 2 處鹽，優先選空的平原，其次草原、凍土、沙漠。</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_EARLY"><Text>在城市周圍 3 格內放置最多 2 處鹽，優先選空的平原，其次草原、凍土、沙漠。</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_LATE"><Text>在城市周圍 3 格內放置最多 2 處鹽，優先選空的平原，其次草原、凍土、沙漠。</Text></Row>
-    <Row Tag="TXT_KEY_CHM_G31_HELP_MID"><Text>在城市周圍 3 格內放置最多 2 處鹽，優先選空的平原，其次草原、凍土、沙漠。</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_EARLY"><Text>在己方城市 3 格內的空地放置 2 處鹽，優先選首都附近。先選己方地塊，再選無主地塊，地形依序為平原、草原、凍土、沙漠。空位不足時每回合嘗試補足。</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_LATE"><Text>在己方城市 3 格內的空地放置 2 處鹽，優先選首都附近。先選己方地塊，再選無主地塊，地形依序為平原、草原、凍土、沙漠。空位不足時每回合嘗試補足。</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_DETAIL_MID"><Text>在己方城市 3 格內的空地放置 2 處鹽，優先選首都附近。先選己方地塊，再選無主地塊，地形依序為平原、草原、凍土、沙漠。空位不足時每回合嘗試補足。</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP"><Text>在己方城市 3 格內的空地放置 2 處鹽，優先選首都附近。先選己方地塊，再選無主地塊，地形依序為平原、草原、凍土、沙漠。空位不足時每回合嘗試補足。</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_EARLY"><Text>在己方城市 3 格內的空地放置 2 處鹽，優先選首都附近。先選己方地塊，再選無主地塊，地形依序為平原、草原、凍土、沙漠。空位不足時每回合嘗試補足。</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_LATE"><Text>在己方城市 3 格內的空地放置 2 處鹽，優先選首都附近。先選己方地塊，再選無主地塊，地形依序為平原、草原、凍土、沙漠。空位不足時每回合嘗試補足。</Text></Row>
+    <Row Tag="TXT_KEY_CHM_G31_HELP_MID"><Text>在己方城市 3 格內的空地放置 2 處鹽，優先選首都附近。先選己方地塊，再選無主地塊，地形依序為平原、草原、凍土、沙漠。空位不足時每回合嘗試補足。</Text></Row>
     <Row Tag="TXT_KEY_CHM_G31_NAME"><Text>鹹濕之地</Text></Row>
   </Language_ZH_HANT_HK>
 </GameData>
