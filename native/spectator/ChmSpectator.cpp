@@ -7,6 +7,7 @@
 #include "CvCityCitizens.h"
 #include "CvGameCoreUtils.h"
 #include "CvInfos.h"
+#include "CvMinorCivAI.h"
 #include "CvReligionClasses.h"
 #include "CvStringUtils.h"
 #include "CvTechClasses.h"
@@ -42,12 +43,12 @@ namespace {
     struct Totals {
         double military, other, turnMilitary, turnOther;
         int gold, faith, upgrades, upgradeGold;
-        int deficitLost, deficitLosses;
+        int ruins, deficitLost, deficitLosses;
         Hits against[MAX_MAJOR_CIVS];
         std::vector<Expense> purchases;
         Totals() : military(0), other(0), turnMilitary(0), turnOther(0),
                    gold(0), faith(0), upgrades(0), upgradeGold(0),
-                   deficitLost(0), deficitLosses(0) {}
+                   ruins(0), deficitLost(0), deficitLosses(0) {}
     };
     Totals totals[MAX_MAJOR_CIVS];
     int startTurn = -1;
@@ -261,7 +262,10 @@ namespace {
             ? city.getFoodTurnsLeft() : -1);
         out.number("foodStored", city.getFoodTimes100() / 100.0);
         out.number("foodNeeded", city.growthThreshold());
-        out.number("production", city.getCurrentProductionDifferenceTimes100(false, false) / 100.0);
+        int production = city.getCurrentProductionDifferenceTimes100(false, false);
+        out.number("production", production / 100.0);
+        if (item >= 0 && !city.isProductionProcess() && production > 0)
+            out.number("productionTurns", city.getProductionTurnsLeft());
         out.text("kind", kind);
         out.number("item", item);
         out.number("progress", city.getProductionTimes100() / 100.0);
@@ -337,6 +341,21 @@ namespace {
         if (!out.live() && (!nickname || !*nickname)) out.text("nameKey", player.getNameKey());
         out.number("civ", player.getCivilizationType());
         out.flag("alive", player.isAlive());
+        if (!out.live())
+        {
+            out.number("goldenAges", player.GetNumGoldenAges());
+            out.number("goldenTurns", player.getGoldenAgeTurns());
+            out.number("goldenProgress", player.GetGoldenAgeProgressMeter());
+            out.number("goldenThreshold", player.GetGoldenAgeProgressThreshold());
+            out.list("allies");
+            for (int i = MAX_MAJOR_CIVS; i < MAX_CIV_PLAYERS; ++i)
+            {
+                CvPlayer& minor = GET_PLAYER(static_cast<PlayerTypes>(i));
+                if (minor.isAlive() && minor.GetMinorCivAI()->GetAlly() == player.GetID())
+                    out.text(NULL, minor.getCivilizationShortDescription());
+            }
+            out.end();
+        }
         out.list("techs");
         for (int i = 0; i < GC.getNumTechInfos(); ++i)
             if (techs->HasTech(static_cast<TechTypes>(i))) out.number(NULL, i);
@@ -387,6 +406,7 @@ namespace {
         playerDetails(out, player);
 #endif
         const Totals& t = totals[player.GetID()];
+        out.number("ruins", t.ruins);
         out.number("militaryProduction", out.live() ? t.military : t.turnMilitary);
         out.number("otherProduction", out.live() ? t.other : t.turnOther);
         if (out.live())
@@ -525,7 +545,8 @@ int WorldStats(lua_State* L)
     reading = previous;
     lua_pushnumber(L, science / 100.0);
     lua_pushinteger(L, player.GetOriginalCapitalX());
-    return 2;
+    lua_pushinteger(L, totals[id].ruins);
+    return 3;
 }
 #endif
 
@@ -558,6 +579,11 @@ void Production(const CvCity& city, int applied100, int before100)
     const double amount = applied100 / 100.0;
     if (military) { t.turnMilitary += amount; t.military += amount; }
     else { t.turnOther += amount; t.other += amount; }
+}
+
+void Ruin(int owner)
+{
+    if (major(owner) && recording()) ++totals[owner].ruins;
 }
 
 void Spend(int owner, int amount, const char* kind, int item, int city, const char* label, bool faith)

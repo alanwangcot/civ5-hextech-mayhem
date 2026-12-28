@@ -29,9 +29,11 @@
     const feed=replay?.feed||(mode==="server"?data:null);
     const stats=new Map(),production=new Map();
     const events=[];
+    let reportTurn;
     if(feed){
       for(const row of feed.frames){
         if(row.turn>state.turn)break;
+        reportTurn=row.turn;
         for(const p of row.players){
           const spent=production.get(p.id)||{militaryProduction:0,otherProduction:0};
           spent.militaryProduction+=p.militaryProduction||0;
@@ -49,7 +51,34 @@
       const info=stats.get(p.id);
       return {...info,...production.get(p.id),...p,name:info?translate(info,names.leaders):p.name};
     });
-    const cities=state.cities.map(c=>({...c,name:translate(c,names.cities)}));
+    const cities=state.cities.map(c=>{
+      // Earlier map logs may lack growth, production, or both.
+      const report=stats.get(c.owner)?.cities?.find(row=>row.id===c.id);
+      const city={...c,name:translate(c,names.cities)};
+      if(report){
+        if(c.foodNeeded==null){
+          city.foodStored=report.foodStored;
+          city.foodNeeded=report.foodNeeded;
+          city.growthTurns=report.growthTurns;
+        }
+        if(!c.kind){
+          Object.assign(city,{kind:report.kind,item:report.item,cost:report.cost,progress:report.progress,
+                              productionTurns:report.productionTurns,reported:true});
+        }
+        if(city.kind===report.kind&&city.item===report.item)city.production=report.production;
+      }
+      const saved=c.savedProgress;
+      if(!c.kind&&c.turnProduction&&(!report||reportTurn===state.turn-1)){
+        Object.assign(city,{reported:false,estimated:true,productionTurns:null},c.turnProduction);
+      }else if(saved?.foodNeeded){
+        Object.assign(city,saved);
+      }else if(saved&&city.reported&&reportTurn===state.turn-1&&saved.kind===city.kind&&
+               saved.item===city.item&&saved.progress===city.progress){
+        city.productionBonus=saved.productionBonus;
+      }
+      city.productionTurns=productionETA(city);
+      return city;
+    });
     const news=state.news.map(e=>e.city?{...e,city:names.cities[e.city]||e.city}:e);
     return {...state,events,players,cities,units:[...units.values()],news};
   }

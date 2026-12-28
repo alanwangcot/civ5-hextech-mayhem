@@ -24,13 +24,15 @@ local lastAge
 local blocked=false
 Game={
     Rand=function() error("unexpected synchronized RNG") end,
+    GetReligionName=function(id) assert(id==1);return "Moon" end,
+    GetBeliefsInReligion=function(id) assert(id==1);return {7,9} end,
     GetGameTurn=function() return turn end,
     GetElapsedGameTurns=function() return turn end,
     GetActivePlayer=function() return active end,
     IsPaused=function() return false end,
     IsFinalInitialized=function() return running end,
     GetBuildingClassCreatedCount=function() return 0 end,
-    ChmWorldStats=function(id) return 31,id==0 and 0 or 10 end,
+    ChmWorldStats=function(id) return 31,id==0 and 0 or 10,3 end,
     ChmGetHistory=function() return {{player=1,action="deal",card=666},{player=1,action="pick",card=664}} end,
     ChmGetDevGrants=function() return {} end,
     ChmGetRemaining=function() return 0 end,
@@ -47,12 +49,12 @@ Game.ChmWorldFrame=function(raw,initial)
     if log and not blocked then log:write(raw,"\n") end
     return not blocked
 end
-GameDefines={MAX_MAJOR_CIVS=3,MAX_CIV_PLAYERS=4}
+GameDefines={MAX_MAJOR_CIVS=3,MAX_CIV_PLAYERS=4,RELIGION_MISSIONARY_PRESSURE_MULTIPLIER=10}
 Events={SerialEventUnitSetDamage=event(),SerialEventCitySetDamage=event(),SerialEventCityCreated=event(),
     SerialEventCityCaptured=event(),SerialEventCityDestroyed=event(),EndTurnTimerUpdate=event()}
 GameEvents={PlayerDoTurn=event(),CityConstructed=event(),UnitSetXY=event(),UnitPrekill=event(),
     ChmAugmentActivated=event(),DeclareWar=event(),MakePeace=event()}
-GameInfo={BuildingClasses=rows({}),Buildings=rows({}),Features={},
+GameInfo={Religions=rows({{ID=0},{ID=1},{ID=2}}),BuildingClasses=rows({}),Buildings=rows({}),Features={},
     Units={{Class="UNITCLASS_SETTLER",Found=1},{Class="UNITCLASS_WARRIOR",CombatClass="UNITCOMBAT_MELEE"},
         {Class="UNITCLASS_SCIENTIST"}},
     UnitClasses={UNITCLASS_SCIENTIST={ID=9}},
@@ -92,9 +94,12 @@ Map={GetNumPlots=function() return 12 end,GetGridSize=function() return 12,1 end
 Players,Teams={},{}
 for id=0,4 do
     local p={units={},cities={}}
+    function p:IsAllies(major) return major==0 end
+    function p:GetBeliefInPantheon() return 6 end
     function p:GetTeam() return id end
     function p:GetID() return id end
     function p:IsObserver() return id==2 end
+    function p:IsHuman() return id==0 end
     function p:IsEverAlive() return true end
     function p:IsAlive() return id~=2 end
     function p:GetCivilizationType() return id end
@@ -102,6 +107,10 @@ for id=0,4 do
     function p:GetName() return "Player"..id end
     function p:GetCivilizationShortDescription() return "Minor"..id end
     function p:GetPlayerColors() return {x=1,y=0,z=0.5},{x=0,y=0.5,z=1} end
+    p.GetNumGoldenAges=function() return 2 end
+    p.GetGoldenAgeProgressMeter=function() return 45 end
+    p.GetGoldenAgeProgressThreshold=function() return 500 end
+    p.GetGoldenAgeTurns=function() return 4 end
     function p:GetExcessHappiness() return -3 end
     function p:GetJONSCulture() return 2 end
     function p:GetJONSCultureEverGenerated() return 222 end
@@ -148,9 +157,31 @@ local function city(owner,x)
     function c:GetNameKey() return "TXT_KEY_CAPITAL" end
     function c:GetDamage() return self.hurt end
     function c:GetPopulation() return 16 end
+    function c:FoodDifferenceTimes100(bottom) assert(bottom==false);return owner==1 and 0 or 425 end
+    function c:GetFoodTimes100() return 1775+owner*100 end
+    function c:GrowthThreshold() return 40 end
+    function c:IsForcedAvoidGrowth() return self.locked end
+    function c:GetFoodTurnsLeft() assert(owner~=1 and not self.locked);return 6-owner end
     function c:GetMaxHitPoints() return 200 end
     function c:IsCapital() return true end
+    function c:GetReligiousMajority() return owner==0 and 1 or 0 end
+    function c:GetNumFollowers(id) return id==self:GetReligiousMajority() and 10 or id==0 and 3 or 0 end
+    function c:IsHolyCityForReligion(id) return owner==0 and id==1 end
+    function c:GetPressurePerTurn(id) return id==1 and 125 or 0,0 end
+    function c:IsProductionUnit() return not self.process end
+    function c:GetProductionUnit() return 2 end
+    function c:IsProductionBuilding() return false end
     function c:GetProductionBuilding() return -1 end
+    function c:IsProductionProject() return false end
+    function c:IsProductionProcess() return self.process end
+    function c:GetProductionProcess() return 1 end
+    function c:GetCurrentProductionDifferenceTimes100(food,overflow)
+        assert(not self.process and not food)
+        return owner==1 and 0 or (overflow and 935 or 810)
+    end
+    function c:GetProductionTurnsLeft() assert(owner~=1 and not self.process);return 4+owner end
+    function c:GetProductionTimes100() return 2450+owner*100 end
+    function c:GetProductionNeeded() assert(not self.process);return 50 end
     function c:GetStrengthValue() return 1987 end
     Players[owner].cities[1]=c
     return c
@@ -184,6 +215,7 @@ assert(first:find('"barbarian":true') and first:find('"owner":4'))
 assert(first:find('"color":"#ff0080"') and first:find('"currentCulture":2') and first:find('"culture":222'))
 assert(first:find('"augments":%[664%]') and not first:find('666'))
 assert(first:find('"rivers":5') and first:find('"yields":%[2,0,0,0,0,0%]'))
+assert(first:find('"ruins":3') and first:find('"allies":%["Minor3"%]') and first:find('"goldenAges":2'))
 assert(first:find('Kai\\u0022\\u005c名字\\u000a',1,true))
 tick()
 assert(#outputs==1,"don't write an unchanged world")
@@ -196,11 +228,37 @@ local scientist=unit(1,3,6)
 GameEvents.UnitSetXY.fire(1,scientist.id,6,0)
 Players[1].units[2]=nil
 Players[0].units={}
+-- Human, computer and city-state cities all use local city ID 1.
 local west=city(0,0)
+city(1,9)
 city(3,11)
 Events.SerialEventCityCreated.fire()
 local founded=tick()
 assert(founded:find('"unitRemoved"') and founded:find('"cities"') and founded:find('"strength":19'))
+assert(founded:find('"majority":0') and founded:find('"majority":1') and founded:find('"pressure":12'))
+assert(founded:find('"holy":true') and founded:find('"holy":false') and founded:find('"followers":0'))
+assert(founded:find('"beliefs":%[6%]') and founded:find('"beliefs":%[7,9%]') and founded:find('"name":"Moon"'))
+assert(founded:find('"kind":"unit"') and founded:find('"cost":50'))
+local towns=assert(founded:match('"cities":(%b[])'))
+local progress,turns,growth={},{},{}
+for record in towns:gmatch("%b{}") do
+    local owner=tonumber(record:match('"owner":(%d+)'))
+    progress[owner]=tonumber(record:match('"progress":([%d.]+)'))
+    turns[owner]=tonumber(record:match('"productionTurns":(%d+)'))
+    growth[owner]=tonumber(record:match('"growthTurns":(%-?%d+)'))
+    assert(tonumber(record:match('"foodStored":([%d.]+)'))==17.75+owner)
+    assert(record:find('"foodNeeded":40'))
+end
+assert(turns[0]==4 and turns[1]==0 and turns[3]==7)
+assert(select(2,towns:gsub('"productionBonus":1%.25',""))==2)
+assert(progress[0]==24.5 and progress[1]==25.5 and progress[3]==27.5)
+assert(growth[0]==6 and growth[1]==-1 and growth[3]==3)
+west.locked=true
+local locked=assert(tick():match('"cities":(%b[])'))
+assert(select(2,locked:gsub('"growthTurns":%-1',""))==2)
+west.process=true
+local changed=tick()
+assert(changed:find('"kind":"process"') and changed:find('"cost":0'))
 assert(founded:find('"class":9') and founded:find('"total":1') and founded:find('"held":0'))
 war=true
 GameEvents.DeclareWar.fire(1,0)

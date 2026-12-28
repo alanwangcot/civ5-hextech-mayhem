@@ -202,6 +202,8 @@ def exercise(page, folder, args):
 
     # Use a separate temporary log and a server on an OS-selected loopback port.
     log = folder / "CHMSpectator.jsonl"
+    first["players"][0].update(ruins=4, allies=["Geneva"], goldenAges=2,
+                                goldenProgress=45, goldenThreshold=500, goldenTurns=0)
     log.write_bytes(line(first).encode("utf8"))
     command = [sys.executable, "-u", str(TOOLS / "spectator.py"), "--no-browser",
                "--game", str(args.game), "--db", str(args.db), "--cache", str(cache), "--log", str(log)]
@@ -212,6 +214,7 @@ def exercise(page, folder, args):
         page.goto(url)
         wait_for("mode==='server' && here.turn===92")
         assert page.locator("#status").inner_text() == "本地日志"
+        assert "Geneva" in page.locator("table.compact").first.inner_text()
         wait_for("Array.from(document.images).every(i=>i.complete)")
         assert page.evaluate("Array.from(document.images).every(i=>i.naturalWidth>0)")
         with log.open("ab") as f:
@@ -221,6 +224,160 @@ def exercise(page, folder, args):
         assert len(response.json()["frames"]) == 2
         assert page.request.get(url + "feed", headers={"If-None-Match": response.headers["etag"]}).status == 304
         assert page.request.get(url + "feed", headers={"Sec-Fetch-Site": "cross-site"}).status == 403
+
+        # Rome's scout, Gao's granary and Harar's chop in build 50.
+        assert page.evaluate("""[
+          productionETA({cost:16,progress:0,production:12.74,productionBonus:12.74}),
+          productionETA({cost:40,progress:19.1,production:10,productionBonus:5.56}),
+          productionETA({cost:26,progress:12.6,production:3.15,productionBonus:13}),
+          productionETA({cost:40,progress:19.1,production:10,productionBonus:5.56,productionTurns:1})
+        ]""") == [1, 2, 1, 1]
+
+        # Center the city with a natural wonder one hex east.
+        fuji = page.evaluate("Number(Object.keys(maps.types.feature).find(i=>maps.types.feature[i].includes('FUJI')))")
+        assert fuji >= 0
+        plots = [dict(i=i, terrain=0, kind=1, feature=fuji if i==61 else -1, improvement=-1, resource=-1,
+                      route=-1, rivers=0, owner=-1, yields=[3,2,0,0,0,0]) for i in range(121)]
+        players = [dict(id=p["id"], civ=p["civ"], name=p["name"], alive=True, capitalX=i,
+                        ruins=4, allies=["Geneva"], goldenAges=2, goldenTurns=i*5,
+                        goldenProgress=45, goldenThreshold=500) for i,p in enumerate(second["players"])]
+        city = dict(owner=players[0]["id"], id=1, name="Capital", x=5, y=5, hp=200, maxHp=200,
+                    population=8, capital=True, strength=15, kind="unit", item=1, cost=50, progress=25, majority=1,
+                    productionTurns=3, foodStored=20, foodNeeded=40, growthTurns=7,
+                    religions=[dict(id=0, followers=2, pressure=0, beliefs=[1]),
+                               dict(id=1, followers=6, pressure=12, beliefs=[2,3], name="Moon", holy=True)])
+        players[1]["human"] = False
+        players.append(dict(id=22, civ=0, name="Geneva", minor=True, alive=True))
+        # Identical local IDs must retain each owner's own production.
+        ai = dict(city, owner=players[1]["id"], x=2, name="Computer", progress=15, productionTurns=12, foodStored=10, growthTurns=14)
+        minor = dict(city, owner=22, x=8, name="Geneva", progress=45, productionTurns=1, foodStored=30, growthTurns=2)
+        world = dict(initial=True, turn=93, ms=1000, width=11, height=11, plots=plots,
+                     players=players, cities=[city, ai, minor], units=[])
+        path = log.with_name("CHMWorld.jsonl")
+        path.write_bytes(line(world).encode("utf8"))
+        # The canvas must paint the order to the right of the name before hover.
+        page.evaluate("""() => {
+          window.painted = {};
+          window.portraits = new Set();
+          window.icons = new Set();
+          window.symbols = {};
+          window.populations = new Set();
+          window.bars = {};
+          window.foodBars = {};
+          const fill = CanvasRenderingContext2D.prototype.fillRect;
+          CanvasRenderingContext2D.prototype.fillRect = function(x,y,w,h) {
+            if(this.canvas.classList.contains('cx-map') && this.fillStyle==='#ffbe48')
+              bars[x]={x,y,w,h};
+            if(this.canvas.classList.contains('cx-map') && this.fillStyle==='#9ddd43')
+              foodBars[x]={x,y,w,h};
+            return fill.call(this,x,y,w,h);
+          };
+          const drawImage = CanvasRenderingContext2D.prototype.drawImage;
+          CanvasRenderingContext2D.prototype.drawImage = function(img,...args) {
+            if(this.canvas.classList.contains('cx-map') && img.src) {
+              const path = new URL(img.src).pathname;
+              portraits.add(path);
+              if(path==='/art/unit/1') icons.add(args[0]);
+              if(path.startsWith('/art/religion/')) {
+                const [x,y,w,h]=args;
+                symbols[x+w/2]=[x+w/2,y+h/2];
+              }
+            }
+            return drawImage.call(this,img,...args);
+          };
+          const draw = CanvasRenderingContext2D.prototype.fillText;
+          CanvasRenderingContext2D.prototype.fillText = function(label, x, ...args) {
+            if(this.canvas.classList.contains('cx-map')) {
+              painted[label]=x;
+              if(label==='8')populations.add(x);
+            }
+            return draw.call(this,label,x,...args);
+          };
+        }""")
+        page.locator("#openWorld").click()
+        page.locator(".cx-player").first.wait_for()
+        assert "Geneva" in page.locator(".cx-allies").first.inner_text()
+        assert "45/500" in page.locator(".cx-era").first.inner_text()
+        assert "剩 5 回合" in page.locator(".cx-era").nth(1).inner_text()
+        wait_for("portraits.has('/art/religion/1') && icons.size===3")
+        assert page.evaluate("!(names.unit[1] in painted) && !Object.keys(painted).some(s=>s.includes('≈'))")
+        bars = page.evaluate("Object.values(bars).sort((a,b)=>a.x-b.x)")
+        icons = page.evaluate("[...icons].sort((a,b)=>a-b)")
+        titles = page.evaluate("""Object.keys(painted).filter(s=>s.endsWith(' ★'))
+                                  .map(s=>painted[s]).sort((a,b)=>a-b)""")
+        symbols = page.evaluate("Object.values(symbols).sort((a,b)=>a[0]-b[0])")
+        pops = page.evaluate("[...populations].sort((a,b)=>a-b)")
+        assert len(bars) == len(titles) == len(symbols) == len(pops) == 3
+        turns = page.evaluate("[painted['12'], painted['3'], painted['1']]")
+        food = page.evaluate("Object.values(foodBars).sort((a,b)=>a.x-b.x)")
+        growth = page.evaluate("[painted['14'], painted['7'], painted['2']]")
+        assert len(food) == 3
+        assert abs(food[0]["h"]/food[1]["h"] - 0.5) < 0.01
+        assert abs(food[2]["h"]/food[1]["h"] - 1.5) < 0.01
+        for pop, meter, n, symbol, x, eta, bar, icon in zip(pops, food, growth, symbols, titles, turns, bars, icons):
+            assert pop < meter["x"] < n < symbol[0] < x < eta < bar["x"] < icon
+            assert meter["h"] > meter["w"]
+            assert bar["h"] > bar["w"]
+        assert abs(bars[0]["h"]/bars[1]["h"] - 0.6) < 0.01
+        assert abs(bars[2]["h"]/bars[1]["h"] - 1.8) < 0.01
+        assert page.locator('[data-cx="yields"]').get_attribute("aria-pressed") == "true"
+        page.mouse.move(720,450)
+        tip = page.locator(".cx-tooltip")
+        tip.wait_for()
+        assert all(text in tip.inner_text() for text in ("50%", "20/40", "7 回合后增长", "Moon", "6 人", "+12/回合", "信条", "食物 3", "产能 2")), tip.inner_text()
+        page.mouse.move(*symbols[1])
+        assert tip.locator(".cx-holy").inner_text() == "Moon的圣城"
+        rows = tip.locator("div").all_inner_texts()
+        assert rows[1] == "6 追随者（+12 压力）" and rows[-1] == "2 追随者"
+        assert rows[2:-1] == page.evaluate("[maps[language].belief[2],maps[language].belief[3]]")
+        assert "产能" not in tip.inner_text()
+        city.update(progress=40, majority=0, foodStored=32, growthTurns=4)
+        city["religions"] = [dict(id=0, followers=8, pressure=0, beliefs=[1])]
+        with path.open("ab") as f:
+            f.write(line(dict(turn=93, ms=1100, cities=[city, ai, minor])).encode("utf8"))
+        wait_for("document.querySelector('.cx-religion-tip').textContent.includes('万神殿')")
+        assert tip.locator(".cx-holy").count() == 0
+        assert tip.locator(".cx-belief").inner_text() == page.evaluate("maps[language].belief[1]")
+        wait_for("portraits.has('/art/religion/0')")
+        updated = page.evaluate("Object.values(bars).sort((a,b)=>a.x-b.x)[1]")
+        stored = page.evaluate("Object.values(foodBars).sort((a,b)=>a.x-b.x)[1]")
+        assert stored["y"] < food[1]["y"]
+        assert abs(stored["y"]+stored["h"] - food[1]["y"]-food[1]["h"]) < 0.01
+        assert updated["y"] < bars[1]["y"]
+        assert abs(updated["y"]+updated["h"] - bars[1]["y"]-bars[1]["h"]) < 0.01
+        page.mouse.move(titles[1],symbols[1][1])
+        assert "80%" in tip.inner_text() and "万神殿" in tip.inner_text()
+        page.mouse.move(803,458)
+        assert "富士" in tip.inner_text()
+
+        # A build 50 city-state's progress comes from the matching start-of-turn save.
+        legacy = dict(owner=22, id=1, name="LegacyTown", x=5, y=5, population=6, hp=200, maxHp=200,
+                      religionTurn=94, majority=-1, religions=[],
+                      savedProgress=dict(foodStored=20, foodNeeded=34, growthTurns=5, kind="unit",
+                                         item=2, cost=23, progress=8, production=6, productionBonus=3.5))
+        page.evaluate("window.painted={}")
+        with path.open("ab") as f:
+            f.write(line(dict(turn=94, ms=1200, cities=[legacy])).encode("utf8"))
+        wait_for("portraits.has('/art/unit/2')")
+        wait_for("!!painted.LegacyTown")
+        assert page.evaluate("painted['6'] < painted['5'] && painted['5'] < painted.LegacyTown && painted.LegacyTown < painted['2']")
+        page.mouse.move(720,450)
+        assert "按自动存档估算" in tip.inner_text() and "50%" in tip.inner_text()
+
+        # Change the human city's order twice without ever appending a new turn report.
+        player = second["players"][0]
+        town = dict(owner=player["id"], id=player["cities"][0]["id"], name="HumanTown",
+                    x=5, y=5, population=6, hp=200, maxHp=200, religionTurn=94, majority=-1, religions=[])
+        for i, (item, progress, turns) in enumerate(((2, 24, 3), (1, 11, 4))):
+            town["turnProduction"] = dict(kind="unit", item=item, cost=50, progress=progress, production=10)
+            page.evaluate("window.painted={}")
+            with path.open("ab") as f:
+                f.write(line(dict(turn=94, ms=1300+i*100, cities=[town])).encode("utf8"))
+            wait_for(f"painted.HumanTown < painted['{turns}']")
+            assert "按本回合结算" in tip.inner_text() and f"{progress}/50" in tip.inner_text()
+        page.keyboard.press("y")
+        assert page.locator('[data-cx="yields"]').get_attribute("aria-pressed") == "false"
+        page.keyboard.press("Escape")
     finally:
         proc.terminate()
         proc.wait(timeout=10)

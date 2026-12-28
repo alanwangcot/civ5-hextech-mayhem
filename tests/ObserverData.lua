@@ -131,6 +131,7 @@ Players[2].IsAlive=value(false)
 Players[3]={IsEverAlive=value(false),IsAlive=value(false)}
 Players[4]=copy(player)
 Players[4].Cities=list{}
+Players[4].GetCivilizationShortDescription=value("Geneva")
 Players[4].IsAllies=function(_,id) return id==1 end
 Players[4].GetScienceFromCitiesTimes100=value(1000)
 rival.GetGold=value(0)
@@ -239,6 +240,10 @@ for _,pl in ipairs({player,rival}) do
     pl.GetJONSCultureEverGenerated=value(1034)
     pl.GetTotalJONSCulturePerTurn=value(31)
     pl.GetTourism=value(0)
+    pl.GetNumGoldenAges=function() return 2 end
+    pl.GetGoldenAgeProgressMeter=function() return 45 end
+    pl.GetGoldenAgeProgressThreshold=function() return 500 end
+    pl.GetGoldenAgeTurns=function() return 4 end
     pl.GetExcessHappiness=value(8)
     pl.IsPolicyBranchUnlocked=function(self,id) return self==player and owned[id]~=nil end
     pl.GetNumPoliciesInBranch=function(self,id)
@@ -256,6 +261,8 @@ for _,input in ipairs({snapshot,merged}) do
     local one,two=input.players[1],input.players[2]
     assert(one.culture==42 and one.totalCulture==1034 and one.cpt==31)
     assert(one.happiness==8 and two.happiness==-3)
+    assert(#one.allies==0 and two.allies[1]=="Geneva" and one.goldenAges==2)
+    assert(one.goldenTurns==4 and one.goldenProgress==45 and one.goldenThreshold==500)
     assert(table.concat(one.wonders,",")=="4,3,6" and #two.wonders==0)
     assert(one.tourism==0 and two.tourism==143 and #two.branches==0)
     local list=one.branches
@@ -336,6 +343,7 @@ assert(cpt()==0)
 Game.IsOption=value(false)
 player.GetTotalJONSCulturePerTurn=totalCulture
 Game.ChmGetHistory,Game.ChmGetDevGrants=nil,nil
+Players[4].GetCivilizationShortDescription=value("Geneva")
 Players[4].IsAllies=function(_,id) return id==1 end
 
 -- Captures by city-states and hot seat changes must be reflected immediately.

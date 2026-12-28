@@ -99,9 +99,23 @@ Keep EUI in its own folder. Install `HextechMayhem` alongside the observer for C
 
 双击独立观战目录中的 `Observer/Open Broadcast.cmd` 直接进入地图转播，也可以从 `Open Observer.cmd` 打开统计页，在顶部选择 **地图转播**。第一次使用需要本机安装 Python 3.10 或更新版本和 Pillow。用配套的海克斯开发版开局或载入对局。本机参战和观战都可以使用，其他人可用同一玩法版本的普通海克斯。原版 BNW 的独立观战核心不输出网页地图。
 
-网页用本机游戏素材绘制独立的斜俯视地图。拖动平移，滚轮缩放，点击小地图定位。按 A 切换自动导播，按 C 选择城市，空格查看近期前线。Y 切换产出，U 切换资源，退格键清屏，F 全屏，Esc 返回。导播复用游戏内镜头脚本，网页手动换边只影响网页分组。镜头和快捷键不会控制游戏。右上角可回看本次加载以来的回合，按 [ 或 ] 前后切换，点击「回到最新」继续跟随。
+网页用本机游戏素材绘制独立的斜俯视地图。拖动平移，滚轮缩放，点击小地图定位。按 A 切换自动导播，按 C 选择城市，空格查看近期前线。地块产出默认开启，按 Y 切换，U 切换资源，退格键清屏，F 全屏，Esc 返回。导播复用游戏内镜头脚本，网页手动换边只影响网页分组。镜头和快捷键不会控制游戏。右上角可回看本次加载以来的回合，按 [ 或 ] 前后切换，点击「回到最新」继续跟随。
 
-开发版初次写入 `Logs/CHMWorld.jsonl` 时记录整张地图，之后约每 0.25 秒检查单位与镜头变化，地块约 3 秒扫完一遍。经济和生产统计沿用每回合的 `CHMSpectator.jsonl`。每次新开对局或读档都会重建地图记录。网页可以显示其他文明的未探索区域，日志和包含对局的导出文件请留在本机。
+玩家、电脑和城邦的城名横幅左侧，人口旁的绿色竖条从下往上显示存粮进度，小数字是预计增长一人口还需的回合数，最多显示 99。停滞、饥荒或锁定增长时保留进度条，隐藏数字。
+
+横幅右侧显示生产项目图标，旁边的金色竖条从下往上填充。竖条左边的小数字是预计剩余回合数。新版直接读取游戏的预计回合数，溢出和砍树产能只计入第一回合。持续转换产能的项目只显示图标。悬停可查看项目名和具体进度。
+
+人口和城名之间显示多数宗教或万神殿的白色符号。悬停符号可查看圣城信息、多数宗教的信条，以及各宗教的信众人数和每回合压力。没有多数宗教时，悬停城市仍可查看信众分布。悬停地块可查看地块产出和自然奇观名称。
+
+使用 build50 开发版的本机默认日志时，网页会只读匹配同回合的多人自动存档，按城市所属玩家、编号、坐标和名称核对。主要文明的增长取自回合快照。多人自动存档写入时，人类玩家通常还没结算生产。网页核对玩家状态和上一回合的生产项目、进度后，补算这一次结算。已结算的城邦不会重复计算。缺少对应自动存档时，城邦进度留空。
+
+旧版观战地图还会从本机 `Logs/net_message_debug.log` 读取本回合收到的生产指令，按玩家、城市编号和名称更新项目。联机日志没有记录完整的队列位置，追加或重排项目时可能暂时显示错误。未开消息日志时只能根据回合快照和自动存档推算。回合中改分工、特殊加成也可能影响估算。新版直接读取城市的实时生产队列。
+
+宗教提示标注存档回合。如果还保留上一回合的存档，提示会显示两次存档间的压力变化，其中可能包含传教等操作的影响。新版地图直接显示游戏提供的每回合压力。
+
+游戏内和网页玩家卡显示同盟城邦、拾取的遗迹数和开启过的黄金时代次数。黄金时代期间显示剩余回合，平时显示当前进度和所需点数。遗迹从本次开局或读档起累计，仅安装界面时显示为「—」。
+
+开发版初次写入 `Logs/CHMWorld.jsonl` 时记录整张地图，之后约每 0.25 秒检查单位与镜头变化，地块约 3 秒扫完一遍。玩家卡和宗教明细约每 3 秒更新，生产项目跟随城市更新。经济和生产汇总沿用每回合的 `CHMSpectator.jsonl`。每次新开对局或读档都会重建地图记录。网页可以显示其他文明的未探索区域，日志和包含对局的导出文件请留在本机。
 
 外部面板默认使用简体中文。点击右上角的 **English** 或 **简体中文** 即可切换语言，已打开的日志和所选回合会保留。点击 **打开日志**，选择开发版生成的 `CHMSpectator.jsonl`。使用 Chrome 或 Edge 时，看到 **实时跟踪** 即表示会自动更新。游戏内的 **觀戰面板** 只对观战席开放，游戏设为繁体中文时会自动显示繁体中文。
 
@@ -118,6 +132,8 @@ Only the recording machine needs the developer build. Use the same CHM gameplay 
 Open **Broadcast** in the local viewer to watch an independent map drawn from your Civ V installation. The CHM development build writes the complete starting map to CHMWorld.jsonl beside the statistics log, then records changes. The in-game camera and actions are unaffected. Reloading a save starts a fresh map timeline. The director uses the in-game camera rules and the original groups. Moving players between sides affects the browser display only.
 
 Drag to pan, scroll to zoom or click the minimap. A resumes the director. C opens city selection. Y and U toggle yields and resources. F toggles full screen, Backspace hides or restores the overlay and Esc returns to the dashboard. Use [ and ] to step through recorded turns. Choose **Go live** to resume following.
+
+The green bar beside the population shows stored food. The gold bar beside the production icon shows progress on the current order. The small numbers give turns until growth and completion. New logs use the game's own countdowns. On build 50 the local viewer can supplement turn reports from matching multiplayer autosaves, including overflow, chops and city-state orders. For human cities still awaiting production at save time, it estimates one production step and follows received orders from the local `Logs/net_message_debug.log` if available. Queue edits, special modifiers and worker reassignments can affect these estimates.
 
 Start or load a match using the developer build. It writes UTF-8 JSON lines to `Documents\My Games\Sid Meier's Civilization 5\Logs\CHMSpectator.jsonl` without requiring Civ V's optional logging switch.
 

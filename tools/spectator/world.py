@@ -10,6 +10,10 @@ def _key(unit):
 
 
 class WorldFeed(Feed):
+    def __init__(self, path, saved=None):
+        self._saved = saved
+        super().__init__(path)
+
     def _reset(self):
         super()._reset()
         self._current = None
@@ -49,6 +53,12 @@ class WorldFeed(Feed):
             return
         elif row["turn"] != self._current["turn"]:
             self._history[self._current["turn"]] = self._snapshot()
+            # A turn can start without a city delta. Retire the old snapshot
+            # even if the next autosave hasn't been written yet.
+            cities = self._current.get("cities", [])
+            if "cities" not in row and any("religionTurn" in c for c in cities):
+                row["cities"] = [{k: v for k, v in c.items() if k not in ("religionTurn", "majority", "religions", "savedProgress", "turnProduction")}
+                                 for c in cities]
         if "units" in row:
             self._units = {_key(u): u for u in row["units"]}
         for unit in row.get("unitRemoved", ()):
@@ -82,6 +92,10 @@ class WorldFeed(Feed):
                 return {"waiting": True}
             live = turn is None
             head = self._current["turn"]
+            if self._saved:
+                cities = self._saved.supplement(self._session, self._current)
+                if cities:
+                    self._row(dict(turn=head, ms=self._current["ms"], cities=cities))
             result = dict(session=self._session, seq=self._seq, live=live,
                           turns=[*self._history, head])
             if not live:

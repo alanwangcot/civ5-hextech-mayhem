@@ -77,16 +77,22 @@ local function production(city)
     return "idle",-1
 end
 
-local function cityState(c)
+function CHMObserverData.cityProgress(c,row)
+    row.surplus=c:FoodDifferenceTimes100(false)/100
+    row.foodStored=c:GetFoodTimes100()/100
+    row.foodNeeded=c:GrowthThreshold()
+    row.growthTurns=row.surplus>0 and not c:IsForcedAvoidGrowth() and c:GetFoodTurnsLeft() or -1
     local kind,item=production(c)
-    local surplus=c:FoodDifferenceTimes100(false)
-    local growth=surplus>0 and not c:IsForcedAvoidGrowth() and c:GetFoodTurnsLeft() or -1
-    return {id=c:GetID(),name=c:GetName(),capital=c:IsCapital(),population=c:GetPopulation(),
-        food=c:GetYieldRateTimes100(YieldTypes.YIELD_FOOD,false)/100,surplus=surplus/100,
-        growthTurns=growth,foodStored=c:GetFoodTimes100()/100,foodNeeded=c:GrowthThreshold(),
-        production=c:GetCurrentProductionDifferenceTimes100(false,false)/100,
-        kind=kind,item=item,progress=c:GetProductionTimes100()/100,
-        cost=item>=0 and kind~="process" and c:GetProductionNeeded() or 0}
+    row.kind,row.item=kind,item
+    row.progress=c:GetProductionTimes100()/100
+    row.cost=item>=0 and kind~="process" and c:GetProductionNeeded() or 0
+    return row
+end
+
+local function cityState(c)
+    return CHMObserverData.cityProgress(c,{id=c:GetID(),name=c:GetName(),capital=c:IsCapital(),population=c:GetPopulation(),
+        food=c:GetYieldRateTimes100(YieldTypes.YIELD_FOOD,false)/100,
+        production=c:GetCurrentProductionDifferenceTimes100(false,false)/100})
 end
 
 -- Match CvCityCitizens::DoSpecialists. Policy and league modifiers are
@@ -268,6 +274,7 @@ local function stock()
                 local p=playerState(id,player,team,d,capitals,row)
                 if row then
                     for _,key in ipairs(ledgerNumbers) do p[key]=row[key] end
+                    p.ruins=row.ruins
                     p.purchases,p.opponents=row.purchases,row.opponents
                     rows[id]=nil
                 end
@@ -453,6 +460,17 @@ function CHMObserverData.enrichBroadcast(data)
     local cards=cultureCards(data.players)
     for _,p in ipairs(data.players) do
         local player=Players[p.id]
+        p.allies={}
+        for id=GameDefines.MAX_MAJOR_CIVS,GameDefines.MAX_CIV_PLAYERS-1 do
+            local minor=Players[id]
+            if minor and minor:IsAlive() and minor:IsAllies(p.id) then
+                p.allies[#p.allies+1]=minor:GetCivilizationShortDescription()
+            end
+        end
+        p.goldenAges=player:GetNumGoldenAges()
+        p.goldenTurns=player:GetGoldenAgeTurns()
+        p.goldenProgress=player:GetGoldenAgeProgressMeter()
+        p.goldenThreshold=player:GetGoldenAgeProgressThreshold()
         p.happiness=player:GetExcessHappiness()
         p.culture=player:GetJONSCulture()
         p.totalCulture=player:GetJONSCultureEverGenerated()

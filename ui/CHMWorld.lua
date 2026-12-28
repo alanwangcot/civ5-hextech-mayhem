@@ -82,7 +82,7 @@ local function roster(now)
             if not minor then
                 -- The native reader suppresses treasury cache writes when
                 -- calculating the science used by the P65 culture modifier.
-                p.science,p.capitalX=Game.ChmWorldStats(id)
+                p.science,p.capitalX,p.ruins=Game.ChmWorldStats(id)
                 majors[#majors+1]=p
                 p.augments={}
                 owned[id]=p.augments
@@ -153,9 +153,35 @@ local function terrain(delta)
     return changed
 end
 
+-- Pressure scans other cities in the BNW core. Refresh it with the roster,
+-- not on every unit movement. Only founded religions have a belief list.
+local function religions(city,player)
+    local list={}
+    for religion in GameInfo.Religions() do
+        local id=religion.ID
+        local followers=city:GetNumFollowers(id)
+        local pressure=city:GetPressurePerTurn(id)
+        local holy=city:IsHolyCityForReligion(id)
+        if followers>0 or pressure>0 or holy then
+            local faith={id=id,followers=followers,holy=holy,
+                pressure=math.floor(pressure/GameDefines.RELIGION_MISSIONARY_PRESSURE_MULTIPLIER)}
+            if id==0 then
+                local belief=player:GetBeliefInPantheon()
+                faith.beliefs=belief>=0 and {belief} or {}
+            else
+                faith.beliefs=followers>0 and Game.GetBeliefsInReligion(id) or {}
+                local name=Game.GetReligionName(id)
+                if name~=religion.Description then faith.name=name end
+            end
+            list[#list+1]=faith
+        end
+    end
+    return list
+end
+
 -- Units are keyed by owner and the full generation-bearing engine ID.
 -- A change of owner naturally becomes a removal and a new record.
-local function formations()
+local function formations(refresh)
     local nextUnits,nextCities,rows,changes,removed={},{},{},{},{}
     for owner=0,GameDefines.MAX_CIV_PLAYERS do
         local player=Players[owner]
@@ -165,8 +191,22 @@ local function formations()
                 local row={id=id,owner=owner,x=c:GetX(),y=c:GetY(),name=c:GetName(),nameKey=c:GetNameKey(),
                     population=c:GetPopulation(),capital=c:IsCapital(),hp=maxHp-c:GetDamage(),maxHp=maxHp,
                     strength=math.floor(c:GetStrengthValue()/100)}
+                CHMObserverData.cityProgress(c,row)
+                if row.cost>0 then
+                    local rate=c:GetCurrentProductionDifferenceTimes100(false,false)
+                    row.productionTurns=rate>0 and c:GetProductionTurnsLeft() or 0
+                    row.productionBonus=(c:GetCurrentProductionDifferenceTimes100(false,true)-rate)/100
+                end
+                local key=owner.."/"..id
+                local old=cities[key]
+                row.majority=c:GetReligiousMajority()
+                if refresh or not old or row.majority~=old.majority or row.population~=old.population then
+                    row.religions=religions(c,player)
+                else
+                    row.religions=old.religions
+                end
                 rows[#rows+1]=row
-                nextCities[owner.."/"..id]=row
+                nextCities[key]=row
             end
             for u in player:Units() do
                 if not u:IsDelayedDeath() and not u:IsDead() and not u:IsCargo() then
@@ -305,7 +345,8 @@ local function frame(delta)
         nextNews=elapsed+1
     end
     notices()
-    if initial or turn~=lastTurn or elapsed>=nextRoster then
+    local refresh=initial or turn~=lastTurn or elapsed>=nextRoster
+    if refresh then
         local now,since=roster(turn)
         if since and initial then put("peopleStartTurn",since) end
         if now~=cards then put("players",now);cards=now end
@@ -313,7 +354,7 @@ local function frame(delta)
     end
     local plots=terrain(delta)
     if #plots>0 then put("plots",json(plots)) end
-    local towns,changes,removed=formations()
+    local towns,changes,removed=formations(refresh)
     if towns~=cityList then put("cities",towns);cityList=towns end
     if initial then put("units",json(changes))
     elseif #changes>0 then put("unitChanges",json(changes)) end
