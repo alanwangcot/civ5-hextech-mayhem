@@ -1,6 +1,11 @@
 {
   "release": [
     {
+      "id": "0.1.0-alpha73", "version": "Beta 1.0.14", "date": "2026-12-28",
+      "title": ["海克斯平衡、奇觀加速與資源放置", "Augment balance, Wonder production and resource placement"],
+      "sections": ["balance51", "resources51"]
+    },
+    {
       "id": "0.1.0-alpha72", "version": "Beta 1.0.13", "date": "2026-12-27",
       "title": ["陸地行舟、選牌與地塊調整", "Land Ahoy, draft choices and tile yields"],
       "sections": ["landAhoy50", "draft50", "terrain50"]
@@ -77,6 +82,11 @@
     }
   ],
   "dev": [
+    {
+      "id": "0.1.0-build51-dev", "version": "Dev 51", "date": "2026-12-28",
+      "title": ["海克斯平衡、資源放置與觀戰地圖", "Augment balance, resource placement and the observer map"],
+      "sections": ["balance51", "resources51", "observer51"]
+    },
     {
       "id": "0.1.0-build50-dev", "version": "Dev 50", "date": "2026-12-27",
       "title": ["陸地行舟、選牌與地塊調整", "Land Ahoy, draft choices and tile yields"],
@@ -199,6 +209,31 @@
     }
   ],
   "sections": {
+    "balance51": {
+      "heading": ["品級與效果", "Augment tiers and effects"],
+      "items": [
+        ["G27 改為棱彩 P155，P56 也升為棱彩。兩者的出現回合與文明限制維持不變。", "G27 Scopiest Weapons moves to Prismatic as P155. P56 Rain of Bolts also moves to Prismatic. Both keep their draft rounds and civilization restrictions."],
+        ["P11 每個時代可加速一次世界奇觀。每點剩餘生產力花費 3 金幣，立即填滿生產進度。若持續建造且無人搶先完成，奇觀會在下個回合開始時完工。", "P11 Gilded Hammers now costs 3 Gold per remaining Production. Once per era, fill a World Wonder’s production bar. Keep building it to finish at the start of your next turn. A rival can still finish first."],
+        ["P80 完全駐防的陸軍受到遠程或空中攻擊時，減傷從 50% 降至 25%。", "P80 reduces ranged and air damage to fully fortified land units by 25%, down from 50%."],
+        ["G147 採用衣索比亞的能力。與城市數比你多的對手的單位交戰時，戰鬥力 +20%。雙方都計入傀儡城市。此加成不適用於遠程戰鬥力或攻城。衣索比亞不會抽到此牌。", "G147 now follows Ethiopia’s Spirit of Adwa. Gain +20% Combat Strength against units whose owner has more cities than you. Puppets count on both sides. The bonus excludes Ranged Combat Strength and attacks against cities. Ethiopia cannot draft G147."],
+        ["G100 說明更新。只有指派到額外宮殿席位的科學家才各提供 +1 生產力。研究「教育」後開放第二個席位。效果不變。", "G100 now clarifies that only Scientists in the extra Palace slots grant +1 Production each. The second slot opens at Education. The effect is unchanged."]
+      ]
+    },
+    "resources51": {
+      "heading": ["資源放置", "Resource placement"],
+      "items": [
+        ["S34、G23、G31、G35、P35 和 P39 先在首都 3 格內尋找合適地塊，再檢查其他城市。優先使用己方地塊，也可使用無主地塊。魚和珍珠只會出現在沿海城市附近。", "S34, G23, G31, G35, P35 and P39 search within 3 tiles of your capital first, then your other cities. Your tiles take priority over unclaimed tiles. Fish and Pearls require a coastal city."],
+        ["若空間不足，每回合會再嘗試放置尚未獲得的資源，直到全部放完。", "If there is too little room, the game retries the remaining resources each turn until all have been placed."]
+      ]
+    },
+    "observer51": {
+      "heading": ["觀戰與網頁轉播", "Observer and web broadcast"],
+      "items": [
+        ["觀戰介面新增城邦盟友、已探索的遠古遺跡與黃金時代狀態。已有觀戰 DLC 的玩家可在開發版啟動器中選擇「更新觀戰」。", "Observer views now show allied City-States, collected ruins and Golden Age status. If you already have GameObserver, update it separately in the Dev launcher."],
+        ["轉播地圖的城市橫幅顯示生產項目、進度、剩餘回合與人口成長。滑鼠移到宗教圖示上可查看聖城、信徒、宗教壓力與信條。地圖也會顯示地塊產出與奇觀名稱。", "Broadcast city banners show production, turns remaining and growth. Hover over a religion icon to see Holy City status, followers, pressure and beliefs. The map also shows tile yields and Wonder names."],
+        ["改善多人同時載入地圖圖示時的穩定性，並修正讀取 Dev 50 存檔時的城市生產、成長與宗教資訊。", "Map artwork loads more reliably for simultaneous viewers. The map also recovers missing production, growth and religion data from matching Dev 50 saves."]
+      ]
+    },
     "landAhoy50": {
       "heading": ["P154 陸地行舟", "P154 Land Ahoy!"],
       "items": [
