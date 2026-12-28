@@ -31,6 +31,11 @@ def apply(edit):
         ("pAttacker->GetMaxRangedCombatStrength(NULL, /*pCity*/ NULL, true, false", 1),
     ):
         edit("CvCity.cpp", call + ")", call + ", this)", count)
+    # Let BNW apply G147 at the same time and under the same conditions as Spirit of Adwa.
+    trait = "GET_PLAYER(getOwner()).GetPlayerTraits()->GetCombatBonusVsLargerCiv()"
+    edit.within("CvUnit.cpp", "int CvUnit::GetGenericMaxStrengthModifier(",
+                trait + ";", trait + " + ChmRelations::AdwaStrength(getOwner());")
+
     after("CvUnit.cpp", "int CvUnit::GetMaxAttackStrength(",
           "int iModifier = GetGenericMaxStrengthModifier(pDefender, pToPlot, /*bIgnoreFlanking*/ false);",
           "iModifier+=ChmRelations::Combat(*this,pDefender,pToPlot ? pToPlot->getPlotCity() : NULL);")
