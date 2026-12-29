@@ -215,14 +215,12 @@ assert(not find(theirs,extra) and find(theirs,CHMCombatNames[84]):find("+20%",1,
 -- and must not be deducted from the attacking aircraft's health up front.
 ranged=true
 attacker.GetDomainType=function() return DomainTypes.DOMAIN_AIR end
-attacker.GetAirCombatDamage=function(_,unit,cityTarget,random)
-    assert(not random and (unit==defender or cityTarget==city))
-    return 80
-end
+BindAirPreview(attacker,defender,city)
 defender.GetAirStrikeDefenseDamage=function() return 12 end
 rows={{side=1,card=519,kind="intercept",value=20}}
 UpdateCombatOddsUnitVsUnit(attacker,defender)
 assert(outgoing==60 and incoming==9 and find(theirs,CHMCombatNames[519]):find("+20[ENDCOLOR]",1,true))
 UpdateCombatOddsUnitVsCity(attacker,city)
-assert(outgoing==60 and incoming==0)
+assert(outgoing==48 and incoming==0)
+assert(not pcall(attacker.GetAirCombatDamage,attacker,nil,nil,false))
 print("BNW combat modifiers and damage previews passed (" .. manager .. ", " .. lang .. ")")

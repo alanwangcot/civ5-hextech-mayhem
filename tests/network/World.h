@@ -133,6 +133,10 @@ public:
     bool IsCombatUnit() const {return combat;}
     bool isDelayedDeath() const {return dying;}
     int getDamage() const {return damage;}
+    int GetAirCombatDamage(const CvUnit* unit,CvCity* city,bool random) const {
+        if(random || unit==this || (unit==NULL)==(city==NULL)) return 0;
+        return city ? 64 : 80;
+    }
     int setDamage(int value,int source=NO_PLAYER,float delay=0,const char* message=NULL,bool restore=false);
     void convertWounds(CvUnit* from,bool upgrade);
 };

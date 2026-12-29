@@ -46,6 +46,15 @@ def run(args, temp):
     proj = build["PROJECT_FILE"]
     shutil.copyfile(sdk / project / proj, staged / proj)
     runpy.run_path(str(ROOT / "native/integration/apply_sdk.py"))["apply"](sdk, staged.parent)
+    # Exercise the panel's unit-or-city arguments through the staged Lua binding.
+    air = []
+    for name, signature in (("CvLuaUnit", "int CvLuaUnit::lGetAirCombatDamage("),
+                            ("CvLuaUnit", "void CvLuaUnit::HandleMissingInstance("),
+                            ("CvLuaCity", "void CvLuaCity::HandleMissingInstance(")):
+        source = (staged / "Lua" / (name + ".cpp")).read_text(encoding="latin-1")
+        start = source.index(signature)
+        air.append(source[start:source.index("\n}", start) + 2])
+    (temp / "AirPreview.inc").write_text("\n".join(air), encoding="ascii")
     text = (staged / "CvDllNetMessageHandler.cpp").read_text(encoding="latin-1")
     start = text.index("void CvDllNetMessageHandler::ResponseMoveGreatWorks(")
     (temp / "ResponseMoveGreatWorks.inc").write_text(text[start:text.index("\n}", start)+2], encoding="ascii")
@@ -131,7 +140,8 @@ def run(args, temp):
     sources = [ROOT / "native" / name for name in ("ChmEngine.cpp", "ChmDraft.cpp", "ai/ChmDraftAI.cpp", "effects/CHMState.cpp",
                                                     "units/CHMUnitState.cpp")] + [temp / "CvRandom.cpp", HERE / "Integration.cpp"]
     command = [compiler, "/nologo", "/MT", "/EHsc", "/W3", "/DFINAL_RELEASE", "/I"+str(HERE), "/I"+str(temp),
-               "/I"+str(ROOT/"native"), "/I"+str(lua/"include"), *sources,
+               "/I"+str(ROOT/"native"), "/I"+str(lua/"include"),
+               "/I"+str(sdk/project/"Lua"), "/I"+str(sdk/"CvGameCoreDLLUtil/include"), *sources,
                "/Fe"+str(exe), "/link", lua/"lib/lua51_Win32.lib"]
     subprocess.run(list(map(str, command)), cwd=temp, env=env, check=True)
     subprocess.run([str(exe)], cwd=temp, env=env, check=True)

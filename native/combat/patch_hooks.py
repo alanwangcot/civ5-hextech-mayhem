@@ -10,6 +10,13 @@ def apply(edit):
     edit.within("Lua/CvLuaCity.cpp", "int CvLuaCity::lGetStrengthValue(",
                 "pkCity->getStrengthValue();", "pkCity->getStrengthValue(lua_toboolean(L, 2) != 0);")
 
+    # Air strikes target a unit or a city. BNW's Lua binding requires both
+    # by default, so the unused nil argument aborts the panel update.
+    air = "int CvLuaUnit::lGetAirCombatDamage("
+    edit.within("Lua/CvLuaUnit.cpp", air, "GetInstance(L, 2);", "GetInstance(L, 2, false);")
+    edit.within("Lua/CvLuaUnit.cpp", air, "CvLuaCity::GetInstance(L, 3);",
+                "CvLuaCity::GetInstance(L, 3, pkDefender == NULL);")
+
     edit("CvGame.cpp", pch, pch + '''
 #include "combat/CombatPreview.h"
 #include "poolsg/ChmPoolSG.h"

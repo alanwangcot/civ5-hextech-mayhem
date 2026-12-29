@@ -16,6 +16,26 @@
 #include "ResponseMoveGreatWorks.inc"
 #include "TurnControl.inc"
 
+// Give the panel's Lua tables real SDK instance lookups. Only the damage roll is fixed.
+template<class T> class FObjectHandle;
+#include "CvLuaUnit.h"
+#include "CvLuaCity.h"
+#include "AirPreview.inc"
+
+void CvLuaUnit::PushMethods(lua_State* L, int t) {
+    lua_pushcfunction(L,lGetAirCombatDamage);
+    lua_setfield(L,t,"GetAirCombatDamage");
+}
+static int bindAirPreview(lua_State* L) {
+    static CvUnit aircraft, defender;
+    static CvCity city;
+    lua_pushlightuserdata(L,&aircraft); lua_setfield(L,1,"__instance");
+    lua_pushlightuserdata(L,&defender); lua_setfield(L,2,"__instance");
+    lua_pushlightuserdata(L,&city); lua_setfield(L,3,"__instance");
+    CvLuaUnit::PushMethods(L,1);
+    return 0;
+}
+
 Globals GC;
 LogManager LOGFILEMGR;
 EngineDLL transport;
@@ -1709,6 +1729,7 @@ int main(int argc,char** argv) {
     if (argc==2) {
         lua_State* panel=luaL_newstate();
         luaL_openlibs(panel);
+        lua_register(panel,"BindAirPreview",bindAirPreview);
         const int status=luaL_dofile(panel,argv[1]);
         if (status) std::fprintf(stderr,"%s\n",lua_tostring(panel,-1));
         lua_close(panel);
