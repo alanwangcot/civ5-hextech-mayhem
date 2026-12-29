@@ -25,11 +25,12 @@ namespace ChmLauncher
         public const string Route = "/chm";
 #endif
         public const string Name = "文明海斗启动器" + Edition;
-        public const string Version = "0.4.27";
+        public const string Version = "0.4.28";
 
         // Keep the signed build ID for downloads, multiplayer checks and rollback.
         public static string DisplayBuild(string build)
         {
+            if (build == "0.1.0-alpha74") return "Beta 1.0.15";
             if (build == "0.1.0-alpha73") return "Beta 1.0.14";
             if (build == "0.1.0-alpha72") return "Beta 1.0.13";
             if (build == "0.1.0-alpha71") return "Beta 1.0.12";

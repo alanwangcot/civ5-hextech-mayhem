@@ -1,6 +1,11 @@
 {
   "release": [
     {
+      "id": "0.1.0-alpha74", "version": "Beta 1.0.15", "date": "2026-12-29",
+      "title": ["修復空襲傷害預測", "Aircraft damage preview restored"],
+      "sections": ["airPreview52"]
+    },
+    {
       "id": "0.1.0-alpha73", "version": "Beta 1.0.14", "date": "2026-12-28",
       "title": ["海克斯平衡、奇觀加速與資源放置", "Augment balance, Wonder production and resource placement"],
       "sections": ["balance51", "resources51"]
@@ -82,6 +87,11 @@
     }
   ],
   "dev": [
+    {
+      "id": "0.1.0-build52-dev", "version": "Dev 52", "date": "2026-12-29",
+      "title": ["修復空襲傷害預測", "Aircraft damage preview restored"],
+      "sections": ["airPreview52"]
+    },
     {
       "id": "0.1.0-build51-dev", "version": "Dev 51", "date": "2026-12-28",
       "title": ["海克斯平衡、資源放置與觀戰地圖", "Augment balance, resource placement and the observer map"],
@@ -209,6 +219,12 @@
     }
   ],
   "sections": {
+    "airPreview52": {
+      "heading": ["戰鬥介面", "Combat panel"],
+      "items": [
+        ["選取飛機後，將滑鼠移到可攻擊的敵軍單位或城市上，即可再次查看預計造成與受到的傷害。實際傷害計算方式不變。", "With an aircraft selected, hover over an enemy unit or city in range to see the damage you can expect to deal and take. Combat damage calculations are unchanged."]
+      ]
+    },
     "balance51": {
       "heading": ["品級與效果", "Augment tiers and effects"],
       "items": [

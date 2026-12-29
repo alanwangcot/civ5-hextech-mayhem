@@ -1192,6 +1192,7 @@ do
         ["0.1.0-alpha71"]="Beta 1.0.12 (0.1.0-alpha71)",
         ["0.1.0-alpha72"]="Beta 1.0.13 (0.1.0-alpha72)",
         ["0.1.0-alpha73"]="Beta 1.0.14 (0.1.0-alpha73)",
+        ["0.1.0-alpha74"]="Beta 1.0.15 (0.1.0-alpha74)",
         ["0.1.0-build43-dev"]="0.1.0-build43-dev",
         ["0.1.0-build44-dev"]="0.1.0-build44-dev",
         ["0.1.0-build45-dev"]="0.1.0-build45-dev",
@@ -1200,7 +1201,8 @@ do
         ["0.1.0-build48-dev"]="0.1.0-build48-dev",
         ["0.1.0-build49-dev"]="0.1.0-build49-dev",
         ["0.1.0-build50-dev"]="0.1.0-build50-dev",
-        ["0.1.0-build51-dev"]="0.1.0-build51-dev"
+        ["0.1.0-build51-dev"]="0.1.0-build51-dev",
+        ["0.1.0-build52-dev"]="0.1.0-build52-dev"
     }) do
         Game.ChmGetBuildID=function() return build end
         Controls.OwnedTab.click()
