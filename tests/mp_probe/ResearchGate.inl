@@ -65,6 +65,27 @@
         }
     }
 
+    static void clickResearch(int tech, int discover, int target, bool append)
+    {
+        const Order asked = {RESEARCH, turn, liveSeat, tech, discover, target, append ? 1 : 0, 0, 0};
+        if (takeInput(asked) != SEND) return;
+        const Taken mark;
+        if (target == NO_PLAYER && canChooseResearch(liveSeat, tech, discover, append))
+            submitChoice(liveSeat, -4, tech, discover, append ? 1 : 0, 0);
+        else if (!discover && target != liveSeat && BoundSeat::isSeat(target)) {
+            const int count = GET_PLAYER((PlayerTypes)liveSeat).GetEspionage()->GetNumTechsToSteal((PlayerTypes)target);
+            if (espionageAction(liveSeat, -57, tech, target, count, 0, false))
+                submitChoice(liveSeat, -57, tech, target, count, 0);
+            else orderNotice(liveSeat, "unavailable");
+        } else {
+            // Clicking a topic already under way changes nothing.
+            if (!discover && tech >= 0 && tech < GC.getNumTechInfos() &&
+                GET_PLAYER((PlayerTypes)liveSeat).GetPlayerTechs()->IsResearchingTech((TechTypes)tech))
+                inputClosed(liveSeat);
+            else orderNotice(liveSeat, "unavailable");
+        }
+    }
+
     int submitResearch(lua_State* L)
     {
         const int tech = luaL_checkint(L, 1), discover = luaL_checkint(L, 2);
@@ -72,20 +93,7 @@
         // A free technology is taken at once. Shift means nothing there.
         const bool append = !discover && lua_toboolean(L, 4) != 0;
         const int target = luaL_checkint(L, 3);
-        if (live && target == NO_PLAYER && canChooseResearch(liveSeat, tech, discover, append))
-            submitChoice(liveSeat, -4, tech, discover, append ? 1 : 0, 0);
-        else if (live && !discover && target != liveSeat && BoundSeat::isSeat(target)) {
-            const int count = GET_PLAYER((PlayerTypes)liveSeat).GetEspionage()->GetNumTechsToSteal((PlayerTypes)target);
-            if (espionageAction(liveSeat, -57, tech, target, count, 0, false))
-                submitChoice(liveSeat, -57, tech, target, count, 0);
-            else orderNotice(liveSeat, "unavailable");
-        } else if (live) {
-            // Clicking a topic already under way changes nothing.
-            if (!discover && tech >= 0 && tech < GC.getNumTechInfos() &&
-                GET_PLAYER((PlayerTypes)liveSeat).GetPlayerTechs()->IsResearchingTech((TechTypes)tech))
-                inputClosed(liveSeat);
-            else orderNotice(liveSeat, "unavailable");
-        }
+        if (live) clickResearch(tech, discover, target, append);
         lua_pushboolean(L, live);
         return 1;
     }

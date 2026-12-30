@@ -126,6 +126,7 @@ local function repairMoves(turn, owner, id, x, y, observed, expected)
     if not player:IsTurnActive() or not unit or unit:GetOwner() ~= owner or unit:GetID() ~= id
         or unit:GetX() ~= x or unit:GetY() ~= y or unit:GetMoves() ~= observed
         or unit:IsDead() or unit:IsDelayedDeath() or unit:IsInCombat() or observed == expected
+        -- A unit can have more than its maximum left, as when a golden age has just ended.
         or observed > math.max(unit:MaxMoves(), expected) then return false end
     -- A terrain charge can leave negative moves. Both values must still be exhausted.
     if math.min(observed, expected) < 0 and math.max(observed, expected) > 0 then return false end
@@ -149,7 +150,7 @@ local function unitRequest(text)
         local before = unit:GetMoves()
         local after = before + tonumber(offset)
         assert(unit:GetOwner() == tonumber(actor) and unit:GetID() == tonumber(number))
-        assert((before > 0 and after > 0 and after <= unit:MaxMoves()) or (before == 0 and after == -1))
+        assert((before > 0 and after > 0 and after <= math.max(unit:MaxMoves(), before)) or (before == 0 and after == -1))
         unit:SetMoves(after)
         return string.format("[%d,%d]", before, unit:GetMoves())
     end

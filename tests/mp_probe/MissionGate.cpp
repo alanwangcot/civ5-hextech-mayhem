@@ -61,7 +61,7 @@ namespace MissionGate
         // zero, terms]. The order's flags count the integers in the terms.
         const int DEAL = -110, MAX_DEAL_INTS = 4 * 48;
         const int REOPEN = -114;  // The owner's End Turn is taken back
-        const int COUP = -84;
+        const int COUP = -84, FOUND_RELIGION = -38, RENAME = -95;
         struct DealReceipt { Order order; int next, terms[MAX_DEAL_INTS]; };
         int dealInts[MAX_DEAL_INTS] = {}; // of the held selection
         // A queued MOVE_TO can end this turn short of the clicked destination.
@@ -101,7 +101,23 @@ namespace MissionGate
             ~Preview() { preview = previous; }
         };
         Order orders[BoundSeat::MAX_SEATS + 1] = {}, pendingDisband = {}; // the last one stays empty for a watching copy
-        Order warClick = {}; // the move or shot that asked for war, with the rival in flags
+        // Clicks made while an order is still unanswered. Their sequence says what
+        // was clicked. All but CHOICE are kept as clicked, because the order before
+        // them can move the unit, fill the queue or change what is new. WAR_MISSION
+        // is the move or shot that asked for war, with the rival in flags.
+        enum { CHOICE, UNIT_MISSION, UNIT_COMMAND, CITY_PRODUCTION, CITY_CITIZENS, RESEARCH, WAR_MISSION };
+        const int KEPT_CLICKS = 8;
+        Order kept[KEPT_CLICKS] = {}, newest = {};
+        int keptCount = 0;
+        enum Input { SEND, KEPT, DROPPED };
+        // Set while a click is turned into its order, so that it is not taken twice.
+        bool taken = false, sendingKept = false;
+        struct Taken
+        {
+            const bool before;
+            Taken() : before(taken) { taken = true; }
+            ~Taken() { taken = before; }
+        };
         Position priorOrigin; // used only when the referee already accepted another seat this window
         // While replaying each earlier opponent step, only its synchronous
         // ResponsePushMission may pass the local hold.
@@ -1061,7 +1077,7 @@ namespace MissionGate
         phase = "idle";
 #endif
         memset(&roster, 0, sizeof(roster));
-        sequence = completed = 0;
+        sequence = completed = keptCount = 0;
         pendingDisband.unit = 0;
         liveSeat = drawTurn = -1;
         replaying = NULL;
@@ -1075,12 +1091,14 @@ namespace MissionGate
         selected.tick.QuadPart = 0;
         memset(dispatched, 0, sizeof(dispatched));
         joining = false;
-        pendingSelection.order.sequence = warClick.sequence = 0;
+        pendingSelection.order.sequence = 0;
     }
 
 
     static void sendSelection(const Order& order)
     {
+        // As any order does, this one takes back an End Turn pressed before it.
+        if (!sendingKept && order.unit != -16) TurnGate::forget();
         if (order.unit != DEAL && (!roster.notice || !BoundSeat::active())) {
             transmit(order);
             return;
@@ -1098,7 +1116,12 @@ namespace MissionGate
 
     bool choicePending()
     {
-        return liveSeat >= 0 && (warClick.sequence || (active() && orders[liveSeat].sequence));
+        return liveSeat >= 0 && active() && (orders[liveSeat].sequence || keptCount);
+    }
+
+    bool clicksFull()
+    {
+        return choicePending() && keptCount == KEPT_CLICKS;
     }
 
     // Every local order passes here before it can be held. Say why a click
@@ -1114,22 +1137,52 @@ namespace MissionGate
         return true;
     }
 
-    static bool pendingInput(const Order& request)
+    // A unit takes most orders only when it stands still on this screen. The
+    // server is ahead of that. A move with movement left can go to it at once.
+    static bool walking(const Order& click)
     {
-        const Order& held = orders[request.owner];
-        if (!held.sequence && !warClick.sequence) return false;
-        // A repeat of the same click still has a result on its way. Ignore
-        // automatic route resumption. The CHM popup blocks its own repeats,
-        // so a card click here is waiting on some other order.
-        if (request.unit != -16 && memcmp(&held, &request, sizeof(Order))) orderNotice(request.owner, "pending");
-        return true;
+        const bool order = click.sequence == UNIT_MISSION || click.sequence == WAR_MISSION;
+        if (!order && click.sequence != UNIT_COMMAND) return false;
+        const CvUnit* unit = GET_PLAYER((PlayerTypes)click.owner).getUnit(click.unit);
+        return unit && unit->IsBusy() &&
+            !(order && eligible(click.owner, click.mission) && unit->canMove());
+    }
+
+    // Civ V sends every click at once. Here the server settles one order of a
+    // player at a time. Clicks made meanwhile wait in this game and follow.
+    static Input takeInput(const Order& click)
+    {
+        if (taken) return SEND;
+        const bool busy = choicePending() || walking(click);
+        if (busy) {
+            // A repeat of the same click still has a result on its way.
+            if ((choicePending() && !memcmp(&newest, &click, sizeof(Order))) || inputClosed(click.owner, true)) return DROPPED;
+            // Deals and names have more to them than one order can hold.
+            const int tag = click.sequence == CHOICE ? click.unit : 0;
+            const bool named = tag == RENAME || (tag == FOUND_RELIGION && click.mission > 0);
+            if (tag == DEAL || named || tag == REOPEN || clicksFull()) {
+                orderNotice(click.owner, "pending");
+                return DROPPED;
+            }
+            kept[keptCount++] = click;
+            TurnGate::forget();
+        }
+        newest = click;
+        return busy ? KEPT : SEND;
     }
 
     static bool submitChoice(int owner, int marker, int command, int a, int b, int c)
     {
         if (inputClosed(owner, marker != -16)) return false;
-        Order order = {sequence, turn, owner, marker, command, a, b, c, 0};
-        if (pendingInput(order)) return false;
+        if (marker == -16) {
+            if (choicePending()) return false;
+            newest.owner = -1;
+        } else {
+            const Order click = {CHOICE, turn, owner, marker, command, a, b, c, 0};
+            const Input input = takeInput(click);
+            if (input != SEND) return input == KEPT;
+        }
+        const Order order = {sequence, turn, owner, marker, command, a, b, c, 0};
         watching = false;
         orders[owner] = order;
         QueryPerformanceCounter(&selected.tick);
@@ -1248,6 +1301,14 @@ namespace MissionGate
         return 1;
     }
 
+    // The turn ended before the server saw this click, so nothing will answer it.
+    static void dropLate(const Order& local)
+    {
+        if (local.unit == -2 || local.unit == -13) declineDraft(local);
+        else if (local.unit == -27 && !local.x) declinePantheon(local.mission);
+        else if (local.unit != -16) orderNotice(liveSeat, "closed");
+    }
+
     static bool applyChoice(const Order& order, bool prior, const unsigned long* seed)
     {
         // A pillage, a liberated city and a ruin roll dice inside their own handlers.
@@ -1267,8 +1328,9 @@ namespace MissionGate
         if (order.unit == -5) {
             // The command journal orders a completion beside moves. The turn
             // socket independently confirms the local click and grants the pair.
-            if (order.x || order.y || order.flags || (local.sequence && !prior) ||
+            if (order.x || order.y || order.flags ||
                 !TurnGate::record(order.turn, order.owner, order.mission)) return false;
+            if (local.sequence && !prior) dropLate(local);
             resolved = true;
             resultCount = 0;
             return true;
@@ -1345,6 +1407,15 @@ namespace MissionGate
 #ifdef CHM_SP_SMOKE
         if (localPending() && !selection) return false;
 #endif
+        if (selection && liveInput() && owner == liveSeat && approvedOwner != owner &&
+            (BoundSeat::active() || eligible(owner, mission))) {
+            // The question about war belongs to the click, also when that has to wait.
+            if (!taken && !shift && mission == CvTypes::getMISSION_MOVE_TO() && eligible(owner, mission) &&
+                (inputClosed(owner) || askWar(owner, unit, x, y))) return true;
+            const Order click = {UNIT_MISSION, turn, owner, unit, mission, x, y, flags, shift ? 1 : 0};
+            if (takeInput(click) != SEND) return true;
+        }
+        const Taken mark;
         const bool removeHeresy = mission == CvTypes::getMISSION_REMOVE_HERESY();
         if ((removeHeresy || mission == CvTypes::getMISSION_SPREAD_RELIGION()) && liveInput()) {
             if (selection && owner == liveSeat && !flags && !shift) {
@@ -1534,7 +1605,7 @@ namespace MissionGate
                 return true;
             }
         }
-        if (!pendingInput(order)) {
+        if (!orders[owner].sequence) {
             orders[owner] = order;
             if (selection) {
                 QueryPerformanceCounter(&selected.tick);
@@ -1550,6 +1621,50 @@ namespace MissionGate
 #endif
         }
         return true;
+    }
+
+    // Send the next kept click once the order before it is settled. It passes
+    // the same checks as a click made now.
+    void sendKept()
+    {
+        if (!keptCount) return;
+        const bool late = finished() || BoundSeat::expired() || kept[0].turn != GC.getGame().getGameTurn();
+        if (!late && (orders[liveSeat].sequence || BoundSeat::waiting() || !liveReady() || walking(kept[0]))) return;
+        const Order next = kept[0];
+        memmove(kept, kept + 1, --keptCount * sizeof(Order));
+        const Taken mark;
+        sendingKept = true;
+        CvCity* city;
+        if (late) dropLate(next);
+        else switch (next.sequence) {
+        case UNIT_MISSION:
+            hold(next.owner, next.unit, next.mission, next.x, next.y, next.flags, next.shift != 0, true);
+            break;
+        case WAR_MISSION:
+            followWar(next);
+            break;
+        case UNIT_COMMAND:
+            holdCommand(next.owner, next.unit, next.mission, next.x, next.y, next.flags != 0);
+            break;
+        case CITY_PRODUCTION:
+            city = GET_PLAYER((PlayerTypes)next.owner).getCity(next.unit);
+            if (city) holdProduction(city, next.mission, next.x, (next.y & 1) != 0, (next.y & 2) != 0, (next.y & 4) != 0);
+            else orderNotice(next.owner, "unavailable");
+            break;
+        case CITY_CITIZENS:
+            city = GET_PLAYER((PlayerTypes)next.owner).getCity(next.unit);
+            if (city) sendCitizens(*city, next.mission, next.x, next.y != 0);
+            else orderNotice(next.owner, "unavailable");
+            break;
+        case RESEARCH:
+            clickResearch(next.unit, next.mission, next.x, next.y != 0);
+            break;
+        default:
+            // A popup which waits for its answer has to open again.
+            if (!submitChoice(next.owner, next.unit, next.mission, next.x, next.y, next.flags) &&
+                (next.unit == -2 || next.unit == -13 || next.unit == -27)) dropLate(next);
+        }
+        sendingKept = false;
     }
 
     // Both the launcher gate and the passive client's replay reach the
@@ -1612,7 +1727,6 @@ namespace MissionGate
             if (!liveReady()) return;
             if (turn != GC.getGame().getGameTurn() && watching) registerLive(sequence);
             BoundSeat::update();
-            followWar();
             const DWORD elapsed = GetTickCount() - lastContact;
             if (joining && elapsed >= 500u) {
                 Order registration = {sequence, turn, liveSeat, -1, -1, 0, 0, 0, 0};

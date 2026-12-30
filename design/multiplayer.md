@@ -1041,9 +1041,15 @@ A line goes to everyone, to the sender's own side or to one player, chosen from 
 
 ### Feedback on refused clicks
 
-The DLL shows a local notice in English or Traditional Chinese when it drops a player's click. One shared check covers clicks before the turn opens, once the turn is closing and while a failed receipt blocks input. Another notice covers a different order still waiting for its result, including a CHM card click. City, unit, research, policy and war controls now report a failed local check too. The same notice appears at most once every two seconds.
+The DLL shows a local notice in English or Traditional Chinese when it drops a player's click. One shared check covers clicks before the turn opens, once the turn is closing and while a failed receipt blocks input. City, unit, research, policy and war controls now report a failed local check too. The same notice appears at most once every two seconds.
 
-Automatic route resumption, server corrections and repeated clicks on the same pending order stay quiet. So do clicks that change nothing, such as the current city focus. The Windows run confirmed the production notice while another order was pending. It did not exercise every control listed here.
+Automatic route resumption, server corrections and repeated clicks on the same pending order stay quiet. So do clicks that change nothing, such as the current city focus.
+
+### Clicks in quick succession
+
+Civ V sends every click at once. Here the server settles one order of a player at a time. Clicks made before the answer has come, or while the unit still walks on screen, wait in the player's game and follow in their order. Clicks on units, production, staffing and research are worked out only when they are sent, because the order before them can move the unit or fill the queue. Every other click is sent as it was made. The same checks run again in the game and on the server. An End Turn pressed after them follows them all, and an order clicked after it takes it back. The game drops what still waits when the turn closes, with a notice.
+
+Up to eight clicks wait. A ninth, a deal or a name is dropped with a notice. The same click repeated before its answer counts once, so two quick clicks on the same specialist button move one citizen, not two.
 
 ### Going on after End Turn
 

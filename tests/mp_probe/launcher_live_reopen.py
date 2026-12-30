@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Go on after End Turn in two running games: every kind of click, races, lost connections and new copies.
 
-CHM_TEST_REOPEN selects orders, race or lost. With CHM_TEST_OUTAGE=reopen the server restarts
-just after the first turn was given back.
+CHM_TEST_REOPEN selects orders, race, slow, crossing or lost. With CHM_TEST_OUTAGE=reopen the server
+restarts just after the first turn was given back.
 """
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
@@ -40,6 +40,13 @@ function DuelRequest(text, state)
     if text == "duel view endfocus" then
         -- Both clicks fall within one frame, before any answer to End Turn.
         Game.DoControl(GameInfoTypes.CONTROL_ENDTURN)
+        return focus()
+    end
+    if text == "duel view endslow" then
+        -- One slow frame between the two clicks. The answer to End Turn is waiting when the second one is made.
+        Game.DoControl(GameInfoTypes.CONTROL_ENDTURN)
+        local start = os.clock()
+        while os.clock() < start + .15 do end
         return focus()
     end
     if text == "duel view button" then
@@ -189,10 +196,17 @@ def orders(table):
     table.opening(3)
 
 
-def race(table):
+def slow(table):
+    """The same race with 50 ms each way to the server, up to clicks made while the next turn is on its way."""
+    for cable in table.cables:
+        cable.delay = .05
+    race(table, range(40, -260, -20))
+
+
+def race(table, offsets=(0, -20, 20, 0, -8, 8, 0, -3, 3, 0, 0, 0)):
     """The last End Turn meets a click which takes back the other one. Exactly one of them wins, in every copy."""
     won = lost = 0
-    for turn, offset in enumerate((0, -20, 20, 0, -8, 8, 0, -3, 3, 0, 0, 0), 1):
+    for turn, offset in enumerate(offsets, 1):
         table.ready(turn)
         table.ended(0, turn)
         table.games[0].send("duel view told")
@@ -213,7 +227,8 @@ def race(table):
         told = table.games[0].send("duel view told")
         if commands[0] == ["duel complete 1", turn + 1]:
             lost += 1
-            assert refused == [dict(refused="choice", turn=turn, settled=rows[0][0]["settled"] - 1)] or refused, refused
+            # The click may not even have reached the helper.
+            assert not refused or [r["refused"] for r in refused] == ["choice"], refused
             assert told == ["closed"], told
             # Nobody can act before the moment both games open the turn.
             wait_until(max(row[-1]["deadline"] for row in rows))
@@ -229,6 +244,16 @@ def race(table):
         print("Turn", turn, "offset", offset, commands[0], told, flush=True)
     print("The click won", won, "and the last End Turn won", lost, flush=True)
     assert won and lost
+
+
+def crossing(table):
+    """A click that crosses the server's answer to End Turn on its way into the game."""
+    table.ready(1)
+    for tries in range(8):
+        expected = table.order(0, "endslow")
+        assert [table.collect() for _ in range(3)] == ["duel complete 0", "duel reopen 0", expected]
+    assert table.games[0].send("duel view told") == []
+    table.finished(False, False)
 
 
 def lost(table):
@@ -343,7 +368,7 @@ def main():
         table.opening(0)
         table.play(0)
         table.opening(1)
-        dict(orders=orders, race=race, lost=lost, restart=restart)[name](table)
+        dict(orders=orders, race=race, slow=slow, crossing=crossing, lost=lost, restart=restart)[name](table)
         (run / "results.json").write_text(json.dumps(table.report, indent=2))
     print("Passed", name, flush=True)
 

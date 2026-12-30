@@ -580,10 +580,10 @@ end
 
 local routeSeat, resumed = nil, {}
 
-local function needsOrders(owner)
+local function needsOrders(owner, force)
     for c in Players[owner]:Cities() do
         if Game.ChmProbeCapturePending(c) or
-            (c:GetOrderQueueLength() == 0 and not c:IsPuppet() and not c:IsRazing()) then return true end
+            (Game.ChmProbeProductionPending(c) and not c:IsPuppet() and not c:IsRazing()) then return true end
     end
     local last = resumed[owner]
     for unit in Players[owner]:Units() do
@@ -593,7 +593,7 @@ local function needsOrders(owner)
         -- AutoMission can leave the unit moving for a frame before the SDK
         -- reports its ordinary unit-orders blocker. Sleep, fortify and
         -- other waiting orders can leave unused moves on a settled unit.
-        if last and last.turn == Game.GetGameTurn() and last.id == unit:GetID() and
+        if not force and last and last.turn == Game.GetGameTurn() and last.id == unit:GetID() and
             not unit:IsDead() and unit:CanMove() and not unit:IsWaiting() and not unit:IsAutomated() then return true end
     end
     return false
@@ -794,9 +794,11 @@ function DuelRequest(text, state)
     if text:match("^duel view research ") then return tostring(research(text, false)) end
     if text:match("^duel view delegated [0-7]$") then return tostring(Game.ChmProbeDelegated(tonumber(text:sub(-1)))) end
     if text == "duel view regents" then return eachSeat(function(p) return Game.ChmProbeRegent(p:GetID()) end) end
-    if text:match("^duel view can end [0-7]$") then
-        local owner = tonumber(text:sub(-1))
+    local ending, force = text:match("^duel view can end ([0-7]) ?(%a*)$")
+    if ending then
+        local owner = tonumber(ending)
         local p = Players[owner]
+        force = force == "force"
         if Game.ChmProbeDelegated(owner) then return "true" end
         for rival = 0, Game.ChmProbeSeats()-1 do
             if rival ~= owner and p:GetNumTechsToSteal(rival) > 0 then return "false" end
@@ -805,13 +807,16 @@ function DuelRequest(text, state)
         if league and (league:CanPropose(owner) or (league:IsInSession() and league:CanVote(owner))) then
             return "false"
         end
-        return tostring(p:IsHuman() and p:IsTurnActive() and not p:GetNextDigCompletePlot() and not p:HasBusyUnit() and not p:HasReadyUnit()
+        -- Shift+Enter leaves idle units where they are, except one that has to move out of a shared tile.
+        local idle = p:GetFirstReadyUnit()
+        if idle and not (force and idle:CanHold(idle:GetPlot())) then return "false" end
+        return tostring(p:IsHuman() and p:IsTurnActive() and not p:GetNextDigCompletePlot() and not p:HasBusyUnit()
             and not Game.ChmProbePendingUnitChoice(owner)
             -- Civ V asks for a topic only while the player makes science.
             and p:GetNumFreeTechs() == 0 and (p:GetCurrentResearch() >= 0 or p:IsNoResearchAvailable()
                                               or p:GetScienceTimes100() <= 0)
             and p:GetNumFreeGreatPeople() == 0 and p:GetNumMayaBoosts() == 0
-            and not needsOrders(owner) and not Game.ChmProbePendingIdeology(owner)
+            and not needsOrders(owner, force) and not Game.ChmProbePendingIdeology(owner)
             and not Game.ChmProbePantheonPending(owner) and not Game.ChmProbePendingReligion(owner))
     end
     if text:match("^duel view produce ") then return tostring(produce(text, false)) end

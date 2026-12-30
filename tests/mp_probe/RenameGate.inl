@@ -5,7 +5,6 @@
 // packet. A religion's name follows the order that founds it (ReligionGate.inl).
     namespace
     {
-        const int RENAME = -95;
         enum Named { NAMED_CITY, NAMED_UNIT, NAMED_CONGRESS, NAMED_RELIGION };
         const int MAX_NAME = 127; // bytes, one less than the SDK has for the Congress or a religion
         char typedName[MAX_NAME + 1] = {}, arrivedName[MAX_NAME + 1] = {};
@@ -14,7 +13,7 @@
         // Both skins allow 15 characters for a city or unit, 48 for the Congress and 16 for a religion.
         int nameLimit(int kind) { return kind == NAMED_CONGRESS ? 48 : kind == NAMED_RELIGION ? 16 : 15; }
 
-        bool named(const Order& order) { return order.unit == RENAME || (order.unit == -38 && order.mission > 0); }
+        bool named(const Order& order) { return order.unit == RENAME || (order.unit == FOUND_RELIGION && order.mission > 0); }
 
         // The bytes in the UTF-8 character at this position, or 0 if a name
         // cannot contain it. The refused marks have a meaning in Civ V's

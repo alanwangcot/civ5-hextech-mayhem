@@ -85,7 +85,7 @@ namespace ChmLauncher
             {
                 // A later click already took back an End Turn that never arrived.
                 if (held != null) RefuseEnd();
-                else Send(new { op = "duel", turn, action = "complete" });
+                else SendEnd();
             }
         }
 
@@ -124,7 +124,13 @@ namespace ChmLauncher
                 restoringEnd = false;
                 return;
             }
-            Send(new { op = "duel", turn, action = "complete" });
+            SendEnd();
+        }
+
+        // Shift+Enter (15) ends the turn with units still waiting for an order.
+        private void SendEnd()
+        {
+            Send(new { op = "duel", turn, action = "complete", force = ending[3] == 15 });
         }
 
         private void ConfirmEnd(MatchSession.Order order)
@@ -382,8 +388,10 @@ namespace ChmLauncher
                 return;
             }
             // Only the refusal of an order names the room. A state check can still be open.
-            if ((order.rejected || order.stale && order.room != null) && held != null && (order.rejected || !IsMove(held)))
+            if (order.rejected || order.stale && order.room != null)
             {
+                // The end of the turn overtook this answer and has already dropped the click.
+                if (held == null || journalTurn != turn || !order.rejected && IsMove(held)) return;
                 if (order.room != room || order.turn != turn || order.sequence != received)
                     throw new InvalidDataException("Wrong match or decision for this refusal.");
                 order.rejected = true;

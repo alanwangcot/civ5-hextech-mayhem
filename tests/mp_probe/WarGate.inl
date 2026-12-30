@@ -75,7 +75,9 @@
             popup.bOption2 = plot->getTeam() != rival;
             popup.iFlags = plot->isCity() ? DOW_MOVE_ONTO_CITY :
                 plot->isVisibleOtherUnit((PlayerTypes)owner) ? DOW_MOVE_ONTO_UNIT : DOW_MOVE_INTO_TERRITORY;
-            GC.GetEngineUserInterface()->AddPopup(popup);
+            // The confirmation takes the selected unit. A click that waited can be another unit's.
+            if (sendingKept) orderNotice(owner, "unavailable");
+            else GC.GetEngineUserInterface()->AddPopup(popup);
             return true;
         }
 
@@ -86,15 +88,9 @@
         }
 
         // Once the war has begun, the click goes out and is judged like any other.
-        void followWar()
+        void followWar(const Order& click)
         {
-            if (!warClick.sequence) return;
-            const bool open = warClick.turn == GC.getGame().getGameTurn();
-            if (open && (orders[liveSeat].sequence || !active() || BoundSeat::waiting())) return;
-            const Order click = warClick;
-            warClick.sequence = 0;
-            if (!open) orderNotice(liveSeat, "closed");
-            else if (atWar(click.flags)) hold(liveSeat, click.unit, click.mission, click.x, click.y, 0, false, true);
+            if (atWar(click.flags)) hold(liveSeat, click.unit, click.mission, click.x, click.y, 0, false, true);
         }
     }
 
@@ -121,15 +117,14 @@
         // rival can have declared war while it was on the screen.
         const bool click = war && lua_isnumber(L, 3) && BoundSeat::active() && liveInput();
         const bool live = (click && atWar(rival)) || requestWar(rival, war);
-        if (click && (atWar(rival) || (orders[liveSeat].sequence && orders[liveSeat].unit == -18 &&
-                                       orders[liveSeat].mission == rival))) {
+        if (click && (atWar(rival) || choicePending())) {
             auto_ptr<ICvUnit1> selectedUnit(GC.GetEngineUserInterface()->GetHeadSelectedUnit());
             const CvUnit* actor = GC.UnwrapUnitPointer(selectedUnit.get());
             // An air strike is a move, as in WorldView.
             const int mission = actor && actor->getDomainType() == DOMAIN_AIR ? CvTypes::getMISSION_MOVE_TO() : luaL_checkint(L, 3);
-            const Order order = {1, GC.getGame().getGameTurn(), liveSeat, actor ? actor->GetID() : -1, mission,
+            const Order order = {WAR_MISSION, GC.getGame().getGameTurn(), liveSeat, actor ? actor->GetID() : -1, mission,
                                  luaL_checkint(L, 4), luaL_checkint(L, 5), rival, 0};
-            if (actor) warClick = order;
+            if (actor && takeInput(order) == SEND) followWar(order);
         }
         lua_pushboolean(L, live);
         return 1;

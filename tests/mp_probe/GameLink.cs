@@ -427,9 +427,13 @@ namespace ChmLauncher
             }
             else if (IsCompletion(order))
             {
-                // A click made while End Turn was on its way stays held behind it.
+                // A click made while End Turn was on its way stays held behind it. The game can
+                // hold one that has not arrived here yet. Only the End Turn that closes the turn
+                // drops a click, or the new turn could never begin.
                 int owner = Int32.Parse(parts[2]);
-                keepLocal = owner != seat || held != null;
+                keepLocal = !order.advance;
+                if (order.advance && held != null)
+                    Console.WriteLine(json.Serialize(new { refused = "choice", turn, settled }));
                 if (!assigned || (owner == seat && ending == null))
                     throw new InvalidDataException("Unexpected local End Turn.");
                 words = new[] { order.sequence, turn, owner, -5, owner == seat ? ending[3] : 13, 0, 0, 0, 0 };
@@ -437,7 +441,7 @@ namespace ChmLauncher
             }
             else if (order.command == "duel cancel" || (parts.Length == 3 && parts[1] == "steps"))
             {
-                keepLocal = held != null && (!IsMove(held) || (parts.Length == 3 && Undecided(order)));
+                keepLocal = !IsMove(held) || (parts.Length == 3 && Undecided(order));
                 words = new[] { order.sequence, turn, -1, 0, 0, 0, 0, 0, 0 };
                 if (keepLocal) Array.Resize(ref words, 10);
             }

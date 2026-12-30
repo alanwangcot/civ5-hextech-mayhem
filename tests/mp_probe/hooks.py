@@ -249,13 +249,13 @@ def apply(edit, stage, project_file, cards=True):
     # Read required choices from the SDK's saved notification queue.
     anchor = "void Activate(Notification& notification);"
     edit("CvNotifications.h", anchor, anchor + """
-    const Notification* ChmPendingNotice(NotificationTypes type) const
+    const Notification* ChmPendingNotice(NotificationTypes type, int x = -1, int y = -1) const
     {
         for (int i = m_iNotificationsBeginIndex; i != m_iNotificationsEndIndex;
              i = (i + 1) % (int)m_aNotifications.size()) {
             const Notification& notice = m_aNotifications[i];
-            if (!notice.m_bDismissed && notice.m_eNotificationType == type)
-                return &notice;
+            if (!notice.m_bDismissed && notice.m_eNotificationType == type &&
+                (x < 0 || (notice.m_iX == x && notice.m_iY == y))) return &notice;
         }
         return NULL;
     }""")
@@ -334,11 +334,11 @@ def apply(edit, stage, project_file, cards=True):
     edit("CvGame.cpp", include, include + '\n#include "TurnGate.h"')
     edit("Lua/CvLuaGame.cpp", include, include +
          '\n#include "../MissionGate.h"\n#include "../DamageProbe.h"\n#include "../TurnGate.h"\n#include "../BoundSeat.h"\n#include "../Regency.h"')
-    # A busy click must not dismiss the popup or select another city.
+    # A click that can't wait must not dismiss the popup or select another city.
     # Successful clicks keep the original binding's empty return value.
     send = "GetInstance()->cityPushOrder(pkCity, eOrder, iData, bAlt, bShift, bCtrl);"
     edit.within("Lua/CvLuaGame.cpp", "int CvLuaGame::lCityPushOrder(", send,
-                """if (BoundSeat::active() && MissionGate::choicePending()) {
+                """if (BoundSeat::active() && MissionGate::clicksFull()) {
         MissionGate::orderNotice(GC.getGame().getActivePlayer(), "productionPending");
         lua_pushboolean(L, false);
         return 1;
@@ -499,6 +499,8 @@ def apply(edit, stage, project_file, cards=True):
     edit("CvPlayer.cpp", "gDLL->HasReceivedTurnAllCompleteFromAllPlayers()", "TurnGate::allDone()", count=2)
     edit("CvGame.cpp", "gDLL->CanAdvanceTurn()", "(BoundSeat::active() ? TurnGate::allDone() : gDLL->CanAdvanceTurn())")
     edit("CvGame.cpp", "gDLL->HasSentTurnComplete()", "TurnGate::localDone()", count=2)
+    # The server keeps a match. A save on a player's disk would hold everything the other players hide.
+    edit("CvGame.cpp", "gDLL->AutoSave(", "if (!BoundSeat::active()) gDLL->AutoSave(", count=5)
     # A road finished in the end-of-turn pass must not reopen a recorded turn.
     unready = "player.isLocalPlayer() && gDLL->sendTurnUnready()"
     edit("CvGame.cpp", unready, "!MissionGate::keepsEndTurn() && " + unready, count=2)
@@ -579,6 +581,7 @@ def apply(edit, stage, project_file, cards=True):
     RegisterMethod(L, MissionGate::submitMinorUnits, "ChmProbeSubmitMinorUnits");
     RegisterMethod(L, MissionGate::giftStatus, "ChmProbeGiftStatus");
     RegisterMethod(L, MissionGate::capturePending, "ChmProbeCapturePending");
+    RegisterMethod(L, MissionGate::productionPending, "ChmProbeProductionPending");
     RegisterMethod(L, MissionGate::submitCapture, "ChmProbeSubmitCapture");
     RegisterMethod(L, MissionGate::captureOrder, "ChmProbeCaptureOrder");
     RegisterMethod(L, MissionGate::submitCityTask, "ChmProbeSubmitCityTask");

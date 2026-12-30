@@ -81,6 +81,22 @@ do
         error("Not enough open land")
     end
     function DuelRequest(text, state)
+        -- The order has settled the question what to build here. Taking it back asks nothing again.
+        local owner, id = text:match("^duel view cityscreen unasked ([01]) (%d+)$")
+        if owner then
+            local city = Players[tonumber(owner)]:GetCityByID(tonumber(id))
+            city:PopOrder(0, 0, 0)
+            assert(city:GetOrderQueueLength() == 0, "The queue is not empty")
+            assert(not Game.ChmProbeProductionPending(city), "The answered question is still open")
+            return "true"
+        end
+        if text == "duel view cityscreen asked" then
+            local rows = {}
+            for city in Players[Game.GetActivePlayer()]:Cities() do
+                if Game.ChmProbeProductionPending(city) then rows[#rows+1] = city:GetID() end
+            end
+            return "[" .. table.concat(rows, ",") .. "]"
+        end
         if text == "duel view cityscreen setup" then
             assert(TaskTypes.TASK_ANNEX_PUPPET and TaskTypes.TASK_UNRAZE and TaskTypes.TASK_REMOVE_SLACKER)
             local plots, rows = towns(4), {}
@@ -109,7 +125,7 @@ do
                 Players[friend]:ChangeMinorCivFriendshipWithMajor(seat, 50)
                 rows[seat+1] = string.format('{"home":%d,"puppet":%d,"ruin":%d}', home:GetID(), ids[1], ids[2])
             end
-            return string.format('{"minor":%d,"annex":%d,"raze":%d,"keep":%d,"idle":%d,"auto":%d,"units":[%s]}', friend,
+            return string.format('{"monument":%d,"minor":%d,"annex":%d,"raze":%d,"keep":%d,"idle":%d,"auto":%d,"units":[%s]}', GameInfoTypes.BUILDING_MONUMENT, friend,
                 TaskTypes.TASK_ANNEX_PUPPET, TaskTypes.TASK_RAZE, TaskTypes.TASK_UNRAZE, TaskTypes.TASK_REMOVE_SLACKER,
                 TaskTypes.TASK_SET_AUTOMATED_PRODUCTION, table.concat(rows, ","))
         end
@@ -172,6 +188,8 @@ def prepare(stage):
             assert game.send(f"duel citytask {i} {row['ruin']} {raze} 0") is False
             game.duel_order(f"duel capture {i} {row['puppet']} puppet", 0, False)
             game.duel_order(f"duel capture {i} {row['ruin']} annex", 0, False)
+            game.duel_order(f"duel produce {i} {row['ruin']} construct {plan['monument']}", 0, False)
+            assert game.send(f"duel view cityscreen unasked {i} {row['ruin']}")
         (folder / "cityscreen.json").write_text(json.dumps(plan))
         (folder / "baseline.json").write_text(json.dumps(game.send("state")))
         game.send("save")
@@ -252,12 +270,14 @@ def cityscreen(games, receipt, report, outage, plan):
 
     # Let the automated cities work through a turn on every copy.
     for i, game in enumerate(games):
-        # As in Civ V, a new city needs something to build before End Turn.
-        for city in (plan["units"][i]["puppet"], plan["units"][i]["ruin"]):
-            if not town(i, city)["queue"]:
-                assert game.send(f"duel view press build {city} 0")[2] == -3
-                assert collect(receipt, report).startswith(f"duel produce {i} ")
-                assert town(i, city)["queue"] == 1
+        # As in Civ V, an annexed city needs something to build before End Turn. Nobody asks
+        # about the city which was to burn until the next turn.
+        city = plan["units"][i]["puppet"]
+        if not town(i, city)["queue"]:
+            assert game.send(f"duel view press build {city} 0")[2] == -3
+            assert collect(receipt, report).startswith(f"duel produce {i} ")
+            assert town(i, city)["queue"] == 1
+        assert not town(i, plan["units"][i]["ruin"])["queue"]
         science = game.send("duel view research")
         if science:
             assert game.send(f"duel view science popup {min(science)}")
@@ -266,7 +286,8 @@ def cityscreen(games, receipt, report, outage, plan):
             assert game.send(f"duel view action {uid} 4")["order"]
             assert collect(receipt, report).startswith(f"duel skip {i} {uid} ")
     for i, game in enumerate(games):
-        assert game.send("duel view endnow") == [1, 0, i, 13], game.send("duel view needs")
+        assert game.send("duel view endnow") == [1, 0, i, 13], (
+            game.send("duel view needs"), game.send("duel view cityscreen asked"), plan["units"][i])
         assert collect(receipt, report) == f"duel complete {i}"
     shared_opening(1, receipt, report)
     for i, row in enumerate(plan["units"]):

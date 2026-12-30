@@ -50,6 +50,7 @@ do
     function DuelRequest(text, state)
         local seat, x, y = text:match("^duel view sees ([01]) (%d+) (%d+)$")
         if seat then return tostring(Map.GetPlot(tonumber(x), tonumber(y)):IsVisible(tonumber(seat), false)) end
+        if text == "duel view takeback" then return tostring(Game.ChmProbeReopenTurn()) end
         if text == "duel view hitch" then
             local start = Game.GetTickCount and Game.GetTickCount() or os.clock() * 1000
             repeat until (Game.GetTickCount and Game.GetTickCount() or os.clock() * 1000) - start > 1500
@@ -198,6 +199,10 @@ def paths(games, receipt, report, outage):
         before = own(i, row["guard"])
         print("End Turn", games[i].send("turngate force"), flush=True)
         assert collect(receipt, report).startswith(f"duel resume 0 {i} {before['id']} ")
+        # The press follows by itself. Take it back, so that the turn stays open.
+        assert collect(receipt, report) == f"duel complete {i}"
+        assert games[i].send("duel view takeback")
+        assert collect(receipt, report) == f"duel reopen {i}"
         guard = own(i, row["guard"])
         if taken:
             # An enemy stands on the goal. The unit asks for a new order and does not attack.

@@ -662,6 +662,13 @@
             else orderNotice(owner, "unavailable");
             return true;
         }
+        const bool cancel = command == COMMAND_CANCEL || command == COMMAND_CANCEL_ALL;
+        if (!(alt && sharedCommand(command)) && !cancel && command != COMMAND_AUTOMATE && command != COMMAND_STOP_AUTOMATION &&
+            command != COMMAND_GIFT && command != COMMAND_WAKE && command != COMMAND_PROMOTION && command != COMMAND_UPGRADE)
+            return false;
+        const Order asked = {UNIT_COMMAND, turn, owner, id, command, a, b, alt ? 1 : 0, 0};
+        if (takeInput(asked) != SEND) return true;
+        const Taken mark;
         if (alt && sharedCommand(command)) {
             CvUnit* unit = owner == liveSeat ? controlledUnit(owner, id) : NULL;
             const int tile = unit ? unit->plot()->GetPlotIndex() : -1;
@@ -691,9 +698,6 @@
             else orderNotice(owner, "unavailable");
             return true;
         }
-        const bool cancel = command == COMMAND_CANCEL || command == COMMAND_CANCEL_ALL;
-        if (!cancel && command != COMMAND_WAKE && command != COMMAND_PROMOTION && command != COMMAND_UPGRADE)
-            return false;
         if (owner != liveSeat || b != -1) {
             orderNotice(owner, "unsupported");
             return true;

@@ -916,7 +916,8 @@ class Match:
         if not stale and action == "complete" and not forced:
             if self.hosted:
                 hand = self.game.send(f"duel view {seat}")["player"]["draft"]
-                stale = bool(hand and not hand["locked"]) or not self.game.send(f"duel view can end {seat}")
+                force = " force" if req.get("force") is True else ""
+                stale = bool(hand and not hand["locked"]) or not self.game.send(f"duel view can end {seat}{force}")
             elif self.prepared:
                 stale = self.game.send(f"duel view needs orders {seat}")
         if not stale and action == "research":
@@ -1368,7 +1369,8 @@ class Match:
             self.result = self.game.duel_order("duel advance", self.turn, True)
             self.record("duel advance", True, started, "advance")
         else:
-            self.duel(self.held, dict(turn=self.turn, action="complete"))
+            # Nothing changed since this End Turn was accepted, by button or by force.
+            self.duel(self.held, dict(turn=self.turn, action="complete", force=True))
 
     def announce_opening(self, audience):
         for i in audience:

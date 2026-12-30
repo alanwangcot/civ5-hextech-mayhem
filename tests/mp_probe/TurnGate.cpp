@@ -48,6 +48,9 @@ namespace TurnGate
         int autoSeat = -1, autoTurn = -1, autoUnit = -1;
         int expiring = -1, keptOpen = -1;
         DWORD expiredAt = 0;
+        // End Turn clicked before an earlier order was settled. It follows that order.
+        int early = NO_CONTROL, earlyTurn = -1;
+        DWORD earlyAt = 0;
 
         // A live test consumes the same four integers as ChmProbeTurnOrder.
         struct Request { int sequence, turn, seat, control; };
@@ -274,7 +277,7 @@ namespace TurnGate
         sequence = 0;
         control = NO_CONTROL;
         releasing = sent = restoredHold = false;
-        autoSeat = autoTurn = autoUnit = expiring = keptOpen = -1;
+        autoSeat = autoTurn = autoUnit = expiring = keptOpen = earlyTurn = -1;
     }
 
     int enableAutoMoves(lua_State* L)
@@ -356,22 +359,37 @@ namespace TurnGate
         return 7;
     }
 
+    static void keep(int requested)
+    {
+        // Pressing again must not put off the notice that it still waits.
+        if (early == NO_CONTROL || earlyTurn != GC.getGame().getGameTurn()) earlyAt = GetTickCount();
+        early = requested;
+        earlyTurn = GC.getGame().getGameTurn();
+    }
+
+    void forget()
+    {
+        early = NO_CONTROL;
+    }
+
     bool hold(int requested, bool manual)
     {
         if (!manual && BoundSeat::active() && keptOpen == GC.getGame().getGameTurn()) return true;
         // Shift+Enter can reach this branch while the normal button is disabled.
         if (BoundSeat::active() && (MissionGate::finished() || MissionGate::choicePending())) {
-            // Auto-end retries on its own. Only a player needs to click again.
-            // A click made since End Turn was sent takes the turn back anyway.
-            if (manual && !releasing) MissionGate::orderNotice(GC.getGame().getActivePlayer(), "endPending");
+            // Auto-end retries on its own. A click made since End Turn was
+            // sent takes the turn back anyway.
+            if (manual && !releasing && !MissionGate::finished()) keep(requested);
             return true;
         }
         if (BoundSeat::active() && MissionGate::showUnitChoice(manual)) return true;
         if (holdAuto()) {
-            // A queued route settles first and this click is not kept. An
-            // approved End Turn re-enters here without another click.
-            if (manual && BoundSeat::active() && !waiting())
-                MissionGate::orderNotice(GC.getGame().getActivePlayer(), BoundSeat::waiting() ? "opening" : "endPending");
+            // A queued route settles first. An approved End Turn re-enters
+            // here without another click.
+            if (manual && BoundSeat::active() && !waiting()) {
+                if (BoundSeat::waiting()) MissionGate::orderNotice(GC.getGame().getActivePlayer(), "opening");
+                else keep(requested);
+            }
             return true;
         }
         if (!current()) {
@@ -392,6 +410,8 @@ namespace TurnGate
             // Ctrl+Space and Enter use the same normal SDK checks. Keep the
             // alternate shortcut on the same receipt as the button.
             submit(BoundSeat::active() && requested == CONTROL_ENDTURN_ALT ? CONTROL_ENDTURN : requested);
+            // As after a native End Turn, the next click on the map is no move or attack.
+            if (manual && BoundSeat::active()) GC.GetEngineUserInterface()->setInterfaceMode(INTERFACEMODE_SELECTION);
         }
         return true;
     }
@@ -464,9 +484,28 @@ namespace TurnGate
         submit(CONTROL_FORCEENDTURN);
     }
 
+    // Send a kept End Turn once the orders and routes before it have settled.
+    static void follow()
+    {
+        CvGame& game = GC.getGame();
+        if (early == NO_CONTROL) return;
+        const bool late = GetTickCount() - earlyAt >= 8000u;
+        bool open = earlyTurn == game.getGameTurn() && !MissionGate::finished();
+        if (open && !late && (BoundSeat::waiting() || MissionGate::automating() || MissionGate::choicePending())) return;
+        // The order before it can also have been the one that took back an earlier End Turn.
+        open = open && !waiting();
+        if (open && !late && (GET_PLAYER((PlayerTypes)BoundSeat::settings().seat).hasBusyUnitOrCity() || holdAuto())) return;
+        const ControlTypes control = (ControlTypes)early;
+        early = NO_CONTROL;
+        if (open && late) MissionGate::orderNotice(BoundSeat::settings().seat, "endPending");
+        else if (open) game.doControl(control);
+    }
+
     void update()
     {
         expire();
+        MissionGate::sendKept();
+        follow();
         // Keep the ordinary journal and both state checks. Only the SDK's
         // completed regency can supply this seat's receipt without a click.
         if (BoundSeat::active() && !BoundSeat::waiting() && !current() && !MissionGate::finished() &&

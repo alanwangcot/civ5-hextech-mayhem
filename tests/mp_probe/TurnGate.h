@@ -12,6 +12,7 @@ namespace TurnGate
     void grant();
     bool waiting();
     bool reopens();
+    void forget();
     void repeatRequest();
     bool record(int turn, int owner, int control);
     bool reopen(int turn, int owner, bool button);

@@ -120,6 +120,16 @@
         }
     }
 
+    static void sendCitizens(CvCity& city, int action, int item, bool refill)
+    {
+        if (changeCitizens(liveSeat, city.GetID(), action, item, refill, false))
+            submitChoice(liveSeat, -19, city.GetID(), action, item, refill);
+        else if (action == WorkPlot || action == UnworkPlot || action >= Assign)
+            orderNotice(liveSeat, "unavailable");
+        // Clicking the current focus changes nothing.
+        else inputClosed(liveSeat);
+    }
+
     int submitCitizen(lua_State* L)
     {
         const bool live = liveInput();
@@ -133,19 +143,23 @@
                 // so a stale command cannot reverse the intended selection.
                 const bool fill = action == TakeAndFill;
                 if (fill) action = WorkPlot;
-                if (action == WorkPlot && item >= CITY_HOME_PLOT && item < NUM_CITY_PLOTS) {
-                    CvCityCitizens* people = city->GetCityCitizens();
-                    CvPlot* plot = people->GetCityPlotFromIndex(item);
-                    if (item == CITY_HOME_PLOT) action = ResetPlots;
-                    else if (plot && people->IsWorkingPlot(plot)) action = UnworkPlot;
-                    else if (plot && plot->getWorkingCity() != city) action = fill ? TakeAndFill : TakePlot;
+                if (action == WorkPlot) {
+                    if (item >= CITY_HOME_PLOT && item < NUM_CITY_PLOTS) {
+                        CvCityCitizens* people = city->GetCityCitizens();
+                        CvPlot* plot = people->GetCityPlotFromIndex(item);
+                        if (item == CITY_HOME_PLOT) action = ResetPlots;
+                        else if (plot && people->IsWorkingPlot(plot)) action = UnworkPlot;
+                        else if (plot && plot->getWorkingCity() != city) action = fill ? TakeAndFill : TakePlot;
+                    }
+                    sendCitizens(*city, action, item, refill);
+                } else {
+                    // Any other click names what it wants. The order before it can still make that a change.
+                    const Order asked = {CITY_CITIZENS, turn, liveSeat, city->GetID(), action, item, refill ? 1 : 0, 0, 0};
+                    if (takeInput(asked) == SEND) {
+                        const Taken mark;
+                        sendCitizens(*city, action, item, refill);
+                    }
                 }
-                if (changeCitizens(liveSeat, city->GetID(), action, item, refill, false))
-                    submitChoice(liveSeat, -19, city->GetID(), action, item, refill);
-                else if (action == WorkPlot || action == UnworkPlot || action >= Assign)
-                    orderNotice(liveSeat, "unavailable");
-                // Clicking the current focus changes nothing.
-                else inputClosed(liveSeat);
             }
         }
         lua_pushboolean(L, live);

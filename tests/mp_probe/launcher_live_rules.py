@@ -4,6 +4,7 @@
 
 CHM_TEST_RULES selects one scenario: clock, away or concede for two players, kick or admin for four.
 """
+from collections import deque
 from contextlib import ExitStack
 import json
 import os
@@ -96,10 +97,11 @@ end
 
 
 class Cable:
-    """A player's connection to the server, which a test can unplug."""
+    """A player's connection to the server, which a test can unplug or slow down."""
 
-    def __init__(self, port):
+    def __init__(self, port, delay=0):
         self.port, self.plugged, self.wires = port, True, []
+        self.delay = delay  # Seconds each way
         self.listener = socket.create_server(("127.0.0.1", 0))
         Thread(target=self.accept, daemon=True).start()
 
@@ -124,13 +126,18 @@ class Cable:
             Thread(target=self.carry, args=(near, far), daemon=True).start()
 
     def carry(self, near, far):
+        late = deque()
         try:
             while True:
-                for source in select.select((near, far), (), ())[0]:
+                wait = max(0, late[0][0] - monotonic()) if late else None
+                for source in select.select((near, far), (), (), wait)[0]:
                     data = source.recv(65536)
                     if not data:
                         return
-                    (far if source is near else near).sendall(data)
+                    late.append((monotonic() + self.delay, far if source is near else near, data))
+                while late and late[0][0] <= monotonic():
+                    _, end, data = late.popleft()
+                    end.sendall(data)
         except (OSError, ValueError):
             pass
         finally:

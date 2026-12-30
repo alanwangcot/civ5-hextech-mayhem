@@ -30,6 +30,8 @@ namespace MissionGate
     int automationPending(lua_State* L);
     bool holdAutomation(int owner);
     bool choicePending();
+    bool clicksFull();
+    void sendKept();
     void submitResume(int owner, int id, int x, int y, int issued);
     bool holdChm(int owner, int command, int a, int b, int c, int d, bool& queued);
     bool holdBombard(int x, int y);
@@ -55,6 +57,7 @@ namespace MissionGate
     int giftStatus(lua_State* L);
     bool saveCapture(const CvCity& city);
     void restoreCaptures();
+    int productionPending(lua_State* L);
     int capturePending(lua_State* L);
     int submitCapture(lua_State* L);
     int submitCityTask(lua_State* L);

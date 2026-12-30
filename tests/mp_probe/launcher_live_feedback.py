@@ -69,11 +69,11 @@ def feedback(games, receipt, report, outage):
         assert not actor.send(f"duel view burst shift {uid} {x} {y}")
         notice("Release Shift", "放開 Shift")  # Only moves and roads can be queued
         assert actor.send(f"duel view {seat}") == before
-        # A valid move is on its way when two different attempts arrive.
-        # Keep the original move, with just one notice for the extra clicks.
+        # Two clicks back to where it stands follow a valid move in the same frame.
+        # They count once. The unit returns, now or on later turns.
         assert actor.send(f"duel view burst move {uid} {x} {y}") == [0, seat, uid, 0, x, y, 0, 0]
-        notice("previous order", "上一個指令")
         assert list(map(int, collect(receipt, report).split()[3:8])) == [seat, uid, 0, x, y]
+        print(collect(receipt, report), flush=True)
         assert not any(game.send("duel view alerts") for game in games)
 
 

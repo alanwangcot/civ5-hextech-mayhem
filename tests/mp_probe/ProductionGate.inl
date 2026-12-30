@@ -44,11 +44,15 @@
             } else return false;
             if (!ChmCities::MayProduce(*city, kind, item)) return false;
             if (!apply) return true;
+            CvPlayer& player = GET_PLAYER((PlayerTypes)owner);
             ICvNetMessageHandler1* handler = CvDllGameContext::GetSingleton()->GetNetMessageHandler();
             ApprovedOrder approval(owner);
             handler->ResponseCityPushOrder((PlayerTypes)owner, city->GetID(), (OrderTypes)kind,
                                            item, repeat, mode == ReplaceQueue, mode != PrependOrder);
             if (city->getOrderQueueLength() != (mode == ReplaceQueue ? 1 : count+1)) return false;
+            // Civ V drops the answered question with its next frame. The
+            // server's game may have none before End Turn is checked.
+            if (CvNotifications* notices = player.GetNotifications()) notices->Update();
             const OrderData* added = city->getOrderFromQueue(mode == AppendOrder ? count : 0);
             return added && added->eOrderType == kind && added->iData1 == item;
         }
@@ -111,6 +115,10 @@
     bool holdProduction(CvCity* city, int kind, int item, bool alt, bool shift, bool ctrl)
     {
         if (!liveInput()) return false;
+        const Order asked = {CITY_PRODUCTION, turn, liveSeat, city->GetID(), kind, item,
+                             (alt ? 1 : 0) | (shift ? 2 : 0) | (ctrl ? 4 : 0), 0, 0};
+        if (takeInput(asked) != SEND) return true;
+        const Taken mark;
         const OrderData* front = city->headOrderQueueNode();
         const int mode = !front ? InitialOrder : shift ? ReplaceQueue : ctrl ? AppendOrder : PrependOrder;
         if (production(city, liveSeat, kind, item, alt ? mode | RepeatOrder : mode, false))
@@ -120,6 +128,17 @@
             inputClosed(liveSeat);
         else orderNotice(liveSeat, "unavailable");
         return true;
+    }
+
+    // Whether Civ V asked for production in this city. It does not ask in a
+    // city that a deal or a stopped raze left without any until the next turn.
+    int productionPending(lua_State* L)
+    {
+        CvCity* city = CvLuaCity::GetInstance(L, 1);
+        const CvNotifications* notices = GET_PLAYER(city->getOwner()).GetNotifications();
+        lua_pushboolean(L, !city->getOrderQueueLength() && notices &&
+            notices->ChmPendingNotice(NOTIFICATION_PRODUCTION, city->getX(), city->getY()));
+        return 1;
     }
 
     int submitQueue(lua_State* L)

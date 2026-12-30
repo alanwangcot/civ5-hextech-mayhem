@@ -124,7 +124,7 @@ py -3.12 -B tests/mp_probe/local_launcher.py --dedicated --stage $stage launcher
 Remove-Item Env:CHM_TEST_OUTAGE
 ```
 
-The first test clicks a pre-reroll hand, checks that only the sender sees a refusal and retries. The second checks one notice each for a declined click, a click during a pending order and a declined click after End Turn, which stays ended. The third test closes and replaces both games twice while End Turn is pending. The fourth keeps the same games through turn 20 and restarts the authority after the turn 10 pick. Check both policy lists and the opening and closing reports in `results.json`.
+The first test clicks a pre-reroll hand, checks that only the sender sees a refusal and retries. The second chooses production twice and presses End Turn before the first answer, and expects all three to follow in order. It also checks one notice for a declined click and for one after End Turn, which stays ended. The third test closes and replaces both games twice while End Turn is pending. The fourth keeps the same games through turn 20 and restarts the authority after the turn 10 pick. Check both policy lists and the opening and closing reports in `results.json`.
 
 To restart the coordinator during turn 0 and then replace one seat while the other keeps playing, set `CHM_TEST_OUTAGE` to `'production'` and run `launcher_live_replace` again. `py -3.12 -B tests/mp_probe/reopen_rules.py` checks the server's side of that handshake without a game or stage.
 
@@ -193,6 +193,12 @@ py -3.12 -B tests/mp_probe/local_launcher.py --dedicated --stage $cities launche
 `launcher_live_ended` clicks End Turn a second time. Its preparation step opens a popup in the end-of-turn pass, first without a match room to show that Civ V would reopen the recorded turn and stall.
 
 `launcher_live_localgame` runs the debug keys, the loading screen, EUI's leader ribbon and the players' names in a live match, each as Civ V or EUI ships it and as patched. Set `CHM_TEST_EUI` for EUI on the second seat.
+
+These need a fresh assigned stage and no preparation:
+
+- `launcher_live_turnkeys` covers Shift+Enter with idle units (`CHM_TEST_TURNKEYS=idle`), End Turn right after an order (`pending`), clicks made before the last one was answered (`clicks`) and clicks that meet the last End Turn on its way (`late`).
+- `launcher_live_reopen` goes on after End Turn. `CHM_TEST_REOPEN` is `orders`, `race`, `slow`, `crossing` or `lost`. `restart` also needs `CHM_TEST_OUTAGE=reopen`.
+- `launcher_live_turnstorm` presses, takes back and gives orders at random while connections fail. `CHM_TEST_STORM` is a seed, or `'SEED TURNS DELAY'` with the seconds player 2's line takes each way. A failure prints what was pressed. The same seed repeats the presses, not their exact timing. `CHM_TEST_COPIES` adds games that close and load again (`1`), players who stay away (`leave`) or losses in turn zero and during a pause (`zero`).
 
 `launcher_live_start` drops one game's turn-opening acknowledgements while both players give orders. It needs a fresh assigned stage and no preparation.
 

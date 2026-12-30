@@ -241,7 +241,7 @@ def main():
                 assert server.asked.get(timeout=5)["action"] == "complete"
             server.order(f"duel complete {seat}", advance=seat == living[-1])
             words = game.take(server.sequence)
-            assert words[:5] == (server.sequence, 0, seat, -5, 13) and len(words) == (9 if seat == SEAT else 10), words
+            assert words[:5] == (server.sequence, 0, seat, -5, 13) and len(words) == (9 if seat == living[-1] else 10), words
             if seat == SEAT:
                 assert game.ends.recv(64) == request
         assert game.ends.recv(64) == request + struct.pack("<i", 1), "No grant after the last End Turn"
