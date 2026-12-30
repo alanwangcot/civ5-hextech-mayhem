@@ -288,9 +288,6 @@ namespace MissionGate
                    unit.canEnterTerrain(plot, CvUnit::MOVEFLAG_PRETEND_CORRECT_EMBARK_STATE);
         }
 
-        // Entering one of these can end the move, replace the unit or show new terrain.
-        bool rewards(CvPlot& plot) { return plot.isGoody() || plot.HasBarbarianCamp(); }
-
         // As in BNW, a new order replaces an unfinished route or build and wakes
         // a fortified or sleeping unit. PushMission clears the old queue on
         // every copy. The pathfinder treats an automated unit differently, so
@@ -391,13 +388,12 @@ namespace MissionGate
             // An unseen destination is a request to explore. The human pathfinder
             // handles known terrain and plans through unexplored terrain without
             // revealing its occupants, land type or rewards to the player.
-            const bool exploring = allowPath && !adjacent && explores(order);
-            if (!exploring) {
+            if (!allowPath || adjacent || !explores(order)) {
                 if ((!allowPath && target->isWater()) ||
                     (target->isCity() && (!allowPath || target->getOwner() != order.owner)))
                     return false;
-                // The first to arrive claims a ruin or clears a camp, from any distance.
-                if (target->HasBarbarianCamp() && !unit.IsCanAttackWithMove()) return false;
+                // The first to arrive claims a ruin or clears an empty camp, from any
+                // distance. As in Civ V, any unit can do that, an archer included.
                 if (allowPath && !visibleRoutePlot(*target, unit)) return false;
                 // Use the pathfinder's destination rule for crossing shores.
                 byte flags = CvUnit::MOVEFLAG_DESTINATION;
@@ -415,56 +411,20 @@ namespace MissionGate
                 }
                 if (!unit.canMoveInto(*target, flags)) return false;
             }
-            if (at && (!map.isPlot(at->x, at->y) || at->remaining >= unit.getMoves())) return false;
-
-            const CvPlot* from = unit.plot();
-            int before = unit.getMoves();
             if (!adjacent) {
-                if (first) {
-                    // Only a move into or out of sight can change a visible
-                    // route. Replan those paths after the first actual move.
-                    // Read the approved plot for both unit and city actions.
-                    const CvPlot* origin = map.plot(first->at.origin.x, first->at.origin.y);
-                    if (origin->isVisible(unit.getTeam()) ||
-                        (first->at.x >= 0 && map.plot(first->at.x, first->at.y)->isVisible(unit.getTeam())))
-                        return !unit.at(at->x, at->y) &&
-                            (exploring || visibleRoutePlot(*map.plot(at->x, at->y), unit));
-                }
                 // Use the same planner as CvUnit::GeneratePath without replacing
-                // the unit's cached route when a submission is rejected.
+                // the unit's cached route when a submission is rejected. Like
+                // Civ V, let a route cross land that is out of sight.
                 CvTwoLayerPathFinder& finder = GC.getPathFinder();
                 if (!finder.GenerateUnitPath(&unit, unit.getX(), unit.getY(), order.x, order.y, 0, false))
                     return false;
                 const CvAStarNode* node = finder.GetLastNode();
-                if (!node || node->m_iX != order.x || node->m_iY != order.y) return false;
-                const CvAStarNode* leg = NULL;
-                bool surprise = exploring;
-                for (; node->m_pParent; node = node->m_pParent) {
-                    CvPlot* plot = map.plot(node->m_iX, node->m_iY);
-                    if ((!exploring || plot->isVisible(unit.getTeam())) && !visibleRoutePlot(*plot, unit))
-                        return false;
-                    if (!leg && node->m_iData2 == 1) leg = node;
-                    if (leg && rewards(*plot)) surprise = true;
-                }
-                if (!leg) return false;
-                // UpdatePathCache can replan mid-move when a tile becomes
-                // visible. Verify the real arrival and cost after native play.
-                if (surprise) return !at || !unit.at(at->x, at->y);
-                target = map.plot(leg->m_iX, leg->m_iY);
-                from = map.plot(leg->m_pParent->m_iX, leg->m_pParent->m_iY);
-                before = leg->m_pParent->m_iData1;
+                return node && node->m_iX == order.x && node->m_iY == order.y;
             }
-            // The planner clamps movement to zero. CvUnit::move takes the
-            // full cost of the last terrain step, so a real result can be negative.
             if (!at) return true;
-            if (target->getX() != at->x || target->getY() != at->y) return false;
-            // CvUnit::move calls finishMoves on boarding, even after a long approach.
-            if (allowPath && unit.canEmbarkOnto(*from, *target)) return at->remaining == 0;
-            if ((!allowPath && at->remaining >= 0) || at->remaining == before - target->movementCost(&unit, from))
-                return true;
-            // An SDK ruin upgrade ends movement before converting the unit.
-            return allowPath && adjacent && target->isGoody() && at->remaining == 0 &&
-                !unit.IsHasBeenPromotedFromGoody() && unit.getUnitInfo().GetGoodyHutUpgradeUnitClass() != NO_UNITCLASS;
+            // CvUnit::move takes the full cost of the terrain, so a real result can be negative.
+            return target->getX() == at->x && target->getY() == at->y && at->remaining < unit.getMoves() &&
+                (at->remaining >= 0 || at->remaining == unit.getMoves() - target->movementCost(&unit, unit.plot()));
         }
 
         // Use the same defender and war filter as CvUnit::airStrikeTarget,
@@ -1205,7 +1165,7 @@ namespace MissionGate
         // wake the unit instead if another player changed the destination.
         const MissionData* head = TurnGate::pendingRoute(order.owner, order.mission);
         if (!head || head->iFlags || head->iData1 != order.x || head->iData2 != order.y ||
-            head->iPushTurn != order.flags || head->iPushTurn >= order.turn) return false;
+            head->iPushTurn != order.flags || head->iPushTurn > order.turn) return false;
         resolved = true;
         resultCount = 0;
         ApprovedOrder approval(order.owner);
@@ -1420,9 +1380,9 @@ namespace MissionGate
             }
             CvUnit* actor = controlledUnit(owner, unit);
             CvPlot* target = GC.getMap().plot(x, y);
-            if (actor && target->isCity() && target->getOwner() == owner)
+            if (actor && actor->CanStartMission(mission, x, y))
                 submitChoice(owner, -59, unit, actor->plot()->GetPlotIndex(), target->GetPlotIndex(),
-                             target->getPlotCity()->GetID());
+                             target->isCity() ? target->getPlotCity()->GetID() : 0);
             else orderNotice(owner, "unavailable");
             return true;
         }
@@ -1601,6 +1561,16 @@ namespace MissionGate
         transmit(status);
     }
 
+    // Does this receipt name a unit that is still walking or fighting on this screen?
+    static bool moving(const Order& order)
+    {
+        const int id = order.unit >= 0 ? order.unit : order.mission;
+        if (order.sequence != sequence || order.mission == BOMBARD || id < 0 || !BoundSeat::isSeat(order.owner))
+            return false;
+        const CvUnit* unit = GET_PLAYER((PlayerTypes)order.owner).getUnit(id);
+        return unit && unit->IsBusy();
+    }
+
     void update()
     {
         if (channel == INVALID_SOCKET && !sequence) liveInput();
@@ -1646,7 +1616,12 @@ namespace MissionGate
         } reply;
         bool earlier = false;
         int size;
-        while ((size = recv(channel, (char*)&reply, sizeof(reply), 0)) != SOCKET_ERROR) {
+        for (;;) {
+            // A unit can still be on its way here when its next order arrives.
+            // Leave that order on the socket until the unit stands still.
+            size = recv(channel, (char*)&reply, sizeof(reply), MSG_PEEK);
+            if (liveSeat >= 0 && size >= (int)sizeof(Order) && moving(reply.single)) return;
+            if ((size = recv(channel, (char*)&reply, sizeof(reply), 0)) == SOCKET_ERROR) break;
             joining = false;
             if (liveSeat >= 0 && size > (int)sizeof(Decision) && reply.single.unit == RENAME) {
                 if (!applyRename(&reply, size, earlier)) continue;

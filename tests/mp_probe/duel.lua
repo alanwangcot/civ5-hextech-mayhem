@@ -604,7 +604,7 @@ local function routeAction(action, fields, apply)
         -- A newly occupied goal is legal here. AutoMission decides whether
         -- to continue the route or wake the unit for a new order.
         local order = {Game.ChmProbeAutoOrder(owner, id)}
-        if #fields ~= 7 or fields[6] >= Game.GetGameTurn() or fields[7] ~= 0 or
+        if #fields ~= 7 or fields[6] > Game.GetGameTurn() or fields[7] ~= 0 or
             table.concat(fields, " ") ~= table.concat(order, " ") then return false end
         if apply then
             ProbeAutoMission(owner, id)
@@ -727,7 +727,7 @@ function DuelRequest(text, state)
         local rows, owner = {}, tonumber(away)
         for unit in Players[owner]:Units() do
             local order = {Game.ChmProbeAutoOrder(owner, unit:GetID())}
-            if #order == 7 and order[6] < Game.GetGameTurn() and order[7] == 0 then
+            if #order == 7 and order[7] == 0 then
                 rows[#rows+1] = "[" .. table.concat(order, ",") .. "]"
             end
         end

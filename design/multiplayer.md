@@ -901,7 +901,7 @@ In one SDK game Carthage survived. In the reverse case Carthage lost at decision
 | Interact with a city-state | A unit gift entered the delivery timer once. The SDK checked eligibility for gold and worker tribute, voluntary protection and withdrawal. |
 | Restore a project | The game corrected stored Apollo production without replacing a later item in the queue. A different project, a changed value or enough progress to complete Apollo prevented the write. |
 | Complete a dig | A completed excavation offers a landmark or an eligible artifact. If a rival captures the Archaeologist while the popup is open, that choice closes without a reward. A second completed dig still has its own choice. |
-| Use aircraft | A fighter rebased to an owned city and intercepted a bomber. Losing a rebase confirmation did not spend the action again on reconnect. Carrier rebasing and Air Sweep remain outside this test. |
+| Use aircraft | A fighter rebased to an owned city and intercepted a bomber. Losing a rebase confirmation did not spend the action again on reconnect. A jet fighter rebased to a carrier and went along when the carrier moved on. Air Sweep remains outside this test. |
 | Launch the spaceship | Cities could produce Apollo. In a separate game with the first five parts staged, two final boosters raced within one window. Only the winning booster was consumed. Both clients recovered the same science victory after the coordinator restarted before confirming it. |
 | Sign a friendship and sell a luxury | One Dyes trade for 30 gold survived an interruption during acceptance. Both returning games kept the same balances and one import and export. The server refused stale or altered terms. |
 

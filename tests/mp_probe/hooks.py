@@ -221,6 +221,9 @@ def apply(edit, stage, project_file, cards=True):
             guard = "GET_PLAYER(eMajor).isHuman() && " + guard
         edit.within("CvDllNetMessageHandler.cpp", "void CvDllNetMessageHandler::Response" + method,
                     "\n{\n", f"\n{{\n    if ({guard}) return;\n")
+    edit("CvDllNetMessageHandler.cpp", '#include "MissionGate.h"', '#include "MissionGate.h"\n#include "TurnGate.h"')
+    edit.within("CvDllNetMessageHandler.cpp", "void CvDllNetMessageHandler::ResponseAutoMission(",
+                "pkUnit->AutoMission();", "TurnGate::proceed(*pkUnit);")
     for method in ("VoteEnact", "VoteRepeal", "VoteAbstain", "ProposeEnact", "ProposeRepeal"):
         owner = "eVoter" if method.startswith("Vote") else "eProposer"
         edit.within("CvDllNetMessageHandler.cpp", "void CvDllNetMessageHandler::ResponseLeague" + method,

@@ -282,6 +282,18 @@ namespace TurnGate
         return 0;
     }
 
+    // A route from this turn goes on like one from an earlier turn. The unit takes a step
+    // or asks for a new order. It never attacks an enemy that has come onto its goal.
+    void proceed(CvUnit& unit)
+    {
+        const int turn = GC.getGame().getGameTurn();
+        for (int i = 0; i < unit.GetLengthMissionQueue(); ++i) {
+            MissionData* leg = const_cast<MissionData*>(unit.GetMissionData(i));
+            if (leg && leg->iPushTurn == turn) leg->iPushTurn = turn - 1;
+        }
+        unit.AutoMission();
+    }
+
     const MissionData* pendingRoute(int owner, int id)
     {
         CvPlayer& player = GET_PLAYER((PlayerTypes)owner);
@@ -303,8 +315,10 @@ namespace TurnGate
             const MissionData* head = queuedMove(unit);
             if (!head) continue;
             if (BoundSeat::active()) {
-                // Hold End Turn until this route has a journal receipt.
-                if (head->iPushTurn < game.getGameTurn() && !head->iFlags)
+                // Hold End Turn until this route has a journal receipt. A unit can also
+                // stop with movement left on a route from this turn, as when it began
+                // with more than its maximum. Civ V continues it here in the same way.
+                if (!head->iFlags)
                     MissionGate::submitResume(owner, unit->GetID(), head->iData1, head->iData2, head->iPushTurn);
             } else {
                 autoTurn = game.getGameTurn();

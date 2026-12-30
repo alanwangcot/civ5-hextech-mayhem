@@ -965,7 +965,8 @@ class Match:
             count = 7 if action == "resume" else 4 if target is not None else 2
             valid = (isinstance(args, list) and len(args) == count
                      # A queued build carries (build ID, -1) instead of coordinates.
-                     and all(type(n) is int and (-1 if action == "resume" and i == 4 else 0) <= n <= 2147483647
+                     # A route continued on turn 0 counts as given on turn -1.
+                     and all(type(n) is int and (-1 if action == "resume" and i in (4, 5) else 0) <= n <= 2147483647
                              for i, n in enumerate(args))
                      and (action != "resume" or args[:2] == [self.turn, seat]))
             if valid:

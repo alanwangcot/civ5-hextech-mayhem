@@ -1,5 +1,6 @@
 #pragma once
 
+class CvUnit;
 struct lua_State;
 struct MissionData;
 
@@ -24,6 +25,7 @@ namespace TurnGate
     bool hold(int control, bool manual = false);
     const MissionData* pendingRoute(int owner, int id);
     bool holdAuto(int selected = -1);
+    void proceed(CvUnit& unit);
     int enableAutoMoves(lua_State* L);
     int autoOrder(lua_State* L);
     int begin(lua_State* L);

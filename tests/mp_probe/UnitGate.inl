@@ -287,9 +287,10 @@
             CvUnit* unit = controlledUnit(owner, id);
             CvPlot* target = GC.getMap().plotByIndex(destination);
             if (!unit || !redirects(*unit) || unit->getDomainType() != DOMAIN_AIR ||
-                unit->plot()->GetPlotIndex() != origin || !target || !target->isCity() ||
-                target->getOwner() != owner || target->getPlotCity()->GetID() != city) return false;
-            // The SDK checks movement, rebase range, free air slots and CHM's
+                unit->plot()->GetPlotIndex() != origin || !target ||
+                (target->isCity() ? target->getPlotCity()->GetID() : 0) != city) return false;
+            // A carrier is a base as well, or a ship for missiles. Its order names no city.
+            // The SDK checks the owner, movement, rebase range, free air slots and CHM's
             // extra rebase rules. Dispatch the same mission as the map click.
             const int mission = CvTypes::getMISSION_REBASE(), x = target->getX(), y = target->getY();
             if (!unit->CanStartMission(mission, x, y)) return false;

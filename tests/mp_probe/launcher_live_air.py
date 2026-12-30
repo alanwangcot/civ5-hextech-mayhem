@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Alan Wang
 # SPDX-License-Identifier: GPL-3.0-only
-"""Use both map panels to rebase fighters, intercept and strike a defended unit."""
+"""Use both map panels to rebase aircraft to a city and a carrier, intercept and strike a defended unit."""
 import json
 import os
 from pathlib import Path
@@ -57,6 +57,7 @@ do
         if text == "duel view airfields" then
             Teams[0]:Meet(1, true)
             Teams[0]:DeclareWar(1, false)
+            local decks = {}
             for i = 0, 1 do
                 local owner, a, b = Players[i], 11+i*6, 11+i*2
                 local home = owner:GetCapitalCity()
@@ -69,8 +70,33 @@ do
                 local tx = a+1-2*i
                 Players[1-i]:InitUnit(GameInfoTypes.UNIT_INFANTRY, tx, b)
                 assert(bomber:CanRangeStrikeAt(tx, b), "Strike "..i)
+                -- A carrier in range of the city, with open water beside it.
+                local jet, free = owner:InitUnit(GameInfoTypes.UNIT_JET_FIGHTER, a, b)
+                function free(plot)
+                    return plot and plot:IsWater() and not plot:IsLake() and plot:GetFeatureType() < 0 and
+                        plot:GetNumUnits() == 0 and plot:GetOwner() ~= 1-i
+                end
+                for n = 0, Map.GetNumPlots()-1 do
+                    local sea = Map.GetPlotByIndex(n)
+                    if not decks[i+1] and free(sea) and Map.PlotDistance(a, b, sea:GetX(), sea:GetY()) < 9 then
+                        for direction = 0, 5 do
+                            local goal = Map.PlotDirection(sea:GetX(), sea:GetY(), direction)
+                            if not decks[i+1] and free(goal) then
+                                owner:InitUnit(GameInfoTypes.UNIT_CARRIER, sea:GetX(), sea:GetY())
+                                assert(jet:CanRebaseAt(jet:GetPlot(), sea:GetX(), sea:GetY()), "Carrier "..i)
+                                decks[i+1] = string.format("[%d,%d]", goal:GetX(), goal:GetY())
+                            end
+                        end
+                    end
+                end
+                assert(decks[i+1], "No water in range")
             end
-            return "true"
+            return string.format('{"width":%d,"decks":[%s]}', Map.GetGridSize(), table.concat(decks, ","))
+        end
+        local seat, aboard = text:match("^duel view tile ([01]) (%d+)$")
+        if seat then
+            local unit = Players[tonumber(seat)]:GetUnitByID(tonumber(aboard))
+            return string.format("[%d,%d]", unit:GetX(), unit:GetY())
         end
         local action, id, col, row = text:match("^duel view flight (%a+) (%d+) (%d+) (%d+)$")
         if not action then return old(text, state) end
@@ -98,10 +124,11 @@ def plane(view, kind, city):
 
 
 def tile(city):
-    return 40*city["y"] + city["x"]
+    return WIDTH*city["y"] + city["x"]
 
 
 def prepare(stage):
+    global WIDTH
     folder = Path(tempfile.mkdtemp(prefix="air-", dir=stage.parent))
     with Airforce(stage.parent, DLL, folder / "seed", stage / "seed/saves/Probe.Civ5Save",
                   dict(CHM_TEST_MP="1", CHM_TEST_SEAT="server"), "duel") as game:
@@ -109,7 +136,8 @@ def prepare(stage):
             hand = game.send(f"duel view {i}")["player"]["draft"]
             game.duel_order(f"duel draft {i} pick {hand['round']} {2-i} {hand['revision']}", 0, False)
         game.duel_order("duel prepare", 0, False)
-        assert game.send("duel view airfields")
+        (folder / "decks.json").write_text(json.dumps(scene := game.send("duel view airfields")))
+        WIDTH = scene["width"]
         (folder / "baseline.json").write_text(json.dumps(game.send("state")))
         game.send("save")
 
@@ -128,6 +156,9 @@ def prepare(stage):
 
 
 def exercise(games, receipt, report, outage):
+    global WIDTH
+    WIDTH, decks = json.loads((games[0].run.parents[1] / "decks.json").read_text()).values()
+
     def view(i):
         return games[i].send(f"duel view {i}")
 
@@ -151,6 +182,20 @@ def exercise(games, receipt, report, outage):
         assert unit(i, patrol)["intercept"] and not unit(i, patrol)["outOfInterceptions"]
     if outage == "rebase":
         assert all(len(rows) == 1 and rows[0]["joined"] == 1 for rows in report["recoveries"])
+
+    for i, game in enumerate(games):
+        # The carrier takes a jet from the city along to its next tile.
+        before = view(i)
+        city, ship = before["otherCities"][0], next(u for u in before["player"]["units"] if u["type"] == "UNIT_CARRIER")
+        jet = plane(before, "JET_FIGHTER", city)["id"]
+        click = game.send("duel view flight rebase {} {x} {y}".format(jet, **ship))
+        assert click == [0, i, -59, jet, tile(city), tile(ship), 0, 0], click
+        assert collect(receipt, report) == f"duel rebase {i} {jet} {tile(city)} {tile(ship)} 0"
+        assert game.send("duel push {} {} {}".format(ship["id"], *decks[i]))["order"]
+        assert collect(receipt, report).startswith("duel steps ")
+        for other in games:
+            tiles = [other.send(f"duel view tile {i} {uid}") for uid in (ship["id"], jet)]
+            assert tiles == [decks[i]]*2, (decks[i], tiles)
 
     for i, game in enumerate(games):
         before = view(i)
@@ -185,12 +230,12 @@ def test(args):
     saved = json.loads((run / "results.json").read_bytes())["views"]
     for i in (0, 1):
         with tempfile.TemporaryDirectory(dir=stage) as tmp, Network(args, stage, Path(tmp), i, True) as link:
-            assert link.event()["next"] == 8
+            assert link.event()["next"] == 12
             with Airforce(stage.parent, DLL, Path(tmp) / str(i), Path(tmp) / "Match.Civ5Save",
                           dict(CHM_TEST_LIVE_FRAMES="1"), "duel") as game:
                 link.bind(game)
                 view = game.send(f"duel view {i}")
-                assert link.event()["joined"] == 7 and view == saved[i]
+                assert link.event()["joined"] == 11 and view == saved[i]
                 print("Rejoined seat", i, "with the same aircraft, combat results and patrol")
 
 
