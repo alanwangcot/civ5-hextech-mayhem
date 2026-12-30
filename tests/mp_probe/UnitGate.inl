@@ -749,14 +749,15 @@
         return 1;
     }
 
-    // Only the disposable test host preparing a new save can grant P06.
+    // Only the disposable test host preparing a new save can grant a card: P06, or the one named.
     int scientistFixture(lua_State* L)
     {
-        if (!getenv("CHM_TEST_PEER") || !getenv("CHM_TEST_P06_FIXTURE") || !isReferee() ||
+        if (!getenv("CHM_TEST_PEER") || !getenv("CHM_TEST_P06_FIXTURE") || (!isReferee() && !getenv("CHM_TEST_PICKS")) ||
             liveInput() || GC.getGame().getGameTurn() != 0) return 0;
         ChmEngine& chm = GC.getGame().GetChmEngine();
+        const int card = luaL_optint(L, 1, 66), round = luaL_optint(L, 2, 5);
         bool granted = true;
-        for (int i = 0; BoundSeat::isSeat(i); ++i) granted = chm.receive(i, 1174, 66, 5, i, 0) && granted;
+        for (int i = 0; BoundSeat::isSeat(i); ++i) granted = chm.receive(i, 1174, card, round, i, 0) && granted;
         lua_pushboolean(L, granted);
         return 1;
     }

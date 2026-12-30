@@ -62,7 +62,7 @@ RELIGION_NAME = 16
 RIVALS = {"steal": "target", "workswap": "partner", "denounce": "other"}
 # Delayed deaths and movement must settle on the same frame after a restart.
 SETTLE_ACTIONS = {"race", "build", "pillage", "goody", "returncivilian", "archaeology", "upgrade", "traderoute", "rebase", "draft",
-                  "expend", "spaceship", "prophet", "spread", "purge", "buyout", "deal", "unitpresent"}
+                  "expend", "spaceship", "prophet", "spread", "purge", "buyout", "deal", "unitpresent", "use"}
 # Chat for no single player. A seat number is a private message.
 EVERYONE, OWN_SIDE = -1, -2
 # A player's game loads the server's state this often within this time. Then it is left out.

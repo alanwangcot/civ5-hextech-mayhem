@@ -481,6 +481,10 @@ def apply(edit, stage, project_file, cards=True):
         edit.within(source, f"void {function}()", "gDLL->IsHost()", "(!BoundSeat::active() && gDLL->IsHost())")
     anchor = "void CvPlayer::disconnected()\n{"
     edit("CvPlayer.cpp", anchor, anchor + "\n    if (BoundSeat::active() && BoundSeat::isSeat(GetID())) return;")
+    # The AI leaves its automatic moves switched on. A player who takes over from
+    # it starts the turn without them on every copy, also with units left to move.
+    edit.within("CvPlayer.cpp", "void CvPlayer::setEndTurn(bool bNewValue)", "if(!isEndTurn() && isHuman() && GetID()",
+                "if(bNewValue && !isEndTurn() && isHuman() && GetID()")
     # These gameplay paths read the lobby directly instead of asking the game.
     for file, count in (("CvDiplomacyAI.cpp", 2), ("CvDiplomacyRequests.cpp", 2),
                         ("CvPlayer.cpp", 3), ("CvUnit.cpp", 1), ("CvUnitMission.cpp", 1)):

@@ -11,6 +11,7 @@
 #include "CvBuildingClasses.h"
 #include "CvInfos.h"
 #include "effects/CHMCities.h"
+#include "engineering/CHMEngineering.h"
 #include "pool/ChmConcept.h"
 #include "CvTechClasses.h"
 #include "CvPolicyClasses.h"
@@ -330,7 +331,7 @@ namespace MissionGate
             CvUnit* partner = NULL;
             for (int i = 0; i < plot->getNumUnits(); ++i) {
                 CvUnit* other = plot->getUnitByIndex(i);
-                if (!other || !other->AreUnitsOfSameType(actor)) continue;
+                if (!other || !(other->AreUnitsOfSameType(actor) || ChmEngineering::SharesLandSlot(*plot, *other, actor))) continue;
                 if (partner || other == &actor || other->getOwner() != order.owner ||
                     other->isDelayedDeath() || other->ChmUnitChoice() != -1) return NULL;
                 partner = other;
@@ -542,6 +543,16 @@ namespace MissionGate
             return shooter->check(visibleShooter(order, *unit), target.shooterHP);
         }
 
+        // CanSwapWithUnitHere asks a pathfinder that knows neither the units on the way
+        // nor what embarking costs. The two units then walk by this one, and a swap that
+        // stops halfway has to be undone.
+        bool arrivesNow(const CvUnit& unit, const CvPlot& target)
+        {
+            CvTwoLayerPathFinder& finder = GC.getPathFinder();
+            return finder.GenerateUnitPath(&unit, unit.getX(), unit.getY(), target.getX(), target.getY(),
+                                           MOVE_IGNORE_STACKING, false) && finder.GetPathEndTurnPlot() == &target;
+        }
+
         // The unit did not survive its order.
         bool lost(const Arrival& at) { return at.x == -1 && at.y == -1 && !at.remaining; }
 
@@ -648,7 +659,9 @@ namespace MissionGate
                 if (!allowPath || order.shift || unit->GetID() != order.unit || !redirects(*unit)) return false;
                 CvUnit* partner = swapPartner(order, *unit);
                 return partner && partner->GetID() == order.flags && partner->ReadyToMove() &&
-                    (!at || partner->at(at->x, at->y)) && unit->CanSwapWithUnitHere(*partner->plot());
+                    (!at || partner->at(at->x, at->y)) && unit->CanSwapWithUnitHere(*partner->plot()) &&
+                    (at || partner->plot()->isAdjacent(unit->plot()) ||
+                     (arrivesNow(*unit, *partner->plot()) && arrivesNow(*partner, *unit->plot())));
             }
             const bool air = moveAttack && unit->getDomainType() == DOMAIN_AIR;
             const bool legal = (shot || air) ? legalShot(order, *unit, at) :

@@ -8,7 +8,8 @@ from pathlib import Path
 def apply(edit):
     runpy.run_path(str(Path(__file__).with_name("canal_trade_hooks.py")))["apply"](edit)
     inc = '#include "CvGameCoreDLLPCH.h"'
-    for file in ("CvPlayer.cpp", "CvUnit.cpp", "CvCity.cpp", "CvPlot.cpp", "CvAStar.cpp", "CvUnitMovement.cpp", "CvUnitMission.cpp", "CvMinorCivAI.cpp"):
+    for file in ("CvPlayer.cpp", "CvUnit.cpp", "CvCity.cpp", "CvPlot.cpp", "CvAStar.cpp", "CvUnitMovement.cpp", "CvUnitMission.cpp", "CvMinorCivAI.cpp",
+                 "CvDllNetMessageHandler.cpp"):
         edit(file, inc, inc + '\n#include "engineering/CHMEngineering.h"')
 
     # Production costs are used for a normal Gold upgrade. Only the card
@@ -77,6 +78,10 @@ def apply(edit):
     a = "pUnit2->AreUnitsOfSameType(*(hUnit))"
     edit("CvUnitMission.cpp", a,
          "(" + a + " || ChmEngineering::SharesLandSlot(*pTargetPlot, *pUnit2, *hUnit))")
+    # A click in the interface goes through this handler instead of the mission.
+    a = "pkUnit2->AreUnitsOfSameType(*pkUnit)"
+    w("CvDllNetMessageHandler.cpp", "void CvDllNetMessageHandler::ResponseSwapUnits(", a,
+      "(" + a + " || ChmEngineering::SharesLandSlot(*pkTargetPlot, *pkUnit2, *pkUnit))")
 
     # Both ordinary A* and ignore-units A* call the movement cost routines.
     # Going ashore or back to water ends the move. Ashore, stay below the fog
