@@ -496,21 +496,22 @@ def faith_preference(game, eui):
 
 def religion_input(game, dest):
     # Both UIs use this BNW chooser. Keep its ordered selections, including
-    # the optional pantheon and bonus belief, and use the localized default name.
+    # the optional pantheon and bonus belief, and the name typed for a new religion.
     source = game / "Assets/DLC/Expansion2/UI/InGame/Popups/ChooseReligionPopup.lua"
-    rename = b"Controls.LabelReligionName:RegisterCallback(Mouse.eLClick, ChangeReligionName);"
-    script = replace(source.read_bytes(), rename, """
-            if Game.ChmProbeServerStatus() ~= nil then
-                Controls.LabelReligionName:LocalizeAndSetText(name)
-                Controls.LabelReligionName:RegisterCallback(Mouse.eLClick, IgnoreLeftClick)
-                local zh = Locale.GetCurrentLanguage().Type:upper() == "ZH_HANT_HK"
-                Controls.LabelReligionName:SetToolTipString(zh and "伺服器對戰使用預設宗教名稱。" or "Server games use standard religion names.")
-            else """.encode() + rename + b" end")
+    # RenameGate.inl refuses these marks. Say so while the name can still be changed.
+    empty = b"if(Locale.IsNilOrEmpty(name)) then"
+    script = replace(source.read_bytes(), empty, r"""if Game.ChmProbeServerStatus() ~= nil and name and (name:find('[%%"<>|/\\*?%[%]{}:]') or name:find("^ +$")) then
+		local zh = Locale.GetCurrentLanguage().Type:upper() == "ZH_HANT_HK"
+		Controls.ChangeNameError:SetText(zh and "無法使用這個名稱，請另取一個。" or "This name cannot be used. Choose another.")
+		Controls.ChangeNameError:SetHide(false)
+		return
+	end
+	""".encode() + empty)
     choices = b"beliefsToSend[1], beliefsToSend[2], beliefsToSend[3], beliefsToSend[4], g_iCityX, g_iCityY"
     send = b"Network.SendFoundReligion(Game.GetActivePlayer(), g_CurrentReligionID, customName, " + choices + b");"
     script = replace(script, send,
         b"if Game.ChmProbeServerStatus() ~= nil then Game.ChmProbeSubmitReligion(g_CurrentReligionID, "
-        + choices + b") else " + send + b" end")
+        + choices + b", customName) else " + send + b" end")
     extra = b"g_Beliefs[4], g_Beliefs[5], g_iCityX, g_iCityY"
     enhance = b"Network.SendEnhanceReligion(Game.GetActivePlayer(), g_CurrentReligionID, customName, " + extra + b");"
     (dest / source.name).write_bytes(replace(script, enhance,

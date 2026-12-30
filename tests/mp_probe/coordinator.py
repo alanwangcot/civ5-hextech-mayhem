@@ -57,6 +57,7 @@ PLAYER_ACTIONS = SEAT_ACTIONS | {"pick", "reroll", "reopen"}
 # Civ V sends these itself. They never take back a player's End Turn.
 OWN_STEPS = {"complete", "resume"}
 NAME_LIMITS = {"city": 15, "unit": 15, "congress": 48}  # Characters, as in both skins
+RELIGION_NAME = 16
 # These orders name another player.
 RIVALS = {"steal": "target", "workswap": "partner", "denounce": "other"}
 # Delayed deaths and movement must settle on the same frame after a restart.
@@ -1066,8 +1067,15 @@ class Match:
                 return
             command = f"duel prophet {seat} {unit} {tile}" + (" enhance" if enhance else "")
         elif action in ("religion", "enhance") and self.hosted:
+            # As for a rename, the game core checks the characters. A Chinese keyboard also types a wide space.
+            name = req.get("name", "") if action == "religion" else ""
+            if not isinstance(name, str) or len(name) > RELIGION_NAME or not name.replace("\u3000", " ").isprintable():
+                send(self.clients[seat], dict(rejected=True, room=self.room, turn=self.turn, sequence=self.sequence))
+                return
             command = (f"duel {action} {seat} {req['religion']} {req['tile']} "
                        f"{req['first']} {req['last']} {int(midpoint(req['stamp']))}")
+            if name:
+                command += " " + name.encode().hex()
         elif action in ("pantheon", "reformation", "ideology") and self.hosted:
             command = f"duel {action} {seat} {req['item']} {int(midpoint(req['stamp']))}"
         elif action == "deal" and self.hosted:

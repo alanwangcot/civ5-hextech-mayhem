@@ -1294,7 +1294,7 @@ namespace MissionGate
         case -29: return applyPlot(order);
         case -30: case -44: return applyPurchase(order);
         case -38: case -39:
-            accepted = religionAction(owner, item, x, y, flags, order.unit == -39);
+            accepted = religionAction(owner, item, x, y, flags, order.unit == -39, arrivedName, (int)strlen(arrivedName));
             break;
         case -46: accepted = faithMission(owner, item, x, y, flags); break;
         case -47:
@@ -1623,8 +1623,8 @@ namespace MissionGate
             if (liveSeat >= 0 && size >= (int)sizeof(Order) && moving(reply.single)) return;
             if ((size = recv(channel, (char*)&reply, sizeof(reply), 0)) == SOCKET_ERROR) break;
             joining = false;
-            if (liveSeat >= 0 && size > (int)sizeof(Decision) && reply.single.unit == RENAME) {
-                if (!applyRename(&reply, size, earlier)) continue;
+            if (liveSeat >= 0 && size > (int)sizeof(Decision) && named(reply.single)) {
+                if (!applyNamed(&reply, size, earlier)) continue;
                 break;
             }
             if (liveSeat >= 0 && size >= (int)sizeof(Order) && reply.single.unit == -26) {

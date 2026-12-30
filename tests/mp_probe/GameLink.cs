@@ -145,8 +145,8 @@ namespace ChmLauncher
         // SDK OrderTypes. Specialists have their own rules.
         private static readonly string[] ProductionKinds = { "train", "construct", "create", null, "maintain" };
         private static readonly string[] QueueModes = { "", "replace", "append", "front", "repeat", "replacerepeat", "appendrepeat", "frontrepeat" };
-        // A typed name follows its order, which holds the number of UTF-8 bytes.
-        private const int Rename = -95, MaxName = 127;
+        // A typed name follows its order. A rename also holds the number of UTF-8 bytes.
+        private const int Rename = -95, FoundReligion = -38, MaxName = 127;
         private static readonly string[] NameKinds = { "city", "unit", "congress" };
         private static readonly string[] CaptureChoices = { "annex", "puppet", "raze", "liberate" };
         private static readonly string[] CitizenActions = { "focus", "avoid", "work", "unwork", "reset", "manual", "assign", "remove", "sell", "take", "takefill" };
@@ -198,9 +198,12 @@ namespace ChmLauncher
                            unit = kind, origin = held[6], target = held[7], stamp });
             else if ((id == -38 || id == -39) && kind == 0)
                 Send(new { op = "duel", turn, action = "prophet", unit = held[5], tile = held[6], enhance = id == -39 });
-            else if ((id == -38 || id == -39) && kind > 0)
-                Send(new { op = "duel", turn, action = id == -39 ? "enhance" : "religion",
-                           religion = kind, tile = held[5], first = held[6], last = held[7], stamp });
+            else if (id == -39 && kind > 0)
+                Send(new { op = "duel", turn, action = "enhance", religion = kind, tile = held[5],
+                           first = held[6], last = held[7], stamp });
+            else if (id == FoundReligion && kind > 0)
+                Send(new { op = "duel", turn, action = "religion", religion = kind, tile = held[5],
+                           first = held[6], last = held[7], name = typedName, stamp });
             else if (id == -27 && kind >= 0 && (held[5] == 0 || held[5] == 1))
                 Send(new { op = "duel", turn, action = held[5] == 1 ? "reformation" : "pantheon", item = kind, stamp });
             else if (id == -4 && kind >= 0 && held[5] >= 0 && (held[6] == 0 || held[6] == 1))
@@ -305,7 +308,7 @@ namespace ChmLauncher
                                Int32.Parse(p[4]), Int32.Parse(p[5]), 0 };
             if (p[1] == "prophet" && (p.Length == 5 || (p.Length == 6 && p[5] == "enhance")))
                 return new[] { n, t, who, p.Length == 6 ? -39 : -38, 0, Int32.Parse(p[3]), Int32.Parse(p[4]), 0, 0 };
-            if (p.Length == 8 && (p[1] == "religion" || p[1] == "enhance"))
+            if ((p.Length == 8 && p[1] == "enhance") || ((p.Length == 8 || p.Length == 9) && p[1] == "religion"))
                 return new[] { n, t, who, p[1] == "enhance" ? -39 : -38, Int32.Parse(p[3]), Int32.Parse(p[4]),
                                Int32.Parse(p[5]), Int32.Parse(p[6]), 0 };
             if (p.Length == 5 && (p[1] == "pantheon" || p[1] == "reformation"))
@@ -450,11 +453,11 @@ namespace ChmLauncher
                 if (order.before.HasValue)
                     words = words.Take(9).Concat(new[] { keepLocal ? order.sequence + 1 : 0,
                                                          unchecked((int)order.before.Value) }).ToArray();
-                if (words[3] == Rename)
+                if (words[3] == Rename || (parts[1] == "religion" && parts.Length == 9))
                 {
                     // The zero-ended name goes between the order and the next
                     // sequence. Even an empty one is longer than a refusal.
-                    byte[] name = NameBytes(parts[5]);
+                    byte[] name = NameBytes(parts[words[3] == Rename ? 5 : 8]);
                     var text = new int[name.Length / 4 + 1];
                     Buffer.BlockCopy(name, 0, text, 0, name.Length);
                     words = words.Take(9).Concat(text).Concat(new[] { 0 }).ToArray();
@@ -511,9 +514,10 @@ namespace ChmLauncher
         private UdpReceiveResult TakeName(UdpReceiveResult message)
         {
             byte[] data = message.Buffer;
-            if (data.Length < 48 || BitConverter.ToInt32(data, 12) != Rename || !message.RemoteEndPoint.Equals(endpoint)) return message;
-            int length = data.Length - 48;
-            if (length > MaxName || length != BitConverter.ToInt32(data, 24)) return message;
+            if (data.Length < 48 || !message.RemoteEndPoint.Equals(endpoint)) return message;
+            int length = data.Length - 48, marker = BitConverter.ToInt32(data, 12);
+            if (length > MaxName || !(marker == Rename ? length == BitConverter.ToInt32(data, 24) :
+                marker == FoundReligion && BitConverter.ToInt32(data, 16) > 0)) return message;
             typedName = Encoding.UTF8.GetString(data, 48, length);
             Array.Resize(ref data, 48);
             return new UdpReceiveResult(data, message.RemoteEndPoint);

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Alan Wang
 // SPDX-License-Identifier: GPL-3.0-only
 // -38 (found) and -39 (enhance) carry the Prophet's mission and then its confirmation.
+// The name typed for a new religion follows its confirmation (RenameGate.inl).
 // The SDK saves the pending city in its own required notification.
 namespace
 {
@@ -54,9 +55,9 @@ namespace
         return actor->GetReligionData()->GetSpreadsLeft() == charges - 1;
     }
 
-    bool religionAction(int owner, int religion, int x, int y, int flags, bool enhance)
+    bool religionAction(int owner, int religion, int x, int y, int flags, bool enhance, const char* name, int length)
     {
-        if (!BoundSeat::isSeat(owner) || GC.getGame().isOption(GAMEOPTION_NO_RELIGION)) return false;
+        if (!BoundSeat::isSeat(owner) || !validName(NAMED_RELIGION, name, length) || GC.getGame().isOption(GAMEOPTION_NO_RELIGION)) return false;
         const PlayerTypes seat = (PlayerTypes)owner;
         CvPlayer& player = GET_PLAYER(seat);
         if (!player.isAlive() || !player.isHuman() || !player.isTurnActive() ||
@@ -115,11 +116,11 @@ namespace
             !available(religions->GetAvailableFounderBeliefs(), beliefs[pantheon]) ||
             !available(religions->GetAvailableFollowerBeliefs(), beliefs[pantheon+1]) ||
             (bonus && !available(religions->GetAvailableBonusBeliefs(), beliefs[count-1]))) return false;
-        if (religions->CanFoundReligion(seat, type, NULL, beliefs[0], beliefs[1], beliefs[2], beliefs[3],
+        if (religions->CanFoundReligion(seat, type, name, beliefs[0], beliefs[1], beliefs[2], beliefs[3],
                                        holy->getPlotCity()) != CvGameReligions::FOUNDING_OK) return false;
         ApprovedOrder approved(owner);
         ICvNetMessageHandler1* handler = CvDllGameContext::GetSingleton()->GetNetMessageHandler();
-        static_cast<ICvNetMessageHandler2*>(handler)->ResponseFoundReligion(seat, type, NULL, beliefs[0], beliefs[1],
+        static_cast<ICvNetMessageHandler2*>(handler)->ResponseFoundReligion(seat, type, name, beliefs[0], beliefs[1],
             beliefs[2], beliefs[3], holy->getX(), holy->getY());
         return religions->GetReligionCreatedByPlayer(seat) == type;
     }
@@ -136,6 +137,14 @@ int submitReligion(lua_State* L)
             if (id < NO_BELIEF || id >= GC.getNumBeliefInfos() || id >= 32767) return 0;
             packed[i/2] |= (id+1) << (16*(i%2));
         }
+        size_t typed = 0;
+        const char* name = luaL_optlstring(L, 8, "", &typed);
+        const int length = wholeName(NAMED_RELIGION, name, (int)typed);
+        if (!roster.notice || !validName(NAMED_RELIGION, name, length)) {
+            orderNotice(liveSeat, roster.notice ? "name" : "opening");
+            return 0;
+        }
+        keepName(name, length);
         submitChoice(liveSeat, -38, religion, GC.getMap().plot(x, y)->GetPlotIndex(), packed[0], packed[1]);
     }
     return 0;
@@ -161,8 +170,10 @@ int faithMissionOrder(lua_State* L)
 
 int religionOrder(lua_State* L)
 {
+    size_t length = 0;
+    const char* name = luaL_optlstring(L, 7, "", &length);
     lua_pushboolean(L, isReferee() && !liveInput() && religionAction(luaL_checkint(L, 1), luaL_checkint(L, 2),
-        luaL_checkint(L, 3), luaL_checkint(L, 4), luaL_checkint(L, 5), lua_toboolean(L, 6) != 0));
+        luaL_checkint(L, 3), luaL_checkint(L, 4), luaL_checkint(L, 5), lua_toboolean(L, 6) != 0, name, (int)length));
     return 1;
 }
 

@@ -1,7 +1,10 @@
 # Copyright (c) 2026 Alan Wang
 # SPDX-License-Identifier: GPL-3.0-only
-"""Found two religions with a prior pantheon and the Byzantine bonus belief."""
+"""Found and name two religions with a prior pantheon and the Byzantine bonus belief.
+
+CHM_TEST_OUTAGE=religion restarts the server right after the first one."""
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 import json
 from pathlib import Path
 import sys
@@ -9,7 +12,7 @@ import tempfile
 
 from fresh_stage import stage_opening
 from join_ui import religion_input
-from launcher_live import play, shared_opening
+from launcher_live import Network, play, shared_opening
 from launcher_live_opening import collect
 from launcher_live_turns import Player
 from link import ms
@@ -17,6 +20,10 @@ from online import arguments
 from peer import Peer, QUICK_DUEL
 from run import DLL
 from windows import WINDOW, midpoint
+
+
+# A wide space and sixteen characters, as many as Civ V's own box takes. The other name needs escaping on a web page.
+NAMES = ["Tom's & Émile", "太平　道天地玄黃宇宙洪荒日月盈昃"]
 
 
 class Fixture(Peer):
@@ -36,8 +43,8 @@ function DuelRequest(text, state)
             prophets[#prophets+1] = string.format("[%d,%d]", unit:GetID(), city:Plot():GetPlotIndex())
         end
         Players[0]:ChangeFaith(Game.GetMinimumFaithNextPantheon())
-        return string.format('[%s,%d,%d]', table.concat(prophets, ","), Game.GetAvailablePantheonBeliefs()[1],
-            Game.GetNumReligionsStillToFound())
+        return string.format('[%s,%d,%d,%d,%d]', table.concat(prophets, ","), Game.GetAvailablePantheonBeliefs()[1],
+            Game.GetNumReligionsStillToFound(), Game.GetAvailableFounderBeliefs()[1], Game.GetAvailableFollowerBeliefs()[1])
     end
     return old(text, state)
 end
@@ -57,7 +64,7 @@ def prepare(work):
                 hand = server.send(f"duel view {i}")["player"]["draft"]
                 server.duel_order(f"duel draft {i} pick {hand['round']} {2-i} {hand['revision']}", 0, False)
             server.duel_order("duel prepare", 0, False)
-            first, second, belief, count = server.send("duel view prophets")
+            first, second, belief, count, founder, follower = server.send("duel view prophets")
             assert count >= 2
             server.duel_order(f"duel pantheon 0 {belief} 100", 0, False)
             uid, tile = first
@@ -76,6 +83,15 @@ def prepare(work):
             assert not server.send(f"duel religion 0 1 {second[1]} 65537 0 100")
             assert not server.send(f"duel religion 0 1 {tile} 65537 0 100")
             assert server.send("duel view 0")["founding"] == tile
+
+            found = f"duel religion 0 1 {tile} {founder+1 | follower+1 << 16} 0 100"
+            for name in ("[ICON_GOLD]", "[COLOR_RED]Red", "<b>", "100%", "{1_X}", "   ", "Two\nlines", "Tab\t", "A" * 17, "神" * 17):
+                assert not server.send(f"{found} {name.encode().hex()}"), name
+            for data in (b"\xe7\xa5", b"\xff\xfe", b"\xc0\xaf", b"Nil\0"):
+                assert not server.send(f"{found} {data.hex()}"), data
+            assert server.send("duel view 0")["founding"] == tile
+            server.duel_order(f"{found} {NAMES[1].encode().hex()}", 0, False)
+            assert server.send("duel view 0")["religion"]["name"] == NAMES[1]
     return folder
 
 
@@ -85,21 +101,34 @@ class Founder(Player):
         religion_input(Path(args[args.index("--game-dir") + 1]), self.run)
         ui = (self.run / "ChooseReligionPopup.lua").read_text(encoding="utf-8-sig")
         callback = ui[ui.index("function OnYes( )"):ui.index("Controls.Yes:RegisterCallback")]
+        callback += ui[ui.index("function OnChangeNameOK()"):ui.index("Controls.ChangeNameOKButton:RegisterCallback")]
         with (self.run / "peer.lua").open("a", encoding="utf8") as script:
             script.write("""
 do
 local function bypass() error("Unexpected P2P order") end
 local Network = {SendFoundReligion=bypass, SendEnhanceReligion=bypass}
-local Locale = {Lookup=function(name) return name end}
-local Controls = {ChooseConfirm={SetHide=function() end}}
+local typed, wrong, refused
+local Locale = {Lookup=function(name) return name end, IsNilOrEmpty=function(text) return not text or text == "" end,
+                GetCurrentLanguage=function() return {Type="en_US"} end}
+local label = {SetHide=function() end, SetText=function() end}
+local Controls = {ChooseConfirm=label, ChangeNamePopup=label, LabelReligionName=label, NewName={GetText=function() return typed end},
+                  ChangeNameError={SetHide=function(_, hide) wrong = not hide end, SetText=function() end, LocalizeAndSetText=function() end}}
+GameEvents.ChmProbeOrderNotice.Add(function(reason) refused = reason end)
 local Events = {AudioPlay2DSound=function() end}
 local function OnClose() end
-local g_CurrentReligionID, g_CurrentReligionName, g_iCityX, g_iCityY, g_Beliefs, OnYes
+local g_CurrentReligionID, g_CurrentReligionName, g_iCityX, g_iCityY, g_Beliefs, OnYes, OnChangeNameOK
 local g_bFoundingReligion = true
 """ + callback + """
 local old = DuelRequest
 function DuelRequest(text, state)
-    local id = text:match("^duel view beliefs (%d+)$")
+    if text == "duel view religions" then
+        local names = {}
+        for row in GameInfo.Religions("ID > 0") do
+            if Game.GetHolyCityForReligion(row.ID, -1) then names[#names+1] = string.format('"%d":%q', row.ID, Game.GetReligionName(row.ID)) end
+        end
+        return "{" .. table.concat(names, ",") .. "}"
+    end
+    local id, hex = text:match("^duel view beliefs (%d+) ?(%x*)$")
     local seat = Game.GetActivePlayer()
     local p = Players[seat]
     local city = p:GetCapitalCity()
@@ -115,6 +144,17 @@ function DuelRequest(text, state)
     g_CurrentReligionID = tonumber(id) or p:GetReligionCreatedByPlayer()
     g_CurrentReligionName = GameInfo.Religions[g_CurrentReligionID].Description
     g_iCityX, g_iCityY = city:GetX(), city:GetY()
+    if hex and hex ~= "" then
+        typed = hex:gsub("%x%x", function(byte) return string.char(tonumber(byte, 16)) end)
+        OnChangeNameOK()
+        if wrong then
+            -- The dialog refuses it. So does the game, whatever the dialog sends.
+            refused = nil
+            Game.ChmProbeSubmitReligion(g_CurrentReligionID, 1, 2, -1, -1, g_iCityX, g_iCityY, typed)
+            assert(not Game.ChmProbeOrder(seat))
+            return '"' .. refused .. '"'
+        end
+    end
     if follower then
         g_Beliefs = {[4]=tonumber(follower), [5]=tonumber(enhancer)}
         OnYes()
@@ -140,7 +180,7 @@ end
         super()._launch(args, settings)
 
 
-def exercise(games, receipt, report, outage):
+def exercise(games, receipt, report, outage, saved):
     cities = []
     for i, game in enumerate(games):
         tile = game.send("duel view temple")
@@ -155,12 +195,15 @@ def exercise(games, receipt, report, outage):
         assert view["founding"] == tile and not game.send(f"duel view can end {i}")
         assert not any(u["type"] == "UNIT_PROPHET" for u in view["player"]["units"])
 
+    for typed in ("[ICON_GOLD]", "<b>", "100%", "  "):
+        assert [game.send(f"duel view beliefs 1 {typed.encode().hex()}") for game in games] == ["name"] * 2, typed
+
     # Let both choosers confirm the same religion and founder/follower pair.
     deadline = sum(r["deadline"] for r in report["openings"][0]) / 2
     deadline += max(10, int((ms() - deadline) / WINDOW) + 8) * WINDOW
 
     def confirm(i):
-        return games[i].send(f"at {deadline:.4f} duel view beliefs 1")
+        return games[i].send(f"at {deadline:.4f} duel view beliefs 1 {NAMES[i].encode().hex()}")
 
     with ThreadPoolExecutor(2) as pool:
         picks = list(pool.map(confirm, (0, 1)))
@@ -172,14 +215,17 @@ def exercise(games, receipt, report, outage):
     clicks = [game.send("duel view timing")["selection"][6] for game in games]
     command = collect(receipt, report).split()
     for clicked, opened in zip(clicks, report["openings"][0]):
-        assert midpoint(clicked + opened["server"] - opened["deadline"]) == int(command[-1]), clicks
+        assert midpoint(clicked + opened["server"] - opened["deadline"]) == int(command[7]), clicks
     winner = int(command[2])
     loser = 1 - winner
     assert command[:5] == ["duel", "religion", str(winner), "1", str(cities[winner])]
+    assert bytes.fromhex(command[8]).decode() == NAMES[winner]
     assert receipt(loser) == dict(refused="choice", turn=0, settled=3)
     assert games[loser].send(f"duel view {loser}")["founding"] == cities[loser]
     assert not games[loser].send(f"duel view can end {loser}")
-    picks[loser] = games[loser].send("duel view beliefs 2")
+    if outage == "religion":
+        assert all(len(events) == 1 and events[0]["joined"] == 3 for events in report["recoveries"]), report["recoveries"]
+    picks[loser] = games[loser].send(f"duel view beliefs 2 {NAMES[loser].encode().hex()}")
     report["clicks"].append(picks[loser])
     assert collect(receipt, report).split()[:5] == ["duel", "religion", str(loser), "2", str(cities[loser])]
     if outage == "prophet":
@@ -187,17 +233,39 @@ def exercise(games, receipt, report, outage):
     for i, game in enumerate(games):
         view = game.send(f"duel view {i}")
         assert "founding" not in view and game.send(f"duel view can end {i}")
-        assert view["religion"] == dict(id=1 if i == winner else 2, holy=cities[i], beliefs=picks[i]["beliefs"]), view
+        assert view["religion"] == dict(id=1 if i == winner else 2, holy=cities[i], beliefs=picks[i]["beliefs"], name=NAMES[i]), view
         print("Seat", i, "founded", view["religion"], flush=True)
         assert game.send("duel view endnow") == [1, 0, i, 13], game.send("duel view needs")
         assert collect(receipt, report) == f"duel complete {i}"
     shared_opening(1, receipt, report)
+    names = {"1": NAMES[winner], "2": NAMES[loser]}
     for i, game in enumerate(games):
-        assert game.send(f"duel view {i}")["religion"]["beliefs"] == picks[i]["beliefs"]
+        saved.append((game.send(f"duel view {i}"), names))
+        assert saved[i][0]["religion"]["beliefs"] == picks[i]["beliefs"]
+        assert game.send("duel view religions") == names
+
+
+def rejoin(args, seat, expected, names):
+    stage = args.stage.resolve()
+    folder = Path(tempfile.mkdtemp(prefix="faith-return-", dir=stage))
+    with Network(args, stage, folder, seat, True) as link:
+        info = link.event()
+        with Founder(stage.parent, DLL, folder / str(seat), folder / "Match.Civ5Save",
+                     dict(CHM_TEST_LIVE_FRAMES="1"), "duel") as game:
+            link.bind(game)
+            assert game.send(f"duel view {seat}") == expected
+            assert game.send("duel view religions") == names
+            assert link.event()["joined"] == info["next"] - 1
+            verified = link.event()
+            assert verified["verified"] == 1 and not verified["correction"], verified
+            print("Returning seat", seat, "sees", names, flush=True)
 
 
 if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "--prepare":
         print(prepare(Path(sys.argv[2]).resolve()))
     else:
-        play(arguments(__doc__), exercise, Founder, assigned=True)
+        args, saved = arguments(__doc__), []
+        play(args, partial(exercise, saved=saved), Founder, assigned=True)
+        for i, row in enumerate(saved):
+            rejoin(args, i, *row)

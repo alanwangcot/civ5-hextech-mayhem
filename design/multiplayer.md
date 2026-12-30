@@ -845,7 +845,7 @@ Operators can choose both civilizations or let Civ V assign them. They can gener
 
 | Player action | Confirmed behavior and limits |
 | --- | --- |
-| Choose a religion | The game accepts founding, enhancement, reformation, manual faith purchases, conversion and removal of heresy. The Prophet uses a standard religion name. Both UI variants support selecting and cancelling an automatic faith purchase. The SDK completes it when the player can afford it. |
+| Choose a religion | The game accepts founding, enhancement, reformation, manual faith purchases, conversion and removal of heresy. The founder can name the religion as in Civ V (see [Names](#names)). Both UI variants support selecting and cancelling an automatic faith purchase. The SDK completes it when the player can afford it. |
 | Choose a Great Person | The Liberty reward survives reconnection. Scientists, Engineers and Merchants use their native abilities. A Writer's treatise survived a lost confirmation. An Artist's Golden Age and two Great Works survived fresh joins with their original slots. |
 | Take a Long Count reward | After Theology was granted in the fixture, Maya earned two choices on turns 22 and 28. A restart after the first selection preserved the spent choice and the next menu excluded the first unit type. |
 | Pillage and repair | An attack on an enemy farm earned 23 gold and healed 25 HP once. The road remained. A returning worker finished the repair and restored food from 1 to 2. |
@@ -1009,6 +1009,8 @@ A `citytask` order annexes a puppet, starts or stops razing, puts unemployed cit
 ### Names
 
 A `rename` order names a city, a unit or the World Congress from either skin's own dialog. Cities and units take 15 characters and the Congress 48, as in Civ V. EUI cuts a name to 15 bytes, which can split a Chinese character, so matches count characters instead. The server refuses control characters, the marks either skin already filters, a name another of the player's cities has, and any change to the Congress except by its host between sessions. The journal holds the name in hexadecimal.
+
+The name typed for a new religion, up to 16 characters, travels with the order that founds it: `duel religion SEAT RELIGION TILE FIRST LAST STAMP [NAME]`. The same characters are refused, already in Civ V's own name box. Without a name the religion keeps its ordinary one, which each game shows in its own language. As in Civ V, enhancing a religion does not rename it.
 
 The SDK asks the engine to strip special characters before it stores a city or unit name. The headless host strips none, and we have not checked which ones the retail engine strips. An approved name therefore skips that call, so every copy stores the same text.
 

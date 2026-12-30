@@ -70,8 +70,10 @@ local function view(state)
     if pending then result = result .. (religion > 0 and ',"enhancing":' or ',"founding":') .. pending end
     if religion > 0 then
         local holy = Game.GetHolyCityForReligion(religion, seat)
-        result = result .. string.format(',"religion":{"id":%d,"holy":%d,"beliefs":[%s]}', religion,
-            holy and holy:Plot():GetPlotIndex() or -1, table.concat(Game.GetBeliefsInReligion(religion), ","))
+        local name = Game.GetReligionName(religion)
+        name = name ~= GameInfo.Religions[religion].Description and string.format(',"name":%q', name) or ""
+        result = result .. string.format(',"religion":{"id":%d,"holy":%d,"beliefs":[%s]%s}', religion,
+            holy and holy:Plot():GetPlotIndex() or -1, table.concat(Game.GetBeliefsInReligion(religion), ","), name)
     end
     if Game.ChmProbePantheonPending(seat) then result = result .. ',"pendingPantheon":true' end
     local faithEarned, threshold, prophets, freeEver, policies, added, bought = Game.ChmProbeEarnings()
@@ -497,6 +499,11 @@ local function choices()
         end
     end
     return "[" .. table.concat(moves, ",") .. "]"
+end
+
+-- The journal writes a name in hexadecimal, or "-" for an empty one.
+local function typedName(hex)
+    return (hex:gsub("-", ""):gsub("%x%x", function(byte) return string.char(tonumber(byte, 16)) end))
 end
 
 local function numbers(text)
@@ -936,10 +943,12 @@ function DuelRequest(text, state)
         local owner, unit, tile = unpack(numbers(text))
         if not Game.ChmProbeReligionOrder(owner, 0, unit, tile, 0, text:match(" enhance$") ~= nil) then return "false" end
     elseif text:match("^duel religion [0-7] %d+ %d+ %d+ %d+ %d+$") or
+           text:match("^duel religion [0-7] %d+ %d+ %d+ %d+ %d+ %x+$") or
            text:match("^duel enhance [0-7] %d+ %d+ %d+ %d+ %d+$") then
         local owner, religion, tile, first, last = unpack(numbers(text))
         local enhance = text:match("^duel enhance ") ~= nil
-        if religion <= 0 or not Game.ChmProbeReligionOrder(owner, religion, tile, first, last, enhance) then return "false" end
+        local name = typedName(text:match("^duel religion %d %d+ %d+ %d+ %d+ %d+ (%x+)$") or "")
+        if religion <= 0 or not Game.ChmProbeReligionOrder(owner, religion, tile, first, last, enhance, name) then return "false" end
     elseif text:match("^duel pantheon [0-7] %d+ %d+$") or text:match("^duel reformation [0-7] %d+ %d+$") then
         local owner, item = unpack(numbers(text))
         if not Game.ChmProbePantheonOrder(owner, item, text:match("^duel reformation ") ~= nil) then return "false" end
@@ -1032,8 +1041,7 @@ function DuelRequest(text, state)
     elseif text:match("^duel rename [0-7] %a+ %d+ [%x-]+$") then
         local owner, kind, id, name = text:match("^duel rename (%d) (%a+) (%d+) ([%x-]+)$")
         kind = ({city = 0, unit = 1, congress = 2})[kind]
-        name = name:gsub("-", ""):gsub("%x%x", function(byte) return string.char(tonumber(byte, 16)) end)
-        if not kind or not Game.ChmProbeRenameOrder(tonumber(owner), kind, tonumber(id), name) then return "false" end
+        if not kind or not Game.ChmProbeRenameOrder(tonumber(owner), kind, tonumber(id), typedName(name)) then return "false" end
     elseif text:match("^duel citytask [0-7] %d+ %d+ %d+$") then
         if not Game.ChmProbeCityTaskOrder(unpack(numbers(text))) then return "false" end
     elseif text:match("^duel queueroute [0-7] %d+ %d+ %d+ %d+$") then
