@@ -87,6 +87,15 @@ do
         elseif text:match("^duel view puppet %d+$") then
             assert(Game.ChmProbeSubmitCapture(Players[seat]:GetCityByID(tonumber(text:match("%d+$"))), 1))
             return held(seat)
+        elseif text:match("^duel view asked %d+ %d+$") then
+            -- How often this player is asked what the city should build.
+            local x, y = text:match("(%d+) (%d+)$")
+            local name, count = Map.GetPlot(tonumber(x), tonumber(y)):GetPlotCity():GetNameKey(), 0
+            for i = 0, Players[seat]:GetNumNotifications()-1 do
+                if not Players[seat]:GetNotificationDismissed(i) and Players[seat]:GetNotificationStr(i) ==
+                   Locale.ConvertTextKey("TXT_KEY_NOTIFICATION_NEW_CONSTRUCTION", name) then count = count + 1 end
+            end
+            return tostring(count)
         elseif text == "duel view wealth" then
             return string.format("[%d,%d,%d,%d]", Players[0]:GetGold(), Players[1]:GetGold(),
                 Players[0]:GetGoldPerTurnFromDiplomacy(), Players[1]:GetGoldPerTurnFromDiplomacy())
@@ -302,7 +311,12 @@ def exercise(games, receipt, report, outage):
 
     # Hand over a city, then an insult.
     x, y = plan["city"]
+    def asked():
+        return [game.send(f"duel view asked {x} {y}") for game in games]
+
+    assert asked() == [1, 0]
     sign(0, (CITY, 0, x, y), (INCOME, 1, 1))
+    assert asked() == [0, 0]                                    # It is no longer seat 0's.
     city = next(c for v in views()[1:] for c in v["otherCities"] + [v["city"]] if c and [c.get("x"), c.get("y")] == [x, y])
     assert city["owner"] == 1 and city["capture"], city         # Its new owner decides what becomes of it.
     assert games[1].send(f"duel view puppet {city['id']}")[:2] == [0, 1]

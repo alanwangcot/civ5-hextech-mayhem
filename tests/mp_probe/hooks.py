@@ -60,7 +60,7 @@ def _hand_over_seats(edit, here, cards):
     include = '#include "CvGameCoreDLLPCH.h"'
     edit("CvGame.h", "class CvGame\n{\n", "struct Regency;\nclass CvGame\n{\n\tfriend struct Regency;\n")
     bonuses = runpy.run_path(str(here.parents[1] / "native/pool/patch_hooks.py"))["AI_BONUSES"]
-    for source in [name for name, _, _ in bonuses] + ["CvDiplomacyAI.cpp"]:
+    for source in [name for name, _, _ in bonuses] + ["CvDiplomacyAI.cpp", "CvGame.cpp"]:
         edit(source, include, include + '\n#include "Regency.h"')
     human = "CvPreGame::isHuman(GetID())"
     edit.within("CvPlayer.cpp", "bool CvPlayer::isHuman() const", human, "!Regency::active(GetID()) && " + human)
@@ -79,6 +79,14 @@ def _hand_over_seats(edit, here, cards):
                 "\t\tif (!Regency::active(GetPlayer()->GetID())) DoContactMajorCivs();\n")
     war = "void CvDiplomacyAI::DoMakeWarOnPlayer(PlayerTypes eTargetPlayer)\n{\n"
     edit("CvDiplomacyAI.cpp", war, war + "\tif (Regency::holdsPeace(GetPlayer()->GetID(), eTargetPlayer)) return;\n")
+    # This AI's own pledges, tribute and buyouts would come back as network
+    # orders, which a player's game refuses. Every copy carries them out here.
+    for name, actor, call in (("PledgeProtection", "eMajor", "DoChangeProtectionFromMajor(eMajor, bProtect, bPledgeNowBroken)"),
+                              ("BullyGold", "eBully", "DoMajorBullyGold(eBully, iGold)"),
+                              ("BullyUnit", "eBully", "DoMajorBullyUnit(eBully, eUnitType)"),
+                              ("Buyout", "eMajor", "DoBuyout(eMajor)")):
+        edit.within("CvGame.cpp", f"void CvGame::DoMinor{name}(", f"\tgDLL->sendMinor{name}(",
+                    f"\tif (Regency::active({actor})) GET_PLAYER(eMinor).GetMinorCivAI()->{call};\n\telse gDLL->sendMinor{name}(")
 
 
 def apply(edit, stage, project_file, cards=True):
@@ -258,6 +266,14 @@ def apply(edit, stage, project_file, cards=True):
                 "\n{\n", "\n{\n    if (MissionGate::refuseNative(GC.getGame().getActivePlayer())) return;\n")
     edit.within("CvDllGameDeals.cpp", "bool CvDllGameDeals::FinalizeDeal(",
                 "\n{\n", "\n{\n    if (MissionGate::refuseNative(GC.getGame().getActivePlayer())) return false;\n")
+    # A player has one open offer at a time and could never withdraw one made to
+    # an eliminated player.
+    ended = "GC.getGame().GetGameDeals()->DoCancelAllDealsWithPlayer(GetID());"
+    edit.within("CvPlayer.cpp", "void CvPlayer::setAlive(", ended,
+                ended + "\n\t\t\tGC.getGame().GetGameDeals()->DoCancelAllProposedDealsWithPlayer(GetID());")
+    # A city its owner lost must not keep asking them what to build.
+    edit.within("CvNotifications.cpp", "bool CvNotifications::IsNotificationExpired(", "if(!pCity)",
+                "if(!pCity || pCity->getOwner() != m_ePlayer)")
     # A move or shot can prompt for war before its mission is held.
     # The leader screen can also declare war through a diplomacy event.
     edit.within("CvGame.cpp", "void CvGame::DoFromUIDiploEvent(", "\n{\n",

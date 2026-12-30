@@ -25,7 +25,7 @@ class Rules:
         self.match, self.sides, self.commands = match, sides, []
 
     def say(self, seat, text):
-        if command(text) is None:
+        if command(text)[0] is None:
             return False
         self.commands.append((seat, text))
         return True
@@ -42,6 +42,7 @@ class Chat(unittest.TestCase):
         match.clients = {i: Stream() for i in range(seats) if i not in away}
         match.watchers = set(match.clients)
         match.rules = Rules(match, sides)
+        match.watching = None
         return match
 
     def say(self, match, seat, to, text="hello"):
@@ -72,6 +73,9 @@ class Chat(unittest.TestCase):
         # Before the capitals are down nobody knows the sides. Never guess.
         self.assertEqual(self.say(self.room(4), 2, OWN_SIDE), {2: [("noside",)]})
 
+    def test_wide_space(self):
+        self.assertEqual(self.say(self.room(2), 1, EVERYONE, "你好\u3000世界"), self.line(1, EVERYONE, 0, 1, text="你好 世界"))
+
     def test_someone_is_disconnected(self):
         match = self.room(4, away=(0, 3))
         self.assertEqual(self.say(match, 1, EVERYONE), self.line(1, EVERYONE, 1, 2))
@@ -89,7 +93,7 @@ class Chat(unittest.TestCase):
     def test_refused_lines(self):
         match = self.room(4)
         refused = {1: [dict(sender=-1, chat="")]}
-        for text in ("", "   ", "x" * 256, "a\nb", None, 5):
+        for text in ("", " \u3000 ", "x" * 256, None, 5):
             self.assertEqual(self.say(match, 1, EVERYONE, text), refused, text)
         for to in (1, 8, -3, True, "2", None, 2.0):
             self.assertEqual(self.say(match, 1, to), refused, to)

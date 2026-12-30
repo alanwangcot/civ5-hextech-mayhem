@@ -1009,7 +1009,8 @@ class Match:
             # sane length reaches its command line, in hexadecimal.
             kind, item, name = req.get("kind"), req.get("item"), req.get("name")
             if (type(kind) is not str or kind not in NAME_LIMITS or type(item) is not int or not 0 <= item <= 2147483647 or
-                    not isinstance(name, str) or len(name) > NAME_LIMITS[kind] or not name.isprintable()):
+                    not isinstance(name, str) or len(name) > NAME_LIMITS[kind] or
+                    not name.replace("\u3000", " ").isprintable()):
                 send(self.clients[seat], dict(rejected=True, room=self.room, turn=self.turn, sequence=self.sequence))
                 return
             command = f"duel rename {seat} {kind} {item} {name.encode().hex() or '-'}"
@@ -1162,10 +1163,13 @@ class Match:
         # The sender is the authenticated seat. Room chat has no journal
         # entry, so a rejoining game sees no old messages.
         readers, reason = set(), ()
+        if isinstance(text, str):
+            # As in the room before the match. A Chinese keyboard types wide spaces.
+            text = "".join(c for c in " ".join(text.split()) if c.isprintable())
         if (seat in self.watchers and isinstance(text, str) and 0 < len(text) <= 255 and
-                text.isprintable() and text.strip() and type(to) is int and OWN_SIDE <= to < self.seats and to != seat):
+                type(to) is int and OWN_SIDE <= to < self.seats and to != seat):
             # A command goes to the server alone, whoever the line was meant for.
-            if self.rules and self.rules.say(seat, text.strip()):
+            if self.rules and self.rules.say(seat, text):
                 return
             # Chat works with only one player connected.
             if to == EVERYONE:

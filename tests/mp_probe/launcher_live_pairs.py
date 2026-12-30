@@ -34,6 +34,11 @@ do
         if to then
             g_iChatTeam, g_iChatPlayer = to == "-2" and -2 or -1, tonumber(to) >= 0 and tonumber(to) or -1
             return DuelRequest("duel view say " .. words, state)
+        elseif text:match("^duel view fall %d$") then
+            local fallen = Players[tonumber(text:sub(-1))]
+            fallen:KillCities()
+            fallen:KillUnits()
+            return tostring(not fallen:IsAlive())
         elseif text == "duel view congress" then
             for i = 0, 3 do
                 for j = i+1, 3 do Teams[i]:Meet(j, true) end
@@ -132,6 +137,14 @@ def prepare(stage):
         flags = [[(i, key) for i in SEATS for key in ("denounced", "denouncedBy") if relation(v, i).get(key)] for v in views()]
         assert flags == [[(3, "denounced")], [], [], [(0, "denouncedBy")]], flags
         assert not host.send("duel denounce 1 2")               # They are at war.
+
+        # Whoever had an offer open to a player who falls can make another one.
+        order(0, "offer", 3, gift)
+        host.send("duel view fall 3")
+        host.send("duel state")
+        assert host.send("duel view fall 3")
+        assert not offers(host.send("duel view 0"))
+        order(0, "offer", 1, gift)
     return folder
 
 

@@ -119,7 +119,8 @@ def prepare(stage):
 
         city, unit = plan[0]["city"], plan[0]["unit"]
         own = game.send("duel view names 0")["city"]
-        for owner, kind, item, name in ((1, "unit", unit, b"Thief"), (0, "city", 999999, b"Nowhere"),
+        thief = 1 if plan[1]["unit"] != unit else 2  # Two players' units can share a number.
+        for owner, kind, item, name in ((thief, "unit", unit, b"Thief"), (0, "city", 999999, b"Nowhere"),
                                         (0, "city", city, b""), (0, "city", city, b"   "), (0, "city", city, b"A" * 16),
                                         (0, "city", city, b"[ICON_GOLD]"), (0, "city", city, b"100%"), (0, "unit", unit, b"{1_X}"),
                                         (0, "city", city, b"Two\nlines"), (0, "city", city, b"\xe4\xb8"), (0, "city", city, b"\xff\xfe"),
@@ -161,7 +162,8 @@ def names(games, receipt, report, outage, plan):
         refused(i, 0, city, "New Carthage", [])  # Nothing to change
         # A longer name loses whole characters, never part of one.
         assert name(0, i, 1, unit, long + "己庚", long)["units"][str(unit)] == long
-        assert name(0, i, 1, unit, "Émile")["units"][str(unit)] == "Émile"
+        # A Chinese keyboard types a wide space.
+        assert name(0, i, 1, unit, "É\u3000mile")["units"][str(unit)] == "É\u3000mile"
         if games[i].eui is None:
             refused(i, 1, unit, "100% <best>")
         else:
