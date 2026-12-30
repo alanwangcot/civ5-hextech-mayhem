@@ -1,8 +1,9 @@
 # Copyright (c) 2026 Alan Wang
 # SPDX-License-Identifier: GPL-3.0-only
-"""Build, check and hand over a release of the match server. Runs on a GitHub Windows PC for main.
+"""Build and hand over a release of the match server. GitHub runs this for main.
 
-    python tools/ci_match.py INPUTS
+    python tools/ci_match.py check      on Linux, as the server's own code runs there
+    python tools/ci_match.py INPUTS     on Windows, as the game does
 
 A push that changes only the website or the match scripts keeps the game that the server has, so
 players download nothing. The server pauses a running match with a notice, updates and goes on.
@@ -113,13 +114,14 @@ def hand_over(ssh, bundle, sha, wait=WAIT):
 
 
 def main():
+    if sys.argv[1:] == ["check"]:
+        return checks()
     inputs, sha = Path(sys.argv[1]).resolve(), os.environ["GITHUB_SHA"]
-    with tempfile.TemporaryDirectory(prefix="chm-match-") as temp:
+    with tempfile.TemporaryDirectory(prefix="chm-match-", ignore_cleanup_errors=True) as temp:
         folder = Path(temp)
         ssh = ci_inputs.server(folder)
         ci_inputs.forget_key()
         state = json.loads(subprocess.check_output([*ssh, "match-state"]))
-        checks()
         bundle = make(inputs, state, sha, folder, subprocess.check_output([*ssh, "inputs-checksum"], text=True).strip())
         hand_over(ssh, bundle, sha)
 
