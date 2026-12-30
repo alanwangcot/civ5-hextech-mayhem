@@ -83,7 +83,7 @@ def citizen_controls(script, eui):
         script = replace(script, at, at + b"""
         if city and Game.ChmProbeServerStatus() ~= nil then
             local slots = g_citySpecialists[buildingID]
-            if slots then Game.ChmProbeSubmitCitizen(city, slots[slotID] and 7 or 6, buildingID) end
+            if slots then Game.ChmProbeSubmitCitizen(city, slots[slotID] and 7 or 6, buildingID, true) end
             return
         end""")
         at = b"return " + auto + b"not GetHeadSelectedCity()"
@@ -92,7 +92,7 @@ def citizen_controls(script, eui):
         at = b"Network.SendSellBuilding( cityID, buildingID )"
         script = replace(script, at, b"""if Game.ChmProbeServerStatus() ~= nil then
                     local city = GetSelectedModifiableCity()
-                    if city:GetID() == cityID then Game.ChmProbeSubmitCitizen(city, 8, buildingID) end
+                    if city:GetID() == cityID then Game.ChmProbeSubmitCitizen(city, 8, buildingID, true) end
                     return Controls.YesButton:SetVoids( -1, -1 )
                 end
                 """ + at)
@@ -126,11 +126,11 @@ def queue_controls(game, eui):
     ui = eui or game / "Assets/DLC/Expansion2/UI/InGame"
     script = citizen_controls((ui / "CityView/CityView.lua").read_bytes(), eui)
     # Both skins use the active city's tile button. Wait for the award
-    # before refreshing. EUI would otherwise reassign workers immediately.
+    # before refreshing. EUI's city then chooses its tiles again.
     city = b"city" if eui else b"pHeadSelectedCity"
     send = b"\t\tNetwork.SendCityBuyPlot("
-    script = replace(script, send, b"\t\tif Game.ChmProbeSubmitPlot(" + city +
-                     b", plotX, plotY) then return true end\n" + send)
+    script = replace(script, send, b"\t\tif Game.ChmProbeSubmitPlot(" + city + b", plotX, plotY" + (b", true" if eui else b"") +
+                     b") then\n\t\t\tEvents.AudioPlay2DSound(\"AS2D_INTERFACE_BUY_TILE\")\n\t\t\treturn true\n\t\tend\n" + send)
     if not eui:
         script = replace(script, b"Mouse.eLCLick, BuyPlotAnchorButtonClicked",
                          b"Mouse.eLClick, BuyPlotAnchorButtonClicked")

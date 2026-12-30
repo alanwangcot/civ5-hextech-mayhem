@@ -125,7 +125,7 @@ namespace ChmLauncher
         private static readonly string[] DealActions = { "offer", "accept", "decline", "withdraw", "counter" };
         // SDK OrderTypes. Specialists have their own rules.
         private static readonly string[] ProductionKinds = { "train", "construct", "create", null, "maintain" };
-        private static readonly string[] QueueModes = { "", "replace", "append", "front" };
+        private static readonly string[] QueueModes = { "", "replace", "append", "front", "repeat", "replacerepeat", "appendrepeat", "frontrepeat" };
         // A typed name follows its order, which holds the number of UTF-8 bytes.
         private const int Rename = -95, MaxName = 127;
         private static readonly string[] NameKinds = { "city", "unit", "congress" };
@@ -154,12 +154,13 @@ namespace ChmLauncher
                 Send(new { op = "duel", turn, action = "purchase", city = kind, kind = held[5],
                            item = held[6], cost = held[7], faith = id == -44 });
             else if (id == -29)
-                Send(new { op = "duel", turn, action = "plot", city = kind, x = held[5], y = held[6], cost = held[7], stamp });
+                Send(new { op = "duel", turn, action = "plot", city = kind, x = held[5], y = held[6],
+                           cost = held[7] < 0 ? ~held[7] : held[7], fill = held[7] < 0, stamp });
             else if (id == -28 && held[5] >= 0 && held[5] < CaptureChoices.Length)
                 Send(new { op = "duel", turn, action = "capture", city = kind, kind = CaptureChoices[held[5]] });
             else if (id == -19 && held[5] >= 0 && held[5] < CitizenActions.Length)
                 Send(new { op = "duel", turn, action = "citizen", city = kind,
-                           kind = CitizenActions[held[5]], item = held[6] });
+                           kind = CitizenActions[held[5]], item = held[6], fill = held[7] == 1 });
             else if (id == Rename && kind >= 0 && kind < NameKinds.Length)
                 Send(new { op = "duel", turn, action = "rename", kind = NameKinds[kind], item = held[5], name = typedName });
             else if (id == -17)
@@ -251,8 +252,11 @@ namespace ChmLauncher
             if (p[1] == "purchase" && (p.Length == 7 || (p.Length == 8 && p[7] == "faith")))
                 return new[] { n, t, who, p.Length == 8 ? -44 : -30, Int32.Parse(p[3]), Int32.Parse(p[4]),
                                Int32.Parse(p[5]), Int32.Parse(p[6]), 0 };
+            bool fill = p[p.Length - 1] == "fill"; // EUI, whose cities then choose their tiles again
+            if (fill) Array.Resize(ref p, p.Length - 1);
             if (p.Length == 8 && p[1] == "plot")
-                return new[] { n, t, who, -29, Int32.Parse(p[3]), Int32.Parse(p[4]), Int32.Parse(p[5]), Int32.Parse(p[6]), 0 };
+                return new[] { n, t, who, -29, Int32.Parse(p[3]), Int32.Parse(p[4]), Int32.Parse(p[5]),
+                               fill ? ~Int32.Parse(p[6]) : Int32.Parse(p[6]), 0 };
             if (p.Length == 5 && p[1] == "capture")
             {
                 int action = Array.IndexOf(CaptureChoices, p[4]);
@@ -263,7 +267,7 @@ namespace ChmLauncher
             {
                 int action = Array.IndexOf(CitizenActions, p[4]);
                 if (action < 0) return null;
-                return new[] { n, t, who, -19, Int32.Parse(p[3]), action, Int32.Parse(p[5]), 0, 0 };
+                return new[] { n, t, who, -19, Int32.Parse(p[3]), action, Int32.Parse(p[5]), fill ? 1 : 0, 0 };
             }
             if (p.Length == 6 && p[1] == "rename")
                 return new[] { n, t, who, Rename, Array.IndexOf(NameKinds, p[3]), Int32.Parse(p[4]), NameBytes(p[5]).Length, 0, 0 };

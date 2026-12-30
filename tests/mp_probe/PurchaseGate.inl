@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 namespace
 {
-    bool buyPlot(int owner, int id, int x, int y, int price)
+    bool buyPlot(int owner, int id, int x, int y, int price, bool fill)
     {
         if (!BoundSeat::isSeat(owner) || id < 0 || price < 0 || !GC.getMap().isPlot(x, y)) return false;
         CvCity* city = GET_PLAYER((PlayerTypes)owner).getCity(id);
@@ -12,6 +12,7 @@ namespace
             !city->CanBuyPlot(x, y) || city->GetBuyPlotCost(x, y) != price) return false;
         ApprovedOrder approval(owner);
         CvDllGameContext::GetSingleton()->GetNetMessageHandler()->ResponseCityBuyPlot((PlayerTypes)owner, id, x, y);
+        if (fill) chooseTiles(owner, id);
         CvPlot* plot = GC.getMap().plot(x, y);
         return plot->getOwner() == owner && plot->GetCityPurchaseID() == id;
     }
@@ -64,7 +65,9 @@ namespace
 
     bool applyPlot(const Order& order)
     {
-        if (!buyPlot(order.owner, order.mission, order.x, order.y, order.flags)) return false;
+        // A price below zero is EUI's. The city also chooses its tiles again.
+        const bool fill = order.flags < 0;
+        if (!buyPlot(order.owner, order.mission, order.x, order.y, fill ? ~order.flags : order.flags, fill)) return false;
         // The native callback refreshes the buyer. Refresh the other
         // player's open city too, so a lost border tile is no longer offered.
         if (order.owner != liveSeat && GC.GetEngineUserInterface()->isCityScreenUp())
@@ -168,7 +171,8 @@ int submitPlot(lua_State* L)
         CvCity* city = CvLuaCity::GetInstance(L, 1);
         const int x = luaL_checkint(L, 2), y = luaL_checkint(L, 3);
         if (managesCity(city, liveSeat) && GC.getMap().isPlot(x, y) && city->CanBuyPlot(x, y))
-            submitChoice(liveSeat, -29, city->GetID(), x, y, city->GetBuyPlotCost(x, y));
+            submitChoice(liveSeat, -29, city->GetID(), x, y,
+                         lua_toboolean(L, 4) ? ~city->GetBuyPlotCost(x, y) : city->GetBuyPlotCost(x, y));
         else orderNotice(liveSeat, "unavailable");
     }
     lua_pushboolean(L, BoundSeat::active());
@@ -179,7 +183,7 @@ int plotOrder(lua_State* L)
 {
     const int owner = luaL_checkint(L, 1), id = luaL_checkint(L, 2);
     const int x = luaL_checkint(L, 3), y = luaL_checkint(L, 4), price = luaL_checkint(L, 5);
-    lua_pushboolean(L, isReferee() && !liveInput() && buyPlot(owner, id, x, y, price));
+    lua_pushboolean(L, isReferee() && !liveInput() && buyPlot(owner, id, x, y, price, lua_toboolean(L, 7) != 0));
     return 1;
 }
 

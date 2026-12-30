@@ -90,7 +90,7 @@ do
 local selected
 local function GetSelectedModifiableCity() return selected end
 local UI = {GetHeadSelectedCity=GetSelectedModifiableCity}
-local Network = {}
+local Network, Events = {}, {AudioPlay2DSound=function() end}
 local BuyPlotAnchorButtonClicked
 """ + callback + """
 local duel = DuelRequest
@@ -129,16 +129,20 @@ def contest(games, receipt, report, outage):
     deadline = sum(r["deadline"] for r in report["openings"][0]) / 2
     deadline += max(10, int((ms() - deadline) / WINDOW) + 8) * WINDOW
 
+    # EUI marks its price, so that its city chooses its tiles again.
+    def price(i, cost):
+        return ~cost if i == 1 and os.getenv("CHM_TEST_EUI") else cost
+
     def click(i):
         index, x, y, cost = targets[i]
         pending = games[i].send(f"at {deadline:.4f} duel view tile {i} {index}")
-        assert pending == [0, i, -29, before[i]["city"]["id"], x, y, cost, 0], pending
+        assert pending == [0, i, -29, before[i]["city"]["id"], x, y, price(i, cost), 0], pending
         return pending
 
     with ThreadPoolExecutor(2) as pool:
         report["clicks"] = list(pool.map(click, (0, 1)))
     clicks = [g.send("duel view timing")["selection"][6] for g in games]
-    command = collect(receipt, report).split()
+    command = collect(receipt, report).removesuffix(" fill").split()
     winner = int(command[2])
     loser = 1 - winner
     for clicked, opened in zip(clicks, report["openings"][0]):

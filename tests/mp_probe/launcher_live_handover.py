@@ -60,7 +60,7 @@ do
         if clicker then
             local city, slot = Players[tonumber(clicker)]:GetCapitalCity(), GameInfoTypes.BUILDING_WRITERS_GUILD
             local before = {city:IsNoAutoAssignSpecialists(), city:GetNumSpecialistsInBuilding(slot)}
-            Game.ChmProbeSubmitCitizen(city, before[2] > 0 and 7 or 6, slot)
+            Game.ChmProbeSubmitCitizen(city, before[2] > 0 and 7 or 6, slot, """ + ("true" if self.eui else "false") + """)
             return string.format('[%s,%d,%d,%d]', tostring(before[1]), before[2], city:GetID(), slot)
         end
         clicker = text:match("^duel view slots ([01])$")
@@ -154,7 +154,8 @@ def handover(games, receipt, report, outage):
     for i, game in enumerate(games):
         manual, before, city, slot = game.send(f"duel view specialist {i}")
         assert not manual, "The first click has to switch to manual control as well"
-        assert collect(receipt, report) == f"duel citizen {i} {city} {'remove' if before else 'assign'} {slot}"
+        assert collect(receipt, report) == (f"duel citizen {i} {city} {'remove' if before else 'assign'} {slot}" +
+                                            (" fill" if game.eui else ""))
         after = [g.send(f"duel view slots {i}") for g in games]
         # Manual control first clears the slots that Civ V had filled, as in the base game.
         assert after[0] == after[1] == [True, 0 if before else 1], after

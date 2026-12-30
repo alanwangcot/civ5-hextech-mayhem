@@ -837,7 +837,8 @@ class Match:
             mode = req.get("queue", "")
             selection = f"produce {seat} {city} {kind} {item}" + (f" {mode}" if mode else "")
             if (stale or not (self.prepared or self.hosted) or kind not in ("train", "construct", "create", "maintain") or
-                    mode not in ("", "replace", "append", "front") or (mode and not self.hosted) or
+                    mode not in ("", "replace", "append", "front", "repeat", "replacerepeat", "appendrepeat", "frontrepeat")
+                    or (mode and not self.hosted) or
                     not all(type(n) is int and 0 <= n <= 2147483647 for n in (city, item)) or
                     not self.game.send("duel view " + selection)):
                 send(self.clients[seat], dict(rejected=True, rejected_city=city, room=self.room,
@@ -912,14 +913,14 @@ class Match:
                 return
             command = f"duel rename {seat} {kind} {item} {name.encode().hex() or '-'}"
         elif action == "citizen" and self.hosted:
-            city, kind, item = req.get("city"), req.get("kind"), req.get("item")
-            if (kind not in ("focus", "avoid", "work", "unwork", "reset", "manual", "assign", "remove", "sell",
+            city, kind, item, fill = req.get("city"), req.get("kind"), req.get("item"), req.get("fill", False)
+            if (type(fill) is not bool or kind not in ("focus", "avoid", "work", "unwork", "reset", "manual", "assign", "remove", "sell",
                              "take", "takefill")
                     or type(city) is not int or not 0 <= city <= 2147483647
                     or type(item) is not int or not -1 <= item <= 2147483647):
                 send(self.clients[seat], dict(rejected=True, room=self.room, turn=self.turn, sequence=self.sequence))
                 return
-            command = f"duel citizen {seat} {city} {kind} {item}"
+            command = f"duel citizen {seat} {city} {kind} {item}" + (" fill" if fill else "")
         elif action == "queue" and self.hosted:
             city, index, other = req.get("city"), req.get("index"), req.get("other")
             if (not all(type(n) is int and 0 <= n <= 2147483647 for n in (city, index)) or
@@ -928,7 +929,8 @@ class Match:
                 return
             command = f"duel queue {seat} {city} {index}" + ("" if other == -1 else f" {other}")
         elif action == "plot" and self.hosted:
-            command = f"duel plot {seat} {req['city']} {req['x']} {req['y']} {req['cost']} {int(midpoint(req['stamp']))}"
+            command = (f"duel plot {seat} {req['city']} {req['x']} {req['y']} {req['cost']} {int(midpoint(req['stamp']))}"
+                       + (" fill" if req.get("fill") is True else ""))
         elif action in ("spread", "purge") and self.hosted:
             command = (f"duel {action} {seat} {req['unit']} {req['origin']} {req['target']} "
                        f"{int(midpoint(req['stamp']))}")

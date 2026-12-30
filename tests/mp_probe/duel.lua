@@ -394,7 +394,8 @@ end
 
 local productionOrders = {train=OrderTypes.ORDER_TRAIN, construct=OrderTypes.ORDER_CONSTRUCT,
     create=OrderTypes.ORDER_CREATE, maintain=OrderTypes.ORDER_MAINTAIN}
-local productionModes = {[""]=0, [" replace"]=1, [" append"]=2, [" front"]=3}
+local productionModes = {[""]=0, [" replace"]=1, [" append"]=2, [" front"]=3,
+    [" repeat"]=4, [" replacerepeat"]=5, [" appendrepeat"]=6, [" frontrepeat"]=7}
 local function produce(text, apply)
     local seat, id, kind, item, suffix = text:match("produce ([0-7]) (%d+) (%a+) (%d+)(.*)$")
     local mode = productionModes[suffix]
@@ -410,7 +411,9 @@ local function foundCity(text, apply)
     local settler = p:GetUnitByID(id)
     if not p:IsHuman() or not p:IsTurnActive() or not settler or settler:GetID() ~= id or
         settler:GetOwner() ~= seat or settler:GetX() ~= tonumber(x) or settler:GetY() ~= tonumber(y) or
-        not settler:IsReadyToMove() or not settler:CanFound(settler:GetPlot()) then return false end
+        -- Like Civ V, take a settler that sleeps or waits. The player's own game asks the same.
+        not settler:CanMove() or settler:IsAutomated() or settler:IsBusy() or
+        not settler:CanFound(settler:GetPlot()) then return false end
     if apply then
         local count = p:GetNumCities()
         ProbeMission(id, GameInfoTypes.MISSION_FOUND, -1, -1, seat)
@@ -888,9 +891,10 @@ function DuelRequest(text, state)
         local action = ({annex=0, puppet=1, raze=2, liberate=3})[kind]
         if not action or not Game.ChmProbeCaptureOrder(tonumber(seat), tonumber(id), action) then return "false" end
     elseif text:match("^duel citizen ") then
-        local seat, id, kind, item = text:match("^duel citizen ([0-7]) (%d+) (%a+) (%-?%d+)$")
+        local seat, id, kind, item, fill = text:match("^duel citizen ([0-7]) (%d+) (%a+) (%-?%d+) ?(%a*)$")
         local action = ({focus=0, avoid=1, work=2, unwork=3, reset=4, manual=5, assign=6, remove=7, sell=8, take=9, takefill=10})[kind]
-        if not action or not Game.ChmProbeCitizenOrder(tonumber(seat), tonumber(id), action, tonumber(item)) then
+        if not action or (fill ~= "" and fill ~= "fill") or
+            not Game.ChmProbeCitizenOrder(tonumber(seat), tonumber(id), action, tonumber(item), fill == "fill") then
             return "false"
         end
     elseif text:match("^duel purchase [0-7] %d+ [01] %d+ %d+$") or
@@ -899,8 +903,9 @@ function DuelRequest(text, state)
         if not Game.ChmProbePurchaseOrder(seat, city, kind, item, cost, text:match(" faith$") ~= nil) then
             return "false"
         end
-    elseif text:match("^duel plot [0-7] %d+ %d+ %d+ %d+ %d+$") then
-        if not Game.ChmProbePlotOrder(unpack(numbers(text))) then return "false" end
+    elseif text:match("^duel plot [0-7] %d+ %d+ %d+ %d+ %d+$") or text:match("^duel plot [0-7] %d+ %d+ %d+ %d+ %d+ fill$") then
+        local seat, city, x, y, cost, stamp = unpack(numbers(text))
+        if not Game.ChmProbePlotOrder(seat, city, x, y, cost, stamp, text:match(" fill$") ~= nil) then return "false" end
     elseif text:match("^duel queue [0-7] %d+ %d+$") or text:match("^duel queue [0-7] %d+ %d+ %d+$") then
         if not Game.ChmProbeQueueOrder(unpack(numbers(text))) then return "false" end
     elseif text:match("^duel produce ") then

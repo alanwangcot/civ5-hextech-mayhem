@@ -5,11 +5,13 @@
 // ordinary click to append, and stock BNW uses a separate add-to-queue mode.
     namespace
     {
-        enum ProductionMode { InitialOrder, ReplaceQueue, AppendOrder, PrependOrder };
+        // EUI's Alt click also asks Civ V to build the item again each time it is finished.
+        enum ProductionMode { InitialOrder, ReplaceQueue, AppendOrder, PrependOrder, RepeatOrder };
 
         bool managesCity(CvCity* city, int owner, bool allowPuppet = false)
         {
-            if (!city || city->getOwner() != owner || (!allowPuppet && city->IsPuppet()) || city->IsRazing() ||
+            // A city that is being razed still builds, and Civ V asks for its next item before End Turn.
+            if (!city || city->getOwner() != owner || (!allowPuppet && city->IsPuppet()) ||
                 city->IsIgnoreCityForHappiness()) return false;
             const CvPlayer& player = GET_PLAYER((PlayerTypes)owner);
             return player.isHuman() && player.isTurnActive() && !player.isEndTurn() &&
@@ -18,12 +20,14 @@
 
         bool production(CvCity* city, int owner, int kind, int item, int mode, bool apply)
         {
+            const bool repeat = (mode & RepeatOrder) != 0;
+            mode &= ~RepeatOrder;
             if (!managesCity(city, owner) || item < 0 || mode < InitialOrder || mode > PrependOrder) return false;
             const int count = city->getOrderQueueLength();
             if ((mode == InitialOrder) != (count == 0)) return false;
             if (mode == ReplaceQueue && count == 1) {
                 const OrderData* front = city->getOrderFromQueue(0);
-                if (front->eOrderType == kind && front->iData1 == item) return false;
+                if (front->eOrderType == kind && front->iData1 == item && front->bSave == repeat) return false;
             }
             // The native replacement clears first. Validate the whole request
             // against the untouched city, including CHM's military drill rule.
@@ -43,7 +47,7 @@
             ICvNetMessageHandler1* handler = CvDllGameContext::GetSingleton()->GetNetMessageHandler();
             ApprovedOrder approval(owner);
             handler->ResponseCityPushOrder((PlayerTypes)owner, city->GetID(), (OrderTypes)kind,
-                                           item, false, mode == ReplaceQueue, mode != PrependOrder);
+                                           item, repeat, mode == ReplaceQueue, mode != PrependOrder);
             if (city->getOrderQueueLength() != (mode == ReplaceQueue ? 1 : count+1)) return false;
             const OrderData* added = city->getOrderFromQueue(mode == AppendOrder ? count : 0);
             return added && added->eOrderType == kind && added->iData1 == item;
@@ -107,11 +111,14 @@
     bool holdProduction(CvCity* city, int kind, int item, bool alt, bool shift, bool ctrl)
     {
         if (!liveInput()) return false;
-        const int mode = !city->getOrderQueueLength() ? InitialOrder :
-                         shift ? ReplaceQueue : ctrl ? AppendOrder : PrependOrder;
-        if (!alt && production(city, liveSeat, kind, item, mode, false))
-            submitChoice(liveSeat, -3, kind, city->GetID(), item, mode);
-        else orderNotice(liveSeat, alt ? "unsupported" : "unavailable");
+        const OrderData* front = city->headOrderQueueNode();
+        const int mode = !front ? InitialOrder : shift ? ReplaceQueue : ctrl ? AppendOrder : PrependOrder;
+        if (production(city, liveSeat, kind, item, alt ? mode | RepeatOrder : mode, false))
+            submitChoice(liveSeat, -3, kind, city->GetID(), item, alt ? mode | RepeatOrder : mode);
+        // Choosing the only item in the queue again changes nothing.
+        else if (mode == ReplaceQueue && city->getOrderQueueLength() == 1 && front->eOrderType == kind && front->iData1 == item)
+            inputClosed(liveSeat);
+        else orderNotice(liveSeat, "unavailable");
         return true;
     }
 

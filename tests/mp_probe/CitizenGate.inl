@@ -4,8 +4,16 @@
     {
         enum CitizenAction { Focus, AvoidGrowth, WorkPlot, UnworkPlot, ResetPlots, Manual, Assign, Remove, Sell, TakePlot, TakeAndFill };
 
-        bool changeCitizens(int owner, int id, int action, int item, bool apply)
+        // EUI lets a city choose its tiles again after most orders in its city screen.
+        void chooseTiles(int owner, int id)
         {
+            ApprovedOrder approval(owner);
+            CvDllGameContext::GetSingleton()->GetNetMessageHandler()->ResponseUpdateCityCitizens((PlayerTypes)owner, id);
+        }
+
+        bool changeCitizens(int owner, int id, int action, int item, bool fill, bool apply)
+        {
+            if (fill && (action < Assign || action > Sell)) return false;
             if (!BoundSeat::isSeat(owner) || id < 0) return false;
             CvCity* city = GET_PLAYER((PlayerTypes)owner).getCity(id);
             if (!managesCity(city, owner) || city->GetID() != id) return false;
@@ -32,6 +40,7 @@
                     if (!apply) return true;
                     ApprovedOrder approval(owner);
                     net->ResponseSellBuilding((PlayerTypes)owner, id, building);
+                    if (fill) chooseTiles(owner, id);
                     return true;
                 }
                 if (info->GetSpecialistType() < 0 || (action == Assign ? !people->IsCanAddSpecialistToBuilding(building)
@@ -47,6 +56,7 @@
                 ApprovedOrder approval(owner);
                 net->ResponseCityDoTask((PlayerTypes)owner, id, action == Assign ? TASK_ADD_SPECIALIST : TASK_REMOVE_SPECIALIST,
                                         info->GetSpecialistType(), item, false, false, false, false);
+                if (fill) chooseTiles(owner, id);
                 return true;
             }
             if (action == Focus) {
@@ -58,8 +68,8 @@
             } else if (action == AvoidGrowth) {
                 if ((item != 0 && item != 1) || people->IsForcedAvoidGrowth() == (item != 0)) return false;
             } else if (action == ResetPlots) {
-                if (item != CITY_HOME_PLOT || (!people->GetNumForcedWorkingPlots() &&
-                    !people->GetNumForcedDefaultSpecialists())) return false;
+                // Even without a locked tile the city chooses its tiles again, as after buying one.
+                if (item != CITY_HOME_PLOT) return false;
             } else if (action == WorkPlot || action == UnworkPlot) {
                 if (item <= CITY_HOME_PLOT || item >= NUM_CITY_PLOTS) return false;
                 plot = people->GetCityPlotFromIndex(item);
@@ -91,22 +101,19 @@
             handler->ResponseCityDoTask((PlayerTypes)owner, id, TASK_CHANGE_WORKING_PLOT, item, -1,
                                         false, false, false, false);
             if (action == TakePlot || action == TakeAndFill) {
-                // EUI also lets the city choose its tiles again. Civ V's own screen waits for a second click.
-                if (action == TakeAndFill) {
-                    ApprovedOrder another(owner);
-                    handler->ResponseUpdateCityCitizens((PlayerTypes)owner, id);
-                }
+                // Civ V's own screen waits for a second click.
+                if (action == TakeAndFill) chooseTiles(owner, id);
                 return plot->getWorkingCity() == city;
             }
-            if (action == ResetPlots)
-                return !people->GetNumForcedWorkingPlots() && !people->GetNumForcedDefaultSpecialists();
-            return people->IsWorkingPlot(plot) == (action == WorkPlot) &&
-                   people->IsForcedWorkingPlot(plot) == (action == WorkPlot);
+            if (action == ResetPlots) return true;
+            // With more locked tiles than workers, Civ V drops the worst lock. That can be this tile's.
+            return people->IsWorkingPlot(plot) == (action == WorkPlot);
         }
 
         bool applyCitizen(const Order& order)
         {
-            if (order.flags || !changeCitizens(order.owner, order.mission, order.x, order.y, true)) return false;
+            if ((order.flags & ~1) || !changeCitizens(order.owner, order.mission, order.x, order.y, order.flags != 0, true))
+                return false;
             resolved = true;
             resultCount = 0;
             return true;
@@ -120,6 +127,7 @@
             CvCity* city = CvLuaCity::GetInstance(L, 1);
             int action = luaL_checkint(L, 2);
             const int item = luaL_checkint(L, 3);
+            const bool refill = lua_toboolean(L, 4) != 0;
             if (city && city->getOwner() == liveSeat) {
                 // A tile click is a native toggle. Send an explicit action
                 // so a stale command cannot reverse the intended selection.
@@ -132,11 +140,11 @@
                     else if (plot && people->IsWorkingPlot(plot)) action = UnworkPlot;
                     else if (plot && plot->getWorkingCity() != city) action = fill ? TakeAndFill : TakePlot;
                 }
-                if (changeCitizens(liveSeat, city->GetID(), action, item, false))
-                    submitChoice(liveSeat, -19, city->GetID(), action, item, 0);
+                if (changeCitizens(liveSeat, city->GetID(), action, item, refill, false))
+                    submitChoice(liveSeat, -19, city->GetID(), action, item, refill);
                 else if (action == WorkPlot || action == UnworkPlot || action >= Assign)
                     orderNotice(liveSeat, "unavailable");
-                // Clicking the current focus or an empty reset changes nothing.
+                // Clicking the current focus changes nothing.
                 else inputClosed(liveSeat);
             }
         }
@@ -148,6 +156,7 @@
     {
         const int owner = luaL_checkint(L, 1), id = luaL_checkint(L, 2);
         const int action = luaL_checkint(L, 3), item = luaL_checkint(L, 4);
-        lua_pushboolean(L, isReferee() && !liveInput() && changeCitizens(owner, id, action, item, true));
+        lua_pushboolean(L, isReferee() && !liveInput() &&
+                        changeCitizens(owner, id, action, item, lua_toboolean(L, 5) != 0, true));
         return 1;
     }

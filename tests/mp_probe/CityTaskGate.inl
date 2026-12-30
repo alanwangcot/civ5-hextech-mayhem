@@ -17,9 +17,9 @@
             const bool razing = city->IsRazing(), puppet = city->IsPuppet();
             if (task == TASK_REMOVE_SLACKER) {
                 // EUI's first slot sends every unemployed citizen at once.
-                if (puppet || razing || item < 1 || item > people->GetNumDefaultSpecialists()) return false;
+                if (puppet || item < 1 || item > people->GetNumDefaultSpecialists()) return false;
             } else if (task == TASK_SET_AUTOMATED_PRODUCTION) {
-                if (puppet || razing || (item != 0 && item != 1) || city->isProductionAutomated() == (item != 0)) return false;
+                if (puppet || (item != 0 && item != 1) || city->isProductionAutomated() == (item != 0)) return false;
             } else if (item) return false;
             else if (task == TASK_ANNEX_PUPPET) {
                 if (!puppet || razing || player.GetPlayerTraits()->IsNoAnnexing()) return false;
