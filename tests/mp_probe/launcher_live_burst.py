@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Alan Wang
 # SPDX-License-Identifier: GPL-3.0-only
-"""Choose production twice and press End Turn before the first answer comes. All of it follows in order."""
+"""Choose production three times and press End Turn before the first answer comes. All of it follows in order."""
 from time import sleep
 
 from launcher_live import play, shared_opening
@@ -32,7 +32,7 @@ function DuelRequest(text, state)
         return DuelRequest("duel view append 8192 train " .. item, state)
     end
     local sent = append(scout)
-    append(scout)  -- An impatient second click on the same choice counts once.
+    append(scout)  -- As in Civ V, a second click on the same choice adds another one.
     append(warrior)
     assert(DuelRequest("duel view endnow", state) == "[]")
     return sent
@@ -62,10 +62,11 @@ def exercise(games, receipt, report, outage):
         declined, = game.send("duel view alerts")
         assert ("Choose another action", "請改選其他操作")[i] in declined
         click(i, f"rapid {scout} {warrior}", f"produce {i} 8192 train {scout} append")
+        assert collect(receipt, report) == f"duel produce {i} 8192 train {scout} append"
         assert collect(receipt, report) == f"duel produce {i} 8192 train {warrior} append"
         assert collect(receipt, report) == f"duel complete {i}"
         assert not any(g.send("duel view alerts") for g in games)
-        assert game.send(f"duel view queue {i} 8192") == [[1, 28], [0, scout], [0, warrior]]
+        assert game.send(f"duel view queue {i} 8192") == [[1, 28], [0, scout], [0, scout], [0, warrior]]
         if not i:
             # Carthage is still playing. A click that changes nothing or is
             # refused right here does not take back Rome's End Turn.

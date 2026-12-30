@@ -1148,6 +1148,14 @@ namespace MissionGate
             !(order && eligible(click.owner, click.mission) && unit->canMove());
     }
 
+    // Each of these clicks adds one more specialist or one more item to the queue.
+    static bool counts(const Order& click)
+    {
+        const int APPEND = 4, REPLACE = 2; // Ctrl and Shift, as holdProduction packs them
+        return click.sequence == CITY_CITIZENS ||
+            (click.sequence == CITY_PRODUCTION && (click.y & (APPEND | REPLACE)) == APPEND);
+    }
+
     // Civ V sends every click at once. Here the server settles one order of a
     // player at a time. Clicks made meanwhile wait in this game and follow.
     static Input takeInput(const Order& click)
@@ -1156,7 +1164,8 @@ namespace MissionGate
         const bool busy = choicePending() || walking(click);
         if (busy) {
             // A repeat of the same click still has a result on its way.
-            if ((choicePending() && !memcmp(&newest, &click, sizeof(Order))) || inputClosed(click.owner, true)) return DROPPED;
+            if ((choicePending() && !counts(click) && !memcmp(&newest, &click, sizeof(Order))) ||
+                inputClosed(click.owner, true)) return DROPPED;
             // Deals and names have more to them than one order can hold.
             const int tag = click.sequence == CHOICE ? click.unit : 0;
             const bool named = tag == RENAME || (tag == FOUND_RELIGION && click.mission > 0);

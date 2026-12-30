@@ -191,7 +191,8 @@ def play(args, scenario, client=Peer, *, assigned=False, network=Network, contin
                 match = channel.request("catchup", room=info["room"], build=info["build"], sequence=info["next"]-1)
                 assert [o["command"] for o in match["orders"]] == [
                     d["receipts"][i]["command"] for d in report["decisions"]]
-                assert channel.request("report", sequence=match["sequence"], observed=view) == {"matched": True}
+                answer = channel.request("report", sequence=match["sequence"], observed=view)
+                assert answer == {"matched": True}, (i, answer)
         (run / "results.json").write_text(json.dumps(report, indent=2))
         print("Original games reached their verified state", flush=True)
 

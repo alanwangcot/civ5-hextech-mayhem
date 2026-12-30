@@ -1049,7 +1049,7 @@ Automatic route resumption, server corrections and repeated clicks on the same p
 
 Civ V sends every click at once. Here the server settles one order of a player at a time. Clicks made before the answer has come, or while the unit still walks on screen, wait in the player's game and follow in their order. Clicks on units, production, staffing and research are worked out only when they are sent, because the order before them can move the unit or fill the queue. Every other click is sent as it was made. The same checks run again in the game and on the server. An End Turn pressed after them follows them all, and an order clicked after it takes it back. The game drops what still waits when the turn closes, with a notice.
 
-Up to eight clicks wait. A ninth, a deal or a name is dropped with a notice. The same click repeated before its answer counts once, so two quick clicks on the same specialist button move one citizen, not two.
+Up to eight clicks wait. A ninth, a deal or a name is dropped with a notice. The same order to a unit repeated before its answer counts once. As in Civ V, every click on a specialist or on an item for the production queue counts, so two quick ones add two.
 
 ### Going on after End Turn
 
