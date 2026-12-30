@@ -886,7 +886,7 @@ function DuelRequest(text, state)
         if not action or not Game.ChmProbeCaptureOrder(tonumber(seat), tonumber(id), action) then return "false" end
     elseif text:match("^duel citizen ") then
         local seat, id, kind, item = text:match("^duel citizen ([0-7]) (%d+) (%a+) (%-?%d+)$")
-        local action = ({focus=0, avoid=1, work=2, unwork=3, reset=4, manual=5, assign=6, remove=7, sell=8})[kind]
+        local action = ({focus=0, avoid=1, work=2, unwork=3, reset=4, manual=5, assign=6, remove=7, sell=8, take=9, takefill=10})[kind]
         if not action or not Game.ChmProbeCitizenOrder(tonumber(seat), tonumber(id), action, tonumber(item)) then
             return "false"
         end

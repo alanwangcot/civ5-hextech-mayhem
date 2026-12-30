@@ -72,7 +72,8 @@ def citizen_controls(script, eui):
                (b"Network.SendSetCityAvoidGrowth(", b"1, " + city + b":IsForcedAvoidGrowth() and 0 or 1")]
     task = b"Network.SendDoTask(" + (b" " if eui else b"") + city + b":GetID(), TaskTypes.TASK_CHANGE_WORKING_PLOT, "
     for index in ([b"plotIndex"] if eui else [b"iPlotIndex", b"0"]):
-        buttons.append((task + index + b",", b"2, " + index))
+        # EUI reallocates the citizens of a city that gets a tile from another one.
+        buttons.append((task + index + b",", (b"outside and 10 or 2, " if eui else b"2, ") + index))
     for send, args in buttons:
         guard = b"if Game.ChmProbeSubmitCitizen(" + city + b", " + args + b") then return end"
         script = replace(script, send, guard + b"\n\t\t" + send)

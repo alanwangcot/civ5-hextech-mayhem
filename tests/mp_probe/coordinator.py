@@ -913,7 +913,8 @@ class Match:
             command = f"duel rename {seat} {kind} {item} {name.encode().hex() or '-'}"
         elif action == "citizen" and self.hosted:
             city, kind, item = req.get("city"), req.get("kind"), req.get("item")
-            if (kind not in ("focus", "avoid", "work", "unwork", "reset", "manual", "assign", "remove", "sell")
+            if (kind not in ("focus", "avoid", "work", "unwork", "reset", "manual", "assign", "remove", "sell",
+                             "take", "takefill")
                     or type(city) is not int or not 0 <= city <= 2147483647
                     or type(item) is not int or not -1 <= item <= 2147483647):
                 send(self.clients[seat], dict(rejected=True, room=self.room, turn=self.turn, sequence=self.sequence))

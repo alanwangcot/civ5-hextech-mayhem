@@ -130,7 +130,7 @@ namespace ChmLauncher
         private const int Rename = -95, MaxName = 127;
         private static readonly string[] NameKinds = { "city", "unit", "congress" };
         private static readonly string[] CaptureChoices = { "annex", "puppet", "raze", "liberate" };
-        private static readonly string[] CitizenActions = { "focus", "avoid", "work", "unwork", "reset", "manual", "assign", "remove", "sell" };
+        private static readonly string[] CitizenActions = { "focus", "avoid", "work", "unwork", "reset", "manual", "assign", "remove", "sell", "take", "takefill" };
 
         private void SendChoice()
         {

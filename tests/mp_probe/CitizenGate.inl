@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
     namespace
     {
-        enum CitizenAction { Focus, AvoidGrowth, WorkPlot, UnworkPlot, ResetPlots, Manual, Assign, Remove, Sell };
+        enum CitizenAction { Focus, AvoidGrowth, WorkPlot, UnworkPlot, ResetPlots, Manual, Assign, Remove, Sell, TakePlot, TakeAndFill };
 
         bool changeCitizens(int owner, int id, int action, int item, bool apply)
         {
@@ -68,6 +68,14 @@
                 if (!plot || plot->isCity() || plot->getOwner() != owner || !people->IsCanWork(plot) ||
                     people->IsWorkingPlot(plot) != (action == UnworkPlot)) return false;
                 if (action == WorkPlot && people->GetNumUnassignedCitizens() == city->getPopulation()) return false;
+            } else if (action == TakePlot || action == TakeAndFill) {
+                // Hand over a tile of the player's own that another of their cities works or could work.
+                if (item <= CITY_HOME_PLOT || item >= NUM_CITY_PLOTS) return false;
+                plot = people->GetCityPlotFromIndex(item);
+                if (!plot || plot->isCity() || plot->getOwner() != owner || plot->getWorkingCity() == city) return false;
+                // Civ V keeps a tile that was handed to a puppet.
+                const CvCity* chosen = plot->getWorkingCityOverride();
+                if (chosen && chosen->IsPuppet()) return false;
             } else return false;
             if (!apply) return true;
             ICvNetMessageHandler1* handler = CvDllGameContext::GetSingleton()->GetNetMessageHandler();
@@ -82,6 +90,14 @@
             }
             handler->ResponseCityDoTask((PlayerTypes)owner, id, TASK_CHANGE_WORKING_PLOT, item, -1,
                                         false, false, false, false);
+            if (action == TakePlot || action == TakeAndFill) {
+                // EUI also lets the city choose its tiles again. Civ V's own screen waits for a second click.
+                if (action == TakeAndFill) {
+                    ApprovedOrder another(owner);
+                    handler->ResponseUpdateCityCitizens((PlayerTypes)owner, id);
+                }
+                return plot->getWorkingCity() == city;
+            }
             if (action == ResetPlots)
                 return !people->GetNumForcedWorkingPlots() && !people->GetNumForcedDefaultSpecialists();
             return people->IsWorkingPlot(plot) == (action == WorkPlot) &&
@@ -107,11 +123,14 @@
             if (city && city->getOwner() == liveSeat) {
                 // A tile click is a native toggle. Send an explicit action
                 // so a stale command cannot reverse the intended selection.
+                const bool fill = action == TakeAndFill;
+                if (fill) action = WorkPlot;
                 if (action == WorkPlot && item >= CITY_HOME_PLOT && item < NUM_CITY_PLOTS) {
                     CvCityCitizens* people = city->GetCityCitizens();
                     CvPlot* plot = people->GetCityPlotFromIndex(item);
                     if (item == CITY_HOME_PLOT) action = ResetPlots;
                     else if (plot && people->IsWorkingPlot(plot)) action = UnworkPlot;
+                    else if (plot && plot->getWorkingCity() != city) action = fill ? TakeAndFill : TakePlot;
                 }
                 if (changeCitizens(liveSeat, city->GetID(), action, item, false))
                     submitChoice(liveSeat, -19, city->GetID(), action, item, 0);
