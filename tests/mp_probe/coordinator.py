@@ -122,7 +122,8 @@ def exhausted_step(log, turn, unit, arrivals=None):
         for i in range(0, len(fields), 11):
             owner, uid, mission, _, _, x, y, left, start_x, start_y, budget = fields[i:i+11]
             if owner == unit["owner"] and uid == unit["id"]:
-                return (mission == 0 and 0 < budget <= unit["maxMoves"] and (start_x, start_y) != (x, y)
+                # A unit can have more than its maximum left, as when a golden age has just ended.
+                return (mission == 0 and budget > 0 and (start_x, start_y) != (x, y)
                         and (x, y, left) == (unit["x"], unit["y"], unit["moves"]))
     return False
 
@@ -201,7 +202,7 @@ def local_differences(seat, turn, actual, expected, hosted, log=None, arrivals=N
                 or dict(seen, moves=unit["moves"], hp=unit["hp"]) != unit):
             return None
         target = [turn, seat, unit["id"], unit["x"], unit["y"]]
-        for field, low, high in (("moves", 0, unit["maxMoves"]), ("hp", 1, unit["maxHp"])):
+        for field, low, high in (("moves", 0, max(unit["maxMoves"], unit["moves"])), ("hp", 1, unit["maxHp"])):
             observed, wanted = seen.get(field), unit[field]
             if observed != wanted:
                 if type(observed) is not int:

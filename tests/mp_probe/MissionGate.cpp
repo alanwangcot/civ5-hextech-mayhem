@@ -402,8 +402,7 @@ namespace MissionGate
                 }
                 if (!unit.canMoveInto(*target, flags)) return false;
             }
-            if (at && (!map.isPlot(at->x, at->y) || at->remaining > unit.maxMoves() ||
-                at->remaining >= unit.getMoves())) return false;
+            if (at && (!map.isPlot(at->x, at->y) || at->remaining >= unit.getMoves())) return false;
 
             const CvPlot* from = unit.plot();
             int before = unit.getMoves();
@@ -652,7 +651,8 @@ namespace MissionGate
             if ((shot || moveAttack) && first && order.x == first->at.origin.x && order.y == first->at.origin.y &&
                 (order.x != first->at.x || order.y != first->at.y)) return false;
             if (receipt && (!unit->at(at->origin.x, at->origin.y) || at->origin.moves <= 0 ||
-                at->origin.moves > unit->maxMoves() || (isReferee() && unit->getMoves() != at->origin.moves) ||
+                // A unit can have more than its maximum left, as when a golden age has just ended.
+                at->origin.moves > max(unit->maxMoves(), unit->getMoves()) || (isReferee() && unit->getMoves() != at->origin.moves) ||
                 ((shot || moveAttack) && abs(unit->getMoves() - at->origin.moves) > 1)))
                 return false;
             Preview scope(receipt ? unit : NULL, receipt ? at->origin.moves : 0);
