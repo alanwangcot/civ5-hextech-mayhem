@@ -1055,6 +1055,18 @@ Up to eight clicks wait. A ninth, a deal or a name is dropped with a notice. The
 
 As in Civ V, a player who has ended the turn can go on while another player is still playing. Their next order takes the turn back first, and so does a second click on End Turn. The journal records `duel reopen SEAT` before the order, so every copy, a restarted server and a new copy of the game agree. The server refuses it once everyone has finished, time is up, or Civ V or the server plays the seat. The player then sees that orders are closed. Queued routes, automated units and refused clicks leave End Turn alone. In Civ V a few orders, such as religion, spies, congress votes and names, do not take back End Turn. Here every order does. `launcher_live_reopen` and `launcher_live_zero` test this with two running games.
 
+### After the AI has played for a player
+
+A Deity AI plays for an absent player, and one card lets the AI play three turns. The AI leaves its units on routes that can carry its own permissions, such as attacking on the way, declaring war or ignoring danger. End Turn waits until every queued route has gone on. The player's next End Turn therefore continues these routes too, as if the player had ordered the walk, and drops the permissions on every copy. `launcher_live_augments` with card 266 tests this on a stage with city-states. The `leave` runs of `launcher_live_turnstorm` cover players who disconnect and return.
+
+### When a copy can no longer follow
+
+The server tests the result of an order with the same check the players' games use before it records it. A result they would refuse is undone. A player's game that refuses a recorded order, or stays different, loads the match again by itself. It may do so four times in ten minutes. After the fifth fault the player counts as absent and can return from the room.
+
+A loaded game has to play on exactly like one that kept running. The save now holds what Civ V left out for the computer players: their count of aircraft, their battle plans and the starting land of an overseas settlement. Without computer players the barbarians used a map of the units that was left from another player, and a loaded game had none. Every copy now gives them the same empty one.
+
+Each state report also carries four numbers for the whole map, all units, all cities and all players. The server compares them with its own game and logs when a copy differs where that player cannot see it. Nothing else happens then.
+
 ### Open gaps
 
 [Deals between players](#deals-between-players) lists what Civ V itself refuses.
