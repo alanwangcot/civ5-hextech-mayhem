@@ -1185,7 +1185,7 @@ namespace MissionGate
         // Match the exact queued movement, excavation or new city. AutoMission may
         // wake the unit instead if another player changed the destination.
         const MissionData* head = TurnGate::pendingRoute(order.owner, order.mission);
-        if (!head || head->iFlags || head->iData1 != order.x || head->iData2 != order.y ||
+        if (!head || head->iData1 != order.x || head->iData2 != order.y ||
             head->iPushTurn != order.flags || head->iPushTurn > order.turn) return false;
         resolved = true;
         resultCount = 0;

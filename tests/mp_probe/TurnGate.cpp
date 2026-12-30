@@ -286,12 +286,16 @@ namespace TurnGate
 
     // A route from this turn goes on like one from an earlier turn. The unit takes a step
     // or asks for a new order. It never attacks an enemy that has come onto its goal.
+    // Routes left by the AI, which played for this player, can also carry its permission to
+    // attack on the way, declare war or ignore danger. The player's own routes have none.
     void proceed(CvUnit& unit)
     {
         const int turn = GC.getGame().getGameTurn();
         for (int i = 0; i < unit.GetLengthMissionQueue(); ++i) {
             MissionData* leg = const_cast<MissionData*>(unit.GetMissionData(i));
-            if (leg && leg->iPushTurn == turn) leg->iPushTurn = turn - 1;
+            if (!leg) continue;
+            if (leg->iPushTurn == turn) leg->iPushTurn = turn - 1;
+            if (leg->eMissionType == CvTypes::getMISSION_MOVE_TO()) leg->iFlags = 0;
         }
         unit.AutoMission();
     }
@@ -320,8 +324,7 @@ namespace TurnGate
                 // Hold End Turn until this route has a journal receipt. A unit can also
                 // stop with movement left on a route from this turn, as when it began
                 // with more than its maximum. Civ V continues it here in the same way.
-                if (!head->iFlags)
-                    MissionGate::submitResume(owner, unit->GetID(), head->iData1, head->iData2, head->iPushTurn);
+                MissionGate::submitResume(owner, unit->GetID(), head->iData1, head->iData2, head->iPushTurn);
             } else {
                 autoTurn = game.getGameTurn();
                 autoUnit = unit->GetID();
@@ -349,7 +352,7 @@ namespace TurnGate
         lua_pushinteger(L, head->iData1);
         lua_pushinteger(L, head->iData2);
         lua_pushinteger(L, head->iPushTurn);
-        lua_pushinteger(L, head->iFlags);
+        lua_pushinteger(L, 0); // proceed() drops the AI's flags
         return 7;
     }
 
