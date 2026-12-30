@@ -66,7 +66,8 @@ def prepare(stage):
         assert server.send("duel view defend") == 287
         assert not server.send(f"duel spread 0 {m} 327 328 100")
         assert not server.send(f"duel purge 1 {inquisitor} 287 328 100")
-        assert server.send("duel view 0") == before[0]
+        # The numbers for the whole game cover the moved Inquisitor as well.
+        assert dict(server.send("duel view 0"), whole=before[0]["whole"]) == before[0]
     return folder
 
 

@@ -132,6 +132,7 @@ def upgrade(games, receipt, report, outage):
         assert all(len(events) == 1 and events[0]["joined"] == 1 for events in report["recoveries"])
     after = game.send("duel view 1")
     seen = games[0].send("duel view 0")
+    assert seen.pop("whole") != other.pop("whole")  # The only part of this report that covers the other player's units
     assert seen == other, {k: (other.get(k), seen.get(k)) for k in {*seen, *other} if seen.get(k) != other.get(k)}
     assert after["gold100"] == before["gold100"] - price * 100
     current = after["player"]["units"]
