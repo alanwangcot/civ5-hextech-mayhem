@@ -87,7 +87,9 @@ def exercise(games, receipt, report, outage):
                 waiting.remove(collect(receipt, report))
         while waiting:
             waiting.remove(collect(receipt, report))
-    shared_opening(5, receipt, report)  # The AI is still playing before that
+    # Read the games only when the AI has played its turn. Before that it owns the seat.
+    shared_opening(5, receipt, report)
+    assert collect(receipt, report) == "duel complete 1"
     assert any(protected for *_, protected in ties), "No pledge"
 
 
