@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Alan Wang
 # SPDX-License-Identifier: GPL-3.0-only
-"""Scores, match history and statistics from the old scorekeeper and from this site's own results.
+"""Scores, match history and statistics from the old scorekeeper, this site's own results and matches the administrator added.
 
 Nothing derived is stored. Every total comes from replaying the matches, resets and the
 administrator's score changes. A match of this site also has the numbers stats.py read
@@ -13,6 +13,7 @@ from math import isfinite
 from pathlib import Path
 from time import time
 
+from draft import CIVS
 import scoring
 from store import Refuse
 
@@ -58,6 +59,16 @@ def _played(db, custom=False, stopped=False):
     return out
 
 
+def _added(db, void=False):
+    """Matches played elsewhere. The winners are the left side. They have no turn and no numbers."""
+    out = []
+    for m in db.execute("SELECT * FROM added_matches WHERE void <= ? ORDER BY ended, id", (void,)):
+        sides = json.loads(m["sides"])
+        out.append(dict(id=f"a{m['id']}", number=m["id"], ended=m["ended"], time=_clock(m["ended"]), void=bool(m["void"]),
+                        winner="left", left=sides[0], right=sides[1], civs=json.loads(m["civs"]), added=True))
+    return out
+
+
 def _replay(db, old=None, links=None):
     """Score every match. Old players are "o-" and their old id until they are linked to an account."""
     old = old or _old(db)
@@ -69,12 +80,17 @@ def _replay(db, old=None, links=None):
     players += [dict(p, id=key(p["id"])) for p in old["players"] if p["id"] not in links]
     matches = [dict(m, id="o-" + m["id"], **{side: [key(p) for p in m[side]] for side in SIDES}) for m in old["matches"]]
     resets = [dict(r, playerId=key(r["playerId"])) for r in old["resets"]]
+    own = lambda player: key(player[2:]) if player.startswith("o-") else player
+    added = [dict(m, **{side: [own(p) for p in m[side]] for side in SIDES}, civs={own(p): civ for p, civ in m["civs"].items()})
+             for m in _added(db)]
+    # Within one minute an added match comes before this site's own and before the administrator's changes.
+    matches += added
     played = [m for m in _played(db) if not m["void"]]
     known = {p["id"] for p in players}
 
     def decided(rows):
         for r in rows:
-            player = key(r["player"][2:]) if r["player"].startswith("o-") else r["player"]
+            player = own(r["player"])
             # A newer import can drop an old player.
             if player in known:
                 yield dict(r, playerId=player, time=_clock(r["time"]), at=r["time"],
@@ -83,7 +99,7 @@ def _replay(db, old=None, links=None):
     resets += decided(db.execute("SELECT player, time FROM score_resets"))
     changes = list(decided(db.execute("SELECT id, player, amount, reason, time FROM score_changes WHERE NOT undone ORDER BY id")))
     result = scoring.replay(dict(players=players, matches=matches + played, resets=resets, changes=changes))
-    result["played"] = {m["id"]: m for m in played}
+    result["played"] = {m["id"]: m for m in added + played}
     return result
 
 
@@ -95,7 +111,7 @@ def _shown(result):
         more = result["played"].get(game["id"], {})
         civs = more.get("civs", {})
         out.append(dict(id=game["id"], time=game["time"], winner=SIDES.index(game["winner"]),
-                        reason=more.get("reason"), turn=more.get("turn"),
+                        reason=more.get("reason"), turn=more.get("turn"), added=more.get("added", False),
                         sides=[[dict(p, name=names[p["id"]], civ=civs.get(p["id"])) for p in game[side]] for side in SIDES]))
     return out
 
@@ -316,6 +332,8 @@ def bring_in(store, data, save):
         ids = {p["id"] for p in old["players"]}
         links = {r["id"]: r["user"] for r in db.execute("SELECT id, user FROM old_players WHERE user IS NOT NULL")
                  if r["id"] in ids}
+        if any(p.startswith("o-") and p[2:] not in ids for m in _added(db, void=True) for side in SIDES for p in m[side]):
+            raise Refuse("added_player")
         try:
             after = _replay(db, old, links)
         except scoring.BadRecord:
@@ -385,10 +403,47 @@ def undo(store, number, undone):
             raise Refuse("change_unknown", 404)
 
 
-def count(store, match, counts):
+def count(store, match, counts, added=False):
     with store.write() as db:
-        if not db.execute("UPDATE matches SET void=? WHERE id=? AND state='over'", (not counts, match)).rowcount:
+        own = "UPDATE added_matches SET void=? WHERE id=?" if added else "UPDATE matches SET void=? WHERE id=? AND state='over'"
+        if not db.execute(own, (not counts, match)).rowcount:
             raise Refuse("match_unknown", 404)
+        try:
+            _replay(db)
+        except scoring.BadRecord:
+            # Two of its names were joined to one account while it didn't count.
+            raise Refuse("same_match") from None
+
+
+def add_match(store, ended, winners, losers, civs, save):
+    """Enter a match that was played elsewhere. Later matches are recounted. Without save, only show what would change."""
+    now, sides = time(), [winners, losers]
+    players = winners + losers
+    if type(ended) not in (int, float) or not isfinite(ended) or not datetime(2025, 1, 1, tzinfo=BEIJING).timestamp() <= ended <= now + 60:
+        raise Refuse("ended")
+    if not all(isinstance(p, str) for p in players) or len(winners) != len(losers) or not 1 <= len(winners) <= 4:
+        raise Refuse("teams")
+    if len(set(players)) != len(players):
+        raise Refuse("twice")
+    if not civs.keys() <= set(players) or not all(isinstance(civ, str) and civ in CIVS for civ in civs.values()):
+        raise Refuse("bad_request")
+    with store.write() as db:
+        before = _replay(db)
+        rows = {row["id"]: row for row in before["rows"] + before["removed"]}
+        if not rows.keys() >= set(players):
+            raise Refuse("player_unknown", 404)
+        # The same people within an hour is most likely one match entered twice.
+        near = lambda m: abs(datetime.fromisoformat(m["time"] + "+08:00").timestamp() - ended) < 3600
+        again = any(near(g) and {p["id"] for side in SIDES for p in g[side]} == set(players) for g in before["games"])
+        number = db.execute("INSERT INTO added_matches (ended,sides,civs,made) VALUES (?,?,?,?)",
+                            (ended, json.dumps(sides), json.dumps(civs), now)).lastrowid
+        after = _replay(db)
+        if not save:
+            db.execute("DELETE FROM added_matches WHERE id=?", (number,))
+    game = next(g for g in after["games"] if g["id"] == f"a{number}")
+    delta = {p["id"]: p["delta"] for side in SIDES for p in game[side]}
+    return dict(again=again, players=[dict(id=row["id"], name=row["name"], delta=delta.get(row["id"]), old=_row(rows[row["id"]]), new=_row(row))
+                                      for row in after["rows"] + after["removed"] if row["id"] in delta or row["score"] != rows[row["id"]]["score"]])
 
 
 def overview(db):
@@ -405,6 +460,7 @@ def overview(db):
                  for r in db.execute("SELECT * FROM score_changes ORDER BY id DESC LIMIT 100")],
         old=[dict(r) for r in db.execute("SELECT id, name, host, removed, user FROM old_players ORDER BY rowid")],
         oldMatches=db.execute("SELECT COUNT(*) FROM old_matches").fetchone()[0], stats=stats_open(db),
-        matches=[dict(id=m["number"], ended=m["ended"], room=m["room"], void=m["void"], turn=m["turn"], reason=m["reason"],
-                      winner=SIDES.index(m["winner"]), sides=[[names[p] for p in m[side]] for side in SIDES])
-                 for m in reversed(_played(db)[-50:])])
+        matches=[dict(id=m["number"], ended=m["ended"], room=m.get("room"), void=m["void"], turn=m.get("turn"), reason=m.get("reason"),
+                      added="room" not in m, winner=SIDES.index(m["winner"]),
+                      sides=[[names.get(p) or old[p] for p in m[side]] for side in SIDES])
+                 for m in sorted(_played(db) + _added(db, void=True), key=lambda m: -m["ended"])[:50]])

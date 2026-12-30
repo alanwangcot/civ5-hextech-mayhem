@@ -29,7 +29,7 @@ SITE_POSTS = ("password", "name", "username", "rooms", "room/join", "room/leave"
               "room/civ", "room/offer", "room/accept", "room/withdraw", "room/open", "room/resume", "room/shelve")
 PANEL_POSTS = ("invites", "invites/revoke", "players/reset", "players/update", "players/names", "rooms/close", "rooms/aside", "rooms/remove", "rules", "house",
                "rooms/change", "rooms/timer", "rooms/control",
-               "scores/check", "scores/import", "scores/link", "scores/reset", "scores/count", "scores/stats", "scores/change", "scores/undo")
+               "scores/try", "scores/add", "scores/check", "scores/import", "scores/link", "scores/reset", "scores/count", "scores/stats", "scores/change", "scores/undo")
 
 
 class Browser:
@@ -571,6 +571,62 @@ class MatchSite(unittest.TestCase):
         self.refused(admin.post("scores/undo", change=99, undone=True), 404, "change_unknown")
         for path in ("scores/change", "scores/undo"):
             self.refused(a.post(path, code="ABCDEF", player=f"u{a.id}", amount=1, reason="x"), 404, "not_found")
+
+    def test_added_matches(self):
+        """A match played elsewhere takes its place by its time, after the administrator has seen what it changes."""
+        admin, (a, b, c, d) = self.admin(), self.players(4)
+        ids = [f"u{p.id}" for p in (a, b, c, d)]
+        read = lambda path: self.ok(a.get(path))
+        scores = lambda: {r["id"]: r["score"] for r in read("scores")["rows"]}
+        now = time.time()
+        self.finished([a.id, b.id], [[0], [1]], 0, now - 3600)
+        self.assertEqual(scores(), {ids[0]: 1010, ids[1]: 990})
+        self.ok(admin.post("scores/import", data=dict(players=[dict(id="one", name="旧甲", host=False, removed=False)], matches=[], resets=[])))
+        match = dict(ended=now - 7200, winners=[ids[1]], losers=["o-one"], civs={ids[1]: "ROME", "o-one": "CHINA"})
+        if not {"ROME", "CHINA"} <= set(self.ok(admin.get("state"))["civs"]):
+            self.fail("other civilization names")
+
+        # Looking changes nothing. The match before it counts first, so the later one is recounted.
+        seen = self.ok(admin.post("scores/try", **match))
+        self.assertFalse(seen["again"])
+        self.assertEqual({p["name"]: (p["delta"], p["old"]["score"], p["new"]["score"]) for p in seen["players"]},
+                         {"玩家1": (10, 990, 999.5), "旧甲": (-10, 1000, 990), "玩家0": (None, 1010, 1010.5)})
+        self.assertEqual(scores(), {ids[0]: 1010, ids[1]: 990})
+        self.ok(admin.post("scores/add", **match))
+        self.assertEqual(scores(), {ids[0]: 1010.5, ids[1]: 999.5, "o-one": 990})
+        self.assertTrue(self.ok(admin.post("scores/try", **dict(match, winners=["o-one"], losers=[ids[1]], ended=now - 7000)))["again"])
+
+        # Players see it with its civilizations, as a match without numbers.
+        page = read(f"player?id={ids[1]}")
+        self.assertEqual([(m["id"], m["added"], m["turn"]) for m in page["matches"]], [("m1", False, 40), ("a1", True, None)])
+        self.assertEqual([[p["civ"] for p in side] for side in page["matches"][1]["sides"]], [["ROME"], ["CHINA"]])
+        self.assertEqual((read("match?id=a1")["numbers"], read("stats")["matches"]), (None, 2))
+        self.assertIn(("ROME", 1), [(r["civ"], r["wins"]) for r in page["civs"]])
+
+        # It can be taken out and back. A linked name keeps it, and an import can't drop its player.
+        listed = self.ok(admin.get("state"))["scores"]["matches"]
+        self.assertEqual([(m["id"], m["added"], m["sides"]) for m in listed], [(1, False, [["玩家0"], ["玩家1"]]), (1, True, [["玩家1"], ["旧甲"]])])
+        self.ok(admin.post("scores/count", match=1, counts=False, added=True))
+        self.assertEqual(scores(), {ids[0]: 1010, ids[1]: 990})
+        self.assertEqual([m["void"] for m in self.ok(admin.get("state"))["scores"]["matches"]], [False, True])
+        self.ok(admin.post("scores/link", player="one", user=b.id))
+        self.refused(admin.post("scores/count", match=1, counts=True, added=True), 400, "same_match")
+        self.ok(admin.post("scores/link", player="one", user=c.id))
+        self.ok(admin.post("scores/count", match=1, counts=True, added=True))
+        self.assertEqual(scores(), {ids[0]: 1010.5, ids[1]: 999.5, ids[2]: 990})
+        self.refused(admin.post("scores/import", data=dict(players=[], matches=[], resets=[])), 400, "added_player")
+        self.refused(admin.post("scores/count", match=9, counts=True, added=True), 404, "match_unknown")
+
+        # Full teams, and what is refused.
+        self.ok(admin.post("scores/add", ended=int(now), winners=ids[:2], losers=ids[2:], civs={}))
+        self.assertEqual([len(s) for s in read("scores")["matches"][0]["sides"]], [2, 2])
+        for change, status, error in ((dict(ended=now + 3600), 400, "ended"), (dict(ended=0), 400, "ended"), (dict(ended=True), 400, "ended"),
+                                      (dict(ended="now"), 400, "ended"), (dict(losers=[]), 400, "teams"), (dict(losers=ids[2:]), 400, "teams"),
+                                      (dict(losers=[5]), 400, "teams"), (dict(losers=[ids[1]]), 400, "twice"), (dict(losers=["u99"], civs={}), 404, "player_unknown"),
+                                      (dict(civs={ids[1]: "ATLANTIS"}), 400, "bad_request"), (dict(civs={ids[3]: "ROME"}), 400, "bad_request")):
+            for path in ("scores/try", "scores/add"):
+                self.refused(admin.post(path, **dict(match, **change)), status, error)
+        self.refused(a.post("scores/add", code="ABCDEF", **match), 404, "not_found")
 
     def test_traffic_costs(self):
         """The panel adds up what deploy/traffic.py counted, by China's calendar."""

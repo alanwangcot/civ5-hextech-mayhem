@@ -180,7 +180,10 @@ class Panel(Page):
         if path == "scores/undo":
             return records.undo(self.store, field(body, "change", int), field(body, "undone", bool))
         if path == "scores/count":
-            return records.count(self.store, field(body, "match", int), field(body, "counts", bool))
+            return records.count(self.store, field(body, "match", int), field(body, "counts", bool), body.get("added") is True)
+        if path in ("scores/try", "scores/add"):
+            return records.add_match(self.store, body.get("ended"), field(body, "winners", list), field(body, "losers", list),
+                                     field(body, "civs", dict), save=path == "scores/add")
         if path == "scores/stats":
             return records.open_stats(self.store, field(body, "open", bool))
         if path == "rules":

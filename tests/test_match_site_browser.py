@@ -136,6 +136,38 @@ def manage(admin, store, code, shots):
     expect(scores.locator(".undone")).to_be_visible()
 
 
+def add_match(admin, shots):
+    """A match played elsewhere is shown with everyone's new score first, then added and taken out again."""
+    admin.get_by_role("button", name="补录一场对局").click()
+    form = admin.locator("dialog")
+    form.get_by_label("规模").select_option("2")
+    expect(form.locator(".pick")).to_have_count(4)
+    form.get_by_label("规模").select_option("1")
+    expect(form.locator(".pick")).to_have_count(2)
+    form.get_by_label("胜方玩家").select_option(label="Bella")
+    form.get_by_label("胜方文明").select_option("ROME")
+    form.get_by_label("负方玩家").select_option(label="Bella")
+    form.get_by_role("button", name="查看变化").click()
+    expect(form.get_by_role("alert")).to_have_text("同一名玩家选了两次。")
+    form.get_by_label("负方玩家").select_option(label="海克斯队长")
+    form.get_by_role("button", name="查看变化").click()
+    expect(form.locator("tbody tr").filter(has_text="Bella")).to_contain_text("1010.0")
+    expect(form).not_to_contain_text("false")
+    if shots:
+        admin.screenshot(path=shots / "panel-add-match.png")
+    # Any change asks for another look before it can be added.
+    form.get_by_label("负方文明").select_option("CHINA")
+    expect(form.locator("tbody tr")).to_have_count(0)
+    form.get_by_role("button", name="查看变化").click()
+    form.get_by_role("button", name="确认添加").click()
+    expect(form).to_have_count(0)
+    admin.locator("summary").filter(has_text="对局，最近 1 场").click()
+    row = admin.get_by_role("row").filter(has_text="补录").filter(has_text="Bella")
+    expect(row).to_contain_text("海克斯队长")
+    row.get_by_role("button", name="不计分").click()
+    expect(row.get_by_role("button", name="恢复计分")).to_be_visible()
+
+
 def run(browser, shots, art):
     with TemporaryDirectory() as folder:
         root = Path(folder)
@@ -307,6 +339,7 @@ def run(browser, shots, art):
         costs.locator("summary").click()
         expect(costs.locator("details tbody tr")).to_have_count(30)
         manage(admin, store, code, shots)
+        add_match(admin, shots)
         admin.locator(".room").get_by_role("button", name="关闭房间").click()
         admin.get_by_role("button", name="确定").click()
         expect(admin.get_by_text("目前没有房间")).to_be_visible()

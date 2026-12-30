@@ -40,7 +40,7 @@ const TEXT = {
     scores:"积分榜", scoreHelp:n => `每人从 1000 分开始。单挑和团队赛都计分，打满 ${n} 场团队赛后参与排名。点击名字查看战绩。`,
     rank:"排名", score:"积分", record:"战绩", winRate:"胜率", teamGames:"团队赛", duels:"单挑", lastChange:"上局", prize:"预计奖金",
     money:n => `${n} 元`, organizer:"主办方", unranked:n => `还差 ${n} 场团队赛参与排名`, winLoss:(w, l) => `${w} 胜 ${l} 负`,
-    recent:"最近对局", history:"历史对局", noGames:"还没有对局记录。", win:"胜", loss:"负", oldRecord:"旧记分台记录",
+    recent:"最近对局", history:"历史对局", noGames:"还没有对局记录。", win:"胜", loss:"负", oldRecord:"旧记分台记录", addedRecord:"主办方补录",
     bySize:"按对战人数", byCiv:"按文明", civ:"文明", noCivs:"旧记录没有文明信息。之后的对局会显示在这里。",
     errors:{
       signed_out:"请重新登录。", login_wrong:"用户名或密码不正确。", disabled:"这个账号已停用，请联系管理员。",
@@ -98,7 +98,7 @@ const TEXT = {
     scores:"Scores", scoreHelp:n => `Everyone starts at 1000. 1v1s and team games both count. Ranking starts after ${n} team games. Select a name for its record.`,
     rank:"Rank", score:"Score", record:"Record", winRate:"Win rate", teamGames:"Team games", duels:"1v1s", lastChange:"Last game", prize:"Expected prize",
     money:n => `¥${n}`, organizer:"Organizer", unranked:n => `${n} more team ${n === 1 ? "game" : "games"} to be ranked`, winLoss:(w, l) => `${w}–${l}`,
-    recent:"Recent matches", history:"Match history", noGames:"No matches yet.", win:"Won", loss:"Lost", oldRecord:"From the old scorekeeper",
+    recent:"Recent matches", history:"Match history", noGames:"No matches yet.", win:"Won", loss:"Lost", oldRecord:"From the old scorekeeper", addedRecord:"Added by the organizer",
     bySize:"By match size", byCiv:"By civilization", civ:"Civilization", noCivs:"Old records don't name civilizations. New matches will appear here.",
     errors:{
       signed_out:"Please sign in again.", login_wrong:"Wrong username or password.", disabled:"This account is disabled. Contact the administrator.",

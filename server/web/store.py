@@ -76,6 +76,12 @@ CREATE TABLE IF NOT EXISTS score_changes (
   id INTEGER PRIMARY KEY, player TEXT NOT NULL, amount REAL NOT NULL, reason TEXT NOT NULL, time REAL NOT NULL,
   undone INTEGER NOT NULL DEFAULT 0
 );
+-- Tournament matches played elsewhere, which the administrator entered. sides holds the winners, then the losers,
+-- named as in score_resets. civs is {player: civilization} as far as it is known.
+CREATE TABLE IF NOT EXISTS added_matches (
+  id INTEGER PRIMARY KEY, ended REAL NOT NULL, sides TEXT NOT NULL, civs TEXT NOT NULL, made REAL NOT NULL,
+  void INTEGER NOT NULL DEFAULT 0
+);
 CREATE TABLE IF NOT EXISTS controls (
   id INTEGER PRIMARY KEY, match INTEGER NOT NULL REFERENCES matches(id), kind TEXT NOT NULL, data TEXT NOT NULL,
   made REAL NOT NULL, done REAL

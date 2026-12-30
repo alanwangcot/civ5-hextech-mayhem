@@ -9,7 +9,8 @@ const ERRORS = {signed_out:"登录已失效。请重新双击桌面上的管理�
   bad_file:"这个文件不是记分台的备份，或内容有误。", same_match:"这两个名字在同一场比赛里出现过，不能是同一个人。",
   room_moved_on:"房间状态刚刚变了，请再看一眼。", match_busy:"对局还没准备好，请稍后再试。", too_many_players:"房间里的人数超过了这个规模。",
   no_sides:"这场对局还没分出两方，只能不计胜负地结束。", amount:"分数需要在 0.1 到 10000 之间，最多一位小数。", reason:"请写 1 到 100 个字的原因。",
-  minimum:"这名玩家已经是最低的 950 分，不能再扣。"};
+  minimum:"这名玩家已经是最低的 950 分，不能再扣。", ended:"结束时间不能在将来，也不能早于 2025 年。", teams:"双方人数必须相同，每方 1 到 4 人。",
+  twice:"同一名玩家选了两次。", added_player:"补录的对局里有这份备份没有的玩家，所以没有导入。"};
 let state = null, fresh = [], secret = null, note = "", count = 5, backup = null, adjust = {player:"", amount:"", reason:""};
 
 // All text goes in through text nodes, never as markup.
@@ -266,7 +267,56 @@ function scoreChanges() {
       h("span", {class:c.undone ? "undone" : c.amount < 0 ? "danger" : ""}, signed(c.amount)), c.reason,
       button(c.undone ? "重新计入" : "撤销", () => act("scores/undo", {change:c.id, undone:!c.undone}))]))];
 }
-const total = row => `${points(row.score)}　${row.wins} 胜 ${row.losses} 负　${row.rank ? "第 " + row.rank + " 名" : "未排名"}`;
+// A match that was played elsewhere. Nothing is saved before the administrator has seen every score it changes.
+function addMatch() {
+  const people = state.scores.people.toSorted((a, b) => a.name.localeCompare(b.name, "zh"));
+  const names = Object.entries(state.civs).toSorted((a, b) => a[1].zh.localeCompare(b[1].zh, "zh"));
+  const now = new Date(), local = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  const ended = h("input", {type:"datetime-local", value:local, max:local, required:true}), size = h("select", {}, [1, 2, 3, 4].map(n => h("option", {value:n}, `${n}v${n}`)));
+  const row = side => h("div", {class:"pick"},
+    h("select", {"aria-label":side + "玩家", required:true}, h("option", {value:""}, "选择玩家"), people.map(p => h("option", {value:p.id}, p.name + (p.id.startsWith("o-") ? "（旧昵称）" : "")))),
+    h("select", {"aria-label":side + "文明"}, h("option", {value:""}, "文明（选填）"), names.map(([civ, name]) => h("option", {value:civ}, name.zh))));
+  const sides = ["胜方", "负方"].map(side => ({side, box:h("div", {class:"side"}, h("b", {}, side), row(side))}));
+  const result = h("div", {"aria-live":"polite"}), error = h("p", {class:"error", role:"alert"}), send = h("button", {class:"primary"}, "查看变化");
+  let seen = false;
+  const changed = () => { seen = false; send.textContent = "查看变化"; error.textContent = ""; result.replaceChildren(); };
+  size.addEventListener("change", () => sides.forEach(({side, box}) => {
+    while (box.children.length - 1 < size.value) box.append(row(side));
+    while (box.children.length - 1 > size.value) box.lastChild.remove();
+  }));
+  const box = h("dialog", {class:"wide-dialog"}, h("h2", {}, "补录对局"), h("form", {class:"names", onchange:changed, onsubmit:async event => {
+    event.preventDefault();
+    const civs = {}, [winners, losers] = sides.map(({box}) => [...box.querySelectorAll(".pick")].map(pick => {
+      const [player, civ] = [...pick.children].map(select => select.value);
+      if (civ) civs[player] = civ;
+      return player;
+    }));
+    send.disabled = true;
+    try {
+      const value = await api(seen ? "scores/add" : "scores/try", {ended:new Date(ended.value).getTime() / 1000, winners, losers, civs});
+      if (seen) {
+        box.close();
+        await reload();
+        return say("对局已补录，积分已重新计算。");
+      }
+      seen = true;
+      send.textContent = "确认添加";
+      const later = value.players.filter(p => p.delta === null).length;
+      result.replaceChildren(h("div", {}, value.again && h("p", {class:"danger"}, "这些玩家在前后一小时内已经有一场对局。请确认没有重复添加。"),
+        table(["玩家", "这一场", "积分", "名次"], value.players.map(p => [h("b", {}, p.name), p.delta === null ? "–" : signed(p.delta),
+          `${points(p.old.score)} → ${points(p.new.score)}`, `${place(p.old)} → ${place(p.new)}`])),
+        later > 0 && h("p", {class:"muted"}, `另有 ${later} 人没有参加这一场，但之后的对局会重新计算。`)));
+    } catch (failure) { error.textContent = failure.message; }
+    finally { send.disabled = false; }
+  }}, h("div", {class:"row"}, h("label", {}, "规模", size), h("label", {}, "结束时间（你电脑的时间）", ended)),
+    h("div", {class:"sides"}, sides.map(({box}) => box)), result, error,
+    h("div", {class:"row"}, button("取消", () => box.close()), send)));
+  box.addEventListener("close", () => box.remove());
+  document.body.append(box);
+  box.showModal();
+}
+const place = row => row.rank ? "第 " + row.rank + " 名" : "未排名";
+const total = row => `${points(row.score)}　${row.wins} 胜 ${row.losses} 负　${place(row)}`;
 function readBackup(event) {
   const file = event.target.files[0];
   if (!file) return;
@@ -284,6 +334,7 @@ function scores() {
       button(stats ? "关闭赛事统计" : "重新开放", () => act("scores/stats", {open:!stats}, () => say(stats ? "赛事统计已关闭。" : "赛事统计已开放。")))),
     h("p", {}, "积分榜、玩家页面和对局页面不受影响。所有数据都会保留。"),
     scoreChanges(),
+    h("h3", {}, "补录对局"), h("div", {class:"row"}, h("span", {}, "没有在平台上进行的比赛也可以计入积分和数据。按结束时间排入历史，之后的对局会重新计算。"), button("补录一场对局", addMatch)),
     h("h3", {}, "旧记分台"), h("p", {}, oldMatches ? `已导入 ${old.length} 人、${oldMatches} 场比赛。再次导入会替换旧记录，保留账号关联。` : "还没有导入。"),
     h("p", {}, "在旧记分台的「数据备份」导出 JSON，然后在这里选择。网站上的对局会自动计分，不用再录入旧记分台。"),
     h("label", {class:"row"}, "选择备份文件 ", file),
@@ -301,9 +352,9 @@ function scores() {
       [r.rank ?? "–", h("b", {}, r.name), points(r.score), `${r.wins} 胜 ${r.losses} 负`, button("重置到 1000 分", () =>
         ask(`把 ${r.name} 重置到 1000 分？`, `当前 ${points(r.score)} 分。对局和胜负保留，之后的对局从 1000 分开始计算。`,
           () => act("scores/reset", {player:r.id})), "danger")]))),
-    matches.length > 0 && h("details", {}, h("summary", {}, `网站对局，最近 ${matches.length} 场`), table(["结束时间", "房间", "胜方", "负方", "", ""], matches.map(m =>
-      [when(m.ended), h("span", {class:"code"}, m.room), m.sides[m.winner].join("、"), m.sides[1 - m.winner].join("、"),
-        m.void ? "不计分" : `第 ${m.turn} 回合`, button(m.void ? "恢复计分" : "不计分", () => act("scores/count", {match:m.id, counts:Boolean(m.void)}))]))));
+    matches.length > 0 && h("details", {}, h("summary", {}, `对局，最近 ${matches.length} 场`), table(["结束时间", "房间", "胜方", "负方", "", ""], matches.map(m =>
+      [when(m.ended), m.added ? h("span", {class:"tag"}, "补录") : h("span", {class:"code"}, m.room), m.sides[m.winner].join("、"), m.sides[1 - m.winner].join("、"),
+        m.void ? "不计分" : m.added ? "–" : `第 ${m.turn} 回合`, button(m.void ? "恢复计分" : "不计分", () => act("scores/count", {match:m.id, counts:Boolean(m.void), added:m.added}))]))));
 }
 
 const SENT = [["game", "对局", "玩家和服务器之间的对局连接"], ["download", "游戏下载", "启动器、Mod 和对局包"],
@@ -362,11 +413,17 @@ function traffic() {
 }
 
 function draw() {
-  // Keep opened sections open while the page is redrawn.
-  const open = [...document.querySelectorAll("#page details")].map(d => d.open);
+  // Keep opened sections open while the page is redrawn, also when another one comes or goes.
+  const sections = () => {
+    const seen = {};
+    return [...document.querySelectorAll("#page details")].map(d => {
+      const title = d.firstElementChild.textContent.split("，")[0];
+      return [title + (seen[title] = (seen[title] ?? 0) + 1), d];
+    });
+  };
+  const open = new Set(sections().filter(([, d]) => d.open).map(([title]) => title));
   $("page").replaceChildren(rooms(), traffic(), scores(), players(), invites(), draftRules());
-  const now = document.querySelectorAll("#page details");
-  if (now.length === open.length) now.forEach((d, i) => { d.open = open[i]; });
+  for (const [title, d] of sections()) d.open ||= open.has(title);
 }
 async function reload() {
   setup ??= await api("setup");

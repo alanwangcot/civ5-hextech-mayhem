@@ -404,7 +404,7 @@ function matchList(matches, player) {
     const own = m.sides.findIndex(side => side.some(p => p.id === player));
     return h("article", {class:"game" + (own < 0 || m.winner === null ? "" : own === m.winner ? " won" : " lost")},
       h("header", {}, matchLink(m.id, sizeName(m.sides[0].length + m.sides[1].length)), h("time", {}, stamp(m.time)),
-        m.mine && h("small", {}, t.ratio + " " + ratioText(m.mine)), h("span", {class:"grow"}), h("small", {}, m.reason ? t.ended(t.reasons[m.reason], m.turn) : t.oldRecord)),
+        m.mine && h("small", {}, t.ratio + " " + ratioText(m.mine)), h("span", {class:"grow"}), h("small", {}, m.reason ? t.ended(t.reasons[m.reason], m.turn) : m.added ? t.addedRecord : t.oldRecord)),
       h("div", {class:"teams"}, m.sides.filter(side => side.length).map((side, i) => h("ul", {class:i === m.winner ? "winner" : ""},
         h("li", {class:"result"}, m.winner === null ? !i && t.noResult : i === m.winner ? t.win : t.loss),
         side.map(p => h("li", {}, p.civ && portrait(p.civ), person(p.id, p.name), p.civ && h("small", {}, civName(p.civ)),
