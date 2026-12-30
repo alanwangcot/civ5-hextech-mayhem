@@ -184,6 +184,8 @@ py -3.12 -B tests/mp_probe/local_launcher.py --dedicated --stage $cities launche
 
 `launcher_live_ended` clicks End Turn a second time. Its preparation step opens a popup in the end-of-turn pass, first without a match room to show that Civ V would reopen the recorded turn and stall.
 
+`launcher_live_localgame` runs the debug keys, the loading screen, EUI's leader ribbon and the players' names in a live match, each as Civ V or EUI ships it and as patched. Set `CHM_TEST_EUI` for EUI on the second seat.
+
 `launcher_live_start` drops one game's turn-opening acknowledgements while both players give orders. It needs a fresh assigned stage and no preparation.
 
 ```powershell
