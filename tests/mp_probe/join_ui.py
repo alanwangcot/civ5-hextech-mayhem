@@ -307,6 +307,12 @@ end
     if eui:
         script = (eui / "ActionInfoPanel/ActionInfoPanel.lua").read_bytes().removeprefix(b"\xef\xbb\xbf")
         script = end_turn(script)
+        # Without this the ribbon hides the connection and trade offer icons and starts under the open chat box.
+        script = replace(script, b"\nlocal g_isNetworkMultiPlayer = PreGame.IsMultiplayerGame()",
+                         b"\nlocal g_isNetworkMultiPlayer = Game.IsNetworkMultiPlayer()")
+        # The engine's own turn signals don't count in a match, so they must not lock End Turn.
+        script = replace(script, b"if g_isNetworkMultiPlayer and Network.HasSentNetTurnAllComplete() then",
+                         b"if PreGame.IsMultiplayerGame() and Network.HasSentNetTurnAllComplete() then")
         # The chat box sends and clears its line before this handler sees the same Enter.
         script = replace(script, b"\tContextPtr:SetInputHandler( function( uiMsg, wParam )", b"""\tlocal chatAt = -1
 \tLuaEvents.CHMChatEntered.Add( function() chatAt = os.clock() end )
