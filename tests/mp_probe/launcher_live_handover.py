@@ -80,6 +80,12 @@ do
             end end
             return "[" .. table.concat(out, ",") .. "]"
         end
+        local stray = text:match("^duel view stray (%d+)$")
+        if stray then
+            local unit = Players[Game.GetActivePlayer()]:GetUnitByID(tonumber(stray))
+            unit:SetMoves(unit:GetMoves() - 1)
+            return tostring(unit:GetMoves())
+        end
         local who, uid = text:match("^duel view step ([01]) (%d+)$")
         if who then
             local unit = Players[tonumber(who)]:GetUnitByID(tonumber(uid))
@@ -121,6 +127,11 @@ def handover(games, receipt, report, outage):
     for i, game in enumerate(games):
         unit = next(u for u in game.send(f"duel view {i}")["player"]["units"] if u["type"] != "UNIT_SETTLER")
         assert unit["moves"] > unit["maxMoves"], unit
+        # A difference in one player's game is repaired here as well.
+        before = game.send(f"duel view {i}")
+        assert game.send(f"duel view stray {unit['id']}") == unit["moves"] - 1
+        event = receipt(i, during=True)
+        assert event["correction"] == "moves" and game.send(f"duel view {i}") == before, event
         x, y = game.send(f"duel view step {i} {unit['id']}")
         assert game.send(f"duel push {unit['id']} {x} {y}")["order"]
         command = collect(receipt, report)

@@ -61,7 +61,7 @@ RELIGION_NAME = 16
 # These orders name another player.
 RIVALS = {"steal": "target", "workswap": "partner", "denounce": "other"}
 # Delayed deaths and movement must settle on the same frame after a restart.
-SETTLE_ACTIONS = {"race", "build", "pillage", "goody", "returncivilian", "archaeology", "upgrade", "traderoute", "rebase",
+SETTLE_ACTIONS = {"race", "build", "pillage", "goody", "returncivilian", "archaeology", "upgrade", "traderoute", "rebase", "draft",
                   "expend", "spaceship", "prophet", "spread", "purge", "buyout", "deal", "unitpresent"}
 # Chat for no single player. A seat number is a private message.
 EVERYONE, OWN_SIDE = -1, -2
@@ -1157,9 +1157,13 @@ class Match:
             self.result = self.game.duel_order(command, self.turn, advance)
             if action == "resume":
                 self.result = self.settle_movement()
+            elif action in ("pick", "reroll"):
+                # P22 replaces Swordsmen. The SDK removes them on its next update.
+                self.result = self.game.send("duel state").get("result")
         if action in ("pick", "reroll"):
             after = self.game.send(f"duel view {seat}")["player"]["draft"]
-            if before["revision"] == after["revision"]:
+            # The next hand can open at once, with the same revision number.
+            if before == after:
                 self.deciding = None
                 send(self.clients[seat], dict(rejected=True, room=self.room, turn=self.turn, sequence=self.sequence))
                 return

@@ -26,9 +26,10 @@
             resultCount = 0;
             // A pick can be refused and replace a now-ineligible offer.
             // Keep the UI's refusal, but acknowledge the same hand change
-            // the referee recorded for this request.
+            // the referee recorded for this request. A round that opened behind
+            // this hand is dealt at once and can have the same revision.
             engine.receive(order.owner, order.mission, order.x, order.y, order.flags, 0);
-            dispatchFailed = hand->revision == order.flags;
+            dispatchFailed = hand->round == order.x && hand->revision == order.flags;
             return true;
         }
 

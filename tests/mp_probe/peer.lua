@@ -126,7 +126,7 @@ local function repairMoves(turn, owner, id, x, y, observed, expected)
     if not player:IsTurnActive() or not unit or unit:GetOwner() ~= owner or unit:GetID() ~= id
         or unit:GetX() ~= x or unit:GetY() ~= y or unit:GetMoves() ~= observed
         or unit:IsDead() or unit:IsDelayedDeath() or unit:IsInCombat() or observed == expected
-        or observed > unit:MaxMoves() or expected > unit:MaxMoves() then return false end
+        or observed > math.max(unit:MaxMoves(), expected) then return false end
     -- A terrain charge can leave negative moves. Both values must still be exhausted.
     if math.min(observed, expected) < 0 and math.max(observed, expected) > 0 then return false end
     unit:SetMoves(expected)
