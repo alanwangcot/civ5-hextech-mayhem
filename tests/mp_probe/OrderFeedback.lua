@@ -10,7 +10,6 @@ local chmNotices = {
     productionPending = { "Your last production choice was not sent. Wait for the previous order, then select it again.", "剛才的生產選擇未送出。請等上一個指令完成，再選一次。" },
     endPending = { "Your turn is still open. Wait for the previous order, then press End Turn again.", "回合尚未結束。請等上一個指令完成，再按一次「結束回合」。" },
     nextUnit = { "This unit already has orders. Click Unit Needs Orders at the lower right to select the next unit.", "所選單位已有指令。請點選右下角的按鈕，切換至下一個待命單位。" },
-    automated = { "This unit is automated. Stop its automation before giving it an order.", "這個單位正在自動執行任務。請先停止自動化，再下達指令。" },
     wakeUnit = { "This unit already has orders. Wake it to change them.", "所選單位已有指令。如要更改，請先喚醒該單位。" },
     unavailable = { "Order declined. Choose another action.", "指令未獲接受，請改選其他操作。" },
     name = { "This name cannot be used. Choose another.", "無法使用這個名稱，請另取一個。" },

@@ -414,12 +414,13 @@ local function foundCity(text, apply)
     if not p:IsHuman() or not p:IsTurnActive() or not settler or settler:GetID() ~= id or
         settler:GetOwner() ~= seat or settler:GetX() ~= tonumber(x) or settler:GetY() ~= tonumber(y) or
         -- Like Civ V, take a settler that sleeps or waits. The player's own game asks the same.
-        not settler:CanMove() or settler:IsAutomated() or settler:IsBusy() or
+        -- Without movement left it founds the city on its next turn (TurnGate's queuedMove).
+        settler:IsAutomated() or settler:IsBusy() or
         not settler:CanFound(settler:GetPlot()) then return false end
     if apply then
-        local count = p:GetNumCities()
+        local count = p:GetNumCities() + (settler:CanMove() and 1 or 0)
         ProbeMission(id, GameInfoTypes.MISSION_FOUND, -1, -1, seat)
-        assert(p:GetNumCities() == count + 1)
+        assert(p:GetNumCities() == count)
     end
     return true
 end
@@ -619,7 +620,9 @@ local function routeAction(action, fields, apply)
         end
     elseif action == "skip" then
         if #fields == 4 and (unit:GetX() ~= fields[3] or unit:GetY() ~= fields[4]) then return false end
-        if (#fields ~= 2 and #fields ~= 4) or not unit:IsReadyToMove() or not unit:CanHold(unit:GetPlot()) then return false end
+        if (#fields ~= 2 and #fields ~= 4) or not unit:CanMove() or not unit:CanHold(unit:GetPlot()) or
+            -- A route or work under way can be cancelled, so it can be skipped too.
+            not (unit:IsReadyToMove() or unit:CanDoCommand(CommandTypes.COMMAND_CANCEL, -1, -1)) then return false end
         if apply then
             if routeSeat == owner then
                 local sent = ProbeNativeSends()

@@ -188,6 +188,8 @@ py -3.12 -B tests/mp_probe/local_launcher.py --dedicated --stage $cities launche
 
 `launcher_live_names` is prepared and run the same way. It names cities, units and the Congress from both skins' dialogs, including the longest Chinese names. `CHM_TEST_OUTAGE` can be `'rename'`.
 
+`launcher_live_orders` is prepared and run the same way. It gives each seat about 40 kinds of units and presses their usable buttons and map clicks in random order. After every order it compares units, tiles, cities, trade routes and the random seed of both games with the server's. It reports orders that a panel offers and the server refuses, and refused orders that still changed the server's game. `CHM_TEST_SEED`, `CHM_TEST_STEPS` and `CHM_TEST_TURNS` set the length. `CHM_TEST_ONLY` limits the buttons to names containing one of the given words, and `CHM_TEST_UNITS` sets the units when preparing. `CHM_TEST_RUINS` prepares ancient ruins around the capitals and prints what each one gave.
+
 `launcher_live_ended` clicks End Turn a second time. Its preparation step opens a popup in the end-of-turn pass, first without a match room to show that Civ V would reopen the recorded turn and stall.
 
 `launcher_live_localgame` runs the debug keys, the loading screen, EUI's leader ribbon and the players' names in a live match, each as Civ V or EUI ships it and as patched. Set `CHM_TEST_EUI` for EUI on the second seat.

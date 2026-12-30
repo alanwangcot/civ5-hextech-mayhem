@@ -329,6 +329,8 @@ def apply(edit, stage, project_file, cards=True):
     # Calling setMoves during preview would dirty even a rejected order.
     edit.within("CvUnit.cpp", "int CvUnit::getMoves() const", "return m_iMoves;",
                 "return MissionGate::planningMoves(this, m_iMoves);")
+    edit.within("CvUnit.cpp", "bool CvUnit::IsAutomated() const", "return (GetAutomateType() != NO_AUTOMATE);",
+                "return GetAutomateType() != NO_AUTOMATE && !MissionGate::planningOrder(this);")
     edit("CvGame.cpp", include, include + '\n#include "TurnGate.h"')
     edit("Lua/CvLuaGame.cpp", include, include +
          '\n#include "../MissionGate.h"\n#include "../DamageProbe.h"\n#include "../TurnGate.h"\n#include "../BoundSeat.h"\n#include "../Regency.h"')

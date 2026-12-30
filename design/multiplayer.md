@@ -976,7 +976,7 @@ Route To and Shift-queued moves now go through the authority. A unit's movement 
 
 Civ V has no Shift-queued build buttons. `CvGame::handleAction` ignores Shift, and both unit panels hide the build buttons once a unit has no movement left.
 
-A new order replaces whatever the unit was doing, as in Civ V. A sleeping worker can build, a fortified unit can pillage and a sleeping Great Person can be spent without waking first. A click on another tile takes a worker off its job. A plain click on a unit without movement sets its route for later turns. An automated unit still has to be stopped first, and the player sees a notice saying so.
+A new order replaces whatever the unit was doing, as in Civ V. A sleeping worker can build, a fortified unit can pillage and a sleeping Great Person can be spent without waking first. A click on another tile takes a worker off its job. A plain click on a unit without movement sets its route for later turns. The keys for a build, Route To and Found City also work without movement, and the unit starts on its next turn. An order to an automated unit also ends its automation.
 
 Two SDK games chained and cancelled waypoints and carried out road work. The coordinator restarted after one queued move, and both games reached turn 4 at decision 48. The earlier route and click-feedback tests also passed.
 
@@ -987,8 +987,6 @@ The helper now keeps adjusting its estimate of the server clock after joining. I
 ### Worker and scout automation
 
 One `automate` order turns worker automation or auto-explore on or off. The server never sends the individual moves. The server and both clients run Civ V's own automation at each turn opening, always for the first seat and then the second. New orders, state comparisons and End Turn wait until those units have moved, and the server's checkpoint includes the moves. A stop names the current automation and tile, so a late one is refused. When Civ V has nothing left for a scout to explore, it ends the automation on every copy and the unit asks for orders.
-
-A unit under automation must be stopped before the player can move it.
 
 With Alt held, Civ V gives Wake, Cancel, Cancel All and Stop Automation to every unit of the selected unit's type. One `sametype` order now does the same. Alt has no effect on any other command in Civ V, including starting automation, so those act on the selected unit alone.
 

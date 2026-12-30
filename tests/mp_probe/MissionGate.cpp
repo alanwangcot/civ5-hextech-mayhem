@@ -290,13 +290,12 @@ namespace MissionGate
                    unit.canEnterTerrain(plot, CvUnit::MOVEFLAG_PRETEND_CORRECT_EMBARK_STATE);
         }
 
-        // As in BNW, a new order replaces an unfinished route or build and wakes
-        // a fortified or sleeping unit. PushMission clears the old queue on
-        // every copy. The pathfinder treats an automated unit differently, so
-        // automation needs a Cancel first.
+        // As in BNW, a new order replaces an unfinished route or build, wakes a
+        // fortified or sleeping unit and ends automation. PushMission clears the
+        // old queue on every copy.
         bool redirects(const CvUnit& unit)
         {
-            return unit.canMove() && !unit.IsAutomated() && !unit.IsBusy();
+            return unit.canMove() && !unit.IsBusy();
         }
 
         // From further away the unit walks up first and strikes if it still can.
@@ -644,7 +643,7 @@ namespace MissionGate
             // The referee judged the second order of a pair on the map which the first
             // one left. Its target, route and cost are checked there too.
             if (first) return true;
-            Preview scope(receipt ? unit : NULL, receipt ? at->origin.moves : 0);
+            Preview scope(unit, receipt ? at->origin.moves : unit->getMoves());
             if (order.mission == CvTypes::getMISSION_SWAP_UNITS()) {
                 if (!allowPath || order.shift || unit->GetID() != order.unit || !redirects(*unit)) return false;
                 CvUnit* partner = swapPartner(order, *unit);
@@ -940,6 +939,13 @@ namespace MissionGate
         return preview && preview->unit == unit ? preview->moves : actual;
     }
 
+    // The pathfinder treats an automated unit differently. Plan the player's
+    // order as it will run, after PushMission has ended the automation.
+    bool planningOrder(const CvUnit* unit)
+    {
+        return preview && preview->unit == unit;
+    }
+
     static void disconnectLauncher()
     {
         if (channel != INVALID_SOCKET) {
@@ -1163,7 +1169,7 @@ namespace MissionGate
 
     static bool applyResume(const Order& order)
     {
-        // Match the exact queued movement or excavation. AutoMission may
+        // Match the exact queued movement, excavation or new city. AutoMission may
         // wake the unit instead if another player changed the destination.
         const MissionData* head = TurnGate::pendingRoute(order.owner, order.mission);
         if (!head || head->iFlags || head->iData1 != order.x || head->iData2 != order.y ||
@@ -1326,13 +1332,6 @@ namespace MissionGate
 #ifdef CHM_SP_SMOKE
         if (localPending() && !selection) return false;
 #endif
-        if (selection && liveInput() && owner == liveSeat) {
-            const CvUnit* actor = GET_PLAYER((PlayerTypes)owner).getUnit(unit);
-            if (actor && actor->IsAutomated()) {
-                orderNotice(owner, "automated");
-                return true;
-            }
-        }
         const bool removeHeresy = mission == CvTypes::getMISSION_REMOVE_HERESY();
         if ((removeHeresy || mission == CvTypes::getMISSION_SPREAD_RELIGION()) && liveInput()) {
             if (selection && owner == liveSeat && !flags && !shift) {

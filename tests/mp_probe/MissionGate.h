@@ -114,6 +114,7 @@ namespace MissionGate
     void reset();
     void update();
     int planningMoves(const CvUnit* unit, int actual);
+    bool planningOrder(const CvUnit* unit);
     bool hold(int owner, int unit, int mission, int x, int y, int flags, bool shift, bool selection);
     void recordDispatch(int owner, int unit, int mission, int x, int y);
     int begin(lua_State* L);

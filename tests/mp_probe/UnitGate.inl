@@ -96,8 +96,15 @@
         CvUnit* actionUnit(int owner, int id, int mission, int item)
         {
             CvUnit* unit = controlledUnit(owner, id);
-            // Space only skips a unit that is still waiting for orders.
-            if (!unit || !(mission == CvTypes::getMISSION_SKIP() ? unit->ReadyToMove() : redirects(*unit))) return NULL;
+            // Space skips a unit that waits for orders or, as in Civ V, drops
+            // what is left of its route or work. The keys for a build and a
+            // city also work without movement left. As in Civ V, the work then
+            // starts with the unit's next turn.
+            const bool later = (mission == CvTypes::getMISSION_BUILD() || mission == CvTypes::getMISSION_FOUND()) &&
+                unit && !unit->canMove();
+            if (!unit || !(mission == CvTypes::getMISSION_SKIP() ?
+                    unit->ReadyToMove() || (unit->ReadyToAuto() && !unit->IsAutomated()) : redirects(*unit) || later))
+                return NULL;
             if (mission == CvTypes::getMISSION_BUILD()) {
                 if (item < 0 || item >= GC.getNumBuildInfos()) return NULL;
                 const CvBuildInfo* info = GC.getBuildInfo((BuildTypes)item);
@@ -134,6 +141,7 @@
             const bool repairImprovement = plot->IsImprovementPillaged();
             CvPlayer& player = GET_PLAYER((PlayerTypes)order.owner);
             const int cities = player.getNumCities();
+            const bool ready = unit->canMove();
             if (!referee) {
                 resolved = true;
                 resultCount = 0;
@@ -180,6 +188,9 @@
                 }
                 if (referee) return started;
                 dispatchFailed = !started;
+            } else if (order.mission == CvTypes::getMISSION_FOUND() && !ready) {
+                const MissionData* head = unit->GetHeadMissionData();
+                dispatchFailed = !head || head->eMissionType != order.mission;
             } else if (order.mission == CvTypes::getMISSION_FOUND()) {
                 CvCity* city = plot->getPlotCity();
                 dispatchFailed = !city || city->getOwner() != order.owner || player.getNumCities() != cities + 1;
@@ -494,7 +505,7 @@
         CvUnit* restingUnit(int owner, int id)
         {
             CvUnit* unit = controlledUnit(owner, id);
-            return unit && !unit->canMove() && !unit->IsAutomated() &&
+            return unit && !unit->canMove() &&
                 (unit->getDomainType() == DOMAIN_LAND || unit->getDomainType() == DOMAIN_SEA) ? unit : NULL;
         }
 
@@ -544,8 +555,7 @@
         {
             CvUnit* unit = controlledUnit(owner, id);
             CvPlot* goal = GC.getMap().plotByIndex(target);
-            if (!unit || !goal || unit->plot()->GetPlotIndex() != tile || !unit->canBuildRoute() ||
-                !redirects(*unit)) return false;
+            if (!unit || !goal || unit->plot()->GetPlotIndex() != tile || !unit->canBuildRoute()) return false;
             const int mission = CvTypes::getMISSION_ROUTE_TO(), x = goal->getX(), y = goal->getY();
             if (!unit->CanStartMission(mission, x, y) || (goal != unit->plot() &&
                 !GC.GetBuildRouteFinder().GeneratePath(unit->getX(), unit->getY(), x, y, owner))) return false;

@@ -123,10 +123,12 @@ namespace TurnGate
             if (!unit || !unit->ReadyToAuto() || unit->IsBusy() || unit->isDelayedDeath()) return NULL;
             const MissionData* head = unit->GetHeadMissionData();
             if (!head) return NULL;
-            // Dig completion posts a mandatory choice and cancels End Turn.
-            // Finish this work before any seat can cross the turn barrier.
-            if (head->eMissionType == CvTypes::getMISSION_BUILD() &&
-                head->iData1 == GC.getInfoTypeForString("BUILD_ARCHAEOLOGY_DIG")) return head;
+            // Dig completion posts a mandatory choice and cancels End Turn. A city
+            // ordered on an earlier turn asks for its first production. Finish
+            // both before any seat can cross the turn barrier.
+            if ((head->eMissionType == CvTypes::getMISSION_BUILD() &&
+                 head->iData1 == GC.getInfoTypeForString("BUILD_ARCHAEOLOGY_DIG")) ||
+                head->eMissionType == CvTypes::getMISSION_FOUND()) return head;
             // Civ V continues an automated unit's route on every game.
             if (unit->IsAutomated()) return NULL;
             if (head->eMissionType != CvTypes::getMISSION_MOVE_TO() ||
