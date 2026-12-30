@@ -361,6 +361,8 @@ def espionage_input(game, dest):
     end
 end
 """
+    coup = b"Network.SendStageCoup(Game.GetActivePlayer(), v.AgentID);"
+    script = replace(script, coup, b"if not Game.ChmProbeSubmitCoup(Game.GetActivePlayer(), v.AgentID) then " + coup + b" end")
     (dest / source.name).write_bytes(bridge + script.replace(sender, b"chmMoveSpy("))
 
 
@@ -440,9 +442,11 @@ def league_input(game, dest):
             local i = 1
             for _, entry in ipairs(controller.VoteEntries) do
                 if entry.Votes ~= 0 then
-                    if i > 3 or (entry.Choice ~= 0 and entry.Choice ~= 1) then return end
+                    if i > 3 or entry.Choice < 0 then return end
+                    -- LeagueGate.inl reads the choice back from this number.
+                    local votes = math.abs(entry.Votes)
                     ballot[i] = entry.ResolutionId
-                    ballot[i+1] = math.abs(entry.Votes) * (entry.Choice == 0 and -1 or 1)
+                    ballot[i+1] = entry.Choice == 0 and -votes or votes + 4096 * (entry.Choice - 1)
                     i = i + 2
                 end
             end

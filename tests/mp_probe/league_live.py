@@ -33,7 +33,7 @@ local Controls = {
 }
 """ + callbacks + """
 function DuelRequest(text, state)
-    local action = text:match("^duel view congress (%a+)$")
+    local action, person = text:match("^duel view congress (%a+) ?(%d*)$")
     if not action then return old(text, state) end
     local seat, league = Game.GetActivePlayer(), Game.GetActiveLeague()
     if not league then return "[]" end
@@ -80,6 +80,9 @@ function DuelRequest(text, state)
                 entries[2] = {Direction="Enact", ResolutionId=agenda[other].ID, Votes=-votes, Choice=0}
                 votes = 0
             end
+        elseif action == "elect" then
+            entries[1] = {Direction="Enact", ResolutionId=league:GetEnactProposals()[1].ID, Votes=votes, Choice=tonumber(person)}
+            votes = 0
         else
             assert(action == "choose" or action == "abstain")
         end

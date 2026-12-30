@@ -47,9 +47,46 @@ namespace
         ApprovedOrder approval(owner);
         ICvNetMessageHandler1* handler = CvDllGameContext::GetSingleton()->GetNetMessageHandler();
         static_cast<ICvNetMessageHandler2*>(handler)->ResponseResearch(seat, tech, 0, rival, false);
-        return spies->GetNumTechsToSteal(rival) == value - 1 &&
-               GET_TEAM(player.getTeam()).GetTeamTechs()->HasTech(tech);
+        // Do not judge by the number of thefts left. When nothing remains to be
+        // stolen the SDK clears it first and then takes one more away.
+        return GET_TEAM(player.getTeam()).GetTeamTechs()->HasTech(tech);
     }
+
+    // The confirmation names the city-state and its ally. A coup is final, so
+    // both must still be the same when the order arrives.
+    bool stageCoup(int owner, int spy, int minor, int ally, bool apply)
+    {
+        if (!BoundSeat::isSeat(owner) || spy < 0 || GC.getGame().isOption(GAMEOPTION_NO_ESPIONAGE)) return false;
+        const PlayerTypes seat = (PlayerTypes)owner;
+        CvPlayer& player = GET_PLAYER(seat);
+        if (!player.isAlive() || !player.isHuman() || !player.isTurnActive() || player.isEndTurn() ||
+            TurnGate::closed(owner) || Regency::runs(owner)) return false;
+        CvPlayerEspionage* spies = player.GetEspionage();
+        if (spy >= spies->GetNumSpies() || !spies->CanStageCoup(spy) ||
+            spies->GetCityWithSpy(spy)->getOwner() != minor ||
+            GET_PLAYER((PlayerTypes)minor).GetMinorCivAI()->GetAlly() != ally) return false;
+        if (!apply) return true;
+        ApprovedOrder approval(owner);
+        ICvNetMessageHandler1* handler = CvDllGameContext::GetSingleton()->GetNetMessageHandler();
+        static_cast<ICvNetMessageHandler2*>(handler)->ResponseStageCoup(seat, spy);
+        return true; // The SDK decides between the new ally and a dead spy.
+    }
+}
+
+int submitCoup(lua_State* L)
+{
+    const int owner = luaL_checkint(L, 1), spy = luaL_checkint(L, 2);
+    if (BoundSeat::active() && liveInput() && owner == liveSeat) {
+        CvPlayerEspionage* spies = GET_PLAYER((PlayerTypes)owner).GetEspionage();
+        CvCity* city = spy >= 0 && spy < spies->GetNumSpies() && spies->CanStageCoup(spy) ?
+            spies->GetCityWithSpy(spy) : NULL;
+        const int ally = city ? GET_PLAYER(city->getOwner()).GetMinorCivAI()->GetAlly() : NO_PLAYER;
+        if (city && stageCoup(owner, spy, city->getOwner(), ally, false))
+            submitChoice(owner, COUP, spy, city->getOwner(), ally, 0);
+        else orderNotice(owner, "unavailable");
+    }
+    lua_pushboolean(L, BoundSeat::active());
+    return 1;
 }
 
 int submitSpy(lua_State* L)

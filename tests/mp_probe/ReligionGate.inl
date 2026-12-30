@@ -19,10 +19,11 @@ namespace
                 return -1;
         } else if (!player.GetReligions()->IsFoundingReligion() || religions->GetNumReligionsStillToFound() <= 0)
             return -1;
+        // The Prophet is gone and the notice blocks End Turn, so a city lost
+        // since then does not end the choice. As in the SDK, founding needs any
+        // city on this tile and enhancing needs none.
         CvPlot* plot = GC.getMap().plot(offer->m_iX, offer->m_iY);
-        CvCity* city = plot ? plot->getPlotCity() : NULL;
-        return city && city->getOwner() == seat && city->GetID() == offer->m_iExtraGameData ?
-            plot->GetPlotIndex() : -1;
+        return plot && (enhance || plot->getPlotCity()) ? plot->GetPlotIndex() : -1;
     }
 
     bool available(const std::vector<BeliefTypes>& choices, BeliefTypes belief)
@@ -80,7 +81,7 @@ namespace
         const ReligionTypes type = (ReligionTypes)religion;
         if (!GC.getReligionInfo(type)) return false;
         CvGameReligions* religions = GC.getGame().GetGameReligions();
-        CvCity* city = GC.getMap().plotByIndex(x)->getPlotCity();
+        const CvPlot* holy = GC.getMap().plotByIndex(x);
         if (enhance) {
             const BeliefTypes follower = (BeliefTypes)y, enhancer = (BeliefTypes)flags;
             if (type != religions->GetReligionCreatedByPlayer(seat) || follower == enhancer ||
@@ -91,7 +92,7 @@ namespace
             ApprovedOrder approved(owner);
             ICvNetMessageHandler1* handler = CvDllGameContext::GetSingleton()->GetNetMessageHandler();
             static_cast<ICvNetMessageHandler2*>(handler)->ResponseEnhanceReligion(seat, type, NULL,
-                follower, enhancer, city->getX(), city->getY());
+                follower, enhancer, holy->getX(), holy->getY());
             return religions->GetReligion(type, seat)->m_bEnhanced;
         }
         // Two belief IDs per word, stored as ID + 1 so NO_BELIEF is zero.
@@ -115,11 +116,11 @@ namespace
             !available(religions->GetAvailableFollowerBeliefs(), beliefs[pantheon+1]) ||
             (bonus && !available(religions->GetAvailableBonusBeliefs(), beliefs[count-1]))) return false;
         if (religions->CanFoundReligion(seat, type, NULL, beliefs[0], beliefs[1], beliefs[2], beliefs[3],
-                                       city) != CvGameReligions::FOUNDING_OK) return false;
+                                       holy->getPlotCity()) != CvGameReligions::FOUNDING_OK) return false;
         ApprovedOrder approved(owner);
         ICvNetMessageHandler1* handler = CvDllGameContext::GetSingleton()->GetNetMessageHandler();
         static_cast<ICvNetMessageHandler2*>(handler)->ResponseFoundReligion(seat, type, NULL, beliefs[0], beliefs[1],
-            beliefs[2], beliefs[3], city->getX(), city->getY());
+            beliefs[2], beliefs[3], holy->getX(), holy->getY());
         return religions->GetReligionCreatedByPlayer(seat) == type;
     }
 }

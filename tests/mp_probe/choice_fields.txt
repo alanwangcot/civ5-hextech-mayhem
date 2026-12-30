@@ -7,6 +7,7 @@
 -35 expend Expend unit tile mission item
 -55 archaeology Archaeology unit tile choice
 -57 steal - tech target count
+-84 coup Coup spy minor ally
 -58 gift Gift minor amount previous
 -59 rebase Rebase unit origin destination city
 -66 tribute Tribute minor worker gold

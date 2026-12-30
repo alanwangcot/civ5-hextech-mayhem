@@ -59,8 +59,8 @@ def discovery(games, receipt, report, outage):
         other = next(t for t in choices if t != before["tech"])
         tech = other if i else before["tech"]
         assert not game.send(f"duel view science popup {other}")
-        assert not game.send(f"duel view science shift {tech}")
-        source = "tree" if i else "free"
+        # Civ V ignores Shift in the technology tree while a technology is free.
+        source = "shift" if i else "free"
         click = game.send(f"duel view science {source} {tech}")
         assert click == [0, i, -4, tech, 1, 0, 0, 0], click
         assert collect(receipt, report) == f"duel research {i} {tech} 1"

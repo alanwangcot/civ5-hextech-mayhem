@@ -1046,7 +1046,7 @@ class Match:
                 send(self.clients[seat], dict(rejected=True, room=self.room, turn=self.turn, sequence=self.sequence))
                 return
         self.record(command, advance, started, action, apply_at=apply_at,
-                    before=result["before"] if action == "unitmission" else None,
+                    before=result["before"] if action in ("unitmission", "coup") else None,
                     stand_in=seat if self.rules and self.rules.stands_in(seat) else None)
 
     def chat(self, seat, stream, text, to):

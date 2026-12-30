@@ -86,6 +86,7 @@ namespace MissionGate
     int submitEnhancement(lua_State* L);
     int religionOrder(lua_State* L);
     int submitSpy(lua_State* L);
+    int submitCoup(lua_State* L);
     int submitWorkMove(lua_State* L);
     int submitWorkOffer(lua_State* L);
     int submitWorkSwap(lua_State* L);

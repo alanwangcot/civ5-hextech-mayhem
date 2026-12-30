@@ -69,7 +69,8 @@
     {
         const int tech = luaL_checkint(L, 1), discover = luaL_checkint(L, 2);
         const bool live = liveInput();
-        const bool append = lua_toboolean(L, 4) != 0;
+        // A free technology is taken at once. Shift means nothing there.
+        const bool append = !discover && lua_toboolean(L, 4) != 0;
         const int target = luaL_checkint(L, 3);
         if (live && target == NO_PLAYER && canChooseResearch(liveSeat, tech, discover, append))
             submitChoice(liveSeat, -4, tech, discover, append ? 1 : 0, 0);

@@ -136,7 +136,7 @@ def prepare(stage):
 
 
 class Summit:
-    def __init__(self, args, stack):
+    def __init__(self, args, stack, client=Delegate):
         stage = args.stage
         run = Path(tempfile.mkdtemp(prefix="live-games-", dir=stage))
         self.links = [stack.enter_context(Network(args, stage, run / f"net{i}", i, True)) for i in SEATS]
@@ -145,8 +145,8 @@ class Summit:
             info = link.event()
             assert info["seat"] == i and info["next"] == 1, info
             self.match = dict(room=info["room"], build=info["build"], sequence=0)
-            game = stack.enter_context(Delegate(stage.parent, DLL, run / str(i), link.folder / "Match.Civ5Save",
-                                                dict(CHM_TEST_LIVE_FRAMES="1"), "duel"))
+            game = stack.enter_context(client(stage.parent, DLL, run / str(i), link.folder / "Match.Civ5Save",
+                                              dict(CHM_TEST_LIVE_FRAMES="1"), "duel"))
             link.bind(game)
             assert game.send(f"duel view {i}")["seat"] == i and link.event()["joined"] == 0
             self.games.append(game)

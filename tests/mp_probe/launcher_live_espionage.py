@@ -24,7 +24,15 @@ class Renaissance(Peer):
 do
 local previous = DuelRequest
 function DuelRequest(text, state)
-    if text == "duel view renaissance" then
+    if text == "duel view last theft" then
+        -- The first player knows everything the other could learn meanwhile, except Pottery.
+        for tech in GameInfo.Technologies() do
+            if (tech.Era == "ERA_ANCIENT" or tech.Era == "ERA_CLASSICAL") and tech.ID ~= GameInfoTypes.TECH_POTTERY then
+                Teams[0]:SetHasTech(tech.ID, true, 0, false, false)
+            end
+        end
+        return tostring(GameInfoTypes.TECH_THEOLOGY)
+    elseif text == "duel view renaissance" then
         Teams[0]:SetCurrentEra(GameInfoTypes.ERA_RENAISSANCE)
         Teams[0]:Meet(1, true)
         Teams[1]:SetHasTech(GameInfoTypes.TECH_POTTERY, true, 1, false, false)
@@ -43,7 +51,7 @@ end
         super()._launch(args, settings)
 
 
-def prepare(stage):
+def prepare(stage, last=False):
     folder = Path(tempfile.mkdtemp(prefix="espionage-", dir=stage.parent))
     env = dict(CHM_TEST_MP="1", CHM_TEST_SEAT="server")
     with Renaissance(stage.parent, DLL, folder / "seed", seed(stage, folder), env, "duel") as game:
@@ -53,8 +61,9 @@ def prepare(stage):
         mining = game.send("duel view renaissance")
         assert not game.send("duel spy 0 0 1 8192 0")
         assert game.send("duel view reveal")
+        topics = [game.send("duel view last theft") if last else mining, mining]
         for i in (0, 1):
-            game.duel_order(f"duel research {i} {mining}", 0, False)
+            game.duel_order(f"duel research {i} {topics[i]}", 0, False)
             assert game.send(f"duel view {i}")["agents"][0]["state"].endswith("UNASSIGNED")
         for choice in ("spy 0 1 1 8192 0", "spy 0 0 0 8192 1", "spy 0 0 1 8193 0", "spy 0 0 -1 -1 0",
                        "steal 0 1 1 1"):
@@ -169,7 +178,8 @@ def mission(games, receipt, report, outage):
             assert not game.send("duel view science steal 4")  # Already researched Mining.
             assert game.send("duel view science steal 1") == [turn, 0, -57, 1, 1, 1, 0, 0]
             accept("duel steal 0 1 1 1")
-            assert game.send("duel view theft") == [0, False, True]
+            # The SDK counts to -1 when this was the last technology left to steal.
+            assert game.send("duel view theft") in ([0, False, True], [-1, False, True])
             assert not game.send("duel view science steal 1")
             assert all(g.send("duel view grants").count([0, 1, turn]) == 1 for g in games)
         for i, game in enumerate(games):
@@ -188,7 +198,7 @@ def mission(games, receipt, report, outage):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 3 and sys.argv[1] == "--prepare":
-        print(prepare(Path(sys.argv[2]).resolve()))
+    if len(sys.argv) in (3, 4) and sys.argv[1] == "--prepare":
+        print(prepare(Path(sys.argv[2]).resolve(), sys.argv[3:] == ["last"]))
     else:
         play(arguments(__doc__), mission, Agents, assigned=True)

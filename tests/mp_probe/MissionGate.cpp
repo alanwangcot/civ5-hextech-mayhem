@@ -60,6 +60,7 @@ namespace MissionGate
         // zero, terms]. The order's flags count the integers in the terms.
         const int DEAL = -110, MAX_DEAL_INTS = 4 * 48;
         const int REOPEN = -114;  // The owner's End Turn is taken back
+        const int COUP = -84;
         struct DealReceipt { Order order; int next, terms[MAX_DEAL_INTS]; };
         int dealInts[MAX_DEAL_INTS] = {}; // of the held selection
         // A queued MOVE_TO can end this turn short of the clicked destination.
@@ -1195,6 +1196,7 @@ namespace MissionGate
         case -72: return cancelUnitOrder(owner, item, x, y, flags);
         case -73: return disbandUnit(owner, item, x, y, flags);
         case -78: return unitMission(owner, item, x, y, flags, true);
+        case COUP: return !flags && stageCoup(owner, item, x, y, true);
         case -81: return automation(owner, item, x, y, flags, true);
         case -85: return !y && !flags && buyOut(owner, item, x);
         case -86: return improveTile(owner, item, x, y, flags);
@@ -1224,7 +1226,7 @@ namespace MissionGate
     static bool applyChoice(const Order& order, bool prior, const unsigned long* seed)
     {
         if (!active() || order.sequence != sequence || order.turn != turn || order.shift ||
-            (seed && order.unit != -78)) return false;
+            (seed && order.unit != -78 && order.unit != COUP)) return false;
         if (order.unit == -113) {
             // The server hands over a seat. Nobody's own click can ask for this.
             if (order.owner != -2 || order.flags || !Regency::apply(order.mission, order.x, order.y)) return false;
@@ -1266,10 +1268,11 @@ namespace MissionGate
             // Undo a discarded local draw only once the whole order passes.
             // From here every draw belongs to the mission. A partial result
             // must hold this game, never repeat the mission.
-            if (!unitMission(owner, item, x, y, flags, false) || !alignDraw(*seed)) return false;
+            if (!(order.unit == COUP ? !flags && stageCoup(owner, item, x, y, false)
+                                     : unitMission(owner, item, x, y, flags, false)) || !alignDraw(*seed)) return false;
             resolved = true;
             resultCount = 0;
-            dispatchFailed = !unitMission(owner, item, x, y, flags, true);
+            dispatchFailed = !applyFixed(order.unit, owner, item, x, y, flags);
             return true;
         }
         bool accepted;

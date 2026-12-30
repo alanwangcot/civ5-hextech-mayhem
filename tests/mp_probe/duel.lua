@@ -791,7 +791,9 @@ function DuelRequest(text, state)
         end
         return tostring(p:IsHuman() and p:IsTurnActive() and not p:GetNextDigCompletePlot() and not p:HasBusyUnit() and not p:HasReadyUnit()
             and not Game.ChmProbePendingUnitChoice(owner)
-            and p:GetNumFreeTechs() == 0 and (p:GetCurrentResearch() >= 0 or p:IsNoResearchAvailable())
+            -- Civ V asks for a topic only while the player makes science.
+            and p:GetNumFreeTechs() == 0 and (p:GetCurrentResearch() >= 0 or p:IsNoResearchAvailable()
+                                              or p:GetScienceTimes100() <= 0)
             and p:GetNumFreeGreatPeople() == 0 and p:GetNumMayaBoosts() == 0
             and not needsOrders(owner) and not Game.ChmProbePendingIdeology(owner)
             and not Game.ChmProbePantheonPending(owner) and not Game.ChmProbePendingReligion(owner))
@@ -1008,6 +1010,9 @@ function DuelRequest(text, state)
         -- Both clients start a strike, a sweep or a ruin from this same draw.
         telemetry = string.format(',"before":%.0f', ProbeSeed())
         if not Game.ChmProbeUnitMissionOrder(unpack(numbers(text))) then return "false" end
+    elseif text:match("^duel coup [0-7] %d+ %d+ %d+$") then
+        telemetry = string.format(',"before":%.0f', ProbeSeed())
+        if not Game.ChmProbeCoupOrder(unpack(numbers(text))) then return "false" end
     elseif text:match("^duel automate [0-7] %d+ %d+ %d+ %d+$") then
         if not Game.ChmProbeAutomateOrder(unpack(numbers(text))) then return "false" end
     elseif text:match("^duel queuemove [0-7] %d+ %d+ %-?%d+ %d+$") then

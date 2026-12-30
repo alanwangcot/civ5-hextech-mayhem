@@ -582,6 +582,7 @@ def apply(edit, stage, project_file, cards=True):
     RegisterMethod(L, MissionGate::submitEnhancement, "ChmProbeSubmitEnhancement");
     RegisterMethod(L, MissionGate::religionOrder, "ChmProbeReligionOrder");
     RegisterMethod(L, MissionGate::submitSpy, "ChmProbeSubmitSpy");
+    RegisterMethod(L, MissionGate::submitCoup, "ChmProbeSubmitCoup");
     RegisterMethod(L, MissionGate::submitWorkMove, "ChmProbeSubmitWorkMove");
     RegisterMethod(L, MissionGate::submitWorkOffer, "ChmProbeSubmitWorkOffer");
     RegisterMethod(L, MissionGate::submitWorkSwap, "ChmProbeSubmitWorkSwap");

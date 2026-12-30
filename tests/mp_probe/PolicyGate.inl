@@ -17,7 +17,7 @@
                 return false;
             CvPlayer& player = GET_PLAYER((PlayerTypes)owner);
             if (!player.isHuman() || !player.isTurnActive() || player.isEndTurn() || TurnGate::closed(owner) ||
-                Regency::runs(owner) || !player.getCapitalCity() ||
+                Regency::runs(owner) ||
                 greatPeopleLeft(player, maya) != remaining) return false;
             const UnitTypes type = (UnitTypes)item;
             const CvUnitEntry* unit = GC.getUnitInfo(type);
@@ -30,6 +30,8 @@
             } else if (unit->IsFoundReligion() &&
                        GC.getGame().GetGameReligions()->GetBeliefInPantheon(player.GetID()) == NO_BELIEF) return false;
             if (!apply) return true;
+            // A player without a city still has to answer. The SDK then spends
+            // the choice and gives nobody.
             // Let the handler choose the spawn city once. Great Admirals
             // can consume synchronized random draws when selecting a port.
             ApprovedOrder approval(owner);
@@ -43,13 +45,14 @@
             return greatPeopleLeft(player, maya) == remaining - 1;
         }
 
+        // The notice blocks End Turn until a tree is chosen, even when the
+        // factories which raised it are gone. The SDK then accepts any choice.
         bool ideologyDue(CvPlayer& player)
         {
             CvNotifications* notices = player.GetNotifications();
             CvPlayerPolicies* policies = player.GetPlayerPolicies();
             return notices && notices->ChmPendingNotice(NOTIFICATION_CHOOSE_IDEOLOGY) &&
-                   player.getNumCities() > 0 && policies->GetLateGamePolicyTree() == NO_POLICY_BRANCH_TYPE &&
-                   policies->IsTimeToChooseIdeology();
+                   policies->GetLateGamePolicyTree() == NO_POLICY_BRANCH_TYPE;
         }
 
         bool choosePolicy(int owner, int kind, int item, bool apply, int previous = 0, int tenets = 0)
