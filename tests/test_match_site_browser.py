@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Walk two players through sign-up, a room and a draft in real browser pages. Requires Playwright."""
 from argparse import ArgumentParser
+from datetime import datetime, timedelta
+import time
 import json
 from pathlib import Path
 import re
@@ -139,7 +141,13 @@ def run(browser, shots, art):
         root = Path(folder)
         store = Store(root / "site.sqlite3")
         site = site_server.build(store.path, 0, art=art)
-        panel = panel_server.build(store.path, root, 0)
+        # Traffic of 40 days, most of it downloads. A busy day costs a few yuan.
+        today = datetime.now(panel_server.CHINA).date()
+        counted = {str(today - timedelta(days=n)): dict(game=(n % 5) * 2 * 10 ** 8, download=(1 + n * 7 % 11) * 10 ** 8, workflow=(n % 3) * 9 * 10 ** 7,
+                                                        site=3 * 10 ** 7, other=10 ** 7) for n in range(40)}
+        counts = root / "traffic.json"
+        counts.write_text(json.dumps(dict(since=time.time() - 40 * 86400, updated=time.time() - 60, days=counted)))
+        panel = panel_server.build(store.path, root, 0, traffic=counts)
         for server in (site, panel):
             Thread(target=server.serve_forever, daemon=True).start()
         problems = []
@@ -287,6 +295,17 @@ def run(browser, shots, art):
         shot(admin, "panel-names")
         admin.locator("dialog").get_by_role("button", name="保存").click()
         expect(admin.get_by_role("row").filter(has_text="captain7")).to_contain_text("海克斯队长")
+        costs = admin.locator("section.traffic")
+        month = sum(sum(day.values()) for name, day in counted.items() if name[:7] == str(today)[:7])
+        expect(costs.locator(".cost strong")).to_have_text(f"¥{month * .8 / 10 ** 9:.2f}")
+        expect(costs.locator(".day")).to_have_count(30)
+        costs.locator(".day").last.hover()
+        expect(costs.locator(".tip")).to_contain_text(f"¥{sum(counted[str(today)].values()) * .8 / 10 ** 9:.2f}")
+        shot(admin, "panel-traffic")
+        costs.locator(".day").first.focus()
+        assert costs.locator(".tip").evaluate("e => e.getBoundingClientRect().left >= e.parentNode.getBoundingClientRect().left - 1")
+        costs.locator("summary").click()
+        expect(costs.locator("details tbody tr")).to_have_count(30)
         manage(admin, store, code, shots)
         admin.locator(".room").get_by_role("button", name="关闭房间").click()
         admin.get_by_role("button", name="确定").click()

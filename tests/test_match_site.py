@@ -4,6 +4,7 @@
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
+from datetime import datetime, timedelta, timezone
 from http.client import HTTPConnection
 from http.cookies import SimpleCookie
 import json
@@ -570,6 +571,24 @@ class MatchSite(unittest.TestCase):
         self.refused(admin.post("scores/undo", change=99, undone=True), 404, "change_unknown")
         for path in ("scores/change", "scores/undo"):
             self.refused(a.post(path, code="ABCDEF", player=f"u{a.id}", amount=1, reason="x"), 404, "not_found")
+
+    def test_traffic_costs(self):
+        """The panel adds up what deploy/traffic.py counted, by China's calendar."""
+        file = Path(self.private) / "traffic.json"
+        noon = datetime(2027, 1, 2, 12, tzinfo=timezone(timedelta(hours=8))).timestamp()
+        self.assertIsNone(panel_server.traffic(file, noon))
+        self.assertIsNone(panel_server.traffic(None, noon))
+        self.assertIsNone(self.ok(self.admin().get("state"))["traffic"])
+        file.write_text(json.dumps(dict(since=1, updated=noon - 60, boot="secret", peers={"1.2.3.4 5": 6}, days={
+            "2026-11-30": dict(game=1), "2026-12-01": dict(game=2, other=5), "2026-12-31": dict(download=10), "2027-01-01": dict(workflow=100),
+            "2027-01-02": dict(site=1000, game=3)})))
+        data = panel_server.traffic(file, noon)
+        self.assertEqual([data[k] for k in ("today", "month", "before", "all")],
+                         [[3, 0, 0, 1000, 0], [3, 0, 100, 1000, 0], [2, 10, 0, 0, 5], [6, 10, 100, 1000, 5]])
+        self.assertEqual((len(data["days"]), data["days"][0][0], data["days"][-1], data["late"]), (30, "2026-12-04", ["2027-01-02", [3, 0, 0, 1000, 0]], False))
+        self.assertAlmostEqual(data["price"] * 10 ** 9, .8)
+        self.assertNotIn("1.2.3.4", json.dumps(data))
+        self.assertTrue(panel_server.traffic(file, noon + 900)["late"])
 
     def test_a_match_without_a_result(self):
         admin, (a, b) = self.admin(), self.players(2)

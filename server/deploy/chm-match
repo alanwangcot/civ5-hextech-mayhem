@@ -29,7 +29,7 @@ COPIES=/var/lib/chm-backup
 MATCHES=/var/lib/chm-match
 UNITS=/etc/systemd/system
 HERE=$(dirname "$(readlink -f "$0")")
-SERVICES="chm-site.socket chm-game.socket chm-site.service chm-panel.service chm-match.service chm-backup.timer chm-match-receive.path"
+SERVICES="chm-site.socket chm-game.socket chm-site.service chm-panel.service chm-match.service chm-backup.timer chm-match-receive.path chm-traffic.timer"
 CI=/srv/chm/ci
 PLAYERS=/srv/chm/public/chm/releases
 KEEP=
@@ -203,8 +203,14 @@ reload() {
 }
 
 start() {
-    systemctl enable --quiet $SERVICES || return 1
+    local unit
+    # An older release that is put back has fewer of them.
+    for unit in $SERVICES; do
+        if [ -f "$UNITS/$unit" ]; then systemctl enable --quiet "$unit" || return 1; fi
+    done
     if changed $UNITS/chm-game.socket; then systemctl stop chm-game.service chm-game.socket; fi
+    # The panel only sees the traffic folder if it exists. Without the numbers everything else still works.
+    if [ -f $UNITS/chm-traffic.timer ]; then systemctl start chm-traffic.service chm-traffic.timer || true; fi
     systemctl restart chm-site.service chm-panel.service chm-match.service &&
         systemctl start chm-site.socket chm-game.socket chm-backup.timer chm-match-receive.path
 }
@@ -433,6 +439,7 @@ status() {
         if systemctl -q is-active "$unit"; then row ok "$unit$value"
         else row PROBLEM "$unit is not running"; fi
     done
+    if systemctl -q is-failed chm-traffic.service; then row PROBLEM "traffic is not counted: journalctl --namespace=chm -u chm-traffic"; fi
     [ "$(site_code)" = 200 ] &&
         row ok "website answers on port $SITE_PORT" || row PROBLEM "the website does not answer"
     [ "$(code http://127.0.0.1:8091/api/state)" = 401 ] && row ok "panel answers and asks for its key" || row PROBLEM "the panel does not answer"
@@ -484,6 +491,7 @@ remove() {
     install -d -m 700 "$KEEP"
     systemctl disable --now --quiet $SERVICES 2>/dev/null
     systemctl stop chm-game.service chm-site-proxy.service 2>/dev/null
+    nft delete table inet chm_traffic 2>/dev/null
     for file in /etc/nginx/conf.d/chm-match.conf /etc/ssh/sshd_config.d/60-chm-panel.conf /etc/systemd/journald@chm.conf; do
         if [ -f "$file" ]; then mv "$file" "$KEEP/"; CHANGED+=("$file"); fi
     done

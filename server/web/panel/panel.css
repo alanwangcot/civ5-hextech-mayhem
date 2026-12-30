@@ -70,3 +70,28 @@ td {overflow-wrap:anywhere}
 .civ {display:grid;justify-items:center;align-content:center;gap:5px;white-space:normal;padding:8px 4px;background:#f6f9fa;border-color:transparent}
 .portrait {position:relative;display:grid;place-items:center;width:var(--size);height:var(--size);border-radius:50%;background:#dfe7ea;flex:none}
 .portrait img {position:absolute;inset:0;width:100%;height:100%}
+/* Traffic by purpose. The colours keep this order, which stays readable for colour-blind people. */
+.traffic {--game:#257de0;--download:#f47230;--workflow:#00b894;--site:#f2a600;--other:#8b9aa5}
+.traffic td small,.purpose small {display:block;color:var(--muted);font-size:12.5px}
+.traffic tr:last-child td {border-top-color:#9fb1ba}
+.cost strong {font-size:34px;font-weight:600;line-height:1.2;margin-right:12px;font-variant-numeric:proportional-nums}
+.cost {margin-bottom:10px}
+.purpose {display:flex;gap:9px}
+.swatch {flex:none;width:11px;height:11px;margin-top:6px;border-radius:3px}
+i.game {background:var(--game)} i.download {background:var(--download)} i.workflow {background:var(--workflow)}
+i.site {background:var(--site)} i.other {background:var(--other)}
+.days {display:flex;gap:10px;margin:10px 0 6px}
+.scale {display:flex;flex-direction:column;justify-content:space-between;height:176px;margin-top:-10px;text-align:right;color:var(--muted);font-size:12.5px}
+.plot {position:relative;display:flex;flex:1;min-width:0;height:180px;background:linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat,
+  linear-gradient(var(--line),var(--line)) 0 78px/100% 1px no-repeat,linear-gradient(#9fb1ba,#9fb1ba) 0 156px/100% 1px no-repeat}
+.day {position:relative;flex:1;min-width:0;border-radius:4px}
+.day:hover,.day:focus-visible {background:#192f400d}
+.stack {display:flex;flex-direction:column;justify-content:flex-end;gap:2px;width:min(24px,72%);height:156px;margin:auto}
+.stack i {flex:none;min-height:1px}
+.stack i:first-child {border-radius:4px 4px 0 0}
+.day small {position:absolute;top:160px;left:50%;transform:translateX(-50%);color:var(--muted);font-size:12.5px}
+.tip {position:absolute;z-index:1;bottom:calc(100% + 6px);display:grid;gap:3px;padding:10px 13px;border-radius:9px;background:#102e40;color:white;font-size:13px;white-space:nowrap;pointer-events:none}
+.tip[hidden] {display:none}
+.tip span {display:flex;gap:8px}
+.tip .swatch {margin-top:5px}
+.tip em {margin-left:auto;padding-left:18px;font-style:normal}

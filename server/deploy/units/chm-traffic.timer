@@ -1,0 +1,10 @@
+[Unit]
+Description=CHM traffic counter
+
+[Timer]
+OnBootSec=5s
+OnCalendar=*:0/5
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

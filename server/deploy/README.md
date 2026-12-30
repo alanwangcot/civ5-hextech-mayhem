@@ -10,10 +10,12 @@ Written for the server's owner. Every command runs as root on the server unless 
 | Matches (one at a time) | `chm-match` | from the internet, on port 26900 only |
 | Admin panel | `chm-panel` | only through SSH, with a key made just for it |
 | Nightly database copy | temporary | not at all |
+| Traffic counter, every five minutes | temporary | not at all |
 
 - The three accounts have no password and cannot read SSH keys, the update service or each other's private files. The website and the panel can read running matches for the live map, but not change them. The website and the matches run in a closed network of their own. They cannot connect out, or reach the panel or the update service.
 - Matches may use at most 768 MB of memory and one and a half processor cores. If memory runs out, the match stops first, never the update service.
 - The update service (`chm-launcher.conf`, `/srv/chm`, `chm-reports`, `chm-publish`, `chm-deploy`) is not changed. `install` only adds the folders `match` and `match-result` in `/srv/chm/ci` for releases from GitHub. The script compares it before and after every change and undoes the change if anything differs.
+- The traffic counter adds a table named `chm_traffic` to the kernel's packet filter. It counts what is sent to the internet by purpose and never stops a packet. It needs `nft`. Without it only the costs in the panel are missing. The price is `PRICE` in `server/web/panel_server.py`, the numbers are in `/var/lib/private/chm-traffic`.
 - Passwords travel without encryption, because the site has no HTTPS yet. Tell players to use a password they use nowhere else.
 
 ## First time

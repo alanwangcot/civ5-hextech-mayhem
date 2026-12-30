@@ -52,7 +52,7 @@ The remaining retail check requires two independently licensed computers. The se
 
 ### Rooms
 
-The [website](../server/web/) keeps accounts, rooms and drafts in one SQLite database. It runs no programs. Simplified Chinese is the default language. An account has a username for signing in and a displayed name, the same at first. Players can change both, the displayed name not during a match. The administrator can change both at any time. No two accounts can share either name.
+The [website](../server/web/) keeps accounts, rooms and drafts in one SQLite database. It runs no programs. Simplified Chinese is the default language. An account has a username for signing in and a displayed name, the same at first. Players can change both, the displayed name not during a match. The administrator can change both at any time. No two accounts can share either name. The panel shows what the server sends to the internet and what it costs, by purpose.
 
 | Room state | Meaning |
 |---|---|

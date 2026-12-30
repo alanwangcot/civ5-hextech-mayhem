@@ -7,6 +7,7 @@ key and prints a link that works once. Local programs, including a compromised
 public site, can reach the port but cannot obtain that ticket.
 """
 import argparse
+from datetime import datetime, timedelta, timezone
 import hmac
 import json
 import os
@@ -28,6 +29,9 @@ import watch
 
 TICKET_SECONDS = 120
 SESSION_SECONDS = 12 * 3600
+# Alibaba Cloud's price in yuan for a GB sent to the internet. Received data is free. A day starts at midnight in China, as on the bill.
+PRICE, GB, CHINA = 0.8, 10 ** 9, timezone(timedelta(hours=8))
+SENT = ("game", "download", "workflow", "site", "other")
 # The site's own settings forms
 FORMS = ("text.js", "custom.js", "custom.css")
 
@@ -42,8 +46,23 @@ def ticket(folder, port):
     return f"http://127.0.0.1:{port}/#{value}"
 
 
+def traffic(path, now):
+    """What deploy/traffic.py has counted: totals for the table and the last 30 days for the chart."""
+    if not path or not path.exists():
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    today = datetime.fromtimestamp(now, CHINA).date()
+    month, before = today.replace(day=1), (today.replace(day=1) - timedelta(days=1)).replace(day=1)
+    add = lambda start, end: [sum(day.get(kind, 0) for name, day in data["days"].items() if start <= name < end) for kind in SENT]
+    since, tomorrow = today - timedelta(days=29), today + timedelta(days=1)
+    return dict(
+        price=PRICE / GB, since=data["since"], updated=data["updated"], late=now - data["updated"] > 900,
+        today=add(str(today), str(tomorrow)), month=add(str(month), str(tomorrow)), before=add(str(before), str(month)), all=add("", "9"),
+        days=[[str(day), add(str(day), str(day + timedelta(days=1)))] for day in (since + timedelta(days=i) for i in range(30))])
+
+
 class Panel(Page):
-    store = folder = live = None
+    store = folder = live = traffic = None
     sessions, lock = {}, Lock()
     # A scorekeeper backup is the largest thing sent here.
     largest = 4 << 20
@@ -92,7 +111,7 @@ class Panel(Page):
                 players=rows("""SELECT id, name, key AS username, created, disabled, host,
                     (SELECT MAX(seen) FROM sessions WHERE user = users.id) AS seen FROM users ORDER BY key"""),
                 rooms=self._rooms(db), civs=CIVS, scores=records.overview(db), rules={size: rules(db, size) for size in SIZES},
-                house={size: custom.house(db, size) for size in SIZES})
+                house={size: custom.house(db, size) for size in SIZES}, traffic=traffic(self.traffic, time()))
 
     @staticmethod
     def _rooms(db):
@@ -172,10 +191,10 @@ class Panel(Page):
         raise Refuse("not_found", 404)
 
 
-def build(database, folder, port, *, matches=None, art=None):
+def build(database, folder, port, *, matches=None, art=None, traffic=None):
     store = Store(database)
     page = type("PanelPage", (Panel,), dict(
-        store=store, folder=Path(folder), sessions={}, lock=Lock(), live=live.Live(store, matches),
+        store=store, folder=Path(folder), sessions={}, lock=Lock(), live=live.Live(store, matches), traffic=traffic,
         files=load(HERE / "panel", *([art] if art else [])) | live.shared(page=True) | {
             "/" + name: (TYPES[Path(name).suffix], (HERE / "static" / name).read_bytes()) for name in FORMS}))
     return serve(page, port)
@@ -189,11 +208,12 @@ def main():
     parser.add_argument("--port", type=int, default=8091)
     parser.add_argument("--matches", type=Path, help="The match service's folder, for the live maps. Read only")
     parser.add_argument("--art", type=Path, help="Folder of pictures from build_art.py")
+    parser.add_argument("--traffic", type=Path, help="What deploy/traffic.py has counted")
     args = parser.parse_args()
     if args.command == "ticket":
         print(ticket(args.folder, args.port))
         return
-    server = build(args.database, args.folder, args.port, matches=args.matches, art=args.art)
+    server = build(args.database, args.folder, args.port, matches=args.matches, art=args.art, traffic=args.traffic)
     print(f"http://127.0.0.1:{server.server_port}/", flush=True)
     server.serve_forever()
 

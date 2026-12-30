@@ -6,7 +6,7 @@ Description=CHM administrator panel
 [Service]
 User=chm-panel
 SupplementaryGroups=chm-db chm-match
-ExecStart=/usr/bin/python3 -B -u /opt/chm-match/current/server/web/panel_server.py serve --folder /var/lib/chm-panel/private --database /var/lib/chm-db/site.db --port 8091 --matches /var/lib/chm-match/matches --art /opt/chm-match/current/art
+ExecStart=/usr/bin/python3 -B -u /opt/chm-match/current/server/web/panel_server.py serve --folder /var/lib/chm-panel/private --database /var/lib/chm-db/site.db --port 8091 --matches /var/lib/chm-match/matches --art /opt/chm-match/current/art --traffic /var/lib/chm-traffic/traffic.json
 Restart=always
 RestartSec=3
 LogNamespace=chm
@@ -30,7 +30,7 @@ PrivateIPC=yes
 ProtectSystem=strict
 ProtectHome=yes
 TemporaryFileSystem=/var:ro /srv:ro /opt:ro
-BindReadOnlyPaths=/opt/chm-match /var/lib/chm-match/matches
+BindReadOnlyPaths=/opt/chm-match /var/lib/chm-match/matches -/var/lib/private/chm-traffic:/var/lib/chm-traffic
 BindPaths=/var/lib/chm-db /var/lib/chm-panel/private
 InaccessiblePaths=-/etc/ssh -/etc/nginx -/run/dbus -/run/chm-match
 NoExecPaths=/

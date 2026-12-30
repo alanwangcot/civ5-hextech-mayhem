@@ -27,6 +27,7 @@ import bundle
 import match_package
 import publish_game
 import receive
+import traffic
 from store import Store
 
 BUILD = "0.1.0-0123456789ab-mp-probe"
@@ -216,6 +217,34 @@ class Server(unittest.TestCase):
             self.assertRegex(text, "(?m)^(NoNewPrivileges|DynamicUser)=yes$", path.name)
             # chm-reports belongs to the update service. A shared drop-in name would reach it.
             self.assertNotIn("chm-reports", text, path.name)
+
+
+class Traffic(unittest.TestCase):
+    def listed(self, download=0, game=0, site=0, rest=0, **peers):
+        ssh = [dict(elem=dict(val=dict(concat=["9.9.9.9", int(port[1:])]), timeout=3600, counter=dict(packets=1, bytes=sent))) for port, sent in peers.items()]
+        counters = dict(download=download, game=game, site=site, rest=rest)
+        return traffic.parse(json.dumps(dict(nftables=[dict(metainfo={}), dict(set=dict(name="ssh", **(dict(elem=ssh) if ssh else {})))] +
+                                                      [dict(counter=dict(name=k, packets=1, bytes=v)) for k, v in counters.items()])))
+
+    def test_days_and_purposes(self):
+        midnight = 1798646400  # 31 December 2026 in China
+        state = dict(updated=midnight - 300, days={}, counters={}, peers={})
+        traffic.add(state, *self.listed(download=100, game=10, site=5, rest=50, p1=30, p2=15), {"9.9.9.9 1"}, midnight)
+        self.assertEqual(state["days"], {"2026-12-30": dict(download=100, game=10, site=5, workflow=30, other=20)})
+        # Only the growth counts. A connection the kernel had forgotten starts again at zero.
+        state["updated"] = midnight
+        traffic.add(state, *self.listed(download=100, game=25, site=5, rest=69, p1=4, p3=8), {"9.9.9.9 1", "9.9.9.9 3"}, midnight + 300)
+        self.assertEqual(state["days"]["2026-12-31"], dict(download=0, game=15, site=0, workflow=12, other=7))
+        self.assertEqual(sum(sum(day.values()) for day in state["days"].values()), 100 + 25 + 5 + 69)
+
+    def test_workflow_logins(self):
+        text = "Accepted publickey for chm-deploy from 1.2.3.4 port 55 ssh2: ED25519 SHA256:x\nAccepted publickey for root from 1.2.3.4 port 56 ssh2: x\n"
+        self.assertEqual(traffic.LOGIN.findall(text), [("1.2.3.4", "55")])
+
+    def test_the_table_only_counts(self):
+        rules = traffic.RULES % dict(table=traffic.TABLE, site=8080, game=26900)
+        self.assertNotRegex(rules, r"\b(drop|reject|queue|dnat|snat|masquerade|flush)\b")
+        self.assertIn("policy accept", rules)
 
 
 class FromGitHub(unittest.TestCase):

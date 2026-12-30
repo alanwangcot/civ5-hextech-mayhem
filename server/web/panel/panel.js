@@ -306,10 +306,65 @@ function scores() {
         m.void ? "不计分" : `第 ${m.turn} 回合`, button(m.void ? "恢复计分" : "不计分", () => act("scores/count", {match:m.id, counts:Boolean(m.void)}))]))));
 }
 
+const SENT = [["game", "对局", "玩家和服务器之间的对局连接"], ["download", "游戏下载", "启动器、Mod 和对局包"],
+  ["workflow", "GitHub 工作流", "构建和发布时从服务器取的文件"], ["site", "网站", "对战大厅、网页观战和启动器里的页面"], ["other", "其他", "管理面板、服务器维护和系统"]];
+const sum = values => values.reduce((a, b) => a + b, 0);
+const yuan = bytes => "¥" + (bytes * state.traffic.price).toFixed(2);
+const volume = bytes => bytes >= 1e9 ? `${(bytes / 1e9).toFixed(2)} GB` : `${(bytes / 1e6).toFixed(bytes >= 1e8 ? 0 : 1)} MB`;
+const swatch = kind => h("i", {class:"swatch " + kind});
+
+function trafficChart(days) {
+  const most = Math.max(...days.map(([, values]) => sum(values))) * state.traffic.price;
+  // Round the top of the scale up to 1, 2 or 5 times a power of ten.
+  const power = 10 ** Math.floor(Math.log10(most || 1)), top = [1, 2, 5, 10].map(n => n * power).find(n => n >= most);
+  const digits = Math.max(0, 1 - Math.floor(Math.log10(top))), short = day => day.slice(5).replace("-", "/");
+  const tip = h("div", {class:"tip", hidden:true});
+  const show = (column, [day, values]) => {
+    tip.replaceChildren(h("b", {}, `${short(day)}　${yuan(sum(values))}　${volume(sum(values))}`),
+      ...SENT.map(([kind, name], i) => h("span", {}, swatch(kind), name, h("em", {}, `${yuan(values[i])}　${volume(values[i])}`))));
+    tip.hidden = false;
+    const middle = column.offsetLeft + column.offsetWidth / 2, room = column.parentNode.offsetWidth - tip.offsetWidth;
+    tip.style.left = Math.max(0, Math.min(room, middle - tip.offsetWidth / 2)) + "px";
+  };
+  const columns = days.map((entry, n) => {
+    const [day, values] = entry;
+    const parts = SENT.map(([kind], i) => {
+      if (!values[i]) return null;
+      const part = h("i", {class:kind});
+      part.style.height = values[i] * state.traffic.price / top * 100 + "%";
+      return part;
+    }).reverse();
+    const column = h("div", {class:"day", tabindex:0, role:"img", "aria-label":`${short(day)}，${yuan(sum(values))}，${volume(sum(values))}`,
+      onpointerenter:() => show(column, entry), onfocus:() => show(column, entry), onblur:() => { tip.hidden = true; }},
+      h("div", {class:"stack"}, parts), (days.length - 1 - n) % 7 === 0 && h("small", {}, short(day)));
+    return column;
+  });
+  return h("div", {class:"days"}, h("div", {class:"scale"}, [top, top / 2, 0].map(n => h("span", {}, "¥" + n.toFixed(n ? digits : 0)))),
+    h("div", {class:"plot", onpointerleave:() => { tip.hidden = true; }}, columns, tip));
+}
+
+function traffic() {
+  const data = state.traffic;
+  if (!data) return h("section", {}, h("h2", {}, "流量费用"), h("p", {class:"muted"}, "服务器还没有开始统计流量。"));
+  const cell = bytes => bytes ? [h("b", {}, yuan(bytes)), h("small", {}, volume(bytes))] : "–";
+  const spans = [data.today, data.month, data.before, data.all];
+  const counted = data.days.filter(([, values]) => sum(values));
+  return h("section", {class:"traffic"}, h("h2", {}, "流量费用"),
+    h("p", {class:"cost"}, h("strong", {}, yuan(sum(data.month))), `本月到现在，共 ${volume(sum(data.month))}`),
+    data.late && h("p", {class:"danger"}, `统计已停止，最后一次是 ${when(data.updated)}。`),
+    table(["用途", "今天", "本月", "上月", "全部"], [
+      ...SENT.map(([kind, name, detail], i) => [h("div", {class:"purpose"}, swatch(kind), h("span", {}, name, h("small", {}, detail))), ...spans.map(values => cell(values[i]))]),
+      [h("b", {}, "合计"), ...spans.map(values => cell(sum(values)))]]),
+    h("h3", {}, "最近 30 天，每天的费用"), trafficChart(data.days),
+    h("details", {}, h("summary", {}, "每天的明细"), table(["日期", ...SENT.map(([, name]) => name), "合计"],
+      counted.reverse().map(([day, values]) => [day, ...values.map(cell), cell(sum(values))]))),
+    h("p", {class:"muted"}, `从 ${when(data.since)} 开始统计，每 5 分钟更新一次，最近更新于 ${when(data.updated)}。只算服务器发到公网的数据，每 GB ¥${(data.price * 1e9).toFixed(2)}，接收免费。和阿里云账单可能相差约 5%，以账单为准。`));
+}
+
 function draw() {
   // Keep opened sections open while the page is redrawn.
   const open = [...document.querySelectorAll("#page details")].map(d => d.open);
-  $("page").replaceChildren(rooms(), scores(), players(), invites(), draftRules());
+  $("page").replaceChildren(rooms(), traffic(), scores(), players(), invites(), draftRules());
   const now = document.querySelectorAll("#page details");
   if (now.length === open.length) now.forEach((d, i) => { d.open = open[i]; });
 }

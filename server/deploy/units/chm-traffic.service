@@ -1,0 +1,45 @@
+[Unit]
+Description=CHM traffic counter
+ConditionPathExists=/opt/chm-match/current/deploy/traffic.py
+
+[Service]
+Type=oneshot
+User=chm-traffic
+DynamicUser=yes
+SupplementaryGroups=systemd-journal
+AmbientCapabilities=CAP_NET_ADMIN
+CapabilityBoundingSet=CAP_NET_ADMIN
+ExecStart=/usr/bin/python3 -B /opt/chm-match/current/deploy/traffic.py /var/lib/chm-traffic/traffic.json --site @SITE_PORT@ --game @GAME_PORT@
+StateDirectory=chm-traffic
+StateDirectoryMode=0755
+LogNamespace=chm
+# Only problems are logged, not every run.
+SyslogLevel=err
+LogLevelMax=notice
+UMask=0022
+Nice=10
+MemoryMax=128M
+TimeoutStartSec=60
+
+NoNewPrivileges=yes
+IPAddressDeny=any
+RestrictAddressFamilies=AF_NETLINK AF_UNIX
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+InaccessiblePaths=-/srv -/etc/ssh -/etc/nginx -/var/lib/chm-db -/var/lib/chm-match -/var/lib/chm-panel -/var/lib/chm-deploy -/run/dbus
+ProtectProc=invisible
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
