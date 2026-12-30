@@ -1578,12 +1578,11 @@ class Match:
                     later = []
                 else:
                     later = [item for item in later if item[1] in self.living]
-                rest = [seat for seat in rest if any(seat == i for _, i, _ in later)]
                 command = ["duel", "steps", str(int(w["center"]))]
                 for step in judged["accepted"]:
                     command.extend(map(str, step))
-                self.record(" ".join(command), False, start, "steps", following=bool(later), waiting=sorted(rest),
-                            apply_at=int(w["center"]) + TARGET,
+                self.record(" ".join(command), False, start, "steps", following=bool(later),
+                            waiting=sorted(i for _, i, _ in later), apply_at=int(w["center"]) + TARGET,
                             before=judged["before"] if judged["accepted"] else None,
                             targets=judged["targets"] if any(t[1] for t in judged["targets"]) else None)
                 self.step_timing.append(dict(sequence=self.sequence, center=w["center"], began=start,

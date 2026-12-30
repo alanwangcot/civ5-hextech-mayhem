@@ -103,9 +103,9 @@ async def crowded(folder):
     rows = value.history(0)
     assert [len(owners(row)) for row in rows] == [1] * 6, rows
     assert sorted(sum(map(owners, rows[:5]), [])) == [0, 1, 3, 4, 6] and owners(rows[5]) == [7]
-    for n in range(4):
-        assert rows[n]["waiting"] == sorted(sum(map(owners, rows[n+1:5]), [])), rows
-    assert not any("waiting" in row for row in rows[4:])
+    for n in range(5):
+        assert rows[n]["waiting"] == sorted(sum(map(owners, rows[n+1:]), [])), rows
+    assert "waiting" not in rows[5]
     centers = [int(row["command"].split()[2]) for row in rows]
     assert len(set(centers[:5])) == 1 and centers[5] > centers[0]
     live = value.clients[2].lines
@@ -126,10 +126,22 @@ async def distant(folder):
         row = value.history(0)[turn]
         center = int(row["command"].split()[2])
         assert owners(row) == [turn % 2] and now <= center + 100 <= now + 25, (row, now)
-    click(value, 0, ms() - 1500)
-    while len(value.history(0)) <= 3:
+    # One from a window that is just closing moves to the next. Its game has to hear that it still counts.
+    while ms() % 20 > 5:
         await asyncio.sleep(.001)
-    assert not owners(value.history(0)[3]), value.history(0)
+    now = ms()
+    click(value, 0, now)
+    while ms() <= midpoint(now) + 100:
+        pass
+    click(value, 1, now)
+    while len(value.history(0)) <= 4:
+        await asyncio.sleep(.001)
+    first, second = value.history(0)[3:]
+    assert owners(first) == [0] and first["waiting"] == [1] and owners(second) == [1], (first, second)
+    click(value, 0, ms() - 1500)
+    while len(value.history(0)) <= 5:
+        await asyncio.sleep(.001)
+    assert not owners(value.history(0)[5]), value.history(0)
 
     # A card pick follows the same rule. Both arrive in one window and share its draw.
     played = []
