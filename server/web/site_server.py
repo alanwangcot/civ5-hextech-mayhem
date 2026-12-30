@@ -102,6 +102,10 @@ class Site(Page):
         user = self.player()["id"]
         if path == "password":
             return self._signed_in(self.accounts.change_password(self.address(), user, text("old"), text("password")))
+        if path == "name":
+            return self.accounts.change_name(user, text("name"))
+        if path == "username":
+            return self.accounts.change_username(user, text("username"), text("password"))
         if path == "rooms":
             return dict(code=self.rooms.create(user, number("size"), text("kind") if "kind" in body else "tournament"))
         if path == "preset/remove":

@@ -89,7 +89,7 @@ class Panel(Page):
             return dict(
                 invites=rows("""SELECT invites.code, invites.note, invites.created, users.name AS player, invites.used
                     FROM invites LEFT JOIN users ON users.id = invites.user ORDER BY invites.created DESC, invites.code"""),
-                players=rows("""SELECT id, name, created, disabled, host,
+                players=rows("""SELECT id, name, key AS username, created, disabled, host,
                     (SELECT MAX(seen) FROM sessions WHERE user = users.id) AS seen FROM users ORDER BY key"""),
                 rooms=self._rooms(db), civs=CIVS, scores=records.overview(db), rules={size: rules(db, size) for size in SIZES},
                 house={size: custom.house(db, size) for size in SIZES})
@@ -124,6 +124,8 @@ class Panel(Page):
             return accounts.revoke_invite(self.store, field(body, "code", str))
         if path == "players/reset":
             return dict(code=accounts.create_reset(self.store, field(body, "player", int)))
+        if path == "players/names":
+            return accounts.rename_user(self.store, field(body, "player", int), field(body, "name", str), field(body, "username", str))
         if path == "players/update":
             return accounts.update_user(self.store, field(body, "player", int),
                                         field(body, "disabled", bool), field(body, "host", bool))

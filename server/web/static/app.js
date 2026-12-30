@@ -84,7 +84,7 @@ function form(fields, submit, send) {
     catch (e) { error.textContent = explain(e); }
     go.disabled = false;
   }}, fields.map(f => h("label", {}, h("span", {}, f.label),
-    h("input", {name:f.name, type:f.type ?? "text", autocomplete:f.auto ?? "off", required:true, maxlength:f.max ?? 128,
+    h("input", {name:f.name, type:f.type ?? "text", value:f.value, autocomplete:f.auto ?? "off", required:true, maxlength:f.max ?? 128,
       autocapitalize:"off", spellcheck:"false", "aria-describedby":f.help && f.name + "-help"}),
     f.help && h("small", {id:f.name + "-help"}, f.help))), error, go);
   return el;
@@ -110,7 +110,8 @@ function bar() {
       me?.stats && h("a", {class:"button quiet", href:"#/stats"}, t.stats),
       me?.room && h("a", {class:"pill", href:"#/room/" + me.room}, t.yourRoom + " " + me.room),
       me && h("details", {class:"menu"}, h("summary", {}, me.name),
-        h("div", {}, button(t.changePassword, passwordDialog), button(t.signOut, async () => {
+        h("div", {}, button(t.changeName, nameDialog), button(t.changeUsername, usernameDialog),
+          button(t.changePassword, passwordDialog), button(t.signOut, async () => {
           await api("logout", {}).catch(() => {});
           signedOut();
         }))),
@@ -118,14 +119,23 @@ function bar() {
   if (!me?.room) tell();
 }
 
-function passwordDialog() {
-  const box = h("dialog", {}, h("h2", {}, t.changePassword), form([
-    {name:"old", label:t.oldPassword, type:"password", auto:"current-password"},
-    {name:"password", label:t.newPassword, type:"password", auto:"new-password", help:t.passwordHelp},
-  ], t.save, async values => {
-    await api("password", values);
+const nameDialog = () => accountDialog(t.changeName, "name", t.nameChanged,
+  [{name:"name", label:t.shownName, value:me.name, max:32, help:t.changeNameHelp + t.gap + t.nameHelp}]);
+const usernameDialog = () => accountDialog(t.changeUsername, "username", t.usernameChanged, [
+  {name:"username", label:t.name, value:me.username, auto:"username", max:32, help:t.changeUsernameHelp + t.gap + t.nameHelp},
+  {name:"password", label:t.oldPassword, type:"password", auto:"current-password"}]);
+const passwordDialog = () => accountDialog(t.changePassword, "password", t.passwordChanged, [
+  {name:"old", label:t.oldPassword, type:"password", auto:"current-password"},
+  {name:"password", label:t.newPassword, type:"password", auto:"new-password", help:t.passwordHelp}]);
+
+function accountDialog(title, path, done, fields) {
+  const box = h("dialog", {}, h("h2", {}, title), form(fields, t.save, async values => {
+    await api(path, values);
     box.close();
-    toast(t.passwordChanged);
+    toast(done);
+    me = await api("me");
+    bar();
+    await refresh();
   }), button(t.cancel, () => box.close(), "wide"));
   box.addEventListener("close", () => box.remove());
   document.body.append(box);

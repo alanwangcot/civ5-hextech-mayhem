@@ -24,9 +24,9 @@ import rooms
 import site_server
 from store import Store
 
-SITE_POSTS = ("password", "rooms", "room/join", "room/leave", "room/remove", "room/size", "room/lock",
+SITE_POSTS = ("password", "name", "username", "rooms", "room/join", "room/leave", "room/remove", "room/size", "room/lock",
               "room/civ", "room/offer", "room/accept", "room/withdraw", "room/open", "room/resume", "room/shelve")
-PANEL_POSTS = ("invites", "invites/revoke", "players/reset", "players/update", "rooms/close", "rooms/aside", "rooms/remove", "rules", "house",
+PANEL_POSTS = ("invites", "invites/revoke", "players/reset", "players/update", "players/names", "rooms/close", "rooms/aside", "rooms/remove", "rules", "house",
                "rooms/change", "rooms/timer", "rooms/control",
                "scores/check", "scores/import", "scores/link", "scores/reset", "scores/count", "scores/stats", "scores/change", "scores/undo")
 
@@ -314,6 +314,64 @@ class MatchSite(unittest.TestCase):
             everything = "\n".join(db.iterdump())
         self.assertNotIn("Lantern", everything)
         self.assertNotIn(browser.jar["chm"], everything)
+
+    def test_changed_names(self):
+        a, b = self.player("Alice"), self.player("Bob")
+        me = lambda player: {k: v for k, v in self.ok(player.get("me")).items() if k in ("name", "username")}
+        self.assertEqual(me(a), dict(name="Alice", username="alice"))
+        code = self.ok(a.post("rooms", size=2))["code"]
+        self.ok(b.post("room/join", code=code))
+
+        # The displayed name needs no password and shows everywhere at once. The username stays.
+        for name, error in (("x", "name_format"), ("[ICON_GOLD]", "name_format"), ("BOB", "name_taken"), ("bob", "name_taken")):
+            self.refused(a.post("name", name=name), 400, error)
+        self.ok(a.post("name", name="海克斯队长"))
+        self.assertEqual(me(a), dict(name="海克斯队长", username="alice"))
+        room = self.ok(b.get("room?code=" + code))
+        self.assertEqual([m["name"] for m in room["members"]], ["海克斯队长", "Bob"])
+        self.assertNotIn("alice", json.dumps([room, self.ok(b.get("lobby")), self.ok(b.get("scores"))]).lower())
+        self.ok(a.post("name", name="ALICE"))  # Her own username is free for herself
+        self.ok(a.post("name", name="海克斯队长"))
+
+        # The username needs the password. Every open page stays signed in.
+        self.refused(a.post("username", username="captain", password="wrong-Lantern"), 403, "password_wrong")
+        self.refused(a.post("username", username="captain", password="x" * 200), 403, "password_wrong")
+        self.refused(a.post("username", username="Bob", password="harbour-Lantern"), 400, "name_taken")
+        self.refused(a.post("username", username="lantern", password="harbour-Lantern"), 400, "password_name")
+        self.ok(a.post("username", username="Captain", password="harbour-Lantern"))
+        self.assertEqual(me(a), dict(name="海克斯队长", username="captain"))
+        again = Browser(self.site)
+        self.refused(again.post("login", name="alice", password="harbour-Lantern"), 403, "login_wrong")
+        self.refused(again.post("login", name="海克斯队长", password="harbour-Lantern"), 403, "login_wrong")
+        self.ok(again.post("login", name="CAPTAIN", password="harbour-Lantern"))
+
+        # Nobody can register or take either of her names. Her old one is free again.
+        invite, = accounts.create_invites(self.store, 1, "")
+        for name in ("captain", "海克斯队长"):
+            self.refused(again.post("register", invite=invite, name=name, password="harbour-Lantern"), 400, "name_taken")
+            self.refused(b.post("name", name=name), 400, "name_taken")
+            self.refused(b.post("username", username=name, password="harbour-Lantern"), 400, "name_taken")
+        self.ok(Browser(self.site).post("register", invite=invite, name="Alice", password="harbour-Lantern"))
+
+        # A running match keeps its names, except for the administrator.
+        with self.store.write() as db:
+            db.execute("UPDATE rooms SET state='playing' WHERE code=?", (code,))
+        self.refused(a.post("name", name="Hidden"), 409, "name_in_match")
+        self.ok(a.post("username", username="captain2", password="harbour-Lantern"))
+        admin = self.admin()
+        self.assertIn(("海克斯队长", "captain2"), [(p["name"], p["username"]) for p in self.ok(admin.get("state"))["players"]])
+        for name, username, status, error in (("Bob", "captain", 400, "name_taken"), ("Carol", "BOB", 400, "name_taken"),
+                                              ("", "captain", 400, "name_format"), ("Carol", "c", 400, "name_format")):
+            self.refused(admin.post("players/names", player=a.id, name=name, username=username), status, error)
+        self.refused(admin.post("players/names", player=999, name="Carol", username="carol"), 404, "user_unknown")
+        self.assertEqual(me(a), dict(name="海克斯队长", username="captain2"))
+        self.ok(admin.post("players/names", player=a.id, name="Carol", username="Carol"))
+        self.assertEqual(me(a), dict(name="Carol", username="carol"))
+        self.ok(again.post("login", name="carol", password="harbour-Lantern"))
+        # A reset code goes with the new username.
+        value = self.ok(admin.post("players/reset", player=a.id))["code"]
+        self.refused(again.post("reset", name="captain2", code=value, password="another-Lantern"), 403, "reset_wrong")
+        self.ok(again.post("reset", name="Carol", code=value, password="another-Lantern"))
 
     def test_guessing_slows_without_a_lockout(self):
         owner, attacker = self.player("Target"), Browser(self.site)

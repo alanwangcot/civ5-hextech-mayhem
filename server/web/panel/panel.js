@@ -83,16 +83,36 @@ function invites() {
 
 function players() {
   return h("section", {}, h("h2", {}, `玩家 ${state.players.length}`),
-    secret && h("div", {class:"fresh"}, h("p", {}, `${secret.name} 的重置码，24 小时内有效，只显示这一次。`), h("span", {class:"code"}, pretty(secret.code))),
-    state.players.length > 0 && table(["用户名", "注册时间", "最近使用", "身份", ""], state.players.map(p => [
-      h("b", {}, p.name), when(p.created), when(p.seen), p.disabled ? "已停用" : p.host ? "主办方，不参与排名" : "选手",
+    secret && h("div", {class:"fresh"}, h("p", {}, `${secret.name} 的重置码，24 小时内有效，只显示这一次。登录用户名：${secret.username}`), h("span", {class:"code"}, pretty(secret.code))),
+    state.players.length > 0 && table(["显示名字", "用户名", "注册时间", "最近使用", "身份", ""], state.players.map(p => [
+      h("b", {}, p.name), p.username, when(p.created), when(p.seen), p.disabled ? "已停用" : p.host ? "主办方，不参与排名" : "选手",
       h("div", {class:"row"},
-        button("重置密码", () => act("players/reset", {player:p.id}, value => { secret = {name:p.name, code:value.code}; })),
+        button("重置密码", () => act("players/reset", {player:p.id}, value => { secret = {name:p.name, username:p.username, code:value.code}; })),
+        button("改名", () => rename(p)),
         button(p.host ? "改为选手" : "设为主办方", () => act("players/update", {player:p.id, host:!p.host, disabled:Boolean(p.disabled)})),
         button(p.disabled ? "恢复" : "停用", () => {
           const send = () => act("players/update", {player:p.id, host:Boolean(p.host), disabled:!p.disabled});
           p.disabled ? send() : ask(`停用 ${p.name}？`, "这名玩家会立即退出登录，直到你恢复账号。", send);
         }, "danger"))])));
+}
+
+function rename(p) {
+  const input = value => h("input", {value, maxlength:32, required:true, autocomplete:"off", spellcheck:"false"});
+  const name = input(p.name), username = input(p.username), error = h("p", {class:"error", role:"alert"});
+  const box = h("dialog", {}, h("h2", {}, `修改 ${p.name} 的名字`), h("form", {class:"names", onsubmit:async event => {
+    event.preventDefault();
+    try {
+      await api("players/names", {player:p.id, name:name.value, username:username.value});
+      box.close();
+      await reload();
+      say("名字已修改。");
+    } catch (failure) { error.textContent = failure.message; }
+  }}, h("label", {}, "显示名字", name, h("small", {}, "其他玩家看到的名字。正在进行的对局从下一张地图开始显示。")),
+  h("label", {}, "用户名", username, h("small", {}, "玩家用它登录。修改后请告诉这名玩家。密码不变。")), error,
+  h("div", {class:"row"}, button("取消", () => box.close()), h("button", {class:"primary"}, "保存"))));
+  box.addEventListener("close", () => box.remove());
+  document.body.append(box);
+  box.showModal();
 }
 
 // A room and its match. Settings belong to the next map. Orders and the timer reach the running match at once.

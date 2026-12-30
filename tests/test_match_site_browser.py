@@ -168,6 +168,17 @@ def run(browser, shots, art):
             expect(tab.get_by_role("alert")).to_have_text("这个密码太容易猜到，请换一个。")
             tab.get_by_label("密码").fill("harbour-Lantern")
             shot(tab, "register")
+            # The launcher's window is low. None of these pages may scroll in it.
+            low = page()
+            low.add_init_script("window.chrome = {webview:{postMessage() {}, addEventListener() {}}}")
+            for size in (dict(width=984, height=467), dict(width=1280, height=656)):
+                low.set_viewport_size(size)
+                low.goto(f"http://127.0.0.1:{site.server_port}/")
+                for i in range(3):
+                    low.locator(".tabs button").nth(i).click()
+                    low.locator(".error").evaluate("e => { e.textContent = '用户名或重置码不正确，或重置码已过期。'; }")
+                    assert low.evaluate("document.documentElement.scrollHeight <= innerHeight"), (size, i)
+            low.close()
             tab.locator("form button").click()
             expect(tab.get_by_role("heading", name="当前房间")).to_be_visible()
             return tab
@@ -175,6 +186,26 @@ def run(browser, shots, art):
         # Simplified Chinese is the default even in an English browser.
         a, b = join("海克斯队长"), join("Bella")
         assert a.evaluate("document.documentElement.lang") == "zh-CN"
+        # Both names change from the menu. The bar shows the new one at once.
+        a.locator(".menu summary").click()
+        a.get_by_role("button", name="修改显示名字").click()
+        expect(a.get_by_label("显示名字")).to_have_value("海克斯队长")
+        a.get_by_label("显示名字").fill("bella")
+        shot(a, "change-name")
+        a.locator("dialog").get_by_role("button", name="保存").click()
+        expect(a.locator("dialog").get_by_role("alert")).to_have_text("这个名字已被使用。")
+        a.get_by_label("显示名字").fill("新队长")
+        a.locator("dialog").get_by_role("button", name="保存").click()
+        expect(a.locator("dialog")).to_have_count(0)
+        expect(a.locator(".menu summary")).to_have_text("新队长")
+        a.locator(".menu summary").click()
+        a.get_by_role("button", name="修改用户名").click()
+        expect(a.get_by_label("用户名")).to_have_value("海克斯队长")
+        a.get_by_label("用户名").fill("captain")
+        a.get_by_label("当前密码").fill("harbour-Lantern")
+        shot(a, "change-username")
+        a.locator("dialog").get_by_role("button", name="保存").click()
+        expect(a.get_by_text("用户名已修改")).to_be_visible()
         a.get_by_role("button", name="2v2").click()
         a.get_by_role("button", name="创建房间").click()
         code = a.locator(".ticket .code").inner_text()
@@ -235,7 +266,7 @@ def run(browser, shots, art):
         a.get_by_role("button", name="English").click()
         expect(a.get_by_text("Every civilization is locked")).to_be_visible()
         assert a.evaluate("document.documentElement.lang") == "en"
-        assert not re.search("[\u4e00-\u9fff]", a.locator("body").inner_text().replace("海克斯队长", "").replace("中文", ""))
+        assert not re.search("[\u4e00-\u9fff]", a.locator("body").inner_text().replace("新队长", "").replace("中文", ""))
         shot(a, "ready-en")
 
         # The administrator's page opens from the one-time link and sees the same room.
@@ -246,6 +277,16 @@ def run(browser, shots, art):
         admin.get_by_role("button", name="生成邀请码").click()
         expect(admin.locator(".fresh .code")).to_have_count(5)
         shot(admin, "panel")
+        person = admin.get_by_role("row").filter(has_text="captain")
+        person.get_by_role("button", name="改名").click()
+        admin.get_by_label("用户名").fill("Bella")
+        admin.locator("dialog").get_by_role("button", name="保存").click()
+        expect(admin.locator("dialog").get_by_role("alert")).to_have_text("这个名字已被使用。")
+        admin.get_by_label("显示名字").fill("海克斯队长")
+        admin.get_by_label("用户名").fill("captain7")
+        shot(admin, "panel-names")
+        admin.locator("dialog").get_by_role("button", name="保存").click()
+        expect(admin.get_by_role("row").filter(has_text="captain7")).to_contain_text("海克斯队长")
         manage(admin, store, code, shots)
         admin.locator(".room").get_by_role("button", name="关闭房间").click()
         admin.get_by_role("button", name="确定").click()

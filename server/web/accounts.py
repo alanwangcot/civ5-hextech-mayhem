@@ -5,7 +5,6 @@ import hashlib
 import hmac
 import re
 import secrets
-import sqlite3
 from threading import BoundedSemaphore, Lock
 from time import time
 import unicodedata
@@ -54,6 +53,13 @@ def _name(value):
     if not re.fullmatch(r"[\w-]{2,16}", name):
         raise Refuse("name_format")
     return name, name.casefold()
+
+
+def _free(db, key, user=None):
+    """Nobody can take a name that another player signs in with or is shown as."""
+    for row in db.execute("SELECT id, name, key FROM users"):
+        if row["id"] != user and key in (row["key"], row["name"].casefold()):
+            raise Refuse("name_taken")
 
 
 def _password(value, key):
@@ -137,11 +143,10 @@ class Accounts:
         salt = secrets.token_bytes(16)
         hashed = _hash(password, salt)
         with self.store.write() as db:
-            try:
-                user = db.execute("INSERT INTO users (name,key,salt,hash,created) VALUES (?,?,?,?,?)",
-                                  (name, key, salt, hashed, time())).lastrowid
-            except sqlite3.IntegrityError:
-                raise Refuse("name_taken") from None
+            _free(db, key)
+            # The name that others see begins as the username. Both can change later.
+            user = db.execute("INSERT INTO users (name,key,salt,hash,created) VALUES (?,?,?,?,?)",
+                              (name, key, salt, hashed, time())).lastrowid
             # Two people can submit the same code at once. Only one row matches.
             if not db.execute("UPDATE invites SET user=?, used=? WHERE code=? AND user IS NULL",
                               (user, time(), invite)).rowcount:
@@ -173,7 +178,7 @@ class Accounts:
             return None
         now, key = time(), digest(token)
         with self.store.read() as db:
-            row = db.execute("""SELECT users.id, users.name, users.host, sessions.seen FROM sessions
+            row = db.execute("""SELECT users.id, users.name, users.key, sessions.seen FROM sessions
                 JOIN users ON users.id = sessions.user WHERE sessions.hash=? AND NOT users.disabled""",
                              (key,)).fetchone()
         if not row or row["seen"] < now - SESSION_DAYS * 86400:
@@ -181,21 +186,43 @@ class Accounts:
         if row["seen"] < now - 3600:
             with self.store.write() as db:
                 db.execute("UPDATE sessions SET seen=? WHERE hash=?", (now, key))
-        return dict(id=row["id"], name=row["name"])
+        return dict(id=row["id"], name=row["name"], username=row["key"])
 
     def logout(self, token):
         with self.store.write() as db:
             db.execute("DELETE FROM sessions WHERE hash=?", (digest(token),))
 
-    def change_password(self, address, user, old, new):
+    def _confirm(self, user, password):
+        """An open page alone cannot change how a player signs in."""
         with self.store.read() as db:
             row = db.execute("SELECT key, salt, hash FROM users WHERE id=?", (user,)).fetchone()
         bucket = ("device", row["key"])
         self.by_name.check(bucket)
-        if not hmac.compare_digest(_hash(old[:128], row["salt"]), row["hash"]):
+        if not hmac.compare_digest(_hash(password[:128], row["salt"]), row["hash"]):
             self.by_name.fail(bucket)
-            raise Refuse("login_wrong", 403)
-        _password(new, row["key"])
+            raise Refuse("password_wrong", 403)
+        return row["key"]
+
+    def change_username(self, user, username, password):
+        key = _name(username)[1]
+        self._confirm(user, password)
+        _password(password, key)
+        with self.store.write() as db:
+            _free(db, key, user)
+            db.execute("UPDATE users SET key=? WHERE id=?", (key, user))
+
+    def change_name(self, user, name):
+        """The name that others see. Players in a match know each other by the names it began with."""
+        name, key = _name(name)
+        with self.store.write() as db:
+            if db.execute("""SELECT 1 FROM members JOIN rooms ON rooms.id = members.room
+                    WHERE members.user=? AND rooms.state='playing'""", (user,)).fetchone():
+                raise Refuse("name_in_match", 409)
+            _free(db, key, user)
+            db.execute("UPDATE users SET name=? WHERE id=?", (name, user))
+
+    def change_password(self, address, user, old, new):
+        _password(new, self._confirm(user, old))
         with self.store.write() as db:
             self._set_password(db, user, new)
             return self._open(db, user)
@@ -240,6 +267,16 @@ def create_reset(store, user):
             raise Refuse("user_unknown", 404)
         db.execute("INSERT OR REPLACE INTO resets VALUES (?,?,?)", (user, digest(value), time() + RESET_HOURS * 3600))
     return value
+
+
+def rename_user(store, user, name, username):
+    """Also during a match, which shows the new name from its next map on."""
+    (name, shown), key = _name(name), _name(username)[1]
+    with store.write() as db:
+        for value in {shown, key}:
+            _free(db, value, user)
+        if not db.execute("UPDATE users SET name=?, key=? WHERE id=?", (name, key, user)).rowcount:
+            raise Refuse("user_unknown", 404)
 
 
 def update_user(store, user, disabled, host):

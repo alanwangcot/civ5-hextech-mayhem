@@ -110,6 +110,7 @@ dialog {width:min(430px,calc(100% - 32px));color:inherit;background:var(--panel)
 dialog::backdrop {background:#060c12b8}
 dialog h2 {margin-bottom:12px}
 dialog .row {margin-top:22px}
+dialog form+.wide {margin-top:8px}
 #toast p {position:fixed;bottom:26px;left:50%;transform:translateX(-50%);max-width:calc(100% - 32px);z-index:9;padding:12px 20px;border-radius:10px;background:var(--raised);border:1px solid #58737f;box-shadow:0 6px 26px #0009}
 #toast .bad {border-color:#a5695f;color:#ffd2ca}
 .scroll {overflow-x:auto}
@@ -165,6 +166,21 @@ td .portrait,.game .portrait {--size:28px}
 .embedded .brand {display:none}
 .embedded #bar {min-height:50px;justify-content:flex-end}
 .embedded main {margin-top:18px}
+/* Signing in has to fit into the launcher's low window. */
+.embedded .welcome #bar,.embedded .gate h1 {display:none}
+.embedded .welcome {display:flow-root}
+@media (min-width:720px) and (max-height:760px) {
+  .welcome main {margin-block:16px}
+  .gate {width:min(760px,100%);margin-block:min(9vh,60px) 0;padding:24px 28px}
+  .gate form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-items:start}
+  .gate form .error,.gate form .primary {grid-column:1/-1}
+  .gate form .error {order:1;margin:0}
+  /* A third field leaves room for the button beside it. */
+  .gate label:nth-of-type(3)~.primary {grid-column:2;margin-top:28px}
+}
+@media (max-height:520px) {
+  .gate {margin-block:0}
+}
 @media (max-width:1100px) {
   .with-chat {grid-template-columns:minmax(0,1fr)}
   .chat {position:static;height:340px}
