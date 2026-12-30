@@ -65,6 +65,7 @@ def claim(games, receipt, report, outage):
     view = games[0].send("duel view 0")
     unit, tile = view["goody"]
     gold = view["player"]["gold"]
+    games[0].send("rng fault")
     click = games[0].send("duel view reward")
     assert click == [0, 0, -70, unit, tile, 6, 0, 0], click
     assert collect(receipt, report) == f"duel goody 0 {unit} {tile} 6"

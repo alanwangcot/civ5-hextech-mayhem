@@ -1127,7 +1127,7 @@ class Match:
         if command in self.refused and action != "complete":
             send(self.clients[seat], dict(rejected=True, room=self.room, turn=self.turn, sequence=self.sequence))
             return
-        started = ms()
+        started, seed = ms(), None
         self.deciding = [command]
         if action in DIRECT_ACTIONS:
             # Apply through the SDK and journal only accepted choices.
@@ -1136,6 +1136,7 @@ class Match:
                 self.deciding = None
                 send(self.clients[seat], dict(rejected=True, room=self.room, turn=self.turn, sequence=self.sequence))
                 return
+            seed = result.get("before")
             if action in ("disband", "unitmission", "automate", "routeto", "sametype"):
                 # Before settlement the last unit can also be the last piece of a civilization.
                 # A landing or an air sweep can stay busy for several updates.
@@ -1167,8 +1168,7 @@ class Match:
                 self.deciding = None
                 send(self.clients[seat], dict(rejected=True, room=self.room, turn=self.turn, sequence=self.sequence))
                 return
-        self.record(command, advance, started, action, apply_at=apply_at,
-                    before=result["before"] if action in ("unitmission", "coup") else None,
+        self.record(command, advance, started, action, apply_at=apply_at, before=seed,
                     stand_in=seat if self.rules and self.rules.stands_in(seat) else None)
 
     def chat(self, seat, stream, text, to):

@@ -243,8 +243,8 @@ def denounce_button(ui):
 
 
 def war_inputs(game, eui, dest):
-    # In BNW both skins share this confirmation. Do not immediately send the
-    # move or shot that triggered it. The player can attack after confirmation.
+    # In BNW both skins share this confirmation. The game keeps the move or
+    # shot that opened it and sends it once the server has declared the war.
     ingame = game / "Assets/DLC/Expansion2/UI/InGame"
     source = (ingame / "Popups/DeclareWarPopup.lua").read_bytes()
     marker = b"PopupLayouts[ButtonPopupTypes.BUTTONPOPUP_DECLAREWARMOVE] = function"
@@ -252,8 +252,11 @@ def war_inputs(game, eui, dest):
     send = b"Network.SendChangeWar(eRivalTeam, true);"
     if actions.count(send) != 2:
         raise ValueError("Unsupported war confirmation")
-    submit = b"if Game.ChmProbeSubmitWar(eRivalTeam) then return end\n\t\t"
-    (dest / "DeclareWarPopup.lua").write_bytes(before + layout + actions.replace(send, submit + send))
+    submit = b"if Game.ChmProbeSubmitWar(eRivalTeam, true, %s, iX, iY) then return end\n\t\t" + send
+    for mission in (b"plot and MissionTypes.MISSION_MOVE_TO", b"MissionTypes.MISSION_RANGE_ATTACK"):
+        head, _, actions = actions.partition(send)
+        layout += head + submit % mission
+    (dest / "DeclareWarPopup.lua").write_bytes(before + layout + actions)
     if not eui:
         # Stock has a separate human-opponent confirmation. EUI opens the BNW popup.
         script = (ingame / "DiploList.lua").read_bytes()

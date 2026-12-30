@@ -1,10 +1,11 @@
 # Copyright (c) 2026 Alan Wang
 # SPDX-License-Identifier: GPL-3.0-only
-"""Confirm war through the game, wait for approval, then fire a separate shot."""
+"""Confirm war through the game. As in Civ V, the move or shot that asked for it follows by itself."""
 import json
 from pathlib import Path
 import sys
 import tempfile
+import time
 
 from join_ui import war_inputs
 from launcher_live import play
@@ -25,11 +26,45 @@ function DuelRequest(text, state)
         for i = 0, 1 do
             Teams[i]:Meet(22, true)
             Teams[i]:Meet(23, true)
+            Teams[i]:Meet(24, true)
+            Teams[i]:Meet(25, true)
             Players[i]:InitUnit(GameInfoTypes.UNIT_ARCHER, 6+i, 6)
         end
         Game.SetOption("GAMEOPTION_ALWAYS_PEACE", true)
     elseif text == "duel view permit" then
         Game.SetOption("GAMEOPTION_ALWAYS_PEACE", false)
+    elseif text == "duel view stand" then
+        -- Two empty stretches of three tiles. The first has a city-state's Worker in the middle, the second a city.
+        local out, width, height = {}, Map.GetGridSize()
+        local function free(p)
+            return p and p:GetNumUnits() == 0 and not p:IsCity() and p:GetOwner() < 0 and p:GetX() > 0 and p:GetX() < width-1
+        end
+        for i = 0, Map.GetNumPlots()-1 do
+            local c = Map.GetPlotByIndex(i)
+            local w, e = Map.PlotDirection(c:GetX(), c:GetY(), 4), Map.PlotDirection(c:GetX(), c:GetY(), 1)
+            if #out < 2 and free(c) and free(w) and free(e) and c:GetY() > 4 and c:GetY() < height-5
+                and Map.PlotDistance(c:GetX(), c:GetY(), 6, 6) > 6 and
+                (#out == 0 or Map.PlotDistance(c:GetX(), c:GetY(), out[1].x, out[1].y) > 6) then
+                for _, p in ipairs({w, c, e}) do
+                    p:SetFeatureType(-1)
+                    p:SetImprovementType(-1)
+                    p:SetPlotType(PlotTypes.PLOT_LAND, false, false)
+                    p:SetTerrainType(GameInfoTypes.TERRAIN_GRASS, false, false)
+                end
+                out[#out+1] = {x=c:GetX(), y=c:GetY(), w=w, e=e}
+            end
+        end
+        Map.RecalculateAreas()
+        local a, b = out[1], out[2]
+        local function put(seat, kind, x, y)
+            return Players[seat]:InitUnit(GameInfoTypes["UNIT_" .. kind], x, y):GetID()
+        end
+        put(23, "WORKER", a.x, a.y)
+        assert(Players[22]:InitCity(b.x, b.y))
+        Teams[0]:SetPermanentWarPeace(23, true)
+        return string.format('{"worker":[%d,%d],"city":[%d,%d],"barred":%d,"catcher":%d,"civilian":%d,"stormer":%d}',
+            a.x, a.y, b.x, b.y, put(0, "WARRIOR", a.e:GetX(), a.e:GetY()), put(1, "WARRIOR", a.w:GetX(), a.w:GetY()),
+            put(0, "WORKER", b.w:GetX(), b.w:GetY()), put(1, "SPEARMAN", b.e:GetX(), b.e:GetY()))
     else
         return old(text, state)
     end
@@ -52,6 +87,7 @@ def prepare(stage):
         assert not server.send("duel view encounter")
         assert not server.send("duel war 0 1")
         assert server.send("duel view permit")
+        (folder / "stand.json").write_text(json.dumps(server.send("duel view stand")))
         (folder / "baseline.json").write_text(json.dumps(server.send("state")))
         server.send("save")
         server.duel_order("duel war 0 1", 0, False)
@@ -78,15 +114,28 @@ class WarClient(Peer):
             stock = ("local g_WarTarget = eRivalTeam\n"
                      "local Controls = {WarConfirm={SetHide=function() end}}\nlocal " + body + "\n OnYes()")
         lua = '''
-local old=DuelRequest
+local old, notices=DuelRequest, {}
+GameEvents.ChmProbeOrderNotice.Add(function(reason) notices[#notices+1]='"'..reason..'"' end)
+local MissionTypes=GameInfoTypes
 function DuelRequest(text,state)
-    local gesture, target=text:match("^duel view war (%a+) (%d+)$")
+    if text=="duel view notices" then
+        local said="["..table.concat(notices,",").."]"
+        notices={}
+        return said
+    end
+    -- What the player's own game allows. The server decides.
+    local bar=text:match("^duel view bar (%a+)$")
+    if bar then
+        Teams[0]:SetPermanentWarPeace(23, bar=="true")
+        return tostring(Teams[0]:CanDeclareWar(23))
+    end
+    local gesture, target, unit, x, y=text:match("^duel view war (%a+) (%d+) ?(%d*) ?(%d*) ?(%d*)$")
     if not gesture then return old(text,state) end
     local seat=Game.GetActivePlayer()
     local team=Teams[Players[seat]:GetTeam()]
     local eRivalTeam=tonumber(target)
     local rivalTeam=Teams[eRivalTeam]
-    local iX,iY=7,6
+    local iX,iY=tonumber(x) or 7,tonumber(y) or 6
     local plot=Map.GetPlot(iX,iY)
     local Network={SendChangeWar=function() error("Bypassed authority") end}
     if gesture=="invalid" then
@@ -98,6 +147,10 @@ function DuelRequest(text,state)
     elseif gesture=="move" then
         plot=nil
         %MOVE%
+    elseif gesture=="yes" then
+        assert(ProbeSelect(tonumber(unit)))
+        %MOVE%
+        return "["..table.concat({Game.ChmProbeOrder(seat)},",").."]"
     elseif gesture=="shot" then
         assert(ProbeSelect(Map.GetPlot(6,6):GetUnit(0):GetID()))
         %RANGE%
@@ -123,21 +176,76 @@ def declarations(games, receipt, report, outage):
 
     for i in (0, 1):
         assert click(i, "invalid", 1-i) == dict(war=False, pending=[], damage=0, sent=0)
-    for i, method, team in [(0, "shot", 1), (1, "leader", 22), (1, "move", 23), (0, "list", 22)]:
+    hurt = 0
+    for i, method, team in [(0, "shot", 1), (1, "leader", 24), (1, "move", 25), (0, "list", 24)]:
         before = click(i, method, team)
-        assert before == dict(war=False, pending=[0, i, -18, team, 0, 0, 0, 0], sent=0, damage=0), before
+        assert before == dict(war=False, pending=[0, i, -18, team, 0, 0, 0, 0], sent=0, damage=hurt), before
         assert collect(receipt, report) == f"duel war {i} {team}"
-        assert click(i, "read", team) == dict(war=True, pending=[], damage=0, sent=0)
-        assert not click(i, method, team)["pending"]
+        if method == "shot":
+            archer = next(u["id"] for u in games[0].send("duel view 0")["player"]["units"] if u["type"] == "UNIT_ARCHER")
+            result = collect(receipt, report)
+            assert result.split()[3:8] == ["0", str(archer), "19", "7", "6"], result
+            hurt, seen = [click(seat, "read", 1-seat)["damage"] for seat in (0, 1)]
+            assert hurt == seen > 0, (hurt, seen)
+        assert click(i, "read", team) == dict(war=True, pending=[], damage=hurt, sent=0)
+        assert not click(i, "leader", team)["pending"]
     assert click(1, "read", 0)["war"]
-    units = games[0].send("duel view 0")["player"]["units"]
-    actor = next(u["id"] for u in units if u["type"] == "UNIT_ARCHER")
-    shot = games[0].send(f"duel fire {actor} 7 6")
-    assert shot["order"] and not shot["sent"], shot
-    result = collect(receipt, report)
-    assert result.split()[3:8] == ["0", str(actor), "19", "7", "6"], result
-    damage = [click(i, "read", 1-i)["damage"] for i in (0, 1)]
-    assert damage[0] == damage[1] and damage[0] > 0, damage
+    clicked(games, receipt, report)
+
+
+def clicked(games, receipt, report):
+    stand = json.loads((games[0].run.parents[1] / "stand.json").read_text())
+
+    def units(i):
+        return {u["id"]: u for u in games[i].send(f"duel view {i}")["player"]["units"]}
+
+    def click(i, name, goal):
+        games[i].send("duel view notices")
+        x, y = stand[goal]
+        return games[i].send(f"duel click {stand[name]} {x} {y}")["order"]
+
+    def yes(i, name, goal, team):
+        # The click asks first, and nothing is sent yet.
+        assert click(i, name, goal) == [] and games[i].send("duel view notices") == []
+        x, y = stand[goal]
+        assert games[i].send(f"duel view war yes {team} {stand[name]} {x} {y}") == [0, i, -18, team, 0, 0, 0, 0]
+
+    def attack(i, name, goal):
+        step = collect(receipt, report).split()
+        assert step[:2] == ["duel", "steps"] and list(map(int, step[3:8])) == [i, stand[name], -22, *stand[goal]], step
+
+    # Civ V does not ask when this player may not declare war. The walk itself is impossible.
+    assert click(0, "barred", "worker")[2:4] == [stand["barred"], 0]
+    assert collect(receipt, report).split()[1] in ("steps", "cancel")
+    assert games[0].send("duel view notices"), "No reason given"
+    # The server refuses the war. The attack must not follow.
+    before = units(0)[stand["barred"]]
+    assert games[0].send("duel view bar false")
+    yes(0, "barred", "worker", 23)
+    assert receipt(0) == dict(refused="choice", turn=0, settled=len(report["decisions"]))
+    time.sleep(1)
+    assert games[0].send("duel view notices") == ["unavailable"] and not games[0].send("duel view bar true")
+    assert units(0)[stand["barred"]] == before and games[0].send("duel view war read 23")["pending"] == []
+    print("No war, no attack", flush=True)
+
+    yes(1, "catcher", "worker", 23)
+    assert collect(receipt, report) == "duel war 1 23"
+    attack(1, "catcher", "worker")
+    catcher = units(1)[stand["catcher"]]
+    assert [catcher["x"], catcher["y"]] == stand["worker"], catcher
+    assert any(u["type"] == "UNIT_WORKER" for u in units(1).values())
+    # A Worker can start the war, but it cannot take the city.
+    before = units(0)[stand["civilian"]]
+    yes(0, "civilian", "city", 22)
+    assert collect(receipt, report) == "duel war 0 22"
+    assert collect(receipt, report).split()[1] in ("steps", "cancel")
+    assert units(0)[stand["civilian"]] == before and games[0].send("duel view notices")
+    yes(1, "stormer", "city", 22)
+    assert collect(receipt, report) == "duel war 1 22"
+    attack(1, "stormer", "city")
+    cities = games[1].send("duel view 1")["enemyCities"].values()
+    assert any([x, y] == stand["city"] and hp < full for x, y, hp, full in cities), cities
+    print("War first, then the move or shot that asked for it", flush=True)
 
 
 if __name__ == "__main__":

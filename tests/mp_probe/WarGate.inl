@@ -57,6 +57,45 @@
             else orderNotice(liveSeat, "unavailable");
             return true;
         }
+
+        // CvUnit::UnitAttack asks before a move or attack that needs a war.
+        // A held click never gets there, so ask the same question here.
+        bool askWar(int owner, int id, int x, int y)
+        {
+            const CvUnit* unit = controlledUnit(owner, id);
+            if (!unit || !GC.getMap().isPlot(x, y)) return false;
+            CvPlot* plot = GC.getMap().plot(x, y);
+            const TeamTypes rival = plot->isVisible(unit->getTeam()) ? unit->GetDeclareWarMove(*plot) : NO_TEAM;
+            if (rival == NO_TEAM) return false;
+            CvPopupInfo popup(BUTTONPOPUP_DECLAREWARMOVE);
+            popup.iData1 = rival;
+            popup.iData2 = x;
+            popup.iData3 = y;
+            popup.bOption1 = false;
+            popup.bOption2 = plot->getTeam() != rival;
+            popup.iFlags = plot->isCity() ? DOW_MOVE_ONTO_CITY :
+                plot->isVisibleOtherUnit((PlayerTypes)owner) ? DOW_MOVE_ONTO_UNIT : DOW_MOVE_INTO_TERRITORY;
+            GC.GetEngineUserInterface()->AddPopup(popup);
+            return true;
+        }
+
+        bool atWar(int rival)
+        {
+            return rival >= 0 && rival < MAX_CIV_TEAMS &&
+                GET_TEAM(GET_PLAYER((PlayerTypes)liveSeat).getTeam()).isAtWar((TeamTypes)rival);
+        }
+
+        // Once the war has begun, the click goes out and is judged like any other.
+        void followWar()
+        {
+            if (!warClick.sequence) return;
+            const bool open = warClick.turn == GC.getGame().getGameTurn();
+            if (open && (orders[liveSeat].sequence || !active() || BoundSeat::waiting())) return;
+            const Order click = warClick;
+            warClick.sequence = 0;
+            if (!open) orderNotice(liveSeat, "closed");
+            else if (atWar(click.flags)) hold(liveSeat, click.unit, click.mission, click.x, click.y, 0, false, true);
+        }
     }
 
     bool holdLeaderWar(int rival)
@@ -76,7 +115,22 @@
 
     int submitWar(lua_State* L)
     {
+        const int rival = luaL_checkint(L, 1);
         const bool war = lua_gettop(L) < 2 || lua_toboolean(L, 2) != 0;
-        lua_pushboolean(L, requestWar(luaL_checkint(L, 1), war));
+        // The confirmation also names the move or shot that opened it. The
+        // rival can have declared war while it was on the screen.
+        const bool click = war && lua_isnumber(L, 3) && BoundSeat::active() && liveInput();
+        const bool live = (click && atWar(rival)) || requestWar(rival, war);
+        if (click && (atWar(rival) || (orders[liveSeat].sequence && orders[liveSeat].unit == -18 &&
+                                       orders[liveSeat].mission == rival))) {
+            auto_ptr<ICvUnit1> selectedUnit(GC.GetEngineUserInterface()->GetHeadSelectedUnit());
+            const CvUnit* actor = GC.UnwrapUnitPointer(selectedUnit.get());
+            // An air strike is a move, as in WorldView.
+            const int mission = actor && actor->getDomainType() == DOMAIN_AIR ? CvTypes::getMISSION_MOVE_TO() : luaL_checkint(L, 3);
+            const Order order = {1, GC.getGame().getGameTurn(), liveSeat, actor ? actor->GetID() : -1, mission,
+                                 luaL_checkint(L, 4), luaL_checkint(L, 5), rival, 0};
+            if (actor) warClick = order;
+        }
+        lua_pushboolean(L, live);
         return 1;
     }

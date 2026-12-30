@@ -453,7 +453,7 @@ namespace ChmLauncher
                     terms = DealTerms(order);
                     if (!keepLocal) Array.Resize(ref words, 10);
                 }
-                // A unit mission or a coup can roll dice. Send the server's seed with it.
+                // A pillage or a coup can roll dice. Send the server's seed with it.
                 if (order.before.HasValue)
                     words = words.Take(9).Concat(new[] { keepLocal ? order.sequence + 1 : 0,
                                                          unchecked((int)order.before.Value) }).ToArray();

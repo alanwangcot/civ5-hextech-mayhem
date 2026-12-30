@@ -96,6 +96,9 @@ def raid(games, receipt, report, outage):
     worker, = [u for u in owner.send("duel view 1")["player"]["units"] if u["type"] == "UNIT_WORKER"]
     uid = warrior["id"]
     food = owner.send("duel view food")
+    # A draw that only one game made must not change the loot.
+    for game in games:
+        game.send("rng fault")
     action = attacker.send(f"duel view posture {uid} MISSION_PILLAGE")
     assert action == dict(sent=0, order=[0, 0, uid, 20, 28, 14, 3, 0]), action
     assert collect(receipt, report) == f"duel pillage 0 {uid} 3 28 14"

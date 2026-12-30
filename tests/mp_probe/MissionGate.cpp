@@ -100,6 +100,7 @@ namespace MissionGate
             ~Preview() { preview = previous; }
         };
         Order orders[BoundSeat::MAX_SEATS + 1] = {}, pendingDisband = {}; // the last one stays empty for a watching copy
+        Order warClick = {}; // the move or shot that asked for war, with the rival in flags
         Position priorOrigin; // used only when the referee already accepted another seat this window
         // While replaying each earlier opponent step, only its synchronous
         // ResponsePushMission may pass the local hold.
@@ -1055,7 +1056,7 @@ namespace MissionGate
         selected.tick.QuadPart = 0;
         memset(dispatched, 0, sizeof(dispatched));
         joining = false;
-        pendingSelection.order.sequence = 0;
+        pendingSelection.order.sequence = warClick.sequence = 0;
     }
 
 
@@ -1078,7 +1079,7 @@ namespace MissionGate
 
     bool choicePending()
     {
-        return liveSeat >= 0 && active() && orders[liveSeat].sequence != 0;
+        return liveSeat >= 0 && (warClick.sequence || (active() && orders[liveSeat].sequence));
     }
 
     // Every local order passes here before it can be held. Say why a click
@@ -1097,7 +1098,7 @@ namespace MissionGate
     static bool pendingInput(const Order& request)
     {
         const Order& held = orders[request.owner];
-        if (!held.sequence) return false;
+        if (!held.sequence && !warClick.sequence) return false;
         // A repeat of the same click still has a result on its way. Ignore
         // automatic route resumption. The CHM popup blocks its own repeats,
         // so a card click here is waiting on some other order.
@@ -1230,8 +1231,11 @@ namespace MissionGate
 
     static bool applyChoice(const Order& order, bool prior, const unsigned long* seed)
     {
+        // A pillage, a liberated city and a ruin roll dice inside their own handlers.
+        const bool rolls = order.unit == -28 || order.unit == -70 ||
+            (order.unit >= 0 && order.mission == CvTypes::getMISSION_PILLAGE());
         if (!active() || order.sequence != sequence || order.turn != turn || order.shift ||
-            (seed && order.unit != -78 && order.unit != COUP)) return false;
+            (seed && !rolls && order.unit != -78 && order.unit != COUP)) return false;
         if (order.unit == -113) {
             // The server hands over a seat. Nobody's own click can ask for this.
             if (order.owner != -2 || order.flags || !Regency::apply(order.mission, order.x, order.y)) return false;
@@ -1263,13 +1267,14 @@ namespace MissionGate
         if (order.owner == liveSeat) {
             if (memcmp(&local, &order, sizeof(Order))) return false;
         } else if (local.sequence && !prior) return false;
+        if (rolls && seed && !alignDraw(*seed)) return false;
         if (order.unit >= 0) return applyUnitAction(order);
 
         // Some handlers complete their own dispatch (including draft failure
         // and resume). The other SDK calls share the success path below.
         const int owner = order.owner, item = order.mission;
         const int x = order.x, y = order.y, flags = order.flags;
-        if (seed) {
+        if (seed && !rolls) {
             // Undo a discarded local draw only once the whole order passes.
             // From here every draw belongs to the mission. A partial result
             // must hold this game, never repeat the mission.
@@ -1491,7 +1496,7 @@ namespace MissionGate
         }
         if (!eligible(owner, mission)) return selection && refuseNative(owner);
         if (selection && liveInput()) {
-            if (inputClosed(owner)) return true;
+            if (inputClosed(owner) || (mission == CvTypes::getMISSION_MOVE_TO() && askWar(owner, unit, x, y))) return true;
             watching = false;
         }
         if (!active()) return false;
@@ -1595,6 +1600,7 @@ namespace MissionGate
             if (!liveReady()) return;
             if (turn != GC.getGame().getGameTurn() && watching) registerLive(sequence);
             BoundSeat::update();
+            followWar();
             const DWORD elapsed = GetTickCount() - lastContact;
             if (joining && elapsed >= 500u) {
                 Order registration = {sequence, turn, liveSeat, -1, -1, 0, 0, 0, 0};

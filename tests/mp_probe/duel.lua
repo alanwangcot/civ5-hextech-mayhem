@@ -837,6 +837,10 @@ function DuelRequest(text, state)
         return archerHealth(text, state)
     end
     local telemetry = ""
+    if text:match("^duel pillage ") or text:match("^duel capture ") or text:match("^duel goody ") then
+        -- Every game rolls the loot, the buildings that survive and the reward from this same draw.
+        telemetry = string.format(',"before":%.0f', ProbeSeed())
+    end
     if text:match("^duel encounter ") then
         local kind = text:match("^duel encounter (%a+)$")
         assert(Game.GetGameTurn() == 0 and not encounter and (kind == "ruin" or kind == "ranged" or kind == "exchange"))
