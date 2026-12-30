@@ -195,6 +195,8 @@ def play(args, scenario, client=Peer, *, assigned=False, network=Network, contin
                 assert [o["command"] for o in match["orders"]] == [
                     d["receipts"][i]["command"] for d in report["decisions"]]
                 answer = channel.request("report", sequence=match["sequence"], observed=view)
+                while "opens" in answer:  # This connection also hears when the turn opens
+                    answer = channel.read()
                 assert answer == {"matched": True}, (i, answer)
         (run / "results.json").write_text(json.dumps(report, indent=2))
         print("Original games reached their verified state", flush=True)
