@@ -33,7 +33,7 @@ async def serve(stage, ports):
         else:
             for seat, port in enumerate(ports):
                 listener = await asyncio.start_server(
-                    lambda reader, writer, i=seat: match.connect(i, reader, writer), "127.0.0.1", port)
+                    lambda reader, writer, i=seat: match.connect(i, reader, writer), "127.0.0.1", port, limit=1 << 20)
                 listeners.append(listener)
         print("PORTS", *(s.sockets[0].getsockname()[1] for s in listeners), flush=True)
         await asyncio.to_thread(sys.stdin.readline)

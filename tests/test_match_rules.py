@@ -738,6 +738,21 @@ class RulesTest(unittest.TestCase):
         self.tick(rules)
         self.assertEqual((rules.over["reason"], rules.over["winner"]), ("eliminated", 1), "Two AIs do not hold a side")
 
+    def test_kick_someone_whose_game_hangs(self):
+        """The vote also counts while a turn waits for that game before it closes or opens."""
+        for stuck in (dict(held=0), dict(open_at=None)):
+            match, rules = self.four()
+            vars(match).update(stuck)
+            self.assertIn(3, rules.present())
+            rules.say(0, "/kick 4")
+            rules.say(1, "/yes")
+            self.tick(rules)
+            self.assertEqual((rules.present(), match.regents), ({0, 1, 2}, []), "The others go on without them")
+            match.held, match.open_at = None, self.now
+            self.tick(rules)
+            self.assertEqual((match.regents[0][:2], match.clients[3].closed), ((3, match_rules.REMOVED), True))
+            self.assertEqual(rules.present(), {0, 1, 2})
+
     def test_kick_needs_company(self):
         match, rules = self.rules()
         rules.say(0, "/kick 2")

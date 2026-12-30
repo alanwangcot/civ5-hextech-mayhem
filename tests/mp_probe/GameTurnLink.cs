@@ -28,6 +28,9 @@ namespace ChmLauncher
         private string correction, sampleText, acceptedText;
         private int acceptedSequence = -1;
         private int viewed, refusals; // A watching copy's next player to read and unapplied deliveries
+        private const int ViewPart = -130;
+        private byte[] viewParts;
+        private int viewHere;
 
         private sealed class GameFrame
         {
@@ -216,8 +219,27 @@ namespace ChmLauncher
             return Math.Max(1, (int)Math.Ceiling(retryAt - Now()));
         }
 
+        // The game splits a view that is too long for one packet.
+        private byte[] WholeView(byte[] bytes)
+        {
+            if (bytes.Length <= 36 || BitConverter.ToInt32(bytes, 12) != ViewPart) return bytes;
+            int at = BitConverter.ToInt32(bytes, 16), all = BitConverter.ToInt32(bytes, 20), size = bytes.Length - 36;
+            if (at == 0 && all > 0 && all <= 1 << 24)
+            {
+                viewParts = new byte[all];
+                viewHere = 0;
+            }
+            // Parts arrive in order. After a loss the view is asked for again.
+            if (viewParts == null || BitConverter.ToInt32(bytes, 0) != nonce || all != viewParts.Length ||
+                at != viewHere || size > all - at) return new byte[0];
+            Buffer.BlockCopy(bytes, 36, viewParts, at, size);
+            viewHere += size;
+            return viewHere == all ? viewParts : new byte[0];
+        }
+
         private void Frame(byte[] bytes)
         {
+            bytes = WholeView(bytes);
             if (framePacket == null || bytes.Length == 0 || bytes[0] != '{') return;
             GameFrame frame = json.Deserialize<GameFrame>(Encoding.UTF8.GetString(bytes));
             if (frame.nonce != nonce || frame.view == null) return;

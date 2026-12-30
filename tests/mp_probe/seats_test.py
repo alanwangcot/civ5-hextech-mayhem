@@ -223,6 +223,43 @@ async def eliminations(folder):
     assert [r.get("eliminated") for r in value.history(4)] == [[1, 3, 4], None, [5]]
 
 
+async def replaced(folder):
+    """Civ V takes over or gives back one seat while another player's click is on its way. The click still counts."""
+    value, _ = match(folder, 4)
+    for orders in ["duel regent 3 1 0"], ["duel regent 3 0 0", "duel regent 2 2 3"]:
+        first = value.sequence + 1
+        for command in orders:
+            value.record(command, False, ms(), "regent")
+        click(value, 1, ms(), first)
+        until = ms() + 300
+        while not value.history(first - 1 + len(orders)):
+            await asyncio.sleep(.001)
+            assert ms() < until, f"No decision for a click made before {orders}"
+        assert [owners(row) for row in value.history(first - 1 + len(orders))] == [[1]]
+
+
+async def vanished(folder):
+    """Someone who drops out with a refused choice in the window does not cost the others theirs."""
+    value, _ = match(folder, 4)
+    played = []
+
+    def duel(seat, req, apply_at):
+        if seat == 2:
+            coordinator.send(value.clients[seat], dict(rejected=True))
+        played.append(seat)
+    value.duel = duel
+    while ms() % 20 > 5:
+        await asyncio.sleep(.001)
+    now = ms()
+    pick = dict(action="pick", turn=0, round=0, slot=1, revision=1, stamp=now)
+    choices = [asyncio.ensure_future(value.contested_choice(seat, pick, now)) for seat in (0, 1, 2, 3)]
+    await asyncio.sleep(.01)
+    value.joined.discard(2)
+    value.clients.pop(2)
+    problems = [r for r in await asyncio.gather(*choices, return_exceptions=True) if r]
+    assert not problems and sorted(played) == [0, 1, 3], (problems, played)
+
+
 def fair(_):
     """Every order of three claimants is equally likely, whoever arrives first."""
     draw, seen = Random(1), Counter()
@@ -243,7 +280,7 @@ if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run without -O so the checks execute.")
     coordinator.print = lambda *_, **__: None
-    for case in (crowded, distant, interrupted, eliminations, fair, rivals):
+    for case in (crowded, distant, interrupted, eliminations, replaced, vanished, fair, rivals):
         with TemporaryDirectory(prefix="chm-seats-") as directory:
             (Path(directory) / "second").mkdir()
             result = case(Path(directory))

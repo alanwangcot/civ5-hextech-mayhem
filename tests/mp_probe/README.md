@@ -146,6 +146,12 @@ Remove-Item Env:CHM_TEST_OUTAGE
 
 `launcher_live_diplomacy` signs everything else two players can agree on: gifts, treaties mixed with goods, a counter-offer, research and defensive pacts, a paid war on a city-state and a city. It then gives away a unit, denounces and rejoins. Its `--prepare` step checks what the server refuses. `launcher_live_pairs` does this with four players who also chat in private. Prepare it from a four-player stage and add `--seats 4` to `local_launcher.py`. `python3 -B tests/mp_probe/chat_test.py` checks who receives each chat line with up to eight seats, without a game.
 
+`launcher_live_crowd` moves the units of every player for several turns and compares the whole world, with city-states and barbarians, in all games after each one. Run it on a four-player stage with `--seats 4`. `CHM_TEST_TURNS` sets the number of turns.
+
+`launcher_live_hang` freezes one player's game. 20 seconds change nothing, 30 count as a disconnect, and the player gets the seat back once the game runs steadily. Run it on a two-player stage with `CHM_MATCH_RULES` set to `{"timer":300,"remakeBefore":15,"wait":12}`.
+
+`launcher_live_empire` plays a turn with a player whose state no longer fits in one network packet. Prepare it from a two-player stage and run it with `CHM_MATCH_RULES` set to `{"timer":20,"remakeBefore":15}`.
+
 Unit missions which finish in one step share the `unitmission` order. This fixture lands one paratrooper per seat, refuses stale and unlisted missions, and starts a road outside each player's borders. The coordinator restarts after accepting the first landing.
 
 ```powershell

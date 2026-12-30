@@ -1924,7 +1924,7 @@ async def main():
         servers = []
         for seat in range(match.seats):
             listener = await asyncio.start_unix_server(
-                lambda r, w, i=seat: match.connect(i, r, w), runtime / f"seat{seat}.sock")
+                lambda r, w, i=seat: match.connect(i, r, w), runtime / f"seat{seat}.sock", limit=1 << 20)
             servers.append(listener)
     print(f"Ready for {match.seats} players", flush=True)
     if match.rules:

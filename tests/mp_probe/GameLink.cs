@@ -48,6 +48,10 @@ namespace ChmLauncher
         private int receiptPoll;
         private double due;
         private long[] timer;  // Turn, server time or time left, full length, flags
+        private const int Alive = -131;
+        private const double Silence = 30000;
+        private double heard;  // When Civ V last sent anything. A running game does so every second.
+        private int hangs;
         private string rescue; // Why this copy of the game can't go on
 
         // This session has ended while the game itself keeps running. The
@@ -58,8 +62,8 @@ namespace ChmLauncher
             internal SessionOver(object why) { Event = why; }
         }
 
-        private GameLink(string host, string unit, int seat) : base(host, unit, seat) {}
-        private GameLink(MatchInvitation invitation) : base(invitation) {}
+        private GameLink(string host, string unit, int seat) : base(host, unit, seat) { game.Client.ReceiveBufferSize = 1 << 20; }
+        private GameLink(MatchInvitation invitation) : base(invitation) { game.Client.ReceiveBufferSize = 1 << 20; }
 
         private bool Start(string expectedBuild, bool localLoad)
         {
@@ -548,7 +552,7 @@ namespace ChmLauncher
             }
             var words = new int[9];
             Buffer.BlockCopy(message.Buffer, 0, words, 0, 36);
-            if (words[2] != seat) return false;
+            if (words[2] != seat || words[3] == Alive) return false;
             int original = words[0];
             long tick = 0;
             if (selection)
@@ -717,6 +721,31 @@ namespace ChmLauncher
             game.Send(data, data.Length, endpoint);
         }
 
+        // Civ V itself hangs, not only its player. While loading it has not registered here yet.
+        private bool Hangs { get { return assigned && !watching && endpoint != null && outcome == null && !defeated &&
+                                          Now() - heard >= Silence; } }
+
+        // A game that hangs has lost its seat, as with a lost connection. It returns once it has run
+        // without a gap for a while, longer each time, so that one which stutters does not come and go.
+        private bool WaitForGame(Task exit, ref Task<UdpReceiveResult> local)
+        {
+            if (!Hangs) return true;
+            CloseChannel();  // StopReader leaves it open when a line from the server has just arrived.
+            Console.Error.WriteLine("Civ V has not answered for " + (int)(Silence / 1000) + " s");
+            double calm = 10000 * (1 << Math.Min(hangs++, 4)), since = Now();
+            while (Now() - since < calm)
+            {
+                if (Task.WaitAny(new Task[] { exit, local }, 1000) == 0) return false;
+                if (Now() - heard > 5000) since = Now();
+                if (!local.IsCompleted) continue;
+                // The game asks again for anything it still needs.
+                local.GetAwaiter().GetResult();
+                local = game.ReceiveAsync();
+                heard = Now();
+            }
+            return true;
+        }
+
         private void Relay()
         {
             // The parent keeps a pipe open for the life of the game. There are
@@ -747,9 +776,10 @@ namespace ChmLauncher
                         bool listen = check != Check.Pick && rescue == null;
                         Task.WaitAny(new Task[] { exit, local, listen ? control : exit, server ?? exit }, wait);
                         if (exit.IsCompleted) break;
+                        if (!local.IsCompleted && Hangs) throw new EndOfStreamException("Civ V does not answer.");
                         if (local.IsCompleted)
                         {
-                            double at = Now();
+                            double at = heard = Now();
                             // A click made after End Turn must not overtake it on the other socket.
                             if (listen) ReadTurns();
                             var packet = local.GetAwaiter().GetResult();
@@ -808,10 +838,12 @@ namespace ChmLauncher
                         if (assigned && endpoint != null) Roster(0, 0);
                         StopReader(server);
                         server = null;
+                        if (!WaitForGame(exit, ref local)) return;
                         // A running Civ V game owns this seat until it exits.
                         // Initial joins still time out if the server is absent.
                         if (!Rejoin(Stopwatch.StartNew(), delegate { Join(); return true; },
                                     assigned ? exit : null)) return;
+                        heard = Now();  // Nothing was read in the meantime.
                         if (delivery != null && !assigned) due = Now() + 5000;
                         server = Task.Run((Func<string>)Read);
                     }

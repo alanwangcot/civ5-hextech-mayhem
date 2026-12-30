@@ -17,6 +17,7 @@ import match_watch
 
 # Time to load Civ V and join before an idle connection gives up its seat.
 JOIN_SECONDS = 180
+LINE = 1 << 20  # Bytes. A player with many units and cities reports them all in one line.
 
 
 def endpoint(value):
@@ -134,5 +135,5 @@ async def listen(match, *, local=False):
         writer.close()
 
     if address := "127.0.0.1" if local else os.getenv("CHM_LISTEN"):
-        return await asyncio.start_server(admit, address, port, ssl=context, ssl_handshake_timeout=5)
-    return await asyncio.start_unix_server(admit, runtime / "game.sock", ssl=context, ssl_handshake_timeout=5)
+        return await asyncio.start_server(admit, address, port, ssl=context, ssl_handshake_timeout=5, limit=LINE)
+    return await asyncio.start_unix_server(admit, runtime / "game.sock", ssl=context, ssl_handshake_timeout=5, limit=LINE)

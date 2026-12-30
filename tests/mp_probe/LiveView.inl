@@ -249,6 +249,23 @@
             }
         }
 
+        // One packet holds at most 64 KB. A large empire's view goes in parts,
+        // each behind [nonce, turn, seat, -130, first byte, bytes in all, 0, 0, 0].
+        bool sendView(const Order& q, const char* data, int length)
+        {
+            const int most = 32768;
+            if (length <= most) return send(channel, data, length, 0) == length;
+            static char packet[9 * sizeof(int) + most];
+            for (int at = 0; at < length; at += most) {
+                const int head[9] = {q.sequence, q.turn, q.owner, -130, at, length};
+                const int size = std::min(most, length - at);
+                memcpy(packet, head, sizeof(head));
+                memcpy(packet + sizeof(head), data + at, size);
+                if (send(channel, packet, sizeof(head) + size, 0) != (int)sizeof(head) + size) return false;
+            }
+            return true;
+        }
+
         int readView(lua_State* L)
         {
             const Order& q = *static_cast<Order*>(lua_touserdata(L, 1));
@@ -304,7 +321,7 @@
             if (current) {
                 size_t length = 0;
                 const char* data = lua_tolstring(L, -1, &length);
-                if (data && send(channel, data, (int)length, 0) == length && q.unit == -6)
+                if (data && sendView(q, data, (int)length) && q.unit == -6)
                     viewNonce = q.sequence;
             }
             return 0;

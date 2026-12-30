@@ -51,7 +51,8 @@ namespace ChmLauncher
         // The administrator's copy follows the match without a seat.
         private const int Watcher = MaxSeats;
         protected bool watching { get { return seat == Watcher; } }
-        protected readonly JavaScriptSerializer json = new JavaScriptSerializer();
+        // The save of a late game on a large map is longer than the usual limit of two million characters.
+        protected readonly JavaScriptSerializer json = new JavaScriptSerializer { MaxJsonLength = Int32.MaxValue };
         protected int seat { get; private set; }
         private readonly MatchInvitation invitation;
         private readonly ProcessStartInfo channel;

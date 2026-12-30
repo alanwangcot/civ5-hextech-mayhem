@@ -117,6 +117,7 @@ namespace MissionGate
         int sendError = 0;
         bool joining = false, retried = false;
         DWORD lastContact = 0;
+        DWORD aliveAt = 0;
         struct Selection {
             Order order;
             DWORD low;
@@ -1575,6 +1576,12 @@ namespace MissionGate
     {
         if (channel == INVALID_SOCKET && !sequence) liveInput();
         if (channel == INVALID_SOCKET) return;
+        // Civ V still runs. Say so while turns are processed too, when nothing below is read.
+        if (BoundSeat::active() && !BoundSeat::watches() && GetTickCount() - aliveAt >= 1000u) {
+            aliveAt = GetTickCount();
+            Order alive = {sequence, turn, liveSeat, -131, 0, 0, 0, 0, 0};
+            transmit(alive);
+        }
         if (liveSeat >= 0 && dispatchFailed) {
             Order poll;
             int bytes;

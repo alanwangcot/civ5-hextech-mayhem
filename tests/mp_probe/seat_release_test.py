@@ -16,6 +16,7 @@ import seat_access
 
 class Match:
     hosted = "test"
+    seats = 2
     build = "test-mp-probe"
 
     def __init__(self):
@@ -44,7 +45,7 @@ async def check(runtime):
     async def enter(seat):
         info = json.loads((runtime / f"seat{seat}.chmjoin").read_bytes())
         reader, writer = await asyncio.open_connection("127.0.0.1", info["port"], ssl=context,
-                                                       server_hostname=info["host"])
+                                                       server_hostname=info["host"], limit=1 << 20)
         writers.append(writer)
         writer.write(json.dumps({"ticket": info["ticket"]}).encode("ascii") + b"\n")
         return json.loads(await reader.readline()), reader, writer
@@ -68,13 +69,16 @@ async def check(runtime):
         await asyncio.sleep(1)
         player.write(b"still here\n")
         assert await playing.readline() == b"still here\n"
+        # The state of a player with many units and cities is one long line.
+        player.write(b"x" * 300_000 + b"\n")
+        assert len(await playing.readuntil(b"\n")) == 300_001
         assert (await enter(1))[0] == {"busy": True}
     finally:
         for writer in writers:
             writer.transport.abort()
         server.close()
         await asyncio.sleep(.1)
-    print("An unjoined seat was released and reclaimed while the joined seat stayed connected")
+    print("An unjoined seat was released and reclaimed while the joined seat stayed connected and sent a long line")
 
 
 if __name__ == "__main__":

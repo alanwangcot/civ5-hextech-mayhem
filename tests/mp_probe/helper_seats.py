@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HELPER = ROOT / "build/mp-session/CHM-Network-Test.exe"
 ROOM, BUILD = "0" * 32, "seats-mp-probe"
 SEATS, SEAT = 8, 5
+SAVE = b"save" * 450000  # As long as after many turns on a large map
 kernel = ctypes.WinDLL("kernel32")
 
 
@@ -70,7 +71,7 @@ class Server:
                     self.send(seat=SEAT, time=ms())
                 elif op == "enter":
                     self.send(seats=self.seats, room=ROOM, build=BUILD, sequence=0, turn=self.turn, seed=1, completed=0,
-                              held=False, save=base64.b64encode(b"save").decode())
+                              held=False, save=base64.b64encode(SAVE).decode())
                 elif op == "catchup":
                     self.send(room=ROOM, build=BUILD, sequence=0, turn=self.turn, worker=1, coordinator=1, orders=[],
                               held=False, barrier=False)

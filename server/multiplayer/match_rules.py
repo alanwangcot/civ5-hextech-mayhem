@@ -183,7 +183,8 @@ class MatchRules:
     @property
     def shut(self):
         """Seats their player can't enter."""
-        return self.removed | self.barred
+        # A vote counts at once. The turn may be waiting for exactly that player's game.
+        return self.removed | self.barred | {self.expelled} - {None}
 
     @property
     def halted(self):
