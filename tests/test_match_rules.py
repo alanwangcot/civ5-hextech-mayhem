@@ -57,6 +57,7 @@ class Match:
         self.joined, self.watchers = set(self.living), set(self.living)
         self.clients = {i: Stream() for i in self.living}
         self.completed, self.result, self.held, self.window = set(), None, None, None
+        self.verified, self.ready_at = set(), {}
         self.open_at = match_rules.ms()
         self.opened = 0
 
@@ -76,6 +77,10 @@ class Match:
 
     def regent(self, seat, kind, side):
         self.regents.append((seat, kind, side))
+
+    def rescue(self, seat, sequence, cause):
+        assert sequence == self.sequence
+        return dict(reload=cause)
 
 
 class RulesTest(unittest.TestCase):
@@ -381,6 +386,50 @@ class RulesTest(unittest.TestCase):
         self.tick(rules)
         self.assertTrue(match.clients[1].closed and not match.clients[0].closed)
         self.assertEqual(match.completed, {0, 1})
+
+    def test_rescued_player(self):
+        match, rules = self.rules()
+        rules.open = True
+        status = lambda: json.loads((self.storage / "status.json").read_text())["stuck"]
+        rules.rescued(1, False)
+        self.tick(rules)
+        self.assertEqual((self.notices(match, 0)[0], status()), ("rescue|1", []))
+        rules.rescued(1, True)
+        self.tick(rules)
+        self.assertEqual((self.notices(match, 0)[-1], status()), ("stuck|1", [1]))
+        rules.joined(1)
+        self.tick(rules)
+        self.assertEqual(status(), [])
+
+    def test_silent_game_loads_again(self):
+        # Player 1's game never answers after the turn's last order, and later never opens the next turn.
+        match, rules = self.rules(timer=False)
+        self.tick(rules)
+        again = lambda: [m for m in match.clients[1].lines if "reload" in m]
+        match.held, match.verified = 0, {0}
+        for seconds in range(0, 90, 10):
+            self.tick(rules)
+            self.assertEqual(again(), [], seconds)
+            self.now += 10000
+        self.tick(rules)
+        self.tick(rules)
+        self.assertEqual(again(), [dict(reload="silent")])
+        self.assertFalse(any("reload" in m for m in match.clients[0].lines))
+        # An answer in time starts the wait afresh.
+        match.held, match.open_at, match.ready_at = None, None, {0: self.now}
+        self.now += 80000
+        self.tick(rules)
+        match.ready_at[1] = self.now
+        self.tick(rules)
+        del match.ready_at[1]
+        self.now += 80000
+        self.tick(rules)
+        self.assertEqual(len(again()), 1)
+        # Nobody waits for a player who is gone, still loading or whose turn has ended.
+        match.completed = {1}
+        self.now += 200000
+        self.tick(rules)
+        self.assertEqual(len(again()), 1)
 
     def test_team_votes(self):
         Game.homes = [[0, True, 30], [1, True, 4], [2, True, 9], [3, True, 25]]

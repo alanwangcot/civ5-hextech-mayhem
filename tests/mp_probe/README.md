@@ -390,7 +390,7 @@ CHM_TEST_ROOM_STEP=remake python3 -B tests/match_from_website.py PAYLOAD NEW_FOL
     WINDOWS_PYTHON tests/mp_probe/room_play.py --stage STAGE --host 127.0.0.1 --unit local
 ```
 
-`room_play.py` uses the launcher's own `RoomPlay.cs` through `RoomPlayTest.exe`. Use `return` for a player who leaves and comes back. `website_match.py` covers the same path with the older test launcher. Set `CHM_TEST_CUSTOM='{"map": "Archipelago"}'` to play a custom room with those changes.
+`room_play.py` uses the launcher's own `RoomPlay.cs` through `RoomPlayTest.exe`. Use `return` for a player who leaves and comes back, and `rescue` for a player whose game goes wrong three times. `website_match.py` covers the same path with the older test launcher. Set `CHM_TEST_CUSTOM='{"map": "Archipelago"}'` to play a custom room with those changes.
 
 With `CHM_TEST_MOD=bnw` and `plain_match.py`, the same path plays plain Brave New World from `build/mp-bnw`. Build that core before `fresh_stage.py`, so the package holds both. The players vote for a new map, found cities, lose and regain a connection, fight, return in a new game and concede. It takes about a minute and a half on Oval, a custom room.
 

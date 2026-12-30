@@ -14,7 +14,8 @@ from promotion_live import PromotionPlayer
 
 class Player(LeagueClient, PromotionPlayer, BeliefClient, IdeologyClient, PersonClient):
     def _launch(self, args, settings):
-        settings.pop("CHM_PROBE_STEP_FAULT", None)
+        if settings.get("CHM_PROBE_STEP_FAULT") == "1":
+            del settings["CHM_PROBE_STEP_FAULT"]
         with (self.run / "peer.lua").open("a", encoding="utf8") as script:
             script.write("""
 do

@@ -118,6 +118,8 @@ class Peer:
 
     def duel_order(self, command, turn, advance):
         result = self.send(command)
+        if result is False:
+            raise RuntimeError(f"Refused {command}")
         if (not advance and command.startswith(("duel steps ", "duel spaceship ", "duel capture "))
                 and result.get("result") and result["turn"] == turn):
             return result["result"]

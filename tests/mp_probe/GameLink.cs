@@ -48,6 +48,7 @@ namespace ChmLauncher
         private int receiptPoll;
         private double due;
         private long[] timer;  // Turn, server time or time left, full length, flags
+        private string rescue; // Why this copy of the game can't go on
 
         // This session has ended while the game itself keeps running. The
         // launcher reads why, then starts another session or stops.
@@ -111,6 +112,24 @@ namespace ChmLauncher
                 SendChoice();
             Console.WriteLine(json.Serialize(new { joined = received, match.worker, match.coordinator, ping }));
             if (assigned) ResumeTurn(match);
+            if (rescue != null) AskRescue();
+        }
+
+        // This copy of the game refuses a confirmed order or differs in a way
+        // that nothing corrects. The server notes the cause and has its own
+        // state loaded here, or ends this session if that keeps happening.
+        private void Rescue(string cause)
+        {
+            if (rescue != null) return;
+            rescue = cause;
+            Console.Error.WriteLine("Can't go on after decision " + settled + ": " + cause);
+            CancelSample();
+            AskRescue();
+        }
+
+        private void AskRescue()
+        {
+            Send(new { op = "rescue", sequence = settled, cause = rescue });
         }
 
         private static bool IsMove(int[] input)
@@ -544,12 +563,18 @@ namespace ChmLauncher
                 receiptPoll = 0;
                 if (words[1] == turn && words[0] == settled + 1)
                 {
-                    // Answering without having applied the order means refusing it.
-                    if (watching && delivery != null && ++refusals > 2) throw new SessionOver(new { reload = true, turn });
                     if (advancing) { GrantTurn(); return false; }
                     // A refusal keeps the same sequence but clears the held choice.
                     if (delivery != null && (!decisions.Peek().rejected || words[6] != 0))
                     {
+                        // Answering without having applied the order means refusing it.
+                        // The game also says if it only waits for units, or has failed on it.
+                        refusals += words[7] == 2 ? 100 : words[7] == 1 ? 1 : 4;
+                        if (refusals > 8)
+                        {
+                            if (watching) throw new SessionOver(new { reload = true, turn });
+                            if (assigned) { Rescue(words[7] == 2 ? "failed" : "refused"); return false; }
+                        }
                         Packet(game, endpoint, delivery);
                         return false;
                     }
@@ -700,31 +725,32 @@ namespace ChmLauncher
             {
                 while (!exit.IsCompleted)
                 {
-                    int wait = CheckFrame();
-                    if (decisions.Count > 0 && !advancing && (delivery == null || !assigned))
-                    {
-                        double left = due - Now();
-                        if (left <= 0)
-                        {
-                            if (delivery != null) throw new TimeoutException("No game-thread acknowledgement.");
-                            Deliver();
-                            continue;
-                        }
-                        if (delivery == null && left < 16) { WaitUntil(due); continue; }
-                        wait = Math.Max(1, (int)left - 15);
-                    }
-                    Task.WaitAny(new Task[] { exit, local, check == Check.Pick ? exit : control, server ?? exit }, wait);
-                    if (exit.IsCompleted) break;
                     try
                     {
+                        int wait = rescue != null ? -1 : CheckFrame();
+                        if (rescue == null && decisions.Count > 0 && !advancing && (delivery == null || !assigned))
+                        {
+                            double left = due - Now();
+                            if (left <= 0)
+                            {
+                                if (delivery != null) throw new TimeoutException("No game-thread acknowledgement.");
+                                Deliver();
+                                continue;
+                            }
+                            if (delivery == null && left < 16) { WaitUntil(due); continue; }
+                            wait = Math.Max(1, (int)left - 15);
+                        }
+                        bool listen = check != Check.Pick && rescue == null;
+                        Task.WaitAny(new Task[] { exit, local, listen ? control : exit, server ?? exit }, wait);
+                        if (exit.IsCompleted) break;
                         if (local.IsCompleted)
                         {
                             double at = Now();
                             // A click made after End Turn must not overtake it on the other socket.
-                            if (check != Check.Pick) ReadTurns();
+                            if (listen) ReadTurns();
                             var packet = local.GetAwaiter().GetResult();
                             local = game.ReceiveAsync();
-                            if (FromGame(packet, at)) server = Task.Run((Func<string>)Read);
+                            if (rescue == null && FromGame(packet, at)) server = Task.Run((Func<string>)Read);
                             if (finalVerified)
                             {
                                 StopReader(server);
@@ -734,7 +760,7 @@ namespace ChmLauncher
                                 return;
                             }
                         }
-                        if (control.IsCompleted && check != Check.Pick)
+                        if (control.IsCompleted && check != Check.Pick && rescue == null)
                         {
                             ReadTurns();
                             control = WaitForTurn();
@@ -752,6 +778,8 @@ namespace ChmLauncher
                             else if (assigned && order.chat != null) Chat(order.sender, order.chat, order.to);
                             else if (assigned && order.timer != null) { timer = order.timer; Timer(); }
                             else if (assigned && order.over != null) throw new SessionOver(new { order.over, settled });
+                            else if (assigned && order.reload) throw new SessionOver(new { reload = true, turn, settled, cause = rescue });
+                            else if (rescue != null) {}
                             else if (order.command != null) Enqueue(order);
                             else if (order.result == null) Notice(order, line);
                             if (finalVerified)
@@ -763,6 +791,13 @@ namespace ChmLauncher
                             }
                             server = Task.Run((Func<string>)Read);
                         }
+                    }
+                    catch (InvalidDataException error)
+                    {
+                        // A decision or a check that doesn't fit this copy of the game.
+                        if (!assigned || watching || endpoint == null || rescue != null || server == null) throw;
+                        if (server.IsCompleted) server = Task.Run((Func<string>)Read);
+                        Rescue(error.Message);
                     }
                     catch (EndOfStreamException)
                     {

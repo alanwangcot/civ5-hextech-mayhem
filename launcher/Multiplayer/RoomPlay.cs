@@ -93,8 +93,9 @@ namespace ChmLauncher
         private int beat, loads, playing, over, typed;
         private string load, pressed, note, atMenu, settings, chat;
         private bool left;
-        private volatile bool fallen, remade, removed, replaced;
+        private volatile bool fallen, remade, removed, replaced, stuck;
         private DateTime menuAt = DateTime.MaxValue, retryAt;
+        private readonly List<DateTime> lost = new List<DateTime>();
 
         // A test can name another process for the seat. Players use Civ V itself.
         internal RoomPlay(Uri site, string profile, string helper, Func<Process, RoomData, int> seat = null)
@@ -296,7 +297,7 @@ namespace ChmLauncher
             {
                 var invitation = MatchInvitation.Read(new JavaScriptSerializer().Serialize(room.invitation));
                 playing = room.match.id;
-                fallen = remade = removed = replaced = false;
+                fallen = remade = removed = replaced = stuck = false;
                 File.Delete(Path.Combine(folder, "Match.Civ5Save"));
                 opening = Task.Run(() => new AssignedGame(folder, null, invitation, helper));
                 return;
@@ -346,6 +347,7 @@ namespace ChmLauncher
                     var reason = (string)((Dictionary<string, object>)result)["reason"];
                     remade = reason == "remake";
                     replaced = reason == "replaced";
+                    stuck = reason == "stuck";
                     removed = replaced || reason == "kicked";
                     return "over";
                 }
@@ -357,7 +359,17 @@ namespace ChmLauncher
         {
             string end = events.IsFaulted ? "lost" : events.Result;
             End();
-            if (end == "over") over = playing;
+            if (end == "lost") lost.Add(DateTime.UtcNow);
+            lost.RemoveAll(at => at < DateTime.UtcNow.AddMinutes(-10));
+            if (end == "over" && stuck || lost.Count > 2)
+            {
+                // The match has already been loaded here again more than once.
+                lost.Clear();
+                left = true;
+                note = Say("你的遊戲多次無法繼續對局，已停止自動載入。請返回主選單後點擊「回到對局」，或聯絡主辦方。",
+                           "Your game could not go on several times, so the match is no longer loaded by itself. Go to the main menu and click Return to the match, or contact the organizer.");
+            }
+            else if (end == "over") over = playing;
             else if (end == "left") left = true;
             else if (end == "lost") retryAt = DateTime.UtcNow.AddSeconds(3);
         }

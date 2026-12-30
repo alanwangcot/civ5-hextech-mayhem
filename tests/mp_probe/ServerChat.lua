@@ -50,6 +50,11 @@ local function chmMatchNotice(text)
             or name(a) .. " disconnected. The match waits up to " .. b .. " seconds for them. Type /unpause to go on now."
     elseif code == "back" then
         return zh and name(a) .. "已返回，對局繼續。" or name(a) .. " is back. The match goes on."
+    elseif code == "rescue" then
+        return zh and name(a) .. "的遊戲與伺服器不一致，正在自動重新載入對局。" or name(a) .. "'s game no longer matches the server. It is loading the match again by itself."
+    elseif code == "stuck" then
+        return zh and name(a) .. "的遊戲多次與伺服器不一致，已停止自動載入。請通知主辦方。"
+            or name(a) .. "'s game keeps differing from the server and has stopped loading the match. Please tell the organizer."
     elseif code == "regent" then
         return zh and name(a) .. "尚未返回。從下一回合起由神級電腦代為行動，直到其返回。"
             or name(a) .. " has not returned. From next turn a Deity AI plays for them until they do."

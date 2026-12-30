@@ -169,7 +169,7 @@ function seatRow(r, m) {
     button("移出", () => ask(`移出 ${m.name}？`, "其他玩家需要重新确认并重新分配文明。", () => act("rooms/remove", {code:r.code, player:m.id})), "danger")];
   const seat = match.seats.indexOf(m.id), s = match.status ?? {}, live = r.state === "playing" && match.state === "open";
   const barred = s.barred?.includes(seat), voted = s.regents?.[seat] === 2;
-  const doing = !live ? "" : barred ? "电脑接管" : voted ? "已被投票移出，电脑接管" : s.seats?.includes(seat) ? "对局中" : s.regents?.[seat] ? "离线，电脑代打" : "未连接";
+  const doing = !live ? "" : barred ? "电脑接管" : voted ? "已被投票移出，电脑接管" : s.seats?.includes(seat) ? "对局中" : s.stuck?.includes(seat) ? "游戏多次与服务器不一致，已停止自动载入" : s.regents?.[seat] ? "离线，电脑代打" : "未连接";
   return [m.name, `${civName(m.civ)}　${doing}`, when(m.seen), live && (barred || voted ? button("恢复席位", () => control(r, "restore", seat))
     : button("电脑接管", () => ask(`让电脑接管 ${m.name}？`, "这名玩家会立即退出对局，由神级电脑代打，直到你恢复席位。",
       () => control(r, "computer", seat)), "danger"))];

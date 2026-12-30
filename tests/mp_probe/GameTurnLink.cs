@@ -321,11 +321,7 @@ namespace ChmLauncher
 
         private void Notice(MatchSession.Order order, string line)
         {
-            if (watching)
-            {
-                if (order.reload) throw new SessionOver(new { reload = true, turn });
-                return;
-            }
+            if (watching) return;
             if (order.sample != 0)
             {
                 if (check != Check.Playing || !reporting || order.sample != nonce) return;
@@ -426,6 +422,7 @@ namespace ChmLauncher
                     reporting = false;
                     correction = null;
                     waitForPulse = ++unresolved >= 2;
+                    if (unresolved == 6 && check != Check.Final) Rescue(check == Check.Closing ? "closing" : "opening");
 #if CHM_PLAYER
                     if (unresolved == 2)
                         Console.WriteLine(json.Serialize(new { rechecking = turn, settled, closing = check == Check.Closing }));

@@ -10,7 +10,8 @@ import shutil
 import socket
 import sqlite3
 import tempfile
-from time import perf_counter
+from threading import Thread
+from time import perf_counter, sleep
 from uuid import uuid4
 
 import fields
@@ -63,6 +64,8 @@ SETTLE_ACTIONS = {"race", "build", "pillage", "goody", "returncivilian", "archae
                   "expend", "spaceship", "prophet", "spread", "purge", "buyout", "deal", "unitpresent"}
 # Chat for no single player. A seat number is a private message.
 EVERYONE, OWN_SIDE = -1, -2
+# A player's game loads the server's state this often within this time. Then it is left out.
+RESCUES, RESCUE_TIME = 2, 600_000
 
 
 def valid_choice_fields(req, names):
@@ -84,6 +87,17 @@ def ms():
 
 def send(stream, data):
     stream.write(json.dumps(data, separators=(",", ":")).encode() + b"\n")
+
+
+def gaps(expected, actual, path=""):
+    """Every value that differs: where, on the server, in the player's game."""
+    if isinstance(expected, dict) and isinstance(actual, dict):
+        pairs = [(key, expected.get(key), actual.get(key)) for key in sorted({*expected, *actual})]
+    elif isinstance(expected, list) and isinstance(actual, list) and len(expected) == len(actual):
+        pairs = [(i, *pair) for i, pair in enumerate(zip(expected, actual))]
+    else:
+        return [] if expected == actual else [(path[1:], expected, actual)]
+    return [gap for key, a, b in pairs for gap in gaps(a, b, f"{path}.{key}")]
 
 
 def city_progress(actual, expected):
@@ -279,7 +293,28 @@ def local_differences(seat, turn, actual, expected, hosted, log=None, arrivals=N
     return changes
 
 
+HANGS = 120  # Seconds. A whole turn of the computer players takes a few.
+
+
 class WineGame(Peer):
+    asked = None
+
+    def _request(self, text):
+        self.asked = perf_counter()
+        try:
+            return super()._request(text)
+        finally:
+            self.asked = None
+
+    def watch(self):
+        """A game core that hangs would stop everyone for good. Without it, the match restarts from the journal."""
+        while self.p.poll() is None:
+            sleep(5)
+            asked = self.asked
+            if asked is not None and perf_counter() - asked > HANGS:
+                print(f"Dedicated worker {self.p.pid} hangs, stopping it", flush=True)
+                self.p.kill()
+
     def __init__(self, run, scenario, save, settings):
         from wine_worker import command
 
@@ -295,13 +330,18 @@ class WineGame(Peer):
             env.pop("CHM_TEST_MP")
             env.pop("CHM_TEST_SEAT", None)
         self._launch(command(STAGE, run, save), env)
+        Thread(target=self.watch, daemon=True).start()
 
 
 class Match:
     watching = None  # The administrator's games without a seat, see match_watch.py
+    # What the game core is working on, until the journal has it. Orders it failed on.
+    deciding, refused = None, frozenset()
 
     def __init__(self, launch_game=WineGame, seed=Path(os.getenv("CHM_MATCH_OPENING") or STAGE / "Probe.Civ5Save")):
         self.launch_game = launch_game
+        # By seat: the last differences that nothing corrects, the recent rescues
+        self.strange, self.rescues = {}, {}
         self.seed = seed
         # A dedicated match is provisioned once by its supervisor. Every
         # seat carries the same player privileges, even before anyone joins.
@@ -345,6 +385,7 @@ class Match:
         self.log.execute("CREATE TABLE IF NOT EXISTS pending_completion (turn INTEGER PRIMARY KEY, seat INTEGER)")
         self.log.execute("CREATE TABLE IF NOT EXISTS pending_window "
                          "(sequence INTEGER PRIMARY KEY, turn INTEGER, room TEXT)")
+        self.log.execute("CREATE TABLE IF NOT EXISTS failed_order (turn INTEGER, command TEXT)")
         self.rules = None
         if settings := os.getenv("CHM_MATCH_RULES"):
             from match_rules import MatchRules
@@ -365,7 +406,21 @@ class Match:
             # Drop both streams. The supervisor will replay committed orders,
             # including any that never reached a player.
             print(f"Dedicated worker {self.game.p.pid} exited with {self.game.p.returncode}", flush=True)
+            self.undo("the game core stopped")
             os._exit(70)
+
+    def undo(self, error):
+        """The game core may have stopped halfway through an order, or can't record what it did.
+        Start it again from the journal, without that order, and refuse the order from then on."""
+        if not self.hosted or not self.deciding:
+            return
+        print(f"Undone on turn {self.turn}: {', '.join(self.deciding)}: {error}", flush=True)
+        try:
+            with self.log:
+                self.log.executemany("INSERT INTO failed_order VALUES (?, ?)", [(self.turn, c) for c in self.deciding])
+        except sqlite3.Error as problem:
+            print(f"Could not note it: {problem}", flush=True)
+        os._exit(70)
 
     def watch_worker(self):
         if self.hosted:
@@ -461,6 +516,15 @@ class Match:
         raise RuntimeError(f"Unit movement stalled on turn {self.turn}")
 
     def recover(self):
+        self.repeat_journal()
+        self.refuse_failed()
+
+    def refuse_failed(self):
+        # The same order for the rest of its turn, and for good once it has failed again.
+        self.refused = {command for command, in self.log.execute(
+            "SELECT command FROM failed_order GROUP BY command HAVING MAX(turn) = ? OR COUNT(*) > 1", (self.turn,))}
+
+    def repeat_journal(self):
         # A client may already be holding its selection even if the coordinator
         # never committed a decision. Consume that sequence once without a draw.
         with self.log:
@@ -485,7 +549,14 @@ class Match:
         self.recovery = dict(turn=self.turn, sequence=self.sequence, replayed=len(orders))
         for order in orders:
             if order["command"] != "duel cancel":
-                self.result = self.game.duel_order(order["command"], order["turn"], order["advance"])
+                try:
+                    self.result = self.game.duel_order(order["command"], order["turn"], order["advance"])
+                except RuntimeError as error:
+                    if order["advance"] or self.game.p.poll() is not None:
+                        raise
+                    # Go on without it rather than lose the match. A player's
+                    # game that differs afterwards has to load the match again.
+                    print(f"Order {order['sequence']} could not be repeated, {order['command']}: {error}", flush=True)
             if (order["command"].startswith(("duel steps ", "duel resume ", "duel disband ", "duel unitmission ", "duel automate ",
                                              "duel routeto ", "duel sametype "))
                     or hands_over_city(order["command"])):
@@ -518,6 +589,8 @@ class Match:
             self.prepared = False
             self.ready_at.clear()
             self.open_at = None
+            if self.refused:
+                self.refuse_failed()
             if self.rules:
                 self.rules.advanced()
         elif self.lost_at(self.sequence) and self.living <= self.completed:
@@ -709,10 +782,12 @@ class Match:
                 if actual.get("seed") == self.game.send("rng mark")["next"]:
                     return dict(room=self.room, sequence=self.sequence,
                                 random=[self.turn, actual["seed"], expected["seed"]])
+                self.note_gaps(seat, expected, actual)
                 return dict(unhandled=True)
             changes = local_differences(seat, self.turn, actual, expected, getattr(self, "hosted", None),
                                         getattr(self, "log", None), getattr(self, "arrivals", None))
             if not changes:
+                self.note_gaps(seat, expected, actual)
                 return dict(unhandled=True)
             # Each grant is followed by a fresh full read. Never queue writes
             # prepared against an old position on the client.
@@ -740,6 +815,28 @@ class Match:
         progress = city_progress(actual, expected)
         return dict(city=progress) if progress else dict(unhandled=True)
 
+    def note_gaps(self, seat, expected, actual):
+        """Keep what differs, so the cause can be repaired later."""
+        found = f"{gaps(expected, actual)[:4]}"[:600]
+        if self.strange.get(seat) != found:
+            self.strange[seat] = found
+            print(f"Seat {seat} differs on turn {self.turn} after {self.sequence}: {found}", flush=True)
+
+    def rescue(self, seat, sequence, cause):
+        """A player's game can't go on: it refused a confirmed order or stays different.
+        Have it load the server's state, but not again and again."""
+        order = next((order["command"] for order in self.history(sequence)), None) if sequence < self.sequence else None
+        now = ms()
+        recent = [at for at in self.rescues.get(seat, ()) if now - at < RESCUE_TIME] + [now]
+        stuck = len(recent) > RESCUES
+        # After that the player can still try again themselves.
+        self.rescues[seat] = [] if stuck else recent
+        print(f"Seat {seat} can't go on, turn {self.turn}, decision {sequence} of {self.sequence}, {str(cause)[:200]}, "
+              f"next {order}, differs {self.strange.pop(seat, None)}, {'left out' if stuck else 'loads again'}", flush=True)
+        if self.rules:
+            self.rules.rescued(seat, stuck)
+        return dict(over=dict(reason="stuck")) if stuck else dict(reload=True)
+
     def refuse_late(self, seat, action):
         reply = dict(stale=True, room=self.room, turn=self.turn, sequence=self.sequence)
         if self.hosted and action == "complete":
@@ -756,6 +853,7 @@ class Match:
                           rules.regents and rules.regents[seat])):
             return False
         started, command = ms(), f"duel reopen {seat}"
+        self.deciding = [command]
         self.game.duel_order(command, self.turn, False)
         # A window which another player opened keeps its deadline and its clicks, behind this order.
         self.record(command, False, started, "reopen", following=w is not None)
@@ -790,7 +888,9 @@ class Match:
         if len(priority) >= 2:
             print("Shared", req["action"], "window", center, "priority", [i for i, _ in priority], flush=True)
         for i, _ in priority:
-            self.duel(i, entries[i][1], apply_at=center + TARGET)
+            # Someone may have left since. The others still get their answer.
+            if i in self.clients:
+                self.duel(i, entries[i][1], apply_at=center + TARGET)
             if self.result:
                 break
 
@@ -1014,11 +1114,16 @@ class Match:
                 seat, action, int(req["round"]), int(req["slot"]), int(req["revision"]))
         else:
             raise ValueError("Invalid duel action")
+        if command in self.refused and action != "complete":
+            send(self.clients[seat], dict(rejected=True, room=self.room, turn=self.turn, sequence=self.sequence))
+            return
         started = ms()
+        self.deciding = [command]
         if action in DIRECT_ACTIONS:
             # Apply through the SDK and journal only accepted choices.
             result = self.game.send(command)
             if result is False:
+                self.deciding = None
                 send(self.clients[seat], dict(rejected=True, room=self.room, turn=self.turn, sequence=self.sequence))
                 return
             if action in ("disband", "unitmission", "automate", "routeto", "sametype"):
@@ -1045,6 +1150,7 @@ class Match:
         if action in ("pick", "reroll"):
             after = self.game.send(f"duel view {seat}")["player"]["draft"]
             if before["revision"] == after["revision"]:
+                self.deciding = None
                 send(self.clients[seat], dict(rejected=True, room=self.room, turn=self.turn, sequence=self.sequence))
                 return
         self.record(command, advance, started, action, apply_at=apply_at,
@@ -1087,9 +1193,10 @@ class Match:
 
     def resume_for(self, seat, route):
         # Time is up for an absent player. Continue one of their queued routes.
-        if not self.game.send("duel valid resume " + route):
+        if "duel resume " + route in self.refused or not self.game.send("duel valid resume " + route):
             return False
         started = ms()
+        self.deciding = ["duel resume " + route]
         self.game.duel_order("duel resume " + route, self.turn, False)
         self.result = self.settle_movement()
         self.record("duel resume " + route, False, started, "resume", stand_in=seat)
@@ -1099,6 +1206,7 @@ class Match:
         # From the next turn on, Civ V plays this seat or its player does.
         started = ms()
         command = f"duel regent {seat} {kind} {side}"
+        self.deciding = [command]
         self.game.duel_order(command, self.turn, False)
         self.record(command, False, started, "regent")
 
@@ -1149,6 +1257,7 @@ class Match:
                 self.log.execute("DELETE FROM checkpoint")
                 self.log.execute("INSERT INTO checkpoint VALUES (?, ?, ?, ?)",
                                  (update["sequence"], self.turn + 1, self.build, data))
+        self.deciding = None
         if action == "race":
             self.race_timing["committed"] = ms()
         if outage == "worker" and action == "reroll" and self.hosted:
@@ -1238,6 +1347,7 @@ class Match:
             # Release the already-journaled survivor's End
             # Turn after checking the post-combat position.
             started = ms()
+            self.deciding = ["duel advance"]
             self.result = self.game.duel_order("duel advance", self.turn, True)
             self.record("duel advance", True, started, "advance")
         else:
@@ -1333,15 +1443,19 @@ class Match:
             words = entry["command"].split()
             if entry["turn"] != self.turn:
                 return False
-            if words[1] in ("draft", "reopen") or words[1] in SEAT_ACTIONS:
+            if words[1] in ("draft", "reopen", "regent") or words[1] in SEAT_ACTIONS:
                 owner = words[3] if words[1] == "resume" else words[2]
                 # This click took back an End Turn which was still on its way.
-                if int(owner) == seat and words[1] not in ("complete", "reopen"):
+                if int(owner) == seat and words[1] not in ("complete", "reopen", "regent"):
                     return False
                 continue
             if words[:2] != ["duel", "steps"] or int(words[2]) >= center or str(seat) in words[3::11]:
                 return False
         return True
+
+    @staticmethod
+    def selected(mission):
+        return "move " + " ".join(map(str, mission))
 
     def submit(self, seat, request, now):
         # A seat is bound to its connection. Retries in this contest get a single ticket.
@@ -1377,6 +1491,7 @@ class Match:
             valid = (len(mission) == 8 and mission[1] == seat and
                      # A click held back by a pause still needs its reply.
                      not (self.rules and self.rules.halted and not w["arrivals"]) and
+                     self.selected(mission) not in self.refused and
                      all(type(n) is int and -2147483648 <= n <= 2147483647 for n in mission))
         if w["direct"]:
             if self.scenario == "duel" and self.ready_at and (self.open_at is None or stamp < self.open_at):
@@ -1430,7 +1545,10 @@ class Match:
                 query = ["duel", "judge", str(w["sequence"])]
                 for seat in priority:
                     query.extend(map(str, w["orders"][seat]))
+                self.deciding = [self.selected(w["orders"][seat]) for seat in priority]
                 judged = self.game.send(" ".join(query))
+                if os.getenv("CHM_TEST_OUTAGE") == "undo" and judged["accepted"] and not self.refused:
+                    raise RuntimeError("Test: the game core moved but gave no usable result")
                 if self.hosted and len(priority) + len(rest) >= 2:
                     # Test evidence that the inputs arrived by the cutoff.
                     offsets = [round(arrival - w["center"], 2) for arrival, _, _ in w["arrivals"]]
@@ -1510,6 +1628,8 @@ class Match:
                 assert final.get("winner", winner) == winner
                 reply.update(winner=winner, order=accepted[0] if accepted else None)
         except Exception as error:
+            self.check_worker()
+            self.undo(error)
             reply = dict(error=str(error))
         finally:
             if "waiting" in w:
@@ -1579,7 +1699,7 @@ class Match:
                         send(stream, dict(clock=now, sent=req["sent"]))
                     continue
                 if self.hosted and (op not in ("time", "enter", "seat_save", "catchup", "report", "chat",
-                                                "ready", "submit", "duel") or
+                                                "ready", "submit", "duel", "rescue") or
                                     op == "duel" and req["action"] not in PLAYER_ACTIONS):
                     # No player can replace, advance, script or tear down the game.
                     send(stream, dict(denied=True))
@@ -1603,6 +1723,9 @@ class Match:
                 elif (self.scenario == "duel" and seat not in self.joined and
                       op in ("report", "duel", "audit", "verify_unit", "verify_city", "reset_deltas", "submit", "arm", "ready")):
                     send(stream, dict(incompatible=True))
+                elif op == "rescue":
+                    if seat in self.joined and type(req["sequence"]) is int:
+                        send(stream, self.rescue(seat, req["sequence"], req.get("cause")))
                 elif op == "chat":
                     self.chat(seat, stream, req.get("text"), req.get("to", EVERYONE))
                 elif op == "ready" and self.scenario == "duel":
@@ -1754,6 +1877,7 @@ class Match:
             pass
         except Exception as error:
             self.check_worker()
+            self.undo(error)
             send(stream, dict(error=str(error)))
         finally:
             if self.rules:

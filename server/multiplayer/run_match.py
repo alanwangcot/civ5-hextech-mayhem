@@ -12,9 +12,11 @@ from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from time import monotonic
 
 STAGE = Path(__file__).resolve().parent
 ATTEMPTS = 3  # A lost game core or coordinator resumes from the journal.
+RECENT = 900  # Seconds. A long match may recover more often than that.
 
 
 def main():
@@ -48,13 +50,15 @@ def main():
                CHM_MATCH_VIEW=str(folder / "live"))
     if settings.get("listen"):
         env["CHM_LISTEN"] = settings["listen"]
-    for attempt in range(ATTEMPTS):
+    failures = []
+    while len(failures) < ATTEMPTS:
         with TemporaryDirectory(prefix="chm-match-") as runtime:
             env["RUNTIME_DIRECTORY"] = os.getenv("RUNTIME_DIRECTORY") or runtime
             code = python("coordinator.py").returncode
         if code == 0:
             return 0
-        print(f"Coordinator stopped ({code}), recovery {attempt + 1}", flush=True)
+        failures = [at for at in failures if monotonic() - at < RECENT] + [monotonic()]
+        print(f"Coordinator stopped ({code}), {len(failures)} of {ATTEMPTS} in a short time", flush=True)
     return code
 
 

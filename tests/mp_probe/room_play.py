@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """The launcher follows a website room through ready, a match and its result.
 
-CHM_TEST_ROOM_STEP adds "return", where a player leaves and comes back, "remake", or "update",
-where match_from_website.py updates the server while they play.
+CHM_TEST_ROOM_STEP adds "return", where a player leaves and comes back, "remake", "update",
+where match_from_website.py updates the server while they play, or "rescue", where a player's
+copy of the game goes wrong three times.
 
 With CHM_TEST_WATCH=1 the administrator's launcher follows the same match without a seat.
 
@@ -21,8 +22,32 @@ from time import monotonic, sleep
 
 from launcher_live_limit import develop
 from launcher_live_rules import RulesPlayer
+from launcher_retail import finish_turn
 from online import arguments
 from run import DLL, ROOT
+
+
+class FaultyPlayer(RulesPlayer):
+    """A copy of the game that a test can spoil."""
+
+    def _launch(self, args, settings):
+        with (self.run / "peer.lua").open("a", encoding="utf-8") as script:
+            script.write("""
+do
+local previous = DuelRequest
+function DuelRequest(text, state)
+    local owner, id = text:match("^duel view lose (%d) (%d+)$")
+    if owner then
+        Players[tonumber(owner)]:GetUnitByID(tonumber(id)):Kill(false, -1)
+    elseif text == "duel view crowd" then
+        local city = Players[Game.GetActivePlayer()]:GetCapitalCity()
+        city:SetPopulation(city:GetPopulation() + 1, true)
+    else return previous(text, state) end
+    return "true"
+end
+end
+""")
+        super()._launch(args, settings)
 
 
 class Desk:
@@ -33,6 +58,7 @@ class Desk:
         self.folder.mkdir()
         self.save = self.folder / "CHM Match/Match.Civ5Save"
         self.game, self.games, self.presses, self.loads, self.said = None, 0, 0, set(), []
+        self.faults = {}  # By the number of the game that has one
         # This process stands for Civ V, which stays open the whole time.
         self.civ = subprocess.Popen([sys.executable, "-c", "input()"], stdin=subprocess.PIPE)
         stack.callback(self.close)
@@ -88,8 +114,8 @@ class Desk:
             # One process loads the next map in Civ V. The SDK needs a new one.
             self.leave()
             self.stamp, self.games = self.save.stat().st_mtime_ns, self.games + 1
-            self.game = RulesPlayer(self.stage.parent, DLL, self.folder / f"game{self.games}", self.save,
-                                    dict(CHM_TEST_LIVE_FRAMES="1"), "duel")
+            self.game = FaultyPlayer(self.stage.parent, DLL, self.folder / f"game{self.games}", self.save,
+                                     dict(self.faults.get(self.games, {}), CHM_TEST_LIVE_FRAMES="1"), "duel")
             self.values(process=str(self.game.p.pid))
         if phase == "load" and load not in self.loads:
             assert Path(path) == self.save
@@ -113,6 +139,49 @@ def until(desks, check, seconds=None):
         sleep(.2)
 
 
+def rescue(desks):
+    """The last player's copy goes wrong. It loads the server's state twice by itself, then only when they ask."""
+    first, last = desks[0], desks[-1]
+    seats = [desk.game.send("duel view seat") for desk in (first, last)]
+
+    def act(orders):
+        for _ in orders:
+            sleep(1)
+
+    def moved(number, seconds):
+        began = monotonic()
+        until(desks, lambda rows: last.playing(number), seconds)
+        assert first.playing(1), "The other player's game had to load again"
+        print(f"Copy {number} plays after", round(monotonic() - began, 1), "seconds", flush=True)
+
+    # The first copy ends up elsewhere, as after a confirmed order that the SDK plays differently.
+    end = monotonic() + 20
+    choice = first.game.send("duel choices")[0]
+    while not first.game.send("duel push {unit} {toX} {toY}".format(**choice))["order"]:
+        assert monotonic() < end, "The turn did not open"
+        sleep(.5)
+    moved(2, 40)
+    # The second lacks a unit and refuses that unit's order. The other player goes on meanwhile.
+    settler = next(u for u in first.game.send(f"duel view {seats[0]}")["player"]["units"] if u["type"] == "UNIT_SETTLER")
+    assert last.game.send(f"duel view lose {seats[0]} {settler['id']}")
+    act(develop(first.game, seats[0], 0))
+    moved(3, 50)
+    # The third differs in a way that nothing corrects, so the turn can't close. That is no
+    # accident any more. The player and everyone else are told.
+    act(develop(last.game, seats[1], 0))
+    assert last.game.send("duel view crowd")
+    for desk, seat in zip((first, last), seats):
+        act(finish_turn(desk.game, seat, 0))
+    until(desks, lambda rows: rows[-1][0].startswith("Your game could not go on"), 40)
+    heard = [text for _, text in first.game.send("duel view heard")]
+    assert [sum(word in text for text in heard) for word in ("loading the match again", "Please tell the organizer")] == [2, 1], heard
+    last.leave()
+    until(desks, lambda rows: rows[-1][1] == "Return to the match", 15)
+    last.press()
+    moved(4, 40)
+    until(desks, lambda rows: all(desk.game.send("state")["turn"] == 1 for desk in desks), 20)
+
+
 def say(desk, text):
     assert desk.game.send("duel view say " + text.encode().hex())
 
@@ -123,6 +192,8 @@ def main():
     run = Path(tempfile.mkdtemp(prefix="room-", dir=args.stage))
     with ExitStack() as stack:
         desks = [Desk(args, stack, run, i, code) for i, code in enumerate(os.environ["CHM_TEST_CODES"].split(","))]
+        if os.environ["CHM_TEST_ROOM_STEP"] == "rescue":
+            desks[-1].faults = {1: dict(CHM_PROBE_STEP_FAULT="2"), 3: dict(CHM_PROBE_STEP_FAULT="2")}
         until(desks, lambda rows: all(button == "Ready" for _, button in rows))
         # Everyone's room shows the settings and what anyone types.
         for i, desk in enumerate(desks):
@@ -151,6 +222,7 @@ def main():
             assert watcher.game.send("duel view seat") == 21, "The watcher has a player's seat"
             print("The administrator's launcher opened the match", flush=True)
 
+        turn = 0
         if os.environ["CHM_TEST_ROOM_STEP"] == "return":
             # Leaving to the menu keeps the seat. The room's button returns to it.
             desks[-1].leave()
@@ -158,6 +230,10 @@ def main():
             desks[-1].press()
             until(desks, lambda rows: desks[-1].playing(2))
             print("The last player left and returned", flush=True)
+        elif os.environ["CHM_TEST_ROOM_STEP"] == "rescue":
+            rescue(desks)
+            turn = 1
+            print("The match goes on after three rescues", flush=True)
         elif os.environ["CHM_TEST_ROOM_STEP"] == "update":
             before = [d.game.send("state")["units"] for d in desks]
             until(desks, lambda rows: Path(os.environ["CHM_TEST_UPDATED"]).exists(), 150)
@@ -183,7 +259,7 @@ def main():
 
         for desk in desks:
             seat = desk.game.send("duel view seat")
-            for expected in develop(desk.game, seat, 0):
+            for expected in develop(desk.game, seat, turn):
                 sleep(1)
         # A side concedes once more than half of it agrees. Ask until one has.
         for desk in desks:

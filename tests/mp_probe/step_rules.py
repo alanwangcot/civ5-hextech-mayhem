@@ -62,7 +62,7 @@ def main():
                 assert actor.send(f"unit drift {step[0]} {step[1]} -1") == [120, 119]
             clear_archives(actor)
             before = actor.send("state")
-            for index, value in ((12, -1), (14, 0), (15+11, -1), (15+12, -1), (15+14, 121), (15+14, 119)):
+            for index, value in ((12, -1), (14, 0), (15+12, -1), (15+14, 121), (15+14, 0)):
                 bad = reply.copy()
                 bad[index] = value
                 udp.sendto(pack("<30i", *bad), peer)

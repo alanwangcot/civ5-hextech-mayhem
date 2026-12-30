@@ -27,6 +27,8 @@ TICK = .25
 # game is loading gets longer. After time is up, a connected game has GRACE to
 # finish its queued routes and close its own turn.
 RETURNING, LOADING, GRACE = 5000, 90000, 30000
+# A connected game that everyone has waited for this long loads the match again.
+SILENT = 90000
 # A vote that has not passed by then is cancelled.
 VOTE = 30000
 # A side whose players have all been gone this long loses to a claim.
@@ -71,6 +73,8 @@ class MatchRules:
         # The timer is true for the game's automatic length, or a fixed number of seconds.
         self.timer = saved.get("timer", settings.get("timer"))
         self.barred, self.recalled = set(saved.get("barred", [])), set(saved.get("recalled", []))
+        self.silent = {}  # Since when everyone has waited for this connected game
+        self.stuck = set()  # Their game kept failing, so it no longer loads the match by itself
         self.controlled = saved.get("controlled", 0)  # The administrator's last order that was carried out
         self.paused = saved.get("paused", False)
         self.expired_turn = saved.get("expired", -1)
@@ -114,6 +118,7 @@ class MatchRules:
         except Exception as error:
             # As with a lost game core, the supervisor restarts from the journal.
             print(f"Match rules stopped: {error!r}", flush=True)
+            self.match.undo(error)
             os._exit(70)
 
     def listening(self):
@@ -125,7 +130,8 @@ class MatchRules:
         """Tell the match service what the website may show."""
         m = self.match
         state = dict(turn=m.turn, seats=sorted(m.joined), paused=self.halted, sides=self.sides, over=self.over,
-                     regents=self.regents, barred=sorted(self.barred), controlled=self.controlled, run=self.run_mark)
+                     regents=self.regents, barred=sorted(self.barred), stuck=sorted(self.stuck),
+                     controlled=self.controlled, run=self.run_mark)
         if self.open and state != self.reported:
             self.reported = json.loads(json.dumps(state))
             partial = m.storage / "status.partial"
@@ -146,6 +152,7 @@ class MatchRules:
             self.finish()
             return
         self.count_votes()
+        self.find_silent()
         self.find_missing()
         self.run_clock()
         if self.present():
@@ -210,6 +217,17 @@ class MatchRules:
             self.run_clock()
             self.publish()
 
+    def find_silent(self):
+        """A turn opens and closes only once every connected game agrees. One that never answers must not stop the match."""
+        m, now = self.match, ms()
+        ready = m.verified if m.held is not None else m.completed | m.ready_at.keys() if m.open_at is None and m.ready_at else None
+        waited = set() if ready is None else m.living & m.joined - self.shut - ready
+        self.silent = {seat: self.silent.get(seat, now) for seat in waited}
+        for seat, since in list(self.silent.items()):
+            if now - since >= SILENT:
+                del self.silent[seat]
+                m.send(m.clients[seat], m.rescue(seat, m.sequence, "silent"))
+
     def settled(self):
         """Nothing is waiting for a decision, so the server may act for a seat."""
         m = self.match
@@ -270,9 +288,16 @@ class MatchRules:
                 self.stand_in(seat)
 
     def joined(self, seat):
+        self.stuck.discard(seat)
         self.left_at.pop(seat, None)
         self.loading.pop(seat, None)
         self.publish([seat])
+
+    def rescued(self, seat, stuck):
+        """This player's game loads the server's state again, or can't and is out until they return."""
+        if stuck:
+            self.stuck.add(seat)
+        self.notice("stuck" if stuck else "rescue", seat)
 
     def loads(self, seat):
         # A new copy of the game already includes anything the server did for this player.

@@ -517,8 +517,10 @@ local function judge(fields)
     end
     if #fields > 1 then Game.ChmProbeBegin(sequence, false, true, true) end
     for i = 2, #fields, 8 do
-        local applied, fromX, fromY, budget, victim, hp, shooter =
+        local applied, fromX, fromY, budget, victim, hp, shooter, repeats =
             Game.ChmProbeAdjudicate(sequence, unpack(fields, i, i+7))
+        -- The coordinator then goes back to the journal and refuses this order.
+        assert(repeats ~= false, "The players' games would refuse this result")
         if applied then
             local owner, id, mission, x, y = unpack(fields, i+1, i+5)
             if #accepted == 1 and first and victim == first.id and x == first.x and y == first.y then

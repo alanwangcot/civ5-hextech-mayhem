@@ -76,7 +76,7 @@ namespace MissionGate
         struct LiveStep { Step step; int next; unsigned long seed; };
         struct LivePair { Step steps[2]; int next; unsigned long seed; };
         struct Target { int id, hp, shooterHP; };
-        struct Approval { Position origin; Target target; };
+        struct Approval { Position origin; Target target; bool repeats; };
         struct TargetedStep { LiveStep live; Target target; };
         struct TargetedPair { LivePair pair; Target targets[2]; };
         // Same local clock as the launcher's Stopwatch. Sample each
@@ -484,14 +484,6 @@ namespace MissionGate
             // MOVE_TO alone does not check range or war. Interception can kill
             // the plane, so finishStep verifies its actual arrival or loss.
             if (air && (archer.GetBaseCombatStrength() != 0 || !archer.canRangeStrikeAt(order.x, order.y))) return false;
-            if (at && !air) {
-                // CvUnitCombat::AttackRanged spends one move, then ends the
-                // attacker's movement unless a promotion lets it continue.
-                int left = archer.getMoves();
-                if (!archer.isRangedSupportFire())
-                    left = archer.canMoveAfterAttacking() ? left - GC.getMOVE_DENOMINATOR() : 0;
-                if (!archer.at(at->x, at->y) || at->remaining != left) return false;
-            }
             // Re-read the plot after any earlier move. CanStartMission checks
             // range, line of sight, war and the remaining attacks in the SDK.
             CvPlot* target = GC.getMap().plot(order.x, order.y);
@@ -598,6 +590,12 @@ namespace MissionGate
                 const CvCity* city = GET_PLAYER((PlayerTypes)order.owner).getCity(order.unit);
                 return city && city->isMadeAttack();
             }
+            const char* fault = getenv("CHM_PROBE_STEP_FAULT");
+            if (!faultInjected && fault && !strcmp(fault, "2") && at) {
+                // A copy that ends up somewhere else has to load the match again.
+                faultInjected = true;
+                return false;
+            }
             // Reacquire after ResponsePushMission. Never patch a unit that
             // failed to reach the approved plot or was replaced during play.
             CvUnit* unit = GET_PLAYER((PlayerTypes)order.owner).getUnit(order.unit);
@@ -629,13 +627,15 @@ namespace MissionGate
             if (unit->IsDead()) return false;
             if (order.mission == CvTypes::getMISSION_SWAP_UNITS()) {
                 if (!at) return isReferee();
+                // An enemy's zone of control can stop the first unit halfway. The
+                // other one stays if another unit still stands where it would go.
                 CvUnit* partner = GET_PLAYER((PlayerTypes)order.owner).getUnit(order.flags);
-                return unit->getMoves() == at->remaining && partner && partner->at(at->origin.x, at->origin.y);
+                return unit->at(order.x, order.y) && unit->getMoves() == at->remaining && partner &&
+                    (partner->at(at->origin.x, at->origin.y) || partner->at(order.x, order.y));
             }
             // Never overwrite native combat or a path recalculated in the fog.
             if (exploring || order.mission == CvTypes::getMISSION_RANGE_ATTACK())
                 return at && unit->getMoves() == at->remaining;
-            const char* fault = getenv("CHM_PROBE_STEP_FAULT");
             if (!faultInjected && fault && !strcmp(fault, "1") && (allowPath || unit->getMoves() > 0)) {
                 unit->setMoves(unit->getMoves() - 1);
                 faultInjected = true;
@@ -652,13 +652,21 @@ namespace MissionGate
             return last.after == last.expected;
         }
 
+        // Units and cities in the middle of something can hold back an order for a while.
+        bool animating()
+        {
+            for (int i = 0; i < MAX_PLAYERS; ++i)
+                if (GET_PLAYER((PlayerTypes)i).isAlive() && GET_PLAYER((PlayerTypes)i).hasBusyUnitOrCity()) return true;
+            return false;
+        }
+
         bool canExecute(const Order& order, bool allowPath, const Arrival* at, const Step* first)
         {
             CvPlayer& player = GET_PLAYER((PlayerTypes)order.owner);
             if (finished() || !player.isAlive() || !player.isHuman() || !player.isTurnActive() || player.isEndTurn() ||
                 TurnGate::closed(player.GetID())) return false;
             if (order.mission == BOMBARD)
-                return allowPath && legalBombard(order, player.getCity(order.unit), at);
+                return allowPath && (first || legalBombard(order, player.getCity(order.unit), at));
             CvUnit* unit = player.getUnit(order.unit);
             if (!unit || unit->isDelayedDeath() || unit->ChmUnitChoice() != -1 || unit->IsBusy()) return false;
             const bool shot = allowPath && order.mission == CvTypes::getMISSION_RANGE_ATTACK();
@@ -671,6 +679,9 @@ namespace MissionGate
                 at->origin.moves > max(unit->maxMoves(), unit->getMoves()) || (isReferee() && unit->getMoves() != at->origin.moves) ||
                 ((shot || moveAttack) && abs(unit->getMoves() - at->origin.moves) > 1)))
                 return false;
+            // The referee judged the second order of a pair on the map which the first
+            // one left. Its target, route and cost are checked there too.
+            if (first) return true;
             Preview scope(receipt ? unit : NULL, receipt ? at->origin.moves : 0);
             if (order.mission == CvTypes::getMISSION_SWAP_UNITS()) {
                 if (!allowPath || order.shift || unit->GetID() != order.unit || !redirects(*unit)) return false;
@@ -776,7 +787,24 @@ namespace MissionGate
             return before;
         }
 
-        void dispatch(const Order& order, const Arrival* at)
+        // The players' games check the result after they repeat the order.
+        // The referee's own result has to pass the same check first.
+        bool repeatable(const Order& order, const Position& origin, bool exploring)
+        {
+            Arrival at = {origin.x, origin.y, 0, origin};
+            if (order.mission != BOMBARD) {
+                const CvUnit* unit = GET_PLAYER((PlayerTypes)order.owner).getUnit(order.unit);
+                const bool lost = !unit || unit->IsDead() || (order.mission == MOVE_ATTACK && unit->isDelayedDeath());
+                at.x = lost ? -1 : unit->getX();
+                at.y = lost ? -1 : unit->getY();
+                at.remaining = lost ? 0 : unit->getMoves();
+            }
+            const bool agreed = finishStep(order, &at, true, origin.moves, exploring);
+            resultCount = 0;
+            return agreed;
+        }
+
+        void dispatch(const Order& order, const Arrival* at, Approval* approval = NULL)
         {
             resolved = true; // Let this replay and subsequent normal orders reach the SDK.
             if (order.owner == -1) return;
@@ -784,6 +812,7 @@ namespace MissionGate
             const bool exploring = paths && explores(order);
             int before = pushMission(order, paths ? at : NULL);
             if (march && !finishStep(order, at, paths, before, exploring)) dispatchFailed = true;
+            if (approval && paths) approval->repeats = repeatable(order, approval->origin, exploring);
         }
 
         bool alignDraw(unsigned long expected);
@@ -823,7 +852,7 @@ namespace MissionGate
             // The same selection can outlive several earlier receipts. Report
             // corrections for this decision only, including a fresh opponent move.
             if (!submission) resultCount = 0;
-            dispatch(order, at);
+            dispatch(order, at, approval);
             return true;
         }
 
@@ -1559,14 +1588,34 @@ namespace MissionGate
 
 #include "LiveView.inl"
 
+    // Answer a missing registration without clearing the held order,
+    // canceling a view nonce or advancing this game. The helper has the
+    // server's state loaded again if this copy can't go on.
+    static void answerPoll(const Order& poll)
+    {
+        if (poll.owner != liveSeat || poll.mission != -1 || poll.x <= 0 || poll.y ||
+            poll.flags || poll.shift || (poll.turn != turn && poll.turn != turn - 1) ||
+            (poll.sequence != sequence && poll.sequence != sequence - 1)) return;
+        Order status = {sequence, turn, liveSeat, -1, -1, poll.x, orders[liveSeat].sequence,
+                        dispatchFailed ? 2 : animating() ? 1 : 0, 0};
+        transmit(status);
+    }
+
     void update()
     {
         if (channel == INVALID_SOCKET && !sequence) liveInput();
         if (channel == INVALID_SOCKET) return;
+        if (liveSeat >= 0 && dispatchFailed) {
+            Order poll;
+            int bytes;
+            while ((bytes = recv(channel, (char*)&poll, sizeof(poll), 0)) != SOCKET_ERROR || WSAGetLastError() == WSAEMSGSIZE)
+                if (bytes == sizeof(poll) && poll.unit == -1) answerPoll(poll);
+            return;
+        }
         if (liveSeat >= 0) {
             // Three missed roster pulses, even if the local helper exited.
             if (roster.connected && GetTickCount() - roster.seen >= 9000u) setRoster(0, 0);
-            if (dispatchFailed || !liveReady()) return;
+            if (!liveReady()) return;
             if (turn != GC.getGame().getGameTurn() && watching) registerLive(sequence);
             BoundSeat::update();
             const DWORD elapsed = GetTickCount() - lastContact;
@@ -1631,15 +1680,7 @@ namespace MissionGate
                 continue;
             }
             if (liveSeat >= 0 && BoundSeat::active() && size == sizeof(Order) && reply.single.unit == -1) {
-                // Answer a missing registration without clearing the held order,
-                // canceling a view nonce or advancing this game.
-                const Order& poll = reply.single;
-                if (poll.owner == liveSeat && poll.mission == -1 && poll.x > 0 && !poll.y &&
-                    !poll.flags && !poll.shift && (poll.turn == turn || poll.turn == turn - 1) &&
-                    (poll.sequence == sequence || poll.sequence == sequence - 1)) {
-                    Order status = {sequence, turn, liveSeat, -1, -1, poll.x, orders[liveSeat].sequence, 0, 0};
-                    transmit(status);
-                }
+                answerPoll(reply.single);
                 continue;
             }
             if (liveSeat >= 0 && size == sizeof(Order) &&
@@ -1907,7 +1948,8 @@ namespace MissionGate
             lua_pushinteger(L, approval.target.id);
             lua_pushinteger(L, approval.target.hp);
             lua_pushinteger(L, approval.target.shooterHP);
-            return 7;
+            lua_pushboolean(L, approval.repeats);
+            return 8;
         }
         return 1;
     }

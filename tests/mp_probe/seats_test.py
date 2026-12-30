@@ -147,6 +147,22 @@ async def distant(folder):
         assert value.clients[0].lines[-1]["rejected"]
     assert len(played) == 2
 
+    # One of them leaves before the window closes. The other still gets an answer.
+    while ms() % 20 > 5:
+        await asyncio.sleep(.001)
+    now = ms()
+    both = asyncio.gather(value.contested_choice(0, dict(pick, stamp=now), now),
+                          value.contested_choice(1, dict(pick, stamp=now), now))
+    await asyncio.sleep(0)
+    del value.clients[0]
+    await both
+    assert [seat for seat, *_ in played[2:]] == [1], played
+
+    # A click that meets the hand-over of a seat to Civ V keeps its place behind it.
+    value, _ = match(folder / "second", 2)
+    value.regent(1, 1)
+    assert value.follows_steps(0, 1, ms()) and not value.follows_steps(0, 2, ms())
+
 
 async def interrupted(folder):
     """A restart between two decisions of one window releases the clicks still waiting."""
@@ -229,6 +245,7 @@ if __name__ == "__main__":
     coordinator.print = lambda *_, **__: None
     for case in (crowded, distant, interrupted, eliminations, fair, rivals):
         with TemporaryDirectory(prefix="chm-seats-") as directory:
+            (Path(directory) / "second").mkdir()
             result = case(Path(directory))
             if result:
                 asyncio.run(result)
