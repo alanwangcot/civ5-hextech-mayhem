@@ -38,10 +38,13 @@
                         : !people->GetNumSpecialistsInBuilding(building))) return false;
                 if (!apply) return true;
                 // One click switches to manual control and changes the slot together.
-                ApprovedOrder approval(owner);
-                if (!people->IsNoAutoAssignSpecialists())
+                // An approval covers a single native call, so each has its own.
+                if (!people->IsNoAutoAssignSpecialists()) {
+                    ApprovedOrder approval(owner);
                     net->ResponseCityDoTask((PlayerTypes)owner, id, TASK_NO_AUTO_ASSIGN_SPECIALISTS,
                                             -1, -1, true, false, false, false);
+                }
+                ApprovedOrder approval(owner);
                 net->ResponseCityDoTask((PlayerTypes)owner, id, action == Assign ? TASK_ADD_SPECIALIST : TASK_REMOVE_SPECIALIST,
                                         info->GetSpecialistType(), item, false, false, false, false);
                 return true;
