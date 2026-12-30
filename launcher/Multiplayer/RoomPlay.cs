@@ -361,9 +361,9 @@ namespace ChmLauncher
             End();
             if (end == "lost") lost.Add(DateTime.UtcNow);
             lost.RemoveAll(at => at < DateTime.UtcNow.AddMinutes(-10));
-            if (end == "over" && stuck || lost.Count > 2)
+            if (end == "over" && stuck || lost.Count > 4)
             {
-                // The match has already been loaded here again more than once.
+                // Four new tries within ten minutes, as the server counts them (RESCUES in coordinator.py).
                 lost.Clear();
                 left = true;
                 note = Say("你的遊戲多次無法繼續對局，已停止自動載入。請返回主選單後點擊「回到對局」，或聯絡主辦方。",

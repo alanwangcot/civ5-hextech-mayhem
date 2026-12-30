@@ -27,7 +27,8 @@ TICK = .25
 # game is loading gets longer. After time is up, a connected game has GRACE to
 # finish its queued routes and close its own turn.
 RETURNING, LOADING, GRACE = 5000, 90000, 30000
-# A connected game that everyone has waited for this long loads the match again.
+# A game that still runs, but which everyone has waited for this long, loads the match again.
+# One that hangs loses its connection after 30 seconds, see GameLink.cs. It counts as absent.
 SILENT = 90000
 # A vote that has not passed by then is cancelled.
 VOTE = 30000

@@ -65,7 +65,7 @@ SETTLE_ACTIONS = {"race", "build", "pillage", "goody", "returncivilian", "archae
 # Chat for no single player. A seat number is a private message.
 EVERYONE, OWN_SIDE = -1, -2
 # A player's game loads the server's state this often within this time. Then it is left out.
-RESCUES, RESCUE_TIME = 2, 600_000
+RESCUES, RESCUE_TIME = 4, 600_000
 
 
 def valid_choice_fields(req, names):

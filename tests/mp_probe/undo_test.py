@@ -106,18 +106,18 @@ async def restarted(folder):
 
 
 async def rescued(folder):
-    """A player's game that can't go on loads the match twice within minutes. The third time it is left out."""
+    """A player's game that can't go on loads the match four times within ten minutes. The fifth time it is left out."""
     table = await take_back_test.Table(folder).ready()
     match, lines = table.match, []
     coordinator.print = lambda text, **_: lines.append(text)
     await table.skip(0)
     try:
         ask = lambda: table.ask(1, op="rescue", sequence=0, cause="refused")
-        assert await ask() == dict(reload=True) and await ask() == dict(reload=True)
+        assert [await ask() for _ in range(4)] == [dict(reload=True)] * 4
         assert await ask() == dict(over=dict(reason="stuck"))
-        assert "duel skip 0 5 1 1" in lines[0] and "left out" in lines[2], lines
+        assert "duel skip 0 5 1 1" in lines[0] and "left out" in lines[4], lines
         # The player may try again, and an old rescue no longer counts.
-        assert await ask() == dict(reload=True) and await ask() == dict(reload=True)
+        assert [await ask() for _ in range(4)] == [dict(reload=True)] * 4
         match.rescues[1][0] -= coordinator.RESCUE_TIME
         assert await ask() == dict(reload=True)
         view = dict(player=dict(gold=5, units=[dict(id=1, x=3)]))

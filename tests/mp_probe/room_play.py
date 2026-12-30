@@ -4,7 +4,7 @@
 
 CHM_TEST_ROOM_STEP adds "return", where a player leaves and comes back, "remake", "update",
 where match_from_website.py updates the server while they play, or "rescue", where a player's
-copy of the game goes wrong three times.
+copy of the game goes wrong five times.
 
 With CHM_TEST_WATCH=1 the administrator's launcher follows the same match without a seat.
 
@@ -140,46 +140,57 @@ def until(desks, check, seconds=None):
 
 
 def rescue(desks):
-    """The last player's copy goes wrong. It loads the server's state twice by itself, then only when they ask."""
+    """The last player's copy goes wrong. It loads the server's state four times by itself, then only when they ask."""
     first, last = desks[0], desks[-1]
     seats = [desk.game.send("duel view seat") for desk in (first, last)]
 
     def act(orders):
         for _ in orders:
-            sleep(1)
+            sleep(.5)
 
-    def moved(number, seconds):
+    def move(desk):
+        end = monotonic() + 20
+        while True:
+            choices = desk.game.send("duel choices")
+            if choices and desk.game.send("duel push {unit} {toX} {toY}".format(**choices[0]))["order"]:
+                return
+            assert monotonic() < end, "The turn did not open"
+            sleep(.5)
+
+    def moved(number):
         began = monotonic()
-        until(desks, lambda rows: last.playing(number), seconds)
+        until(desks, lambda rows: last.playing(number), 50)
         assert first.playing(1), "The other player's game had to load again"
         print(f"Copy {number} plays after", round(monotonic() - began, 1), "seconds", flush=True)
 
     # The first copy ends up elsewhere, as after a confirmed order that the SDK plays differently.
-    end = monotonic() + 20
-    choice = first.game.send("duel choices")[0]
-    while not first.game.send("duel push {unit} {toX} {toY}".format(**choice))["order"]:
-        assert monotonic() < end, "The turn did not open"
-        sleep(.5)
-    moved(2, 40)
+    move(first)
+    moved(2)
     # The second lacks a unit and refuses that unit's order. The other player goes on meanwhile.
     settler = next(u for u in first.game.send(f"duel view {seats[0]}")["player"]["units"] if u["type"] == "UNIT_SETTLER")
     assert last.game.send(f"duel view lose {seats[0]} {settler['id']}")
     act(develop(first.game, seats[0], 0))
-    moved(3, 50)
-    # The third differs in a way that nothing corrects, so the turn can't close. That is no
-    # accident any more. The player and everyone else are told.
+    moved(3)
+    # The third differs in a way that nothing corrects, so the turn can't close until it is replaced.
     act(develop(last.game, seats[1], 0))
     assert last.game.send("duel view crowd")
     for desk, seat in zip((first, last), seats):
         act(finish_turn(desk.game, seat, 0))
+    moved(4)
+    until(desks, lambda rows: all(desk.game.send("state")["turn"] == 1 for desk in desks), 20)
+    move(first)
+    moved(5)
+    # The fifth goes wrong with its own player's move. That is no accident any more.
+    # The player and everyone else are told.
+    move(last)
     until(desks, lambda rows: rows[-1][0].startswith("Your game could not go on"), 40)
+    assert last.games == 5, last.games
     heard = [text for _, text in first.game.send("duel view heard")]
-    assert [sum(word in text for text in heard) for word in ("loading the match again", "Please tell the organizer")] == [2, 1], heard
+    assert [sum(word in text for text in heard) for word in ("loading the match again", "Please tell the organizer")] == [4, 1], heard
     last.leave()
     until(desks, lambda rows: rows[-1][1] == "Return to the match", 15)
     last.press()
-    moved(4, 40)
-    until(desks, lambda rows: all(desk.game.send("state")["turn"] == 1 for desk in desks), 20)
+    moved(6)
 
 
 def say(desk, text):
@@ -193,7 +204,7 @@ def main():
     with ExitStack() as stack:
         desks = [Desk(args, stack, run, i, code) for i, code in enumerate(os.environ["CHM_TEST_CODES"].split(","))]
         if os.environ["CHM_TEST_ROOM_STEP"] == "rescue":
-            desks[-1].faults = {1: dict(CHM_PROBE_STEP_FAULT="2"), 3: dict(CHM_PROBE_STEP_FAULT="2")}
+            desks[-1].faults = {number: dict(CHM_PROBE_STEP_FAULT="2") for number in (1, 4, 5)}
         until(desks, lambda rows: all(button == "Ready" for _, button in rows))
         # Everyone's room shows the settings and what anyone types.
         for i, desk in enumerate(desks):
@@ -233,7 +244,7 @@ def main():
         elif os.environ["CHM_TEST_ROOM_STEP"] == "rescue":
             rescue(desks)
             turn = 1
-            print("The match goes on after three rescues", flush=True)
+            print("The match goes on after five faults", flush=True)
         elif os.environ["CHM_TEST_ROOM_STEP"] == "update":
             before = [d.game.send("state")["units"] for d in desks]
             until(desks, lambda rows: Path(os.environ["CHM_TEST_UPDATED"]).exists(), 150)
