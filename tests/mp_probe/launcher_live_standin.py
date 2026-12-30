@@ -87,6 +87,7 @@ def exercise(games, receipt, report, outage):
                 waiting.remove(collect(receipt, report))
         while waiting:
             waiting.remove(collect(receipt, report))
+    shared_opening(5, receipt, report)  # The AI is still playing before that
     assert any(protected for *_, protected in ties), "No pledge"
 
 
