@@ -52,6 +52,8 @@ def develop(game, seat, turn):
     hand = player["draft"]
     if hand and not hand["locked"]:
         slot = 2 - seat % 2
+        if hand["slots"][slot-1][0] == 266:  # The AI would play the next turns
+            slot = 3
         assert game.send(f"duel view hand pick {slot}")["pending"]
         yield f"duel draft {seat} pick {hand['round']} {slot} {hand['revision']}"
     settler = next((u for u in player["units"] if u["type"] == "UNIT_SETTLER"), None)
