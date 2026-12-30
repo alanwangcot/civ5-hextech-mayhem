@@ -319,6 +319,9 @@ end
 \tContextPtr:SetInputHandler( function( uiMsg, wParam )""")
         script = replace(script, b"if not (g_isChatOpen and ChatEntry and #ChatEntry:GetText()>0) then",
                          b"if os.clock() - chatAt > 0.3 and not (g_isChatOpen and ChatEntry and #ChatEntry:GetText()>0) then")
+        # Ctrl+click asks for peace. Between players that is the trade screen, not an answer from Civ V's AI.
+        ask = b"Game.DoFromUIDiploEvent( FROM_UI_DIPLO_EVENT_HUMAN_NEGOTIATE_PEACE, playerID, 0, 0 )"
+        script = replace(script, ask, b"if player:IsHuman() then Events.OpenPlayerDealScreenEvent( playerID ) else " + ask + b" end")
         anchor = b"local function UpdateCivList()"
         script = replace(script, anchor, b"""if Game.ChmProbeServerStatus() then
     g_civListInstanceCallBacks.Connection = nil
