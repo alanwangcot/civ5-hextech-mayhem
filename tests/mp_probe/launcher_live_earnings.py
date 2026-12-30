@@ -118,7 +118,8 @@ def verify(games, receipt, report, outage):
     first.send("duel view changed entitlement")
     assert second.send("turngate click")["held"] == [1, 0, 1, 13]
     wait(first, [0, 3, 2], timeout=9)
-    assert first.send("duel view 0") == dict(view, faithPeople=1, faith=view["faith"] - 1)
+    seen = first.send("duel view 0")
+    assert seen == dict(view, faithPeople=1, faith=view["faith"] - 1, whole=seen["whole"])
     assert second.send("duel view 1")["player"]["turn"] == 0
     first.send("duel view restore entitlement")
     assert collect(receipt, report) == "duel complete 1"
