@@ -669,6 +669,19 @@ def air_controls(eui):
                    b"})[interfaceModeMission] or interfaceModeMission)")
 
 
+def local_game(game, eui, front, dest):
+    # The engine loads a match as a local game, and PreGame tells these two scripts so. Keep Civ V's
+    # multiplayer rules: no debug menu, no revealed map, and the loading screen closes by itself.
+    script = air_controls(eui) if eui else (game / "Assets/DLC/Expansion2/UI/InGame/InGame.lua").read_bytes()
+    alone = b"not PreGame.IsMultiplayerGame() and not PreGame.IsHotSeatGame()"
+    if script.count(alone) != 2:
+        raise ValueError("Unsupported debug keys")
+    (dest / "InGame.lua").write_bytes(script.replace(alone, b"not Game.IsNetworkMultiPlayer() and not PreGame.IsHotSeatGame()"))
+    script = ((eui or game / "Assets/UI") / "FrontEnd/LoadScreen.lua").read_bytes()
+    (front / "LoadScreen.lua").write_bytes(replace(script, b"PreGame.IsMultiplayerGame() or PreGame.IsHotSeatGame()",
+                                                   b"Game.IsNetworkMultiPlayer() or PreGame.IsHotSeatGame()"))
+
+
 def plain_mod(game, eui, build, dest):
     """The same match controls for plain Brave New World. No CHM rules, cards, art, sounds or screens."""
     (dest / "UI").mkdir(parents=True)
@@ -742,8 +755,7 @@ def stage(game, save=None, eui=None, *, folder=None, build=None):
     (dest / "UI/PuppetCityPopup.lua").write_bytes(capture_popup(game))
     city_tasks(game, eui, dest / "UI")
     name_popups(game, eui, dest / "UI")
-    if eui and (eui / "InGame/InGame.lua").is_file():
-        (dest / "UI/InGame.lua").write_bytes(air_controls(eui))
+    local_game(game, eui, front, dest / "UI")
     if not eui:
         chooser = game / "Assets/DLC/Expansion2/UI/InGame/Popups/ProductionPopup.lua"
         (dest / "UI/ProductionPopup.lua").write_bytes(production_control(chooser.read_bytes(), False))
