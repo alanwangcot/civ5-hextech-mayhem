@@ -24,6 +24,9 @@ def server(folder):
     identity, hosts = folder / "id_ed25519", folder / "known_hosts"
     identity.write_text(os.environ["CHM_DEPLOY_KEY"].strip() + "\n", encoding="ascii", newline="\n")
     identity.chmod(0o600)
+    if os.name == "nt":  # Since Python 3.12.4 a temporary folder passes on a permission that ssh refuses
+        subprocess.run(["icacls", identity, "/inheritance:r", "/grant:r", os.environ["USERNAME"] + ":F"], check=True,
+                       stdout=subprocess.DEVNULL)
     hosts.write_text(os.environ["CHM_DEPLOY_HOST_KEY"].strip() + "\n", encoding="ascii", newline="\n")
     return ["ssh", "-T", "-i", str(identity), "-o", "BatchMode=yes", "-o", "IdentitiesOnly=yes", "-o", "ConnectTimeout=20",
             "-o", "ServerAliveInterval=20", "-o", "StrictHostKeyChecking=yes", "-o", f"UserKnownHostsFile={hosts.as_posix()}",
