@@ -126,7 +126,7 @@ async def shared(folder):
     await table.move(2, 2, stamp, wait=0)
     await table.settled()
     rows = match.history(2)
-    assert sorted(sum(map(seats_test.owners, rows), [])) == [0, 1, 2] and len(rows) == 2, rows
+    assert sorted(sum(map(seats_test.owners, rows), [])) == [0, 1, 2] and len(rows) == 3, rows
     assert rows[0]["command"].split()[2] == rows[1]["command"].split()[2], "One window for all three"
     assert match.log.execute("SELECT COUNT(*) FROM pending_window").fetchone() == (0,)
 

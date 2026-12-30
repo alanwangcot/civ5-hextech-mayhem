@@ -300,20 +300,27 @@ namespace MissionGate
             return unit.canMove() && !unit.IsAutomated() && !unit.IsBusy();
         }
 
+        // From further away the unit walks up first and strikes if it still can.
         bool attackTarget(const Order& order, const CvUnit& unit)
         {
             if (!GC.getMap().isPlot(order.x, order.y)) return false;
             CvPlot* target = GC.getMap().plot(order.x, order.y);
-            return target->isAdjacent(unit.plot()) && target->isVisible(unit.getTeam(), false) &&
-                (unit.getDomainType() == DOMAIN_SEA || !target->isWater()) &&
+            return target->isVisible(unit.getTeam(), false) &&
                 (target->isCity() ? target->isEnemyCity(unit) : target->isVisibleEnemyUnit(&unit));
         }
 
         CvUnit* meleeDefender(CvPlot& plot, const CvUnit& unit)
         {
-            // Let the SDK choose a military escort before a lone civilian.
+            // Let the SDK choose a military escort before a civilian.
+            // Another unit on the tile can be out of sight, as a Submarine.
             UnitHandle defender = plot.getBestDefender(NO_PLAYER, unit.getOwner(), &unit, true);
-            return defender ? defender.pointer() : (plot.getNumUnits() == 1 ? plot.getUnitByIndex(0) : NULL);
+            if (defender) return defender.pointer();
+            for (int i = 0; i < plot.getNumUnits(); ++i) {
+                CvUnit* civilian = plot.getUnitByIndex(i);
+                if (civilian && civilian->isEnemy(unit.getTeam(), &plot) &&
+                    !civilian->isInvisible(unit.getTeam(), false, true)) return civilian;
+            }
+            return NULL;
         }
 
         // ResponseSwapUnits moves a same-slot unit out of the target plot.
@@ -336,9 +343,9 @@ namespace MissionGate
         bool legalMelee(const Order& order, CvUnit& unit, const Arrival* at)
         {
             if (order.shift || unit.GetID() != order.unit || unit.getOwner() != order.owner ||
-                unit.IsDead() || unit.isEmbarked() ||
+                unit.IsDead() ||
                 (unit.getDomainType() != DOMAIN_LAND && unit.getDomainType() != DOMAIN_SEA) ||
-                !redirects(unit) || !unit.IsCanAttackWithMoveNow() || !attackTarget(order, unit))
+                !redirects(unit) || !attackTarget(order, unit))
                 return false;
             CvPlot* target = GC.getMap().plot(order.x, order.y);
             if (target->isCity()) {
@@ -350,9 +357,10 @@ namespace MissionGate
                     victim->IsDead() || victim->isDelayedDeath() || victim->isFighting() ||
                     victim->isInvisible(unit.getTeam(), false, true)) return false;
             }
-            if (at && !(at->x == -1 && at->y == -1 && !at->remaining) &&
-                !unit.at(at->x, at->y) && !target->at(at->x, at->y)) return false;
-            return unit.canMoveInto(*target, CvUnit::MOVEFLAG_DESTINATION | CvUnit::MOVEFLAG_ATTACK);
+            // The attack can start in the water, and an archer can catch a civilian.
+            // finishStep checks where it ended.
+            return unit.canMoveInto(*target, CvUnit::MOVEFLAG_DESTINATION | CvUnit::MOVEFLAG_ATTACK |
+                                             CvUnit::MOVEFLAG_PRETEND_CORRECT_EMBARK_STATE);
         }
 
         // Called only after coordinates and owner have passed validation.
@@ -373,6 +381,10 @@ namespace MissionGate
             // plot() wraps coordinates. Only accept canonical map positions from the client.
             CvMap& map = GC.getMap();
             if (!map.isPlot(order.x, order.y)) return false;
+            // The referee has judged and played this order. Play it as well and let
+            // finishStep compare the arrival. A cost worked out in advance differs
+            // from the SDK's when a step changes the unit's maximum or its shore.
+            if (allowPath && at) return true;
             CvPlot* target = map.plot(order.x, order.y);
             const bool adjacent = target->isAdjacent(unit.plot());
             if (target == unit.plot() || (!allowPath && !adjacent)) return false;
@@ -577,6 +589,9 @@ namespace MissionGate
             return shooter->check(visibleShooter(order, *unit), target.shooterHP);
         }
 
+        // The unit did not survive its order.
+        bool lost(const Arrival& at) { return at.x == -1 && at.y == -1 && !at.remaining; }
+
         bool finishStep(const Order& order, const Arrival* at, bool allowPath, int before, bool exploring)
         {
             if (order.mission == BOMBARD) {
@@ -586,13 +601,13 @@ namespace MissionGate
             // Reacquire after ResponsePushMission. Never patch a unit that
             // failed to reach the approved plot or was replaced during play.
             CvUnit* unit = GET_PLAYER((PlayerTypes)order.owner).getUnit(order.unit);
-            if (order.mission == MOVE_ATTACK) {
+            // A move into the fog can also run into an enemy and lose the unit.
+            if (order.mission == MOVE_ATTACK || (at && lost(*at))) {
                 // Native combat decides death, advance and attack cost. No path
                 // correction may resurrect the attacker or grant another move.
                 if (!at) return isReferee();
                 if (GC.getGame().getGameTurn() != order.turn) return false;
-                if (!unit || unit->GetID() != order.unit || unit->IsDead() || unit->isDelayedDeath())
-                    return at->x == -1 && at->y == -1 && !at->remaining;
+                if (!unit || unit->GetID() != order.unit || unit->IsDead() || unit->isDelayedDeath()) return lost(*at);
                 return unit->at(at->x, at->y) && unit->getMoves() == at->remaining;
             }
             if (GC.getGame().getGameTurn() != order.turn || !unit || unit->GetID() != order.unit ||

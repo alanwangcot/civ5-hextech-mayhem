@@ -1416,9 +1416,12 @@ class Match:
                     return
                 # Unlike a contested shot, the second move can still be
                 # legal. Keep its own deadline and judge the resulting board.
-                # One decision settles two steps. Further claimants of the
-                # same window follow in the next one, right away.
-                priority, rest = priority[:2], priority[2:]
+                # A step can move the next player's unit, free its way or
+                # change its cost. So one decision of a match settles one
+                # step, and the others of the window follow right away. The
+                # two-launcher tests still send two steps in one datagram.
+                steps = 1 if self.hosted else 2
+                priority, rest = priority[:steps], priority[steps:]
                 later = [item for item in w["arrivals"] if item[1] in rest or midpoint(item[2]) > w["center"]]
                 # The decisions and remaining movement are one ordered batch.
                 # Replaying an accepted batch must never draw priority a second time.

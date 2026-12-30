@@ -527,7 +527,8 @@ local function judge(fields)
                 assert(Players[owner]:GetCityByID(id):HasPerformedRangedStrikeThisTurn())
             else
                 local unit = Players[owner]:GetUnitByID(id)
-                if mission == -22 and (not unit or unit:IsDead() or unit:IsDelayedDeath()) then
+                -- A move into the fog can also end in a fight.
+                if not unit or unit:IsDead() or (mission == -22 and unit:IsDelayedDeath()) then
                     endX, endY = -1, -1
                 else
                     endX, endY, left = unit:GetX(), unit:GetY(), unit:GetMoves()
@@ -556,7 +557,7 @@ local function replaySteps(fields)
         if mission == -32 then
             local city = Players[owner]:GetCityByID(id)
             assert(city and city:GetX() == x and city:GetY() == y and city:HasPerformedRangedStrikeThisTurn())
-        elseif mission == -22 and x == -1 and y == -1 and remaining == 0 then
+        elseif x == -1 and y == -1 and remaining == 0 then
             assert(not unit or unit:IsDead() or unit:IsDelayedDeath())
         else
             assert(unit and unit:GetX() == x and unit:GetY() == y and unit:GetMoves() == remaining)

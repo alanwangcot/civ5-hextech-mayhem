@@ -130,8 +130,13 @@ def main():
             drift(1, 1, -1)
 
         result = collect(receipt, report).split()
-        assert result[:2] == ["duel", "steps"] and len(result) == (25 if kind == "exchange" else 14), result
+        # The other order of the window gets its own decision right after.
+        reply = collect(receipt, report).split()
+        assert result[:2] == reply[:2] == ["duel", "steps"] and len(result) == 14, (result, reply)
         winner = int(result[3])
+        if kind == "exchange":
+            assert reply[2] == result[2] and len(reply) == 14, (result, reply)
+            result += reply[3:]
         order = (winner, 1-winner) if kind == "exchange" else (winner,)
         for step, actor in enumerate(order):
             start = 3 + 11 * step
@@ -141,18 +146,19 @@ def main():
         if adjacent:
             assert profile[winner] == 150 and centers[winner] == int(result[2]), (centers, winner)
             assert centers[1-winner] == centers[winner] + WINDOW
-            assert collect(receipt, report) == f"duel steps {int(centers[1-winner])}"
+            assert reply[2:] == [str(int(centers[1-winner]))]
             timings, effective = [], []
         else:
             assert centers[0] == centers[1] == int(result[2]), (centers, links)
+            assert kind == "exchange" or reply == result[:3], reply
+            # A game reports the orders it played for its latest decision only.
             timings = [g.send("duel view timing") for g in games]
             for row in timings:
-                if kind == "exchange":
-                    assert row["dispatch"][1-winner][:6] == report["clicks"][1-winner]["order"][:6]
-                else:
-                    assert not row["dispatch"][1-winner]
-                assert row["dispatch"][winner][:6] == report["clicks"][winner]["order"][:6]
-            effective = [row["dispatch"][winner][6] - clicks[i] for i, row in enumerate(timings)]
+                assert not row["dispatch"][winner]
+                assert row["dispatch"][1-winner][:6] == (
+                    report["clicks"][1-winner]["order"][:6] if kind == "exchange" else [])
+            effective = [row["dispatch"][1-winner][6] - clicks[i] for i, row in enumerate(timings)
+                         if kind == "exchange"]
         if kind in ("ruin", "upgrade"):
             expected = [False, winner, winner == 0, winner == 1]
             assert all(g.send("duel view ruin") == expected for g in games)

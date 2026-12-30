@@ -46,7 +46,7 @@ class Game:
             return dict(player=dict(draft=None))
         if words[:2] == ["duel", "judge"]:
             orders = [list(map(int, words[i:i+8])) for i in range(3, len(words), 8)]
-            assert len(orders) <= 2, "The game core judges two orders at most"
+            assert len(orders) <= 1, "Another order can change what this one does"
             rows = [[*order[1:6], order[4], order[5], 60, order[4] + 1, order[5], 120] for order in orders]
             return dict(before=7, accepted=rows, targets=[[-1, 0, 0]] * len(rows))
         raise AssertionError(text)
@@ -86,7 +86,7 @@ def owners(entry):
 
 
 async def crowded(folder):
-    """Five clicks in one window settle at once, two at a time. A later one keeps its own window."""
+    """Five clicks in one window settle at once, one by one. A later one keeps its own window."""
     value, _ = match(folder, 8)
     # Stay clear of a window edge while the clicks arrive.
     while ms() % 20 > 5:
@@ -97,18 +97,19 @@ async def crowded(folder):
     await asyncio.sleep(.03)
     click(value, 7, ms())
     began = midpoint(stamp)
-    while len(value.history(0)) < 4:
+    while len(value.history(0)) < 6:
         await asyncio.sleep(.001)
         assert ms() < began + 400
     rows = value.history(0)
-    assert [len(owners(row)) for row in rows] == [2, 2, 1, 1], rows
-    assert sorted(sum(map(owners, rows[:3]), [])) == [0, 1, 3, 4, 6] and owners(rows[3]) == [7]
-    assert rows[0]["waiting"] == sorted(owners(rows[1]) + owners(rows[2])) and rows[1]["waiting"] == owners(rows[2]), rows
-    assert not any("waiting" in row for row in rows[2:])
+    assert [len(owners(row)) for row in rows] == [1] * 6, rows
+    assert sorted(sum(map(owners, rows[:5]), [])) == [0, 1, 3, 4, 6] and owners(rows[5]) == [7]
+    for n in range(4):
+        assert rows[n]["waiting"] == sorted(sum(map(owners, rows[n+1:5]), [])), rows
+    assert not any("waiting" in row for row in rows[4:])
     centers = [int(row["command"].split()[2]) for row in rows]
-    assert len(set(centers[:3])) == 1 and centers[3] > centers[0]
+    assert len(set(centers[:5])) == 1 and centers[5] > centers[0]
     live = value.clients[2].lines
-    assert [line["applyAt"] - center for line, center in zip(live, centers)] == [200] * 4, live
+    assert [line["applyAt"] - center for line, center in zip(live, centers)] == [200] * 6, live
     assert [line.get("waiting") for line in live] == [row.get("waiting") for row in rows]
     assert value.log.execute("SELECT COUNT(*) FROM pending_window").fetchone() == (0,)
 
@@ -161,7 +162,7 @@ async def interrupted(folder):
     value.log.close()
     value, _ = match(folder, 4)
     first, second = value.history(0)
-    assert len(first["waiting"]) == 2 and second["command"] == "duel cancel" and value.sequence == 2, (first, second)
+    assert len(first["waiting"]) == 3 and second["command"] == "duel cancel" and value.sequence == 2, (first, second)
 
 
 async def eliminations(folder):
