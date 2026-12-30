@@ -65,13 +65,16 @@ def _write(stage, files, additions):
         (stage / name).write_bytes(data)
 
 
+def _identity(edit, guid):
+    # The SDK requires a distinct game-core identity for a custom DLL.
+    edit("CvDllVersion.h",
+         "{ 0x83f34ff0, 0x3d60, 0x43e7, { 0xae, 0xdb, 0x82, 0xc7, 0x98, 0x67, 0xee, 0x3f } };", guid)
+
+
 def apply_stock(source_root, stage_root):
     """No CHM gameplay, save format, random rolls or network commands."""
     stage, files, edit = _editor(source_root, stage_root)
-    # The SDK requires a distinct game-core identity for a custom DLL.
-    edit("CvDllVersion.h",
-         "{ 0x83f34ff0, 0x3d60, 0x43e7, { 0xae, 0xdb, 0x82, 0xc7, 0x98, 0x67, 0xee, 0x3f } };",
-         "{ 0x2b1a2296, 0x21d9, 0x49ce, { 0xb4, 0xe0, 0x52, 0xb7, 0x57, 0x4d, 0x08, 0x4c } };")
+    _identity(edit, "{ 0x2b1a2296, 0x21d9, 0x49ce, { 0xb4, 0xe0, 0x52, 0xb7, 0x57, 0x4d, 0x08, 0x4c } };")
     # BNW's published SDK can read an uninitialized result when no request
     # was eligible. Retail records REQUEST_RANDFAILED on that path. Match its
     # 15-turn cooldown, otherwise an extra future diplomacy roll can desync.
@@ -86,7 +89,53 @@ def apply_stock(source_root, stage_root):
                          "spectator/ChmObserverView.h"])
 
 
-def apply(source_root, stage_root):
+def apply_match(source_root, stage_root, hooks):
+    """Brave New World's own rules with the match server's authority and recorder."""
+    stage, files, edit = _editor(source_root, stage_root)
+    _identity(edit, "{ 0x6d0f5b1c, 0x8a43, 0x4e27, { 0x9b, 0x35, 0x1f, 0xc2, 0x7a, 0xe8, 0x40, 0xd6 } };")
+    # See apply_stock. Every machine in a match runs this DLL.
+    edit.within("CvDiplomacyAI.cpp", "void CvDiplomacyAI::DoRequest(", "bool bRandPassed;",
+                "bool bRandPassed = false;")
+    # Civ V keeps its rules in a cache between starts. CHM writes to that copy.
+    anchor = "//The following code depends on a valid initialized database."
+    edit("CvDllDatabaseUtility.cpp", anchor, """Database::Results kCards;
+    if (DB.Execute(kCards, "SELECT 1 FROM sqlite_master WHERE name='CHM_PackageVersion'") && kCards.Step())
+    {
+        LogMsg("The cached game rules still include Hextech Mayhem. Clear the cache folder and start again.");
+        return false;
+    }
+
+    """ + anchor)
+    # The match code asks about cards. Its stand-in header always answers no.
+    edit("CvGame.h", '#include "CvRandom.h"', '#include "CvRandom.h"\n#include "ChmEngine.h"')
+    edit("CvGame.h", "\tCvGame();", """\tCvGame();
+    ChmEngine& GetChmEngine() const { static ChmEngine none; return none; }
+    const ChmEffects::State& GetChmEffects() const { return GetChmEngine().effects(); }""")
+    # Corrections name the argument that skips CHM's shields. Stock has none.
+    edit("CvUnit.h", "int setDamage(int iNewValue, PlayerTypes ePlayer = NO_PLAYER, float fAdditionalTextDelay = 0.0f, const CvString* pAppendText = NULL);",
+         "int setDamage(int iNewValue, PlayerTypes ePlayer = NO_PLAYER, float fAdditionalTextDelay = 0.0f, const CvString* pAppendText = NULL, bool restore = false);")
+    edit("CvUnit.cpp", "int CvUnit::setDamage(int iNewValue, PlayerTypes ePlayer, float fAdditionalTextDelay, const CvString* pAppendText)",
+         "int CvUnit::setDamage(int iNewValue, PlayerTypes ePlayer, float fAdditionalTextDelay, const CvString* pAppendText, bool)")
+    members = "void CvLuaGame::RegisterMembers(lua_State* L)\n{"
+    edit("Lua/CvLuaGame.cpp", members, """namespace ChmLua
+{
+    static int getBuildID(lua_State* L)
+    {
+        lua_pushstring(L, CHM_BUILD_ID);
+        return 1;
+    }
+}
+
+""" + members + '\n    RegisterMethod(L, ChmLua::getBuildID, "ChmGetBuildID");')
+    runpy.run_path(str(ROOT / "native/spectator/patch_hooks.py"))["apply"](edit, stock=True, match=True)
+    hooks(edit, stage, PROJECT_FILE, cards=False)
+    anchor = '    <ClCompile Include="CvGame.cpp" />'
+    edit(PROJECT_FILE, anchor, anchor + '\n    <ClCompile Include="spectator\\ChmSpectator.cpp" />')
+    _write(stage, files, ["spectator/ChmSpectator.h", "spectator/ChmSpectator.cpp", "spectator/ChmObserverView.h"])
+    shutil.copytree(ROOT / "native/integration/plain", stage, dirs_exist_ok=True)
+
+
+def apply(source_root, stage_root, probe=None):
     stage, files, edit = _editor(source_root, stage_root)
 
     edit("CvGame.h", '#include "CvRandom.h"', '#include "CvRandom.h"\n#include "ChmEngine.h"')
@@ -172,6 +221,8 @@ def apply(source_root, stage_root):
     edit(PROJECT_FILE, anchor, anchor + "\n" + "\n".join(items))
 
     additions = ["ChmDraft.h", "ChmDraft.cpp", "ChmEngine.h", "ChmEngine.cpp"]
+    if probe:
+        probe(edit, stage, PROJECT_FILE)
     additions.extend(path.relative_to(native) for path in families + sorted(native.glob("*/*.h")))
     _write(stage, files, additions)
 

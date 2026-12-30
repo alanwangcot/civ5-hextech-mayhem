@@ -25,28 +25,10 @@ namespace ChmLauncher
         public const string Route = "/chm";
 #endif
         public const string Name = "文明海斗启动器" + Edition;
-        public const string Version = "0.4.28";
+        public const string Version = "2.0.2";
 
         // Keep the signed build ID for downloads, multiplayer checks and rollback.
-        public static string DisplayBuild(string build)
-        {
-            if (build == "0.1.0-alpha74") return "Beta 1.0.15";
-            if (build == "0.1.0-alpha73") return "Beta 1.0.14";
-            if (build == "0.1.0-alpha72") return "Beta 1.0.13";
-            if (build == "0.1.0-alpha71") return "Beta 1.0.12";
-            if (build == "0.1.0-alpha70") return "Beta 1.0.11";
-            if (build == "0.1.0-alpha69") return "Beta 1.0.10";
-            if (build == "0.1.0-alpha68") return "Beta 1.0.9";
-            if (build == "0.1.0-alpha67") return "Beta 1.0.8";
-            if (build == "0.1.0-alpha66") return "Beta 1.0.7";
-            if (build == "0.1.0-alpha65") return "Beta 1.0.6";
-            if (build == "0.1.0-alpha64") return "Beta 1.0.5";
-            if (build == "0.1.0-alpha63") return "Beta 1.0.4";
-            if (build == "0.1.0-alpha62") return "Beta 1.0.3";
-            if (build == "0.1.0-alpha61") return "Beta 1.0.2";
-            if (build == "0.1.0-alpha60") return "Beta 1.0.1";
-            return build == "0.1.0-alpha59" ? "Beta 1.0" : build;
-        }
+        public static string DisplayBuild(string build) { return VersionNames.Of(build); }
 
         public const string Repository = "https://github.com/alanwangcot/civ5-hextech-mayhem";
         public static readonly Color Background = Color.FromArgb(13, 23, 33);

@@ -1,0 +1,39 @@
+/* The live page around the broadcast map. cast.css draws the map's own controls. */
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#122934;color:#e9eeeb;font-family:"Segoe UI","Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
+button,select{font:inherit;color:inherit;background:none;border:0;border-radius:3px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+select{display:block}
+button:focus-visible,select:focus-visible{outline:2px solid #f3d69d;outline-offset:-2px}
+#note{position:fixed;z-index:1200;left:50%;top:50%;transform:translate(-50%,-50%);padding:.7em 1.3em;border-radius:6px;
+  background:#091d26f0;border:1px solid #cbad77aa;color:#f3d69d;font-size:16px;text-align:center}
+body:has(#chm-cast) #note{top:86px;transform:translateX(-50%);font-size:13px;padding:.4em 1em;pointer-events:none}
+#note[hidden]{display:none}
+/* A phone keeps the map in the middle. The cards open one side at a time. */
+@media (max-width:640px){
+  #chm-cast{--gap:6px;--top:44px;--rail:calc(50% - 9px);font-size:13px}
+  #chm-cast .cx-leftbar{width:auto;top:var(--gap);height:var(--top);padding:0 .3em}
+  #chm-cast .cx-score{left:auto;right:var(--gap);transform:none;width:calc(100% - 118px);max-width:none}
+  #chm-cast .cx-views{left:var(--gap);right:var(--gap);width:auto;top:calc(var(--top) + 2 * var(--gap));height:38px;padding:2px}
+  #chm-cast .cx-views button:only-child{display:none}
+  #chm-cast .cx-views:has(button:only-child){display:none!important}
+  #chm-cast .cx-rail{top:calc(var(--top) + 3 * var(--gap) + 38px);max-height:42vh}
+  #chm-cast:has(.cx-views button:only-child) .cx-rail{top:calc(var(--top) + 2 * var(--gap))}
+  #chm-cast .cx-east{max-height:42vh}
+  #chm-cast .cx-rail:has(.cx-player){width:calc(100% - 12px);z-index:3}
+  #chm-cast .cx-strip{height:38px}
+  #chm-cast .cx-strip button{min-width:64px}
+  #chm-cast .cx-player .cx-values{display:grid}
+  #chm-cast .cx-player .cx-info>span:not(.cx-id){display:inline}
+  #chm-cast .cx-player .cx-policy:not(.cx-era){display:flex}
+  #chm-cast .cx-player{padding:.5em .7em}
+  #chm-cast .cx-inset{top:auto;bottom:calc(var(--gap) + 13.6em);width:108px;padding:3px}
+  #chm-cast .cx-deck{bottom:var(--gap)}
+  #chm-cast .cx-metrics{max-height:7.2em}
+  #chm-cast .cx-compare{grid-template-columns:34% 20% 20% 26%}
+  #chm-cast .cx-compare>*{padding:0 .5em}
+  #chm-cast .cx-tabs button,#chm-cast .cx-tools button{height:40px;min-height:40px;padding:0 .75em;flex:none}
+  #chm-cast .cx-tabs,#chm-cast .cx-tools{scrollbar-width:none}
+  #chm-cast .cx-news{left:var(--gap);right:var(--gap);width:auto;top:calc(var(--top) + 4 * var(--gap) + 76px)}
+  #chm-cast .cx-citylist button{padding:.8em .7em;grid-template-columns:auto 1fr 32% 3.4em}
+  body:has(#chm-cast) #note{top:calc(6px * 5 + 44px + 76px);white-space:nowrap}
+}

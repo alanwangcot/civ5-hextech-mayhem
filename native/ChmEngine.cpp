@@ -16,6 +16,9 @@
 #include "expansion/ChmSilverGold.h"
 #include "atlantis/Atlantis.h"
 #include "CvTreasury.h"
+#ifdef CHM_MATCH_VIEW
+#include "spectator/ChmObserverView.h"
+#endif
 #include "CvReligionClasses.h"
 #include "CvGameCoreUtils.h"
 #include "ai/ChmDraftAI.h"
@@ -1095,7 +1098,12 @@ int getDetail(lua_State* L)
     if(!isMajor(player)) return 0;
     if(card==71) {
         const PlayerTypes viewer=GC.getGame().getActivePlayer();
-        if(viewer==NO_PLAYER || (viewer!=player && !GET_PLAYER(viewer).isObserver())) return 0;
+#ifdef CHM_MATCH_VIEW
+        const bool observes=ChmObserverView::Active();
+#else
+        const bool observes=viewer!=NO_PLAYER && GET_PLAYER(viewer).isObserver();
+#endif
+        if(viewer==NO_PLAYER || (viewer!=player && !observes)) return 0;
         const ChmEffects::Owned* rush=engine().effects().Find(player,card);
         if(!rush) return 0;
         std::map<int,int>::const_iterator city=rush->cityCredits.find(fieldID);

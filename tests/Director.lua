@@ -632,6 +632,51 @@ do
     assert(shot:update(0,55)==moving.tile)
 end
 
+-- Two parts of one line used to trade shots every six seconds. Hold
+-- the original frame through damage, movement and a new turn.
+do
+    a.cities,b.cities,a.units,b.units={},{},{},{}
+    local left=unit(a,3,32,17,5)
+    unit(b,3,33,17,7)
+    reinforce(a,32,17,5)
+    local right=unit(a,3,37,18,5)
+    unit(b,3,38,18,7)
+    reinforce(a,37,18,5)
+    local shot=CHMDirector.new()
+    assert(select(2,shot:update(0,0))=="battle")
+    for i=1,31 do
+        if i%10==0 then turn=turn+1 end
+        right.damage=i
+        left.tile=plot(32,17+i%2)
+        left.tile.visible[5]=true
+        assert(not shot:update(6,i%10*6))
+    end
+    -- Once the entire battle has moved out of frame, follow it.
+    a.units,b.units={},{}
+    unit(a,3,55,12,5)
+    unit(b,3,56,12,7)
+    reinforce(a,55,12,5)
+    assert(shot:update(1,7):GetX()>=54)
+end
+
+-- Undamaged city tiles on a single front share one automatic view.
+-- Manual jumps still reach both, and a real hit gets its own shot.
+do
+    a.cities,b.cities,a.units,b.units={},{},{},{}
+    local north,south=city(a,49,23),city(a,47,28)
+    north.tile.visible[5],south.tile.visible[5]=true,true
+    unit(b,3,49,24,7)
+    unit(b,3,47,27,7)
+    local shot=CHMDirector.new()
+    assert(shot:update(0,15)==north.tile)
+    assert(not shot:update(6,21))
+    assert(not shot:update(6,27))
+    assert(shot:hotspot(true)==south.tile)
+    south.damage=20
+    local target,reason=shot:update(1,28)
+    assert(target==south.tile and reason=="siege")
+end
+
 -- Two adjacent cities under attack get distinct shots. A field battle
 -- still gets a turn even with a more heavily damaged city on screen.
 do

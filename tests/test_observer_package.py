@@ -47,6 +47,7 @@ def check(archive, mods, game):
         assert not ui.intersection({"ingame.xml", "ingame.lua", "worldview.xml"})
         assert {"chmobserver.xml", "chmobserver.lua", "chmobservermount.lua",
                 "chmobserverdata.lua", "chmobserverevents.lua", "chmobservermap.lua",
+                "chmobserverstates.lua", "chmobserverruins.lua", "chmobserverresources.lua",
                 "chmobserveraugments.lua", "chmbroadcast.lua", "chmdirector.lua"} <= ui
         root = ET.fromstring(package.read(f"{folder}/UI/GenericWorldAnchor.xml"))
         mount = root.findall("LuaContext[@ID='CHMObserverMount']")
@@ -62,6 +63,8 @@ def check(archive, mods, game):
         assert restore.find("ShowOnMouseOver/Label[@ID='RestoreText']") is not None
         assert all(child.tag == "ShowOnMouseOver" for child in restore)
         assert tree.find(".//ReplayMap[@ID='CHMMapAtlas']") is not None
+        for key in ("States", "CastStates", "StatePage", "StateRows"):
+            assert tree.find(f".//*[@ID='{key}']") is not None
         assert tree.find(".//*[@ID='CastAugments']").get("Hidden") == "1"
         for element in tree.find(".//*[@ID='CHMMapPanel']").iter():
             assert "F" not in element.get("Size", "")

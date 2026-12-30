@@ -54,6 +54,13 @@ def stage_project(root, stage, flavor):
         shutil.copytree(root, patched, ignore=excluded)
         if flavor == "bnw-observer":
             runpy.run_path(str(ROOT / "native/integration/apply_sdk.py"))["apply_stock"](root, patched)
+        elif flavor == "mp-bnw":
+            probe = runpy.run_path(str(ROOT / "tests/mp_probe/hooks.py"))["apply"]
+            runpy.run_path(str(ROOT / "native/integration/apply_sdk.py"))["apply_match"](root, patched, probe)
+        elif flavor in ("mp-probe", "sp-smoke"):
+            hooks = runpy.run_path(str(ROOT / "tests/mp_probe/hooks.py"))
+            probe = hooks["apply_smoke" if flavor == "sp-smoke" else "apply"]
+            runpy.run_path(str(ROOT / "native/integration/apply_sdk.py"))["apply"](root, patched, probe)
         elif flavor != "stock":
             subprocess.run([sys.executable, str(ROOT / "native/integration/apply_sdk.py"),
                             "--source", str(root), "--stage", str(patched)], check=True)
@@ -64,7 +71,9 @@ def build(args):
     flavor = args.flavor
     if args.build_id.endswith(("-dev", "-fixture")):
         raise SystemExit("Pass the base Build ID; --dev-panel and --fixture add their respective suffixes")
-    version = args.build_id + ("-" + flavor if flavor in ("dev", "fixture", "bnw-observer") else "")
+    # Both match builds end the same way, so one launcher and server accept either.
+    suffix = "bnw-mp-probe" if flavor == "mp-bnw" else flavor
+    version = args.build_id + ("-" + suffix if flavor in ("dev", "fixture", "bnw-observer", "mp-probe", "mp-bnw", "sp-smoke") else "")
     if any(ch not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-" for ch in version):
         raise SystemExit("Build ID must use letters, digits, dot, hyphen or underscore")
     root = args.sdk.resolve()
@@ -105,13 +114,20 @@ def build(args):
         defines += "#define CHM_DEV_PANEL 1\n"
     elif flavor == "bnw-observer":
         defines += "#define CHM_BNW_OBSERVER 1\n"
+    elif flavor == "mp-probe":
+        # The same recorder as dev builds. Only the match server turns it on.
+        defines += "#define CHM_MATCH_VIEW 1\n"
+    elif flavor == "mp-bnw":
+        defines += "#define CHM_MATCH_VIEW 1\n#define CHM_PLAIN_MATCH 1\n"
+    elif flavor == "sp-smoke":
+        defines += "#define CHM_SP_SMOKE 1\n"
     if not include.exists() or include.read_text() != defines:
         include.write_text(defines, encoding="ascii")
 
     cflags = ["/nologo", "/c", "/MD", "/EHsc", "/O2", "/Ob2", "/Oi", "/Oy",
               "/GS-", "/Gy", "/fp:strict", "/W3", "/Z7", "/Zm180", "/I" + str(project),
               "/FI" + str(include), "/Fo" + str(objects) + "\\"]
-    if flavor not in ("stock", "bnw-observer"):
+    if flavor not in ("stock", "bnw-observer", "mp-bnw"):
         cflags.append("/DCHM_GAMECORE")
     cflags.extend("/I" + inc for inc in sdk_dirs(
         compile_config.findtext("m:AdditionalIncludeDirectories", namespaces=NS), stage))
@@ -188,6 +204,12 @@ if __name__ == "__main__":
     parser.add_argument("--windows-sdk", type=Path, required=True, help="Windows SDK with matching headers and libs")
     parser.add_argument("--jobs", type=int, default=6)
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--sp-smoke", dest="flavor", action="store_const", const="sp-smoke",
+                       help="Build the private single-player selection test")
+    modes.add_argument("--mp-probe", dest="flavor", action="store_const", const="mp-probe",
+                       help="Build the isolated movement correction experiment")
+    modes.add_argument("--mp-bnw", dest="flavor", action="store_const", const="mp-bnw",
+                       help="Build the match core for plain Brave New World, without CHM")
     modes.add_argument("--fixture", dest="flavor", action="store_const", const="fixture", help="Enable the fixed T0 test hand")
     modes.add_argument("--dev-panel", dest="flavor", action="store_const", const="dev", help="Build the developer panel with normal random drafts")
     modes.add_argument("--stock", dest="flavor", action="store_const", const="stock", help="Build unmodified Firaxis sources as an environment check")

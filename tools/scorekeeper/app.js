@@ -6,14 +6,14 @@ const esc = s => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll("
 const sides = ["left", "right"];
 const team = {left:"左队", right:"右队"};
 const mapName = size => size < 3 ? "高地" : "盘古大陆";
-const signed = v => v ? (v > 0 ? "+" : "−") + Math.abs(v).toFixed(1) : "—";
+const signed = v => v ? (v > 0 ? "+" : "−") + Math.abs(v).toFixed(1) : "0.0";
 const stamp = time => time.replaceAll("-", ".").replace("T", " ");
 const now = () => new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 16);
 const uuid = () => crypto.randomUUID();
-const key = "chm.scorekeeper.2026";
-let db = {players: [], matches: []};
-let {rows, games} = Scoring.replay(db);
-let saved = null, canStore = true, historyOpen = false, toastTimer;
+const {requiredTeamGames} = Scoring;
+let db = {players: [], matches: [], resets: []};
+let {rows, removed, games, standings} = Scoring.replay(db);
+let revision, saving = false, historyOpen = false, toastTimer;
 let size = 3, editId = null, slots, winner, manualTime = false;
 
 function warn(message) {
@@ -55,58 +55,44 @@ function confirmChange(title, message, action, run) {
   openDialog(title, `<div class="dialog-body"><p>${message}</p><div class="end">
     <button id="back">取消</button><button class="danger" id="confirm">${action}</button></div></div>`);
   $("back").onclick = closeDialog;
-  $("confirm").onclick = () => {
+  $("confirm").onclick = async () => {
     closeDialog();
-    try { run(); } catch (err) { notify(err.message); }
+    try { await run(); } catch (err) { notify(err.message); }
   };
 }
 
-function load() {
+async function requestData(next) {
+  let response;
   try {
-    saved = localStorage.getItem(key);
+    response = await fetch("/data", next ? {
+      method:"PUT", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({...next, revision})
+    } : {});
   } catch {
-    canStore = false;
-    warn("浏览器不允许本机保存。关闭前请在「数据备份」中导出记录。");
-    return;
+    throw new Error("无法连接本地数据库，请用「启动记分台」重新打开。");
   }
-  if (!saved) return;
-  try {
-    const data = JSON.parse(saved);
-    ({rows, games} = Scoring.replay(data));
-    db = data;
-  } catch {
-    canStore = false;
-    warn("本机记录无法读取，已暂停自动保存，避免覆盖原记录。请从备份恢复。");
-  }
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "数据库操作失败。");
+  return result;
 }
 
-// Commit the roster and results together. Standings are always derived from these facts.
-function commit(next, restoring = false) {
+async function commit(next) {
+  if (saving) throw new Error("正在保存，请稍候。");
   const result = Scoring.replay(next);
-  if (canStore || restoring) {
-    const raw = JSON.stringify(next);
-    let stale = false;
-    try {
-      stale = localStorage.getItem(key) !== saved;
-      if (!stale) {
-        localStorage.setItem(key, raw);
-        saved = raw;
-        canStore = true;
-        warn("");
-      }
-    } catch {
-      canStore = false;
-      warn("本次改动只保留在当前页面。关闭前请在「数据备份」中导出记录。");
-    }
-    if (stale) {
-      const message = "其他窗口已修改记录，请刷新页面后再操作。";
-      warn(message);
-      throw new Error(message);
-    }
+  saving = true;
+  try {
+    const saved = await requestData(next);
+    revision = saved.revision;
+    db = next;
+    ({rows, removed, games, standings} = result);
+    $("query").value = "";
+    warn("");
+  } catch (err) {
+    warn("未能确认保存。" + err.message);
+    throw err;
+  } finally {
+    saving = false;
   }
-  db = next;
-  ({rows, games} = result);
-  $("query").value = "";
 }
 
 function render() {
@@ -114,15 +100,16 @@ function render() {
   $("gameCount").textContent = games.length;
   $("boardTab").setAttribute("aria-pressed", !historyOpen);
   $("historyTab").setAttribute("aria-pressed", historyOpen);
-  $("share").disabled = !rows.length;
+  $("share").disabled = !standings.length;
   $("add").hidden = !rows.length;
-  $("filter").hidden = historyOpen ? games.length < 6 : rows.length < 9;
+  $("filter").hidden = historyOpen ? games.length < 6 : standings.length < 9;
   renderList();
   renderEntry();
 }
 
 function empty() {
   const noPlayers = !rows.length;
+  const allRemoved = noPlayers && removed.length > 0;
   $("list").innerHTML = `<div class="empty ${noPlayers ? "start" : ""}">
     <svg class="empty-art" viewBox="0 0 180 115" fill="none" aria-hidden="true">
       <path d="M90 2 138 29v54l-48 28-48-28V29Z" fill="#ecf7f5"/>
@@ -139,8 +126,9 @@ function empty() {
       <path d="m30 27 3 7 7 3-7 3-3 7-3-7-7-3 7-3Zm117 28 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#82c6be"/>
       <path d="m126 10 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#e7b76c"/>
     </svg>
-    <h2>${noPlayers ? "添加首批参赛选手" : "还没有对局记录"}</h2>
-    <p>${noPlayers ? "每人从 1000 分起步，可批量粘贴选手名单。" : "记分后可在这里查看战报、修改或撤销赛果。"}</p>
+    <h2>${allRemoved ? "报名名单为空" : noPlayers ? "添加首批参赛选手" : "还没有对局记录"}</h2>
+    <p>${allRemoved ? "可在「报名名单」的「已删除」中恢复选手，或添加新选手。" : noPlayers ? "每人从 1000 分起步，可批量粘贴选手名单。" : historyOpen ?
+      "记分后可在这里查看战报、修改或撤销赛果。" : "选手完成首场对局后会出现在积分榜上。"}</p>
     <button class="primary" id="first">${icon(noPlayers ? "plus" : "swords")}${noPlayers ? "添加选手" : "记录首场赛果"}</button></div>`;
   $("first").onclick = () => noPlayers ? playerForm() : $("editor").scrollIntoView({behavior:"smooth"});
 }
@@ -150,7 +138,7 @@ function avatar(row) {
 }
 
 function renderList() {
-  if (!rows.length || (historyOpen && !games.length)) return empty();
+  if (!games.length || (!historyOpen && !rows.length)) return empty();
   const filter = $("query").value.toLowerCase().trim();
   const match = p => p.name.toLowerCase().includes(filter);
   if (historyOpen) {
@@ -160,9 +148,8 @@ function renderList() {
       const lines = sides.map(side => {
         const won = game.winner === side;
         return `<div class="entry"><span class="side ${side}">${team[side]}</span>
-          <span class="lineup">${game[side].map(p => esc(p.name)).join("、")}</span>
-          ${won ? '<span class="winner-mark">胜</span>' : ""}
-          <b class="${won ? "up" : "loss"}">${signed(game[side][0].delta)}</b></div>`;
+          <span class="lineup">${game[side].map(p => `${esc(p.name)} <b class="${won ? "up" : "loss"}">${signed(p.delta)}</b>`).join("、")}</span>
+          ${won ? '<span class="winner-mark">胜</span>' : ""}</div>`;
       }).join("");
       return `<article class="game" data-game="${i}">
         <div class="spread"><div class="meta"><b>第 ${i+1} 场</b>
@@ -176,24 +163,24 @@ function renderList() {
     $("list").innerHTML = history || '<div class="caption">没有这位选手的对局。</div>';
     return;
   }
-  const body = rows.map((row, i) => {
+  const body = standings.map((row, i) => {
     if (!match(row)) return "";
     const rank = row.rank ? `<span class="medal m${row.rank}">${row.rank}</span>` : "—";
-    const status = row.host ? "主办方" : row.rank ? row.rank <= 5 ? "前五名" : "已入榜" : `${row.played} / 5`;
+    const status = row.host ? "主办方" : row.rank ? row.rank <= 5 ? "前五名" : "已入榜" : `${row.teamPlayed} / ${requiredTeamGames}`;
     return `<tr>
       <td>${rank}</td>
       <td><button class="player" data-player="${i}" title="查看或编辑选手">${avatar(row)}<span class="name">${esc(row.name)}</span></button></td>
       <td class="score">${row.score.toFixed(1)}</td>
       <td class="last-delta ${row.lastDelta > 0 ? "up" : row.lastDelta < 0 ? "loss" : "faint"}">${signed(row.lastDelta)}</td>
       <td class="matches-played">${row.played}</td><td>${row.wins} / ${row.losses}</td>
-      <td class="win-rate">${row.played ? Math.round(row.wins * 100 / row.played)+"%" : "—"}</td>
+      <td class="win-rate">${Math.round(row.wins * 100 / row.played)}%</td>
       <td><span class="tag ${row.rank ? row.rank <= 5 ? "prize" : "eligible" : ""}">${status}</span></td>
     </tr>`;
   }).join("");
   $("list").innerHTML = `<table class="board"><thead><tr><th>名次</th><th>选手</th><th>积分</th>
-    <th class="last-delta">上局</th><th class="matches-played">场次</th><th>胜 / 负</th><th class="win-rate">胜率</th><th>状态</th></tr></thead>
+    <th class="last-delta">上局</th><th class="matches-played">总场次</th><th>胜 / 负</th><th class="win-rate">胜率</th><th>状态</th></tr></thead>
     <tbody>${body || '<tr><td colspan="8">未找到选手</td></tr>'}</tbody></table>
-    <p class="caption">满 5 场进入正式排名，未满 5 场按积分展示。点击昵称可查看详情或修改选手。</p>`;
+    <p class="caption">团队赛满 ${requiredTeamGames} 场才参与排名和领奖。1v1 不限场次，每场计分。点击昵称可查看、修改或删除选手。</p>`;
 }
 
 function setTab(history) {
@@ -208,7 +195,7 @@ $("query").oninput = renderList;
 $("list").onclick = event => {
   const button = event.target.closest("button");
   if (!button) return;
-  if (button.dataset.player !== undefined) return playerForm(rows[button.dataset.player]);
+  if (button.dataset.player !== undefined) return playerForm(standings[button.dataset.player]);
   const article = button.closest("[data-game]");
   if (!article) return;
   const index = Number(article.dataset.game);
@@ -221,8 +208,8 @@ $("list").onclick = event => {
       break;
     case "delete":
       confirmChange(`撤销第 ${index + 1} 场？`,
-        `${stamp(game.time)}，${team[game.winner]}获胜。撤销后会按时间重算其后所有比赛的积分。`, "确认撤销", () => {
-          commit({...db, matches:db.matches.filter(m => m.id !== game.id)});
+        `${stamp(game.time)}，${team[game.winner]}获胜。撤销后会按时间重算其后所有比赛的积分。`, "确认撤销", async () => {
+          await commit(Scoring.withoutMatch(db, game.id));
           if (editId === game.id) startGame();
           render();
           notify("已撤销本场，积分已重算");
@@ -231,11 +218,48 @@ $("list").onclick = event => {
 };
 
 $("add").onclick = () => playerForm();
+$("roster").onclick = () => db.players.length ? playerList("报名名单", rows) : playerForm();
+
+function changeMembership(row) {
+  const restore = row.removed;
+  const action = restore ? "恢复" : "删除";
+  const note = restore ? "恢复报名和选人资格，按原有战绩重新参与排名和奖金分配。" :
+    "选手将从报名名单、积分榜和新对局选人列表中移除。保留历史赛果和积分，排名和奖金随之更新。可在「报名名单」的「已删除」中恢复。";
+  confirmChange(action + "选手？", `${action}「${esc(row.name)}」？${note}`, "确认" + action, async () => {
+    const players = db.players.map(p => p.id === row.id ? {...p, removed: !restore} : p);
+    await commit({...db, players});
+    if (!restore && !preGame().players.has(row.id)) {
+      for (const side of sides) slots[side] = slots[side].map(id => id === row.id ? null : id);
+    }
+    render();
+    notify(`已${action}选手「${row.name}」`);
+  });
+}
+
+function resetScore(row) {
+  confirmChange("重置积分？",
+    `将「${esc(row.name)}」的积分从 ${row.score.toFixed(1)} 重置到 1000 分。保留全部 ${row.played} 场比赛及胜负记录。排名和预计奖金会随积分更新。`,
+    "确认重置", async () => {
+      const time = now();
+      const last = games.at(-1)?.time;
+      const reset = {playerId:row.id, time:last > time ? last : time, after:db.matches.length};
+      await commit({...db, resets:[...db.resets, reset]});
+      render();
+      notify(`「${row.name}」已重置到 1000 分，场次和战绩已保留`);
+    });
+}
+
 function playerForm(row, onAdded) {
   const detail = row ? `<div class="info">
-    当前 ${row.score.toFixed(1)} 分 · ${row.wins} 胜 ${row.losses} 负 · 团队赛 ${row.teamWins} 胜<br>
-    单挑${row.duels ? "已用" : "可用"} · ${row.host ? "主办方不参与排名" :
-    row.prize ? "按当前排名预计可获 "+Number(row.prize.toFixed(2))+" 元" : "再完成 "+(3-row.played)+" 场可获参与奖资格"}</div>` : "";
+    <div class="spread">
+      <b>当前 ${row.score.toFixed(1)} 分</b>
+      <button type="button" id="resetScore" ${row.score === 1000 ? "disabled" : ""}>重置到 1000 分</button>
+    </div>
+    ${row.lastReset ? `上次重置于 ${stamp(row.lastReset)}<br>` : ""}
+    共 ${row.played} 场 · ${row.wins} 胜 ${row.losses} 负<br>
+    1v1 共 ${row.duels} 场 · 团队赛 ${row.teamPlayed} 场，${row.teamWins} 胜<br>
+    ${row.host ? "主办方不参与排名" :
+    row.prize ? "按当前排名预计可获 "+Number(row.prize.toFixed(2))+" 元" : "再打 "+(requiredTeamGames-row.teamPlayed)+" 场团队赛可参与排名和领奖"}</div>` : "";
   openDialog(row ? "选手详情" : "添加选手", `<form id="playerForm" class="form">
     ${detail}<label>${row ? "选手昵称" : "选手名单"}
       ${row ? `<input id="names" value="${esc(row.name)}" required>` :
@@ -244,28 +268,27 @@ function playerForm(row, onAdded) {
     <label class="inline"><input type="checkbox" id="host" ${row?.host ? "checked" : ""}>主办方，只计分不参与排名</label>
     <div id="playerError" class="error" role="alert"></div>
     <div class="end">
-      ${row && !row.played ? '<button type="button" id="removePlayer" class="danger">移除选手</button>' : ""}
+      ${row ? '<button type="button" id="removePlayer" class="danger">删除选手</button>' : ""}
       <button type="button" id="back">取消</button>
       <button class="primary" type="submit">${row ? "保存修改" : "确认添加"}</button>
     </div></form>`);
   $("back").onclick = closeDialog;
-  if ($("removePlayer")) $("removePlayer").onclick = () => {
-    confirmChange("移除选手？", `移除尚未参赛的「${esc(row.name)}」。`, "确认移除", () => {
-      commit({...db, players:db.players.filter(p => p.id !== row.id)});
-      for (const side of sides) slots[side] = slots[side].map(id => id === row.id ? null : id);
-      render();
-    });
-  };
-  $("playerForm").onsubmit = e => {
+  if (row) {
+    $("removePlayer").onclick = () => changeMembership(row);
+    $("resetScore").onclick = () => resetScore(row);
+  }
+  $("playerForm").onsubmit = async e => {
     e.preventDefault();
     const host = $("host").checked;
     const value = $("names").value.trim();
     const names = row ? [value] : value.split(/[\n,，、]+/).map(x => x.trim()).filter(Boolean);
     if (!names.length) return $("playerError").textContent = "请填写选手昵称。";
-    const added = names.map(name => ({id:row ? row.id : uuid(), name, host}));
+    const duplicate = removed.find(p => names.some(name => name.toLowerCase() === p.name.toLowerCase()));
+    if (duplicate) return $("playerError").textContent = `「${duplicate.name}」已删除，请在「报名名单」的「已删除」中恢复。`;
+    const added = names.map(name => ({id:row ? row.id : uuid(), name, host, removed:false}));
     const players = row ? db.players.map(p => p.id === row.id ? added[0] : p) : db.players.concat(added);
     try {
-      commit({...db, players});
+      await commit({...db, players});
     } catch (err) {
       $("playerError").textContent = err.message;
       return;
@@ -273,7 +296,7 @@ function playerForm(row, onAdded) {
     closeDialog();
     if (onAdded) onAdded(added[0].id);
     if (!row && !editId && !onAdded && !slots.left.some(Boolean) && !slots.right.some(Boolean)) {
-      if ([2,4,6,8].includes(players.length)) size = players.length/2;
+      if ([2,4,6,8].includes(rows.length)) size = rows.length/2;
       startGame();
     }
     setTab(false);
@@ -297,20 +320,20 @@ function startGame(game) {
 function preGame() {
   const time = $("time").value;
   const index = editId ? db.matches.findIndex(m => m.id === editId) : db.matches.length;
-  const before = db.matches.filter((m,i) => m.id !== editId && (m.time < time || (m.time === time && i < index)));
-  const roster = before.length === games.length ? rows : Scoring.replay({...db, matches:before}).rows;
-  const used = new Set();
-  for (const m of db.matches) {
-    if (m.id !== editId && m.left.length === 1) {
-      used.add(m.left[0]);
-      used.add(m.right[0]);
+  const roster = Scoring.replay(db, {time, index});
+  const players = new Map(roster.rows.map(p => [p.id, p]));
+  // 修改历史对局时保留该场原有的选手，可更正胜负或座次。
+  const current = db.matches[index];
+  if (current) {
+    for (const p of roster.removed) {
+      if (sides.some(side => current[side].includes(p.id))) players.set(p.id, p);
     }
   }
-  return {players:new Map(roster.map(p => [p.id, p])), used, index:before.length+1};
+  return {players, index:roster.games.length+1};
 }
 
 function renderEntry() {
-  const {players, used, index} = preGame();
+  const {players, index} = preGame();
   const oldNo = games.findIndex(g => g.id === editId) + 1;
   $("entryTitle").textContent = editId ? `修改第 ${oldNo} 场` : "记录赛果";
   $("cancelEdit").hidden = !editId;
@@ -321,10 +344,12 @@ function renderEntry() {
   $("map").textContent = mapName(size);
   const hands = sides.map(side => slots[side].map(id => players.get(id)));
   const full = hands.every(hand => hand.every(Boolean));
-  const preview = full ? Scoring.odds(...hands.map(hand => hand.map(p => p.score))) : null;
+  const preview = full ? Scoring.odds(...hands.map(hand => hand.map(p => p.score)), $("time").value) : null;
   $("teams").innerHTML = '<div class="pair">'+sides.map((side, i) => {
     const seats = hands[i].map((player, j) => {
-      const selection = player ? `<span>${esc(player.name)}</span><small>${player.score.toFixed(1)}</small>` : icon("plus")+"选择选手";
+      const delta = preview && winner ? preview[winner+"Win"][side][j] : null;
+      const change = delta !== null ? `<br><b class="${delta > 0 ? "up" : delta < 0 ? "loss" : "faint"}">${signed(delta)}</b>` : "";
+      const selection = player ? `<span>${esc(player.name)}</span><small>${player.score.toFixed(1)}${change}</small>` : icon("plus")+"选择选手";
       const clear = player ? `<button class="square" aria-label="移除${esc(player.name)}" data-clear="1">${icon("cross")}</button>` : "";
       return `<div class="slot ${player ? "filled" : ""}" data-side="${side}" data-slot="${j}">
         <button aria-label="${team[side]}第${j+1}位选手" title="${player ? esc(player.name) : "选择选手"}">${selection}</button>${clear}</div>`;
@@ -334,20 +359,20 @@ function renderEntry() {
   }).join("")+"</div>";
   const percent = preview && Math.round(preview.leftP * 1000) / 10;
   $("prediction").innerHTML = preview ? `<div class="spread">
-    <span>${percent.toFixed(1)}%</span>预计胜率<span>${(100-percent).toFixed(1)}%</span></div>
+    <span>${percent.toFixed(1)}%</span>参考胜率<span>${(100-percent).toFixed(1)}%</span></div>
     <div class="bar"><i style="width:${percent}%"></i><b></b></div>` : "";
   $("winner").innerHTML = sides.map(side => `<button data-winner="${side}" class="${side}" aria-pressed="${winner === side}">
-    ${winner === side ? icon("check") : ""}${team[side]}胜${preview ? " "+signed(preview[side+"Gain"]) : ""}</button>`).join("");
-  const available = rows.length - (size === 1 ? used.size : 0);
+    ${winner === side ? icon("check") : ""}${team[side]}胜</button>`).join("");
   let message = "";
   if (!$("time").validity.valid) message = "请选择比赛时间";
-  else if (available < size*2) message = size === 1 && used.size ? "可单挑人数不足，每人限一场" : `还需添加 ${size*2 - available} 位选手`;
-  else if (!full) message = size === 1 ? "全赛季每人仅计一场单挑" : "请按地图左右位置选择两队选手";
-  else if (!winner) message = "请选择获胜方";
+  else if (players.size < size*2) message = `还需添加 ${size*2 - players.size} 位选手`;
+  else if (!full) message = size === 1 ? "1v1 每场计分，不计入团队赛场次" : "请按地图左右位置选择两队选手";
+  else if (!winner) message = "选择获胜方，预览每位选手的加减分";
   $("submit").disabled = !!message;
   if (!message) {
-    const points = preview[winner+"Gain"].toFixed(1);
-    message = `胜方每人 +${points}　败方每人 −${points}`;
+    const result = preview[winner+"Win"];
+    const total = side => signed(result[side].reduce((sum, delta) => sum + delta, 0));
+    message = `胜方合计 ${total(winner)}　败方合计 ${total(winner === "left" ? "right" : "left")}`;
     if (index <= games.length - Number(!!editId)) message += "，并重算后续对局";
   }
   $("formMessage").textContent = message;
@@ -357,12 +382,8 @@ function renderEntry() {
 $("formats").onclick = e => {
   const n = Number(e.target.closest("button")?.dataset.size);
   if (!n || n === size) return;
-  const {used} = preGame();
   for (const side of sides) {
-    slots[side] = Array.from({length:n}, (_,i) => {
-      const id = slots[side][i];
-      return n === 1 && used.has(id) ? null : id ?? null;
-    });
+    slots[side] = Array.from({length:n}, (_,i) => slots[side][i] ?? null);
   }
   size = n;
   winner = "";
@@ -380,45 +401,63 @@ $("teams").onclick = e => {
   const {side, slot} = button.closest(".slot").dataset;
   const assign = id => { slots[side][slot] = id; renderEntry(); };
   if (button.dataset.clear) return assign(null);
-  if (!rows.length) return playerForm(null, assign);
-  const {players, used} = preGame();
+  const {players} = preGame();
+  if (!players.size) return playerForm(null, assign);
   const taken = new Set([...slots.left, ...slots.right]);
   taken.delete(slots[side][slot]);
-  const options = db.players.map(p => players.get(p.id));
-  openDialog(`${team[side]} · 第 ${Number(slot)+1} 位选手`,
+  playerList(`${team[side]} · 第 ${Number(slot)+1} 位选手`, db.players.map(p => players.get(p.id)).filter(Boolean), taken, assign);
+};
+
+function playerList(title, options, taken, assign) {
+  const deleted = options === removed;
+  const toggle = deleted ? "返回报名名单" : `已删除（${removed.length}）`;
+  openDialog(title,
     `<input id="lookup" type="search" aria-label="查找选手" placeholder="搜索选手昵称" class="wide" autofocus>
      <div class="player-options" id="options"></div>
-     <div class="spread"><small class="faint">${size===1 ? "已单挑的选手无法再次参加" : "显示本场赛前积分"}</small>
+     <div class="spread">${!assign && removed.length ? `<button class="link" id="toggleRemoved">${toggle}</button>` :
+       `<small class="faint">${assign ? "显示本场赛前积分" : "点击昵称可查看或修改选手"}</small>`}
      <button class="link" id="extra">${icon("plus")}添加选手</button></div>`);
   const showOptions = () => {
     const q = $("lookup").value.toLowerCase().trim();
     $("options").innerHTML = options.map((p, i) => {
       if (!p.name.toLowerCase().includes(q)) return "";
-      const reason = taken.has(p.id) ? "已上场" : size === 1 && used.has(p.id) ? "已单挑" : "";
-      return `<button data-index="${i}" ${reason ? "disabled" : ""}>${avatar(p)}
-        <span class="opt-name">${esc(p.name)}</span><small>${reason || p.score.toFixed(1)}</small></button>`;
-    }).join("") || '<p class="faint">没有匹配的选手</p>';
+      const busy = taken?.has(p.id);
+      const detail = !assign ? `${p.played} 场` : busy ? "已上场" : p.score.toFixed(1);
+      const option = `<button data-index="${i}" ${busy ? "disabled" : ""}>${avatar(p)}
+        <span class="opt-name">${esc(p.name)}</span><small>${detail}</small></button>`;
+      if (assign) return option;
+      if (deleted) return `<div class="roster-row">
+        <div class="deleted-player">${avatar(p)}<span class="opt-name">${esc(p.name)}</span><small>${detail}</small></div>
+        <button class="link" data-change="${i}" aria-label="恢复选手${esc(p.name)}">恢复</button></div>`;
+      return `<div class="roster-row">${option}
+        <button class="quiet danger" data-change="${i}" aria-label="删除选手${esc(p.name)}">${icon("trash")}删除</button></div>`;
+    }).join("") || `<p class="faint">${options.length ? "没有匹配的选手" : "报名名单为空"}</p>`;
   };
   showOptions();
   $("lookup").oninput = showOptions;
   $("lookup").onkeydown = event => {
-    if (event.key === "Enter" && !event.isComposing) $("options").querySelector("button:enabled")?.click();
+    if (!deleted && event.key === "Enter" && !event.isComposing) $("options").querySelector("button:enabled")?.click();
   };
   $("options").onclick = event => {
     const b = event.target.closest("button:enabled");
     if (!b) return;
+    if (b.dataset.change !== undefined) return changeMembership(options[b.dataset.change]);
     closeDialog();
-    assign(options[Number(b.dataset.index)].id);
+    const player = options[Number(b.dataset.index)];
+    if (assign) assign(player.id);
+    else playerForm(player);
   };
+  if ($("toggleRemoved")) $("toggleRemoved").onclick = () => deleted ?
+    playerList("报名名单", rows) : playerList("已删除的选手", removed);
   $("extra").onclick = () => playerForm(null, assign);
-};
+}
 
-$("submit").onclick = () => {
+$("submit").onclick = async () => {
   const result = {id:editId || uuid(), time:manualTime ? $("time").value : now(), winner,
     left:slots.left.slice(), right:slots.right.slice()};
   const matches = editId ? db.matches.map(m => m.id === editId ? result : m) : [...db.matches, result];
   try {
-    commit({...db, matches});
+    await commit({...db, matches});
   } catch (err) {
     $("formMessage").textContent = err.message;
     return;
@@ -448,7 +487,7 @@ function shareImage(game, justSaved = false) {
       <button id="copyPng">${icon("copy")}复制图片</button>
       <button class="primary" id="downloadPng">${icon("download")}保存 PNG</button>
     </div><div class="help" id="imageState" role="status"></div>`, "sharing");
-  const pages = game ? [Poster.match(game,index)] : Poster.board(rows, games, stamp(time));
+  const pages = game ? [Poster.match(game,index)] : Poster.board(standings, games, stamp(time));
   let page = 0;
   const display = i => {
     page = i;
@@ -485,9 +524,9 @@ function shareImage(game, justSaved = false) {
 
 $("backup").onclick = () => {
   openDialog("数据备份", `<div class="dialog-body">
-    <div class="info">当前共 ${rows.length} 位选手，${games.length} 场对局。<br>
-      ${canStore ? "数据自动保存在这台设备的当前浏览器中。" : "自动保存已暂停，请先导出备份。"}</div>
-    <p class="help">更换浏览器、移动记分台文件或清理浏览器数据前，请导出备份。备份包含完整名单和赛果，导入后可接着记分。</p>
+    <div class="info">报名 ${rows.length} 人，已删除 ${removed.length} 人，共 ${games.length} 场对局。<br>
+      名单、赛果和 ${db.resets.length} 次积分重置自动保存到启动文件旁的「比赛记录.sqlite3」。</div>
+    <p class="help">更换电脑时，可复制整个记分台文件夹，或导出 JSON 备份。恢复备份会替换当前数据库中的名单和赛果。</p>
     <button id="exportData" class="primary">${icon("download")}导出 JSON 备份</button>
     <button id="importData">${icon("upload")}从备份恢复</button>
     <input type="file" accept="application/json,.json" id="backupFile" hidden>
@@ -506,13 +545,14 @@ $("backup").onclick = () => {
       const restored = Scoring.replay(parsed);
       if (!error.isConnected) return;
       const next = {
-        players:parsed.players.map(({id,name,host}) => ({id,name:name.trim(),host})),
-        matches:parsed.matches.map(({id,time,left,right,winner}) => ({id,time,left,right,winner}))
+        players:parsed.players.map(({id,name,host,removed = false}) => ({id,name:name.trim(),host,removed})),
+        matches:parsed.matches.map(({id,time,left,right,winner}) => ({id,time,left,right,winner})),
+        resets:(parsed.resets ?? []).map(({playerId,time,after}) => ({playerId,time,after}))
       };
       confirmChange("恢复备份？",
-        `将用备份中的 ${restored.rows.length} 位选手、${restored.games.length} 场比赛替换当前的 ${rows.length} 位选手、${games.length} 场比赛。`,
-        "确认恢复", () => {
-          commit(next, true);
+        `将用备份中的 ${restored.rows.length} 位报名选手、${restored.removed.length} 位已删除选手、${restored.games.length} 场比赛和 ${next.resets.length} 次积分重置替换当前的 ${rows.length} 位报名选手、${removed.length} 位已删除选手、${games.length} 场比赛和 ${db.resets.length} 次积分重置。`,
+        "确认恢复", async () => {
+          await commit(next);
           startGame();
           setTab(false);
           notify("已恢复备份并重算积分");
@@ -527,25 +567,42 @@ $("backup").onclick = () => {
 $("rules").onclick = () => {
   openDialog("积分与排名规则", `<div class="dialog-body">
     <div class="info">2026 年 12 月 19 日至 2027 年 2 月 13 日<br>
-    各赛制共用个人积分榜，起始积分 1000 分。</div>
-    <div class="rule"><b>每场如何加减分</b>
-    <p>按地图左右分队，取双方赛前个人积分的平均值。胜方每人加多少，败方每人就扣多少。提前灭国也按本队胜负结算。重开的原局无需录入。</p></div>
-    <div class="rule"><b>单挑与团队赛</b>
-    <p>1v1 每人限计一场，K 为 16。2v2 至 4v4 的 K 为 32。均分相同时，单挑每人加减 8 分，团队赛加减 16 分。</p></div>
-    <div class="rule"><b>计算公式</b>
-    <p>每人加减分 = K ÷ (1 + 10<sup>(胜队均分 − 负队均分) ÷ 200</sup>)。最终变化量四舍五入到小数点后一位，最少 0.1 分。</p></div>
+    各赛制共用个人积分榜，起始积分为 1000 分，最低为 ${Scoring.minimumScore} 分。</div>
+    <div class="rule"><b>单挑 ±10 分，团队赛 ±20 分</b>
+    <p>1v1 基础分为 10 分，不限场次，每场计分。2v2 至 4v4 基础分为 20 分。提前灭国仍按本队胜负结算。重开的原局无需录入。</p></div>
+    <div class="rule"><b>分差每 20 分调整 1 分</b>
+    <p>调整分 =（对方赛前均分 − 个人赛前积分）÷ 20。赢了加「基础分 + 调整分」，输了扣「基础分 − 调整分」。均分和调整分保留精度，最后将加扣分的数额四舍五入到小数点后一位，最低为 0。参考胜率不参与计分。</p>
+    <p>个人 1100 分、对方均分 1135 分时，团队赛赢加 21.8、输扣 18.3。高于对方均分 100 分时，团队赛赢加 15、输扣 25。</p></div>
+    <div class="rule"><b>积分最低 ${Scoring.minimumScore} 分</b>
+    <p>自北京时间 ${stamp(Scoring.floorFrom)} 起，单挑和团队赛最多扣到 ${Scoring.minimumScore} 分。比如 955 分的选手原应扣 20 分，实际只扣 5 分。达到下限后落败仍计场次和负场，胜方照常加分。</p></div>
+    <div class="rule"><b>重置个人积分</b>
+    <p>点击选手昵称，可将当前积分重置到 1000 分。已参加的场次、胜负和历史赛果保留，排名和预计奖金随积分更新。</p></div>
     <div class="rule"><b>排名与奖金</b>
-    <p>满 5 场按积分排名，同分先比团队赛胜场，再同分则平分相应名次奖金。前五名依次为 180、120、90、60、50 元。其余满 3 场选手各得 30 元。主办方正常计分，不参与排名。</p></div>
+    <p>团队赛累计满 ${requiredTeamGames} 场才参与排名和领奖，胜负都算。按总积分排名，同分先比团队赛胜场，仍相同则平分对应名次的奖金。前五名依次为 180、120、90、60、50 元，其余入榜选手各得 30 元参与奖。主办方正常计分，不参与排名和领奖。</p></div>
     <p class="help">比赛按北京时间结算，同一分钟按录入顺序计算。补录、修改或撤销后，所有后续对局的积分都会重算。</p>
   </div>`);
 };
 
-load();
-startGame();
-render();
-setInterval(() => {
-  if (!manualTime && document.activeElement !== $("time") && $("time").value !== now()) {
-    $("time").value = now();
-    renderEntry();
+async function start() {
+  document.body.inert = true;
+  try {
+    const data = await requestData();
+    revision = data.revision;
+    db = {players:data.players, matches:data.matches, resets:data.resets};
+    ({rows, removed, games, standings} = Scoring.replay(db));
+    startGame();
+    render();
+    document.body.inert = false;
+  } catch (err) {
+    warn("未能读取比赛记录。" + err.message);
+    return;
   }
-}, 15000);
+  setInterval(() => {
+    if (!manualTime && document.activeElement !== $("time") && $("time").value !== now()) {
+      $("time").value = now();
+      renderEntry();
+    }
+  }, 15000);
+}
+
+start();

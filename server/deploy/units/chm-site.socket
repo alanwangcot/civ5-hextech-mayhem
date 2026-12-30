@@ -1,0 +1,10 @@
+# nginx talks to this address. Nothing outside the server can.
+[Unit]
+Description=CHM match website address for nginx
+
+[Socket]
+ListenStream=127.0.0.1:8090
+Service=chm-site-proxy.service
+
+[Install]
+WantedBy=sockets.target

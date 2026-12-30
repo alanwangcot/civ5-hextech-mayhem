@@ -1,0 +1,74 @@
+# Plays the rooms, one match at a time. Players reach it only through
+# chm-game.socket. It has no other network, and no access to the panel.
+[Unit]
+Description=CHM match service
+
+[Service]
+User=chm-match
+SupplementaryGroups=chm-db
+EnvironmentFile=/etc/chm-match/settings
+Environment=HOME=/var/lib/chm-match/home TMPDIR=/var/tmp WINEDEBUG=-all WINEDLLOVERRIDES=mscoree,mshtml=
+# Written by wine.py: PATH, LD_LIBRARY_PATH and WINEARCH.
+EnvironmentFile=/opt/chm-match/wine/env
+ExecStart=/usr/bin/python3 -B -u /opt/chm-match/current/server/multiplayer/match_service.py --database /var/lib/chm-db/site.db --folder /var/lib/chm-match/matches --payload /opt/chm-match/current/games/chm --host ${HOST} --port ${GAME_PORT}
+Restart=always
+RestartSec=5
+# A stop leaves the match in its journal. The next start continues it.
+KillMode=mixed
+TimeoutStopSec=40
+LogNamespace=chm
+UMask=0007
+# systemd gives these two to the account at every start. The folder around them
+# stays root's, so the account cannot put a link in their place.
+StateDirectory=chm-match/home chm-match/matches
+StateDirectoryMode=0750
+RuntimeDirectory=chm-match
+RuntimeDirectoryMode=0700
+
+# The update service must always have room. It keeps half a processor core
+# and wins whenever both want the rest.
+MemoryHigh=640M
+MemoryMax=768M
+MemorySwapMax=0
+CPUQuota=150%
+CPUQuotaPeriodSec=20ms
+CPUWeight=30
+IOWeight=30
+TasksMax=256
+LimitFSIZE=512M
+OOMScoreAdjust=500
+OOMPolicy=continue
+
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+TemporaryFileSystem=/var:ro /srv:ro /opt:ro
+BindReadOnlyPaths=/opt/chm-match
+BindPaths=/var/lib/chm-db /var/lib/chm-match
+InaccessiblePaths=-/etc/ssh -/etc/nginx -/run/dbus
+ProtectProc=invisible
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RemoveIPC=yes
+KeyringMode=private
+# Wine loads 32-bit Windows code, so writable code pages must stay allowed.
+# It also starts each 32-bit program with one 32-bit system call.
+SystemCallArchitectures=native x86
+SystemCallFilter=@system-service modify_ldt
+SystemCallFilter=~@privileged
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

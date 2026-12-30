@@ -1,7 +1,7 @@
 #include "CvGameCoreDLLPCH.h"
-#if defined(CHM_DEV_PANEL) || defined(CHM_BNW_OBSERVER)
+#if defined(CHM_DEV_PANEL) || defined(CHM_MATCH_VIEW) || defined(CHM_BNW_OBSERVER)
 #include "ChmSpectator.h"
-#ifdef CHM_DEV_PANEL
+#if !defined(CHM_BNW_OBSERVER) && !defined(CHM_PLAIN_MATCH)
 #include "../units/CHMUnits.h"
 #endif
 #include "CvCityCitizens.h"
@@ -56,7 +56,7 @@ namespace {
 
     bool major(int id) { return id >= 0 && id < MAX_MAJOR_CIVS; }
 
-#ifdef CHM_BNW_OBSERVER
+#if defined(CHM_BNW_OBSERVER) || defined(CHM_PLAIN_MATCH)
     const CvUnit* capturedUnit = NULL;
     bool captured(const CvUnit& unit)
     {
@@ -64,12 +64,18 @@ namespace {
     }
 #else
     bool captured(const CvUnit& unit) { return ChmUnits::IsBeingCaptured(unit); }
+#endif
 
+#ifndef CHM_BNW_OBSERVER
     // The cache path supplied by Civ V follows the active Documents profile.
     // Append complete records independently of the game's optional log manager,
     // whose printf buffer can truncate a large late-game snapshot.
     bool publish(const std::string& line, bool world = false, bool initial = false)
     {
+#ifdef CHM_MATCH_VIEW
+        if (!Enabled()) return false;
+        std::wstring path = CvStringUtils::FromUTF8ToUTF16(getenv("CHM_SPECTATOR_FEED"));
+#else
         const char* cache = gDLL->GetCacheFolderPath();
         if (!cache || !*cache) return false;
         std::wstring path = CvStringUtils::FromUTF8ToUTF16(cache);
@@ -79,6 +85,7 @@ namespace {
         path.resize(slash + 1);
         path += L"Logs";
         CreateDirectoryW(path.c_str(), NULL);
+#endif
         path += world ? L"\\CHMWorld.jsonl" : L"\\CHMSpectator.jsonl";
         HANDLE file = CreateFileW(path.c_str(), initial ? GENERIC_WRITE : FILE_APPEND_DATA,
             FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, initial ? CREATE_ALWAYS : OPEN_ALWAYS,
@@ -175,7 +182,8 @@ namespace {
             else json << (value ? "true" : "false");
             assign(key);
         }
-#ifdef CHM_DEV_PANEL
+#ifndef CHM_BNW_OBSERVER
+        std::string str() const { return json.str(); }
         void write()
         {
             json << '\n';
@@ -237,7 +245,7 @@ namespace {
         out.text("label", expense.label.c_str());
     }
 
-#ifdef CHM_DEV_PANEL
+#ifndef CHM_BNW_OBSERVER
     void cityState(Report& out, CvCity& city)
     {
         int item = -1;
@@ -446,7 +454,7 @@ namespace {
 #ifdef CHM_BNW_OBSERVER
         if (!observer()) return false;
 #endif
-        return startTurn >= 0 && ready();
+        return Enabled() && startTurn >= 0 && ready();
     }
 
     void snapshot(bool initial, lua_State* L)
@@ -471,18 +479,29 @@ namespace {
         out.end();
         out.end();
         reading = false;
-#ifdef CHM_DEV_PANEL
+#ifndef CHM_BNW_OBSERVER
         if (!L) out.write();
 #endif
     }
 }
 
-#ifdef CHM_BNW_OBSERVER
+#if defined(CHM_BNW_OBSERVER) || defined(CHM_PLAIN_MATCH)
 CaptureScope::CaptureScope(const CvUnit* defender) : previous(capturedUnit) { capturedUnit = defender; }
 CaptureScope::~CaptureScope() { capturedUnit = previous; }
 #endif
 
 bool Reading() { return reading; }
+
+bool Enabled()
+{
+#ifdef CHM_MATCH_VIEW
+    // Players run this same DLL. Only the match server names a folder.
+    static const char* const folder = getenv("CHM_SPECTATOR_FEED");
+    return folder && *folder;
+#else
+    return true;
+#endif
+}
 
 void Reset()
 {
@@ -492,6 +511,7 @@ void Reset()
 
 void Initial()
 {
+    if (!Enabled()) return;
 #ifdef CHM_BNW_OBSERVER
     if (!observer())
     {
@@ -502,7 +522,7 @@ void Initial()
     if (startTurn < 0 && ready())
     {
         startTurn = GC.getGame().getGameTurn();
-#ifdef CHM_DEV_PANEL
+#ifndef CHM_BNW_OBSERVER
         snapshot(true, NULL);
 #endif
     }
@@ -512,14 +532,14 @@ void EndTurn()
 {
     Initial();
     if (startTurn < 0) return;
-#ifdef CHM_DEV_PANEL
+#ifndef CHM_BNW_OBSERVER
     snapshot(false, NULL);
 #endif
     for (int i = 0; i < MAX_MAJOR_CIVS; ++i)
         totals[i].turnMilitary = totals[i].turnOther = 0;
 }
 
-#ifdef CHM_DEV_PANEL
+#ifndef CHM_BNW_OBSERVER
 // A separate, local map stream. The UI cannot select a file or submit game
 // actions. A new game or reload starts with a complete replacement map.
 int WorldFrame(lua_State* L)
@@ -547,6 +567,89 @@ int WorldStats(lua_State* L)
     lua_pushinteger(L, player.GetOriginalCapitalX());
     lua_pushinteger(L, totals[id].ruins);
     return 3;
+}
+#endif
+
+#ifdef CHM_MATCH_VIEW
+static void append(std::string& out, int value)
+{
+    char text[16];
+    sprintf_s(text, "%d", value);
+    out += text;
+}
+
+// What each player's team can see, for the website's team views. Only tiles
+// that changed since the last call, as [tile, state, owner, improvement, route].
+// State 0 is unexplored, 1 remembered and 2 in sight. Add 4 when the tile has a
+// resource this team can't recognize yet. Remembered tiles carry the last three.
+int Sight(lua_State* L)
+{
+    static std::vector<int> known[MAX_MAJOR_CIVS];
+    if (!ready()) return 0;
+    const bool initial = lua_toboolean(L, 1) != 0;
+    CvMap& map = GC.getMap();
+    const int plots = map.numPlots();
+    // Report's stream takes most of a frame for a whole map.
+    std::string out = "{\"players\":[";
+    for (int i = 0; i < MAX_MAJOR_CIVS; ++i)
+    {
+        CvPlayer& player = GET_PLAYER(static_cast<PlayerTypes>(i));
+        if (!player.isEverAlive() || player.getTeam() == NO_TEAM || player.isObserver()) continue;
+        const TeamTypes team = player.getTeam();
+        std::vector<int>& old = known[i];
+        if (initial || old.size() != static_cast<size_t>(plots) * 4) old.assign(plots * 4, 0);
+        if (*out.rbegin() == '}') out += ',';
+        out += "{\"id\":";
+        append(out, i);
+        out += ",\"tiles\":[";
+        for (int n = 0; n < plots; ++n)
+        {
+            const CvPlot& plot = *map.plotByIndexUnchecked(n);
+            int now[4] = {0, -1, -1, -1};
+            if (plot.isVisible(team)) now[0] = 2;
+            else if (plot.isRevealed(team))
+            {
+                now[0] = 1;
+                now[1] = plot.getRevealedOwner(team);
+                now[2] = plot.getRevealedImprovementType(team);
+                now[3] = plot.getRevealedRouteType(team);
+            }
+            if (now[0] && plot.getResourceType() != NO_RESOURCE && plot.getResourceType(team) == NO_RESOURCE) now[0] += 4;
+            if (std::equal(now, now + 4, old.begin() + n * 4)) continue;
+            std::copy(now, now + 4, old.begin() + n * 4);
+            if (*out.rbegin() == ']') out += ',';
+            out += '[';
+            append(out, n);
+            for (int k = 0; k < ((now[0] & 3) == 1 ? 4 : 1); ++k)
+            {
+                out += ',';
+                append(out, now[k]);
+            }
+            out += ']';
+        }
+        // Submarines and other units can stay hidden on a tile in sight.
+        out += "],\"unseen\":[";
+        for (int other = 0; other < MAX_PLAYERS; ++other)
+        {
+            CvPlayer& owner = GET_PLAYER(static_cast<PlayerTypes>(other));
+            if (!owner.isAlive() || owner.getTeam() == team) continue;
+            int idx;
+            for (CvUnit* unit = owner.firstUnit(&idx); unit; unit = owner.nextUnit(&idx))
+            {
+                if (!unit->plot() || !unit->plot()->isVisible(team) || !unit->isInvisible(team, false)) continue;
+                if (*out.rbegin() == ']') out += ',';
+                out += '[';
+                append(out, other);
+                out += ',';
+                append(out, unit->GetID());
+                out += ']';
+            }
+        }
+        out += "]}";
+    }
+    out += "]}";
+    lua_pushlstring(L, out.data(), out.size());
+    return 1;
 }
 #endif
 
@@ -602,7 +705,7 @@ void Spend(int owner, int amount, const char* kind, int item, int city, const ch
             t.upgradeGold += amount;
         }
     }
-#ifdef CHM_DEV_PANEL
+#ifndef CHM_BNW_OBSERVER
     Report out;
     out.begin();
     out.number("player", owner);
@@ -611,6 +714,34 @@ void Spend(int owner, int amount, const char* kind, int item, int city, const ch
     out.write();
 #endif
 }
+
+#ifdef CHM_MATCH_VIEW
+// A resumed match loads a save and counts from zero again. Write down what the
+// turn had already produced by then. Events before this line stay valid.
+void Saved()
+{
+    if (!recording()) return;
+    Report out;
+    out.begin();
+    out.text("event", "saved");
+    out.number("turn", GC.getGame().getGameTurn());
+    out.list("seats");
+    for (int i = 0; i < MAX_MAJOR_CIVS; ++i)
+    {
+        CvPlayer& player = GET_PLAYER(static_cast<PlayerTypes>(i));
+        if (!player.isEverAlive() || player.isObserver()) continue;
+        out.begin();
+        out.number("id", i);
+        out.number("militaryProduction", totals[i].turnMilitary);
+        out.number("otherProduction", totals[i].turnOther);
+        out.number("ruins", totals[i].ruins);
+        out.end();
+    }
+    out.end();
+    out.end();
+    out.write();
+}
+#endif
 
 void Purchase(int owner, int amount, int city, int unit, int building, int project, bool faith)
 {
@@ -631,7 +762,7 @@ static void recordHit(int source, const CvUnit& target, int amount, bool killed)
         t.destroyed += cost;
         ++t.kills;
     }
-#ifdef CHM_DEV_PANEL
+#ifndef CHM_BNW_OBSERVER
     Report out;
     out.begin();
     out.number("turn", GC.getGame().getGameTurn());
@@ -662,7 +793,7 @@ void DirectLoss(int source, const CvUnit& target)
 {
     // Some units are removed directly, e.g. a garrison when the city falls,
     // aircraft on a carrier, or missiles in a captured city. No HP was dealt.
-#ifdef CHM_DEV_PANEL
+#ifndef CHM_BNW_OBSERVER
     if (target.IsDead()) return; // The developer feed includes kills in Damage.
 #endif
     if (!major(source) || target.isDelayedDeath() || captured(target)) return;
@@ -679,7 +810,7 @@ void DeficitLoss(const CvUnit& unit)
     Totals& t = totals[owner];
     ++t.deficitLost;
     t.deficitLosses += cost;
-#ifdef CHM_DEV_PANEL
+#ifndef CHM_BNW_OBSERVER
     Report out;
     out.begin();
     out.text("event", "deficit");

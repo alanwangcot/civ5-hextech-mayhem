@@ -5,6 +5,11 @@ param(
     [string]$PrivateKey,
     [string]$PublicKey,
     [string]$Origin,
+    # The match website's address. Players' updates keep coming from -Origin.
+    [string]$Site,
+    # A launcher that players already use. It names -Origin and -PublicKey, and its
+    # server has the current mod package for -Archive.
+    [string]$From,
     [string]$Archive,
     [string]$PreviousArchive,
     [string]$Executable,
@@ -44,6 +49,70 @@ function New-ReleaseSignature([string]$Path) {
     }
 }
 
+function Get-Address([string]$Text) {
+    $address = [Uri]::new($Text, [UriKind]::Absolute)
+    if ($address.Scheme -notin @('http', 'https') -or $address.PathAndQuery -ne '/' -or
+        $address.UserInfo -or $address.Fragment) { throw 'Use an HTTP address without a path or credentials.' }
+    return $address.AbsoluteUri
+}
+
+# Windows has a "python" of its own that only opens the Store.
+function Invoke-Python {
+    $python = Get-Command python -CommandType Application -ErrorAction SilentlyContinue |
+        Where-Object { $_.Source -notlike '*\WindowsApps\*' } | Select-Object -First 1
+    if ($python) { & $python.Source @args } else { & py -3 @args }
+}
+
+function Read-Launcher([string]$Path) {
+    # Reading the bytes keeps Windows from blocking a downloaded file. Nothing in it runs.
+    $assembly = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $Path).Path))
+    foreach ($name in 'origin.txt', 'release-key.xml') {
+        $stream = $assembly.GetManifestResourceStream($name)
+        if (!$stream) { throw "$Path is not a CHM launcher." }
+        $reader = [IO.StreamReader]::new($stream)
+        try { $reader.ReadToEnd().Trim() } finally { $reader.Dispose() }
+    }
+}
+
+# Microsoft's WebView2 libraries, which the launcher carries inside itself. Change the version and the hash together.
+function Get-WebView {
+    $version = '1.0.4443.33'
+    $hash = 'A570CB0767DB31C525040C4F889AA32CEDBD71FF92D5FC2E0E98B85F9530D44B'
+    $package = Join-Path $buildDir "webview2-$version.zip"
+    if (!(Test-Path -LiteralPath $package) -or (Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash -ne $hash) {
+        [Net.WebClient]::new().DownloadFile("https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/$version", $package)
+        if ((Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash -ne $hash) {
+            throw 'The WebView2 package differs from the one this launcher was tested with.'
+        }
+    }
+    $folder = Join-Path $buildDir "webview2-$version"
+    Expand-Archive -LiteralPath $package -DestinationPath $folder -Force
+    return $folder
+}
+
+# The same check that every player's launcher makes.
+function Get-CurrentPackage([string]$Origin, [string]$KeyXml) {
+    $route = if ($dev) { 'chm-dev' } else { 'chm' }
+    $web = [Net.WebClient]::new()
+    $release = $web.DownloadString("${Origin}$route/updates/v1/latest.json") | ConvertFrom-Json
+    if ($release.buildId -notmatch '\A[A-Za-z0-9.-]+\z') { throw 'The update server returned no build.' }
+    $zip = Join-Path $buildDir "HextechMayhem-$($release.buildId).zip"
+    $web.DownloadFile("${Origin}$route/releases/HextechMayhem-$($release.buildId).zip", $zip)
+    $key = [Security.Cryptography.RSACng]::new()
+    $file = [IO.File]::OpenRead($zip)
+    try {
+        $key.FromXmlString($KeyXml)
+        if (!$key.VerifyData($file, [Convert]::FromBase64String($release.signature),
+            [Security.Cryptography.HashAlgorithmName]::SHA256, [Security.Cryptography.RSASignaturePadding]::Pkcs1)) {
+            throw 'The downloaded package has a wrong signature.'
+        }
+    } finally {
+        $file.Dispose()
+        $key.Dispose()
+    }
+    return $zip
+}
+
 switch ($Action) {
     'key' {
         if (!$PrivateKey -or !$PublicKey) { throw 'Set -PrivateKey and -PublicKey.' }
@@ -60,18 +129,26 @@ switch ($Action) {
         }
     }
     'build' {
-        if (!$PublicKey -or !$Origin -or !$Archive) { throw 'Set -PublicKey, -Origin and -Archive.' }
-        $base = [Uri]::new($Origin, [UriKind]::Absolute)
-        if ($base.Scheme -notin @('http', 'https') -or $base.PathAndQuery -ne '/' -or
-            $base.UserInfo -or $base.Fragment) { throw 'Use an HTTP origin without a path or credentials.' }
+        if (!$Site) { throw 'Set -Site to the address of the match website.' }
+        $Site = Get-Address $Site
+        [IO.Directory]::CreateDirectory($buildDir) | Out-Null
+        if ($From) {
+            $Origin, $keyXml = Read-Launcher $From
+            $PublicKey = Join-Path $buildDir 'public-key.xml'
+            [IO.File]::WriteAllText($PublicKey, $keyXml, $utf8)
+            if (!$Archive) { $Archive = Get-CurrentPackage (Get-Address $Origin) $keyXml }
+        }
+        if (!$PublicKey -or !$Origin -or !$Archive) { throw 'Set -From, or -PublicKey, -Origin and -Archive.' }
+        $Origin = Get-Address $Origin
         $publicPath = (Resolve-Path -LiteralPath $PublicKey).Path
         if ([IO.File]::ReadAllText($publicPath) -notmatch '\A<RSAKeyValue><Modulus>[^<]+</Modulus><Exponent>[^<]+</Exponent></RSAKeyValue>\s*\z') {
             throw 'Provide the launcher public key XML.'
         }
-        [IO.Directory]::CreateDirectory($buildDir) | Out-Null
         [IO.Directory]::CreateDirectory($distDir) | Out-Null
         $originFile = Join-Path $buildDir 'origin.txt'
-        [IO.File]::WriteAllText($originFile, $base.AbsoluteUri, $utf8)
+        [IO.File]::WriteAllText($originFile, $Origin, $utf8)
+        $siteFile = Join-Path $buildDir 'site.txt'
+        [IO.File]::WriteAllText($siteFile, $Site, $utf8)
         $launcher = Join-Path $repo 'launcher'
         $brand = Get-Content -LiteralPath (Join-Path $launcher 'Brand.cs') -Raw -Encoding UTF8
         $launcherName = Get-LauncherName
@@ -92,22 +169,43 @@ switch ($Action) {
         $catalogArguments = @($Archive, $buildDir)
         if ($PreviousArchive) { $catalogArguments += @('--previous-archive', $PreviousArchive) }
         $catalogArguments += @('--channel', $Channel)
-        & python (Join-Path $PSScriptRoot 'launcher_catalog.py') @catalogArguments
+        Invoke-Python (Join-Path $PSScriptRoot 'launcher_catalog.py') @catalogArguments
         if ($LASTEXITCODE -ne 0) { throw 'Could not export the encyclopedia from the DLC ZIP.' }
+        $webView = Get-WebView
         $framework = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319'
         $compiler = Join-Path $framework 'csc.exe'
         $assemblies = @('System.Windows.Forms', 'System.Drawing', 'System.Xml.Linq',
             'System.Web.Extensions', 'System.IO.Compression')
         $references = $assemblies | ForEach-Object { "/reference:$(Join-Path $framework "$_.dll")" }
+        $webResources = @("/resource:$(Join-Path $webView 'LICENSE.txt'),WebView2-LICENSE")
+        foreach ($name in 'Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll') {
+            $library = Join-Path $webView "lib/net462/$name"
+            $references += "/reference:$library"
+            $webResources += "/resource:$library,$name"
+        }
+        foreach ($name in 'x64', 'x86') {
+            $webResources += "/resource:$(Join-Path $webView "runtimes/win-$name/native/WebView2Loader.dll"),WebView2Loader.$name.dll"
+        }
+        foreach ($name in 'index.html', 'ui.css', 'ui.js') {
+            $webResources += "/resource:$(Join-Path $launcher "ui/$name"),ui/$name"
+        }
         $sources = Get-ChildItem -LiteralPath $launcher -File -Filter '*.cs' |
             ForEach-Object FullName
-        $flags = @('/nologo', '/target:winexe', '/platform:anycpu', '/codepage:65001', '/optimize+', '/warnaserror+',
+        # Website rooms. The launcher is also its own network helper for a match.
+        $probe = Join-Path $repo 'tests/mp_probe'
+        $choices = Join-Path $probe 'choice_fields.txt'
+        $sources += 'RoomLaunch', 'RoomPlay', 'RoomLink', 'RoomData', 'AssignedGame', 'MatchInvitation', 'MatchSession' |
+            ForEach-Object { Join-Path $launcher "Multiplayer/$_.cs" }
+        $sources += 'FixedChoice', 'SeatChannel', 'GameLink', 'GameTurnLink' | ForEach-Object { Join-Path $probe "$_.cs" }
+        $flags = @('/nologo', '/target:winexe', '/main:ChmLauncher.Program', '/define:CHM_ROOMS;CHM_PLAYER;CHM_WEB',
+            "/resource:$choices,choice_fields.txt", '/platform:anycpu', '/codepage:65001', '/optimize+', '/warnaserror+',
             "/out:$executable", "/win32manifest:$manifest", "/win32icon:$icon", "/resource:$icon,hextech.ico",
-            "/resource:$art,campaign.jpg", "/resource:$originFile,origin.txt", "/resource:$publicPath,release-key.xml",
+            "/resource:$art,campaign.jpg", "/resource:$originFile,origin.txt", "/resource:$siteFile,site.txt",
+            "/resource:$publicPath,release-key.xml",
             "/resource:$encyclopedia,CHM_Encyclopedia.json", "/resource:$encyclopediaIcons,CHM_EncyclopediaIcons.png",
             "/resource:$notes,CHM_PatchNotes.json", "/resource:$variants,TSCharacters.txt",
             "/resource:$traditionalVariants,STCharacters.txt", "/resource:$translations,LauncherEnglish.tsv",
-            "/resource:$variantsLicense,OpenCC-LICENSE", "/resource:$license,LICENSE")
+            "/resource:$variantsLicense,OpenCC-LICENSE", "/resource:$license,LICENSE") + $webResources
         if ($dev) { $flags += '/define:CHM_DEV' }
         if ($PreviousArchive) {
             $previousCatalog = Join-Path $buildDir 'previous/CHM_Encyclopedia.json'

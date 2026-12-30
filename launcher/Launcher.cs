@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Security.Principal;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -18,10 +18,19 @@ namespace ChmLauncher
         [STAThread]
         private static int Main(string[] args)
         {
+#if CHM_WEB
+            WebParts.Register();
+#endif
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             bool restarting = args.Length == 1 && args[0] == LauncherUpdate.RestartArgument;
-            if (args.Length > 0 && !restarting)
+            string room = null;
+#if CHM_ROOMS
+            // The launcher is also its own network helper, so it stays a single file.
+            if (args.Length == 1 && args[0] == "--invite") return GameLink.Main(args);
+            if (args.Length == 1) room = RoomLink.Code(args[0]);
+#endif
+            if (args.Length > 0 && !restarting && room == null)
             {
                 try
                 {
@@ -42,13 +51,20 @@ namespace ChmLauncher
             {
                 if (!EnterLauncherMutex(mutex, restarting ? 15000 : 0))
                 {
+#if CHM_ROOMS
+                    if (RoomLink.Send(room ?? RoomLink.Reveal)) return 0;
+#endif
                     Settings.LoadHelperLanguage();
                     MessageBox.Show(Locale.Text("启动器已经打开。"), Locale.Text(Brand.Name));
                     return 1;
                 }
                 try
                 {
+#if CHM_ROOMS
+                    Application.Run(new Launcher(room));
+#else
                     Application.Run(new Launcher());
+#endif
                 }
                 finally
                 {
@@ -56,6 +72,16 @@ namespace ChmLauncher
                 }
             }
             return 0;
+        }
+
+        /// <summary>Some players always start the launcher as administrator.</summary>
+        internal static bool Elevated
+        {
+            get
+            {
+                using (var user = WindowsIdentity.GetCurrent())
+                    return new WindowsPrincipal(user).IsInRole(WindowsBuiltInRole.Administrator);
+            }
         }
 
         internal static bool EnterLauncherMutex(Mutex mutex, int waitMilliseconds)
@@ -89,6 +115,13 @@ namespace ChmLauncher
                     dlc.RemoveObserver();
                     return;
 #endif
+#if CHM_ROOMS
+                case "--install-match":
+                    if (args.Length != 5 || !MatchBuild.IsBuild(args[3]))
+                        break;
+                    dlc.InstallMatch(args[2], new Updates.Release { buildId = args[3], signature = args[4] });
+                    return;
+#endif
                 case "--restore":
                     dlc.Restore();
                     return;
@@ -116,7 +149,10 @@ namespace ChmLauncher
 
         public static Settings Read(string file)
         {
-            return File.Exists(file) ? Updates.Json.Deserialize<Settings>(File.ReadAllText(file)) ?? new Settings() : new Settings();
+            // Reading a local language preference also works in a launcher without an update feed.
+            if (!File.Exists(file)) return new Settings();
+            return new System.Web.Script.Serialization.JavaScriptSerializer()
+                .Deserialize<Settings>(File.ReadAllText(file)) ?? new Settings();
         }
 
         public static void LoadHelperLanguage()
@@ -128,117 +164,161 @@ namespace ChmLauncher
         }
     }
 
+    /// <summary>What the window shows. Only RefreshControls fills it in.</summary>
+    internal sealed class LauncherState
+    {
+        // The commands the player can use now. The window offers these and Command accepts no others.
+        public List<string> can = new List<string>();
+        public string language, status, launcher, update, updateProblem, edition;
+        public string game, installed, installedId, latest, latestId, play, report;
+        public string observer { get; set; }  // Only the dev edition manages it.
+        public bool waiting { get; set; }  // Only with website rooms.
+        public bool busy, playing, problem, pinned, automatic, retry, elevated;
+    }
+
+    /// <summary>
+    /// The launcher's own work. The window is either the web pages in LauncherWeb.cs or,
+    /// without Microsoft's WebView2, the small one in LauncherPlain.cs.
+    /// </summary>
     internal sealed partial class Launcher : Form
     {
-        private readonly Label game = new Label();
-        private readonly Label installedVersion = new Label();
-        private readonly Label publishedVersion = new Label();
-        private readonly Label status = new Label();
-        private readonly ToolTip tips = new ToolTip();
-        private readonly Button play = new LauncherButton();
-        private readonly Button updateOnly = new LauncherButton();
-        private readonly Button current = new LauncherButton();
-        private readonly Button checkUpdate = new LauncherButton();
-        private readonly Button restore = new LauncherButton();
-        private readonly Button remove = new LauncherButton();
-        private readonly Button copy = new LauncherButton();
-        private readonly CheckBox pin = new CheckBox { AutoSize = true };
-        private readonly CheckBox automatic = new CheckBox { AutoSize = true };
-        private readonly Button locate = new LauncherButton();
-        private readonly Button report = new LauncherButton();
-        private readonly Button retry = new LauncherButton { Visible = false };
-        private readonly LinkLabel patchNotes = new LinkLabel();
-        private readonly Button encyclopedia = new LauncherButton();
-        private readonly Label launcherVersion = Brand.Caption("", 9, Brand.Muted);
-        private readonly Button restartUpdate = new LauncherButton { Visible = false };
-        private readonly ComboBox languagePicker = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
-        private readonly LinkLabel repository = new LinkLabel { Text = "GitHub", LinkColor = Brand.Aqua };
-        private readonly Dictionary<Label, string> homeLabels = new Dictionary<Label, string>();
         private readonly string data = Settings.DataDirectory;
         private string Queue { get { return Path.Combine(data, "reports"); } }
         private string ManualReports { get { return Path.Combine(data, "manual-reports"); } }
         private string SettingsFile { get { return Path.Combine(data, "settings.json"); } }
+        private readonly LauncherState state = new LauncherState();
+        private Action show = delegate {};
         private Dlc dlc;
         private Settings settings;
         private string latest;
         private bool busy;
         private bool playing;
-        private bool refreshing;
         private bool retrying;
         private LauncherUpdate launcherUpdate;
-        private string statusKey;
-        private object[] statusValues;
+        private BugReport report;
+        private string statusKey = "正在读取 Steam 游戏与发布版本…";
+        private object[] statusValues = new object[0];
 
+#if CHM_ROOMS
+        public Launcher(string room)
+#else
         public Launcher()
-        {
-            CreateHome();
-            ApplyHomeLanguage();
-
-            play.Click += async delegate { await Run(() => UpdateLatest(true)); };
-            updateOnly.Click += async delegate { await Run(() => UpdateLatest(false)); };
-            current.Click += async delegate { await Run(StartCurrent); };
-            checkUpdate.Click += async delegate { await Run(CheckGameUpdate); };
-            locate.Click += delegate { ChooseGame(); };
-            copy.Click += delegate {
-                Clipboard.SetText(dlc.Current);
-                SetStatus("已复制本机版本 {0}。", dlc.Current);
-            };
-            restore.Click += async delegate { await Run(Restore); };
-            remove.Click += async delegate { await Run(Remove); };
-#if CHM_DEV
-            observer.Click += async delegate { await Run(ManageObserver); };
 #endif
-            report.Click += async delegate { await Run(ReportProblem); };
-            retry.Click += async delegate { await Run(RetryManualReport); };
-            restartUpdate.Click += delegate { RestartForUpdate(); };
-            languagePicker.SelectionChangeCommitted += delegate { ChangeLanguage(); };
-            repository.LinkClicked += delegate {
-                try
-                {
-                    Process.Start(new ProcessStartInfo(Brand.Repository) { UseShellExecute = true });
-                }
-                catch (Win32Exception error)
-                {
-                    SetStatus("无法打开 GitHub。{0}", error.Message);
-                }
+        {
+            Settings.LoadHelperLanguage();
+            Text = Locale.Text(Brand.Name);
+            StartPosition = FormStartPosition.CenterScreen;
+            Brand.StyleWindow(this);
+            state.elevated = Program.Elevated;
+            state.edition = Brand.Edition;
+            state.launcher = Brand.Version;
+#if CHM_WEB
+            if (WebParts.Ready(data))
+                CreateWeb();
+            else
+                CreatePlain(WebParts.Problem);
+#else
+            CreatePlain();
+#endif
+            RefreshControls();
+            Shown += async delegate {
+                await Run(Initialize);
+#if CHM_ROOMS
+                ReceiveRooms(room);
+#endif
             };
-            patchNotes.LinkClicked += delegate {
-                using (var window = new PatchNotesWindow(dlc))
-                    window.ShowDialog(this);
-            };
-            encyclopedia.Click += delegate {
-                try
-                {
-                    using (var catalog = EncyclopediaCatalog.Open(dlc))
-                    using (var window = new EncyclopediaWindow(catalog))
-                        window.ShowDialog(this);
-                }
-                catch (Exception error)
-                {
-                    MessageBox.Show(this, error.Message, Locale.Text("海克斯百科"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                }
-            };
-            pin.CheckedChanged += delegate {
-                if (!refreshing)
-                {
-                    settings.pinnedBuild = pin.Checked ? dlc.Current : null;
-                    SaveSettings();
-                    RefreshControls();
-                }
-            };
-            automatic.CheckedChanged += delegate { ChangeReportPreference(); };
-            Shown += async delegate { await Run(Initialize); };
             FormClosing += delegate(object sender, FormClosingEventArgs args) {
+#if CHM_ROOMS
+                if (this.room != null && args.CloseReason == CloseReason.UserClosing)
+                {
+                    args.Cancel = true;
+                    StayForMatch();
+                }
+                if (busy && !waiting || restoring)
+#else
                 if (busy)
+#endif
                     args.Cancel = true;
             };
             Disposed += delegate {
                 if (launcherUpdate != null)
                     launcherUpdate.Dispose();
                 englishWordmark.Dispose();
-                chineseWordmark.Dispose();
+                if (chineseWordmark != null)
+                    chineseWordmark.Dispose();
                 tips.Dispose();
             };
+        }
+
+        /// <summary>Everything a button in the window can ask for.</summary>
+        private async void Command(string name, string value = null, bool on = false)
+        {
+            if (!state.can.Contains(name))
+                return;
+            try
+            {
+                switch (name)
+                {
+                    case "play": await Run(() => UpdateLatest(true)); break;
+                    case "update": await Run(() => UpdateLatest(false)); break;
+                    case "use": await Run(StartCurrent); break;
+                    case "check": await Run(CheckGameUpdate); break;
+                    case "folder": ChooseGame(); break;
+                    case "copy":
+                        Clipboard.SetText(dlc.Current);
+                        SetStatus("已复制本机版本 {0}。", dlc.Current);
+                        break;
+                    case "pin":
+                        settings.pinnedBuild = on ? dlc.Current : null;
+                        SaveSettings();
+                        RefreshControls();
+                        break;
+                    case "restore": await Run(Restore); break;
+                    case "remove": await Run(Remove); break;
+#if CHM_DEV
+                    case "observer": await Run(InstallObserver); break;
+                    case "observer-remove": await Run(RemoveObserver); break;
+#endif
+                    case "report": await Run(PrepareReport); break;
+                    case "report-send": await Run(() => SendReport(value, on)); break;
+                    case "report-save": SaveReport(value, on); break;
+                    case "report-close": CloseReport(); break;
+                    case "retry": await Run(RetryManualReport); break;
+                    case "automatic": ChangeReportPreference(on); break;
+                    case "restart": RestartForUpdate(); break;
+                    case "language": ChangeLanguage(value); break;
+                    case "video": SaveVideo(value); break;
+                    case "website": Browse(Updates.Site.AbsoluteUri, "无法打开对战网站。{0}"); break;
+                    case "github": Browse(Brand.Repository, "无法打开 GitHub。{0}"); break;
+                }
+            }
+            catch (Exception error) { Fail(error); }
+        }
+
+        // Civ V reads its settings when it starts and can write its own over them later.
+        private void SaveVideo(string changes)
+        {
+            using (var running = dlc == null ? null : Steam.GameProcess(dlc.Root))
+                if (running != null) throw new InvalidOperationException(Locale.Text("文明 5 正在运行。请退出后再改，或者在游戏的选项里修改。"));
+            VideoSettings.Save(GameDiagnostics.Profile, PageReply.Read<Dictionary<string, string>>(changes));
+            SetStatus("画面设置已保存，下次启动文明 5 时生效。");
+        }
+
+        // A browser started from an administrator's launcher would be an administrator too.
+        // Explorer passes the address on to the player's normal browser.
+        private void Browse(string address, string failure)
+        {
+            try
+            {
+                if (state.elevated)
+                    Process.Start("explorer.exe", "\"" + new Uri(address).AbsoluteUri + "\"").Dispose();
+                else
+                    using (Process.Start(new ProcessStartInfo(address) { UseShellExecute = true })) {}
+            }
+            catch (Win32Exception error)
+            {
+                SetStatus(failure, error.Message);
+            }
         }
 
         private async Task Initialize()
@@ -254,7 +334,6 @@ namespace ChmLauncher
                 SetStatus("旧设置无法读取，已使用默认设置。");
             }
             Locale.Select(settings.language);
-            ApplyHomeLanguage();
             CheckLauncherUpdate();
             var installed = Steam.GameDirectories();
             string selected = installed.FirstOrDefault(path =>
@@ -262,8 +341,10 @@ namespace ChmLauncher
             if (selected != null)
                 dlc = new Dlc(selected);
             RefreshControls();
-            if (dlc != null && dlc.RecoveryPending)
-                await PerformChange("--recover");
+            if (dlc != null && dlc.ChangePending)
+                using (var running = Steam.GameProcess(dlc.Root))
+                    if (running == null)
+                        await PerformChange("--recover");
             if (settings.automaticReports)
                 RetryReports();
             await CheckGameUpdate();
@@ -276,6 +357,7 @@ namespace ChmLauncher
             {
                 var release = await Task.Run(() => Updates.Latest());
                 latest = release.buildId;
+                VersionNames.Learn(latest, release.label);
                 return release;
             }
             catch (System.Net.WebException)
@@ -303,25 +385,23 @@ namespace ChmLauncher
                 SetStatus("可安装版本 {0}。", Brand.DisplayBuild(latest));
         }
 
-        private void ChangeLanguage()
+        private void ChangeLanguage(string wanted)
         {
-            if (settings == null || languagePicker.SelectedIndex < 0)
+            if (Array.IndexOf(Locale.Languages, wanted) < 0)
                 return;
             string previous = settings.language;
             try
             {
-                settings.language = Locale.Languages[languagePicker.SelectedIndex];
+                settings.language = wanted;
                 SaveSettings();
             }
             catch (Exception error)
             {
                 settings.language = previous;
-                languagePicker.SelectedIndex = Array.IndexOf(Locale.Languages, Locale.Language);
                 SetStatus("无法保存语言设置。{0}", error.Message);
                 return;
             }
             Locale.Select(settings.language);
-            ApplyHomeLanguage();
             RefreshControls();
         }
 
@@ -329,7 +409,16 @@ namespace ChmLauncher
         {
             statusKey = key;
             statusValues = values;
-            status.Text = Locale.Text(key, values);
+            state.status = Locale.Text(key, values);
+            state.problem = false;
+            show();
+        }
+
+        private void Fail(Exception error)
+        {
+            SetStatus("{0}", error.Message);
+            state.problem = true;
+            show();
         }
 
         private async void CheckLauncherUpdate()
@@ -349,15 +438,15 @@ namespace ChmLauncher
             }
             catch (Exception error)
             {
-                if (!IsDisposed && !Disposing)
-                    tips.SetToolTip(launcherVersion, Locale.Text("启动器更新检查失败。{0}", error.Message));
+                if (IsDisposed || Disposing)
+                    return;
+                state.updateProblem = Locale.Text("启动器更新检查失败。{0}", error.Message);
+                show();
             }
         }
 
         private void RestartForUpdate()
         {
-            if (launcherUpdate == null || busy || playing)
-                return;
             try
             {
                 if (dlc != null)
@@ -385,56 +474,80 @@ namespace ChmLauncher
             }
             catch (Exception error)
             {
-                SetStatus("{0}", error.Message);
+                Fail(error);
             }
             finally
             {
                 busy = false;
                 RefreshControls();
             }
+#if CHM_ROOMS
+            if (queued != null) await OpenRoom(queued);
+#endif
         }
+
+        private string named;  // The installed build whose patch notes gave their names
 
         private void RefreshControls()
         {
-            refreshing = true;
             string installed = dlc == null ? null : dlc.Current;
-            string previous = dlc == null ? null : dlc.Previous;
+            if (installed != named)
+            {
+                VersionNames.LearnFrom(dlc == null ? null : dlc.PatchNotesFile);
+                named = installed;
+            }
             bool pinned = installed != null && settings != null && settings.pinnedBuild == installed;
-            game.Text = dlc == null ? Locale.Text("Steam 游戏目录未找到") : dlc.Root;
-            installedVersion.Text = Brand.DisplayBuild(installed) ?? Locale.Text("未安装");
-            publishedVersion.Text = Brand.DisplayBuild(latest) ?? "—";
-            tips.SetToolTip(game, game.Text);
-            tips.SetToolTip(installedVersion, installed);
-            tips.SetToolTip(publishedVersion, latest);
-            play.Text = pinned ? Locale.Text("启动固定版本") :
-                installed != null && installed == latest && dlc.Managed ? Locale.Text("启动游戏") : Locale.Text("安装最新版并启动");
-            bool available = !busy && !playing && dlc != null;
-            play.Enabled = available;
-            updateOnly.Enabled = available;
-            current.Enabled = available && installed != null;
-            checkUpdate.Enabled = !busy;
-            pin.Enabled = available && installed != null;
-            pin.Checked = pinned;
-            copy.Enabled = installed != null;
-            restore.Enabled = available && previous != null;
-            remove.Enabled = available && (dlc.Exists || dlc.RecoveryPending);
-#if CHM_DEV
-            observer.Enabled = available;
+            bool free = !busy && !playing;
+#if CHM_ROOMS
+            free = free && !restoring;
+            state.waiting = waiting;
 #endif
-            locate.Enabled = !busy && !playing;
-            report.Enabled = !busy && settings != null;
-            patchNotes.Enabled = encyclopedia.Enabled = !busy;
-            launcherVersion.Visible = launcherUpdate == null;
-            restartUpdate.Visible = launcherUpdate != null;
-            restartUpdate.Enabled = !busy && !playing;
-            if (launcherUpdate != null)
-                restartUpdate.Text = Locale.Text("重启更新 {0}", launcherUpdate.ReleaseVersion);
-            retry.Visible = PendingManualReport() != null;
-            retry.Enabled = !busy;
-            automatic.Enabled = settings != null;
-            automatic.Checked = settings != null && settings.automaticReports;
-            languagePicker.Enabled = !busy && settings != null;
-            refreshing = false;
+            bool available = free && dlc != null;
+            state.language = Locale.Language;
+            state.busy = busy;
+            state.playing = playing;
+            state.pinned = pinned;
+            state.game = dlc == null ? null : dlc.Root;
+            state.installedId = installed;
+            state.installed = Brand.DisplayBuild(installed);
+            state.latestId = latest;
+            state.latest = Brand.DisplayBuild(latest);
+            state.play = pinned ? Locale.Text("启动固定版本") :
+                installed != null && installed == latest && dlc.Managed ? Locale.Text("启动游戏") : Locale.Text("安装最新版并启动");
+            state.update = launcherUpdate == null ? null : launcherUpdate.ReleaseVersion.ToString();
+            state.automatic = settings != null && settings.automaticReports;
+            state.retry = PendingManualReport() != null;
+            state.report = report == null ? null : report.Id;
+            state.status = Locale.Text(statusKey, statusValues);
+
+            var can = new List<string> { "website", "github" };
+            if (available) can.AddRange(new[] { "play", "update" });
+            if (available && installed != null) can.AddRange(new[] { "use", "pin" });
+            if (available && dlc.Previous != null) can.Add("restore");
+            if (available && (dlc.Exists || dlc.RecoveryPending)) can.Add("remove");
+            if (installed != null) can.Add("copy");
+            if (free && settings != null) can.Add("folder");
+            if (free && launcherUpdate != null) can.Add("restart");
+            if (free) can.Add("video");
+            if (!busy) can.Add("check");
+            if (settings != null) can.Add("automatic");
+            if (!busy && settings != null)
+            {
+                can.AddRange(new[] { "language", "launch" });
+                can.AddRange(report == null ? new[] { "report" } : new[] { "report-send", "report-save", "report-close" });
+                if (state.retry) can.Add("retry");
+            }
+#if CHM_DEV
+            if (available) can.Add("observer");
+            try
+            {
+                state.observer = dlc == null ? null : dlc.ObserverBuild;
+                if (available && state.observer != null) can.Add("observer-remove");
+            }
+            catch (InvalidOperationException error) { state.observer = error.Message; }
+#endif
+            state.can = can;
+            show();
         }
 
         private void ChooseGame()
@@ -485,7 +598,7 @@ namespace ChmLauncher
                 try
                 {
                     SetStatus("正在下载 {0}…", Brand.DisplayBuild(release.buildId));
-                    await Task.Run(() => Updates.Download(release, file));
+                    await Task.Run(() => Updates.Download(release, file, Updates.SavedPackages(data).ToArray()));
                     bool legacy = Steam.HasLegacyMsi();
                     if (legacy && !ConfirmLegacyMigration())
                         return;
@@ -504,6 +617,7 @@ namespace ChmLauncher
                         SetStatus("正在安装 {0}…", Brand.DisplayBuild(release.buildId));
                         await PerformChange("--install", file, release.buildId, release.signature);
                     }
+                    Updates.SavePackage(data, file, release.buildId);
                 }
                 finally
                 {
@@ -569,7 +683,7 @@ namespace ChmLauncher
 
         private async Task PerformChange(string verb, params string[] rest)
         {
-            if (verb == "--recover" && !dlc.RecoveryPending)
+            if (verb == "--recover" && !dlc.ChangePending)
                 return;
             string[] args = new[] { verb, dlc.Root }.Concat(rest).ToArray();
             try
@@ -609,7 +723,11 @@ namespace ChmLauncher
             Steam.RequireGameClosed(dlc.Root);
             if (dlc.Current == null)
                 throw new InvalidOperationException(Locale.Text("没有完整的 Mod 可以启动。"));
-            string build = dlc.Current;
+            await StartGame(dlc.Current);
+        }
+
+        private async Task StartGame(string build)
+        {
             bool loggingFailed = false;
             try
             {
@@ -674,11 +792,9 @@ namespace ChmLauncher
             }
         }
 
-        private void ChangeReportPreference()
+        private void ChangeReportPreference(bool on)
         {
-            if (refreshing)
-                return;
-            if (automatic.Checked && MessageBox.Show(this,
+            if (on && MessageBox.Show(this,
                 Locale.Text("文明 5 崩溃后自动向 CHM 维护者发送本次的 Lua 和数据库日志、版本号和异常模块。") +
                 Environment.NewLine + Locale.Text("接收的报告保留 30 天。"),
                 Locale.Text("自动发送崩溃日志"), MessageBoxButtons.OKCancel) != DialogResult.OK)
@@ -686,9 +802,10 @@ namespace ChmLauncher
                 RefreshControls();
                 return;
             }
-            settings.automaticReports = automatic.Checked;
+            settings.automaticReports = on;
             SaveSettings();
-            if (settings.automaticReports)
+            RefreshControls();
+            if (on)
                 RetryReports();
         }
 
@@ -725,22 +842,55 @@ namespace ChmLauncher
             }
         }
 
-        private async Task ReportProblem()
+        // The window shows what a report contains before the player sends or exports it.
+        private async Task PrepareReport()
         {
-            var bundle = await Task.Run(() => new BugReport(dlc == null ? null : dlc.Current, null, null,
+            report = await Task.Run(() => new BugReport(dlc == null ? null : dlc.Current, null, null,
                 GameDiagnostics.Profile, dlc == null ? null : dlc.Root));
-            using (var dialog = new ReportDialog(bundle))
+        }
+
+        private void CloseReport()
+        {
+            report = null;
+            RefreshControls();
+        }
+
+        private async Task SendReport(string steps, bool dump)
+        {
+            Directory.CreateDirectory(ManualReports);
+            string file = Path.Combine(ManualReports, report.Id + ".zip");
+            report.Save(file, Steps(steps), dump);
+            report = null;
+            await SendManualReport(file);
+        }
+
+        private void SaveReport(string steps, bool dump)
+        {
+            using (var file = new SaveFileDialog { Filter = Locale.Text("ZIP 文件|*.zip"),
+                FileName = "CHM-report-" + report.Id + ".zip" })
             {
-                if (dialog.ShowDialog(this) == DialogResult.OK)
+                if (file.ShowDialog(this) != DialogResult.OK)
+                    return;
+                try
                 {
-                    Directory.CreateDirectory(ManualReports);
-                    string file = Path.Combine(ManualReports, bundle.Id + ".zip");
-                    bundle.Save(file, dialog.Steps, dialog.IncludeDump);
-                    await SendManualReport(file);
+                    report.Save(file.FileName, Steps(steps), dump);
                 }
-                else if (dialog.SavedPath != null)
-                    SetStatus("已导出报告到 {0}", dialog.SavedPath);
+                catch (Exception error)
+                {
+                    if (!(error is IOException) && !(error is UnauthorizedAccessException))
+                        throw;
+                    MessageBox.Show(this, error.Message, Locale.Text("导出报告"));
+                    return;
+                }
+                SetStatus("已导出报告到 {0}", file.FileName);
+                CloseReport();
             }
+        }
+
+        private static string Steps(string text)
+        {
+            text = text ?? "";
+            return text.Length > 4000 ? text.Substring(0, 4000) : text;
         }
 
         private string PendingManualReport()
@@ -780,89 +930,6 @@ namespace ChmLauncher
                 File.Replace(temp, SettingsFile, null);
             else
                 File.Move(temp, SettingsFile);
-        }
-    }
-
-    internal sealed class ReportDialog : Form
-    {
-        private readonly CheckBox includeDump = new CheckBox {
-            Text = Locale.Text("附带崩溃转储（可能含有游戏运行时的内存数据）"), AutoSize = true
-        };
-        public bool IncludeDump { get { return includeDump.Checked; } }
-        private readonly TextBox steps = new TextBox {
-            Multiline = true, MaxLength = 4000, Dock = DockStyle.Fill, ScrollBars = ScrollBars.Vertical
-        };
-        public string Steps { get { return steps.Text; } }
-        public string SavedPath { get; private set; }
-
-        public ReportDialog(BugReport report)
-        {
-            Text = Locale.Text("报告问题");
-            StartPosition = FormStartPosition.CenterParent;
-            Brand.StyleWindow(this);
-            MinimumSize = new Size(565, 470);
-            ClientSize = new Size(605, 500);
-            var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 6,
-                Padding = new Padding(22, 18, 22, 16) };
-            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 75));
-            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 25));
-            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            layout.Controls.Add(new Label { Text = report.Summary, AutoSize = true, MaximumSize = new Size(505, 0),
-                ForeColor = Brand.Muted, Margin = new Padding(3, 2, 3, 12) }, 0, 0);
-            includeDump.Checked = report.HasDump;
-            includeDump.Visible = report.HasDump;
-            includeDump.ForeColor = Brand.Text;
-            layout.Controls.Add(includeDump, 0, 1);
-            var preview = new TextBox { Text = report.Preview, Dock = DockStyle.Fill, Multiline = true,
-                ReadOnly = true, ScrollBars = ScrollBars.Both, WordWrap = false, BorderStyle = BorderStyle.FixedSingle,
-                BackColor = Brand.Panel, ForeColor = Brand.Text };
-            layout.Controls.Add(preview, 0, 2);
-            layout.Controls.Add(new Label { Text = Locale.Text("补充复现步骤（可选）"), AutoSize = true,
-                ForeColor = Brand.Muted, Margin = new Padding(3, 12, 3, 4) }, 0, 3);
-            steps.BackColor = Brand.Panel;
-            steps.ForeColor = Brand.Text;
-            steps.BorderStyle = BorderStyle.FixedSingle;
-            layout.Controls.Add(steps, 0, 4);
-            var buttons = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.RightToLeft,
-                Dock = DockStyle.Fill, WrapContents = false, Margin = new Padding(0, 10, 0, 0) };
-            var send = new Button { Text = Locale.Text("发送给维护者"), AutoSize = true, DialogResult = DialogResult.OK };
-            var cancel = new Button { Text = Locale.Text("取消"), AutoSize = true, DialogResult = DialogResult.Cancel };
-            var export = new Button { Text = Locale.Text("导出 ZIP"), AutoSize = true };
-            Brand.StyleButton(send, true);
-            Brand.StyleButton(cancel);
-            Brand.StyleButton(export);
-            send.Size = new Size(144, 40);
-            cancel.Size = new Size(76, 40);
-            export.Size = new Size(96, 40);
-            export.Click += delegate {
-                using (var file = new SaveFileDialog { Filter = Locale.Text("ZIP 文件|*.zip"),
-                    FileName = "CHM-report-" + report.Id + ".zip" })
-                {
-                    if (file.ShowDialog(this) != DialogResult.OK)
-                        return;
-                    try
-                    {
-                        report.Save(file.FileName, Steps, IncludeDump);
-                        SavedPath = file.FileName;
-                        DialogResult = DialogResult.Cancel;
-                    }
-                    catch (IOException error)
-                    {
-                        MessageBox.Show(this, error.Message, Locale.Text("导出报告"));
-                    }
-                    catch (UnauthorizedAccessException error)
-                    {
-                        MessageBox.Show(this, error.Message, Locale.Text("导出报告"));
-                    }
-                }
-            };
-            buttons.Controls.AddRange(new Control[] { send, export, cancel });
-            layout.Controls.Add(buttons, 0, 5);
-            Controls.Add(layout);
-            CancelButton = cancel;
         }
     }
 }

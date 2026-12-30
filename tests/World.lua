@@ -128,6 +128,16 @@ for id=0,4 do
         IsHasResearchAgreement=function() return false end,IsDefensivePact=function() return false end}
 end
 
+MinorCivQuestTypes={MINOR_CIV_QUEST_ROUTE=0}
+local minor=Players[3]
+function minor:GetMinorCivNumDisplayedQuestsForPlayer(id) return id==1 and not war and 1 or 0 end
+function minor:IsMinorCivDisplayedQuestForPlayer(id,q) return id==1 and q==0 end
+function minor:GetQuestData1() return -1 end
+function minor:GetQuestTurnsRemaining() return -1 end
+function minor:IsThreateningBarbariansEventActiveForPlayer() return false end
+function minor:IsProxyWarActiveForMajor() return false end
+Teams[3].IsAtWar=function(_,team) return war and team==1 end
+
 local function unit(owner,kind,x)
     local list=Players[owner].units
     local u={id=#list+1,t=kind,x=x,hurt=0}
@@ -215,6 +225,7 @@ assert(first:find('"barbarian":true') and first:find('"owner":4'))
 assert(first:find('"color":"#ff0080"') and first:find('"currentCulture":2') and first:find('"culture":222'))
 assert(first:find('"augments":%[664%]') and not first:find('666'))
 assert(first:find('"rivers":5') and first:find('"yields":%[2,0,0,0,0,0%]'))
+assert(first:find('"wars":%[%]') and first:find('"kind":"ROUTE"') and first:find('"global":false'))
 assert(first:find('"ruins":3') and first:find('"allies":%["Minor3"%]') and first:find('"goldenAges":2'))
 assert(first:find('Kai\\u0022\\u005c名字\\u000a',1,true))
 tick()
@@ -281,6 +292,7 @@ turn=10
 Events.EndTurnTimerUpdate.fire(.5)
 local t=tick()
 assert(t:find('"turn":10') and not t:find('"initial"'))
+assert(t:find('"wars":%[1%]') and t:find('"quests":%[%]') and not t:find('"kind":"ROUTE"'))
 assert(lastAge==45,"mid-turn timer must not grant a second 15-second hold")
 turn=7
 local reset=tick()

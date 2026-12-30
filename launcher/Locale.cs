@@ -48,6 +48,16 @@ namespace ChmLauncher
             return values.Length == 0 ? message : String.Format(message, values);
         }
 
+        // The launcher's pages word their own labels the same way as Text.
+        internal static object Page()
+        {
+            return new {
+                language, languages = Languages, names = LanguageNames,
+                words = language == English ? EnglishText.Value : null,
+                letters = language == Traditional ? ToTraditional.Value : null
+            };
+        }
+
         public static string CardText(string chinese, string english)
         {
             if (Language == English && !String.IsNullOrEmpty(english))

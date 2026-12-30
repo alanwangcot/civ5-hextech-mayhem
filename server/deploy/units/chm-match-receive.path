@@ -1,0 +1,10 @@
+# Watches for a release that GitHub's workflow has handed to chm-publish.
+[Unit]
+Description=CHM match releases from GitHub
+
+[Path]
+PathExists=/srv/chm/ci/match/ready
+Unit=chm-match-receive.service
+
+[Install]
+WantedBy=multi-user.target

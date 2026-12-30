@@ -20,7 +20,7 @@ namespace ChmUnits
         void Write(FDataStream& stream) const;
         void Read(FDataStream& stream,bool extended=true);
     };
-#ifdef CHM_DEV_PANEL
+#if defined(CHM_DEV_PANEL) || defined(CHM_MATCH_VIEW)
     bool IsBeingCaptured(const CvUnit& unit);
 #endif
     class CombatScope

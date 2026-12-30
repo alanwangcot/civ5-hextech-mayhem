@@ -1,6 +1,6 @@
 """Resolve the dashboard's display names from the same installation as the game."""
 from contextlib import closing
-import ctypes
+from functools import cache
 import json
 from pathlib import Path
 import re
@@ -22,13 +22,19 @@ _MAINLAND = {
 }
 
 
+@cache
+def _characters():
+    """OpenCC's table, also embedded in the launcher. The first form is the usual one."""
+    table = Path(__file__).resolve().parents[2] / "launcher/assets/opencc/TSCharacters.txt"
+    rows = (line.split("\t") for line in table.read_text(encoding="utf-8").splitlines() if "\t" in line)
+    return str.maketrans({key: forms.split()[0] for key, forms in rows})
+
+
 def _simplify(text):
-    # The Windows game includes Traditional Chinese. LCMAP_SIMPLIFIED_CHINESE
-    # converts just the localized game labels, never player-entered strings.
-    buf = ctypes.create_unicode_buffer(2 * len(text) + 1)
-    if not ctypes.windll.kernel32.LCMapStringEx("zh-CN", 0x02000000, text, -1, buf, len(buf), None, None, 0):
-        raise ctypes.WinError()
-    return _MAINLAND.get(buf.value, buf.value)
+    # The game only includes Traditional Chinese. Convert its localized
+    # labels, never player-entered strings.
+    text = text.translate(_characters())
+    return _MAINLAND.get(text, text)
 
 
 def _installed_names(game, language):

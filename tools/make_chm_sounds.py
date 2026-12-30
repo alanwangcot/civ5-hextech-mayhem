@@ -405,15 +405,18 @@ def write_definitions():
     (xml / "CHM_Audio2DScripts.xml").write_text("\n".join(scripts + ["  </Script2DSounds>", "</Script2DFile>", ""]), encoding="utf-8")
 
 
+def write_cues(game, folder):
+    civ = Library(game)
+    folder.mkdir(parents=True, exist_ok=True)
+    for (_, _, filename, _), build in zip(CUES, (pick, reroll, silver, gold, prismatic)):
+        build(civ).write(folder / f"{filename}.wav")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--game", type=Path, required=True, help="Civilization V install folder (read only)")
     args = parser.parse_args()
-    civ = Library(args.game)
-    folder = OUT / "Interface"
-    folder.mkdir(parents=True, exist_ok=True)
-    for (_, _, filename, _), build in zip(CUES, (pick, reroll, silver, gold, prismatic)):
-        build(civ).write(folder / f"{filename}.wav")
+    write_cues(args.game, OUT / "Interface")
     write_definitions()
 
 

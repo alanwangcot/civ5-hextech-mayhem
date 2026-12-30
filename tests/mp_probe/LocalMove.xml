@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Context ID="LocalMove" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow">
+  <Box Anchor="C,T" Offset="0,96" Size="534,88" Color="10,25,32,235">
+    <Label Anchor="L,T" Offset="12,13" String="Private move     Port" />
+    <Box Anchor="L,T" Offset="159,8" Size="78,30" Color="12,16,22,252">
+      <EditBox ID="Port" Anchor="C,C" EditMode="1" Size="65,21" NumberInput="1" MaxLength="5" Font="TwCenMT18" />
+    </Box>
+    <Button ID="Arm" Anchor="R,T" Offset="205,8" Size="78,30" StateOffsetIncrement="0,0">
+      <Box Anchor="C,C" Size="78,30" Color="33,91,98,255" />
+      <Label ID="Label" Anchor="C,C" String="Arm" />
+    </Button>
+    <Button ID="Receipt" Anchor="R,T" Offset="111,8" Size="85,30" StateOffsetIncrement="0,0"
+            ToolTip="Requires a receipt controller. Stop test only ends the local wait.">
+      <Box Anchor="C,C" Size="85,30" Color="33,91,98,255" />
+      <Label Anchor="C,C" String="Receipt" />
+    </Button>
+    <Button ID="Pick" Anchor="R,T" Offset="12,8" Size="91,30" StateOffsetIncrement="0,0">
+      <Box Anchor="C,C" Size="91,30" Color="33,91,98,255" />
+      <Label Anchor="C,C" String="Pick slot 2" />
+    </Button>
+    <Label ID="Status" Anchor="C,B" Offset="0,14" Font="TwCenMT18" />
+  </Box>
+</Context>

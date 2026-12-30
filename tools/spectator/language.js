@@ -2,7 +2,8 @@
 // UI phrases only. Game names come from Civ V's local language tables.
 // English keys double as the English text. Numbered slots allow reordering.
 const simplified = {
-  "Allied city-states":"同盟城邦", "Ruins since start or load":"开局或读档后拾取的遗迹",
+  "Allied city-states":"同盟城邦", "Ruins collected":"累计拾取遗迹",
+  "Ruins collected since turn {0}":"从第 {0} 回合起统计的遗迹",
   "Golden ages":"已开启的黄金时代", "Progress":"进度", "{0} turns left":"剩 {0} 回合",
   "CHM Observer · Civilization V":"文明海斗观战面板 · 文明 5",
   "CHM Observer":"文明海斗观战面板", "Observer":"观战面板", "View":"视图",

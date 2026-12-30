@@ -1,0 +1,528 @@
+#!/bin/bash
+# Copyright (c) 2026 Alan Wang
+# SPDX-License-Identifier: GPL-3.0-only
+# The match website, match service and administrator panel on the server.
+#
+#   chm-match check             look only: is this server ready?
+#   chm-match install           install this folder's release, or update to it
+#   chm-match wine              download and unpack the private Wine
+#   chm-match key FILE|none     let one SSH public key open the panel, or none
+#   chm-match status            is everything working?
+#   chm-match rollback [NAME]   go back to the release before, or to NAME
+#   chm-match backup [NAME]     copy the database now
+#   chm-match restore NAME      put a copy back
+#   chm-match publish-game ZIP  sign a match build and offer it to players' launchers
+#   chm-match receive           install the release that GitHub handed over. Started by itself
+#   chm-match remove            take everything out of service. Keeps all data
+#
+# Every command can be repeated. None deletes accounts, matches or copies. receive
+# removes releases older than the last two, unless a match still needs one. The
+# update service must stay as it is: a change that affects it is taken back.
+set -uo pipefail
+umask 022
+
+BASE=/opt/chm-match
+ETC=/etc/chm-match
+DB=/var/lib/chm-db
+PANEL=/var/lib/chm-panel
+COPIES=/var/lib/chm-backup
+MATCHES=/var/lib/chm-match
+UNITS=/etc/systemd/system
+HERE=$(dirname "$(readlink -f "$0")")
+SERVICES="chm-site.socket chm-game.socket chm-site.service chm-panel.service chm-match.service chm-backup.timer chm-match-receive.path"
+CI=/srv/chm/ci
+PLAYERS=/srv/chm/public/chm/releases
+KEEP=
+CHANGED=()
+
+say() { printf '%s\n' "$*"; }
+die() { printf 'STOPPED: %s\n' "$*" >&2; exit 1; }
+need() { command -v "$1" >/dev/null || die "This server has no $1."; }
+code() { curl -s -m 5 -o /dev/null -w '%{http_code}' "$@" || true; }
+site_code() {
+    local name=$SITE_NAME
+    [ "$name" != _ ] || name=$HOST
+    code -H "Host: $name:$SITE_PORT" "http://127.0.0.1:$SITE_PORT/api/civs"
+}
+
+settings() {
+    [ -f $ETC/settings ] || return 1
+    HOST=$(sed -n 's/^HOST=//p' $ETC/settings)
+    SITE_PORT=$(sed -n 's/^SITE_PORT=//p' $ETC/settings)
+    SITE_NAME=$(sed -n 's/^SITE_NAME=//p' $ETC/settings)
+    GAME_PORT=$(sed -n 's/^GAME_PORT=//p' $ETC/settings)
+    [[ $HOST =~ ^[A-Za-z0-9.-]{1,253}$ ]] || die "Write the server's public address after HOST= in $ETC/settings."
+    [[ $SITE_NAME =~ ^(_|[A-Za-z0-9.-]{1,253})$ ]] || die "SITE_NAME in $ETC/settings is not a name."
+    local port
+    for port in "$SITE_PORT" "$GAME_PORT"; do
+        [[ $port =~ ^[1-9][0-9]{0,4}$ ]] && [ "$port" -le 65535 ] || die "A port in $ETC/settings is not a number."
+        case $port in 22|8087|8090|8091) die "Port $port is already used on this server.";; esac
+    done
+    [ "$SITE_PORT" != "$GAME_PORT" ] || die "The website and the matches need two different ports."
+    if [ "$SITE_PORT" = 80 ] && [[ $SITE_NAME =~ ^(_|[0-9.]+)$ || $SITE_NAME = "$HOST" ]]; then
+        die "On port 80 the website needs a name that players' launchers do not use for updates."
+    fi
+}
+
+# What must be the same before and after every change here.
+others() {
+    local file user
+    for file in /etc/nginx/nginx.conf /etc/nginx/conf.d/*.conf /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf \
+        $UNITS/chm-reports.service /srv/chm/service/reports.py /usr/local/bin/chm-publish \
+        /srv/chm/public/chm*/updates/v1/*.json; do
+        case $file in */chm-match.conf|*/60-chm-panel.conf) continue;; esac
+        if [ -f "$file" ]; then sha256sum "$file"; fi
+    done
+    systemctl show -p ActiveState,MainPID chm-reports.service 2>/dev/null
+    for user in root chm-deploy; do sshd -T -C "user=$user,host=localhost,addr=127.0.0.1" 2>&1; done
+    say "updates $(code http://127.0.0.1/chm/updates/v1/latest.json) $(code http://127.0.0.1/chm-dev/updates/v1/latest.json)"
+}
+
+check() {
+    local bad=0 port owner free
+    problem() { say "  NOT READY  $*"; bad=1; }
+    fine() { say "  ok         $*"; }
+    [ "$(id -u)" = 0 ] || die "Run this as root."
+    for tool in systemctl nginx sshd curl runuser setsid useradd python3 openssl ss; do need $tool; done
+    if python3 -c 'import sys, sqlite3; sys.exit(sys.version_info < (3, 11) or sqlite3.sqlite_version_info < (3, 35))'; then
+        fine "$(python3 -V)"
+    else problem "Python 3.11 or newer is needed"; fi
+    [ -x /usr/lib/systemd/systemd-socket-proxyd ] && fine "systemd $(systemctl --version | awk 'NR==1{print $2}')" ||
+        problem "systemd-socket-proxyd is missing"
+    nginx -t 2>/dev/null && fine "nginx settings" || problem "nginx already reports an error: run nginx -t"
+    if sshd -t 2>/dev/null && grep -qiE '^\s*Include\s+/etc/ssh/sshd_config\.d/\*\.conf' /etc/ssh/sshd_config; then
+        fine "SSH settings"
+    else problem "SSH does not read /etc/ssh/sshd_config.d"; fi
+    free=$(df -Pm /opt | awk 'NR==2{print $4}')
+    if [ -e $BASE/wine ]; then [ "$free" -ge 1500 ]; else [ "$free" -ge 4500 ]; fi &&
+        fine "$free MB of disk free" || problem "only $free MB of disk free"
+    free=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo)
+    [ "$free" -ge 700 ] && fine "$free MB of memory available" || problem "only $free MB of memory available"
+    if settings; then
+        for port in "$SITE_PORT" "$GAME_PORT" 8090 8091; do
+            owner=$(ss -Hltnp "sport = :$port" | grep -oE '"[^"]+",pid=[0-9]+' | head -1)
+            case $owner in
+                ''|*'"systemd"'*) ;;
+                *'"nginx"'*) [ -f /etc/nginx/conf.d/chm-match.conf ] || [ "$port" = 80 ] || problem "nginx already uses port $port";;
+                *) systemctl -q is-active chm-panel.service || problem "port $port is in use by $owner";;
+            esac
+        done
+        fine "website on port $SITE_PORT, matches on port $GAME_PORT, address $HOST"
+    else say "  to do      install writes $ETC/settings and asks you to fill it in"; fi
+    [ -e $BASE/wine/env ] && fine "private Wine" || say "  to do      chm-match wine"
+    [ -s $ETC/panel_keys ] && fine "panel key" || say "  to do      chm-match key FILE"
+    if systemctl -q is-active firewalld; then say "  note       firewalld is on. Open both ports there too."; fi
+    return $bad
+}
+
+account() {
+    getent passwd "$1" >/dev/null ||
+        useradd --system --user-group --no-create-home --home-dir "$2" --shell "$3" "$1" || die "Could not add the account $1."
+    usermod -aG chm-db "$1"
+}
+
+# Run something as one of the accounts, away from root's terminal.
+as() {
+    local who=$1
+    shift
+    setsid -w runuser -u "$who" -- "$@"
+}
+
+# folder MODE ACCOUNT PATH: make an account's folder. root must never change
+# anything inside a folder that an account can write to. The account could put
+# a link there, and root would hand over whatever the link points to.
+folder() {
+    if [ "$(stat -c %u "$(dirname "$3")")" != 0 ] || [ -L "$3" ]; then
+        die "$3 must be a plain folder inside a folder of root's. Look at it before you go on."
+    fi
+    install -d -m "$1" -o "$2" -g "$2" "$3" || die "Could not prepare $3."
+}
+
+accounts() {
+    getent group chm-db >/dev/null || groupadd --system chm-db || die "Could not add the group chm-db."
+    account chm-site /nonexistent /usr/sbin/nologin
+    account chm-match /nonexistent /usr/sbin/nologin
+    # SSH needs a shell to print the panel's link. The SSH settings allow nothing else.
+    account chm-panel $PANEL /bin/sh
+    # No password exists. "!" would also lock out the key on some servers.
+    usermod -p '*' chm-panel
+    install -d -m 755 -o root -g root $BASE $BASE/releases $ETC $PANEL $MATCHES
+    install -d -m 700 $BASE/history
+    install -d -m 2770 -g chm-db $DB
+    folder 700 chm-panel $PANEL/private
+    folder 750 chm-match $MATCHES/home
+    # The website and the panel show the live map from here. Their services see it read only.
+    folder 750 chm-match $MATCHES/matches
+    # GitHub's key can put a release here and read what became of it.
+    if getent group chm-deploy >/dev/null && [ -d $CI ] && [ ! -L $CI ] && [ "$(stat -c %u $CI)" = 0 ]; then
+        install -d -m 2770 -o root -g chm-deploy $CI/match && install -d -m 755 $CI/match-result || die "Could not prepare $CI/match."
+    fi
+    # Made by the website's own account. root never writes inside a folder that account can change.
+    as chm-site /bin/sh -c "umask 007; [ -e $DB/site.db ] || { : > $DB/site.db && chmod 660 $DB/site.db; }" ||
+        die "The website's account cannot write in $DB."
+}
+
+# Write one file outside our own folder, and remember what was there.
+put() {
+    local text=$1 dest=$2
+    if [ -f "$dest" ]; then
+        [ "$text" = "$(cat "$dest")" ] && return 0
+        cp -p "$dest" "$KEEP/" || return 1
+    fi
+    CHANGED+=("$dest")
+    printf '%s\n' "$text" > "$dest.new" && chmod 644 "$dest.new" && mv -f "$dest.new" "$dest"
+}
+
+fill() { sed -e "s/@SITE_PORT@/$SITE_PORT/; s/@SITE_NAME@/$SITE_NAME/; s/@GAME_PORT@/$GAME_PORT/" "$1"; }
+
+put_all() {
+    local unit
+    for unit in "$1"/units/*; do put "$(fill "$unit")" "$UNITS/$(basename "$unit")" || return 1; done
+    put "$(fill "$1/nginx.conf")" /etc/nginx/conf.d/chm-match.conf &&
+        put "$(cat "$1/sshd.conf")" /etc/ssh/sshd_config.d/60-chm-panel.conf &&
+        put "$(cat "$1/journald.conf")" /etc/systemd/journald@chm.conf
+}
+
+changed() { [[ " ${CHANGED[*]-} " = *" $1 "* ]]; }
+
+point() { ln -sfn "$2" "$BASE/$1.new" && mv -T "$BASE/$1.new" "$BASE/$1"; }
+
+put_back() {
+    local dest
+    for dest in ${CHANGED[@]+"${CHANGED[@]}"}; do
+        if [ -f "$KEEP/$(basename "$dest")" ]; then cp -p "$KEEP/$(basename "$dest")" "$dest"
+        else mv "$dest" "$KEEP/unused-$(basename "$dest")"; fi
+    done
+}
+
+reload() {
+    systemctl daemon-reload || return 1
+    if changed /etc/ssh/sshd_config.d/60-chm-panel.conf; then systemctl reload sshd.service || return 1; fi
+    if changed /etc/nginx/conf.d/chm-match.conf; then systemctl reload nginx.service || return 1; fi
+    if changed /etc/systemd/journald@chm.conf; then systemctl try-restart systemd-journald@chm.service; fi
+}
+
+start() {
+    systemctl enable --quiet $SERVICES || return 1
+    if changed $UNITS/chm-game.socket; then systemctl stop chm-game.service chm-game.socket; fi
+    systemctl restart chm-site.service chm-panel.service chm-match.service &&
+        systemctl start chm-site.socket chm-game.socket chm-backup.timer chm-match-receive.path
+}
+
+healthy() {
+    local i
+    for i in $(seq 20); do
+        if [ "$(site_code)" = 200 ] &&
+            [ "$(code http://127.0.0.1:8091/api/state)" = 401 ]; then
+            # A service that keeps failing looks active for a moment.
+            sleep 6
+            [ "$(systemctl show -P NRestarts chm-site.service chm-panel.service chm-match.service | grep -vc '^0*$')" = 0 ] &&
+                systemctl -q is-active chm-match.service chm-game.socket && return 0
+            return 1
+        fi
+        sleep 1
+    done
+    return 1
+}
+
+playing() { pgrep -u chm-match -f run_match.py >/dev/null; }
+
+# Switch every file and service to one release. Take it all back if anything is wrong.
+activate() {
+    local release=$1 force=${2-} from=$BASE/releases/$1 before old=
+    [ -d "$from/deploy/units" ] || die "There is no release $release."
+    settings || die "Fill in $ETC/settings first."
+    [ -e $BASE/wine/env ] || die "Run chm-match wine first."
+    if playing && [ "$force" != --interrupt ]; then
+        die "A match is being played. Wait, or add --interrupt: the match stops for about a minute, then continues."
+    fi
+    # After remove the files are still there, but no release is in service.
+    if [ -f $UNITS/chm-match.service ]; then old=$(basename "$(readlink $BASE/current)"); fi
+    if [ -n "$old" ]; then
+        systemctl start "chm-backup@before-$release.service" || die "The database could not be copied. Nothing was changed."
+    fi
+    KEEP=$BASE/history/$(date +%Y%m%d-%H%M%S)
+    install -d -m 700 "$KEEP"
+    before=$(others)
+    if put_all "$from/deploy" && nginx -t 2>"$KEEP/nginx.txt" && sshd -t 2>"$KEEP/sshd.txt" &&
+        point current "releases/$release" && reload && start && healthy && [ "$before" = "$(others)" ]; then
+        if [ -n "$old" ] && [ "$old" != "$release" ]; then point previous "releases/$old"; fi
+        ln -sfn $BASE/current/deploy/chm-match /usr/local/sbin/chm-match
+        say "Release $release is running."
+        return 0
+    fi
+    say "The new release did not work. Taking it back."
+    { cat "$KEEP"/*.txt; journalctl --namespace=chm -n 30 --no-pager; diff <(say "$before") <(others); } 2>/dev/null | tail -40
+    systemctl disable --quiet $SERVICES 2>/dev/null
+    put_back
+    if [ -n "$old" ]; then
+        point current "releases/$old"
+        reload; start
+        die "Release $old is running again."
+    fi
+    systemctl stop $SERVICES chm-game.service chm-site-proxy.service 2>/dev/null
+    reload
+    if [ -L $BASE/current ]; then mv $BASE/current "$KEEP/"; fi
+    die "Everything is as it was before. The files that failed are in $KEEP."
+}
+
+install_release() {
+    local source name
+    source=$(dirname "$HERE")
+    [ -f "$source/VERSION" ] || die "Run install from an unpacked release folder."
+    name=$(cat "$source/VERSION")
+    [[ $name =~ ^[A-Za-z0-9._-]{1,60}$ ]] || die "Unusable release name."
+    if [ ! -f $ETC/settings ]; then
+        install -d -m 755 $ETC
+        install -m 644 "$HERE/settings.example" $ETC/settings
+        say "Wrote $ETC/settings. Fill in HOST=, look at the ports, then run this again."
+        exit 0
+    fi
+    check || die "Nothing was changed."
+    accounts
+    place "$source" "$name"
+    if [ ! -e $BASE/wine/env ]; then
+        say "The files are in place and nothing runs yet. Next: bash $BASE/releases/$name/deploy/chm-match wine"
+        exit 0
+    fi
+    activate "$name" "${1-}"
+}
+
+# Copy a release into its own folder.
+place() {
+    if [ -d "$BASE/releases/$2" ]; then
+        diff -rq "$1" "$BASE/releases/$2" >/dev/null || die "Another release is already named $2."
+        return 0
+    fi
+    # A copy that was cut short must never look finished.
+    local draft
+    draft=$(mktemp -d "$BASE/releases/.new.XXXXXX")
+    cp -R "$1/." "$draft/" && chown -R root:root "$draft" && chmod -R u=rwX,go=rX "$draft" &&
+        mv "$draft" "$BASE/releases/$2" || die "Could not copy the release."
+}
+
+# GitHub's key can read this, and nobody but root can write it.
+result() {
+    python3 -c 'import json, sys; print(json.dumps(dict(zip(("sha", "state", "text"), sys.argv[1:]))))' "$1" "$2" "$3" \
+        > $CI/match-result/latest.new && chmod 644 $CI/match-result/latest.new && mv -f $CI/match-result/latest.new $CI/match-result/latest.json
+    say "$2: $3"
+}
+
+# Install the release in the box that chm-publish fills. A running match is paused with a notice
+# and goes on by itself on its own game package. The players only wait.
+receive() {
+    local sha work held= name text parts
+    sha=$(head -c 40 <(dd if=$CI/match/ready iflag=nofollow status=none))
+    [[ $sha =~ ^[0-9a-f]{40}$ ]] || sha=unknown
+    # Taken first, so a release that fails is not tried for ever.
+    unlink $CI/match/ready || die "There is no release to install."
+    result "$sha" installing "The server is checking the release."
+    work=$(mktemp -d $BASE/.incoming.XXXXXX)
+    if ! text=$(python3 -B "$HERE/receive.py" $CI/match $BASE/current "$work" 2>&1); then
+        rm -rf "$work"; unlink $CI/match/release.zip 2>/dev/null
+        result "$sha" failed "${text##*$'\n'}"
+        exit 1
+    fi
+    unlink $CI/match/release.zip
+    mapfile -t parts <<< "$text"
+    name=$(cat "${parts[0]}/VERSION")
+    if [ "$name" = "$(basename "$(readlink $BASE/current)")" ]; then
+        rm -rf "$work"
+        result "$sha" installed "$name was already running."
+        return 0
+    fi
+    # Players must be able to fetch a game before a room can use it.
+    text=$( ( place "${parts[0]}" "$name" && for part in "${parts[@]:1}"; do
+        python3 -B "$HERE/publish_game.py" "$part" "$BASE/releases/$name/games/chm" || exit 1; done ) 2>&1 ) || {
+        rm -rf "$work"
+        result "$sha" failed "Nothing was changed. ${text##*$'\n'}"
+        exit 1
+    }
+    rm -rf "$work"
+    if playing; then held=$(as chm-panel python3 -B $BASE/current/server/web/hold.py $DB/site.db pause); fi
+    text=$( (activate "$name" --interrupt) 2>&1 )
+    local worked=$?
+    say "$text"
+    if [ -n "$held" ]; then as chm-panel python3 -B $BASE/current/server/web/hold.py $DB/site.db resume "$held"; fi
+    if [ $worked = 0 ]; then
+        prune
+        result "$sha" installed "$name is running."
+    else
+        result "$sha" failed "${text##*$'\n'}"
+        exit 1
+    fi
+}
+
+# Keep the last two releases and those of unfinished matches. The players' packages go with their release.
+prune() {
+    local kept folder name build
+    kept=$(as chm-match python3 -B $BASE/current/server/web/hold.py $DB/site.db games $MATCHES/matches) || return 0
+    kept=" $(basename "$(readlink $BASE/current)") $(basename "$(readlink $BASE/previous)") ${kept//$'\n'/ } "
+    for folder in $BASE/releases/*/; do
+        name=$(basename "$folder")
+        if [[ $kept = *" $name "* ]]; then continue; fi
+        mv "$folder" "$BASE/.old.$name" && rm -rf "$BASE/.old.$name" && say "Removed the old release $name."
+    done
+    # What is left names every build that a room can still need.
+    kept=" $(cat $BASE/releases/*/games.json | grep -oE '[A-Za-z0-9._-]+-mp-probe' | sort -u | tr '\n' ' ') "
+    for folder in $PLAYERS/CHM-Match-*-mp-probe.zip; do
+        build=$(basename "$folder" .zip); build=${build#CHM-Match-}
+        if [ ! -f "$folder" ] || [[ $kept = *" $build "* ]]; then continue; fi
+        rm -f "$PLAYERS/CHM-Match-$build.zip" "$PLAYERS/CHM-Match-$build.json" && say "Removed the players' package $build."
+    done
+}
+
+# Start Wine once inside exactly the limits a match gets. This also makes its folder.
+# The game is a 32-bit program, so this starts one too.
+wine_works() {
+    local unit=/run/systemd/system/chm-wine-test.service prefix=$MATCHES/matches/prefix
+    install -d -m 755 /run/systemd/system
+    sed -e "s|^ExecStart=.*|ExecStart=/bin/sh -c 'export WINEPREFIX=$prefix; wineboot --init; wineserver -w; wine C:/windows/syswow64/cmd.exe /c ver; status=\$\$?; wineserver -w; exit \$\$status'|" \
+        -e 's/^Restart=.*/Type=oneshot\nTimeoutStartSec=300/' \
+        -e '/^RestartSec=/d; /^RuntimeDirectory/d; /^LogNamespace=/d' "$HERE/units/chm-match.service" > $unit
+    systemctl daemon-reload && systemctl start chm-wine-test.service
+}
+
+wine() {
+    [ -d $BASE ] || die "Run install first."
+    ! playing || die "A match is being played. Wine is already in use."
+    if [ ! -e $BASE/wine/env ]; then
+        local draft
+        draft=$(mktemp -d "$BASE/.wine.XXXXXX")
+        python3 -B "$HERE/wine.py" $BASE/downloads "$draft/wine" || die "Wine was not installed."
+        chown -R root:root "$draft/wine"
+        chmod -R go-w "$draft/wine"
+        mv "$draft/wine" $BASE/wine-11.0 && point wine wine-11.0
+    fi
+    as chm-match env LD_LIBRARY_PATH=$BASE/wine/lib $BASE/wine/opt/wine-stable/bin/wine --version ||
+        die "Wine does not start on this server."
+    say "Trying it inside the match service's limits. The first time takes about a minute."
+    wine_works || die "Wine does not run there: journalctl -u chm-wine-test.service. Nothing else was started."
+    say "Wine is ready. Run install again."
+}
+
+key() {
+    local line
+    [ -d $ETC ] || die "Run install first."
+    if [ "$1" = none ]; then
+        : > $ETC/panel_keys
+        say "No key opens the panel now."
+        return
+    fi
+    [ "$(grep -c . "$1")" = 1 ] || die "Give the .pub file that ssh-keygen made. It has one line."
+    line=$(grep -oE '^(ssh-ed25519|sk-ssh-ed25519@openssh.com) [A-Za-z0-9+/=]+' "$1") || die "Make the key with ssh-keygen -t ed25519."
+    ssh-keygen -l -f "$1" || die "That is not a public key."
+    if grep -qF "${line#* }" /root/.ssh/authorized_keys 2>/dev/null; then
+        die "That key already opens the whole server. Make a new one just for the panel."
+    fi
+    printf 'restrict,port-forwarding,permitopen="127.0.0.1:8091" %s chm-panel\n' "$line" > $ETC/panel_keys.new
+    chmod 644 $ETC/panel_keys.new
+    mv -f $ETC/panel_keys.new $ETC/panel_keys
+    say "Only this key opens the panel now. It cannot open a shell."
+}
+
+status() {
+    local bad=0 unit value newest
+    row() { printf '  %-10s %s\n' "$1" "$2"; [ "$1" != PROBLEM ] || bad=1; }
+    settings || die "Not installed."
+    say "Release $(basename "$(readlink $BASE/current)"), before it $(basename "$(readlink $BASE/previous 2>/dev/null || echo none)")"
+    for unit in $SERVICES; do
+        value=$(systemctl show -P MemoryCurrent "$unit" 2>/dev/null)
+        [[ $value =~ ^[0-9]+$ ]] && value=", $((value / 1048576)) MB" || value=
+        case $unit in *.service) value="$value, restarted $(systemctl show -P NRestarts "$unit") times";; esac
+        if systemctl -q is-active "$unit"; then row ok "$unit$value"
+        else row PROBLEM "$unit is not running"; fi
+    done
+    [ "$(site_code)" = 200 ] &&
+        row ok "website answers on port $SITE_PORT" || row PROBLEM "the website does not answer"
+    [ "$(code http://127.0.0.1:8091/api/state)" = 401 ] && row ok "panel answers and asks for its key" || row PROBLEM "the panel does not answer"
+    [ -s $ETC/panel_keys ] && row ok "panel key $(ssh-keygen -l -f $ETC/panel_keys | awk '{print $2}')" || row note "no panel key yet"
+    value=$(ss -Hltn "sport = :8091" | awk '{print $4}')
+    [ "$value" = 127.0.0.1:8091 ] && row ok "panel has no public address" || row PROBLEM "panel listens on $value"
+    if playing; then row ok "a match is running"; else row ok "no match is running"; fi
+    newest=$(find $COPIES/ -name '*.db' -mtime -2 2>/dev/null | wc -l)
+    if [ "$newest" -gt 0 ]; then row ok "$(find $COPIES/ -name '*.db' | wc -l) database copies, the newest from the last two days"
+    elif [ -n "$(find $BASE/current -prune -mtime +2)" ]; then row PROBLEM "no database copy in the last two days"
+    else row note "no database copy yet. One is made every night"; fi
+    value=$(df -Pm /var | awk 'NR==2{print $4}')
+    [ "$value" -ge 1500 ] && row ok "$value MB of disk free" || row PROBLEM "only $value MB of disk free"
+    row ok "saved matches use $(du -sm $MATCHES | cut -f1) MB"
+    value=$(code http://127.0.0.1/chm/updates/v1/latest.json)
+    [ "$value" = 200 ] && systemctl -q is-active chm-reports.service && row ok "the update service answers" ||
+        row PROBLEM "the update service answers $value"
+    value=$(journalctl --namespace=chm -p err --since -1day -q --no-pager 2>/dev/null | wc -l)
+    [ "$value" = 0 ] && row ok "no errors in the last day" || row note "$value error lines: journalctl --namespace=chm -p err"
+    return $bad
+}
+
+restore() {
+    local from=$COPIES/${1%.db}.db aside file
+    if ! [[ ${1%.db} =~ ^[A-Za-z0-9._-]+$ ]] || [ ! -f "$from" ]; then
+        say "Copies:"
+        ls -lb --time-style=long-iso $COPIES/ | awk 'NR>1{print "  "$8, $6, $7}'
+        die "Name one of these copies."
+    fi
+    ! playing || die "A match is being played. Set it aside in the panel first."
+    aside=$BASE/history/$(date +%Y%m%d-%H%M%S)-database
+    install -d -m 700 "$aside"
+    # The copies and the database are in folders that other accounts can write to. root only
+    # reads a real file there, and only moves these three names. Neither follows a link.
+    dd if="$from" iflag=nofollow of="$aside/put-back.db" status=none || die "$from is not a plain file. Nothing was changed."
+    systemctl stop chm-match.service chm-panel.service chm-site-proxy.service chm-site.service
+    for file in site.db site.db-wal site.db-shm; do
+        if [ -e "$DB/$file" ] || [ -L "$DB/$file" ]; then mv -T "$DB/$file" "$aside/$file" || die "Could not move $file to $aside."; fi
+    done
+    as chm-site /bin/sh -c "umask 007; set -C; cat > $DB/site.db && chmod 660 $DB/site.db" < "$aside/put-back.db" || die "The copy was not put back. The old database is in $aside."
+    systemctl start chm-site.service chm-panel.service chm-match.service
+    say "Put back ${from##*/}. The database from before is in $aside."
+}
+
+remove() {
+    local file unit
+    ! playing || [ "${1-}" = --interrupt ] || die "A match is being played. Set it aside in the panel first, or add --interrupt."
+    KEEP=$BASE/history/$(date +%Y%m%d-%H%M%S)-removed
+    install -d -m 700 "$KEEP"
+    systemctl disable --now --quiet $SERVICES 2>/dev/null
+    systemctl stop chm-game.service chm-site-proxy.service 2>/dev/null
+    for file in /etc/nginx/conf.d/chm-match.conf /etc/ssh/sshd_config.d/60-chm-panel.conf /etc/systemd/journald@chm.conf; do
+        if [ -f "$file" ]; then mv "$file" "$KEEP/"; CHANGED+=("$file"); fi
+    done
+    for unit in $BASE/current/deploy/units/*; do
+        file=$UNITS/$(basename "$unit")
+        if [ -f "$file" ]; then mv "$file" "$KEEP/"; fi
+    done
+    nginx -t 2>/dev/null && sshd -t && reload || die "Look at nginx -t and sshd -t. The removed files are in $KEEP."
+    systemctl stop 'systemd-journald@chm.service' 'systemd-journald@chm*.socket' 2>/dev/null
+    say "The website, the panel and the matches are off. The update service was not touched."
+    say "Kept: $DB, $MATCHES, $COPIES, $BASE, $ETC and the accounts chm-site, chm-match and chm-panel."
+    say "To turn it all on again: bash $BASE/current/deploy/chm-match install"
+}
+
+main() {
+    local command=${1-help}
+    shift || true
+    case $command in
+        help|-h|--help) sed -n '5,20s/^# \{0,1\}//p' "$HERE/chm-match"; exit 0;;
+    esac
+    [ "$(id -u)" = 0 ] || die "Run this as root."
+    case $command in
+        check) check;;
+        install) install_release "${1-}";;
+        wine) wine;;
+        key) [ $# = 1 ] || die "Give the .pub file, or none."; key "$1";;
+        status) status;;
+        rollback)
+            local to=${1-$(basename "$(readlink $BASE/previous 2>/dev/null)" 2>/dev/null)}
+            [ -n "$to" ] || die "There is no earlier release."
+            activate "$to" "${2-}";;
+        backup) systemctl start "chm-backup@${1-daily}.service" && journalctl --namespace=chm -u "chm-backup@${1-daily}.service" -n 1 -o cat --no-pager;;
+        restore) restore "${1-}";;
+        publish-game) python3 -B "$HERE/publish_game.py" "${1-}";;
+        receive) receive;;
+        remove) remove "${1-}";;
+        *) die "Unknown command $command. Try chm-match help.";;
+    esac
+}
+
+# Read the whole file first. An update replaces it while it runs.
+main "$@"; exit

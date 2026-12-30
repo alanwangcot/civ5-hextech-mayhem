@@ -1,6 +1,11 @@
 {
   "release": [
     {
+      "id": "0.1.0-alpha75", "version": "Beta 1.0.16", "date": "2026-12-30",
+      "title": ["啟動器 2.0 與線上對戰", "Launcher 2.0 and online matches"],
+      "sections": ["launcher202", "chronoRider53"]
+    },
+    {
       "id": "0.1.0-alpha74", "version": "Beta 1.0.15", "date": "2026-12-29",
       "title": ["修復空襲傷害預測", "Aircraft damage preview restored"],
       "sections": ["airPreview52"]
@@ -87,6 +92,11 @@
     }
   ],
   "dev": [
+    {
+      "id": "0.1.0-build53-dev", "version": "Dev 53", "date": "2026-12-30",
+      "title": ["啟動器 2.0 與線上對戰", "Launcher 2.0 and online matches"],
+      "sections": ["launcher202", "chronoRider53", "observer53"]
+    },
     {
       "id": "0.1.0-build52-dev", "version": "Dev 52", "date": "2026-12-29",
       "title": ["修復空襲傷害預測", "Aircraft damage preview restored"],
@@ -219,6 +229,27 @@
     }
   ],
   "sections": {
+    "launcher202": {
+      "heading": ["啟動器", "Launcher"],
+      "items": [
+        ["啟動器 2.0 內建對戰網站。登入並加入房間後，按「啟動遊戲」即可直接進入對局，不需要 Steam 邀請。", "Launcher 2.0 has the match website built in. Sign in, join a room and press Launch game to go straight into the match. No Steam invitation is needed."],
+        ["啟動前即可更改《文明帝國 V》的畫面設定。", "Civ V's video settings can be changed before the game starts."],
+        ["更新時只下載有變動的檔案，通常只需幾 MB。", "Updates download only the files that changed, usually a few MB."]
+      ]
+    },
+    "chronoRider53": {
+      "heading": ["海克斯介面", "Augment panel"],
+      "items": [
+        ["超時空傳送的隨行單位若已不存在，現在可以從名單中移除。", "A unit that no longer exists can now be removed from Chronoshift's list of riders."]
+      ]
+    },
+    "observer53": {
+      "heading": ["觀戰介面", "Observer panel"],
+      "items": [
+        ["側欄顯示遺跡、黃金時代、城邦盟友、城邦任務與戰爭狀態。", "The sidebars show ruins, golden ages, allied city-states, their quests and wars."],
+        ["觀戰者從第 0 回合起即可看到隱藏的戰略資源，鏡頭會停留在附近的戰鬥。", "Observers see hidden strategic resources from turn 0, and the camera stays on nearby fighting."]
+      ]
+    },
     "airPreview52": {
       "heading": ["戰鬥介面", "Combat panel"],
       "items": [

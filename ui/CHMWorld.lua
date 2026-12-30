@@ -16,10 +16,15 @@ local function ready()
 end
 CHMObserverData.available=ready
 local director=CHMDirector.new()
+-- A match server spreads one refresh over several short calls, so an order
+-- never waits for all of it. Keep no engine handles across a pause.
+local pause=ChmPause or function() end
+CHMObserverData.pause=pause
 local started,turn,age,synced,elapsed,clock=false,nil,0,false,0,0
 local nextRoster,nextNews=0,0
 local tiles,cursor,units,cities={},0,{},{}
 local cards,cityList,groups
+local sight
 local news,hits={},{}
 
 -- Object keys are fixed field names. Values may include user names, city
@@ -63,7 +68,7 @@ local function opponents(a,b)
 end
 
 local function roster(now)
-    local all,majors,owned={},{},{}
+    local all,majors,owned,minors={},{},{},{}
     -- MAX_CIV_PLAYERS is also the barbarians' slot.
     for id=0,GameDefines.MAX_CIV_PLAYERS do
         local player=Players[id]
@@ -86,12 +91,20 @@ local function roster(now)
                 majors[#majors+1]=p
                 p.augments={}
                 owned[id]=p.augments
+            elseif not barbarian then
+                minors[id]=p
             end
             all[#all+1]=p
+            pause()
         end
     end
+    for _,state in ipairs(CHMObserverData.cityStates(majors)) do
+        local p=minors[state.id]
+        p.wars,p.quests=state.wars,state.quests
+    end
     if not groups then assign(majors) end
-    for _,e in ipairs(Game.ChmGetHistory()) do
+    -- A plain Brave New World match has no cards to list.
+    for _,e in ipairs(Game.ChmGetHistory and Game.ChmGetHistory() or {}) do
         local list=owned[e.player]
         if list and (e.action=="pick" or e.action=="auto" or e.action=="bonus") then
             list[#list+1]=e.card
@@ -102,7 +115,7 @@ local function roster(now)
     CHMObserverPeople.apply(data)
     for _,p in ipairs(majors) do
         p.currentCulture,p.culture,p.totalCulture=p.culture,p.totalCulture,nil
-        p.science=nil
+        p.science,p.warStates=nil,nil -- The map lists war opponents on each minor.
         p.policies={}
         for i,b in ipairs(p.branches) do
             p.policies[i]={id=GameInfo.PolicyBranchTypes[b.type].ID,count=b.count}
@@ -114,7 +127,7 @@ local function roster(now)
         end
         table.sort(people,function(a,b) return a.class<b.class end)
         p.people=people
-        for _,e in ipairs(Game.ChmGetDevGrants(p.id)) do p.augments[#p.augments+1]=e.card end
+        for _,e in ipairs(Game.ChmGetDevGrants and Game.ChmGetDevGrants(p.id) or {}) do p.augments[#p.augments+1]=e.card end
     end
     return json(all),data.peopleStartTurn
 end
@@ -147,10 +160,11 @@ local function terrain(delta)
     local changed={}
     for i=cursor,last-1 do
         local t=tile(i)
-        if t then changed[#changed+1]=t end
+        if t then changed[#changed+1]=json(t) end
+        if i%32==31 then pause() end
     end
     cursor=last%n
-    return changed
+    return #changed>0 and "["..table.concat(changed,",").."]"
 end
 
 -- Pressure scans other cities in the BNW core. Refresh it with the roster,
@@ -179,10 +193,8 @@ local function religions(city,player)
     return list
 end
 
--- Units are keyed by owner and the full generation-bearing engine ID.
--- A change of owner naturally becomes a removal and a new record.
-local function formations(refresh)
-    local nextUnits,nextCities,rows,changes,removed={},{},{},{},{}
+local function settlements(refresh)
+    local nextCities,rows={},{}
     for owner=0,GameDefines.MAX_CIV_PLAYERS do
         local player=Players[owner]
         if player and player:IsAlive() and not player:IsObserver() then
@@ -205,9 +217,23 @@ local function formations(refresh)
                 else
                     row.religions=old.religions
                 end
-                rows[#rows+1]=row
+                rows[#rows+1]=json(row)
                 nextCities[key]=row
             end
+            pause()
+        end
+    end
+    cities=nextCities
+    return "["..table.concat(rows,",").."]"
+end
+
+-- Units are keyed by owner and the full generation-bearing engine ID.
+-- A change of owner naturally becomes a removal and a new record.
+local function formations()
+    local nextUnits,changes,removed={},{},{}
+    for owner=0,GameDefines.MAX_CIV_PLAYERS do
+        local player=Players[owner]
+        if player and player:IsAlive() and not player:IsObserver() then
             for u in player:Units() do
                 if not u:IsDelayedDeath() and not u:IsDead() and not u:IsCargo() then
                     local plot=u:GetPlot()
@@ -232,8 +258,8 @@ local function formations(refresh)
     for key,row in pairs(units) do
         if not nextUnits[key] then removed[#removed+1]={owner=row.owner,id=row.id} end
     end
-    units,cities=nextUnits,nextCities
-    return json(rows),changes,removed
+    units=nextUnits
+    return changes,removed
 end
 
 local function announce(event)
@@ -344,21 +370,33 @@ local function frame(delta)
         CHMObserverDiplomacy.update(true)
         nextNews=elapsed+1
     end
-    notices()
+    pause()
     local refresh=initial or turn~=lastTurn or elapsed>=nextRoster
     if refresh then
+        nextRoster=elapsed+3
         local now,since=roster(turn)
         if since and initial then put("peopleStartTurn",since) end
         if now~=cards then put("players",now);cards=now end
-        nextRoster=elapsed+3
     end
+    pause()
     local plots=terrain(delta)
-    if #plots>0 then put("plots",json(plots)) end
-    local towns,changes,removed=formations(refresh)
+    if plots then put("plots",plots) end
+    local towns=settlements(refresh)
     if towns~=cityList then put("cities",towns);cityList=towns end
+    pause()
+    -- No pause from here on. Units must match the sight sent with them.
+    notices()
+    local changes,removed=formations()
     if initial then put("units",json(changes))
     elseif #changes>0 then put("unitChanges",json(changes)) end
     if #removed>0 then put("unitRemoved",json(removed)) end
+    if Game.ChmSight then
+        -- Only a match server has this. The website uses it to build each
+        -- team's view. Tiles are changes, hidden units are the whole list.
+        local now=Game.ChmSight(initial)
+        if now~=sight then put("sight",now) end
+        sight=now
+    end
     local plot,reason,owner,item=director:update(delta,age)
     if plot then
         put("shot",json({x=plot:GetX(),y=plot:GetY(),reason=reason,owner=owner,item=item}))

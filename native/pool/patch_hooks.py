@@ -1,4 +1,11 @@
 """Use the BNW economy, purchase, policy, visibility and combat paths for the cross-tier concepts."""
+# The AI bonuses of a computer player's difficulty, by source file and player.
+AI_BONUSES=[
+    ('CvPlayer.cpp','GetID()',{'WorldTrainPercent':1,'TrainPercent':1,'PerEraModifier':4,'WorldConstructPercent':1,'ConstructPercent':1,'WorldCreatePercent':1,'CreatePercent':1,'UnitSupplyPercent':1,'UnhappinessPercent':1,'GrowthPercent':1}),
+    ('CvCity.cpp','getOwner()',{'TrainPercent':1,'ConstructPercent':1}),
+    ('CvUnit.cpp','getOwner()',{'FreeXP':1,'FreeXPPercent':1,'UnitUpgradePercent':1,'PerEraModifier':1,'WorkRateModifier':1}),
+    ('CvTreasury.cpp','m_pPlayer->GetID()',{'UnitCostPercent':1,'PerEraModifier':1,'BuildingCostPercent':1})]
+
 def apply(edit):
     inc='#include "CvGameCoreDLLPCH.h"'
     for f in ('CvPlayer.cpp','CvCity.cpp','CvReligionClasses.cpp','CvPolicyClasses.cpp','CvUnit.cpp',
@@ -55,11 +62,7 @@ def apply(edit):
     before('CvTeam.cpp','void CvTeam::SetHasEmbassyAtTeam(','bRevealPlots = true;',
       'if(GetID()==GC.getGame().getActiveTeam() && ChmConcept::Has(ePlayer,474)) { pPlot->updateSymbols(); pPlot->updateFog(true); pPlot->updateVisibility(); }')
 
-    for file,owner,modifiers in [
-        (p,'GetID()',{'WorldTrainPercent':1,'TrainPercent':1,'PerEraModifier':4,'WorldConstructPercent':1,'ConstructPercent':1,'WorldCreatePercent':1,'CreatePercent':1,'UnitSupplyPercent':1,'UnhappinessPercent':1,'GrowthPercent':1}),
-        (c,'getOwner()',{'TrainPercent':1,'ConstructPercent':1}),
-        ('CvUnit.cpp','getOwner()',{'FreeXP':1,'FreeXPPercent':1,'UnitUpgradePercent':1,'PerEraModifier':1,'WorkRateModifier':1}),
-        ('CvTreasury.cpp','m_pPlayer->GetID()',{'UnitCostPercent':1,'PerEraModifier':1,'BuildingCostPercent':1})]:
+    for file,owner,modifiers in AI_BONUSES:
         for modifier,count in modifiers.items():
             key='GC.getGame().getHandicapInfo().getAI'+modifier+'()'
             edit(file,key,'ChmConcept::AIHandicap('+owner+').getAI'+modifier+'()',count)

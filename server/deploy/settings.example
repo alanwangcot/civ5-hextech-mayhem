@@ -1,0 +1,7 @@
+# The address players' launchers connect to for a match: the server's public IP address or name.
+HOST=
+# The website's port. Port 80 needs a domain name of its own in SITE_NAME.
+SITE_PORT=8080
+SITE_NAME=_
+# The one port for matches.
+GAME_PORT=26900

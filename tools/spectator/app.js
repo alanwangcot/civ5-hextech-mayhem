@@ -50,7 +50,7 @@ const fields = {science:"Science per turn",techCount:"Technologies",prod:"Produc
 let castOverlay=null;
 let data=demo, mode="demo", tab=location.hash==="#combat"?"combat":"overview", sort="science", ascending=false, seat=null, cursor=null;
 let range=0, chart="science", muted=new Set(), journal="all";
-let turns=[],rows=[],here,historyRows=[],byPlayer,visibleEvents=[],handle=null,tag="",lastFile="",watching=false;
+let reports=[],turns=[],rows=[],here,historyRows=[],byPlayer,visibleEvents=[],handle=null,tag="",lastFile="",watching=false;
 const sourceName=()=>tr(({demo:"Example match",server:"Local log",file:"Watching file",upload:"Uploaded log"})[mode]);
 const mast=document.querySelector(".mast");
 mast.style.setProperty("--painting",'url("'+url("backdrop","notredame")+'")');
@@ -75,6 +75,26 @@ function credit(t,e,against=false) {
   }
   else if(e.event==="faith") t.faithSpent+=e.amount;
 }
+// The core restarts its counter on load. The retained frame at startTurn
+// may already be the end-of-turn report, replacing the initial snapshot.
+function withRuinHistory(frames){
+  const completed=new Map();
+  return frames.map(f=>{
+    const before=completed.get(f.startTurn-1);
+    const players=f.players.map(p=>{
+      if(!Number.isFinite(p.ruins))return p;
+      const prior=before?.get(p.id);
+      const carry=prior?.civ===p.civ ? prior : null;
+      const ruinBase=carry?.ruins??0;
+      return {...p,ruinBase,ruins:ruinBase+p.ruins,ruinsSince:carry?.ruinsSince??f.startTurn};
+    });
+    completed.set(f.turn,new Map(players.map(p=>[p.id,p])));
+    return {...f,players};
+  });
+}
+function ruinTitle(p){
+  return p.ruinsSince>0?tr("Ruins collected since turn {0}",num(p.ruinsSince)):tr("Ruins collected");
+}
 function indexMatch() {
   // Accumulate each transaction once, in turn order. The selected history
   // never includes events from future turns.
@@ -82,7 +102,8 @@ function indexMatch() {
   const events=data.events.slice().sort((a,b)=>a.turn-b.turn);
   let pos=0;
   const invested={};
-  turns=data.frames.map((f,i)=>{
+  reports=withRuinHistory(data.frames);
+  turns=reports.map((f,i)=>{
     const end=i===data.frames.length-1 ? Infinity : f.turn;
     while(pos<events.length && events[pos].turn<=end){
       const e=events[pos++];credit(stats(e.player),e);
@@ -189,9 +210,9 @@ function overview(){
  const blocks=rows.map(p=>[p,...allocations(p)]).sort((a,b)=>(percent(b[1],b[1]+b[2])||0)-(percent(a[1],a[1]+a[2])||0));
  return '<section class="card board"><div class="scroll"><table class="boardtable"><thead><tr>'+header+'</tr></thead><tbody>'+table+'</tbody></table></div></section>'+
  (order.some(p=>p.goldenAges!=null)?'<section class="card pad"><div class="scroll"><table class="compact"><thead><tr>'+
- ["Civilization","Allied city-states","Ruins since start or load","Golden ages","Progress"].map(label=>'<th>'+tr(label)+'</th>').join("")+
+ ["Civilization","Allied city-states","Ruins collected","Golden ages","Progress"].map(label=>'<th>'+tr(label)+'</th>').join("")+
  '</tr></thead><tbody>'+order.map(p=>'<tr><td>'+civ(p)+' · '+playerName(p)+'</td><td>'+num(p.allies?.length)+' '+esc(p.allies?.join(" · "))+
- '</td><td>'+num(p.ruins)+'</td><td>'+num(p.goldenAges)+'</td><td>'+(p.goldenTurns>0?tr("{0} turns left",p.goldenTurns):
+ '</td><td title="'+ruinTitle(p)+'">'+num(p.ruins)+'</td><td>'+num(p.goldenAges)+'</td><td>'+(p.goldenTurns>0?tr("{0} turns left",p.goldenTurns):
  num(p.goldenProgress)+' / '+num(p.goldenThreshold))+'</td></tr>').join("")+'</tbody></table></div></section>':"")+
  '<div class="pair"><section class="card pad"><div class="sectiontop"><h2>'+tr("Production split")+'</h2>'+windowSwitch()+'</div>'+
  '<div class="legend"><span>'+tr("Military units")+'</span><span>'+tr("Other production")+'</span></div><div class="splits">'+

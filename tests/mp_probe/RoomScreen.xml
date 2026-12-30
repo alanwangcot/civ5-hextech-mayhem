@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Alan Wang -->
+<Context ColorSet="Beige_Black_Alpha" Font="TwCenMT22" FontStyle="Shadow" Name="CHMRoom">
+	<!-- The room follows Civ V's own staging room: your slot, the other players, the
+	     settings on the right and the chat below. join_ui.py leaves it out of a running game. -->
+	<Instance Name="PlayerRow">
+		<Container ID="Root" Size="575,70">
+			<Grid ID="ReadyHighlight" Size="575,70" Anchor="C,C" Style="Grid9FrameGreenFade" Color="White.164" Hidden="1" />
+			<Image ID="Leader" Anchor="L,C" Offset="0,0" Size="64,64" Texture="Assets/UI/Art/Icons/IconFrame64.dds">
+				<Image ID="Portrait" Anchor="L,T" Offset="0,0" Size="64,64" Texture="Assets/UI/Art/Icons/LeaderPortraits512.dds" />
+			</Image>
+			<Image ID="Symbol" Anchor="L,C" Offset="60,0" Size="64,64" Texture="Assets/UI/Art/Icons/IconFrame64.dds">
+				<Image ID="Icon" Anchor="L,T" Offset="0,0" Size="64,64" Texture="Assets/UI/Art/Icons/Units/CivSymbolsColor512.dds" />
+			</Image>
+			<Label ID="Name" Anchor="L,T" Offset="132,11" String="" TruncateWidth="290" Font="TwCenMT22" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" />
+			<Label ID="Civ" Anchor="L,B" Offset="132,11" String="" TruncateWidth="290" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" />
+			<Label ID="Status" Anchor="R,C" Offset="16,0" String="" Font="TwCenMT20" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" />
+			<Image Anchor="C,B" Offset="0,0" Texture="bar500x2.dds" Size="500,1" />
+		</Container>
+	</Instance>
+
+	<!-- Map, size, speed, difficulty and era have a frame each. -->
+	<Instance Name="MainSetting">
+		<Grid ID="Root" Size="282,27" Style="Grid9FrameTurns">
+			<Label ID="Text" Anchor="C,C" Offset="0,0" String="" TruncateWidth="272" Font="TwCenMT20" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" />
+		</Grid>
+	</Instance>
+	<Instance Name="Setting">
+		<Container ID="Root" Size="282,24">
+			<Label ID="Text" Anchor="L,T" Offset="6,0" WrapWidth="270" String="" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" />
+		</Container>
+	</Instance>
+	<Instance Name="ChatLine">
+		<Container ID="Root" Size="880,24">
+			<Label ID="Text" Anchor="L,T" Offset="3,2" WrapWidth="870" String="" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" />
+		</Container>
+	</Instance>
+
+	<Box ID="Panel" Color="Black.160" Size="Full.Full" ConsumeMouse="1" ConsumeMouseOver="1" Hidden="1">
+		<Grid ID="MainGrid" Size="960,Full" Anchor="C,B" Offset="0,-39" Style="Grid9DetailFive140" ConsumeMouse="1">
+			<Box Style="MenuLeftSideTreatment" />
+			<Box Style="MenuRightSideTreatment" />
+			<Box Style="MenuTopTreatment" />
+			<Label ID="Title" Style="MenuTitleCaption" String="" />
+
+			<Box Anchor="C,T" Size="926,32" Offset="0,44" Color="0,0,0,128">
+				<Box Anchor="L,T" Size="608,24" Offset="0,0" Color="255,255,255,0">
+					<Label Anchor="C,C" Offset="0,0" String="TXT_KEY_MULTIPLAYER_STAGING_ROOM_HEADER_PLAYER" Font="TwCenMT22" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" />
+				</Box>
+				<Image Anchor="L,T" Offset="608,0" Texture="VerticalTrim.dds" Size="5,27" />
+				<Box Anchor="L,T" Size="312,24" Offset="614,0" Color="255,255,255,0">
+					<Label Anchor="C,C" Offset="0,0" String="TXT_KEY_AD_SETUP_GAME_OPTIONS" Font="TwCenMT22" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" />
+				</Box>
+				<Image Anchor="C,B" Offset="0,0" Texture="HorizontalTrim.dds" Size="924,5" />
+			</Box>
+
+			<Grid ID="YouFrame" Size="610,80" Anchor="L,T" Offset="17,76" Style="Grid9FrameTurns">
+				<Stack ID="You" Anchor="L,T" Offset="17,5" StackGrowth="Bottom" Padding="0" />
+			</Grid>
+			<ScrollPanel ID="OthersScroll" Anchor="L,T" Offset="18,162" Size="588,278" Vertical="1" AutoScrollBar="1">
+				<Stack ID="Others" Anchor="L,T" Offset="0,0" StackGrowth="Bottom" Padding="0" />
+				<ScrollBar Style="VertSlider" Length="242" Offset="0,18" Anchor="R,T" AnchorSide="O,I" />
+				<UpButton Style="ScrollBarUp" Anchor="R,T" AnchorSide="O,I" />
+				<DownButton Style="ScrollBarDown" Anchor="R,B" AnchorSide="O,I" />
+			</ScrollPanel>
+
+			<Image ID="VerticalTrim" Anchor="L,T" Offset="625,75" Texture="VerticalTrim.dds" Size="5,368" />
+			<ScrollPanel ID="SettingsScroll" Anchor="L,T" Offset="629,80" Size="315,360" Vertical="1" AutoScrollBar="1">
+				<Stack ID="Settings" Anchor="L,T" Offset="8,0" StackGrowth="Bottom" Padding="5" />
+				<ScrollBar Style="VertSlider" Length="324" Offset="3,18" Anchor="R,T" AnchorSide="I,I" />
+				<UpButton Style="ScrollBarUp" Anchor="R,T" Offset="3,0" AnchorSide="I,I" />
+				<DownButton Style="ScrollBarDown" Anchor="R,B" Offset="3,0" AnchorSide="I,I" />
+			</ScrollPanel>
+
+			<Image Anchor="C,B" Offset="0,270" Texture="HorizontalTrim.dds" Size="924,5" />
+			<Box ID="ChatBox" Anchor="C,B" Size="925,160" Offset="0,112" Color="255,255,255,0" Hidden="1">
+				<Grid Size="925,160" Anchor="L,T" Color="White.128" Style="GridGlass16" />
+				<ScrollPanel ID="ChatScroll" Anchor="L,T" Offset="8,6" Size="890,118" Vertical="1" AutoScrollBar="1">
+					<Stack ID="Chat" Anchor="L,T" Offset="0,0" StackGrowth="Bottom" Padding="0" />
+					<ScrollBar Style="VertSlider" Length="82" Offset="0,18" Anchor="R,T" AnchorSide="O,I" />
+					<UpButton Style="ScrollBarUp" Anchor="R,T" AnchorSide="O,I" />
+					<DownButton Style="ScrollBarDown" Anchor="R,B" AnchorSide="O,I" />
+				</ScrollPanel>
+				<Image Anchor="L,T" Offset="0,126" Texture="HorizontalTrim.dds" Size="925,5" />
+				<Box Anchor="L,B" Offset="0,0" Size="925,29" Color="0,0,0,200">
+					<Box Anchor="L,C" Offset="0,0" Size="115,29" Color="255,255,255,0">
+						<Label Anchor="R,C" Offset="10,0" String="TXT_KEY_MULTIPLAYER_TO_ALL" Font="TwCenMT20" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" />
+					</Box>
+					<EditBox ID="ChatEntry" Anchor="L,C" Offset="117,0" Size="798,23" MaxLength="200" KeepFocus="1" Font="TwCenMT18" />
+				</Box>
+			</Box>
+			<Image Anchor="C,B" Offset="0,108" Texture="HorizontalTrim.dds" Size="924,5" />
+
+			<GridButton ID="Exit" Style="SmallButton" Size="150,32" Anchor="L,B" Offset="38,60">
+				<Label Anchor="C,C" Offset="0,0" String="TXT_KEY_EXIT_BUTTON" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" />
+			</GridButton>
+			<Box Anchor="L,B" Offset="206,46" Size="440,60" Color="255,255,255,0">
+				<Label ID="Message" Anchor="C,C" Offset="0,0" WrapWidth="430" String="" Font="TwCenMT20" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" />
+			</Box>
+			<GridButton ID="Ready" Style="BaseButton" Size="260,45" Anchor="R,B" Offset="38,54" Hidden="1">
+				<Label ID="ReadyText" Anchor="C,C" Offset="0,0" String="" Font="TwCenMT24" ColorSet="Beige_Black" FontStyle="Shadow" />
+			</GridButton>
+		</Grid>
+	</Box>
+
+	<!-- The finished map behind a remake. It takes no clicks, so the menu stays in reach. -->
+	<Box ID="Veil" Color="Black.200" Size="Full.Full" Hidden="1" />
+	<Grid ID="Notice" Size="620,120" Anchor="C,T" Offset="0,90" Style="Grid9DetailFive140" Hidden="1">
+		<Label ID="NoticeText" Anchor="C,C" Offset="0,0" WrapWidth="560" String="" Font="TwCenMT22" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" />
+	</Grid>
+
+	<Grid ID="Vote" Size="420,130" Anchor="C,T" Offset="0,90" Style="Grid9DetailFive140" ConsumeMouse="1" Hidden="1">
+		<Label ID="VoteText" Anchor="L,T" Offset="28,28" WrapWidth="310" String="" Font="TwCenMT22" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" />
+		<Label ID="VoteLeft" Anchor="R,T" Offset="28,28" String="" Font="TwCenMT22" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" />
+		<GridButton ID="VoteYes" Style="BaseButton" Size="170,36" Anchor="L,B" Offset="28,24">
+			<Label ID="VoteYesText" Anchor="C,C" Offset="0,0" String="" Font="TwCenMT22" ColorSet="Beige_Black" FontStyle="Shadow" />
+		</GridButton>
+		<GridButton ID="VoteNo" Style="BaseButton" Size="170,36" Anchor="R,B" Offset="28,24">
+			<Label ID="VoteNoText" Anchor="C,C" Offset="0,0" String="" Font="TwCenMT22" ColorSet="Beige_Black" FontStyle="Shadow" />
+		</GridButton>
+	</Grid>
+</Context>

@@ -14,6 +14,8 @@
 海克斯对局让 `HextechMayhem` 和观战目录并列。保留原目录名，游戏会优先加载海克斯核心。海克斯开发版提供完整记录，普通版使用其已有接口。要观战原版，请把海克斯整个移出 DLC，单独改名仍会加载。EUI 的 `UI_bc1` 可独立保留。
 
 - 在多人大厅进入观察者席位。进入地图后，点击「觀戰面板」。右下角的小地图以金色标出首都、浅色标出城市，灰色表示城邦。点地图可切换到手动镜头，视野框随平移和缩放更新。
+- 普通地图从第 0 回合就显示全部战略资源。进入转播会自动打开资源图标，悬停可查看数量。退出时恢复原来的开关状态，转播中手动切换过则保留手动选择。此功能只对观战席生效，F10 战略视图仍由游戏绘制。
+- 转播玩家卡、各国概况和文明详情都会显示遗迹拾取数、已开启的黄金时代次数、同盟城邦数量和名称。黄金时代期间显示剩余回合，平时显示进度和所需点数。悬停可查看完整的城邦名单。遗迹数保存在观战机本地，收起面板也会记录。读档时按玩家文明和起始位置匹配，保留读档回合之前的拾取记录。中途开始统计时会标出起始回合。缺少计数接口时显示「—」。
 - 清屏后，把鼠标移到屏幕顶部正中，点击悬停时显示的「還原轉播」。也可以按退格键或 Esc 恢复。
 - 原版有七个轮播主题。海克斯对局额外显示「符文」，列出各选手已选的符文、轮次和品级。悬停查看效果。未完成的选择不公开。
 - 纯界面版和缺少完整记录接口的海克斯版本可直接读取当前状态，包括科技、城市、人口、产出、军力、信仰和伟人进度。军备占比显示当前生产项目的每回合产能分配。大预言家数量仅在信仰门槛与原版公式吻合时显示。国库只能读到整数，赤字时科技值可能有小数误差。
@@ -28,6 +30,7 @@
 | --- | --- |
 | A / 方向键 | 开关自动导播 / 手动移动镜头 |
 | C | 开关城市定位列表 |
+| D | 查看城邦交战对象、公共任务、专属任务和事件，按玩家筛选 |
 | 空格 / Shift + 空格 | 定位主要战场 / 循环到下一处交战热点 |
 | Shift + 1–8 | 按西队从上到下、再东队从上到下的顺序定位当前首都。手动换边后编号随之改变 |
 | 1–7 / 8 | 科技、城市、经济、信仰、军力、战损、伟人 / 海克斯清单（仅海克斯对局） |
@@ -43,7 +46,7 @@
 
 围城判断贯穿整回合。交战双方能看见对方的城市和攻城单位时，受损城市周围 4 格内有敌军就算前线。满血空城进入任一方射程也算前线，最多检查 4 格。无需驻军或持续掉血。只要有这样的前线，移民和普通探索就不会抢镜。
 
-有多处交战时，导播优先拍刚易主或刚受击的城市，再看其他受围城市和兵力密集的野战。通常每处约 6 秒，同一片野战合并，相邻两座城分别展示。优先拍本轮还没拍过的前线。新受击或易主可将当前镜头缩短至约 3 秒，已拍过的城市易主后可以再次入镜。前线消失时直接转到仍在交战的地点。空格可随时定位主要战场，Shift + 空格可手动轮换。
+有多处交战时，导播优先拍刚易主或刚受击的城市，再看其他受围城市和兵力密集的野战。不同前线通常每处约 6 秒。当前镜头中心 6 格内的野战单位和满血城市共用一个镜头，只有这一处前线时保持画面稳定。受围、刚受击或易主的城市仍分别展示。优先拍本轮还没拍过的前线。新受击或易主可将当前镜头缩短至约 3 秒，已拍过的城市易主后可以再次入镜。前线消失时直接转到仍在交战的地点。空格可随时定位主要战场，Shift + 空格可手动轮换。
 
 两侧文明卡显示净幸福度、城市数、人口、粮食、已知科技、每回合科技、产能和军队产能。金币、信仰和累计文化旁是各自的每回合变化，悬停可看当前可用文化。基础旅游业绩大于零时才显示，未计入对特定文明的修正。每张卡按游戏政策树顺序最多列出六项，未开启的分支隐藏。数字只计分支内已选政策，开门为 0，点满为 5。意识形态按已选信条计数。政策下方列出该文明建成的世界奇观，最多三行。超过三行会标出剩余数量，悬停可查看完整名单。
 
@@ -75,7 +78,15 @@ In the field, the camera counts mutually visible combat units from both sides wi
 
 Sieges count throughout the turn. Both sides must see the opposing city or attacker. A damaged city with a visible enemy within four tiles remains a front. A full-health city also qualifies within either side's firing range, up to four tiles. No garrison or fresh damage is required. Settlers and exploration never outrank a live front.
 
-The camera covers newly captured or hit cities first, then ongoing sieges and concentrations of troops. It normally holds for six seconds and visits other fronts before repeating. Nearby troops share a shot, while adjacent cities get separate shots. A new attack or capture can shorten a shot to three seconds. A change of ownership can bring a city back into the rotation immediately after that hold. If contact ends, the camera moves directly to another live front.
+The camera covers newly captured or hit cities first, then ongoing sieges and concentrations of troops. It normally holds for six seconds and visits other fronts before repeating. Troops and undamaged cities within six tiles of the current camera center share one shot. The camera holds that view while it is the only front. Besieged, newly hit or captured cities still get individual shots. A new attack or capture can shorten a shot to three seconds. A change of ownership can bring a city back into the rotation immediately after that hold. If contact ends, the camera moves directly to another live front.
+
+On the regular map, observers can see all strategic deposits from turn zero. Entering the broadcast turns on resource icons. Hover for quantities. Exiting restores the old setting unless you toggled resources yourself. The separate F10 strategic view still uses the game's rendering.
+
+Player cards show allied and hostile city-states on a single line. In game, press **Tab** and hover over a player's quest count to preview their assignments, with personal requests first. Click the count to filter the quest list by player, or choose **Quests** at the top for all players. On the web, press **Tab** with the map focused to open the city-state panel.
+
+Choose **City-states** or press **D** on the in-game or web map to see wars, global and personal quests, their recipients and current event requests. Filter by player or click a city-state to locate it. Quests include their targets and time limits where applicable. Contests show each participant’s score and the leading score. Older map logs lack these details. Update the observer UI and web map recorder and reload the match.
+
+Player cards, standings and civilization details show ruins collected, golden ages started and allied city-states. During a golden age the countdown replaces the progress toward the next one. Hover for the full list of allies. Ruin pickups are recorded locally even when the panel is closed. On reload, the observer matches civilizations and starting plots and keeps pickups from turns before the loaded turn. A turn marker identifies the start of a partial count. A dash indicates that the game core does not report ruins.
 
 Civilization cards show net happiness and the city count and pair gold, faith and lifetime culture with their rates. Hover for unspent culture. Base tourism appears only when positive, before modifiers against individual rivals. Up to six unlocked policy branches appear in game order. Zero means the opener alone. Counts exclude openers and finishers and include adopted ideology tenets. Up to three lines under the policies list world wonders built by that civilization. Hover for the complete list.
 
@@ -113,7 +124,11 @@ Keep EUI in its own folder. Install `HextechMayhem` alongside the observer for C
 
 宗教提示标注存档回合。如果还保留上一回合的存档，提示会显示两次存档间的压力变化，其中可能包含传教等操作的影响。新版地图直接显示游戏提供的每回合压力。
 
-游戏内和网页玩家卡显示同盟城邦、拾取的遗迹数和开启过的黄金时代次数。黄金时代期间显示剩余回合，平时显示当前进度和所需点数。遗迹从本次开局或读档起累计，仅安装界面时显示为「—」。
+两侧玩家卡把同盟城邦和交战状态放在同一行。游戏内按 **Tab** 打开总览，悬停在玩家右侧的任务数上可预览任务，专属任务排在最前。点击任务数可单独查看该玩家的任务，点击顶部「城邦任务」可查看全部玩家。网页版点一下地图后按 **Tab** 即可打开城邦面板。
+
+游戏内和网页版地图都可以点击「城邦」或按 **D**。列表显示每个存活城邦正在与谁交战、发给哪些玩家的公共任务和专属任务，以及蛮族入侵和援军请求。选择玩家可单独查看该玩家的关系和任务。任务会列出具体目标和适用的剩余回合，竞赛显示个人得分与最高分。点城邦名称可定位。旧地图日志不含这些数据，需要更新游戏中的观战界面和网页地图采集脚本，再载入对局。
+
+网页玩家卡显示同盟城邦、拾取的遗迹数和开启过的黄金时代次数。黄金时代期间显示剩余回合，平时显示当前进度和所需点数。只要保留同一局的 `Logs/CHMSpectator.jsonl`，读档后网页会接续上一回合结束时的遗迹数。回退重玩会丢弃被覆盖回合的拾取记录。缺少读档前的记录时，悬停在遗迹数上可查看统计起始回合。仅安装界面时显示为「—」。
 
 开发版初次写入 `Logs/CHMWorld.jsonl` 时记录整张地图，之后约每 0.25 秒检查单位与镜头变化，地块约 3 秒扫完一遍。玩家卡和宗教明细约每 3 秒更新，生产项目跟随城市更新。经济和生产汇总沿用每回合的 `CHMSpectator.jsonl`。每次新开对局或读档都会重建地图记录。网页可以显示其他文明的未探索区域，日志和包含对局的导出文件请留在本机。
 
@@ -136,6 +151,8 @@ Drag to pan, scroll to zoom or click the minimap. A resumes the director. C open
 The green bar beside the population shows stored food. The gold bar beside the production icon shows progress on the current order. The small numbers give turns until growth and completion. New logs use the game's own countdowns. On build 50 the local viewer can supplement turn reports from matching multiplayer autosaves, including overflow, chops and city-state orders. For human cities still awaiting production at save time, it estimates one production step and follows received orders from the local `Logs/net_message_debug.log` if available. Queue edits, special modifiers and worker reassignments can affect these estimates.
 
 Start or load a match using the developer build. It writes UTF-8 JSON lines to `Documents\My Games\Sid Meier's Civilization 5\Logs\CHMSpectator.jsonl` without requiring Civ V's optional logging switch.
+
+The web dashboard and map carry ruin counts across reloads using the previous turn's report in the same match log. Replaying a turn replaces its pickups. If the earlier history is missing, hover over the count to see when tracking began.
 
 - **Standalone HTML** — Open a locally exported CHM Observer HTML in Chrome or Edge. Choose **Open log** and select the file above. **Watching** means the browser follows the file every 1.5 seconds. A plain file upload gives a single snapshot. Reopen the log if you replace or move it.
 - **Automatic local viewer** — With Python 3.10+ and Pillow installed, double-click **Open Observer.cmd** for the dashboard or **Open Broadcast.cmd** to start on the map. It opens a loopback-only page in your browser, follows the log automatically and reads icons from your own installation. Leave the console running while you watch. Close it to stop.

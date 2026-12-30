@@ -3,6 +3,7 @@
 
 import base64
 import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -18,6 +19,10 @@ from zipfile import BadZipFile, ZipFile
 ROOT = Path("/srv/chm")
 CI = ROOT / "ci"
 LIMIT = 128 * 1024 * 1024
+# The match server's own installer takes a release from this folder and answers in the other one.
+MATCH = CI / "match"
+MATCH_RESULT = CI / "match-result/latest.json"
+MATCH_LIVE = Path("/opt/chm-match/current")
 
 
 class Channel:
@@ -51,6 +56,50 @@ def serve(path):
         shutil.copyfileobj(data, sys.stdout.buffer)
 
 
+def checksum(path):
+    """What a file holds, for a workflow that has it already and must not download it again."""
+    with path.open("rb") as data:
+        return hashlib.file_digest(data, "sha256").hexdigest()
+
+
+def current(channel, kind):
+    """The file that players get now."""
+    if kind == "game":
+        return channel.releases / f"HextechMayhem-{read_manifest(channel, 'latest.json')['buildId']}.zip"
+    wanted = read_manifest(channel, "launcher.json")["version"]
+    return next(path for path in channel.releases.glob(f"*-{wanted}.exe") if channel.launcher.fullmatch(path.name))
+
+
+def match_state():
+    """The match release in service, what its game was built from, and the last handed over release."""
+    def text(name):
+        path = MATCH_LIVE / name
+        return path.read_text(encoding="ascii").strip() if path.is_file() else None
+    return dict(release=text("VERSION"), game=text("GAME"), builds=json.loads(text("games.json") or "null"),
+                result=json.loads(MATCH_RESULT.read_text(encoding="utf-8")) if MATCH_RESULT.is_file() else None)
+
+
+def hand_over(sha):
+    """Leave a match release for the installer. This account can't install or restart anything itself."""
+    confirm_branch(CHANNELS["release"], sha)
+    ready = MATCH / "ready"
+    if ready.exists():
+        raise ValueError("Another match release is still waiting to be installed.")
+    draft = MATCH / "release.partial"
+    remaining = LIMIT
+    with draft.open("wb") as output:
+        for data in iter(lambda: sys.stdin.buffer.read(1024 * 1024), b""):
+            remaining -= len(data)
+            if remaining < 0:
+                raise ValueError("Match release exceeds 128 MiB")
+            output.write(data)
+    os.replace(draft, MATCH / "release.zip")
+    note = MATCH / "ready.partial"
+    note.write_text(sha, encoding="ascii")
+    os.replace(note, ready)
+    print(f"Handed over the match release from {sha}")
+
+
 def sign(data):
     signature = subprocess.check_output(
         ["openssl", "dgst", "-sha256", "-sign", str(CI / "signing.pem"), str(data)]
@@ -58,9 +107,18 @@ def sign(data):
     return base64.b64encode(signature).decode("ascii")
 
 
-def stage_manifest(stage, data, name, field, value):
+def label(archive, build_id):
+    """What players call this build, from its own patch notes. A launcher that is older than it shows this."""
+    try:
+        notes = json.loads(archive.read("HextechMayhem/CHM_PatchNotes.json"))
+        return next((entry["version"] for entry in notes["entries"] if entry["id"] == build_id), None)
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def stage_manifest(stage, data, name, field, value, **more):
     path = stage / name
-    manifest = {field: value, "signature": sign(data)}
+    manifest = {field: value, "signature": sign(data), **more}
     path.write_text(json.dumps(manifest, separators=(",", ":")), encoding="ascii")
     return path
 
@@ -88,7 +146,7 @@ def install(channel, manifests, assets):
         os.replace(manifest, channel.updates / manifest.name)
 
 
-def publish(channel, sha):
+def publish(channel, sha, made_from=None):
     with tempfile.TemporaryDirectory(dir=CI / "stage") as temp:
         stage = Path(temp)
         bundle = stage / "bundle"
@@ -102,7 +160,7 @@ def publish(channel, sha):
         with ZipFile(bundle) as archive:
             files = archive.infolist()
             if not 1 <= len(files) <= 2 or sum(item.file_size for item in files) > LIMIT:
-                raise ValueError("Expected a game ZIP and optionally a launcher EXE")
+                raise ValueError("Expected a game ZIP, a launcher EXE or both")
             game = launcher = None
             for item in files:
                 match_game = channel.game.fullmatch(item.filename)
@@ -118,24 +176,28 @@ def publish(channel, sha):
                     raise ValueError("Unexpected release file")
                 with archive.open(item) as source, path.open("wb") as dest:
                     shutil.copyfileobj(source, dest)
-        if game is None:
-            raise ValueError("Missing the game ZIP")
-        with ZipFile(game) as archive:
-            if archive.read("HextechMayhem/build-id.txt").decode("ascii").strip() != build_id:
-                raise ValueError("Game ZIP Build ID does not match its filename")
-            for name in ("CvGameCore_Expansion2.dll", "CHM_Encyclopedia.json", "CHM_EncyclopediaIcons.png"):
-                archive.getinfo(f"HextechMayhem/{name}")
+        named = {}
+        if game is not None:
+            with ZipFile(game) as archive:
+                if text := label(archive, build_id):
+                    named["label"] = text
+                if archive.read("HextechMayhem/build-id.txt").decode("ascii").strip() != build_id:
+                    raise ValueError("Game ZIP Build ID does not match its filename")
+                for name in ("CvGameCore_Expansion2.dll", "CHM_Encyclopedia.json", "CHM_EncyclopediaIcons.png"):
+                    archive.getinfo(f"HextechMayhem/{name}")
         with (ROOT / ".publish.lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             confirm_branch(channel, sha)
-            latest = read_manifest(channel, "latest.json")
-            previous_build = latest and latest["buildId"]
-            if previous_build is not None:
-                previous_number = channel.game.fullmatch(f"HextechMayhem-{previous_build}.zip")
-                if previous_number is None or int(number) <= int(previous_number[2]):
-                    raise ValueError(f"Expected a build newer than {previous_build}")
-            assets = [game]
-            manifests = [(stage_manifest(stage, game, "latest.json", "buildId", build_id), previous_build)]
+            assets, manifests = [], []
+            if game is not None:
+                latest = read_manifest(channel, "latest.json")
+                previous_build = latest and latest["buildId"]
+                if previous_build is not None:
+                    previous_number = channel.game.fullmatch(f"HextechMayhem-{previous_build}.zip")
+                    if previous_number is None or int(number) <= int(previous_number[2]):
+                        raise ValueError(f"Expected a build newer than {previous_build}")
+                assets.append(game)
+                manifests.append((stage_manifest(stage, game, "latest.json", "buildId", build_id, **named), previous_build))
             if launcher is not None:
                 current = read_manifest(channel, "launcher.json")
                 previous_launcher = current and current["version"]
@@ -146,7 +208,10 @@ def publish(channel, sha):
                 manifests.append((stage_manifest(stage, launcher, "launcher.json", "version", launch_version),
                                   previous_launcher))
             install(channel, manifests, assets)
-        print(f"Published {build_id} from {sha}")
+            if game is not None:
+                # What this package was made from. The next run compares it before it builds another.
+                (channel.history / "source.txt").write_text(made_from or "", encoding="ascii")
+        print(f"Published {', '.join(asset.name for asset in assets)} from {sha}")
 
 
 def main():
@@ -156,15 +221,26 @@ def main():
         channel, command = CHANNELS["dev"], command[1:]
     if command == ["state"]:
         latest, launcher = read_manifest(channel, "latest.json"), read_manifest(channel, "launcher.json")
+        source = channel.history / "source.txt"
         print(json.dumps({"buildId": latest and latest["buildId"],
+                          "source": source.read_text(encoding="ascii") if source.is_file() else None,
                           "version": launcher["version"] if launcher else "0.0.0"}))
     elif command == ["inputs"]:
         serve(CI / "inputs.zip")
+    elif command == ["inputs-checksum"]:
+        print(checksum(CI / "inputs.zip"))
+    elif command in (["checksum", "game"], ["checksum", "launcher"]):
+        print(checksum(current(channel, command[1])))
+    elif command == ["match-state"]:
+        print(json.dumps(match_state()))
+    elif len(command) == 2 and command[0] == "match" and re.fullmatch(r"[0-9a-f]{40}", command[1]):
+        hand_over(command[1])
     elif command == ["previous"]:
         build_id = read_manifest(channel, "latest.json")["buildId"]
         serve(channel.releases / f"HextechMayhem-{build_id}.zip")
-    elif len(command) == 2 and command[0] == "publish" and re.fullmatch(r"[0-9a-f]{40}", command[1]):
-        publish(channel, command[1])
+    elif len(command) in (2, 3) and command[0] == "publish" and re.fullmatch(r"[0-9a-f]{40}", command[1]) and (
+            len(command) == 2 or re.fullmatch(r"[0-9a-f]{20}", command[2])):
+        publish(channel, *command[1:])
     else:
         raise ValueError("Unsupported CHM deployment command")
 

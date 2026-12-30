@@ -73,6 +73,28 @@ class TestFeed(unittest.TestCase):
         self.assertEqual(loaded["events"], [disband])
         self.assertEqual(self.append(snapshot(9, True))["events"], [])
 
+    def test_match_server_resumes_from_the_save_not_the_turn(self):
+        def report(turn, made, initial=False):
+            row = snapshot(turn, initial)
+            row["players"][0].update(militaryProduction=made, otherProduction=0)
+            return row
+
+        def saved(turn, made):
+            return dict(event="saved", turn=turn, seats=[dict(id=0, militaryProduction=made, otherProduction=1.5, ruins=0)])
+        before, after = dict(event(5, "deficit"), fullValue=26), event(5, "faith")
+        state = self.append(report(0, 0, True), report(4, 9), before, saved(5, 7.25), after, saved(5, 9))
+        self.assertEqual(state["events"], [before, after])
+        # The second save was for a player who joined later. A match resumes from the first.
+        state = self.append(report(5, 0, True))
+        self.assertEqual(state["events"], [before])
+        state = self.append(after, report(5, 3), event(6))
+        self.assertEqual(state["events"], [before, after, event(6)])
+        self.assertEqual((state["frames"][-1]["players"][0]["militaryProduction"], state["frames"][-1]["players"][0]["otherProduction"]), (10.25, 1.5))
+        # Again from the same save, now without the turns after it.
+        state = self.append(report(5, 0, True), report(5, 3), report(6, 2))
+        self.assertEqual((state["events"], state["skipped"]), ([before], 0))
+        self.assertEqual([f["players"][0]["militaryProduction"] for f in state["frames"]], [0, 9, 10.25, 2])
+
     def test_new_match_replaces_previous_timeline(self):
         self.append(event(6), snapshot(6))
         new = self.append(snapshot(0, True))

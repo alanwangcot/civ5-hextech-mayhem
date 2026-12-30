@@ -1,12 +1,12 @@
 #pragma once
 
-#if defined(CHM_DEV_PANEL) || defined(CHM_BNW_OBSERVER)
+#if defined(CHM_DEV_PANEL) || defined(CHM_MATCH_VIEW) || defined(CHM_BNW_OBSERVER)
 class CvUnit;
 class CvCity;
 struct lua_State;
 
 namespace ChmSpectator {
-#ifdef CHM_BNW_OBSERVER
+#if defined(CHM_BNW_OBSERVER) || defined(CHM_PLAIN_MATCH)
     // The SDK assigns the captor after melee damage and the death callback.
     class CaptureScope {
         const CvUnit* previous;
@@ -17,10 +17,15 @@ namespace ChmSpectator {
 #endif
     void Reset();
     int ObserverSnapshot(lua_State* L);
-#ifdef CHM_DEV_PANEL
+#ifndef CHM_BNW_OBSERVER
     int WorldFrame(lua_State* L);
     int WorldStats(lua_State* L);
 #endif
+#ifdef CHM_MATCH_VIEW
+    int Sight(lua_State* L);
+    void Saved();
+#endif
+    bool Enabled();
     void Production(const CvCity& city, int applied100, int before100);
     void Ruin(int owner);
     void Initial();

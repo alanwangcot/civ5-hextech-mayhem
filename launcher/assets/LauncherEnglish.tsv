@@ -41,7 +41,7 @@ ZIP 文件|*.zip	ZIP files|*.zip
 启动器更新清单无效。	The launcher update manifest is invalid.
 启动器的操作记录路径无效。	The launcher operation log path is invalid.
 启动固定版本	Play pinned version
-启动游戏	Play
+启动游戏	Launch game
 品级	Tier
 固定当前版本	Pin installed version
 复制版本号	Copy build ID
@@ -120,10 +120,7 @@ ZIP 文件|*.zip	ZIP files|*.zip
 没有完整的 Mod 可以启动。	There is no complete mod installation to launch.
 没有找到匹配的海克斯	No matching augments
 海克斯卡文条目不完整。	The augment catalog entry is incomplete.
-海克斯搜索结果	Augment search results
-海克斯效果	Augment effects
 海克斯百科	Encyclopedia
-海克斯百科 · 文明海斗	Augment Encyclopedia · Hextech Mayhem
 海斗水晶徽记	Hextech Mayhem emblem
 游戏会话已结束。{0}	The game session ended. {0}
 游戏已退出。	The game has closed.
@@ -141,9 +138,7 @@ ZIP 文件|*.zip	ZIP files|*.zip
 第 {0} 轮 · 第 {1} 回合	Round {0} · turn {1}
 等待 Steam 启动游戏…	Waiting for Steam to start the game…
 等待 Steam 启动游戏…（无法写入日志设置）	Waiting for Steam to start the game. Log settings could not be saved.
-管理与支持	Manage and support
 经济与生产	Economy & Production
-联机启动	Multiplayer
 联机玩家须使用相同版本。	All multiplayer seats must use the same build.
 自动发送崩溃日志	Auto-send crash logs
 补充复现步骤（可选）	Steps to reproduce (optional)
@@ -157,7 +152,6 @@ ZIP 文件|*.zip	ZIP files|*.zip
 请选择 Steam「浏览本地文件」打开的文明 5 目录。	Choose the Civilization V folder opened by Steam's Browse local files command.
 远端版本比本机已取得的版本更早。可使用当前包启动。	The server offers an older release. You can play the installed build.
 连接更新服务器失败。已安装的版本仍可启动。	Could not reach the update server. You can still play the installed version.
-选择 Steam 游戏目录	Select Steam game folder
 重启更新 {0}	Restart for {0}
 重置条件	Reset filters
 重试发送报告	Retry upload
@@ -168,7 +162,6 @@ ZIP 文件|*.zip	ZIP files|*.zip
 马拉松速度	Marathon speed
 黄金	Gold
 更新记录	Patch notes
-模组版本	Mod versions
 开发预览	Dev preview
 开发版	Development
 正式版	Public releases
@@ -181,7 +174,6 @@ ZIP 文件|*.zip	ZIP files|*.zip
 混合 {0}%     ·     全棱彩 {1}%     ·     第 3 轮棱彩，其余白银 {2}%	Mixed {0}%     ·     All Prismatic {1}%     ·     Silver except for a Prismatic round 3 {2}%
 关闭	Close
 观战 DLC	Observer DLC
-单独安装、更新或移除观战 DLC。	Install, update or remove the observer DLC separately.
 无法识别观战 DLC 目录，请检查 {0}	Unrecognized observer DLC folder. Check {0}
 请先把纯界面版 CHMObserver 移出 DLC 目录。	Move the UI-only CHMObserver folder outside the DLC directory first.
 已安装较新的观战 DLC。	A newer observer DLC is already installed.
@@ -194,3 +186,89 @@ ZIP 文件|*.zip	ZIP files|*.zip
 观战 DLC 已移出游戏，原目录保存在 .chm-launcher 内。	Observer DLC removed. The original folder is in .chm-launcher.
 正在安装观战 DLC…	Installing observer DLC…
 观战 DLC 已安装。进入观察者席位，点击「观战面板」开始转播。	Observer DLC installed. Join as an observer and click Spectator to start broadcasting.
+打开对战网站	Open the match website
+无法打开对战网站。{0}	Could not open the match website. {0}
+无法登记网站链接。请检查 Windows 权限。	Could not register website links. Check Windows permissions.
+已在游戏中打开新的房间。	The new room is open in the game.
+请在网站上重新点击“打开游戏”。	Click "Open the game" on the website again.
+无法连接对战网站。	Could not reach the match website.
+正在连接对战网站…	Connecting to the match website…
+下载服务器上还没有这场对局的版本 {0}。请告诉管理员。	The download server does not have this match's build {0} yet. Please tell the organizer.
+正在等待服务器准备对局…	Waiting for the server to prepare the match…
+服务器还没有准备好这场对局。轮到你们时，请在网站上重新点击“打开游戏”。	The server has not prepared this match yet. When it is your turn, click "Open the game" on the website again.
+正在下载对局版本 {0}…	Downloading the match build {0}…
+正在安装对局版本。你的 Mod 会先移到一旁，游戏结束后恢复。	Installing the match build. Your own mods are set aside and come back after the game.
+这场对局不支持你安装的 EUI 版本，将使用原版界面。游戏结束后会恢复 EUI。	This match does not support your EUI version, so it uses the standard interface. EUI comes back after the game.
+无法移开文明 5 的缓存文件 {0}，所以没有开始对局。请关闭正在使用它的程序，再从网站重新点击“打开游戏”。	Civ V's cache file {0} could not be moved, so the match was not started. Close the program that is using it, then click "Open the game" on the website again.
+这场对局使用另一个版本。请先退出文明 5，再从网站重新点击“打开游戏”。	This match uses another build. Close Civ V first, then click "Open the game" on the website again.
+正在恢复你原来的 Mod…	Putting your own mods back…
+游戏已退出，你原来的 Mod 已恢复。	The game has closed. Your own mods are back.
+暂时无法恢复你原来的 Mod。重新打开启动器会再试一次。{0}	Your own mods could not be put back yet. The launcher tries again when you reopen it. {0}
+# The 2.0 window
+无法连接对战网站	Could not reach the match website
+对战	Play
+模组与设置	Mod & settings
+重试	Try again
+在浏览器中打开	Open in browser
+在浏览器中打开对战网站	Open the match website in a browser
+请检查网络，然后重试。百科、更新和单独启动仍可使用。	Check your connection and try again. The encyclopedia, updates and starting the mod still work.
+请先登录	Sign in first
+请先创建或加入一个房间	Create or join a room first
+房间 {0}	Room {0}
+等待所有人确认	waiting for everyone to lock in
+正在选择文明	picking civilizations
+可以进入游戏	ready to enter
+对局进行中	match in progress
+对局已暂存	match shelved
+对局已结束	match over
+单独启动	Start without a room
+不经过网站房间，直接用 Steam 打开装好模组的文明 5。	Opens Civ V with the mod through Steam, without a website room.
+发送前会显示报告的全部内容。	You see everything in a report before you send it.
+报告内容	Report contents
+启动器会自动检查更新。	The launcher checks for updates by itself.
+新版本 {0} 已下载，重启后生效。	Version {0} is downloaded. Restart to use it.
+启动器正以管理员身份运行。平时不需要这样做。	The launcher is running as administrator. It normally does not need to.
+许可证	Licenses
+无法打开网页。{0}	Could not open the page. {0}
+需要 WebView2	WebView2 is needed
+启动器的完整界面使用微软的 WebView2。请安装它，然后重新打开启动器。下面的功能现在就能使用。	The full launcher uses Microsoft's WebView2. Install it, then reopen the launcher. Everything below works now.
+WebView2 无法运行，所以启动器显示不了完整界面。请重新安装它，然后重新打开启动器。下面的功能现在就能使用。	WebView2 cannot run, so the full launcher cannot be shown. Reinstall it, then reopen the launcher. Everything below works now.
+安装 WebView2	Install WebView2
+重新打开启动器	Reopen launcher
+更改游戏目录	Change game folder
+无法打开下载页面。{0}	Could not open the download page. {0}
+对局通过启动器连接，所以它会留在后台。退出文明 5 后，它会恢复你原来的 Mod，然后自动关闭。	Your match is connected through the launcher, so it stays in the background. After you exit Civ V it puts your own mods back and closes.
+画面设置	Video settings
+保存	Save
+屏幕	Screen
+画质	Quality
+显示方式	Display
+窗口	Window
+全屏	Fullscreen
+窗口大小	Window size
+抗锯齿	Anti-aliasing
+垂直同步	VSync
+领袖场景	Leader scenes
+地图覆盖层	Overlays
+阴影	Shadows
+战争迷雾	Fog of war
+地形细节	Terrain detail
+地形曲面细分	Terrain tessellation
+地形阴影	Terrain shadows
+水体	Water
+纹理	Textures
+最低	Minimum
+低	Low
+中	Medium
+高	High
+高清战略视图	High detail strategic view
+用显卡解码纹理	GPU texture decode
+减少拖动地图时的灰色地块（可能卡顿）	Fewer gray tiles while scrolling (can stutter)
+拉远时淡出阴影	Fade shadows when zoomed out
+请先启动一次文明 5，让它生成画面设置。	Start Civ V once first, so that it creates its video settings.
+文明 5 正在运行。请退出后再改，或者在游戏的选项里修改。	Civ V is running. Exit it first, or change this in the game's own options.
+这里修改的是文明 5 的 {0} 版本，下次启动时生效。	This changes the {0} version of Civ V and applies the next time it starts.
+全屏时使用你上次在游戏里选择的分辨率。	Fullscreen uses the resolution you last chose in the game.
+画面设置已保存，下次启动文明 5 时生效。	Video settings saved. They apply the next time Civ V starts.
+对战版 {0}	Match version {0}
+原版对战版 {0}	Stock match version {0}

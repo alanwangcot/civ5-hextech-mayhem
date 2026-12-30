@@ -1,0 +1,59 @@
+# The administrator panel. It only answers on the server itself, and only to
+# a link printed for the administrator's SSH key.
+[Unit]
+Description=CHM administrator panel
+
+[Service]
+User=chm-panel
+SupplementaryGroups=chm-db chm-match
+ExecStart=/usr/bin/python3 -B -u /opt/chm-match/current/server/web/panel_server.py serve --folder /var/lib/chm-panel/private --database /var/lib/chm-db/site.db --port 8091 --matches /var/lib/chm-match/matches --art /opt/chm-match/current/art
+Restart=always
+RestartSec=3
+LogNamespace=chm
+UMask=0007
+
+MemoryHigh=160M
+MemoryMax=224M
+MemorySwapMax=0
+CPUQuota=40%
+TasksMax=64
+LimitFSIZE=256M
+
+IPAddressDeny=any
+IPAddressAllow=localhost
+RestrictAddressFamilies=AF_INET
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateIPC=yes
+ProtectSystem=strict
+ProtectHome=yes
+TemporaryFileSystem=/var:ro /srv:ro /opt:ro
+BindReadOnlyPaths=/opt/chm-match /var/lib/chm-match/matches
+BindPaths=/var/lib/chm-db /var/lib/chm-panel/private
+InaccessiblePaths=-/etc/ssh -/etc/nginx -/run/dbus -/run/chm-match
+NoExecPaths=/
+ExecPaths=/usr/bin/python3 /usr/lib /usr/lib64 /lib /lib64
+ProtectProc=invisible
+ProcSubset=pid
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RemoveIPC=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+KeyringMode=private
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

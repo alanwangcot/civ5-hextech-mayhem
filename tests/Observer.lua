@@ -73,7 +73,7 @@ function ContextPtr:BuildInstanceForControl(key,target,parent)
 end
 
 Mouse={eLClick=1}
-Keys={VK_BACK=8,VK_TAB=9,VK_SPACE=32,A=65,B=66,C=67,E=69,Q=81,R=82,T=84,VK_ESCAPE=27,VK_LEFT=37,VK_UP=38,VK_RIGHT=39,VK_DOWN=40}
+Keys={VK_BACK=8,VK_TAB=9,VK_SPACE=32,A=65,B=66,C=67,D=68,E=69,Q=81,R=82,T=84,VK_ESCAPE=27,VK_LEFT=37,VK_UP=38,VK_RIGHT=39,VK_DOWN=40}
 KeyEvents={KeyDown=256,KeyUp=257}
 GameViewTypes={GAMEVIEW_NONE=0}
 local render=1
@@ -196,7 +196,7 @@ for id,player in pairs(Players) do
     player.Units=function() return function() end end
     Teams[id]={GetLeaderID=function() return id end,IsDefensivePact=function() return false end,IsHasResearchAgreement=function() return false end,GetAtWarCount=function(_,major) assert(major);return 0 end,IsAtWar=function() return false end}
 end
-local p={id=0,civ=0,capitalX=39,name="A",alive=true,techs={0},science=75,research=0,researchProgress=5,researchCost=20,
+local p={id=0,civ=0,ruins=3,capitalX=39,name="A",alive=true,techs={0},science=75,research=0,researchProgress=5,researchCost=20,
     cities={{id=7,name="Capital",capital=true,population=6,food=16.5,production=13,kind="unit",item=0,progress=12,
              cost=39,surplus=4,growthTurns=5,foodStored=10,foodNeeded=30}},
     gold=123,gpt=-2.5,faith=91,fpt=3,pantheon=0,religion=0,religionName="",prophets=1,beliefs={0},
@@ -207,7 +207,7 @@ local p={id=0,civ=0,capitalX=39,name="A",alive=true,techs={0},science=75,researc
     opponents={{id=1,damage=125,received=75,kills=1,lost=1,destroyed=80,losses=40}},
     purchases={{event="faith",turn=9,amount=100,item=0,kind="unit",city=7},
                {event="gold",turn=6,amount=150,item=0,kind="building",city=7}}}
-local q={id=1,civ=1,capitalX=-1,name="B",alive=true,techs={},science=24,research=-1,cities={},
+local q={id=1,civ=1,ruins=0,capitalX=-1,name="B",alive=true,techs={},science=24,research=-1,cities={},
          gold=900,gpt=0,faith=0,fpt=0,pantheon=-1,religion=-1,religionName="",prophets=0,beliefs={},
          units={},greatPeople={},militaryProduction=0,otherProduction=0,damage=0,destroyed=0,kills=0,
          received=0,losses=0,lost=0,deficitLosses=0,deficitLost=0,upgradeGold=0,upgrades=0,opponents={},
@@ -217,6 +217,15 @@ Game={GetGameTurn=function() return turn end,GetElapsedGameTurns=function() retu
     reads=reads+1
     return {turn=turn,startTurn=4,players={p,q}}
 end}
+local ally=1
+local minorWar=false
+Teams[22]={IsAtWar=function(_,team) return minorWar and team==0 end}
+Players[22]={GetTeam=function() return 22 end,IsAlive=function() return true end,IsObserver=function() return false end,IsAllies=function(_,id) return id==ally end,
+    GetCivilizationShortDescription=function() return "Geneva" end, Cities=function() return function() end end}
+Players[22].GetMinorCivNumDisplayedQuestsForPlayer=function() return 0 end
+Players[22].IsThreateningBarbariansEventActiveForPlayer=function() return false end
+Players[22].IsProxyWarActiveForMajor=function() return false end
+Players[1].GetGoldenAgeTurns=function() return 0 end
 local paused,simultaneous=false,1
 function Game.IsPaused() return paused end
 function PreGame.GetGameOption(key) assert(key=="GAMEOPTION_SIMULTANEOUS_TURNS");return simultaneous end
@@ -264,8 +273,12 @@ assert(west.Faith.text=="91" and west.FaithRate.text=="+3")
 assert(west.Culture.text=="1690" and west.CultureRate.text=="+36" and west.Row.tip:find("115"))
 assert(west.Tourism.text=="28" and not west.Tourism.hidden and not west.TourismIcon.hidden)
 assert(west.Era.text:find(expect("4 turns left","剩 4 回合")) and west.Allies.text:find("0"))
-assert(east.Tourism.hidden and east.TourismIcon.hidden and east.Policies.hidden and east.Row.height==170)
-assert(#p.branches==7 and not west.Policy7 and west.Row.height==210 and west.Face.height==west.Row.height)
+assert(west.Era.text:find(expect("Ruins 3","遺跡 3")) and west.Era.text:find(expect("Golden ages 2","黃金時代 2")))
+assert(west.Row.tip:find(expect("Ruins counted since turn 4","遺跡自第 4 回合起累計")))
+assert(east.Era.text:find(expect("Ruins 0","遺跡 0")) and east.Era.text:find("45/500") and east.Era.text:find("T4"))
+assert(east.Allies.text:find("Geneva"))
+assert(east.Tourism.hidden and east.TourismIcon.hidden and east.Policies.hidden and east.Row.height==140)
+assert(#p.branches==7 and not west.Policy7 and west.Row.height==176 and west.Face.height==west.Row.height)
 assert(west.Policy1.text==expect("LIBERTY 5","自主5") and west.Policy4.text==expect("COMMERCE 0","商業0"))
 assert(west.Policy6.text==expect("RATIONALISM 1","理性1") and not west.Policy6.hidden)
 assert(east.Population.text=="0" and east.Food.text=="0" and east.Known.text=="0")
@@ -279,7 +292,7 @@ branchCounts,tourism={0},0
 ContextPtr.tick(3)
 local moved=children[C.EastPlayers][1]
 assert(moved.Nickname.text=="A" and moved.Tourism.hidden and moved.TourismIcon.hidden)
-assert(moved.Row.height==190 and moved.Policy1.text==expect("LIBERTY 0","自主0") and moved.Policy2.hidden)
+assert(moved.Row.height==158 and moved.Policy1.text==expect("LIBERTY 0","自主0") and moved.Policy2.hidden)
 branchCounts={}
 assert(C.WestTitle.text:find("0") and C.EastTitle.text:find("2"))
 C.Leave.click()
@@ -289,7 +302,7 @@ C.EastMove.click()
 C.ResetTeams.click()
 C.TeamsDone.click()
 assert(C.WestTitle.text:find("1") and west.Nickname.text=="A")
-assert(west.Policies.hidden and west.Policy6.hidden and west.Row.height==170 and west.Tourism.hidden)
+assert(west.Policies.hidden and west.Policy6.hidden and west.Row.height==140 and west.Tourism.hidden)
 local topics=children[C.CastTopics]
 local lines=children[C.CastRows]
 assert(lines[1].Left.text=="75" and lines[1].Right.text=="24")
@@ -390,7 +403,7 @@ assert(C.CastFeed.y>=C.CastWonder.y+C.CastWonder.height)
 looked=nil
 ContextPtr.tick(2.5)
 assert(not looked and C.Shot.text:find(expect("Wonder","奇觀落成")))
-assert(west.Row.height==190 and not west.Wonders.hidden and west.Wonders.y==164)
+assert(west.Row.height==158 and not west.Wonders.hidden and west.Wonders.y==136)
 assert(west.Wonder1.text==expect("Pyramids","金字塔") and west.Wonder2.text=="")
 -- Panning during a wonder shot must immediately return control.
 
@@ -474,16 +487,76 @@ assert(C.Broadcast.hidden and not topPanel.hidden)
 popup=false
 ContextPtr.tick(1)
 assert(not C.Broadcast.hidden and topPanel.hidden)
+do
+    local old=CHMObserverData.cityStates
+    local before=east.Row.height
+    local wars={0}
+    minorWar=true
+    CHMObserverData.cityStates=function(majors)
+        assert(#majors==2)
+        return {{id=22,name="Geneva",wars=wars,quests={
+            {kind="KILL_CAMP",player=0,global=true,target="(6, 8)",turns=9},
+            {kind="KILL_CAMP",player=1,global=true,target="(6, 8)",turns=9},
+            {kind="CONNECT_RESOURCE",player=1,global=false,target="Silk"},
+            {kind="GIFT_UNIT",player=1,event=true}}}}
+    end
+    C.CastStates.click()
+    local rows=children[C.StateRows]
+    assert(not C.StatePage.hidden and C.Standings.hidden and #rows==4)
+    assert(rows[1].CityState.text=="Geneva" and rows[1].War.text:find(expect("Maya","馬雅")))
+    assert(rows[2].Scope.text==expect("Global","公共") and rows[2].Goal.text:find("6, 8"))
+    assert(rows[2].Remaining.text:find("9") and rows[2].Recipients.text:find(expect("Russia","俄國")))
+    assert(rows[3].Scope.text==expect("Personal","專屬") and rows[3].Goal.text:find("Silk"))
+    assert(rows[4].Scope.text==expect("Event","事件"))
+    children[C.StateFilters][1].Row.click()
+    assert(rows[2].Recipients.text==expect("Maya","馬雅") and (rows[3].Row.hidden or rows[3].Row.parent==C.Scrap))
+    wars={}
+    ContextPtr.tick(3.1)
+    assert(not rows[1].Peace.hidden and rows[1].War.hidden)
+    C.StateAll.click()
+    assert(not rows[3].Row.hidden and (not eui or rows[3].Row.parent==C.StateRows))
+    Players[22].GetCapitalCity=function() return city end
+    rows[1].Row.click()
+    assert(looked==plot and not C.Broadcast.hidden)
+    assert(east.WarStates.text:find("Geneva") and east.WarStates.text:find(expect("At war","交戰")))
+    assert(not east.Quest1 and not west.QuestCount and not west.Row.tip:find("Silk"))
+    assert(west.Allies.text:find("Geneva") and east.Row.height==before)
+    C.CastBoard.click()
+    local first,second=children[C.Ranks][1],children[C.Ranks][2]
+    if first.Player.text=="B" then first,second=second,first end
+    assert(first.QuestCount.text:find("1") and first.Quests.tip:find("6, 8") and not first.Quests.tip:find("Silk"))
+    assert(second.QuestCount.text:find("3") and second.Quests.tip:find("Silk") and second.Quests.tip:find(expect("Event","事件")))
+    second.Quests.click()
+    assert(not C.StatePage.hidden and not children[C.StateFilters][2].Selected.hidden)
+    assert(rows[2].Recipients.text==expect("Russia","俄國") and rows[3].Goal.text:find("Silk"))
+    ContextPtr.tick(3.1)
+    assert(rows[2].Recipients.text==expect("Russia","俄國"))
+    CHMObserverData.cityStates=old
+    minorWar=false
+    C.Close.click()
+    assert(east.WarStates.hidden)
+end
 C.CastBoard.click()
 local rank=children[C.Ranks][1]
 assert(rank.CrestBG.texture=="32.dds")
 assert(C.Heading.text==expect("World standings","各國概況"))
 assert(C.Turn.text==expect("Turn 11","第 11 回合"))
 assert(not C.Panel.hidden and rank.Civ.text==expect("Maya","馬雅") and rank.Value8.text=="25%")
+assert(rank.Row.height==68 and rank.Face.height==68 and rank.Hover.height==68)
+assert(rank.Era.text:find(expect("Ruins 3","遺跡 3")) and not rank.Allies.hidden)
 children[C.SortStack][3].Metric.click()
 assert(rank.Player.text=="B")
+assert(rank.Allies.text:find("Geneva") and rank.Era.text:find("45/500"))
 children[C.SortStack][1].Metric.click()
 rank.Row.click()
+assert(C.PlayerEra.text==rank.Era.text and not C.PlayerAllies.text:find("Geneva"))
+ally=0
+p.ruins=4
+Players[0].GetGoldenAgeTurns=function() return 0 end
+ContextPtr.tick(3.1)
+assert(C.PlayerEra.text:find(expect("Ruins 4","遺跡 4")) and C.PlayerEra.text:find("45/500"))
+assert(C.PlayerAllies.text:find("Geneva") and C.PlayerAllies.tip:find("Geneva"))
+Players[22]=nil
 local first=children[C.Details][1]
 assert(first.Portrait.texture=="45.dds" and not first.Portrait.hidden)
 assert(first.Title.text:find("Capital") and first.Note.text:find("+4") and first.Second.text==expect("Archer","弓箭手"))
@@ -540,6 +613,7 @@ p.upgradeGold,p.upgrades,p.goldSpent=55,1,205
 C.Combat.click()
 assert(C.Heading.text==expect("Combat","戰鬥") and C.Inspector.hidden and not C.Standings.hidden)
 assert(C.SortStack.hidden and not C.CombatSort.hidden)
+assert(rank.Era.hidden and rank.Allies.hidden and rank.Quests.hidden and rank.Row.height==50)
 local battle=children[C.CombatSort]
 assert(battle[8].Caption.text==expect("Ratio","戰損比"))
 assert(rank.Value1.text=="125" and rank.Value2.text=="1" and rank.Value3.text=="2")
@@ -592,6 +666,7 @@ assert(C.Summary.text:find("55") and C.Summary.text:find("205"))
 assert(first.Title.text==expect("Upgrade to Archer","升級為 弓箭手"))
 C.Board.click()
 assert(not C.SortStack.hidden and C.CombatSort.hidden and rank.Value8.text=="25%")
+assert(not rank.Era.hidden and rank.Row.height==68 and not rank.Allies.text:find("Geneva"))
 rank.Row.click()
 tab(7)
 assert(first.Second.text:find("14") and first.First.text:find("+4"))
@@ -662,7 +737,7 @@ local function press(key,claimed)
     ContextPtr.tick(0.005)
 end
 local function pressNone()
-    for _,k in ipairs({9,32,49,56,65,66,67,69,81,82,84}) do press(k,false) end
+    for _,k in ipairs({9,32,49,56,65,66,67,68,69,81,82,84}) do press(k,false) end
 end
 do
     local rightPlot={GetPlotIndex=function() return 12 end}
@@ -684,6 +759,10 @@ do
         Events.KeyUpEvent.fire(key)
         ContextPtr.tick(0.01)
     end
+    globalOnly(Keys.D)
+    assert(not C.StatePage.hidden and not C.StateEmpty.hidden)
+    globalOnly(Keys.D)
+    assert(not C.Broadcast.hidden)
     globalOnly(Keys.C)
     assert(not C.CHMCPPanel.hidden)
     globalOnly(Keys.C)
@@ -965,13 +1044,32 @@ for i=0,20 do
     Players[id]=Players[0]
     crowded[#crowded+1]=player
 end
+-- Six players with two rows of policies and three rows of wonders fit
+-- beside the minimap without paging, even when every card is full.
+do
+    local six={unpack(crowded,1,6)}
+    local wrap=CHMCastTables.wrap
+    CHMCastTables.wrap=function() return {"A","B","C"} end
+    screenX,screenY=1920,1200
+    Game.ChmObserverSnapshot=function() return {players=six,turn=60,startTurn=20} end
+    Events.GameplaySetActivePlayer.fire()
+    C.Launch.click()
+    assert(C.WestPage.hidden and C.EastPage.hidden)
+    for _,rail in ipairs({C.WestPlayers,C.EastPlayers}) do
+        local last=children[rail][3]
+        assert(not last.Row.hidden and last.Row.height==230 and last.Wonders.y==172)
+    end
+    C.Leave.click()
+    screenX,screenY=2560,1440
+    CHMCastTables.wrap=wrap
+end
 crowded[1].opponents={{id=crowded[12].id,destroyed=50,losses=20}}
 crowded[7].opponents={{id=crowded[18].id,destroyed=180,losses=90}}
 Game.ChmObserverSnapshot=function() return {players=crowded,turn=60,startTurn=20} end
 Events.GameplaySetActivePlayer.fire()
 C.Launch.click()
 assert(not C.WestPage.hidden and not C.EastPage.hidden and C.WestTitle.text:find("11") and C.EastTitle.text:find("10"))
-assert(#children[C.WestPlayers]==4 and lines[1].Left.text=="825" and lines[1].Right.text=="750")
+assert(#children[C.WestPlayers]==5 and lines[1].Left.text=="825" and lines[1].Right.text=="750")
 topics[6].Metric.click()
 assert(not C.DuelWestPage.hidden and not C.DuelEastPage.hidden)
 local named=false
@@ -986,7 +1084,7 @@ assert(duel(1).Divider.text=="-")
 C.DuelEastPage.click()
 assert(duel(1).Left.text=="2.00×" and duel(1).Right.text=="0.50×")
 assert(duel(1).Row.tip:find("Seat 6") and duel(1).Row.tip:find("Seat 17"))
-assert(west.Row.height==230 and west.Wonder1.text==expect("Pyramids","金字塔"))
+assert(west.Row.height==194 and west.Wonder1.text==expect("Pyramids","金字塔"))
 screenX,screenY=1920,1080
 ContextPtr.tick(3)
 assert(C.WestPageText.text=="1/4  >")
@@ -997,7 +1095,7 @@ ContextPtr.tick(3)
 assert(not C.WestPage.hidden and not C.EastPage.hidden and C.CastDeck.height<400)
 topics[1].Metric.click()
 C.WestPage.click()
-assert(west.Nickname.text=="Seat 1")
+assert(west.Nickname.text=="Seat 2")
 for i=1,5 do C.WestPage.click() end
 assert(west.Nickname.text=="Seat 0")
 C.EastPage.click()

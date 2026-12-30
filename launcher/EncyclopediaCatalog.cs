@@ -1,6 +1,4 @@
 using System;
-using System.Drawing;
-using System.Drawing.Imaging;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -9,7 +7,7 @@ using System.Text.RegularExpressions;
 
 namespace ChmLauncher
 {
-    internal sealed class EncyclopediaCatalog : IDisposable
+    internal sealed partial class EncyclopediaCatalog
     {
         public const string FileName = "CHM_Encyclopedia.json";
         public const string IconsName = "CHM_EncyclopediaIcons.png";
@@ -29,7 +27,8 @@ namespace ChmLauncher
         public double[][] tierOdds { get; set; }
         public int[] scheduleMix { get; set; }
         public Card[] cards { get; set; }
-        internal Image Icons { get; private set; }
+        internal byte[] Icons { get; private set; }
+        internal int IconColumns { get; private set; }
         // Catalogs with round turns also carry the speed tokens. Earlier ones hold Quick-speed text only.
         internal bool HasSpeeds { get { return roundTurns != null && roundTurns.Length > 0; } }
         internal bool HasEnglish { get { return cards.All(card => card.effects.All(effect =>
@@ -140,8 +139,6 @@ namespace ChmLauncher
                             using (var icons = assembly.GetManifestResourceStream(PreviousIconsName) ??
                                 assembly.GetManifestResourceStream(IconsName))
                                 previous.LoadIcons(icons);
-                            if (local != null)
-                                local.Dispose();
                             return previous;
                         }
                     }
@@ -149,41 +146,21 @@ namespace ChmLauncher
             }
             if (local != null && local.buildId != builtIn.buildId)
                 return local; // A previously published text-only catalog still matches its installed game.
-            if (local != null)
-                local.Dispose();
             using (var stream = assembly.GetManifestResourceStream(IconsName))
                 builtIn.LoadIcons(stream);
             return builtIn;
         }
 
+        // The page draws the sheet itself. Only its width is needed here.
         private void LoadIcons(Stream stream)
         {
-            using (var source = Image.FromStream(stream))
-            {
-                // Store the sheet in GDI+'s drawing format once, before scrolling through its tiles.
-                Icons = new Bitmap(source.Width, source.Height, PixelFormat.Format32bppPArgb);
-                using (Graphics graphics = Graphics.FromImage(Icons))
-                    graphics.DrawImageUnscaled(source, 0, 0);
-            }
-        }
-
-        public bool DrawIcon(Graphics graphics, Card card, Rectangle destination)
-        {
-            if (card == null || !card.icon.HasValue || Icons == null || iconSize <= 0)
-                return false;
-            int columns = Icons.Width / iconSize;
-            int index = card.icon.Value;
-            if (columns == 0 || index < 0 || index >= columns * (Icons.Height / iconSize))
-                return false;
-            var source = new Rectangle(index % columns * iconSize, index / columns * iconSize, iconSize, iconSize);
-            graphics.DrawImage(Icons, destination, source, GraphicsUnit.Pixel);
-            return true;
-        }
-
-        public void Dispose()
-        {
-            if (Icons != null)
-                Icons.Dispose();
+            var copy = new MemoryStream();
+            stream.CopyTo(copy);
+            byte[] png = copy.ToArray();
+            if (png.Length < 24 || png[0] != 0x89 || png[1] != 'P' || png[2] != 'N' || png[3] != 'G' || iconSize <= 0)
+                throw new ArgumentException(IconsName);
+            Icons = png;
+            IconColumns = ((png[16] << 24) | (png[17] << 16) | (png[18] << 8) | png[19]) / iconSize;
         }
 
         private static EncyclopediaCatalog Read(TextReader reader)

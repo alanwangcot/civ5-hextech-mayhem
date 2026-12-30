@@ -13,7 +13,7 @@ import tempfile
 def check_bindings(path):
     # Only unmodified presses and Shift+Space/number-row are claimed by the HUD.
     shifted = {"SPACE", *"12345678"}
-    keys = set("ACRBTQE") | shifted
+    keys = set("ACDRBTQE") | shifted
     keys.update(("BACKSPACE", "TAB", "ESCAPE"))
     found = set()
     with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as db:
@@ -28,7 +28,7 @@ def check_bindings(path):
                     found.add((key, bool(shift)))
                     if table == "Controls":
                         assert action == "CONTROL_CENTERONSELECTION", (action, code)
-    assert found == {(key, False) for key in (*"ACRBTQE", "BACKSPACE", "SPACE")}, found
+    assert found == {(key, False) for key in (*"ACDRBTQE", "BACKSPACE", "SPACE")}, found
     print("BNW primary/alternate overlaps (unmodified):", ", ".join(sorted(key for key, _ in found)))
 
 
@@ -56,7 +56,7 @@ InStrategicView=function() return false end
 local function test(name,down,up)
     for _,mod in ipairs({false,true}) do
         shift=mod
-        local chars=shift and '12345678 ' or '12345678 ACRBTQE\\b\\t'
+        local chars=shift and '12345678 ' or '12345678 ACDRBTQE\\b\\t'
         for i=1,#chars do
             local k=chars:byte(i)
             assert(not down(k) and not up(k),name..' conflict on key '..k)

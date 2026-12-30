@@ -1,0 +1,335 @@
+"""The launcher's own pages in Chromium, with the launcher's side of the bridge replaced.
+
+Start tests/LauncherPageServer.cs with a compiled launcher first. It answers the pages' requests with
+the launcher's real code, so the encyclopedia and the patch notes here are the ones in that launcher.
+  python3 tests/test_launcher_window_browser.py PORT [--shots FOLDER]
+"""
+import argparse
+import json
+from pathlib import Path
+import re
+import urllib.error
+import urllib.request
+
+from playwright.sync_api import sync_playwright
+
+ADDRESS = "https://launcher.invalid/"
+REPO = Path(__file__).resolve().parents[1]
+SOURCE = (REPO / "launcher/LauncherWeb.cs").read_text(encoding="utf-8")
+HEADERS = "".join(re.findall(r'"([^"]*)"', SOURCE.split("Headers = ")[1].split(";\n")[0]))
+POLICY = re.search(r"Content-Security-Policy: (.*?)\\n", HEADERS)[1]
+KINDS = {".html":"text/html", ".css":"text/css", ".js":"text/javascript"}
+BRIDGE = """
+window.sent = []; window.ears = [];
+window.chrome = {webview:{postMessage:text => sent.push(JSON.parse(text)), addEventListener:(name, ear) => ears.push(ear)}};
+window.push = data => Promise.all(ears.map(ear => ear({data})));
+"""
+EVERYTHING = """website github play update use pin restore remove copy folder check automatic language launch report video""".split()
+
+
+def state(**changes):
+    return dict(dict(can=EVERYTHING, language="zh-Hans", status="已是最新版，可通过 Steam 启动。", launcher="2.0.0", update=None,
+        updateProblem=None, edition="", game=r"C:\Program Files (x86)\Steam\steamapps\common\Sid Meier's Civilization V",
+        installed="Beta 1.0.14", installedId="0.1.0-alpha73", latest="Beta 1.0.14", latestId="0.1.0-alpha73", play="启动游戏",
+        report=None, observer=None, waiting=False, busy=False, playing=False, problem=False, pinned=False, automatic=False,
+        retry=False, elevated=False), **changes)
+
+
+VIDEO = dict(file="DirectX 11", window="1500x900", windows=["1500x900", "1920x1080", "1280x800"], values=dict(FullScreen=0,
+    WaitForVSync=1, MSAASamples=8, LeaderQuality=3, UseGPUDecompress=1, OverlayLevel=2, ShadowLevel=3, FOWLevel=3, TerrainDetailLevel=3,
+    TerrainTessLevel=2, TerrainShadowQuality=3, TerrainWaterQuality=2, TextureQuality=1, HDStrategicView=1, MinimizeGrayTiles=0, FadeShadows=1))
+
+
+class Window:
+    """One launcher window. The test plays the launcher's part."""
+
+    def __init__(self, browser, port, size, scale=1):
+        self.port, self.language, self.problems, self.video = port, "zh-Hans", [], VIDEO
+        self.context = browser.new_context(viewport=dict(width=size[0], height=size[1]), device_scale_factor=scale)
+        self.context.add_init_script(BRIDGE)
+        self.context.route("**/*", self.answer)
+        self.context.set_default_timeout(5000)
+        self.page = self.context.new_page()
+        self.page.on("console", lambda line: line.type == "error" and self.problems.append(line.text))
+        self.page.on("pageerror", lambda error: self.problems.append(str(error)))
+        self.page.goto(ADDRESS)
+        assert self.sent("hello")
+
+    def answer(self, route):
+        url = route.request.url
+        assert url.startswith(ADDRESS), url
+        if url.endswith("/api/report?"):
+            body = dict(summary="Mod 版本：0.1.0-alpha73\n游戏日志见下方预览。\n最新转储 CvMiniDump.mdmp", dump=True,
+                preview="Lua.log\n" + "\n".join(f"[{i}.250] CHM <b>line</b> {i}" for i in range(300)))
+            return route.fulfill(status=200, content_type="application/json", body=json.dumps(body))
+        if url.endswith("/api/video?"):
+            return route.fulfill(status=200, content_type="application/json", body=json.dumps(self.video))
+        file = REPO / "launcher/ui" / (url[len(ADDRESS):] or "index.html")
+        if file.is_file():
+            return route.fulfill(path=file, headers={"Content-Type":KINDS[file.suffix], "Content-Security-Policy":POLICY})
+        request = urllib.request.Request(f"http://127.0.0.1:{self.port}/{url[len(ADDRESS):]}", headers={"X-Language":self.language})
+        try:
+            with urllib.request.urlopen(request) as answer:
+                route.fulfill(status=200, body=answer.read(), headers={"Content-Type":answer.headers["Content-Type"],
+                    "Content-Security-Policy":POLICY})
+        except urllib.error.HTTPError as error:
+            route.fulfill(status=error.code, body=error.read())
+
+    def push(self, link="open", player=None, room=None, stage=None, **changes):
+        self.language = changes.get("language", "zh-Hans")
+        self.page.evaluate("data => push(data)", dict(launcher=state(**changes),
+            site=dict(link=link, player=player, room=room, state=stage)))
+
+    def sent(self, name):
+        """The last message of this kind since the previous call."""
+        found = self.page.evaluate("name => { const last = sent.filter(m => m.name === name).pop(); sent.length = 0; return last }", name)
+        return found
+
+    def until(self, test, value=None):
+        """The pages' security policy rules out Playwright's own waiting."""
+        for _ in range(100):
+            if self.page.evaluate(test, value): return
+            self.page.wait_for_timeout(50)
+        raise AssertionError((test, value))
+
+    def text(self, selector): return self.page.locator(selector).inner_text()
+
+    def fits(self, where):
+        """Nothing is wider than its box, and no button's text is cut."""
+        wide = self.page.evaluate("""() => [...document.querySelectorAll("body *")].filter(el => el.checkVisibility() &&
+            (el.matches("button,select,h1,h2,p,th,td,label") && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== "inline"
+             || el.getBoundingClientRect().right > innerWidth + 1)).map(el => el.tagName + "#" + el.id + " " + el.textContent.slice(0, 40))""")
+        assert not wide, (where, wide)
+
+
+def match_page(w):
+    w.push("loading")
+    assert w.text("#connection-title") == "正在连接对战网站…" and w.sent("place")["on"] is True
+    w.push("offline")
+    assert "无法连接" in w.text("#connection-title") and w.text("#room") == "无法连接对战网站"
+    w.page.click("#again")
+    assert w.sent("home")
+    for player, room, stage, line in (None, None, None, "请先登录"), ("甲", None, None, "请先创建或加入一个房间"), \
+            ("甲", "7KQ2", "ready", "房间 7KQ2 · 可以进入游戏"), ("甲", "<i>x</i>", "nonsense", "房间 <i>x</i>"):
+        w.push(player=player, room=room, stage=stage)
+        assert w.text("#room") == line, w.text("#room")
+    w.page.click("#launch")
+    assert w.sent("launch")
+    # The website's view gets exactly the space between the two bars, in real pixels.
+    w.page.evaluate("place()")
+    area, scale = w.sent("place"), w.page.evaluate("devicePixelRatio")
+    assert area["top"] == round(60 * scale) and area["bottom"] == round(84 * scale) and area["on"], area
+    w.page.click("#tab-mod")
+    assert w.sent("place")["on"] is False
+    w.page.click("#launch")
+    assert w.page.evaluate("sent.some(m => m.name === 'launch') && tab === 'match'") and w.sent("place")["on"]
+    w.push(can=["website", "github"], busy=True, status="正在下载对局版本…")
+    assert w.page.locator("#launch").is_disabled()
+    w.push(can=["website"], busy=True, waiting=True)
+    assert w.text("#room") == "正在等待服务器准备对局…"
+
+
+def encyclopedia(w):
+    page = w.page
+    w.push()
+    page.click("#tab-cards")
+    page.wait_for_selector("#card h1")
+    def code(): return w.text("#card .tier").split(" ")[0]
+    def settle(want): w.until("want => document.querySelector('#card .tier')?.textContent.startsWith(want + ' ')", want)
+    total = page.locator("#results li").count()
+    assert total == 415 and w.text("#count") == f"{total} 张海克斯"
+    page.fill("#query", "P111")
+    page.fill("#query", "p11")
+    settle("P11")
+    page.press("#query", "ArrowDown")
+    w.until("() => !document.querySelector('#card .tier').textContent.startsWith('P11 ')")
+    assert page.locator("#results [aria-selected=true]").count() == 1
+    page.fill("#query", "P11")
+    settle("P11")
+    turns = {}
+    for speed in 0, 2:
+        page.select_option("#speed", str(speed))
+        page.wait_for_timeout(250)
+        turns[speed] = page.locator("#round option").nth(3).inner_text()
+        assert code() == "P11"
+    assert turns == {0:"第 3 轮 · 第 25 回合", 2:"第 3 轮 · 第 56 回合"}, turns
+    before = w.text("#card")
+    page.select_option("#round", "3")
+    page.wait_for_timeout(250)
+    assert code() == "P11" and w.text("#card") != before and page.input_value("#speed") == "2"
+    page.click("#show-odds")
+    page.wait_for_selector("#odds[open]")
+    assert w.sent("place")["on"] is False
+    third = page.locator("#odds-rows tr").nth(2).locator("td")
+    assert third.nth(1).inner_text() == "56" and third.nth(5).inner_text() == "72.4%", third.all_inner_texts()
+    for speed, turn in enumerate(("130", "194", "291", "582")):
+        page.select_option("#odds-speed", str(speed))
+        assert page.locator("#odds-rows tr").nth(7).locator("td").nth(1).inner_text() == turn
+    page.locator("#odds button").click()
+    page.wait_for_timeout(250)
+    assert page.input_value("#speed") == "3" and page.input_value("#round") == "3" and code() == "P11"
+    page.select_option("#round", "0")
+    page.locator("#tier button").nth(1).click()
+    page.wait_for_selector("#card .empty")
+    page.locator("#tier button").nth(0).click()
+    settle("P11")
+    page.fill("#query", "P144")  # This card has moved to another tier.
+    settle("G160")
+    page.fill("#query", "S35")
+    settle("S35")
+    assert page.locator("#card .facts li").count() >= 2
+    assert page.locator("#card .effect").count() and "[object" not in w.text("#card")
+    assert page.locator("#tier [aria-pressed=true]").inner_text() == "全部品级"
+    page.locator("#filters [type=reset]").click()
+    w.until("total => document.querySelectorAll('#results li').length === total", total)
+    assert code() == "S35"
+    # Every icon comes from its own place in the sheet.
+    places = page.evaluate("[...document.querySelectorAll('#results .icon:not(.none)')].map(i => i.style.backgroundPosition)")
+    assert len(set(places)) > 200, len(set(places))
+
+
+def notes(w):
+    w.push(installedId="0.1.0-alpha73")
+    w.page.click("#tab-notes")
+    w.page.wait_for_selector("#note h1")
+    first = w.text("#note h1")
+    assert w.page.locator("#note li").count() > 3 and "[object" not in w.text("#note")
+    assert w.page.locator("#versions .tag").count() == 1 and w.text("#channel") == "正式版"
+    w.page.locator("#versions li").nth(3).click()
+    assert w.text("#note h1") != first
+    w.push(installedId="0.1.0-alpha72")
+    # By name, as every release adds a row above it.
+    w.until("() => document.querySelector('#versions li:has(.tag)')?.textContent.includes('Beta 1.0.13')")
+
+
+def settings(w):
+    page = w.page
+    w.push(retry=True, update="2.0.1", can=EVERYTHING + ["retry", "restart"])
+    page.click("#tab-mod")
+    for name in "play update use check copy folder restore remove report retry website github restart".split():
+        page.locator(f"button[data-do={name}]:visible").click()
+        assert w.sent(name), name
+    page.locator("#pin").click()
+    assert w.sent("pin")["on"] is True and not page.locator("#pin").is_checked()  # It waits for the launcher.
+    w.push(pinned=True, automatic=True, play="启动固定版本", retry=False)
+    assert page.locator("#pin").is_checked() and page.locator("#automatic").is_checked() and page.locator("#retry").is_hidden()
+    page.locator("#automatic").click()
+    assert w.sent("automatic")["on"] is False
+    assert page.locator("#observer-panel").is_hidden() and page.locator("#restart").is_hidden()
+    w.push(can=["website", "github", "copy"], playing=True, status="游戏运行中 Beta 1.0.14")
+    for name in "play update use check folder restore remove report".split():
+        assert page.locator(f"button[data-do={name}]").first.is_disabled(), name
+    w.push(edition="开发版", observer="0.1.0-build31-bnw-observer", can=EVERYTHING + ["observer", "observer-remove"])
+    assert w.text("#observer-install") == "更新观战" and page.locator("#observer-panel").is_visible()
+    w.push(report="r1", can=["report-send", "report-save", "report-close"])
+    page.wait_for_selector("#report[open]")
+    assert "<b>line</b>" in page.input_value("#report-preview") and page.locator("#report-dump").is_checked()
+    page.fill("#report-steps", "第三轮选卡后\n游戏退出")
+    page.locator("#report-dump").uncheck()
+    page.click("#report-send")
+    assert w.sent("report-send") == dict(name="report-send", value="第三轮选卡后\n游戏退出", on=False)
+    page.keyboard.press("Escape")
+    assert w.sent("report-close") and page.locator("#report").is_visible()
+    w.push()
+    assert page.locator("#report").is_hidden()
+    page.click("#show-licenses")
+    page.wait_for_selector("#licenses[open]")
+    assert all(name in w.text("#licenses-text") for name in ("WebView2-LICENSE", "Microsoft Corporation", "OpenCC-LICENSE"))
+    page.keyboard.press("Escape")
+    page.select_option("#language", "en")
+    assert w.sent("language")["value"] == "en"
+
+
+def video(w):
+    page = w.page
+    def field(name): return page.locator(f"#video [name={name}]")
+    def open_it():
+        page.click("#show-video")
+        page.wait_for_selector("#video[open]")
+    w.push()
+    open_it()
+    assert w.sent("place")["on"] is False and "DirectX 11" in w.text("#video-note")
+    assert field("window").input_value() == "1500x900" and field("MSAASamples").input_value() == "8" and field("WaitForVSync").is_checked()
+    assert page.locator("#video [name]").count() == 17 and page.locator("#video-full").is_hidden()
+    page.click("#video-save")  # Nothing changed, so there is nothing to save.
+    assert page.locator("#video").is_hidden() and not w.sent("video")
+    open_it()
+    field("window").select_option("1920x1080")
+    field("ShadowLevel").select_option("0")
+    field("WaitForVSync").uncheck()
+    page.click("#video-save")
+    assert json.loads(w.sent("video")["value"]) == dict(window="1920x1080", ShadowLevel="0", WaitForVSync="0")
+    open_it()
+    field("FullScreen").select_option("1")
+    assert field("window").is_hidden() and page.locator("#video-full").is_visible()
+    page.locator("#video button").first.click()
+    assert page.locator("#video").is_hidden() and not w.sent("video")
+    open_it()
+    assert field("FullScreen").input_value() == "0"
+    w.push(can=["website"], playing=True)
+    assert field("FullScreen").is_disabled() and page.locator("#video-save").is_disabled() and "正在运行" in w.text("#video-note")
+    page.keyboard.press("Escape")
+    w.push()
+    w.video = dict(VIDEO, file="DirectX 9", values=dict(VIDEO["values"], LeaderQuality=1, MSAASamples=16))
+    open_it()
+    assert field("LeaderQuality").locator("option").count() == 3 and field("MSAASamples").input_value() == "16"
+    page.keyboard.press("Escape")
+    w.video = dict(file=None)
+    open_it()
+    assert "请先启动一次" in w.text("#video-note") and page.locator("#video-save").is_hidden()
+
+
+def look(browser, port, folder):
+    """Every page at every size, in every language that size is likely to break."""
+    for size, scale, language in ((1280, 760), 1, "zh-Hans"), ((984, 611), 1, "en"), ((984, 611), 1, "zh-Hans"), \
+            ((1900, 1130), 1, "zh-Hant"), ((1264, 681), 1.5, "en"), ((984, 611), 1.5, "zh-Hans"):
+        w = Window(browser, port, size, scale)
+        name = f"{size[0]}x{size[1]}@{scale}-{language}"
+        play = dict(en="Launch game").get(language, "启动游戏")
+        common = dict(language=language, player="Player", room="7KQ2", stage="ready", update="2.0.1", retry=True, edition="开发版",
+            play=play, can=EVERYTHING + ["retry", "restart", "observer"], status=dict(en="Up to date. Launch through Steam.").get(language, "已是最新版，可通过 Steam 启动。"))
+        for tab, link in ("match", "offline"), ("cards", "open"), ("notes", "open"), ("mod", "open"):
+            w.push(link, **common)
+            w.page.click("#tab-" + tab)
+            w.page.wait_for_timeout(500)
+            w.fits((name, tab))
+            if folder: w.page.screenshot(path=f"{folder}/{name}-{tab}.png")
+        w.page.click("#tab-cards")
+        w.page.click("#show-odds")
+        w.page.wait_for_timeout(300)
+        w.fits((name, "odds"))
+        if folder: w.page.screenshot(path=f"{folder}/{name}-odds.png")
+        w.page.keyboard.press("Escape")
+        w.page.click("#show-video")
+        w.page.wait_for_selector("#video[open]")
+        w.fits((name, "video"))
+        if folder: w.page.screenshot(path=f"{folder}/{name}-video.png")
+        w.page.keyboard.press("Escape")
+        w.push(**dict(common, report="r1"))
+        w.page.wait_for_selector("#report[open]")
+        w.fits((name, "report"))
+        if folder: w.page.screenshot(path=f"{folder}/{name}-report.png")
+        assert not w.problems, (name, w.problems)
+        w.context.close()
+
+
+def main():
+    options = argparse.ArgumentParser(description=__doc__)
+    options.add_argument("port", type=int)
+    options.add_argument("--shots", type=Path)
+    options = options.parse_args()
+    with sync_playwright() as play:
+        browser = play.chromium.launch(executable_path="/usr/bin/chromium")
+        for check in match_page, encyclopedia, notes, settings, video:
+            w = Window(browser, options.port, (1280, 760))
+            check(w)
+            assert not w.problems, (check.__name__, w.problems)
+            w.context.close()
+            print("passed", check.__name__, flush=True)
+        look(browser, options.port, options.shots)
+        print("passed look")
+        browser.close()
+
+
+if __name__ == "__main__":
+    main()

@@ -6,10 +6,18 @@
 #include "CvPlot.h"
 #include "CvGame.h"
 #include "CvPlayerAI.h"
+#ifdef CHM_MATCH_VIEW
+#include "BoundSeat.h"
+#endif
 
 namespace ChmObserverView {
     inline bool Active()
     {
+#ifdef CHM_MATCH_VIEW
+        // In a match only the server's watching connection opens the map. A
+        // changed slot in a player's own copy does not.
+        if (BoundSeat::active() && !BoundSeat::watches()) return false;
+#endif
         const PlayerTypes id = GC.getGame().getActivePlayer();
         return id != NO_PLAYER && GET_PLAYER(id).isObserver();
     }

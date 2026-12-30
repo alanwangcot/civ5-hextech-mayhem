@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>文明海斗</title>
+<link rel="icon" href="/hextech.ico">
+<link rel="stylesheet" href="/ui.css">
+<script src="/ui.js" defer></script>
+</head>
+<body hidden>
+<header>
+  <img src="/hextech.ico" alt="" width="34" height="34">
+  <strong class="wordmark"><span data-t>文明海斗</span><small id="edition"></small></strong>
+  <div role="tablist" id="tabs">
+    <button role="tab" id="tab-match" aria-controls="match" data-t>对战</button>
+    <button role="tab" id="tab-cards" aria-controls="cards" data-t>海克斯百科</button>
+    <button role="tab" id="tab-notes" aria-controls="notes" data-t>更新记录</button>
+    <button role="tab" id="tab-mod" aria-controls="mod" data-t>模组与设置</button>
+  </div>
+  <span class="grow"></span>
+  <button id="restart" class="small gold" data-do="restart" hidden></button>
+  <select id="language" class="small" data-do="language"></select>
+</header>
+
+<main id="stage">
+  <section id="match" role="tabpanel" aria-labelledby="tab-match">
+    <div class="notice" id="connection">
+      <h1 id="connection-title"></h1>
+      <p id="connection-text"></p>
+      <div class="row" id="connection-actions">
+        <button id="again" class="gold" data-t>重试</button>
+        <button data-do="website" data-t>在浏览器中打开</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="cards" role="tabpanel" aria-labelledby="tab-cards" hidden>
+    <form id="filters" class="bar">
+      <input id="query" type="search" autocomplete="off" spellcheck="false" data-hint="搜索海克斯名称、编号或效果">
+      <div id="tier" class="segments" role="group" data-name="品级"></div>
+      <select id="category" data-name="效果分类"></select>
+      <select id="round" data-name="抽取轮次"></select>
+      <select id="rules" data-name="抽取条件"></select>
+      <select id="speed" data-name="游戏速度"></select>
+      <button type="reset" class="plain" data-t>重置条件</button>
+      <button type="button" id="show-odds" class="aqua" data-t>品级概率</button>
+    </form>
+    <div class="columns">
+      <div class="side">
+        <p id="count" class="muted" role="status"></p>
+        <ul id="results" class="scroll" role="listbox" tabindex="0" data-name="海克斯百科"></ul>
+      </div>
+      <article id="card" class="scroll" tabindex="-1"></article>
+    </div>
+  </section>
+
+  <section id="notes" role="tabpanel" aria-labelledby="tab-notes" hidden>
+    <div class="columns">
+      <div class="side">
+        <p id="channel" class="muted"></p>
+        <ul id="versions" class="scroll" role="listbox" tabindex="0" data-name="更新记录"></ul>
+      </div>
+      <article id="note" class="scroll" tabindex="-1"></article>
+    </div>
+  </section>
+
+  <section id="mod" class="scroll" role="tabpanel" aria-labelledby="tab-mod" hidden>
+    <div class="panels">
+      <div>
+        <div class="panel hero">
+          <div class="versions">
+            <p><span class="muted" data-t>本机已装</span><strong id="installed"></strong></p>
+            <p><span class="muted" data-t>最新发布</span><strong id="latest" class="aqua"></strong></p>
+          </div>
+          <div class="row">
+            <button data-do="update" data-t>仅更新模组</button>
+            <button data-do="check" data-t>检查更新</button>
+            <button data-do="copy" class="plain" data-t>复制版本号</button>
+          </div>
+          <hr>
+          <h2 data-t>单独启动</h2>
+          <p class="muted"><span data-t>不经过网站房间，直接用 Steam 打开装好模组的文明 5。</span><span data-t>联机玩家须使用相同版本。</span></p>
+          <div class="row">
+            <button id="play" data-do="play" class="aqua"></button>
+            <button data-do="use" data-t>使用已装版本</button>
+          </div>
+          <label class="switch"><input type="checkbox" id="pin" data-do="pin"><span data-t>固定当前版本</span></label>
+        </div>
+
+        <div class="panel">
+          <h2 id="launcher"></h2>
+          <p class="muted" id="launcher-news"></p>
+          <div class="row">
+            <button data-do="website" data-t>在浏览器中打开对战网站</button>
+            <button data-do="github">GitHub</button>
+            <button id="show-licenses" class="plain" data-t>许可证</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <h2 data-t>Steam 游戏目录</h2>
+          <p id="game" class="path"></p>
+          <div class="row">
+            <button data-do="folder" data-t>更改</button>
+            <button data-do="restore" data-t>恢复上一版</button>
+            <button data-do="remove" class="danger" data-t>移除模组</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2 data-t>报告问题</h2>
+          <p class="muted" data-t>发送前会显示报告的全部内容。</p>
+          <div class="row">
+            <button data-do="report" data-t>报告问题</button>
+            <button data-do="retry" id="retry" class="aqua" data-t>重试发送报告</button>
+          </div>
+          <label class="switch"><input type="checkbox" id="automatic" data-do="automatic"><span data-t>自动发送崩溃日志</span></label>
+        </div>
+
+        <div class="panel" id="observer-panel" hidden>
+          <h2><span data-t>观战 DLC</span> <small id="observer"></small></h2>
+          <p class="muted"><span data-t>原版 BNW 和海克斯均可使用。只改动观战 DLC，海克斯的安装状态保持不变。</span><span data-t>更新或移除时，原目录会保留在游戏目录的 .chm-launcher 内。</span></p>
+          <div class="row">
+            <button data-do="observer" id="observer-install"></button>
+            <button data-do="observer-remove" class="danger" data-t>移除观战</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div id="status" role="status"><i></i><span></span></div>
+  <button id="show-video" data-t>画面设置</button>
+  <button id="launch"><strong data-t>启动游戏</strong><small id="room"></small></button>
+</footer>
+
+<dialog id="odds" aria-labelledby="odds-title">
+  <div class="row spread"><h2 id="odds-title" data-t>各轮品级概率</h2><select id="odds-speed" data-name="游戏速度"></select></div>
+  <p class="muted" data-t>所有玩家每轮品级相同，前三轮至少有一轮为棱彩。</p>
+  <table>
+    <thead><tr><th data-t>轮次</th><th data-t>回合</th><th class="wide"></th><th data-t>白银</th><th data-t>黄金</th><th data-t>棱彩</th></tr></thead>
+    <tbody id="odds-rows"></tbody>
+  </table>
+  <p class="muted" id="odds-mix"></p>
+  <form method="dialog" class="row end"><button data-t>关闭</button></form>
+</dialog>
+
+<dialog id="video" aria-labelledby="video-title">
+  <h2 id="video-title" data-t>画面设置</h2>
+  <p id="video-note" class="muted"></p>
+  <div id="video-fields" class="scroll"></div>
+  <form method="dialog" class="row end">
+    <button data-t>取消</button>
+    <button id="video-save" class="gold" data-do="video" data-t>保存</button>
+  </form>
+</dialog>
+
+<dialog id="report" aria-labelledby="report-title">
+  <h2 id="report-title" data-t>报告问题</h2>
+  <p id="report-summary" class="muted lines"></p>
+  <textarea id="report-preview" readonly wrap="off" data-name="报告内容"></textarea>
+  <label class="switch" id="report-dump-row"><input type="checkbox" id="report-dump"><span data-t>附带崩溃转储（可能含有游戏运行时的内存数据）</span></label>
+  <label class="field"><span class="muted" data-t>补充复现步骤（可选）</span><textarea id="report-steps" maxlength="4000"></textarea></label>
+  <p id="report-problem" class="problem"></p>
+  <div class="row end">
+    <button id="report-close" data-do="report-close" data-t>取消</button>
+    <button id="report-save" data-do="report-save" data-t>导出 ZIP</button>
+    <button id="report-send" data-do="report-send" class="gold" data-t>发送给维护者</button>
+  </div>
+</dialog>
+
+<dialog id="licenses" aria-labelledby="licenses-title">
+  <h2 id="licenses-title" data-t>许可证</h2>
+  <pre id="licenses-text" class="scroll" tabindex="0"></pre>
+  <form method="dialog" class="row end"><button data-t>关闭</button></form>
+</dialog>
+</body>
+</html>

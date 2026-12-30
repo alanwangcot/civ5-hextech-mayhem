@@ -11,3 +11,5 @@ __pycache__/
 *.pfx
 *private*.xml
 /sounds/Interface/CHM_Reveal*.wav
+/build-inputs.enc
+/previous-package/

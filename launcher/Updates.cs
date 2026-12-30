@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Net;
 using System.Reflection;
 using System.Security.Cryptography;
@@ -14,6 +16,9 @@ namespace ChmLauncher
     internal static class Updates
     {
         internal static readonly Uri Origin = new Uri(Resource("origin.txt").Trim());
+        // The match website has its own address. Launchers built without one look beside the updates.
+        internal static readonly Uri Site = Array.IndexOf(Assembly.GetExecutingAssembly().GetManifestResourceNames(), "site.txt") < 0
+            ? Origin : new Uri(Resource("site.txt").Trim());
         public static readonly JavaScriptSerializer Json = new JavaScriptSerializer();
 #if CHM_DEV
         // Dev packages are numbered by dev workflow run. Builds of the other channel never match,
@@ -29,6 +34,7 @@ namespace ChmLauncher
         {
             public string buildId { get; set; }
             public string signature { get; set; }
+            public string label { get; set; }  // What players call it
         }
 
         public static bool IsBuild(string buildId)
@@ -76,10 +82,46 @@ namespace ChmLauncher
             }
         }
 
-        public static void Download(Release release, string file)
+        public static void Download(Release release, string file, IEnumerable<string> saved = null)
         {
-            DownloadFile(Brand.Route + "/releases/HextechMayhem-" + release.buildId + ".zip", file, 128 * 1024 * 1024);
+            DownloadPackage(Brand.Route + "/releases/HextechMayhem-" + release.buildId + ".zip", file, saved, release.signature);
         }
+
+        /// <summary>Download a signed package, without the files that a saved one already holds.</summary>
+        internal static void DownloadPackage(string route, string file, IEnumerable<string> saved, string signature)
+        {
+            if (saved != null && PackageDelta.Fetch(route, file, saved, PackageLimit))
+                try
+                {
+                    using (var input = File.OpenRead(file)) VerifySignature(input, signature);
+                    return;
+                }
+                catch (InvalidDataException) {}  // Never use it. Download the whole package.
+            DownloadFile(route, file, PackageLimit);
+        }
+
+        /// <summary>The packages that stay on this PC to make the next download small.</summary>
+        internal static IEnumerable<string> SavedPackages(string data)
+        {
+            return new[] { "packages", "matches" }.Select(name => Path.Combine(data, name)).Where(Directory.Exists)
+                .SelectMany(folder => Directory.GetFiles(folder, "*.zip")).OrderByDescending(File.GetLastWriteTimeUtc);
+        }
+
+        /// <summary>Keep the newest package of the normal mod. An older one is no use any more.</summary>
+        internal static void SavePackage(string data, string file, string name)
+        {
+            try
+            {
+                string folder = Path.Combine(data, "packages");
+                Directory.CreateDirectory(folder);
+                foreach (string old in Directory.GetFiles(folder, "*.zip")) File.Delete(old);
+                File.Move(file, Path.Combine(folder, name + ".zip"));
+            }
+            catch (IOException) {}  // It is installed. The next download is just longer.
+            catch (UnauthorizedAccessException) {}
+        }
+
+        private const int PackageLimit = 128 * 1024 * 1024;
 
         internal static void DownloadFile(string route, string file, int limit)
         {
@@ -195,6 +237,12 @@ namespace ChmLauncher
         public bool Managed { get { return File.Exists(Path.Combine(active, Marker)); } }
         public bool Exists { get { return Directory.Exists(active); } }
         public bool RecoveryPending { get { return Directory.Exists(displaced); } }
+#if CHM_ROOMS
+        // Also true while a match build stands in for the player's own mods.
+        public bool ChangePending { get { return RecoveryPending || MatchPending; } }
+#else
+        public bool ChangePending { get { return RecoveryPending; } }
+#endif
         public string PatchNotesFile { get { return Path.Combine(active, PatchNotes.FileName); } }
         public string EncyclopediaFile { get { return Path.Combine(active, EncyclopediaCatalog.FileName); } }
         public string EncyclopediaIcons { get { return Path.Combine(active, EncyclopediaCatalog.IconsName); } }
@@ -268,7 +316,7 @@ namespace ChmLauncher
 
         public void Recover()
         {
-            if (!RecoveryPending)
+            if (!ChangePending)
                 return;
             using (Lock())
                 RecoverSwap();
@@ -319,6 +367,10 @@ namespace ChmLauncher
         private FileStream Lock(bool migrateLegacy = false)
         {
             Steam.RequireGameClosed(Root);
+#if CHM_ROOMS
+            // Every change starts from the player's own mods.
+            if (MatchPending) new MatchFolders(Root).Restore();
+#endif
             if (!migrateLegacy && Steam.HasLegacyMsi())
                 throw new InvalidOperationException(Locale.Text("检测到旧版 Hextech Mayhem MSI，请从启动器确认迁移后重试。"));
             foreach (string directory in new[] { Root, Path.Combine(Root, "Assets"),

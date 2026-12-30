@@ -3,8 +3,11 @@ include("InstanceManager")
 include("IconSupport")
 include("SupportFunctions")
 include("CHMObserverData")
+include("CHMObserverStates")
 include("CHMObserverYields")
+include("CHMObserverResources")
 include("CHMObserverPeople")
+include("CHMObserverRuins")
 include("CHMObserverWonderSource")
 include("CHMObserverWonders")
 include("CHMObserverDiplomacy")
@@ -106,6 +109,7 @@ end
 local function snapshotForSeat()
     local data=CHMObserverData.snapshot()
     if data and data.limited then CHMObserverEvents.apply(data) end
+    if data then CHMObserverRuins.apply(data) end
     return data
 end
 local function world()
@@ -127,7 +131,7 @@ local function showingBroadcast()
     return casting and not mode and not clean and world()
 end
 CHMObserverAlerts.listen(showingBroadcast,function(event) toast:push(event) end)
-local function open(view)
+local function open(view,questPlayer)
     if not casting or not world() or clean then return end
     picker:hide()
     toast:clear()
@@ -136,7 +140,8 @@ local function open(view)
     Controls.RankScroll:SetScrollValue(0)
     Controls.DetailScroll:SetScrollValue(0)
     Controls.LegendScroll:SetScrollValue(0)
-    draw(true)
+    Controls.StateScroll:SetScrollValue(0)
+    draw(true,questPlayer)
 end
 local function inspect(id)
     seat=id
@@ -297,6 +302,13 @@ local graphKeys=metric(Controls.GraphChoices,112,32,series,function(i)
     open("graph")
 end)
 
+local function showPlayerInfo(p,eraLabel,alliesLabel,alliesWidth)
+    local era,allies,tip=CHMBroadcast.playerInfo(p,L,snapshot.startTurn)
+    TruncateString(eraLabel,319,era)
+    TruncateString(alliesLabel,alliesWidth or 550,allies)
+    return tip
+end
+
 local function standings()
     local combat=mode=="combat"
     Controls.SortStack:SetHide(combat)
@@ -351,7 +363,24 @@ local function standings()
         elseif p.destroyed>=p.losses then row.Bar7:SetColorVal(137/255,215/255,179/255,1)
         else row.Bar7:SetColorVal(239/255,129/255,106/255,1) end
         local action=combat and L("View losses by opponent","依對手查看戰損") or L("Click to inspect","點選查看詳情")
-        row.Row:SetToolTipString(civ(p).."  /  "..p.name.."[NEWLINE]"..action)
+        local height=combat and 50 or 68
+        row.Row:SetSizeVal(900,height)
+        row.Face:SetSizeVal(900,height)
+        row.Hover:SetSizeVal(900,height)
+        row.Era:SetHide(combat)
+        row.Allies:SetHide(combat)
+        local tip=civ(p).."  /  "..p.name
+        row.Quests:SetHide(combat or not p.alive)
+        if not combat then
+            tip=tip.."[NEWLINE]"..showPlayerInfo(p,row.Era,row.Allies,444)
+            if p.alive then
+                local count=L("Quests ","任務 ")..#p.questLines
+                row.QuestCount:SetText(count.."  >")
+                row.Quests:SetToolTipString(civ(p).."  /  "..count.."[NEWLINE]"..table.concat(p.questLines,"[NEWLINE]"))
+                row.Quests:RegisterCallback(Mouse.eLClick,function() open("states",p.id) end)
+            end
+        end
+        row.Row:SetToolTipString(tip.."[NEWLINE]"..action)
         row.Row:RegisterCallback(Mouse.eLClick,function()
             if combat then tab=6 end
             inspect(p.id)
@@ -618,6 +647,9 @@ local function inspector(p)
         TruncateString(key.Value,108,value(p,i))
         key.Metric:SetToolTipString(metricTip(i,false))
     end
+    local info=showPlayerInfo(p,Controls.PlayerEra,Controls.PlayerAllies)
+    Controls.PlayerEra:SetToolTipString(info)
+    Controls.PlayerAllies:SetToolTipString(info)
     local summary=sections[tab](p)
     TruncateString(Controls.Summary,888,summary)
     Controls.Summary:SetToolTipString(summary)
@@ -722,11 +754,18 @@ end
 local function cycle(offset)
     if snapshot and mode=="player" and observer() then inspect(findSeat(offset).id) end
 end
-draw=function(reset)
+local cityStates,standingTasks=CHMObserverStates.new(L,civ,turns,scroll,function(id)
+    if mode~="states" or not world() then return end
+    local capital=Players[id]:GetCapitalCity()
+    if capital then jumpTo(capital:Plot()) end
+end)
+draw=function(reset,questPlayer)
     if not mode or not observer() then hide();return end
     local data=snapshotForSeat()
     if not data or #data.players==0 then hide();refreshHUD();return end
     snapshot=data
+    if mode=="board" or mode=="player" then CHMObserverData.enrichPlayers(data) end
+    if mode=="board" then standingTasks(data.players) end
     local label="[ICON_PRODUCTION] "..(data.currentProduction and L("Army %","軍備/回合") or columns[8][2])
     sortKeys[8].Caption:SetText(label)
     tabs[8].Caption:SetText(data.currentProduction and L("Military now","本回合軍備") or label)
@@ -738,19 +777,22 @@ draw=function(reset)
     local heading=L("World standings","各國概況")
     local scroller=Controls.RankScroll
     if mode=="player" then heading=civ(selected).."   /   "..selected.name;scroller=Controls.DetailScroll
+    elseif mode=="states" then heading=L("City-state diplomacy","城邦外交與任務");scroller=Controls.StateScroll
     elseif mode=="combat" then heading=L("Combat","戰鬥")
     elseif mode=="graph" then heading=L("History","歷史圖表");scroller=Controls.LegendScroll end
     local scrollValue=not reset and scroller:GetScrollValue() or 0
-    TruncateString(Controls.Heading,295,heading)
+    TruncateString(Controls.Heading,249,heading)
     Controls.Turn:SetText(turnLabel(data.turn))
     Controls.Prev:SetHide(mode~="player")
     Controls.Next:SetHide(mode~="player")
     Controls.Standings:SetHide(mode~="board" and mode~="combat")
     Controls.Inspector:SetHide(mode~="player")
     Controls.Graphs:SetHide(mode~="graph")
+    Controls.StatePage:SetHide(mode~="states")
     Controls.Panel:SetHide(false)
     if mode=="player" then inspector(selected)
     elseif mode=="graph" then charts()
+    elseif mode=="states" then cityStates(data.players,reset,questPlayer)
     else standings() end
     scroller:SetScrollValue(scrollValue)
     clock=0
@@ -760,6 +802,7 @@ Controls.PlayerHeading:SetText(L("Civilization   /   Player","文明   /   玩�
 Controls.BoardText:SetText(L("Standings","總覽"))
 Controls.CombatText:SetText(L("Combat","戰鬥"))
 Controls.HistoryText:SetText(L("Graphs","歷史圖表"))
+Controls.StatesText:SetText(L("Quests","城邦任務"))
 Controls.CloseText:SetText(L("Minimize","收合"))
 Controls.Prev:SetToolTipString(L("Previous civilization","上一個文明"))
 Controls.Next:SetToolTipString(L("Next civilization","下一個文明"))
@@ -873,6 +916,7 @@ Controls.Launch:RegisterCallback(Mouse.eLClick,launch)
 Controls.CastBoardText:SetText(L("Details","總覽"))
 Controls.CastCombatText:SetText(L("Combat","戰鬥"))
 Controls.CastGraphsText:SetText(L("Graphs","圖表"))
+Controls.CastStatesText:SetText(L("City-states","城邦"))
 Controls.LocateText:SetText("[ICON_CAPITAL] "..L("Cities","定位城市"))
 Controls.ClearText:SetText(L("Hide [Bksp]","清屏 [退格]"))
 Controls.RestoreText:SetText(L("Restore broadcast","還原轉播"))
@@ -890,10 +934,13 @@ end
 pageTip(Controls.CastBoard,Controls.Board,L("Standings","總覽"),"Tab")
 pageTip(Controls.CastCombat,Controls.Combat,L("Combat","戰鬥"),"B")
 pageTip(Controls.CastGraphs,Controls.History,L("Graphs","歷史圖表"),"T")
+pageTip(Controls.CastStates,Controls.States,L("City-state wars and quests","城邦交戰狀態與任務"),"D")
 Controls.Close:SetToolTipString(L("Back to map","返回地圖").."  [Esc]")
 Controls.CastBoard:RegisterCallback(Mouse.eLClick,function() open("board") end)
 Controls.CastCombat:RegisterCallback(Mouse.eLClick,function() open("combat") end)
 Controls.CastGraphs:RegisterCallback(Mouse.eLClick,function() open("graph") end)
+Controls.CastStates:RegisterCallback(Mouse.eLClick,function() open("states") end)
+Controls.States:RegisterCallback(Mouse.eLClick,function() open("states") end)
 local function togglePicker()
     if not casting or clean or not world() then return end
     if mode then hide();refreshHUD() end
@@ -913,7 +960,7 @@ Controls.Leave:RegisterCallback(Mouse.eLClick,function() stop(false) end)
 -- Only the broadcast owns these keys. Keep Ctrl/Alt, number pad, chat,
 -- game popups and the CHM picker available to their normal handlers.
 local backspace=Keys.VK_BACK or 0x08
-local pages={[Keys.VK_TAB]="board",[Keys.B]="combat",[Keys.T]="graph"}
+local pages={[Keys.VK_TAB]="board",[Keys.B]="combat",[Keys.T]="graph",[Keys.D]="states"}
 local function shortcutsBlocked(key)
     if not world() or chrome:editing() or UIManager:GetControl() or UIManager:GetAlt() then return true end
     local function visible(path)
@@ -1020,7 +1067,10 @@ local function seatChanged()
     stop(true)
 end
 Events.GameplaySetActivePlayer.Add(seatChanged)
-Events.LoadScreenClose.Add(seatChanged)
+Events.LoadScreenClose.Add(function()
+    CHMObserverRuins.reset()
+    seatChanged()
+end)
 -- Keep turn time independent of the HUD, manual camera and modal screens.
 -- The synchronized countdown also corrects the age after joining mid-turn.
 local timedTurn,turnAge,synced=nil,0,false
@@ -1046,6 +1096,7 @@ local function sampleNotices()
     CHMObserverDiplomacy.update(visible)
 end
 Events.NewGameTurn.Add(function()
+    CHMObserverRuins.advance()
     checkTurn()
     sampleNotices()
     if not casting or not world() then return end
@@ -1073,6 +1124,7 @@ Events.SerialEventCityCaptured.Add(cityChanged)
 Events.SerialEventCityDestroyed.Add(cityChanged)
 ContextPtr:SetUpdate(function(delta)
     CHMObserverYields.tick()
+    CHMObserverResources.tick(casting)
     if casting and not mode and not clean then toast:tick(delta) end
     for key in pairs(released) do released[key]=nil end
     if cleanKeyPending then

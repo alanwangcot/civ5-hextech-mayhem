@@ -372,20 +372,25 @@ local function stronger(a,b)
     return a.index<b.index
 end
 
--- Nearby units share one view. Separate cities always get their own
--- shots, even if they are only four tiles apart or share an attacker.
-local function covers(view,shot)
-    if shot.city then return view.city and view.index==shot.index end
-    return Map.PlotDistance(view.x,view.y,shot.x,shot.y)<=radius
+-- Keep automatic framing wider than the four-tile contact scan. Anchor
+-- it to the actual cut so a moving line can eventually leave the frame.
+-- Manual jumps can visit every city. Auto separates only real sieges
+-- and captures, not undamaged cities among the troops.
+local frameRadius=6
+local function covers(view,shot,auto)
+    if shot.city and (not auto or shot.tier>1) then
+        return view.city and view.index==shot.index
+    end
+    return Map.PlotDistance(view.x,view.y,shot.x,shot.y)<=(auto and frameRadius or radius)
 end
 
 -- Mark one small hex area per cut. A long war with many fronts still
 -- needs just one lookup per candidate, independent of the number shown.
 local function markFront(aired,shot)
     if shot.city then aired["c"..shot.index]=true end
-    for dx=-radius,radius do
-        for dy=-radius,radius do
-            local plot=Map.PlotXYWithRangeCheck(shot.x,shot.y,dx,dy,radius)
+    for dx=-frameRadius,frameRadius do
+        for dy=-frameRadius,frameRadius do
+            local plot=Map.PlotXYWithRangeCheck(shot.x,shot.y,dx,dy,frameRadius)
             if plot then aired[plot:GetPlotIndex()]=true end
         end
     end
@@ -470,12 +475,12 @@ end
 local function chooseFront(self,shots,last)
     local current,activeCity,fresh,other
     for _,shot in ipairs(shots) do
-        if last and last.combat and covers(last,shot) then
+        if last and last.combat and covers(last,shot,true) then
             current=true
             if shot.recent then activeCity=true end
         else
             if not other or stronger(shot,other) then other=shot end
-            local shown=self.aired[shot.city and "c"..shot.index or shot.index]
+            local shown=self.aired[shot.tier>1 and "c"..shot.index or shot.index]
             -- A new attack merits coverage even on a previously shown front.
             if not shown or shot.urgent then
                 if not fresh or stronger(shot,fresh) then fresh=shot end

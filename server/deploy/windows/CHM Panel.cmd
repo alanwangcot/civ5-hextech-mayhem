@@ -1,0 +1,4 @@
+@echo off
+title CHM Panel
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0panel.ps1"
+if errorlevel 1 pause

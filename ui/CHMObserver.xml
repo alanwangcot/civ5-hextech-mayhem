@@ -12,7 +12,7 @@
   </Instance>
   <Instance Name="CHMObserverStanding">
     <Button ID="Row" Size="900,50" StateOffsetIncrement="0,0">
-      <Box Size="900,50" Color="21,43,50,255"/>
+      <Box ID="Face" Size="900,50" Color="21,43,50,255"/>
       <Image ID="CrestBG" Anchor="L,T" Offset="10,9" Size="32,32"/>
       <Image ID="CrestShadow" Anchor="L,T" Offset="15,14" Size="24,24" Color="0,0,0,128" Hidden="1"/>
       <Image ID="Crest" Anchor="L,T" Offset="14,13" Size="24,24"/>
@@ -58,7 +58,14 @@
         <Label ID="Note8" Anchor="C,T" Offset="0,22" Font="TwCenMT14" Color0="195,209,208,255"/>
         <Box Anchor="C,B" Size="70,3" Offset="0,6" Color="42,68,73,255"><Box ID="Bar8" Size="1,3" Color="172,204,218,255"/></Box>
       </Container>
-      <ShowOnMouseOver><Box Size="900,50" Color="147,228,219,26"/></ShowOnMouseOver>
+      <Label ID="Era" Offset="10,47" Font="TwCenMT16" Color0="251,218,141,255"/>
+      <Label ID="Allies" Offset="340,47" Font="TwCenMT16" Color0="179,222,216,255"/>
+      <Button ID="Quests" Anchor="R,T" Offset="5,46" Size="101,21" StateOffsetIncrement="0,0">
+        <Box Size="101,21" Color="33,63,69,255"/>
+        <Label ID="QuestCount" Anchor="C,C" Font="TwCenMT16" Color0="243,218,155,255"/>
+        <ShowOnMouseOver><Box Size="101,21" Color="147,228,219,42"/></ShowOnMouseOver>
+      </Button>
+      <ShowOnMouseOver><Box ID="Hover" Size="900,50" Color="147,228,219,26"/></ShowOnMouseOver>
     </Button>
   </Instance>
   <Instance Name="CHMObserverDetail">
@@ -93,62 +100,63 @@
 
   <!-- The transparent root leaves the map interactive. Only the panels eat clicks. -->
   <Instance Name="CHMCasterPlayer">
-    <Button ID="Row" Size="344,130" StateOffsetIncrement="0,0">
-      <Box ID="Face" Size="344,130" Color="7,23,31,242"/>
-      <Box Size="344,51" Color="20,45,54,250"/>
-      <Box ID="Stripe" Size="4,130" Color="87,206,223,255"/>
-      <Image ID="BG" Offset="11,3" Size="45,45"/>
-      <Image ID="Shadow" Offset="18,10" Size="32,32" Color="0,0,0,128" Hidden="1"/>
-      <Image ID="Crest" Offset="17,9" Size="32,32"/>
-      <Label ID="Civ" Offset="64,3" Font="TwCenMT22" Color0="251,237,206,255"/>
-      <Label ID="Nickname" Offset="64,27" Font="TwCenMT18" Color0="178,202,207,255"/>
-      <Label ID="AtWar" Offset="188,6" Font="TwCenMT18" String="[ICON_WAR]" Hidden="1"/>
+    <Button ID="Row" Size="344,140" StateOffsetIncrement="0,0">
+      <Box ID="Face" Size="344,140" Color="7,23,31,242"/>
+      <Box Size="344,42" Color="20,45,54,250"/>
+      <Box ID="Stripe" Size="4,140" Color="87,206,223,255"/>
+      <Image ID="BG" Offset="12,5" Size="32,32"/>
+      <Image ID="Shadow" Offset="17,10" Size="24,24" Color="0,0,0,128" Hidden="1"/>
+      <Image ID="Crest" Offset="16,9" Size="24,24"/>
+      <Label ID="Civ" Offset="52,1" Font="TwCenMT20" Color0="251,237,206,255"/>
+      <Label ID="Nickname" Offset="52,21" Font="TwCenMT16" Color0="178,202,207,255"/>
+      <Label ID="AtWar" Offset="188,6" Font="TwCenMT16" String="[ICON_WAR]" Hidden="1"/>
       <Label ID="CityLabel" Offset="213,6" Font="TwCenMT16" Color0="183,211,214,255"/>
-      <Label ID="Cities" Anchor="R,T" Offset="76,4" Font="TwCenMT20"/>
-      <Label ID="Mood" Offset="277,6" Font="TwCenMT18"/>
-      <Label ID="Happiness" Anchor="R,T" Offset="12,4" Font="TwCenMT20"/>
-      <Label ID="TourismIcon" Anchor="L,T" Offset="258,27" Font="TwCenMT18" String="[ICON_TOURISM]"/>
-      <Label ID="Tourism" Anchor="L,T" Offset="281,27" Font="TwCenMT18" Color0="133,224,214,255"/>
-      <Box Offset="172,57" Size="1,62" Color="51,78,83,250"/>
-      <Label Offset="14,56" Font="TwCenMT18" String="[ICON_CITIZEN]"/>
-      <Label ID="Population" Anchor="L,T" Offset="38,54" Font="TwCenMT20"/>
-      <Label Offset="89,56" Font="TwCenMT18" String="[ICON_FOOD]"/>
-      <Label ID="Food" Anchor="L,T" Offset="111,54" Font="TwCenMT20" Color0="163,228,149,255"/>
-      <Label ID="TechLabel" Offset="183,57" Font="TwCenMT16" Color0="183,211,214,255"/>
-      <Label ID="Known" Anchor="L,T" Offset="220,54" Font="TwCenMT20"/>
-      <Label Offset="258,56" Font="TwCenMT18" String="[ICON_RESEARCH]"/>
-      <Label ID="Science" Anchor="L,T" Offset="281,54" Font="TwCenMT20" Color0="133,219,254,255"/>
-      <Label Offset="14,79" Font="TwCenMT18" String="[ICON_GOLD]"/>
-      <Label ID="Gold" Anchor="L,T" Offset="38,78" Font="TwCenMT18"/>
-      <Label ID="GoldRate" Anchor="R,T" Offset="182,78" Font="TwCenMT18" Color0="255,222,133,255"/>
-      <Label Offset="183,79" Font="TwCenMT18" String="[ICON_PEACE]"/>
-      <Label ID="Faith" Anchor="L,T" Offset="207,78" Font="TwCenMT18"/>
-      <Label ID="FaithRate" Anchor="R,T" Offset="12,78" Font="TwCenMT18" Color0="187,216,232,255"/>
-      <Label Offset="14,101" Font="TwCenMT18" String="[ICON_CULTURE]"/>
-      <Label ID="Culture" Anchor="L,T" Offset="38,100" Font="TwCenMT18"/>
-      <Label ID="CultureRate" Anchor="R,T" Offset="182,100" Font="TwCenMT18" Color0="229,171,241,255"/>
-      <Label Offset="183,101" Font="TwCenMT18" String="[ICON_PRODUCTION]"/>
-      <Label ID="Output" Anchor="L,T" Offset="207,100" Font="TwCenMT18" Color0="250,199,140,255"/>
-      <Label Offset="258,101" Font="TwCenMT18" String="[ICON_STRENGTH]"/>
-      <Label ID="Army" Anchor="L,T" Offset="281,100" Font="TwCenMT18" Color0="215,232,221,255"/>
-      <Label ID="Era" Offset="14,123" Font="TwCenMT16" Color0="251,218,141,255"/>
-      <Label ID="Allies" Offset="14,143" Font="TwCenMT16" Color0="179,222,216,255"/>
-      <Box ID="Policies" Offset="10,164" Size="324,20" Color="21,46,55,240">
+      <Label ID="Cities" Anchor="R,T" Offset="76,4" Font="TwCenMT18"/>
+      <Label ID="Mood" Offset="277,6" Font="TwCenMT16"/>
+      <Label ID="Happiness" Anchor="R,T" Offset="12,4" Font="TwCenMT18"/>
+      <Label ID="TourismIcon" Anchor="L,T" Offset="258,21" Font="TwCenMT16" String="[ICON_TOURISM]"/>
+      <Label ID="Tourism" Anchor="L,T" Offset="281,21" Font="TwCenMT16" Color0="133,224,214,255"/>
+      <Box Offset="172,46" Size="1,51" Color="51,78,83,250"/>
+      <Label Offset="14,44" Font="TwCenMT16" String="[ICON_CITIZEN]"/>
+      <Label ID="Population" Anchor="L,T" Offset="38,43" Font="TwCenMT18"/>
+      <Label Offset="89,44" Font="TwCenMT16" String="[ICON_FOOD]"/>
+      <Label ID="Food" Anchor="L,T" Offset="111,43" Font="TwCenMT18" Color0="163,228,149,255"/>
+      <Label ID="TechLabel" Offset="183,44" Font="TwCenMT16" Color0="183,211,214,255"/>
+      <Label ID="Known" Anchor="L,T" Offset="220,43" Font="TwCenMT18"/>
+      <Label Offset="258,44" Font="TwCenMT16" String="[ICON_RESEARCH]"/>
+      <Label ID="Science" Anchor="L,T" Offset="281,43" Font="TwCenMT18" Color0="133,219,254,255"/>
+      <Label Offset="14,62" Font="TwCenMT16" String="[ICON_GOLD]"/>
+      <Label ID="Gold" Anchor="L,T" Offset="38,62" Font="TwCenMT16"/>
+      <Label ID="GoldRate" Anchor="R,T" Offset="182,62" Font="TwCenMT16" Color0="255,222,133,255"/>
+      <Label Offset="183,62" Font="TwCenMT16" String="[ICON_PEACE]"/>
+      <Label ID="Faith" Anchor="L,T" Offset="207,62" Font="TwCenMT16"/>
+      <Label ID="FaithRate" Anchor="R,T" Offset="12,62" Font="TwCenMT16" Color0="187,216,232,255"/>
+      <Label Offset="14,81" Font="TwCenMT16" String="[ICON_CULTURE]"/>
+      <Label ID="Culture" Anchor="L,T" Offset="38,81" Font="TwCenMT16"/>
+      <Label ID="CultureRate" Anchor="R,T" Offset="182,81" Font="TwCenMT16" Color0="229,171,241,255"/>
+      <Label Offset="183,81" Font="TwCenMT16" String="[ICON_PRODUCTION]"/>
+      <Label ID="Output" Anchor="L,T" Offset="207,81" Font="TwCenMT16" Color0="250,199,140,255"/>
+      <Label Offset="258,81" Font="TwCenMT16" String="[ICON_STRENGTH]"/>
+      <Label ID="Army" Anchor="L,T" Offset="281,81" Font="TwCenMT16" Color0="215,232,221,255"/>
+      <Label ID="Era" Offset="14,100" Font="TwCenMT16" Color0="251,218,141,255"/>
+      <Label ID="Allies" Offset="14,118" Font="TwCenMT16" Color0="179,222,216,255"/>
+      <Label ID="WarStates" Offset="172,118" Font="TwCenMT16" Color0="255,161,140,255" Hidden="1"/>
+      <Box ID="Policies" Offset="10,136" Size="324,18" Color="21,46,55,240">
         <Label ID="PolicyTitle" Offset="4,1" Font="TwCenMT16" Color0="136,188,201,255"/>
         <Label ID="Policy1" Offset="56,1" Font="TwCenMT16" Color0="208,227,226,255"/>
         <Label ID="Policy2" Offset="146,1" Font="TwCenMT16" Color0="208,227,226,255"/>
         <Label ID="Policy3" Offset="236,1" Font="TwCenMT16" Color0="208,227,226,255"/>
-        <Label ID="Policy4" Offset="56,21" Font="TwCenMT16" Color0="208,227,226,255"/>
-        <Label ID="Policy5" Offset="146,21" Font="TwCenMT16" Color0="208,227,226,255"/>
-        <Label ID="Policy6" Offset="236,21" Font="TwCenMT16" Color0="208,227,226,255"/>
+        <Label ID="Policy4" Offset="56,19" Font="TwCenMT16" Color0="208,227,226,255"/>
+        <Label ID="Policy5" Offset="146,19" Font="TwCenMT16" Color0="208,227,226,255"/>
+        <Label ID="Policy6" Offset="236,19" Font="TwCenMT16" Color0="208,227,226,255"/>
       </Box>
-      <Container ID="Wonders" Offset="10,144" Size="324,60">
-        <Label ID="WonderTitle" Offset="4,2" Font="TwCenMT16" Color0="205,167,103,255"/>
-        <Label ID="Wonder1" Offset="56,2" Font="TwCenMT16" Color0="246,220,165,255"/>
-        <Label ID="Wonder2" Offset="56,22" Font="TwCenMT16" Color0="246,220,165,255"/>
-        <Label ID="Wonder3" Offset="56,42" Font="TwCenMT16" Color0="246,220,165,255"/>
+      <Container ID="Wonders" Offset="10,136" Size="324,54">
+        <Label ID="WonderTitle" Offset="4,1" Font="TwCenMT16" Color0="205,167,103,255"/>
+        <Label ID="Wonder1" Offset="56,1" Font="TwCenMT16" Color0="246,220,165,255"/>
+        <Label ID="Wonder2" Offset="56,19" Font="TwCenMT16" Color0="246,220,165,255"/>
+        <Label ID="Wonder3" Offset="56,37" Font="TwCenMT16" Color0="246,220,165,255"/>
       </Container>
-      <ShowOnMouseOver><Box ID="Hover" Size="344,130" Color="163,225,221,32"/></ShowOnMouseOver>
+      <ShowOnMouseOver><Box ID="Hover" Size="344,140" Color="163,225,221,32"/></ShowOnMouseOver>
     </Button>
   </Instance>
   <Instance Name="CHMCasterAugmentPlayer">
@@ -425,43 +433,66 @@
         <Container ID="DuelGrid" Offset="0,34" Size="996,32"/>
       </Container>
       <Box Anchor="C,B" Offset="0,42" Size="1008,1" Color="78,99,94,255"/>
-      <Button ID="CastBoard" Anchor="L,B" Offset="0,0" Size="112,41" StateOffsetIncrement="0,0">
-        <Box Size="112,41" Color="19,44,52,247"/>
-        <Label ID="CastBoardText" Anchor="C,C" Font="TwCenMT20"/>
-        <ShowOnMouseOver><Box Anchor="C,B" Size="112,2" Color="241,199,128,255"/></ShowOnMouseOver>
+      <Button ID="CastBoard" Anchor="L,B" Offset="0,0" Size="96,41" StateOffsetIncrement="0,0">
+        <Box Size="96,41" Color="19,44,52,247"/>
+        <Label ID="CastBoardText" Anchor="C,C" Font="TwCenMT18"/>
+        <ShowOnMouseOver><Box Anchor="C,B" Size="96,2" Color="241,199,128,255"/></ShowOnMouseOver>
       </Button>
-      <Button ID="CastCombat" Anchor="L,B" Offset="113,0" Size="112,41" StateOffsetIncrement="0,0">
-        <Box Size="112,41" Color="19,44,52,247"/>
-        <Label ID="CastCombatText" Anchor="C,C" Font="TwCenMT20"/>
-        <ShowOnMouseOver><Box Anchor="C,B" Size="112,2" Color="241,199,128,255"/></ShowOnMouseOver>
+      <Button ID="CastCombat" Anchor="L,B" Offset="97,0" Size="96,41" StateOffsetIncrement="0,0">
+        <Box Size="96,41" Color="19,44,52,247"/>
+        <Label ID="CastCombatText" Anchor="C,C" Font="TwCenMT18"/>
+        <ShowOnMouseOver><Box Anchor="C,B" Size="96,2" Color="241,199,128,255"/></ShowOnMouseOver>
       </Button>
-      <Button ID="CastGraphs" Anchor="L,B" Offset="226,0" Size="112,41" StateOffsetIncrement="0,0">
-        <Box Size="112,41" Color="19,44,52,247"/>
-        <Label ID="CastGraphsText" Anchor="C,C" Font="TwCenMT20"/>
-        <ShowOnMouseOver><Box Anchor="C,B" Size="112,2" Color="241,199,128,255"/></ShowOnMouseOver>
+      <Button ID="CastGraphs" Anchor="L,B" Offset="194,0" Size="91,41" StateOffsetIncrement="0,0">
+        <Box Size="91,41" Color="19,44,52,247"/>
+        <Label ID="CastGraphsText" Anchor="C,C" Font="TwCenMT18"/>
+        <ShowOnMouseOver><Box Anchor="C,B" Size="91,2" Color="241,199,128,255"/></ShowOnMouseOver>
       </Button>
-      <Button ID="Locate" Anchor="L,B" Offset="339,0" Size="148,41" StateOffsetIncrement="0,0">
-        <Box Size="148,41" Color="32,65,70,252"/>
-        <Label ID="LocateText" Anchor="C,C" Font="TwCenMT20"/>
-        <ShowOnMouseOver><Box Anchor="C,B" Size="148,2" Color="241,199,128,255"/></ShowOnMouseOver>
+      <Button ID="CastStates" Anchor="L,B" Offset="286,0" Size="120,41" StateOffsetIncrement="0,0">
+        <Box Size="120,41" Color="19,44,52,247"/>
+        <Label ID="CastStatesText" Anchor="C,C" Font="TwCenMT18"/>
+        <ShowOnMouseOver><Box Anchor="C,B" Size="120,2" Color="241,199,128,255"/></ShowOnMouseOver>
       </Button>
-      <Button ID="Camera" Anchor="L,B" Offset="488,0" Size="188,41" StateOffsetIncrement="0,0">
-        <Box Size="188,41" Color="32,65,70,252"/>
-        <Label ID="CameraText" Anchor="C,C" Font="TwCenMT20"/>
-        <ShowOnMouseOver><Box Anchor="C,B" Size="188,2" Color="241,199,128,255"/></ShowOnMouseOver>
+      <Button ID="Locate" Anchor="L,B" Offset="407,0" Size="125,41" StateOffsetIncrement="0,0">
+        <Box Size="125,41" Color="32,65,70,252"/>
+        <Label ID="LocateText" Anchor="C,C" Font="TwCenMT18"/>
+        <ShowOnMouseOver><Box Anchor="C,B" Size="125,2" Color="241,199,128,255"/></ShowOnMouseOver>
       </Button>
-      <Button ID="Clear" Anchor="L,B" Offset="677,0" Size="182,41" StateOffsetIncrement="0,0">
-        <Box Size="182,41" Color="19,44,52,247"/>
-        <Label ID="ClearText" Anchor="C,C" Font="TwCenMT20"/>
-        <ShowOnMouseOver><Box Anchor="C,B" Size="182,2" Color="241,199,128,255"/></ShowOnMouseOver>
+      <Button ID="Camera" Anchor="L,B" Offset="533,0" Size="155,41" StateOffsetIncrement="0,0">
+        <Box Size="155,41" Color="32,65,70,252"/>
+        <Label ID="CameraText" Anchor="C,C" Font="TwCenMT18"/>
+        <ShowOnMouseOver><Box Anchor="C,B" Size="155,2" Color="241,199,128,255"/></ShowOnMouseOver>
       </Button>
-      <Button ID="Leave" Anchor="L,B" Offset="860,0" Size="148,41" StateOffsetIncrement="0,0">
-        <Box Size="148,41" Color="19,44,52,247"/>
-        <Label ID="LeaveText" Anchor="C,C" Font="TwCenMT20"/>
-        <ShowOnMouseOver><Box Anchor="C,B" Size="148,2" Color="241,199,128,255"/></ShowOnMouseOver>
+      <Button ID="Clear" Anchor="L,B" Offset="689,0" Size="177,41" StateOffsetIncrement="0,0">
+        <Box Size="177,41" Color="19,44,52,247"/>
+        <Label ID="ClearText" Anchor="C,C" Font="TwCenMT18"/>
+        <ShowOnMouseOver><Box Anchor="C,B" Size="177,2" Color="241,199,128,255"/></ShowOnMouseOver>
+      </Button>
+      <Button ID="Leave" Anchor="L,B" Offset="867,0" Size="141,41" StateOffsetIncrement="0,0">
+        <Box Size="141,41" Color="19,44,52,247"/>
+        <Label ID="LeaveText" Anchor="C,C" Font="TwCenMT18"/>
+        <ShowOnMouseOver><Box Anchor="C,B" Size="141,2" Color="241,199,128,255"/></ShowOnMouseOver>
       </Button>
     </Box>
   </Container>
+  <Instance Name="CHMObserverState">
+    <Button ID="Row" Size="701,32" StateOffsetIncrement="0,0">
+      <Box ID="Header" Size="701,32" Color="32,65,70,255">
+        <Box Size="3,32" Color="235,199,133,255"/>
+        <Label ID="CityState" Anchor="L,C" Offset="12,0" Font="TwCenMT18" Color0="251,219,158,255"/>
+        <Label ID="War" Anchor="L,C" Offset="192,0" Font="TwCenMT16" Color0="255,159,130,255"/>
+        <Label ID="Peace" Anchor="L,C" Offset="192,0" Font="TwCenMT16" Color0="164,222,185,255"/>
+        <Label ID="Empty" Anchor="R,C" Offset="10,0" Font="TwCenMT16" Color0="174,195,192,255"/>
+      </Box>
+      <Box ID="Quest" Size="701,32" Color="19,41,48,255">
+        <Label ID="Scope" Anchor="L,C" Offset="12,0" Font="TwCenMT16" Color0="228,201,144,255"/>
+        <Label ID="Goal" Anchor="L,C" Offset="83,0" Font="TwCenMT16"/>
+        <Label ID="Recipients" Anchor="L,C" Offset="392,0" Font="TwCenMT16" Color0="160,219,234,255"/>
+        <Label ID="Remaining" Anchor="R,C" Offset="10,0" Font="TwCenMT16" Color0="223,211,172,255"/>
+      </Box>
+      <ShowOnMouseOver><Box Size="701,32" Color="147,228,219,24"/></ShowOnMouseOver>
+    </Button>
+  </Instance>
   <Instance Name="CHMCPFilter">
     <Button ID="Row" Size="170,36" StateOffsetIncrement="0,0">
       <Box Size="170,36" Color="19,41,48,255"/>
@@ -548,21 +579,26 @@
     <Box Size="950,2" Color="203,169,110,255"/>
     <Box Anchor="C,B" Size="950,2" Color="203,169,110,255"/>
     <Label ID="Heading" Offset="18,12" Font="TwCenMT22" Color0="251,219,158,255"/>
-    <Label ID="Turn" Anchor="R,T" Offset="504,16" Font="TwCenMT16" Color0="164,201,193,255"/>
-    <Button ID="Board" Anchor="L,T" Offset="458,9" Size="98,31" StateOffsetIncrement="0,0">
-      <Box Size="98,31" Color="32,65,70,255"/>
-      <ShowOnMouseOver><Box Anchor="C,B" Size="88,2" Color="241,199,128,255"/></ShowOnMouseOver>
+    <Label ID="Turn" Anchor="R,T" Offset="570,16" Font="TwCenMT16" Color0="164,201,193,255"/>
+    <Button ID="Board" Anchor="L,T" Offset="395,9" Size="86,31" StateOffsetIncrement="0,0">
+      <Box Size="86,31" Color="32,65,70,255"/>
+      <ShowOnMouseOver><Box Anchor="C,B" Size="76,2" Color="241,199,128,255"/></ShowOnMouseOver>
       <Label ID="BoardText" Anchor="C,C" Font="TwCenMT16" String=""/>
     </Button>
-    <Button ID="Combat" Anchor="L,T" Offset="559,9" Size="92,31" StateOffsetIncrement="0,0">
-      <Box Size="92,31" Color="32,65,70,255"/>
-      <ShowOnMouseOver><Box Anchor="C,B" Size="82,2" Color="241,199,128,255"/></ShowOnMouseOver>
+    <Button ID="Combat" Anchor="L,T" Offset="484,9" Size="78,31" StateOffsetIncrement="0,0">
+      <Box Size="78,31" Color="32,65,70,255"/>
+      <ShowOnMouseOver><Box Anchor="C,B" Size="68,2" Color="241,199,128,255"/></ShowOnMouseOver>
       <Label ID="CombatText" Anchor="C,C" Font="TwCenMT16" String=""/>
     </Button>
-    <Button ID="History" Anchor="L,T" Offset="654,9" Size="105,31" StateOffsetIncrement="0,0">
-      <Box Size="105,31" Color="32,65,70,255"/>
-      <ShowOnMouseOver><Box Anchor="C,B" Size="95,2" Color="241,199,128,255"/></ShowOnMouseOver>
+    <Button ID="History" Anchor="L,T" Offset="565,9" Size="84,31" StateOffsetIncrement="0,0">
+      <Box Size="84,31" Color="32,65,70,255"/>
+      <ShowOnMouseOver><Box Anchor="C,B" Size="74,2" Color="241,199,128,255"/></ShowOnMouseOver>
       <Label ID="HistoryText" Anchor="C,C" Font="TwCenMT16" String=""/>
+    </Button>
+    <Button ID="States" Anchor="L,T" Offset="652,9" Size="107,31" StateOffsetIncrement="0,0">
+      <Box Size="107,31" Color="32,65,70,255"/>
+      <ShowOnMouseOver><Box Anchor="C,B" Size="97,2" Color="241,199,128,255"/></ShowOnMouseOver>
+      <Label ID="StatesText" Anchor="C,C" Font="TwCenMT16" String=""/>
     </Button>
     <Button ID="Prev" Anchor="L,T" Offset="762,9" Size="36,31" StateOffsetIncrement="0,0">
       <Box Size="36,31" Color="32,65,70,255"/>
@@ -581,6 +617,32 @@
     </Button>
     <Box Offset="14,48" Size="922,1" Color="78,99,94,255"/>
 
+    <Container ID="StatePage" Offset="14,55" Size="922,464" Hidden="1">
+      <Button ID="StateAll" Size="170,32" StateOffsetIncrement="0,0">
+        <Box Size="170,32" Color="24,48,55,255"/>
+        <Box ID="StateAllMark" Size="3,32" Color="235,199,133,255"/>
+        <Label ID="StateAllText" Anchor="C,C" Font="TwCenMT16" Color0="251,219,158,255"/>
+        <ShowOnMouseOver><Box Size="170,32" Color="147,228,219,26"/></ShowOnMouseOver>
+      </Button>
+      <ScrollPanel ID="StateFilterScroll" Offset="0,36" Size="190,427" Vertical="1">
+        <ScrollBar Style="VertSlider" Anchor="R,C" Length="391"/>
+        <UpButton Style="ScrollBarUp" Anchor="R,T"/>
+        <DownButton Style="ScrollBarDown" Anchor="R,B"/>
+        <Stack ID="StateFilters" StackGrowth="Bottom" Padding="2"/>
+      </ScrollPanel>
+      <Box Offset="200,0" Size="701,32" Color="24,48,55,255">
+        <Label ID="StateGoal" Anchor="L,C" Offset="12,0" Font="TwCenMT16" Color0="184,211,205,255"/>
+        <Label ID="StateRecipient" Anchor="L,C" Offset="392,0" Font="TwCenMT16" Color0="184,211,205,255"/>
+        <Label ID="StateTurns" Anchor="R,C" Offset="10,0" Font="TwCenMT16" Color0="184,211,205,255"/>
+      </Box>
+      <ScrollPanel ID="StateScroll" Offset="200,36" Size="722,427" Vertical="1">
+        <ScrollBar Style="VertSlider" Anchor="R,C" Length="391"/>
+        <UpButton Style="ScrollBarUp" Anchor="R,T"/>
+        <DownButton Style="ScrollBarDown" Anchor="R,B"/>
+        <Stack ID="StateRows" StackGrowth="Bottom" Padding="2"/>
+      </ScrollPanel>
+      <Label ID="StateEmpty" Anchor="C,C" Offset="90,0" Font="TwCenMT18" Color0="184,211,205,255"/>
+    </Container>
     <Container ID="Standings" Offset="14,55" Size="922,464">
       <Label ID="PlayerHeading" Offset="8,9" Font="TwCenMT16" Color0="164,201,193,255"/>
       <Stack ID="SortStack" Offset="204,0" StackGrowth="Right" Padding="0"/>
@@ -595,8 +657,10 @@
     <Container ID="Inspector" Offset="14,55" Size="922,464">
       <Stack ID="Tabs" StackGrowth="Right" Padding="3"/>
       <Label ID="Summary" Anchor="L,T" Offset="7,61" Font="TwCenMT18" Color0="223,226,198,255"/>
-      <ScrollPanel ID="DetailScroll" Anchor="L,T" Offset="0,91" Size="922,373" Vertical="1">
-        <ScrollBar Style="VertSlider" Anchor="R,C" Length="337"/>
+      <Label ID="PlayerEra" Offset="7,84" Font="TwCenMT16" Color0="251,218,141,255"/>
+      <Label ID="PlayerAllies" Offset="337,84" Font="TwCenMT16" Color0="179,222,216,255"/>
+      <ScrollPanel ID="DetailScroll" Anchor="L,T" Offset="0,110" Size="922,354" Vertical="1">
+        <ScrollBar Style="VertSlider" Anchor="R,C" Length="318"/>
         <UpButton Style="ScrollBarUp" Anchor="R,T"/>
         <DownButton Style="ScrollBarDown" Anchor="R,B"/>
         <Stack ID="Details" Anchor="L,T" StackGrowth="Bottom" Padding="3"/>

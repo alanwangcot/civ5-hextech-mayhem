@@ -2,6 +2,8 @@
 -- DLL adds a ledger to BNW's live Lua state. Without either DLL, use local events.
 CHMObserverData={}
 
+function CHMObserverData.pause() end
+
 function CHMObserverData.available()
     local id=Game and Game.GetActivePlayer and Game.GetActivePlayer()
     local seat=id and id>=0 and Players and Players[id]
@@ -453,24 +455,111 @@ local function builtWonders(data)
     for _,list in pairs(lists) do table.sort(list,earlier) end
 end
 
--- Supplement all three observer snapshot paths only when rendering the HUD.
-function CHMObserverData.enrichBroadcast(data)
+-- BNW CityStateStatusHelper display order. CvMinorCivAI::IsGlobalQuest
+-- classifies quests by type, not by how many players have received them.
+local questKinds={
+    "CONTEST_CULTURE","CONTEST_FAITH","CONTEST_TECHS","INVEST","KILL_CAMP",
+    "GIVE_GOLD","PLEDGE_TO_PROTECT","DENOUNCE_MAJOR","TRADE_ROUTE","SPREAD_RELIGION",
+    "BULLY_CITY_STATE","FIND_NATURAL_WONDER","FIND_PLAYER","KILL_CITY_STATE",
+    "GREAT_PERSON","CONSTRUCT_WONDER","CONNECT_RESOURCE","ROUTE"
+}
+local globalQuest={CONTEST_CULTURE=true,CONTEST_FAITH=true,CONTEST_TECHS=true,INVEST=true,KILL_CAMP=true}
+local targetCiv={GIVE_GOLD=true,PLEDGE_TO_PROTECT=true,DENOUNCE_MAJOR=true,
+    BULLY_CITY_STATE=true,FIND_PLAYER=true,KILL_CITY_STATE=true}
+
+local function questTarget(minor,id,kind,quest)
+    if kind:sub(1,8)=="CONTEST_" then
+        return minor:GetMinorCivContestValueForPlayer(id,quest).." / "..minor:GetMinorCivContestValueForLeader(quest)
+    end
+    local n=minor:GetQuestData1(id,quest)
+    if kind=="KILL_CAMP" then return "("..n..", "..minor:GetQuestData2(id,quest)..")" end
+    if kind=="CONNECT_RESOURCE" then return Locale.ConvertTextKey(GameInfo.Resources[n].Description) end
+    if kind=="CONSTRUCT_WONDER" then return Locale.ConvertTextKey(GameInfo.Buildings[n].Description) end
+    if kind=="GREAT_PERSON" then return Locale.ConvertTextKey(GameInfo.Units[n].Description) end
+    if kind=="SPREAD_RELIGION" then
+        local name=Game.GetReligionName(n)
+        return name==GameInfo.Religions[n].Description and Locale.ConvertTextKey(name) or name
+    end
+    if targetCiv[kind] and n>=0 then return Players[n]:GetCivilizationShortDescription() end
+end
+
+local function playerQuests(quests,minor,id,turn)
+    local count=minor:GetMinorCivNumDisplayedQuestsForPlayer(id)
+    for _,kind in ipairs(questKinds) do
+        if count==0 then break end
+        local quest=MinorCivQuestTypes["MINOR_CIV_QUEST_"..kind]
+        if minor:IsMinorCivDisplayedQuestForPlayer(id,quest) then
+            -- BNW starts the quest on the city-state's previous turn.
+            local left=minor:GetQuestTurnsRemaining(id,quest,turn-1)
+            quests[#quests+1]={player=id,kind=kind,global=globalQuest[kind] or false,
+                turns=left>0 and left or nil,target=questTarget(minor,id,kind,quest)}
+            count=count-1
+        end
+    end
+    -- BNW lists these two requests alongside quests, outside the regular list.
+    if minor:IsThreateningBarbariansEventActiveForPlayer(id) then
+        quests[#quests+1]={player=id,kind="INVADING_BARBS",event=true}
+    end
+    if minor:IsProxyWarActiveForMajor(id) then
+        quests[#quests+1]={player=id,kind="GIFT_UNIT",event=true}
+    end
+end
+
+function CHMObserverData.cityStates(players)
+    local states={}
+    if not CHMObserverData.available() then return states end
+    local turn=Game.GetGameTurn()
+    for id=GameDefines.MAX_MAJOR_CIVS,GameDefines.MAX_CIV_PLAYERS-1 do
+        local minor=Players[id]
+        if minor and minor:IsAlive() then
+            local state={id=id,name=minor:GetCivilizationShortDescription(),wars={},quests={}}
+            local team=Teams[minor:GetTeam()]
+            for _,p in ipairs(players) do
+                local major=Players[p.id]
+                if major:IsAlive() then
+                    if team:IsAtWar(major:GetTeam()) then state.wars[#state.wars+1]=p.id end
+                    playerQuests(state.quests,minor,p.id,turn)
+                end
+            end
+            states[#states+1]=state
+            CHMObserverData.pause()
+        end
+    end
+    return states
+end
+
+-- These live values are shared by broadcast cards, standings and player details.
+function CHMObserverData.enrichPlayers(data)
     if not CHMObserverData.available() then return nil end
-    builtWonders(data)
-    local cards=cultureCards(data.players)
     for _,p in ipairs(data.players) do
         local player=Players[p.id]
-        p.allies={}
+        p.allies,p.warStates={},{}
         for id=GameDefines.MAX_MAJOR_CIVS,GameDefines.MAX_CIV_PLAYERS-1 do
             local minor=Players[id]
-            if minor and minor:IsAlive() and minor:IsAllies(p.id) then
-                p.allies[#p.allies+1]=minor:GetCivilizationShortDescription()
+            if minor and minor:IsAlive() then
+                if minor:IsAllies(p.id) then
+                    p.allies[#p.allies+1]=minor:GetCivilizationShortDescription()
+                end
+                if player:IsAlive() and Teams[minor:GetTeam()]:IsAtWar(player:GetTeam()) then
+                    p.warStates[#p.warStates+1]=minor:GetCivilizationShortDescription()
+                end
             end
         end
         p.goldenAges=player:GetNumGoldenAges()
         p.goldenTurns=player:GetGoldenAgeTurns()
         p.goldenProgress=player:GetGoldenAgeProgressMeter()
         p.goldenThreshold=player:GetGoldenAgeProgressThreshold()
+        CHMObserverData.pause()
+    end
+    return data
+end
+
+function CHMObserverData.enrichBroadcast(data)
+    if not CHMObserverData.enrichPlayers(data) then return nil end
+    builtWonders(data)
+    local cards=cultureCards(data.players)
+    for _,p in ipairs(data.players) do
+        local player=Players[p.id]
         p.happiness=player:GetExcessHappiness()
         p.culture=player:GetJONSCulture()
         p.totalCulture=player:GetJONSCultureEverGenerated()
@@ -478,6 +567,7 @@ function CHMObserverData.enrichBroadcast(data)
         -- Same base tourism as the BNW/EUI top panel, before bilateral modifiers.
         p.tourism=player:GetTourism()
         p.branches=socialPolicies(player)
+        CHMObserverData.pause()
     end
     return data
 end

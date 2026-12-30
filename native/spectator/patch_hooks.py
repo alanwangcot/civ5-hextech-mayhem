@@ -1,13 +1,17 @@
-"""Read-only event hooks for BNW observers and CHM development builds."""
+"""Read-only event hooks for BNW observers, match servers and CHM development builds."""
 
 
-def apply(edit, stock=False):
-    flag = "CHM_BNW_OBSERVER" if stock else "CHM_DEV_PANEL"
+def apply(edit, stock=False, match=False):
+    """stock leaves out everything that needs CHM. match is the recorder of a match build."""
+    guard = "#if defined(CHM_DEV_PANEL) || defined(CHM_MATCH_VIEW)"
+    if stock:
+        guard = "#ifdef CHM_MATCH_VIEW" if match else "#ifdef CHM_BNW_OBSERVER"
 
-    _observer_map(edit, "CHM_BNW_OBSERVER" if stock else "CHM_GAMECORE")
+    # In a match build this works only for the administrator's watching copy.
+    _observer_map(edit, "CHM_GAMECORE" if not stock else "CHM_MATCH_VIEW" if match else "CHM_BNW_OBSERVER")
 
     def enabled(code):
-        return f"\n#ifdef {flag}\n" + code + "\n#endif\n"
+        return f"\n{guard}\n" + code + "\n#endif\n"
 
     def after(source, anchor, code, count=1):
         edit(source + ".cpp", anchor, anchor + enabled("    ChmSpectator::" + code), count)
@@ -21,18 +25,24 @@ def apply(edit, stock=False):
     # Count the pickup once, even when reward selection is deferred.
     after("CvPlayer", "pPlot->removeGoody();", "Ruin(GetID());")
     register = "void CvLuaGame::RegisterMembers(lua_State* L)\n{"
-    method = "ChmObserverLedger" if stock else "ChmObserverSnapshot"
+    ledger = stock and not match
+    method = "ChmObserverLedger" if ledger else "ChmObserverSnapshot"
     members = f'    RegisterMethod(L, ChmSpectator::ObserverSnapshot, "{method}");'
-    if not stock:
+    if not ledger:
         members += '\n    RegisterMethod(L, ChmSpectator::WorldFrame, "ChmWorldFrame");'
         members += '\n    RegisterMethod(L, ChmSpectator::WorldStats, "ChmWorldStats");'
+        members = "    if (ChmSpectator::Enabled())\n    {\n" + members + "\n    }"
+        members += """
+#ifdef CHM_MATCH_VIEW
+    if (ChmSpectator::Enabled()) RegisterMethod(L, ChmSpectator::Sight, "ChmSight");
+#endif"""
     edit("Lua/CvLuaGame.cpp", register, register + enabled(members))
 
     # Capture the original amount and queue head before XP, bonuses or a new
     # order can change the city's production. Do not run the calculation twice.
     apply_production = "changeProductionTimes100(getCurrentProductionDifferenceTimes100(false, true));"
     report = "\n        ChmSpectator::Production(*this, applied100, before100);" if stock else ""
-    edit.within("CvCity.cpp", "void CvCity::doProduction(", apply_production, f"""#ifdef {flag}
+    edit.within("CvCity.cpp", "void CvCity::doProduction(", apply_production, f"""{guard}
         const int before100 = getProductionTimes100();
         const int applied100 = getCurrentProductionDifferenceTimes100(false, true);
         changeProductionTimes100(applied100);{report}
@@ -57,8 +67,10 @@ def apply(edit, stock=False):
                     + "\t\t" + strike)
     else:
         _dev_snapshot(edit, enabled, after)
+    if not ledger:
+        _readouts(edit, enabled)
 
-    _accounting(edit, enabled, after, flag)
+    _accounting(edit, enabled, after, guard)
 
 
 def _observer_map(edit, flag):
@@ -130,6 +142,11 @@ def _dev_snapshot(edit, enabled, after):
     after("CvGame", "m_chmEngine.finishLoadedMigration();", "Initial();")
     after("CvGame", "m_chmEngine.closeTurn(*this);", "EndTurn();")
 
+
+def _readouts(edit, enabled):
+    write = "void CvGame::Write(FDataStream& kStream) const\n{"
+    edit("CvGame.cpp", write, write + "\n#ifdef CHM_MATCH_VIEW\n    ChmSpectator::Saved();\n#endif\n")
+
     # Treasury calculations cache unit maintenance and supply in the save.
     # Both the GPT and the science deficit queries use this calculation.
     rate = "iRate = GetTreasury()->CalculateBaseNetGoldTimes100();"
@@ -165,7 +182,7 @@ def _dev_snapshot(edit, enabled, after):
     edit.transform("CvCityCitizens.cpp", add_rate)
 
 
-def _accounting(edit, enabled, after, flag):
+def _accounting(edit, enabled, after, guard):
     # Record applied damage, after shields and HP clamping, and before kill
     # can remove the victim. This also sees counterattacks and city bombardment.
     after("CvUnit", "int iDiff = m_iDamage - iOldValue;", "Damage(ePlayer, *this, iDiff);")
@@ -224,7 +241,7 @@ def _accounting(edit, enabled, after, flag):
                             '", ' + item + ', pCity->GetID());'))
     cost = "kUnitOwner.getBuildCost(hUnit->plot(), (BuildTypes)(hUnit->HeadMissionQueueNode()->iData1))"
     anchor = "kUnitOwner.GetTreasury()->ChangeGold(-(" + cost + "));"
-    edit("CvUnitMission.cpp", anchor, f"""#ifdef {flag}
+    edit("CvUnitMission.cpp", anchor, f"""{guard}
                 const int buildCost = """ + cost + """;
                 kUnitOwner.GetTreasury()->ChangeGold(-buildCost);
                 ChmSpectator::Spend(kUnitOwner.GetID(), buildCost, "other", hUnit->HeadMissionQueueNode()->iData1, -1, "Tile improvement");

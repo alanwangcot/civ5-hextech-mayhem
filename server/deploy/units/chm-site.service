@@ -1,0 +1,62 @@
+# The public website. It has no network of its own: only chm-site-proxy can
+# reach it, and it can reach nothing. It can run Python and no other program.
+[Unit]
+Description=CHM match website
+
+[Service]
+User=chm-site
+# chm-match: the live maps of running matches, read only.
+SupplementaryGroups=chm-db chm-match
+ExecStart=/usr/bin/python3 -B -u /opt/chm-match/current/server/web/site_server.py --database /var/lib/chm-db/site.db --port 8090 --art /opt/chm-match/current/art --matches /var/lib/chm-match/matches --behind-nginx
+Restart=always
+RestartSec=3
+LogNamespace=chm
+UMask=0007
+
+MemoryHigh=224M
+MemoryMax=320M
+MemorySwapMax=0
+CPUQuota=60%
+CPUWeight=50
+TasksMax=128
+LimitNOFILE=1024
+LimitFSIZE=256M
+OOMScoreAdjust=300
+
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_INET
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateIPC=yes
+ProtectSystem=strict
+ProtectHome=yes
+TemporaryFileSystem=/var:ro /srv:ro /opt:ro
+BindReadOnlyPaths=/opt/chm-match /var/lib/chm-match/matches
+BindPaths=/var/lib/chm-db
+InaccessiblePaths=-/etc/ssh -/etc/nginx -/run/dbus -/run/chm-match
+NoExecPaths=/
+ExecPaths=/usr/bin/python3 /usr/lib /usr/lib64 /lib /lib64
+ProtectProc=invisible
+ProcSubset=pid
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RemoveIPC=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+KeyringMode=private
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,26 @@
+<Project DefaultTargets="Manifest" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <UsingTask TaskName="Firaxis.ModBuddy.Civ5ModBuildTasks.GenerateModInfo" AssemblyFile="$(Sdk)\ModBuddy\Build\ModBuddy.Civ5ModBuildTasks.dll" />
+  <PropertyGroup>
+    <Folder>$(MSBuildProjectDirectory)\..\..\build\sp-smoke\local\CHM Move Test (v 1)\</Folder>
+    <ModContent>
+      <Content><Type>InGameUIAddin</Type><Name>CHM Move Test</Name><Description>Local one-step test</Description><FileName>LocalMove.xml</FileName></Content>
+    </ModContent>
+  </PropertyGroup>
+  <Target Name="Manifest">
+    <ItemGroup>
+      <Content Include="CvGameCore_Expansion2.dll"><ImportIntoVFS>True</ImportIntoVFS></Content>
+      <Content Include="CHM_Gameplay.sql;LocalMove.lua;LocalMove.xml"><ImportIntoVFS>False</ImportIntoVFS></Content>
+      <Inputs Include="@(Content)">
+        <TargetPath>$(Folder)%(Content.Identity)</TargetPath>
+        <TargetDir>$(Folder)</TargetDir>
+        <ImportIntoVFS>%(Content.ImportIntoVFS)</ImportIntoVFS>
+      </Inputs>
+      <Outputs Include="@(Inputs->'%(TargetPath)')" />
+    </ItemGroup>
+    <GenerateModInfo ID="f2fbe39f-c6ee-40a1-9b35-2073932d7353" Version="1" Stability="Alpha"
+      Name="CHM Move Test" Authors="Alan Wang" Teaser="Private single-player step" Description="Local one-step test"
+      AffectsSavedGames="true" MinCompatibleSaveVersion="1" SupportsSinglePlayer="true" SupportsMultiplayer="false"
+      SupportsHotSeat="false" SupportsMac="false" HideSetupGame="false"
+      Content="$(ModContent)" ProjectFiles="@(Inputs)" Files="@(Outputs)" TargetPath="$(Folder)CHM Move Test.modinfo" />
+  </Target>
+</Project>

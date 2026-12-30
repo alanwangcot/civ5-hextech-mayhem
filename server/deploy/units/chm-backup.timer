@@ -1,0 +1,11 @@
+[Unit]
+Description=CHM daily database backup
+
+[Timer]
+OnCalendar=*-*-* 04:30:00
+RandomizedDelaySec=10min
+Persistent=yes
+Unit=chm-backup@daily.service
+
+[Install]
+WantedBy=timers.target

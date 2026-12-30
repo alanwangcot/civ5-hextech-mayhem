@@ -1,0 +1,34 @@
+-13 use Use card target option revision
+-18 war War team
+-77 minorpeace MinorPeace team
+-20 promote Promotion unit item
+-31 upgrade Upgrade unit tile item cost
+-34 traderoute Route unit origin destination kind
+-35 expend Expend unit tile mission item
+-55 archaeology Archaeology unit tile choice
+-57 steal - tech target count
+-58 gift Gift minor amount previous
+-59 rebase Rebase unit origin destination city
+-66 tribute Tribute minor worker gold
+-67 unitgift UnitGift minor unit type origin
+-68 pledge Pledge minor protect
+-74 workmove WorkMove source destination left right
+-75 workoffer WorkOffer kind work previous
+-76 workswap WorkSwap work partner requested
+-69 autofaith AutoFaith kind item previous priorItem
+-70 goody Goody unit tile reward
+-71 returncivilian ReturnCivilian unit original giveback
+-72 cancelunit CancelUnit unit command mission target
+-73 disband Disband unit type tile refund
+-78 unitmission UnitMission unit mission origin target
+-81 automate Automate unit tile command kind
+-87 queuemove QueueMove unit tile count target
+-88 routeto RouteTo unit tile target
+-91 sametype SameType unit tile command
+-92 queueroute QueueRoute unit tile count target
+-93 citytask CityTask city task item
+-94 minorunits MinorUnits minor stop
+-111 denounce Denounce other
+-112 unitpresent UnitPresent unit type tile receiver
+-85 buyout Buyout minor price
+-86 tilegift TileGift minor tile improvement price

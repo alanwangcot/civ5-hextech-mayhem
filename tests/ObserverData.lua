@@ -22,7 +22,7 @@ Game={GetActivePlayer=function() return active end,GetGameTurn=function() return
 Players={[0]={IsObserver=value(false)},[2]={IsObserver=function() return observer end}}
 dofile("ui/CHMObserverData.lua")
 local data=CHMObserverData
-assert(not data.available() and not data.snapshot())
+assert(not data.available() and not data.snapshot() and #data.cityStates({})==0)
 local calls=0
 Game.ChmObserverSnapshot=function() calls=calls+1;return {turn=turn,players={}} end
 assert(not data.available() and not data.snapshot() and calls==0)
@@ -63,7 +63,7 @@ GameInfo={
     Leader_Traits=db{{LeaderType="B",TraitType="BUSHIDO"}},Policies=db{{ID=2,WoundedUnitDamageMod=-25},{ID=4,MinorScienceAllies=true}},
     Religions=db{{ID=2,Description="TXT_KEY_NAME"}},
 }
-Teams={[0]={IsHasTech=function(_,id) return id~=2 end}}
+Teams={[0]={IsAtWar=value(false),IsHasTech=function(_,id) return id~=2 end}}
 Game.GetReligionName=function(id) assert(id==2);return "Custom" end
 Game.GetBeliefsInReligion=function(id) assert(id==2);return {1,4} end
 
@@ -160,7 +160,7 @@ assert(math.abs(a.units[1].ranged-7.68)<0.00001 and b.units[1].ranged==8)
 
 -- The DLL returns cumulative history in arbitrary seat order. Apply only its
 -- ledger to the correct live player, including fractional gold before rates.
-local ledgerA={id=0,gold=103.27,prophets=0,capitalX=7,goldSpent=90,faithSpent=0,upgrades=1,upgradeGold=90,
+local ledgerA={id=0,ruins=4,gold=103.27,prophets=0,capitalX=7,goldSpent=90,faithSpent=0,upgrades=1,upgradeGold=90,
     militaryProduction=71.5,otherProduction=159,damage=119,received=7,destroyed=30,losses=0,kills=1,lost=0,
     deficitLost=0,deficitLosses=0,opponents={{id=1,damage=119,kills=1,destroyed=30}},
     purchases={{kind="upgrade",item=0,amount=90}},name="ignore",science=0,cities={}}
@@ -183,6 +183,7 @@ assert(n.gold==0.57 and n.science==81.62 and m.gold==103.27)
 assert(m.prophets==0 and n.prophets==2 and m.upgrades==1 and m.upgradeGold==90 and m.purchases[1].amount==90)
 assert(m.militaryProduction==71.5 and m.otherProduction==159 and n.militaryProduction==0)
 assert(m.damage==119 and m.destroyed==30 and m.opponents[1].id==1)
+assert(m.ruins==4 and n.ruins==nil)
 assert(n.deficitLost==1 and n.deficitLosses==80 and n.lost==2 and n.losses==110 and n.opponents[1].losses==30)
 Game.ChmObserverSnapshot=value({native=true})
 assert(data.snapshot().native and reads==1)
@@ -345,6 +346,50 @@ player.GetTotalJONSCulturePerTurn=totalCulture
 Game.ChmGetHistory,Game.ChmGetDevGrants=nil,nil
 Players[4].GetCivilizationShortDescription=value("Geneva")
 Players[4].IsAllies=function(_,id) return id==1 end
+
+-- A quest with one recipient can still be global. Wars follow team IDs,
+-- while assignments and both special requests use the individual player ID.
+do
+    local old=Players[4]
+    local geneva=copy(old)
+    Players[4]=geneva
+    geneva.GetTeam=value(7)
+    Teams[7]={IsAtWar=function(_,team) return team==8 end}
+    player.GetTeam,rival.GetTeam=value(8),value(9)
+    player.GetCivilizationShortDescription=value("Venice")
+    MinorCivQuestTypes={MINOR_CIV_QUEST_KILL_CAMP=1,MINOR_CIV_QUEST_CONNECT_RESOURCE=2,
+        MINOR_CIV_QUEST_GIVE_GOLD=3,MINOR_CIV_QUEST_SPREAD_RELIGION=4,MINOR_CIV_QUEST_CONTEST_FAITH=5}
+    Locale={ConvertTextKey=function(key) assert(key=="TXT_KEY_SILK");return "Silk" end}
+    GameInfo.Resources=db{{ID=3,Description="TXT_KEY_SILK"}}
+    function geneva:GetMinorCivNumDisplayedQuestsForPlayer(id)
+        assert(id==0 or id==1)
+        return id==1 and 5 or 0
+    end
+    function geneva:IsMinorCivDisplayedQuestForPlayer(id,q) assert(id==1);return q~=nil end
+    function geneva:GetQuestData1(id,q) return ({12,3,0,2})[q] end
+    function geneva:GetQuestData2(id,q) assert(q==1);return 0 end
+    function geneva:GetQuestTurnsRemaining(id,q,now) assert(now==turn-1);return q==5 and 4 or -1 end
+    function geneva:GetMinorCivContestValueForPlayer(id,q) assert(id==1 and q==5);return 8 end
+    function geneva:GetMinorCivContestValueForLeader(q) assert(q==5);return 12 end
+    function geneva:IsThreateningBarbariansEventActiveForPlayer(id) return id==1 end
+    function geneva:IsProxyWarActiveForMajor(id) return id==1 end
+    local list={{id=1},{id=0},{id=3}}
+    local state=data.cityStates(list)[1]
+    assert(state.id==4 and state.name=="Geneva" and #state.wars==1 and state.wars[1]==0)
+    local quests={}
+    for _,q in ipairs(state.quests) do assert(q.player==1);quests[q.kind]=q end
+    assert(#state.quests==7 and quests.KILL_CAMP.global and quests.KILL_CAMP.target=="(12, 0)")
+    assert(quests.CONTEST_FAITH.target=="8 / 12" and quests.CONTEST_FAITH.turns==4)
+    assert(quests.GIVE_GOLD.target=="Venice" and quests.GIVE_GOLD.global==false)
+    assert(quests.CONNECT_RESOURCE.target=="Silk" and not quests.CONNECT_RESOURCE.turns)
+    assert(quests.SPREAD_RELIGION.target=="Custom")
+    assert(quests.INVADING_BARBS.event and quests.GIFT_UNIT.event)
+    Teams[7].IsAtWar=value(false)
+    assert(#data.cityStates(list)[1].wars==0)
+    geneva.IsAlive=value(false)
+    assert(#data.cityStates(list)==0)
+    Players[4],player.GetTeam,rival.GetTeam=old,value(0),value(0)
+end
 
 -- Captures by city-states and hot seat changes must be reflected immediately.
 rival.Cities=list{}

@@ -957,8 +957,20 @@ local function drawTargets(card)
     if card==88 and not markedDrop(card) then
         local chosen={}
         local total=Game.ChmGetDetail(actor,88,2)
-        for i=1,total do chosen[Game.ChmGetDetail(actor,88,i+3)]=true end
-        if total>0 then
+        local missing=false
+        for i=1,total do
+            local id=Game.ChmGetDetail(actor,88,i+3)
+            chosen[id]=true
+            -- A selected Settler can found a city before the marker is placed.
+            -- Its selection still blocks the drop until removed or the turn ends.
+            if not p:GetUnitByID(id) and Game.ChmCanUse(card,id,0) then
+                local title=language=="en_US" and "Unit no longer available" or "已離場的單位"
+                addTarget(ui("CHRONO_REMOVE"),title,function() use(card,id,0,title) end)
+                missing=true
+                count=count+1
+            end
+        end
+        if total>0 and not missing then
             addTarget(ui("CHRONO_MARK",total),CHMActions.MapHint(card),function() mapPick(card) end)
             count=count+1
         end
@@ -1228,7 +1240,8 @@ draw=function()
     Controls.LedgerActive:SetHide(currentTab~="ledger")
     Controls.Subhead:SetText("")
     local build=Game.ChmGetBuildID()
-    local version=build=="0.1.0-alpha74" and "Beta 1.0.15"
+    local version=build=="0.1.0-alpha75" and "Beta 1.0.16"
+        or build=="0.1.0-alpha74" and "Beta 1.0.15"
         or build=="0.1.0-alpha73" and "Beta 1.0.14"
         or build=="0.1.0-alpha72" and "Beta 1.0.13"
         or build=="0.1.0-alpha71" and "Beta 1.0.12"

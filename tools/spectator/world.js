@@ -31,7 +31,8 @@
     const events=[];
     let reportTurn;
     if(feed){
-      for(const row of feed.frames){
+      const frames=feed===data?reports:withRuinHistory(feed.frames);
+      for(const row of frames){
         if(row.turn>state.turn)break;
         reportTurn=row.turn;
         for(const p of row.players){
@@ -49,7 +50,11 @@
     const translate=(p,labels)=>labels[p.nameKey]||(!p.nameKey&&labels[p.name])||p.name;
     const players=state.players.map(p=>{
       const info=stats.get(p.id);
-      return {...info,...production.get(p.id),...p,name:info?translate(info,names.leaders):p.name};
+      const player={...info,...production.get(p.id),...p,name:info?translate(info,names.leaders):p.name};
+      // Either stream can record the last pickup first. Both count from load.
+      if(Number.isFinite(p.ruins)&&Number.isFinite(info?.ruins))
+        player.ruins=Math.max(info.ruins,info.ruinBase+p.ruins);
+      return player;
     });
     const cities=state.cities.map(c=>{
       // Earlier map logs may lack growth, production, or both.

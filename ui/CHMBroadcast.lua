@@ -3,6 +3,40 @@ include("FLuaVector")
 include("CHMCastTables")
 CHMBroadcast={}
 
+-- The player card, standings and inspection tabs share these two labels.
+function CHMBroadcast.playerInfo(p,L,startTurn)
+    local turns=p.goldenTurns
+    local progress=turns>0 and L(turns..(turns==1 and " turn left" or " turns left"),"剩 "..turns.." 回合")
+        or p.goldenProgress.."/"..p.goldenThreshold
+    startTurn=p.ruinsSince or startTurn
+    local ruins=L("Ruins ","遺跡 ")..(p.ruinTotal or p.ruins or "—")
+    if p.ruins and startTurn and startTurn>0 then
+        ruins=ruins..L(" (T"..startTurn.."+)","（T"..startTurn.."起）")
+    end
+    local era=ruins.."     "..L("Golden ages ","黃金時代 ")..p.goldenAges.."  ·  "..progress
+    local allies=L("Allied city-states ","同盟城邦 ")..#p.allies
+    local tip=era
+    if p.ruins==nil then
+        tip=tip.."[NEWLINE]"..L("Ruin count unavailable with this observer core","目前的觀戰核心未提供遺跡數量")
+    elseif startTurn then
+        tip=tip.."[NEWLINE]"..L("Ruins counted since turn "..startTurn,"遺跡自第 "..startTurn.." 回合起累計")
+    end
+    tip=tip.."[NEWLINE]"..allies
+    for i=1,#p.allies,3 do
+        tip=tip.."[NEWLINE]"..table.concat(p.allies," · ",i,math.min(i+2,#p.allies))
+    end
+    local details=allies.."   "..table.concat(p.allies," · ")
+    if #p.warStates>0 then
+        local war="[ICON_WAR] "..L("At war ","交戰城邦 ")..#p.warStates
+        tip=tip.."[NEWLINE]"..war
+        for i=1,#p.warStates,3 do
+            tip=tip.."[NEWLINE]"..table.concat(p.warStates," · ",i,math.min(i+2,#p.warStates))
+        end
+        details=war.."  "..table.concat(p.warStates," · ").."     "..details
+    end
+    return era,details,tip
+end
+
 local function classify(players)
     local order,waiting={},{}
     for _,p in ipairs(players) do
@@ -247,8 +281,17 @@ function CHMBroadcast.new(L,helpers)
             p.wonderNames[#p.wonderNames+1]=Locale.ConvertTextKey(GameInfo.Buildings[id].Description)
         end
         p.wonderLines=CHMCastTables.wrap(p.wonderNames,264)
-        p.policyHeight=20*math.ceil(math.min(#p.branches,6)/3)
-        p.cardHeight=170+p.policyHeight+20*#p.wonderLines
+        p.policyHeight=18*math.ceil(math.min(#p.branches,6)/3)
+        p.cardHeight=140+p.policyHeight+18*#p.wonderLines
+    end
+    local function diplomacy(row,p)
+        local atWar=#p.warStates>0
+        local allies=L("Allies ","同盟 ")..#p.allies.."  "..table.concat(p.allies," · ")
+        TruncateString(row.Allies,atWar and 150 or 319,(p.alive and not atWar and L("Peace  ·  ","和平  ·  ") or "")..allies)
+        row.WarStates:SetHide(not atWar)
+        if atWar then
+            TruncateString(row.WarStates,161,L("At war ","交戰 ")..#p.warStates.."  "..table.concat(p.warStates," · "))
+        end
     end
     local function policies(row,p)
         local h=p.cardHeight
@@ -256,11 +299,6 @@ function CHMBroadcast.new(L,helpers)
         row.Face:SetSizeVal(344,h)
         row.Stripe:SetSizeVal(4,h)
         row.Hover:SetSizeVal(344,h)
-        local progress=p.goldenTurns>0 and L(p.goldenTurns.." turns left","剩 "..p.goldenTurns.." 回合")
-            or p.goldenProgress.."/"..p.goldenThreshold
-        row.Era:SetText(L("Ruins ","遺跡 ")..(p.ruins or "—").."     "..L("Golden ages ","黃金時代 ")
-            ..p.goldenAges.."  ·  "..progress)
-        TruncateString(row.Allies,319,L("Allied city-states ","同盟城邦 ")..#p.allies.."   "..table.concat(p.allies," · "))
         row.Policies:SetHide(p.policyHeight==0)
         row.PolicyTitle:SetText(L("Policy","政策"))
         if p.policyHeight>0 then row.Policies:SetSizeVal(324,p.policyHeight) end
@@ -276,17 +314,17 @@ function CHMBroadcast.new(L,helpers)
         end
         row.Wonders:SetHide(#p.wonderLines==0)
         row.WonderTitle:SetText(L("Wonders","奇觀"))
-        row.Wonders:SetOffsetVal(10,164+p.policyHeight)
-        if #p.wonderLines>0 then row.Wonders:SetSizeVal(324,20*#p.wonderLines) end
+        row.Wonders:SetOffsetVal(10,136+p.policyHeight)
+        if #p.wonderLines>0 then row.Wonders:SetSizeVal(324,18*#p.wonderLines) end
         for i=1,3 do row["Wonder"..i]:SetText(p.wonderLines[i] or "") end
         row.Row:ReprocessAnchoring()
     end
     local function amount(label,n,width,rate,large)
         local s=rate and helpers.sign(n) or number(n)
-        label:SetFontByName(large and "TwCenMT20" or "TwCenMT18")
+        label:SetFontByName(large and "TwCenMT18" or "TwCenMT16")
         label:SetText(s)
         if label:GetSizeX()<=width then return end
-        label:SetFontByName("TwCenMT16")
+        if large then label:SetFontByName("TwCenMT16") end
         if label:GetSizeX()>width then
             local v=math.abs(n)
             local small=v>=1000000 and string.format("%.1fm",v/1000000)
@@ -307,8 +345,6 @@ function CHMBroadcast.new(L,helpers)
         for i,b in ipairs(buttons) do b.Selected:SetHide(i~=self.topic) end
         local showPicks=self.topic==8
         local showTable=self.topic==4 or self.topic==7
-        C.CompareHead:SetHide(showPicks or showTable)
-        C.CastRows:SetHide(showPicks or showTable)
         C.CastTable:SetHide(not showTable)
         if augments then C.CastAugments:SetHide(not showPicks) end
         for i,key in ipairs(topics[self.topic][4]) do
@@ -327,17 +363,21 @@ function CHMBroadcast.new(L,helpers)
         if width<1750 then maxDeck=math.min(maxDeck,height-top-38-self.cardHeight-20) end
         local show=self.topic==6 and available("trade") and #self.rosters[1]>0 and #self.rosters[2]>0
         C.Duels:SetHide(not show)
-        local compactDuel=show and maxDeck<308
-        if compactDuel then C.CompareHead:SetHide(true) end
-        C.CastRows:SetOffsetVal(0,compactDuel and 42 or 68)
-        C.Duels:SetOffsetVal(6,compactDuel and 136 or 162)
+        -- Leave one full card clear of the bottom deck even at 720p.
+        local compact=maxDeck<(show and 308 or 206)
+        local matrixOnly=show and maxDeck<282
+        C.CompareHead:SetHide(showPicks or showTable or compact)
+        C.CastRows:SetHide(showPicks or showTable or matrixOnly)
+        C.CastRows:SetOffsetVal(0,compact and 42 or 68)
+        local duelTop=matrixOnly and 42 or compact and 136 or 162
+        C.Duels:SetOffsetVal(6,duelTop)
         local deck
         if showTable then
             deck=tables:draw(self.topic,self.rosters,self.teams,self.data.peopleStartTurn,maxDeck)
         elseif showPicks then
             deck=augments:draw(self.rosters,height,maxDeck)
         else
-            deck=(compactDuel and 180 or 206)+(show and duels:draw(self.rosters,self.data.limited,maxDeck) or 0)
+            deck=duelTop+44+(show and duels:draw(self.rosters,self.data.limited,maxDeck) or 0)
         end
         C.CastDeck:SetSizeVal(1008,deck)
         C.CastDeck:ReprocessAnchoring()
@@ -458,10 +498,10 @@ function CHMBroadcast.new(L,helpers)
         for pos=starts[page],(starts[page+1] or (#roster+1))-1 do
             local p=roster[pos]
             local row=pool:GetInstance()
-            local war=p.alive and Teams[Players[p.id]:GetTeam()]:GetAtWarCount(true)>0
+            local war=p.alive and (#p.warStates>0 or Teams[Players[p.id]:GetTeam()]:GetAtWarCount(true)>0)
             local name=helpers.civ(p)
             local army=p.values[5]
-            CivIconHookup(p.id,45,row.Crest,row.BG,row.Shadow,false,true)
+            CivIconHookup(p.id,32,row.Crest,row.BG,row.Shadow,false,true)
             row.Row:SetAlpha(p.alive and 1 or 0.55)
             row.Stripe:SetColorVal(unpack(colors[side]))
             row.Stripe:SetOffsetVal(side==1 and 0 or 340,0)
@@ -470,6 +510,9 @@ function CHMBroadcast.new(L,helpers)
             local move=side==1 and L("Move east  >","移至東隊  >") or L("<  Move west","<  移至西隊")
             local arrow=side==1 and "  >" or "  <"
             TruncateString(row.Nickname,p.tourism>0 and 184 or 258,p.name,self.moving and arrow or "")
+            local era,_,info=CHMBroadcast.playerInfo(p,L,self.data.startTurn)
+            TruncateString(row.Era,319,era)
+            diplomacy(row,p)
             policies(row,p)
             row.TechLabel:SetText(L("Tech","科技"))
             row.CityLabel:SetText(L("Cities","城市"))
@@ -522,13 +565,7 @@ function CHMBroadcast.new(L,helpers)
             if p.alive and slot<=8 then
                 tip=tip.."[NEWLINE]Shift+"..slot.."  "..L("Go to capital","定位首都")
             end
-            if #p.allies>0 then
-                tip=tip.."[NEWLINE]"..L("Allied city-states","同盟城邦").."  "..table.concat(p.allies," · ")
-            end
-            if p.ruins then
-                tip=tip.."[NEWLINE]"..L("Ruins collected since game start or load","遺跡自開局或讀檔起累計")
-            end
-            row.Row:SetToolTipString(tip)
+            row.Row:SetToolTipString(tip.."[NEWLINE]"..info)
             row.Row:RegisterCallback(Mouse.eLClick,function() selectPlayer(p.id) end)
         end
         C[key.."Players"]:CalculateSize()
@@ -601,7 +638,7 @@ function CHMBroadcast.new(L,helpers)
         C.DoneText:SetText(self.moving and L("Done","完成") or L("OK","知道了"))
         C.CastTurn:SetText(turn)
         local rosters={{},{}}
-        self.cardHeight=170
+        self.cardHeight=140
         for _,p in ipairs(data.players) do
             local side=self.moves[p.id] or groups[p.id]
             if side then

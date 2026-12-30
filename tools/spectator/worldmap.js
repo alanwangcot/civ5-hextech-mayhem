@@ -1,4 +1,5 @@
 // The observer's camera lives in this page. Nothing here can move the game's camera.
+// A team's view has tiles marked hidden (never explored) or fog (out of sight).
 window.CHMWorldMap = function(canvas, mini, api) {
   "use strict";
   const ctx=canvas.getContext("2d"), inset=mini.getContext("2d");
@@ -8,7 +9,7 @@ window.CHMWorldMap = function(canvas, mini, api) {
   const pitch=.91, slope=.175, clamp=(a,v,b)=>Math.max(a,Math.min(b,v));
   const corners=Array.from({length:6},(_,j)=>[Math.cos(j*Math.PI/3-Math.PI/6)*radius,Math.sin(j*Math.PI/3-Math.PI/6)*radius]);
   const neighbors=[[1,0],[.5,1],[-.5,1],[-1,0],[-.5,-1],[.5,-1]];
-  const terrain={grasslands:"#8ea15e",plains:"#b0a15c",coast:"#3d8399",ocean:"#22475f",tundra:"#9b9875",snow:"#d6dcd0",desert:"#cfad74"};
+  const terrain={grasslands:"#8ea15e",plains:"#b0a15c",coast:"#3d8399",ocean:"#22475f",tundra:"#9b9875",snow:"#d6dcd0",desert:"#cfad74",hidden:"#93a5ab"};
   const specials=new Set("atoll coralreef crater eldorado fountainofyouth fuji geyser gibraltar kingsolomonsmine krakatoa lakevictoria mesa mountkailash mountsinai mountkilimanjaro sripada uluru cerrodepatosi oasis fallout".split(" "));
   const improvements=new Set("academy ancientruins archaeologicaldig barbariancamp brazilwoodcamp camp chateau citadel cityruins customhouse farm feitoria fishingboats fort holysite kasbah landmark lumbermill manufactory mine offshoreplatform oilwell pasture plantation quarry tradingpost".split(" "));
   const tip=document.createElement("div"), banners=[];
@@ -219,6 +220,11 @@ window.CHMWorldMap = function(canvas, mini, api) {
         if(!p)continue;
         const screen=project(u,v);
         if(screen[0]<-screen[2]||screen[0]>width+screen[2])continue;
+        if(p.hidden){
+          list.push({p,u,v,screen,points:corners.map(([dx,dy])=>project(u+dx,v+dy).slice(0,2)),owner:null,base:null,
+            type:"hidden",rise:0,tint:rgb(terrain.hidden),tintHex:terrain.hidden,alpha:1,detail:[]});
+          continue;
+        }
         const f=type("feature",p.feature),raw=type("terrain",p.terrain);
         const name=Object.hasOwn(terrain,raw)?raw:p.kind===3?"ocean":"plains";
         const detail=[],relief=(key,w,h)=>{
@@ -243,6 +249,7 @@ window.CHMWorldMap = function(canvas, mini, api) {
     const grid=new Path2D(),coast=new Path2D(),rivers=new Path2D(),roads=new Path2D(),rails=new Path2D(),borders=new Map();
     const z=clamp(.4,scale/148,1.45);
     for(const {p,u,v,points,screen,owner} of tiles){
+      if(p.hidden)continue;
       const [x,y]=screen;
       const route=p.route>=0&&type("route",p.route)==="railroad"?rails:roads;
       let exits=0;
@@ -257,7 +264,7 @@ window.CHMWorldMap = function(canvas, mini, api) {
             rivers.bezierCurveTo(a+dx*.4+dy*.12,b+dy*.4-dx*.12,c-dx*.4-dy*.11,d-dy*.4+dx*.11,c,d);
           }
         }
-        if(q&&p.kind===3&&q.kind!==3){coast.moveTo(a,b);coast.lineTo(c,d)}
+        if(q&&!q.hidden&&p.kind===3&&q.kind!==3){coast.moveTo(a,b);coast.lineTo(c,d)}
         if(owner&&q?.owner!==p.owner){
           if(!borders.has(p.owner))borders.set(p.owner,new Path2D());
           const path=borders.get(p.owner);
@@ -348,6 +355,28 @@ window.CHMWorldMap = function(canvas, mini, api) {
       });
     }
   }
+  // Clouds cover what a team has never explored. Each puff reaches past its tile.
+  const puff=document.createElement("canvas");
+  function cloud() {
+    puff.width=puff.height=128;
+    const c=puff.getContext("2d");
+    for(const [x,y,r,a] of [[64,66,60,.55],[42,58,36,.5],[86,56,38,.5],[62,84,36,.4]]){
+      const g=c.createRadialGradient(x,y,1,x,y,r);
+      g.addColorStop(0,"rgba(236,242,243,"+a+")");g.addColorStop(.55,"rgba(214,225,228,"+a*.7+")");g.addColorStop(1,"rgba(200,214,218,0)");
+      c.fillStyle=g;c.fillRect(0,0,128,128);
+    }
+  }
+  function haze(tiles) {
+    const fog=new Path2D();
+    for(const t of tiles)if(t.p.fog)fog.addPath(outline(t.points));
+    land.fillStyle="#0a1a2394";land.fill(fog);
+    if(!tiles.some(t=>t.p.hidden))return;
+    if(puff.width!==128)cloud();
+    for(const {p,screen:[x,y,k]} of tiles)if(p.hidden){
+      const n=(p.i*7919)%97/97, size=k*(1.55+n*.35);
+      land.drawImage(puff,x-size/2+(n-.5)*k*.3,y-size/2+((p.i*31)%53/53-.5)*k*.24,size,size*.92);
+    }
+  }
   function paint() {
     const tiles=collect();
     if(gpu)gpu(tiles);else fallback(tiles);
@@ -355,7 +384,8 @@ window.CHMWorldMap = function(canvas, mini, api) {
     const shade=land.createRadialGradient(width*.5,height*.45,.16*height,width*.5,height*.45,.58*Math.hypot(width,height));
     shade.addColorStop(0,"#08162100");shade.addColorStop(.68,"#0816212c");shade.addColorStop(1,"#0616238f");
     land.fillStyle=shade;land.fillRect(0,0,width,height);
-    for(const t of tiles)details(t);
+    for(const t of tiles)if(!t.p.hidden)details(t);
+    haze(tiles);
     dirty=false;
   }
   function health(x,y,w,hp,total) {
@@ -394,7 +424,7 @@ window.CHMWorldMap = function(canvas, mini, api) {
       text(ctx,Math.floor(c.strength),x+h*.57,y-h*.87,h*.49,"#fff1ce",h*.88);
     }
     box(ctx,left+h,y-h*.37,w-h-2,h*.74,h*.3,"#081a23ac");
-    text(ctx,String(c.population),left+h*.51,y,h*.57,fg,h*.75);
+    text(ctx,String(c.population??"?"),left+h*.51,y,h*.57,fg,h*.75);
     if(food){
       cityBar(left+h*1.07,y,h,c.foodStored/c.foodNeeded,"#9ddd43","#6b9450");
       if(growth)text(ctx,growth,left+h+food-turnsWidth/2,y+h*.1,h*.5,"#bcf867",turnsWidth-h*.08);
@@ -484,10 +514,11 @@ window.CHMWorldMap = function(canvas, mini, api) {
         const x=p.i%world.width,y=Math.floor(p.i/world.width);
         const u=x+(y&1)*.5,v=-y*step;
         const [a,b]=locate(u,v);
-        overview.fillStyle=p.owner>=0?(players.get(p.owner)?.minor?"#484746":palette(p.owner).bg)
+        overview.fillStyle=p.hidden?"#8d9ea4":p.owner>=0?(players.get(p.owner)?.minor?"#484746":palette(p.owner).bg)
           :p.kind===3?(type("terrain",p.terrain)==="coast"?"#2d5d68":"#153343")
           :p.kind===0?"#b0ac96":type("terrain",p.terrain)==="desert"?"#ac985f":"#637967";
         overview.fillRect(a-sx*.55,b-sy*.56,sx*1.14,sy*1.13);
+        if(p.fog){overview.fillStyle="#0a1a2380";overview.fillRect(a-sx*.55,b-sy*.56,sx*1.14,sy*1.13)}
       }
       for(const c of world.cities){
         const p=pos(c.x,c.y),[x,y]=locate(p.u,p.v);
@@ -737,8 +768,9 @@ window.CHMWorldMap = function(canvas, mini, api) {
     tip.classList.toggle("cx-religion-tip",religion);
     if(religion){religionTip(c);return}
     const title=[];
+    if(p.hidden){tip.textContent=api.zh?"未探索":"Unexplored";return}
     if(c){
-      title.push(c.name+" · "+c.hp+"/"+c.maxHp);
+      title.push(c.name+(c.hp==null?"":" · "+c.hp+"/"+c.maxHp));
       if(c.foodNeeded>0){
         const turns=c.growthTurns>0?(api.zh?" · "+c.growthTurns+" 回合后增长":" · Growth in "+c.growthTurns+" turns"):"";
         title.push((api.zh?"存粮  ":"Stored food  ")+c.foodStored+"/"+c.foodNeeded+turns);
@@ -768,7 +800,7 @@ window.CHMWorldMap = function(canvas, mini, api) {
     }
     if(p.resource>=0&&resources)title.push(api.name("resource",p.resource));
     if(p.improvement>=0)title.push(api.name("improvement",p.improvement));
-    title.push(api.name("terrain",p.terrain));
+    title.push(api.name("terrain",p.terrain)+(p.fog?(api.zh?"（不在视野内）":" (out of sight)"):""));
     if(p.yields)title.push(p.yields.map((n,i)=>n>0?labels[i]+" "+n:"").filter(Boolean).join(" · "));
     const content=title.filter(Boolean).join("\n");
     if(tip.textContent!==content)tip.textContent=content;
@@ -780,13 +812,38 @@ window.CHMWorldMap = function(canvas, mini, api) {
     const delta=e.deltaY*(e.deltaMode===1?18:1);
     zoom(Math.exp(clamp(-.38,-delta*.00135,.38)),...pointer(e));
   });
+  // Two fingers zoom around their midpoint. A tap shows what is under it.
+  const fingers=new Map();
+  let pinch=null,tapped=null;
+  function spread(){
+    const [a,b]=[...fingers.values()];
+    return {size:Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1])),x:(a[0]+b[0])/2,y:(a[1]+b[1])/2};
+  }
   listen(canvas,"pointerdown",e=>{
     if(!world||e.button!==0)return;
     e.preventDefault();canvas.setPointerCapture(e.pointerId);
-    manual();drag=unproject(...pointer(e));canvas.style.cursor="grabbing";request();
+    fingers.set(e.pointerId,pointer(e));
+    manual();
+    if(fingers.size===2){pinch=spread();drag=tapped=null;return}
+    if(fingers.size>2)return;
+    tapped=e.pointerType==="mouse"?null:pointer(e);
+    drag=unproject(...pointer(e));canvas.style.cursor="grabbing";request();
   });
   listen(canvas,"pointermove",e=>{
     if(!world)return;
+    if(fingers.has(e.pointerId)){
+      const at=pointer(e);
+      fingers.set(e.pointerId,at);
+      if(tapped&&Math.hypot(at[0]-tapped[0],at[1]-tapped[1])>8)tapped=null;
+    }
+    if(pinch){
+      if(fingers.size!==2)return;
+      const next=spread(),under=unproject(pinch.x,pinch.y);
+      zoom(next.size/pinch.size,pinch.x,pinch.y);
+      const b=unproject(next.x,next.y);
+      camera.u+=under.u-b.u;camera.v+=under.v-b.v;
+      pinch=next;constrain();request(true);return;
+    }
     if(!drag){
       const [x,y]=pointer(e);
       const city=banners.find(b=>x>=b.left&&x<=b.right&&Math.abs(y-b.y)<=b.h*.52);
@@ -797,8 +854,15 @@ window.CHMWorldMap = function(canvas, mini, api) {
     camera.u+=drag.u-b.u;camera.v+=drag.v-b.v;
     constrain();request(true);
   });
-  listen(canvas,"lostpointercapture",()=>{drag=null;canvas.style.cursor="grab"});
-  listen(canvas,"pointerleave",()=>inspect(null));
+  listen(canvas,"lostpointercapture",e=>{
+    fingers.delete(e.pointerId);
+    // The finger left after a pinch must not make the map jump.
+    if(pinch){if(!fingers.size)pinch=null;return}
+    drag=null;canvas.style.cursor="grab";
+    if(tapped)inspect(tileAt(...tapped),...tapped,false);
+    tapped=null;
+  });
+  listen(canvas,"pointerleave",e=>{if(e.pointerType==="mouse")inspect(null)});
   function find(e) {
     if(!world)return;
     const rect=mini.getBoundingClientRect();

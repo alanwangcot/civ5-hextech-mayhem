@@ -31,6 +31,22 @@ namespace ChmLauncher
             public string[][] items { get; set; }
         }
 
+        /// <summary>The history as its page shows it, in the player's language.</summary>
+        internal object Page()
+        {
+            return new {
+                channel = Locale.Text(Brand.Edition.Length == 0 ? "正式版" : "开发版"),
+                entries = entries.Select(entry => new {
+                    entry.id, label = entry.ToString(), entry.date,
+                    title = Locale.CardText(entry.title[0], entry.title[1]),
+                    sections = entry.sections.Select(section => new {
+                        heading = Locale.CardText(section.heading[0], section.heading[1]),
+                        items = section.items.Select(item => Locale.CardText(item[0], item[1]))
+                    })
+                })
+            };
+        }
+
         public static PatchNotes Open(string installed, string path)
         {
             var bundled = Updates.Json.Deserialize<PatchNotes>(Updates.Resource(FileName));

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Alan Wang -->
+<Context ColorSet="Beige_Black_Alpha" Font="TwCenMT20" FontStyle="Shadow" Name="CHMDenounce">
+	<GridButton ID="Denounce" Style="BaseButton" Size="520,40" Anchor="C,T" Offset="0,64">
+		<Label ID="DenounceText" Anchor="C,C" Offset="0,0" String="" Font="TwCenMT20" ColorSet="Beige_Black" FontStyle="Shadow" />
+	</GridButton>
+</Context>

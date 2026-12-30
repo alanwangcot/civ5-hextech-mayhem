@@ -1,0 +1,39 @@
+# Hands nginx's connections to the website inside its closed network.
+[Unit]
+Description=CHM match website connection
+Requires=chm-site.service
+After=chm-site.service
+PartOf=chm-site.service
+JoinsNamespaceOf=chm-site.service
+
+[Service]
+ExecStart=/usr/lib/systemd/systemd-socket-proxyd --connections-max=256 127.0.0.1:8090
+Restart=on-failure
+LogNamespace=chm
+DynamicUser=yes
+PrivateNetwork=yes
+MemoryMax=32M
+TasksMax=16
+RestrictAddressFamilies=AF_INET AF_UNIX
+CapabilityBoundingSet=
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+TemporaryFileSystem=/var:ro /srv:ro /opt:ro
+InaccessiblePaths=-/etc/ssh -/etc/nginx -/run/dbus -/run/chm-match
+ProtectProc=invisible
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+UMask=0077

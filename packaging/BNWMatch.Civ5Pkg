@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Civ5Package>
+  <GUID>{453C7736-A7FC-4243-B3A4-1F3387F45411}</GUID>
+  <Version>1</Version>
+  <Priority>275</Priority>
+  <PTags><Tag>Version</Tag></PTags>
+  <Name><Value language="en_US">Brave New World match</Value></Name>
+  <Description><Value language="en_US">Brave New World's own rules on the match server.</Value></Description>
+  <Gameplay>
+    <GameCore>CvGameCore_Expansion2.dll</GameCore>
+  </Gameplay>
+  <UISkin name="Expansion2Primary" set="Expansion2" platform="Common">
+    <Skin/>
+    <GameplaySkin>
+      <Directory>UI</Directory>
+    </GameplaySkin>
+  </UISkin>
+</Civ5Package>

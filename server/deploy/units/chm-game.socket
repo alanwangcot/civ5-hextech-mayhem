@@ -1,0 +1,12 @@
+# The single game port. Players' launchers connect here.
+[Unit]
+Description=CHM game port
+
+[Socket]
+ListenStream=0.0.0.0:@GAME_PORT@
+NoDelay=yes
+KeepAlive=yes
+Service=chm-game.service
+
+[Install]
+WantedBy=sockets.target

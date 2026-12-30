@@ -4,7 +4,7 @@ const Poster = (() => {
   const width = 1080, margin = 52, right = width - margin, header = 194;
   const navy = "#102A39", ink = "#143344", muted = "#536B75", line = "#DBE5E5";
   const green = "#00766F", red = "#B34335", gold = "#FFD386", paper = "#FFFDF8";
-  const signed = n => n === 0 ? "—" : (n > 0 ? "+" : "−") + Math.abs(n).toFixed(1);
+  const signed = n => n === 0 ? "0.0" : (n > 0 ? "+" : "−") + Math.abs(n).toFixed(1);
 
   function hexagon(ctx, x, y, radius, color) {
     ctx.beginPath();
@@ -91,7 +91,7 @@ const Poster = (() => {
       const slice = rows.slice(page * perPage, (page + 1) * perPage);
       const groups = [
         ["正式排名", "#DFF2EE", green, slice.filter(r => r.rank !== null)],
-        ["待定 · 未满 5 场", "#E8EFF2", muted, slice.filter(r => !r.host && r.rank === null)],
+        [`待定 · 团队赛未满 ${Scoring.requiredTeamGames} 场`, "#E8EFF2", muted, slice.filter(r => !r.host && r.rank === null)],
         ["主办方 · 不参与排名", "#FAEED7", "#84560E", slice.filter(r => r.host)]
       ].filter(group => group[3].length);
       const height = header + groups.length * 72 + Math.max(1, slice.length) * 84 + 88;
@@ -111,7 +111,7 @@ const Poster = (() => {
           const mid = y + 42;
           const medal = [null, gold, "#D4E2E9", "#ECC19A"][r.rank];
           if (medal) hexagon(ctx, 84, mid, 33, medal);
-          const place = r.host ? "—" : r.rank ?? r.played + "/5";
+          const place = r.host ? "—" : r.rank ?? `${r.teamPlayed}/${Scoring.requiredTeamGames}`;
           text(place, 84, mid, r.rank ? 35 : 29, medal ? navy : muted, 700, "center");
           player(r.name, 146, mid, 319);
           text(r.wins + " / " + r.losses, 546, mid, 34, ink, 500, "center", 134);
@@ -123,7 +123,7 @@ const Poster = (() => {
         }
       }
       if (!slice.length) text("暂无参赛记录", margin, y + 42, 33, muted);
-      text("满 5 场参与排名，积分相同先比团队赛胜场。", margin, height - 44, 28, muted);
+      text(`1v1 不限场次，每场计分。团队赛满 ${Scoring.requiredTeamGames} 场才参与排名和领奖。`, margin, height - 44, 28, muted);
       if (pages > 1) text((page + 1) + " / " + pages, right, height - 44, 30, green, 700, "right");
       return canvas;
     });
@@ -147,7 +147,7 @@ const Poster = (() => {
       text(left ? "左队" : "右队", margin, y + 49, 46, accent, 700);
       text(game.winner === side ? "胜" : "负", 191, y + 49, 39, accent, 700);
       text("赛前均分  " + average.toFixed(1), 635, y + 49, 33, ink, 600, "right");
-      text("预计胜率  " + (chance * 100).toFixed(1) + "%", right, y + 49, 33, ink, 600, "right");
+      text("参考胜率  " + (chance * 100).toFixed(1) + "%", right, y + 49, 33, ink, 600, "right");
       y += 98;
       text("玩家", margin, y + 32, 29, muted);
       text("赛前", 633, y + 32, 29, muted, 400, "right");

@@ -12,7 +12,18 @@ namespace ChmLauncher
 
         public static void EnableLogging(string profile)
         {
-            string path = Path.Combine(profile, "config.ini");
+            Directory.CreateDirectory(profile);
+            Edit(Path.Combine(profile, "config.ini"), text => {
+                text = SetOption(text, "Debugging", "EnableLuaDebugLibrary", "1");
+                text = SetOption(text, "Debug", "LoggingEnabled", "1");
+                text = SetOption(text, "Debug", "MessageLog", "1");
+                return SetOption(text, "Debug", "MoveReports", "0");
+            });
+        }
+
+        /// <summary>Change one of Civ V's settings files, if there is anything to change.</summary>
+        internal static void Edit(string path, Func<string, string> change)
+        {
             string original = String.Empty;
             // Round-trip files without a BOM byte for byte, including localized values.
             Encoding encoding = Encoding.GetEncoding(28591);
@@ -25,15 +36,10 @@ namespace ChmLauncher
                 }
             }
 
-            string newline = original.Contains("\r\n") || !original.Contains("\n") ? "\r\n" : "\n";
-            string updated = SetOption(original, "Debugging", "EnableLuaDebugLibrary", "1", newline);
-            updated = SetOption(updated, "Debug", "LoggingEnabled", "1", newline);
-            updated = SetOption(updated, "Debug", "MessageLog", "1", newline);
-            updated = SetOption(updated, "Debug", "MoveReports", "0", newline);
+            string updated = change(original);
             if (updated == original)
                 return;
 
-            Directory.CreateDirectory(profile);
             string temporary = path + ".chm.tmp";
             try
             {
@@ -49,8 +55,9 @@ namespace ChmLauncher
             }
         }
 
-        private static string SetOption(string text, string section, string key, string value, string newline)
+        internal static string SetOption(string text, string section, string key, string value)
         {
+            string newline = text.Contains("\r\n") || !text.Contains("\n") ? "\r\n" : "\n";
             string heading = @"^[ \t]*\[" + section + @"\][^\r\n]*\r?$";
             var block = new Regex(heading + @"[\s\S]*?(?=^[ \t]*\[|\z)",
                 RegexOptions.Multiline | RegexOptions.IgnoreCase);

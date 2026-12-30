@@ -32,7 +32,7 @@
   <div class="wrap top">
     <div class="brand"><svg width="33" height="37" aria-hidden="true"><use href="#gem"/></svg>文明海斗<span>赛事记分台</span></div>
     <div class="actions">
-      <span id="storage">本机自动保存</span>
+      <span id="storage">本地 SQLite</span>
       <button class="quiet" id="rules"><svg class="icon"><use href="#book"/></svg>积分规则</button>
       <button class="quiet" id="backup"><svg class="icon"><use href="#save"/></svg>数据备份</button>
     </div>
@@ -43,8 +43,7 @@
   <section class="banner">
     <div class="date"><svg class="icon"><use href="#calendar"/></svg>2026.12.19<span></span>2027.02.13</div>
     <h1>首届海克斯团队积分赏金赛</h1>
-    <div class="stats"><svg class="icon"><use href="#users"/></svg><strong id="playerCount">0</strong> 位选手
-      <i></i><svg class="icon"><use href="#swords"/></svg><strong id="gameCount">0</strong> 场对局</div>
+    <div class="stats"><svg class="icon"><use href="#swords"/></svg><strong id="gameCount">0</strong> 场对局</div>
   </section>
   <div class="layout">
     <section class="panel standings">
@@ -55,6 +54,7 @@
         </nav>
         <div class="actions">
           <button id="share" disabled><svg class="icon"><use href="#camera"/></svg>榜单截图</button>
+          <button id="roster" aria-haspopup="dialog"><svg class="icon"><use href="#users"/></svg>报名名单<strong id="playerCount">0</strong></button>
           <button id="add" class="primary"><svg class="icon"><use href="#plus"/></svg>添加选手</button>
         </div>
       </div>

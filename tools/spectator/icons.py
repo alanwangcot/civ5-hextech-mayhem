@@ -132,6 +132,11 @@ class Icons:
                 return f.read(size)
         return None
 
+    @lru_cache(maxsize=2)
+    def _atlas(self, name):
+        """The decoded sheet. Its icons are usually asked for together."""
+        return Image.open(BytesIO(self._texture(name))).convert("RGBA")
+
     def get(self, kind: str, key: str) -> bytes | None:
         """Return encoded PNG data. Only known database IDs and symbol names are accepted."""
         key = str(key)
@@ -155,8 +160,7 @@ class Icons:
             elif index:
                 icon = _indexed_crop(raw, index, x, y, size)
             else:
-                with Image.open(BytesIO(raw)) as atlas:
-                    icon = atlas.crop((x, y, x + size, y + size)).convert("RGBA")
+                icon = self._atlas(name).crop((x, y, x + size, y + size))
             if icon is None or not icon.getbbox():
                 return None
             if size is not None and kind != "flag":

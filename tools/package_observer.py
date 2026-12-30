@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 UI_FILES = (
     "CHMObserverMount.lua", "CHMObserverMount.xml", "CHMObserver.lua", "CHMObserver.xml",
     "CHMBroadcast.lua", "CHMCastTables.lua", "CHMObserverPeople.lua", "CHMCityPicker.lua", "CHMDirector.lua", "CHMCleanView.lua",
+    "CHMObserverStates.lua", "CHMObserverRuins.lua", "CHMObserverResources.lua",
     "CHMObserverYields.lua", "CHMObserverDiplomacy.lua", "CHMObserverAlerts.lua",
     "CHMObserverWonderSource.lua", "CHMObserverWonders.lua", "CHMObserverToast.lua",
     "CHMObserverMap.lua", "CHMObserverData.lua", "CHMObserverAugments.lua", "CHMObserverEvents.lua",

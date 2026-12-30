@@ -1,0 +1,10 @@
+# Checks and installs one release. See chm-match receive.
+[Unit]
+Description=Install a CHM match release from GitHub
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/chm-match/current/deploy/chm-match receive
+TimeoutStartSec=900
+LogNamespace=chm
+UMask=0022

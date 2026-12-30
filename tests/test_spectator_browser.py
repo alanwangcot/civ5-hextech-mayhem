@@ -200,10 +200,28 @@ def exercise(page, folder, args):
                                               "buffer": line(second).strip().encode("utf-8")})
     wait_for("mode==='upload' && here.turn===93")
 
+    # Rewind T2, then load twice. Each counter is cumulative within one session.
+    assert page.evaluate(r"""() => {
+        const state={frames:new Map(),events:[],skipped:0};
+        const row=(turn,startTurn,ruins,initial=false)=>JSON.stringify({
+          turn,startTurn,initial,players:[{id:0,civ:1,ruins}]
+        });
+        readRows([row(0,0,1),row(1,0,3),row(2,0,6),row(2,2,0,true),
+                  row(2,2,1),row(3,2,2),row(4,4,0,true),row(4,4,0,true)].join("\n"),state);
+        const counts=()=>withRuinHistory([...state.frames.values()]).map(f=>f.players[0].ruins);
+        const before=counts(), again=counts();
+        readRows(row(0,0,0,true),state);
+        return [before,again,counts()];
+    }""") == [[1,3,4,5,5],[1,3,4,5,5],[0]]
+
     # Use a separate temporary log and a server on an OS-selected loopback port.
     log = folder / "CHMSpectator.jsonl"
     first["players"][0].update(ruins=4, allies=["Geneva"], goldenAges=2,
                                 goldenProgress=45, goldenThreshold=500, goldenTurns=0)
+    # A load at T93 resets the core. Its final report replaces the initial one.
+    second["startTurn"] = 93
+    second["players"][0].update(ruins=0, allies=["Geneva"], goldenAges=2,
+                                 goldenProgress=45, goldenThreshold=500, goldenTurns=0)
     log.write_bytes(line(first).encode("utf8"))
     command = [sys.executable, "-u", str(TOOLS / "spectator.py"), "--no-browser",
                "--game", str(args.game), "--db", str(args.db), "--cache", str(cache), "--log", str(log)]
@@ -220,6 +238,9 @@ def exercise(page, folder, args):
         with log.open("ab") as f:
             f.write(line(second).encode("utf8"))
         wait_for("here.turn===93")
+        assert page.evaluate("byPlayer.get(0).ruins") == 4
+        cell = page.locator("table.compact tr").filter(has_text="Geneva").locator("td").nth(2)
+        assert cell.inner_text() == "4" and "92" in cell.get_attribute("title")
         response = page.request.get(url + "feed")
         assert len(response.json()["frames"]) == 2
         assert page.request.get(url + "feed", headers={"If-None-Match": response.headers["etag"]}).status == 304
@@ -246,6 +267,7 @@ def exercise(page, folder, args):
                     productionTurns=3, foodStored=20, foodNeeded=40, growthTurns=7,
                     religions=[dict(id=0, followers=2, pressure=0, beliefs=[1]),
                                dict(id=1, followers=6, pressure=12, beliefs=[2,3], name="Moon", holy=True)])
+        players[0]["ruins"] = 1  # Live pickup since the report.
         players[1]["human"] = False
         players.append(dict(id=22, civ=0, name="Geneva", minor=True, alive=True))
         # Identical local IDs must retain each owner's own production.
@@ -297,6 +319,7 @@ def exercise(page, folder, args):
         page.locator("#openWorld").click()
         page.locator(".cx-player").first.wait_for()
         assert "Geneva" in page.locator(".cx-allies").first.inner_text()
+        assert page.locator('.cx-player[data-id="0"] .cx-era b').first.inner_text() == "5"
         assert "45/500" in page.locator(".cx-era").first.inner_text()
         assert "剩 5 回合" in page.locator(".cx-era").nth(1).inner_text()
         wait_for("portraits.has('/art/religion/1') && icons.size===3")
@@ -375,8 +398,91 @@ def exercise(page, folder, args):
                 f.write(line(dict(turn=94, ms=1300+i*100, cities=[town])).encode("utf8"))
             wait_for(f"painted.HumanTown < painted['{turns}']")
             assert "按本回合结算" in tip.inner_text() and f"{progress}/50" in tip.inner_text()
+        # A pickup in the final seconds can reach the report after the last map roster.
+        third["startTurn"] = 93
+        third["players"][0]["ruins"] = 2
+        with log.open("ab") as f:
+            f.write(line(third).encode("utf8"))
+        wait_for("""document.querySelector('.cx-player[data-id="0"] .cx-era b').textContent==='6'""")
+        assert page.evaluate("byPlayer.get(0).ruins") == 6
         page.keyboard.press("y")
         assert page.locator('[data-cx="yields"]').get_attribute("aria-pressed") == "false"
+        # An older roster has no quest data. It must not appear peaceful by default.
+        assert "和平" not in page.locator(".cx-relations").first.inner_text()
+        page.locator('[data-cx="states"]').click()
+        panel = page.locator(".cx-states")
+        assert "更新游戏内观战界面" in panel.inner_text() and "和平" not in panel.inner_text()
+        shared = {"kind": "KILL_CAMP", "target": "(2, 8)", "turns": 3, "global": True}
+        # A six-player match with populated late-game cards.
+        players = [p for p in players if p["id"] not in (5, 6)]
+        for p in players[:-1]:
+            p.update(allies=["Venice", "Panama City", "Cape Town"], tourism=123,
+                     policies=[dict(id=i, count=4) for i in range(6)], wonders=list(range(12)))
+        players[-1].update(wars=[2], quests=[
+            dict(shared, player=0), dict(shared, player=1),
+            dict(shared, player=0, kind="CONTEST_TECHS", target="2 / 5"),
+            dict(shared, player=1, kind="CONTEST_TECHS", target="5 / 5"),
+            dict(player=0, kind="CONNECT_RESOURCE", target="Iron <ore>"),
+            dict(player=1, kind="GIFT_UNIT", event=True)])
+        players.append(dict(id=23, civ=0, name="Florence", minor=True, alive=True, wars=[],
+                            quests=[dict(player=7, kind="CONSTRUCT_WONDER", target="Stonehenge")]))
+        players.append(dict(id=63, civ=0, name="Barbarians", minor=True, alive=True, barbarian=True))
+        with path.open("ab") as f:
+            f.write(line(dict(turn=94, ms=1500, players=players)).encode("utf8"))
+        panel.locator(".cx-quest").first.wait_for()
+        assert panel.locator(".cx-state").count() == 2
+        assert "Geneva" in page.locator('.cx-player[data-id="2"] .cx-wars').inner_text()
+        assert "交战" in panel.locator(".cx-state").first.inner_text()
+        assert "和平" in panel.locator(".cx-state").last.inner_text()
+        assert panel.locator(".cx-quest").count() == 5
+        assert "2 / 5" in panel.inner_text() and "5 / 5" in panel.inner_text()
+        assert all(s in panel.inner_text() for s in ("公共", "(2, 8)", "剩 3 回合", "专属", "Iron <ore>", "事件"))
+        panel.locator("select").select_option("1")
+        assert "专属" not in panel.inner_text() and "交战" not in panel.inner_text()
+        assert "公共" in panel.inner_text() and "事件" in panel.inner_text()
+        assert "2 / 5" not in panel.inner_text() and "5 / 5" in panel.inner_text()
+        page.keyboard.press("Escape")
+        assert not panel.is_visible() and page.locator("#chm-cast").is_visible()
+
+        # Tab from the map opens the information panel. Inside the controls
+        # it remains ordinary keyboard focus navigation.
+        page.locator("#chm-cast").focus()
+        page.keyboard.press("Tab")
+        assert panel.is_visible() and "Stonehenge" in panel.inner_text()
+        panel.locator("select").focus()
+        page.keyboard.press("Tab")
+        assert panel.locator('[data-cx="close-picker"]').evaluate("el=>el===document.activeElement")
+        page.keyboard.press("Escape")
+        page.keyboard.press("Tab")
+        assert not panel.is_visible()
+        page.set_viewport_size({"width": 1920, "height": 1200})
+        for side in ("west", "east"):
+            rail = page.locator(".cx-" + side)
+            assert rail.locator(".cx-player").count() == 3
+            assert rail.evaluate("el=>el.scrollHeight===el.clientHeight && el.scrollWidth===el.clientWidth")
+            assert all(s not in rail.inner_text() for s in ("任务", "专属", "Iron <ore>", "Stonehenge", "(2, 8)"))
+        assert "和平" in page.locator('.cx-player[data-id="3"] .cx-relations').inner_text()
+        card = page.locator('.cx-player[data-id="2"]')
+        assert "Cape Town" in card.locator(".cx-allies").get_attribute("title")
+        assert "Geneva" in card.locator(".cx-wars").get_attribute("title")
+        assert page.evaluate("""document.querySelector(".cx-east").getBoundingClientRect().bottom <
+                                  document.querySelector(".cx-inset").getBoundingClientRect().top""")
+        page.set_viewport_size({"width": 480, "height": 720})
+        assert page.locator(".cx-player").evaluate_all("cards=>cards.every(c=>c.scrollWidth===c.clientWidth)")
+
+        # The city-state picker is independent of team assignment or first capitals.
+        players[0]["capitalX"] = -1
+        with path.open("ab") as f:
+            f.write(line(dict(turn=94, ms=1600, players=players, cities=[town, ai, minor])).encode("utf8"))
+        page.locator(".cx-waiting").wait_for()
+        page.keyboard.press("d")
+        assert panel.is_visible() and "交战" in panel.inner_text()
+        assert panel.evaluate("p=>p.scrollWidth===p.clientWidth && [...p.children].every(e=>e.scrollWidth===e.clientWidth)")
+        panel.locator('[data-cx="locate"]').first.click()
+        assert not panel.is_visible() and page.locator('[data-cx="follow"]').get_attribute("aria-pressed") == "false"
+        page.keyboard.press("c")
+        assert "Geneva" in page.locator(".cx-citylist").inner_text()
+        page.keyboard.press("Escape")
         page.keyboard.press("Escape")
     finally:
         proc.terminate()
