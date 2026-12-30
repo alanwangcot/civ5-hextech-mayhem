@@ -138,6 +138,7 @@ class Watching:
                     viewer.news.set()
                 elif op == "report" and task:
                     seat, sequence = req["observed"]["seat"], req["sequence"]
+                    req["observed"].pop("whole", None)  # compare() took it out of the server's view too
                     self.check(viewer, seat, sequence, req["observed"])
                 elif op == "enter" and not task:
                     await self.enter(viewer, req)

@@ -24,6 +24,8 @@ def write_script(run, scenario):
                    "selection-ruin": ["ruin", "selection"], "selection-ranged": ["ranged", "selection"],
                    "selection-march": ["march", "selection"]}
         parts.extend(scripts.get(scenario, [scenario]))
+    if os.getenv("CHM_TEST_STATES"):
+        parts.append("full_state")
     (run / "peer.lua").write_bytes(b"\n".join(Path(__file__).with_name(p + ".lua").read_bytes() for p in parts))
 
 

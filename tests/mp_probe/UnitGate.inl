@@ -583,10 +583,12 @@
                 !unit->canDoCommand((CommandTypes)command, start ? kind : -1, -1)) return false;
             if (!apply) return true;
             if (start) {
-                // A game loaded this turn has rebuilt its route plan and can
-                // hold older danger values. Refresh both on every copy.
+                // A game loaded this turn has rebuilt its route plan, can hold
+                // older danger values and has no map of the units to walk
+                // around. Refresh all three on every copy.
                 CvPlayer& player = GET_PLAYER((PlayerTypes)owner);
                 player.UpdateDangerPlots();
+                GC.getGame().GetTacticalAnalysisMap()->RefreshDataForNextPlayer(&player, true);
                 if (kind == AUTOMATE_BUILD) {
                     player.setOption(PLAYEROPTION_SAFE_AUTOMATION, (options & 1) != 0);
                     player.setOption(PLAYEROPTION_LEAVE_FORESTS, (options & 2) != 0);

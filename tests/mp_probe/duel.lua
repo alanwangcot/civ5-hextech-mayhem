@@ -89,6 +89,7 @@ local function view(state)
     result = result .. string.format(',"faithEarned":%d,"faithThreshold":%d,"prophets":%d,"faithPeople":%d,"faithPurchase":[%d,%d],"faithBought":[%s]',
         faithEarned, threshold, prophets, p:GetNumFaithGreatPeople(), p:GetFaithPurchaseType(), p:GetFaithPurchaseIndex(),
         table.concat(bought, ","))
+    result = result .. string.format(',"whole":[%d,%d,%d,%d]', Game.ChmProbeWhole())
     local admirals, promotions = Game.ChmProbeTraining()
     local training = {}
     for unit in p:Units() do

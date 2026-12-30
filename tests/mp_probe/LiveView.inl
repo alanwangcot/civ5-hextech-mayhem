@@ -99,6 +99,66 @@
         return 2;
     }
 
+    // One number each for the map, all units, all cities and all players. The
+    // server compares them with its own game to notice a difference that this
+    // seat's view does not show. They say nothing about what the game contains.
+    int whole(lua_State* L)
+    {
+        struct Sum
+        {
+            unsigned int value;
+            Sum() : value(2166136261u) {}
+            Sum& operator<<(int x) { value = (value ^ (unsigned int)x) * 16777619u; value ^= value >> 15; return *this; }
+        } map, units, cities, players;
+        for (int i = 0; i < GC.getMap().numPlots(); ++i) {
+            const CvPlot& plot = *GC.getMap().plotByIndexUnchecked(i);
+            map << plot.getOwner() << plot.getPlotType() << plot.getTerrainType() << plot.getFeatureType()
+                << plot.getResourceType() << plot.getNumResource() << plot.getImprovementType() << plot.getRouteType()
+                << plot.IsImprovementPillaged() << plot.IsRoutePillaged();
+            for (int t = 0; t < MAX_MAJOR_CIVS; ++t)
+                if (GET_TEAM((TeamTypes)t).isAlive())
+                    map << plot.isRevealed((TeamTypes)t) << plot.isVisible((TeamTypes)t);
+        }
+        for (int p = 0; p < MAX_PLAYERS; ++p) {
+            CvPlayer& player = GET_PLAYER((PlayerTypes)p);
+            if (!player.isEverAlive()) continue;
+            int it;
+            for (CvUnit* unit = player.firstUnit(&it); unit; unit = player.nextUnit(&it)) {
+                if (unit->isDelayedDeath()) continue;
+                units << p << unit->GetID() << unit->getUnitType() << unit->getX() << unit->getY() << unit->getDamage()
+                      << unit->getMoves() << unit->getExperience() << unit->getLevel() << unit->isEmbarked();
+                for (int i = 0; i < GC.getNumPromotionInfos(); ++i)
+                    if (unit->isHasPromotion((PromotionTypes)i)) units << i;
+            }
+            for (CvCity* city = player.firstCity(&it); city; city = player.nextCity(&it)) {
+                cities << p << city->GetID() << city->getX() << city->getY() << city->getPopulation() << city->getFoodTimes100()
+                       << city->getProductionTimes100() << city->getDamage() << city->GetJONSCultureStored()
+                       << city->GetCityReligions()->GetReligiousMajority() << city->GetResistanceTurns() << city->IsRazing();
+                for (int i = 0; i < GC.getNumBuildingInfos(); ++i)
+                    if (city->GetCityBuildings()->GetNumBuilding((BuildingTypes)i)) cities << i;
+            }
+            CvTeam& team = GET_TEAM(player.getTeam());
+            players << p << player.isAlive() << player.GetTreasury()->GetGoldTimes100() << player.getJONSCulture()
+                    << player.GetFaith() << player.GetGoldenAgeProgressMeter() << player.getGoldenAgeTurns()
+                    << player.getOverflowResearchTimes100() << player.GetPlayerPolicies()->GetNumPoliciesOwned();
+            for (int i = 0; i < GC.getNumTechInfos(); ++i) {
+                if (team.GetTeamTechs()->HasTech((TechTypes)i)) players << i;
+                players << team.GetTeamTechs()->GetResearchProgressTimes100((TechTypes)i);
+            }
+            for (int o = 0; o < MAX_MAJOR_CIVS; ++o) {
+                CvPlayer& other = GET_PLAYER((PlayerTypes)o);
+                if (o == p || !other.isEverAlive()) continue;
+                players << team.isAtWar(other.getTeam()) << team.isHasMet(other.getTeam());
+                if (player.isMinorCiv()) players << player.GetMinorCivAI()->GetBaseFriendshipWithMajorTimes100((PlayerTypes)o);
+            }
+        }
+        lua_pushinteger(L, (int)map.value);
+        lua_pushinteger(L, (int)units.value);
+        lua_pushinteger(L, (int)cities.value);
+        lua_pushinteger(L, (int)players.value);
+        return 4;
+    }
+
     // Touch only the current item's stored progress. The normal turn update
     // still owns completion, overflow and moving to the next order.
     static void restoreProduction(int atTurn, int owner, int id, int first, int second, int observed, int amount)

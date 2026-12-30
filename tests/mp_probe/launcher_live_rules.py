@@ -15,6 +15,7 @@ import tempfile
 from threading import Thread
 from time import monotonic, sleep
 
+import full_state
 from launcher_live import Network, shared_opening
 from launcher_live_limit import Player, prepare_turn
 from launcher_live_opening import collect
@@ -164,6 +165,7 @@ class Table:
         self.args, self.stack, self.run = args, stack, run
         count = sum(f"CHM_TEST_LOCAL_PORT_{i}" in os.environ for i in range(8))
         self.games, self.links, self.count = [None] * count, [None] * count, 0
+        full_state.GAMES = self.games
         self.report = dict(decisions=[], openings=[], players=tuple(range(count)),
                            checks=[[] for _ in range(count)], recoveries=[[] for _ in range(count)])
         self.cables = []

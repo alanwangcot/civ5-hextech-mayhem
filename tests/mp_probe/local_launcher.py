@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 from coordinator import Match
+import full_state
 from peer import Peer
 from run import DLL, ROOT
 
@@ -27,6 +28,7 @@ async def serve(stage, ports):
     try:
         match.recover()
         match.watch_worker()
+        states = asyncio.create_task(full_state.serve(match))
         if os.getenv("CHM_INVITE_PORT"):
             import seat_access
             listeners.append(await seat_access.listen(match, local=True))

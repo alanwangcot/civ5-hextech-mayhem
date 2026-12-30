@@ -117,6 +117,67 @@ def apply(edit, stage, project_file, cards=True):
             return (GreatWorkType)works[draw.get((unsigned short)works.size())];
         }
         else if(kQuery.Step())""")
+    # A new zone for the computer's units kept whatever was in memory here, so
+    # ships joined the attack on a barbarian camp in one game but not another.
+    edit("CvTacticalAI.h", "\t\tm_eTargetType = AI_TACTICAL_TARGET_NONE;\n\t\tm_iLastTurn = 0;\n",
+         "\t\tm_eTargetType = AI_TACTICAL_TARGET_NONE;\n\t\tm_iLastTurn = 0;\n\t\tm_bIsNavalInvasion = false;\n")
+    # Civ V never builds this map for the barbarians. Without computer players
+    # they used what was left of the last player's, and nothing after a load.
+    refresh = "void CvTacticalAnalysisMap::RefreshDataForNextPlayer(CvPlayer* pPlayer"
+    edit("CvTacticalAnalysisMap.h", "void RefreshDataForNextPlayer(CvPlayer* pPlayer);",
+         "void RefreshDataForNextPlayer(CvPlayer* pPlayer, bool bAgain = false);")
+    edit("CvTacticalAnalysisMap.cpp", refresh + ")", refresh + ", bool bAgain)")
+    edit.within("CvTacticalAnalysisMap.cpp", refresh, "if(pPlayer != m_pPlayer ||", "if(bAgain || pPlayer != m_pPlayer ||")
+    edit.within("CvTacticalAnalysisMap.cpp", refresh, "\t\t\tm_pPlayer = pPlayer;", """\t\t\tif(pPlayer->isBarbarian() && m_iTurnBuilt < GC.getGame().getGameTurn())
+			{
+				for(int iI = 0; iI < m_iNumPlots; iI++) m_pPlots[iI].Clear();
+				m_DominanceZones.clear();
+				m_EnemyUnits.clear();
+			}
+			m_pPlayer = pPlayer;""")
+    # The computer players look at last turn's decisions. Civ V left them out of
+    # the save, so they played on differently in the game of a player who rejoined.
+    edit.within("CvTacticalAI.cpp", "void CvTacticalAI::Write(", "uint uiVersion = 1;", "uint uiVersion = 2;")
+    edit.within("CvTacticalAI.cpp", "void CvTacticalAI::Write(", "\tkStream << m_TempZones;", """\tkStream << m_TempZones;
+	kStream << (int)m_Postures.size();
+	for(unsigned int i = 0; i < m_Postures.size(); i++)
+	{
+		kStream << (int)m_Postures[i].GetPlayer();
+		kStream << m_Postures[i].IsWater();
+		kStream << m_Postures[i].GetCityID();
+		kStream << (int)m_Postures[i].GetPosture();
+	}""")
+    edit.within("CvTacticalAI.cpp", "void CvTacticalAI::Read(", "\tkStream >> m_TempZones;", """\tkStream >> m_TempZones;
+	m_Postures.clear();
+	int iPostures = 0;
+	if(uiVersion >= 2) kStream >> iPostures;
+	for(int i = 0; i < iPostures; i++)
+	{
+		int iPlayer, iCity, iPosture;
+		bool bWater;
+		kStream >> iPlayer;
+		kStream >> bWater;
+		kStream >> iCity;
+		kStream >> iPosture;
+		m_Postures.push_back(CvTacticalPosture((PlayerTypes)iPlayer, bWater, iCity, (AITacticalPosture)iPosture));
+	}""")
+    edit.within("CvMilitaryAI.cpp", "void CvMilitaryAI::Write(", "uint uiVersion = 1;", "uint uiVersion = 2;")
+    edit.within("CvMilitaryAI.cpp", "void CvMilitaryAI::Write(", "\tkStream << m_iTotalThreatWeight;",
+                "\tkStream << m_iNumAirUnits;\n\tkStream << m_iTotalThreatWeight;")
+    edit.within("CvMilitaryAI.cpp", "void CvMilitaryAI::Read(", "\tkStream >> m_iTotalThreatWeight;",
+                "\tif(uiVersion >= 2) kStream >> m_iNumAirUnits;\n\tkStream >> m_iTotalThreatWeight;")
+    # A settlement across the sea forgot which land its settler came from, so
+    # after a load that player no longer bought the last unit it needs.
+    edit.within("CvAIOperation.cpp", "void CvAINavalEscortedOperation::Write(", "uint uiVersion = 1;", "uint uiVersion = 2;")
+    edit.within("CvAIOperation.cpp", "void CvAINavalEscortedOperation::Write(", "\tkStream << m_eCivilianType;",
+                "\tkStream << m_eCivilianType;\n\tkStream << m_iInitialAreaID;")
+    edit.within("CvAIOperation.cpp", "void CvAINavalEscortedOperation::Read(", "\tkStream >> m_eCivilianType;",
+                "\tkStream >> m_eCivilianType;\n\tif(uiVersion >= 2) kStream >> m_iInitialAreaID;")
+    # Civ V ends the turn of a stuck computer unit some frames after the last
+    # move of its player. A player's game shows far more frames in a turn than
+    # the server, so count from the start of this turn.
+    edit.within("CvPlayer.cpp", "void CvPlayer::setTurnActive(bool bNewValue, bool bDoTurn)", "\t\t\tDoUnitAttrition();",
+                "\t\t\tSetLastSliceMoved(kGame.getTurnSlice());\n\t\t\tDoUnitAttrition();")
     # The UI rounds costs up. Share the exact completion threshold from
     # the CHM-patched setter, including each player's city modifiers.
     setter = "void SetResearchProgressTimes100(TechTypes eIndex, int iNewValue, PlayerTypes ePlayer);"
@@ -643,6 +704,7 @@ def apply(edit, stage, project_file, cards=True):
     RegisterMethod(L, MissionGate::gold100, "ChmProbeGold100");
     RegisterMethod(L, MissionGate::research100, "ChmProbeResearch100");
     RegisterMethod(L, MissionGate::earnings, "ChmProbeEarnings");
+    RegisterMethod(L, MissionGate::whole, "ChmProbeWhole");
     RegisterMethod(L, MissionGate::training, "ChmProbeTraining");
     RegisterMethod(L, MissionGate::probeProduction, "ChmProbeProduction");
     RegisterMethod(L, MissionGate::correction, "ChmProbeCorrection");

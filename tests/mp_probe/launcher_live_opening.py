@@ -4,6 +4,7 @@
 from concurrent.futures import ThreadPoolExecutor
 
 from draft_live import DraftClient
+import full_state
 from launcher_live import play
 from online import arguments
 from production_live import CityClient
@@ -20,6 +21,7 @@ def collect(receipt, report):
     assert all(r["settled"] == n and r["command"] == rows[0]["command"] for r in rows), rows
     report["decisions"].append(dict(receipts=rows))
     print(n, rows[0]["command"], flush=True)
+    full_state.check(label=f"{n} {rows[0]['command']}")
     return rows[0]["command"]
 
 

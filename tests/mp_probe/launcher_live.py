@@ -14,6 +14,7 @@ from threading import Thread
 from types import SimpleNamespace
 
 from fields import archives, clear_archives
+import full_state
 from link import Seat, connect, wait_until
 from online import arguments
 from peer import Peer
@@ -109,6 +110,7 @@ def shared_opening(turn, receipt, report):
     wait_until(max(r["deadline"] for r in rows))
     report["openings"].append(rows)
     print("Shared opening", turn, "at", round(rows[0]["server"]), flush=True)
+    full_state.check(label=f"opening {turn}")
 
 
 def play(args, scenario, client=Peer, *, assigned=False, network=Network, continuing=False):
@@ -156,6 +158,7 @@ def play(args, scenario, client=Peer, *, assigned=False, network=Network, contin
             for key, field in (("info", "room"), ("joined", "worker")):
                 assert report["sessions"][0][key][field] == report["sessions"][1][key][field]
             print("Both games registered on the same worker", joined["worker"], flush=True)
+            full_state.GAMES = games
 
             # Only the game receives gestures. No arm call or poll drives the reply.
             def receipt(i, *, during=False, reconnect=False):
@@ -195,6 +198,7 @@ def play(args, scenario, client=Peer, *, assigned=False, network=Network, contin
                 assert answer == {"matched": True}, (i, answer)
         (run / "results.json").write_text(json.dumps(report, indent=2))
         print("Original games reached their verified state", flush=True)
+        full_state.finish()
 
 
 def movement(games, receipt, report, outage):

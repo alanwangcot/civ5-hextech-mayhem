@@ -131,6 +131,7 @@ namespace MissionGate
     int gold100(lua_State* L);
     int research100(lua_State* L);
     int earnings(lua_State* L);
+    int whole(lua_State* L);
     int training(lua_State* L);
     int probeProduction(lua_State* L);
     int correction(lua_State* L);

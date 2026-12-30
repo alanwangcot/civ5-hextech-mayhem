@@ -143,6 +143,18 @@ def exhausted_step(log, turn, unit, arrivals=None):
     return False
 
 
+def whole_game(match, seat, seen, own):
+    """Log it when a player's copy leaves the server's game, even where that player's view looks the same."""
+    if seen is None or own is None:
+        return
+    apart = match.__dict__.setdefault("apart", {})
+    parts = [name for name, a, b in zip(("map", "units", "cities", "players"), seen, own) if a != b]
+    if parts != apart.get(seat, []):
+        apart[seat] = parts
+        found = "differs from the server in: " + ", ".join(parts) if parts else "agrees with the server again"
+        print(f"Seat {seat}'s whole game {found} (turn {match.turn}, order {match.sequence})", flush=True)
+
+
 def local_differences(seat, turn, actual, expected, hosted, log=None, arrivals=None):
     # Validate the entire report before granting even the first write.
     # A different unit, tile, reward, research choice or queue stops the repair.
@@ -773,6 +785,7 @@ class Match:
         actual = req["observed"]
         if self.scenario == "duel":
             expected = self.game.send(f"duel view {seat}")
+            whole_game(self, seat, actual.pop("whole", None), expected.pop("whole", None))
             if self.watching:
                 self.watching.view(seat, self.sequence, expected)
             if actual == expected:

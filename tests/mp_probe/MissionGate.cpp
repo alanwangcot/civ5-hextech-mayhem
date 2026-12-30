@@ -6,6 +6,7 @@
 #include "Regency.h"
 #include "CvAStar.h"
 #include "CvBuilderTaskingAI.h"
+#include "CvTacticalAnalysisMap.h"
 #include "CvCity.h"
 #include "CvCityCitizens.h"
 #include "CvBuildingClasses.h"
