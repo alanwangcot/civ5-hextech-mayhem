@@ -34,22 +34,26 @@ def archers(games, receipt, report, outage):
     def archer(view):
         return next(u for u in view["player"]["units"] if u["type"] == "UNIT_ARCHER")
 
-    def shot(i):
-        before = views()
+    def shot(i, before=None):
+        # The shot that asked for war follows by itself. Any other one needs a click.
+        clicked = before is not None
+        before = before or views()
         actor, target = archer(before[i]), archer(before[1-i])
         x, y = target["x"], target["y"]
-        order = games[i].send(f"duel fire {actor['id']} {x} {y}")
-        assert order == dict(sent=0, order=[0, i, actor["id"], 19, x, y, target["id"], 0])
+        order = [0, i, actor["id"], 19, x, y, target["id"], 0]
+        if not clicked:
+            assert games[i].send(f"duel fire {actor['id']} {x} {y}") == dict(sent=0, order=order)
         result = collect(receipt, report).split()
-        assert result[:2] == ["duel", "steps"] and list(map(int, result[3:8])) == order["order"][1:6]
+        assert result[:2] == ["duel", "steps"] and list(map(int, result[3:8])) == order[1:6]
         after = views()
         assert 0 < archer(after[1-i])["hp"] < target["hp"]
         assert all(archer(new)["xp"] > archer(old)["xp"] for old, new in zip(before, after))
         return after
 
+    peace = views()
     assert games[0].send("duel view war shot 1")["pending"]
     assert collect(receipt, report) == "duel war 0 1"
-    settled = shot(0)
+    settled = shot(0, peace)
     for i, game in enumerate(games):
         view = settled[i]
         unit = archer(view)
@@ -76,7 +80,7 @@ def archers(games, receipt, report, outage):
 
         assert game.send(f"duel view experience {key} {xp}") == xp
         check = receipt(i, during=True)
-        assert check["settled"] == 2 and check["correction"] == "experience" and not check["closing"]
+        assert check["settled"] == 2 and check["correction"] == "experience" and not check["closing"], check
         assert views() == settled
         print("Seat", i, "corrected", xp, "to", unit["xp"], "below", info["needed"], flush=True)
 

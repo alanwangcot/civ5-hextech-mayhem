@@ -236,7 +236,8 @@ class Table:
     def ended(self, reason, winner=None):
         for seat in self.report.get("players", self.seats):
             event = self.receipt(seat)
-            assert event["over"]["reason"] == reason and event["over"]["winner"] == winner, event
+            over = event.get("over", {})
+            assert over.get("reason") == reason and over.get("winner") == winner, (seat, event)
 
 
 def clock(table):
