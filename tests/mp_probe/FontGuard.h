@@ -7,6 +7,8 @@
 // failure the width is left over stack data and the copy runs off the buffer.
 // A width of 0 is as bad: the game uploads an empty picture, and NVIDIA's driver
 // divides by its width. Answer the game's two width calls with one that always fits.
+// Civ V also lets one thread draw a character that another has not measured yet, which
+// gives the same empty picture. Hand over characters only when they are complete.
 namespace FontGuard
 {
     void install();

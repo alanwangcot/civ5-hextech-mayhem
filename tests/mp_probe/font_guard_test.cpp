@@ -25,7 +25,7 @@ namespace
     }
     void check(bool ok, const char* what) { say("%s: %s", ok ? "ok" : "FAILED", what); if (!ok) ++bad; }
 
-    DWORD WINAPI draw(void*)
+    DWORD WINAPI paint(void*)
     {
         for (WORD glyph = 100; !stop; glyph = glyph > 2000 ? 100 : glyph + 1)
             InterlockedIncrement(ExtTextOutW(dc, 0, 1, ETO_GLYPH_INDEX | ETO_OPAQUE, NULL, (LPCWSTR)&glyph, 1, NULL) ? &drawn : &undrawn);
@@ -40,7 +40,7 @@ namespace
         stop = drawn = undrawn = 0;
         refused = outside = none = 0;
         int calls = 0;
-        HANDLE thread = CreateThread(NULL, 0, draw, NULL, 0, NULL);
+        HANDLE thread = CreateThread(NULL, 0, paint, NULL, 0, NULL);
         for (const DWORD start = GetTickCount(); GetTickCount() - start < time; ++calls)
         {
             ABC abc = {0x5a5a5a, 0x5a5a5a, 0};
