@@ -531,6 +531,13 @@ def server_chat(game, dest):
     # Rebuilding the list must not show All while the next line is still private.
     script = replace(script, b'    Controls.ChatPull:GetButton():LocalizeAndSetText( "TXT_KEY_DIPLO_TO_ALL" );\r\n    Controls',
                      b"    OnChatTarget( g_iChatTeam, g_iChatPlayer );\r\n    Controls")
+    # Civ V's notices, the trade screen and many other screens use the lobby names,
+    # which a new map does not have. Give this game the names the chat shows.
+    script += b"""
+if Game.ChmProbeServerStatus() then
+    for player = 0, Game.ChmProbeSeats() - 1 do PreGame.SetNickName(player, chmPlayerName(player, -1)) end
+end
+"""
     (dest / "DiploCorner.lua").write_bytes(script)
 
 
