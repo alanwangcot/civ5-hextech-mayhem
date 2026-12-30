@@ -42,9 +42,10 @@ namespace ChmLauncher
         private string typedName;
         private int firstSequence;
         private long selectedAt;
-        private double stamp, lastWindow = -1;
+        private double stamp, clicked, lastWindow = -1;
+        private const double Travel = 1000; // As TRAVEL in windows.py: an older click was held up by a lost connection
         private int[] delivery;
-        private bool keepLocal;
+        private bool keepLocal, late;
         private int receiptPoll;
         private double due;
         private long[] timer;  // Turn, server time or time left, full length, flags
@@ -479,6 +480,10 @@ namespace ChmLauncher
                 int count = fields.Length / 11;
                 bool mine = fields[0] == seat || (count == 2 && fields[11] == seat);
                 keepLocal = order.result == null && !mine && (!IsMove(held) || Undecided(order));
+                // The server settled another player's move while this click was still on its way, and
+                // drops it on arrival. A distant player's click then counts from now on.
+                late = assigned && order.result == null && !mine && !keepLocal && clicked + Travel > Now();
+                keepLocal |= late;
                 if (!order.before.HasValue) throw new InvalidDataException("Missing pre-command random state.");
                 int tail = 15 * count;
                 if (order.targets != null && (order.targets.Length != count ||
@@ -623,6 +628,12 @@ namespace ChmLauncher
                 receiptPoll = refusals = 0;
                 if (!keepLocal || decision.result != null) held = null;
                 else if (held != null) held[0] = settled + 1;
+                if (late && held != null)
+                {
+                    firstSequence = settled + 1;
+                    ForwardInput(Now());
+                }
+                late = false;
                 if (IsCompletion(decision)) ConfirmEnd(decision);
                 else if (decision.command == "duel reopen " + seat) TakeBack();
                 if (decisions.Count > 0) Schedule();
@@ -666,6 +677,7 @@ namespace ChmLauncher
                 }
                 firstSequence = original;
                 selectedAt = tick;
+                this.clicked = clicked;
                 if (check != Check.Pick) ForwardInput(clicked);
             }
             return false;

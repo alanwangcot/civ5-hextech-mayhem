@@ -85,6 +85,33 @@ def owners(entry):
     return [int(n) for n in entry["command"].split()[3::11]]
 
 
+async def again(folder):
+    """A distant player's move that was overtaken is sent again. It counts once, and before a click made after it."""
+    value, _ = match(folder, 2)
+
+    async def settled(count):
+        await asyncio.sleep(.25)
+        assert len(value.history(0)) == count, value.history(0)
+
+    while ms() % 20 > 5:
+        await asyncio.sleep(.001)
+    stamp = ms()
+    click(value, 0, stamp)
+    await settled(1)
+    click(value, 1, stamp, 1)  # Its window is over. The game of this player knows that and sends the click again.
+    await settled(1)
+    click(value, 1, ms(), 2)
+    await settled(2)
+    for late in (stamp, ms()):
+        click(value, 1, late, 2)  # Still on its way when the move was decided
+    order = [value.turn, 1, 109, 0, 7, 5, 0, 0]  # the click that waited behind it
+    value.submit(1, dict(stamp=ms(), sequence=3, order=order), ms())
+    click(value, 1, ms(), 2)
+    await settled(3)
+    units = [entry["command"].split()[4::11] for entry in value.history(0)]
+    assert units == [["100"], ["101"], ["109"]], units
+
+
 async def crowded(folder):
     """Five clicks in one window settle at once, one by one. A later one keeps its own window."""
     value, _ = match(folder, 8)
@@ -292,7 +319,7 @@ if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run without -O so the checks execute.")
     coordinator.print = lambda *_, **__: None
-    for case in (crowded, distant, interrupted, eliminations, replaced, vanished, fair, rivals):
+    for case in (crowded, distant, again, interrupted, eliminations, replaced, vanished, fair, rivals):
         with TemporaryDirectory(prefix="chm-seats-") as directory:
             (Path(directory) / "second").mkdir()
             result = case(Path(directory))

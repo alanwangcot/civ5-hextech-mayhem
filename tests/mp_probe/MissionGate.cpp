@@ -1607,10 +1607,11 @@ namespace MissionGate
         }
         if (selection && paths && (order.mission == MOVE_ATTACK || order.mission == CvTypes::getMISSION_RANGE_ATTACK() ||
                                    order.mission == CvTypes::getMISSION_SWAP_UNITS())) {
-            if (flags) return true;
-            CvUnit* target = targetUnit(order);
+            CvUnit* target = flags ? NULL : targetUnit(order);
             if (target) order.flags = target->GetID();
-            else if (order.mission == CvTypes::getMISSION_SWAP_UNITS()) {
+            else if (flags || order.mission == CvTypes::getMISSION_SWAP_UNITS()) {
+                // Nothing is held after this click. Other players' orders still have to get through.
+                if (liveInput() && !orders[owner].sequence) watching = true;
                 orderNotice(owner, "unavailable");
                 return true;
             }

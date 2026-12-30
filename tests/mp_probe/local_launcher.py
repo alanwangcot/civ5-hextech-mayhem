@@ -52,6 +52,11 @@ async def serve(stage, ports):
         match.log.close()
 
 
+async def repeat(output):
+    while line := await output.readline():
+        print("Server:", line.decode().rstrip(), flush=True)
+
+
 async def run(args, runtime):
     # The injected coordinator outages use os._exit(70). Keep the driver and
     # both launchers alive while a fresh process reopens this match's journal.
@@ -63,6 +68,7 @@ async def run(args, runtime):
     driver = None
     try:
         while True:
+            told = None
             server = await asyncio.create_subprocess_exec(
                 sys.executable, "-B", __file__, "--serve", args.stage, *ports, env=env,
                 stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE)
@@ -74,6 +80,8 @@ async def run(args, runtime):
                     print(line.decode().rstrip(), flush=True)
                 else:
                     raise SystemExit(f"Local coordinator failed to start ({await server.wait()})")
+                # What the server says later, such as why it could not repair a game, belongs in the output too.
+                told = asyncio.create_task(repeat(server.stdout))
                 if driver is None:
                     for seat in range(args.seats):
                         key = f"CHM_TEST_LOCAL_PORT_{seat}"
@@ -99,6 +107,8 @@ async def run(args, runtime):
             finally:
                 server.stdin.close()
                 await server.wait()
+                if told:
+                    await told
     finally:
         if driver and driver.returncode is None:
             driver.terminate()

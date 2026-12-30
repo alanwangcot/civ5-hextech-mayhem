@@ -83,7 +83,8 @@ class Peer:
         self.p.stdin.write(text.encode("ascii") + b"\n")
         self.p.stdin.flush()
         for line in self.p.stdout:
-            self.log.write(line)
+            # A dump of the whole state is half a megabyte, and a test asks for dozens.
+            self.log.write(line if len(line) < 50000 else line[:2000] + b"...\n")
             self.log.flush()
             if line.startswith(b"PEER "):
                 if line.strip() == b"PEER saved":
