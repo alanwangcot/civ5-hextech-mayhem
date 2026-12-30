@@ -114,9 +114,9 @@ def main():
         assert collect(receipt, report) == "duel complete 1"
         first.close()
         second.close()
-        # Only the unfinished seat may act after this replacement.
+        # Seat 1 has finished. Its turn opens as well, in case it takes back End Turn.
         first, second = join(0, 1, 2), join(1, 1, 2)
-        assert receipt(0)["opened"] == 1
+        assert [receipt(i)["opened"] for i in (0, 1)] == [1, 1]
         assert games[0].send("duel view 0")["researchQueue"] == plan
         assert not games[0].send("duel view science")["blocked"]
         skip(0)

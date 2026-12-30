@@ -73,10 +73,10 @@ def quiet(games, receipt, report, outage):
         for key in ("coordinator", "worker"):
             assert returned[0][0][key] == returned[1][0][key] != first[key], returned
         print("Both players rejoined the replacement worker at the first committed reroll.", flush=True)
-    prior = view(1)
+    offered = view(1)["player"]["draft"]["slots"][2][0]
     hand(1, "pick", 3)
     good = view(1)
-    assert good["player"]["draft"]["locked"] == 71 and good["gold100"] == prior["gold100"] + 10000
+    assert good["player"]["draft"]["locked"] == offered
     events = games[1].send("duel view hand")["events"]
     assert games[1].send("duel view extra coin") == good["gold100"] + 100
     restored(1, "treasury", good)

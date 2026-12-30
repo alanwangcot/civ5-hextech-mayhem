@@ -109,7 +109,8 @@ def race(games, receipt, report, outage):
         city, item = job["city"], job["item"]
         assert game.send(f"duel view livepopup {city} train {item}")
         assert collect(receipt, report) == f"duel produce {i} {city} train {item}"
-        assert game.send("duel view endnow") == [1, 0, i, 13], game.send("duel view needs")
+        end = game.send("duel view endnow")
+        assert end == [1, 0, i, 13], (end, game.send("duel view needs"))
         assert collect(receipt, report) == f"duel complete {i}"
     shared_opening(1, receipt, report)
     parts = []

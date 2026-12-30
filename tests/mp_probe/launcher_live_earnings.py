@@ -88,7 +88,8 @@ def prepare(stage):
         server.send("duel view lost earnings")
         other = server.send("duel view 0")
         assert other["policies"] != before["policies"]
-        assert other == dict(before, culture=2, faith=2, policies=other["policies"], branches=other["branches"])
+        wanted = dict(before, culture=2, faith=2, policies=other["policies"], branches=other["branches"])
+        assert other == wanted, {k: (wanted.get(k), other.get(k)) for k in {*wanted, *other} if wanted.get(k) != other.get(k)}
         assert local_differences(0, 0, other, before, True) is None
     return folder
 
