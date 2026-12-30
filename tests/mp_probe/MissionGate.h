@@ -3,6 +3,7 @@
 struct lua_State;
 class CvUnit;
 class CvCity;
+class CvPlayer;
 class CvRandom;
 
 namespace MissionGate
@@ -18,6 +19,8 @@ namespace MissionGate
     void orderNotice(int owner, const char* reason);
     bool inputClosed(int owner, bool notify = true);
     bool isReferee();
+    bool sharedOption(int option);
+    int savedOptions(const CvPlayer& player);
     int adjudicateFixed(lua_State* L, int tag, int width);
     template<int Tag, int Width>
     int fixedOrder(lua_State* L) { return adjudicateFixed(L, Tag, Width); }
@@ -68,6 +71,7 @@ namespace MissionGate
     int submitPolicy(lua_State* L);
     int policyOrder(lua_State* L);
     bool holdLeaderWar(int rival);
+    bool holdLeader();
     int workerPlots(lua_State* L);
     int submitWar(lua_State* L);
     int submitDeal(lua_State* L);

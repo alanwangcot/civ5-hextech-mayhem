@@ -557,9 +557,13 @@
         // The order only turns automation on or off. Each SDK then moves the
         // unit itself, on this frame and at every later turn opening. A stop
         // names the automation the player saw, so a late one changes nothing.
+        // A worker's order also carries the player's own two automation options.
         bool automation(int owner, int id, int tile, int command, int kind, bool apply)
         {
             const bool start = command == COMMAND_AUTOMATE;
+            const int options = kind >> 4;
+            kind &= 15;
+            if (options && (options > 3 || !start || kind != AUTOMATE_BUILD)) return false;
             if ((!start && command != COMMAND_STOP_AUTOMATION) ||
                 (kind != AUTOMATE_BUILD && kind != AUTOMATE_EXPLORE)) return false;
             CvUnit* unit = controlledUnit(owner, id);
@@ -572,7 +576,11 @@
                 // hold older danger values. Refresh both on every copy.
                 CvPlayer& player = GET_PLAYER((PlayerTypes)owner);
                 player.UpdateDangerPlots();
-                if (kind == AUTOMATE_BUILD) player.GetBuilderTaskingAI()->Update();
+                if (kind == AUTOMATE_BUILD) {
+                    player.setOption(PLAYEROPTION_SAFE_AUTOMATION, (options & 1) != 0);
+                    player.setOption(PLAYEROPTION_LEAVE_FORESTS, (options & 2) != 0);
+                    player.GetBuilderTaskingAI()->Update();
+                }
             }
             ApprovedOrder approval(owner);
             CvDllGameContext::GetSingleton()->GetNetMessageHandler()->ResponseDoCommand(
@@ -654,7 +662,10 @@
         if (command == COMMAND_AUTOMATE || command == COMMAND_STOP_AUTOMATION) {
             CvUnit* unit = owner == liveSeat ? controlledUnit(owner, id) : NULL;
             const int tile = unit ? unit->plot()->GetPlotIndex() : -1;
-            const int kind = command == COMMAND_AUTOMATE ? a : unit ? unit->GetAutomateType() : NO_AUTOMATE;
+            int kind = command == COMMAND_AUTOMATE ? a : unit ? unit->GetAutomateType() : NO_AUTOMATE;
+            if (command == COMMAND_AUTOMATE && kind == AUTOMATE_BUILD)
+                kind |= (gDLL->getPlayerOption(PLAYEROPTION_SAFE_AUTOMATION_HASH) ? 16 : 0) |
+                        (gDLL->getPlayerOption(PLAYEROPTION_LEAVE_FORESTS_HASH) ? 32 : 0);
             if (b == -1 && automation(owner, id, tile, command, kind, false))
                 submitChoice(owner, -81, id, tile, command, kind);
             else orderNotice(owner, "unavailable");

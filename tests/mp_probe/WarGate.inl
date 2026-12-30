@@ -67,6 +67,13 @@
         return true;
     }
 
+    bool holdLeader()
+    {
+        if (!BoundSeat::active()) return false;
+        orderNotice(liveSeat, "computer");
+        return true;
+    }
+
     int submitWar(lua_State* L)
     {
         const bool war = lua_gettop(L) < 2 || lua_toboolean(L, 2) != 0;

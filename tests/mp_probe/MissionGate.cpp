@@ -845,6 +845,21 @@ namespace MissionGate
         return seat && !strcmp(seat, "server");
     }
 
+    // Civ V tells every game which builds a player's automated workers must
+    // leave alone. A local setting would only reach this copy, so the order
+    // that automates a worker sets these, and the save keeps them.
+    bool sharedOption(int option)
+    {
+        return (BoundSeat::active() || isReferee()) &&
+            (option == PLAYEROPTION_SAFE_AUTOMATION || option == PLAYEROPTION_LEAVE_FORESTS);
+    }
+
+    int savedOptions(const CvPlayer& player)
+    {
+        return (sharedOption(PLAYEROPTION_SAFE_AUTOMATION) && player.isOption(PLAYEROPTION_SAFE_AUTOMATION) ? 256 : 0) |
+               (sharedOption(PLAYEROPTION_LEAVE_FORESTS) && player.isOption(PLAYEROPTION_LEAVE_FORESTS) ? 512 : 0);
+    }
+
     // A road which ends with movement to spare makes the SDK reopen the local
     // player's turn. In a server game both completions are already recorded.
     bool keepsEndTurn()

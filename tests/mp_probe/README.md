@@ -212,7 +212,7 @@ py -3.12 -B tests/mp_probe/local_launcher.py --dedicated --stage $nuke launcher_
 Remove-Item Env:CHM_TEST_OUTAGE
 ```
 
-Worker and scout automation share the `automate` order, which only turns it on or off. This fixture automates one of each per seat and compares both games after every turn opening. The coordinator restarts after recording the first stop. A second stop follows the reconnect, and the match must still reach turn 3.
+Worker and scout automation share the `automate` order, which only turns it on or off. This fixture automates one of each per seat and compares both games after every turn opening. The coordinator restarts after recording the first stop. A second stop follows the reconnect, and the match must still reach turn 3. A worker's order also carries the player's own two options for automated workers. `launcher_live_options`, prepared and run the same way, gives each seat other options and checks that both games build alike.
 
 ```powershell
 $automation = py -3.12 -B tests/mp_probe/launcher_live_automation.py --prepare $stage

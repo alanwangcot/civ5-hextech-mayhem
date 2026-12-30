@@ -225,6 +225,16 @@ def apply(edit, stage, project_file, cards=True):
         owner = "eVoter" if method.startswith("Vote") else "eProposer"
         edit.within("CvDllNetMessageHandler.cpp", "void CvDllNetMessageHandler::ResponseLeague" + method,
                     "\n{\n", f"\n{{\n    if (MissionGate::refuseNative({owner})) return;\n")
+    # Each player's own automation options decide what workers build on every copy.
+    edit.within("CvDllNetMessageHandler.cpp", "void CvDllNetMessageHandler::ResponsePlayerOption(",
+                "\n{\n", "\n{\n    if (MissionGate::sharedOption(eOption)) return;\n")
+    edit.within("CvPlayer.cpp", "void CvPlayer::Write(FDataStream& kStream) const", "kStream << g_CurrentCvPlayerVersion;",
+                "kStream << (g_CurrentCvPlayerVersion | MissionGate::savedOptions(*this));")
+    edit.within("CvPlayer.cpp", "void CvPlayer::Read(FDataStream& kStream)", "kStream >> uiVersion;",
+                """kStream >> uiVersion;
+	if (uiVersion & 256) setOption(PLAYEROPTION_SAFE_AUTOMATION, true);
+	if (uiVersion & 512) setOption(PLAYEROPTION_LEAVE_FORESTS, true);
+	uiVersion &= 255;""")
     # Read required choices from the SDK's saved notification queue.
     anchor = "void Activate(Notification& notification);"
     edit("CvNotifications.h", anchor, anchor + """
@@ -251,8 +261,13 @@ def apply(edit, stage, project_file, cards=True):
                 "\n{\n    if (eEvent == FROM_UI_DIPLO_EVENT_HUMAN_DECLARES_WAR && "
                 "MissionGate::holdLeaderWar(eAIPlayer)) return;\n")
     edit.within("CvDllNetMessageHandler.cpp", "void CvDllNetMessageHandler::ResponseDiplomacyFromUI(",
-                "\n{\n", "\n{\n    if (eEvent == FROM_UI_DIPLO_EVENT_HUMAN_DECLARES_WAR && "
-                "MissionGate::refuseNative(ePlayer)) return;\n")
+                "\n{\n", "\n{\n    if (MissionGate::refuseNative(ePlayer)) return;\n")
+    # While Civ V plays for someone, every contact button opens its leader
+    # screen. The deals and answers there would change this game alone.
+    edit("CvDiplomacyAI.cpp", include, include + '\n#include "MissionGate.h"')
+    for screen in ("", "EspionageResult", "InDiscuss"):
+        edit.within("CvDiplomacyAI.cpp", f"void CvDiplomacyAI::DoBeginDiploWithHuman{screen}()", "\n{\n",
+                    "\n{\n    if (MissionGate::holdLeader()) return;\n")
     # The standard BNW production button calls CvGame before the native send.
     send = "gDLL->sendPushOrder(pCity->GetID(), eOrder, iData, bAlt, bShift, bCtrl);"
     edit.within("CvGame.cpp", "void CvGame::cityPushOrder(", send,
@@ -316,6 +331,14 @@ def apply(edit, stage, project_file, cards=True):
         anchor = f"if({condition})\n\t\t{{"
         edit.within("CvGame.cpp", "void CvGame::doControl(ControlTypes eControl)", anchor,
                     anchor + "\n\t\t\tif (TurnGate::hold(eControl, true)) return;")
+    # Alt+Q ends a game with one human left. Here that would only end this copy of the match.
+    control = "void CvGame::doControl(ControlTypes eControl)"
+    edit.within("CvGame.cpp", control, "countHumanPlayersAlive() == 1", "(!BoundSeat::active() && countHumanPlayersAlive() == 1)")
+    # A save shows everything about the other players.
+    for kind in ("GROUP", "NORMAL"):
+        save = f"gDLL->SaveGame(SAVEGAME_{kind});"
+        edit.within("CvGame.cpp", control, save,
+                    'if (BoundSeat::active()) MissionGate::orderNotice(getActivePlayer(), "save");\n\t\telse ' + save)
     # The MP auto-end preference has two direct sends outside doControl.
     # Keep the regular button/blocker updates while holding the request.
     for condition in ("pkIface->canEndTurn() && gDLL->allAICivsProcessedThisTurn() && allUnitAIProcessed() && "

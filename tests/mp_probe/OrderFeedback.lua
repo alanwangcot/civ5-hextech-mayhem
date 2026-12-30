@@ -16,9 +16,11 @@ local chmNotices = {
     name = { "This name cannot be used. Choose another.", "無法使用這個名稱，請另取一個。" },
     shift = { "Shift can only add moves or roads. A military unit must use up its movement first. Release Shift and try again.", "按住 Shift 只能追加移動或修路。軍事單位須先用盡移動力。請放開 Shift 再試一次。" },
     move = { "Cannot move there. Choose another destination.", "無法移動至此。請改選其他目的地。" },
-    contested = { "The other player acted first. Choose another order.", "另一位玩家已先行動，請改選其他指令。" },
+    contested = { "Another player acted first. Choose another order.", "另一位玩家已先行動，請改選其他指令。" },
     turn = { "Your turn is still open. Check for pending actions.", "回合尚未結束。請檢查待處理的操作。" },
     deal = { "This server cannot carry out that deal. Give each resource and treaty once, and sign peace, friendship, research and defensive pacts together.", "伺服器無法處理這份協議。每項資源和條約只能列一次；和平、友好宣言、研究協定與防禦協定須由雙方一同簽署。" },
+    computer = { "The computer is playing for this player and makes no deals. You can still declare war.", "這位玩家目前由電腦代打，無法交易，但你仍可宣戰。" },
+    save = { "Matches cannot be saved. The server keeps the match, so you can leave and rejoin.", "對局無法存檔。伺服器會保留對局，你可以離開後再重新加入。" },
     openOffer = { "You already have an open offer. Withdraw it before you make another.", "你還有一份提議等待回覆，請先撤回再提出新的。" },
 }
 

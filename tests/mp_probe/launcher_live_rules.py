@@ -34,7 +34,8 @@ do
 local Network = {SendChat = function() error("Chat escaped to the native lobby") end}
 local Locale = {GetCurrentLanguage = function() return { Type = "en_US" } end}
 local Modding = {OpenUserData = function() return {GetValue = function() end} end}
-local alerts, lines = 0, {}
+local alerts, lines, notices = 0, {}, {}
+GameEvents.ChmProbeOrderNotice.Add(function(reason) notices[#notices+1] = '"' .. reason .. '"' end)
 local Events = {GameplayAlertMessage = function() alerts = alerts + 1 end}
 local LuaEvents = setmetatable({}, {__index = function() return function() end end})
 local function OnChat(from, to, text) lines[#lines+1] = string.format("[%d,%q]", from, text) end
@@ -47,6 +48,15 @@ function DuelRequest(text, state)
     end
     if text == "duel view seat" then return tostring(Game.GetActivePlayer()) end
     if text == "duel view heard" then return "[" .. table.concat(lines, ",") .. "]" end
+    local control = text:match("^duel view control ([%u_]+)$")
+    local leader = text:match("^duel view leader (%d+)$")
+    if control or leader then
+        -- What a hotkey or a click on another player's portrait tells the player and does to this game.
+        notices = {}
+        if control then Game.DoControl(ControlTypes["CONTROL_" .. control]) else Players[tonumber(leader)]:DoBeginDiploWithHuman() end
+        return string.format('{"notices":[%s],"over":%s}', table.concat(notices, ","),
+            tostring(Game.GetGameState() == GameplayGameStateTypes.GAMESTATE_OVER))
+    end
     if text == "duel view timer" then
         local paused, left, length = Game.ChmProbeTurnClock()
         return string.format("[%s,%d,%d]", tostring(paused), left or -1, length or -1)
@@ -337,6 +347,11 @@ def away(table):
     left = table.timer(0)[1]
     assert left > SECONDS * 500, left
     assert table.games[0].send("duel view regents") == [0, 1]
+    # With the computer in the only other seat, nothing here may act as in a single-player game.
+    for click, notice in (("control RETIRE", None), ("leader 1", "computer"), ("control SAVE_NORMAL", "save")):
+        result = table.games[0].send(f"duel view {click}")
+        print("Alone:", click, result, flush=True)
+        assert result == dict(notices=[notice] if notice else [], over=False), (click, result)
     assert table.receipt(0)["command"] == "duel complete 0"
     assert table.receipt(0)["opened"] == 4
     assert table.receipt(0)["command"] == "duel complete 1"

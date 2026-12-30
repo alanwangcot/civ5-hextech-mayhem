@@ -258,8 +258,11 @@ def war_inputs(game, eui, dest):
         # Stock has a separate human-opponent confirmation. EUI opens the BNW popup.
         script = (ingame / "DiploList.lua").read_bytes()
         send = b"Network.SendChangeWar( g_WarTarget, true);"
+        script = replace(script, send, b"if not Game.ChmProbeSubmitWar(g_WarTarget) then " + send + b" end")
+        # The list hides its war button for a computer player, whose leader screen stays closed here.
+        human = b"if( pOtherPlayer:IsHuman() ) then"
         (dest / "DiploList.lua").write_bytes(replace(
-            script, send, b"if not Game.ChmProbeSubmitWar(g_WarTarget) then " + send + b" end"))
+            script, human, b"if pOtherPlayer:IsHuman() or Game.ChmProbeServerStatus() then"))
 
 
 def server_status(game, eui, dest):
@@ -556,6 +559,9 @@ def turn_clock(game, dest):
     for name in (b"function showEndTurnTimer()", b"function OnEndTurnTimerUpdate(percentComplete)", b"getEndTurnTimerLength()"):
         if name not in source:
             raise ValueError(f"Unsupported turn timer near {name!r}")
+    # The sound that opens every multiplayer turn.
+    sound = b'if(PreGame.IsMultiplayerGame()) then\r\n\t\tEvents.AudioPlay2DSound("AS2D_EVENT_ACTIVE_PLAYER_TURN_START")'
+    source = replace(source, sound, sound.replace(b"if(", b"if(Game.ChmProbeServerStatus() or "))
     (dest / "MPTurnPanel.lua").write_bytes(source + b"\n" + (HERE / "ServerClock.lua").read_bytes())
 
 
@@ -698,6 +704,27 @@ def local_game(game, eui, front, dest):
                                                    b"Game.IsNetworkMultiPlayer() or PreGame.IsHotSeatGame()"))
 
 
+def match_screens(game, eui, dest):
+    """Screens that ask PreGame, which takes a match for the local game it was loaded as."""
+    match = b"(Game and Game.ChmProbeServerStatus and Game.ChmProbeServerStatus())"
+    network = b"PreGame.IsMultiplayerGame()"
+    # Saves show the other players' empires, and only the server can continue a match.
+    menu = (game / "Assets/UI/InGame/Menus/GameMenu.lua").read_bytes()
+    (dest / "GameMenu.lua").write_bytes(replace(menu, b"if(not Matchmaking.IsHost()) then",
+                                                b"if " + match + b" or not Matchmaking.IsHost() then"))
+    # Everyone plays with the server's quick combat and quick movement, as with a host.
+    source = eui / "Options/OptionsMenu.lua" if eui else None
+    script = (source if eui and source.is_file() else game / "Assets/UI/Options/OptionsMenu.lua").read_bytes()
+    if script.count(network) < 3 or script.count(b"Matchmaking.IsHost()") != 2:
+        raise ValueError("Unsupported options menu")
+    script = script.replace(network, b"(" + network + b" or " + match + b")")
+    (dest / "OptionsMenu.lua").write_bytes(script.replace(b"Matchmaking.IsHost()",
+                                                          b"(Matchmaking.IsHost() and not " + match + b")"))
+    # City-states move while everyone plays on, so no window covers the map.
+    script = (game / "Assets/UI/InGame/TurnProcessing.lua").read_bytes()
+    (dest / "TurnProcessing.lua").write_bytes(replace(script, network, network + b" or " + match))
+
+
 def plain_mod(game, eui, build, dest):
     """The same match controls for plain Brave New World. No CHM rules, cards, art, sounds or screens."""
     (dest / "UI").mkdir(parents=True)
@@ -772,6 +799,7 @@ def stage(game, save=None, eui=None, *, folder=None, build=None):
     city_tasks(game, eui, dest / "UI")
     name_popups(game, eui, dest / "UI")
     local_game(game, eui, front, dest / "UI")
+    match_screens(game, eui, dest / "UI")
     if not eui:
         chooser = game / "Assets/DLC/Expansion2/UI/InGame/Popups/ProductionPopup.lua"
         (dest / "UI/ProductionPopup.lua").write_bytes(production_control(chooser.read_bytes(), False))

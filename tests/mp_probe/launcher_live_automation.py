@@ -124,7 +124,9 @@ def automate(games, receipt, report, outage, plan):
     def click(turn, i, name, command):
         uid, before = plan["units"][i][name], unit(i, name)
         action = "COMMAND_STOP_AUTOMATION" if command == STOP else ACTIONS[name]
-        fields = [uid, before["tile"], command, plan["kinds"][name]]
+        # The test host leaves "automated workers don't replace improvements" on.
+        options = 16 if name == "worker" and command == START else 0
+        fields = [uid, before["tile"], command, plan["kinds"][name] + options]
         held = games[i].send(f"duel view posture {uid} {action}")
         assert held == dict(sent=0, order=[turn, i, -81, *fields, 0]), held
         assert collect(receipt, report) == f"duel automate {i} " + " ".join(map(str, fields))
