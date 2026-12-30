@@ -129,7 +129,8 @@ def prepare(stage):
                     f"routeto 0 {worker} {goal} {goal}"):      # The worker is elsewhere
             assert game.send("duel " + bad) is False, bad
         game.duel_order(f"duel routeto 0 {worker} {site} {goal}", 0, False)
-        assert game.send(f"duel routeto 0 {worker} {site} {goal}") is False  # No movement left
+        # Civ V also takes the order from a worker without movement left.
+        game.duel_order(f"duel routeto 0 {worker} {site} {goal}", 0, False)
     return folder
 
 
