@@ -67,6 +67,11 @@ def write_unit_hooks(sdk, scratch):
         line, = [line.strip() for line in source.splitlines() if hook in line]
         (scratch/("Staged"+name+"Hooks.inc")).write_text(line.replace("*this","p").replace("*pCity","city")+"\n")
 
+    # Only the ranged strength tells P76 so. It then counts for defense but not for the attack.
+    for sig,ranged in (("int CvUnit::GetMaxAttackStrength(",0),("int CvUnit::GetMaxDefenseStrength(",0),
+                       ("int CvUnit::GetMaxRangedCombatStrength(",1)):
+        hook,=[line for line in method("CvUnit.cpp",sig).splitlines() if "ChmPoolP::combatBonus(" in line]
+        assert hook.count(",NULL,true)")==ranged
     samples = [method("CvUnit.cpp", sig) for sig in (
         "void CvUnit::setMadeAttack(", "bool CvUnit::isOutOfAttacks(", "bool CvUnit::canMoveAfterAttacking(")]
     samples.append(method("Lua/CvLuaUnit.cpp", "int CvLuaUnit::lGetCombatDamage("))

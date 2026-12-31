@@ -150,7 +150,7 @@ def apply(edit):
         "iModifier+=ChmPoolP::combatBonus(*this,pFromPlot,false);")
     add("CvUnit.cpp","int iModifier = GetGenericMaxStrengthModifier(pAttacker, pInPlot, /*bIgnoreUnitAdjacency*/ bFromRangedAttack);",
         "iModifier+=ChmPoolP::combatBonus(*this,pInPlot,true);")
-    add("CvUnit.cpp","iModifier = getExtraCombatPercent();","iModifier+=ChmPoolP::combatBonus(*this,plot(),!bAttacking);",
+    add("CvUnit.cpp","iModifier = getExtraCombatPercent();","iModifier+=ChmPoolP::combatBonus(*this,plot(),!bAttacking,NULL,true);",
         within="int CvUnit::GetMaxRangedCombatStrength(")
     add("CvUnit.cpp","int iFlankModifier = GetFlankAttackModifier();",
         "if(ChmPoolP::doubleFlanking(*this)) iTempModifier*=2;")

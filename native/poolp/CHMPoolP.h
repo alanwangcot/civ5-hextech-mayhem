@@ -74,7 +74,7 @@ namespace ChmPoolP {
     const int HonoursLimit=4;
     int honoursBonus(int player);
     int honouredType(int player,int slot);
-    int combatBonus(const CvUnit&,const CvPlot*,bool defense, ChmCombat::Rows* rows=NULL);
+    int combatBonus(const CvUnit&,const CvPlot*,bool defense, ChmCombat::Rows* rows=NULL, bool ranged=false);
     int cityDamage(const CvUnit&,const CvCity&,int base, ChmCombat::Rows* rows=NULL);
     bool doubleFlanking(const CvUnit&);
     int fortifiedDamage(const CvUnit*,int damage, ChmCombat::Rows* rows=NULL);

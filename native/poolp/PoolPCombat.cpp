@@ -53,11 +53,15 @@ int honouredType(int player,int slot) {
     if(card->aux) return id;
     return GET_PLAYER((PlayerTypes)player).getCivilizationInfo().getCivilizationUnits((UnitClassTypes)id);
 }
-int combatBonus(const CvUnit& u,const CvPlot* site,bool defense, ChmCombat::Rows* rows) {
+int combatBonus(const CvUnit& u,const CvPlot* site,bool defense, ChmCombat::Rows* rows, bool ranged) {
     if(!land(u)) return 0;
     const int p=u.getOwner();
     int n=ChmCombat::bonus(rows,Honours,honoursBonus(p));
-    if(has(p,LastStand) && u.GetCurrHitPoints()*2<u.GetMaxHitPoints()) n+=ChmCombat::bonus(rows,LastStand,50);
+    // P76 helps in every defense and in melee attacks, but never a unit that shoots.
+    if((defense || !ranged) && has(p,LastStand)) {
+        const int hp=u.GetCurrHitPoints()*100,full=u.GetMaxHitPoints();
+        n+=ChmCombat::bonus(rows,LastStand,hp<33*full?25:hp<50*full?15:0);
+    }
     if(!site) site=u.plot();if(!site) return n;
     if(has(p,HomeField) && site->getOwner()==p) {
         const bool road=defense && site->getRouteType()!=NO_ROUTE && !site->IsRoutePillaged();

@@ -58,7 +58,7 @@ namespace ChmCombat
         }
         ChmRelations::PreviewAdwa(unit, other, attacking, ranged, rows);
         ChmRelations::Combat(unit, other, city, &rows);
-        ChmPoolP::combatBonus(unit, unit.plot(), !attacking, &rows);
+        ChmPoolP::combatBonus(unit, unit.plot(), !attacking, &rows, ranged);
         if (attacking) {
             ChmPoolSG::Attack(unit, other, ranged, &rows);
             ChmSilverGold::Attack(city ? city->plot() : other->plot(), unit, &rows);
