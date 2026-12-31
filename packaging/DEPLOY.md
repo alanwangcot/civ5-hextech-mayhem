@@ -4,6 +4,8 @@ GitHub 的 [Deploy CHM](https://github.com/alanwangcot/civ5-hextech-mayhem/actio
 
 玩家会下载每一个新版本，所以只发布有变化的部分。[ci_sources.py](../tools/ci_sources.py) 为联机包的全部来源算出一个标识，服务器保存上次发布的标识。标识相同且启动器版本未提高时，工作流不发布任何内容。
 
+正式版的 Build ID 就是 [PatchNotes.json](../launcher/assets/PatchNotes.json) 中最新一条的 Beta 版本号，例如 Beta 1.0.18 对应 `1.0.18`。联机包有变化时，需先在更新记录中加入下一个版本，否则工作流会报错并停止。
+
 GitHub 的 `chm-production` 环境仅允许 `main` 和 `dev` 使用。其 `CHM_DEPLOY_KEY` 对应阿里云服务器上 `chm-deploy` 的专用 SSH key。服务器将此 key 限定到 [publish.py](../launcher/server/publish.py) 的发布命令。环境变量 `CHM_DEPLOY_HOST` 和 `CHM_DEPLOY_HOST_KEY` 分别填公网主机名和经管理员核对的完整 `known_hosts` 记录。
 
 阿里云的 `/srv/chm/ci/inputs.zip` 保存现有 VC9/Windows SDK（`toolchain/`）、Firaxis SDK（`sdk/`）、构建和联机验收所需的 BNW 安装文件（`game/`）、三种已准备好的揭晓音效（`sounds/`）及启动器公钥（`public-key.xml`）。`match/` 保存对局服务器需要的游戏文件（`game/`，含 EUI）、两个缓存数据库（`cache/`）和网站图片（`art/`）。更新输入时在服务器同目录准备新版 ZIP，再用重命名替换。阿里云按发出的流量收费，因此工作流先比较校验值，平时使用 GitHub 缓存中的加密副本。仓库是公开的，任何人都能读取缓存，所以副本用部署 key 派生的密钥加密。发布服务的私钥位于 `/srv/chm/ci/signing.pem`，由服务器读取。

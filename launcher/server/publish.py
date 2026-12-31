@@ -39,10 +39,15 @@ class Channel:
 # Each channel only accepts its own file names, and publishing checks its branch head on GitHub.
 CHANNELS = {
     "release": Channel("main", "chm", "release-history",
-                       r"HextechMayhem-(0\.1\.0-alpha(\d{1,6}))\.zip", "文明海斗启动器"),
+                       r"HextechMayhem-(\d{1,6}\.\d{1,6}\.\d{1,6}(?:-alpha\d{1,6})?)\.zip", "文明海斗启动器"),
     "dev": Channel("dev", "chm-dev", "release-history-dev",
-                   r"HextechMayhem-(0\.1\.0-build(\d{1,6})-dev)\.zip", "文明海斗启动器开发版"),
+                   r"HextechMayhem-(0\.1\.0-build\d{1,6}-dev)\.zip", "文明海斗启动器开发版"),
 }
+
+
+def order(build_id):
+    """Beta 1.0.18 is build 1.0.18. It follows 0.1.0-alpha82, the last build that was numbered by workflow run."""
+    return tuple(map(int, re.findall(r"\d+", build_id)))
 
 
 def read_manifest(channel, name):
@@ -167,7 +172,7 @@ def publish(channel, sha, made_from=None):
                 match_launcher = channel.launcher.fullmatch(item.filename)
                 path = stage / item.filename
                 if match_game and game is None:
-                    build_id, number = match_game.groups()
+                    build_id = match_game[1]
                     game = path
                 elif match_launcher and launcher is None:
                     launch_version = match_launcher[1]
@@ -193,8 +198,7 @@ def publish(channel, sha, made_from=None):
                 latest = read_manifest(channel, "latest.json")
                 previous_build = latest and latest["buildId"]
                 if previous_build is not None:
-                    previous_number = channel.game.fullmatch(f"HextechMayhem-{previous_build}.zip")
-                    if previous_number is None or int(number) <= int(previous_number[2]):
+                    if order(build_id) <= order(previous_build):
                         raise ValueError(f"Expected a build newer than {previous_build}")
                 assets.append(game)
                 manifests.append((stage_manifest(stage, game, "latest.json", "buildId", build_id, **named), previous_build))

@@ -9,7 +9,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, mkdtemp
 import unittest
 from zipfile import ZipFile
 
@@ -121,8 +121,8 @@ class Workflow(unittest.TestCase):
                 return real(command, **more)
             if command[1:2] == ["tools/package.py"]:
                 Path("dist").mkdir(exist_ok=True)
-                with ZipFile(f"dist/HextechMayhem-0.1.0-alpha{self.number}.zip", "w") as package:
-                    package.writestr("HextechMayhem/build-id.txt", f"0.1.0-alpha{self.number}")
+                with ZipFile(f"dist/HextechMayhem-{self.number}.zip", "w") as package:
+                    package.writestr("HextechMayhem/build-id.txt", self.number)
                     for name in ("CvGameCore_Expansion2.dll", "CHM_Encyclopedia.json", "CHM_EncyclopediaIcons.png"):
                         package.writestr("HextechMayhem/" + name, "x" * 1000)
                     package.writestr("HextechMayhem/CHM_PatchNotes.json", json.dumps(dict(entries=[dict(id="0.1.0-alpha40", version="Beta 1.0")])))
@@ -165,20 +165,33 @@ class Workflow(unittest.TestCase):
             os.environ["CHM_DEPLOY_KEY"] = "a private key"
             built.clear()
             (self.root / "log").write_text("")
-            paths = self.work / f"run{number}"
-            paths.mkdir()
-            self.quiet(ci_release.build_release, self.ssh, paths, f"0.1.0-alpha{number}", False, "b" * 40, "http://test")
+            paths = Path(mkdtemp(dir=self.work))
+            self.quiet(ci_release.build_release, self.ssh, paths, number, False, "b" * 40, "http://test")
             state = json.loads(subprocess.check_output([*self.ssh, "state"]))
             return state["buildId"], state["version"], [c for c in self.asked() if c in ("inputs", "previous")], "package.py" in built, "launcher" in built
-        self.assertEqual(push(40, "a", "2.0.0"), ("0.1.0-alpha40", "2.0.0", ["inputs"], True, True))
+        self.assertEqual(push("0.1.0-alpha40", "a", "2.0.0"), ("0.1.0-alpha40", "2.0.0", ["inputs"], True, True))
         latest = self.root / "public/chm/updates/v1/latest.json"
         self.assertEqual(json.loads(latest.read_text())["label"], "Beta 1.0")
-        self.assertEqual(push(41, "a", "2.0.0"), ("0.1.0-alpha40", "2.0.0", [], False, False))
-        self.assertEqual(push(42, "a", "2.0.1"), ("0.1.0-alpha40", "2.0.1", [], False, True))
-        self.assertEqual(push(43, "b", "2.0.2"), ("0.1.0-alpha43", "2.0.2", [], True, True))
+        self.assertEqual(push("1.0.18", "a", "2.0.0"), ("0.1.0-alpha40", "2.0.0", [], False, False))
+        self.assertEqual(push("1.0.18", "a", "2.0.1"), ("0.1.0-alpha40", "2.0.1", [], False, True))
+        self.assertEqual(push("1.0.18", "b", "2.0.2"), ("1.0.18", "2.0.2", [], True, True))
         self.assertNotIn("label", json.loads(latest.read_text()))  # Its notes don't name it
         shutil.rmtree(ci_release.PREVIOUS)  # GitHub forgot its copy
-        self.assertEqual(push(44, "c", "2.0.3"), ("0.1.0-alpha44", "2.0.3", ["previous"], True, True))
+        self.assertEqual(push("1.0.19", "c", "2.0.3"), ("1.0.19", "2.0.3", ["previous"], True, True))
+        self.assertEqual(push("1.0.19", "c", "2.0.3"), ("1.0.19", "2.0.3", [], False, False))
+        with self.assertRaisesRegex(SystemExit, "Add the next version to the patch notes"):
+            push("1.0.19", "d", "2.0.3")
+        for older in ("1.0.9", "0.1.0-alpha99"):
+            with self.assertRaises(subprocess.CalledProcessError):
+                push(older, "d", "2.0.3")
+        self.assertEqual(push("1.1.0", "d", "2.0.3"), ("1.1.0", "2.0.3", [], True, False))
+
+    def test_the_patch_notes_number_the_next_beta(self):
+        notes = json.loads((ROOT / "launcher/assets/PatchNotes.json").read_text(encoding="utf-8"))
+        self.assertEqual("Beta " + ci_release.beta(notes), notes["release"][0]["version"])
+        for wrong in (dict(id="1.0.18", version="Beta 1.0.19"), dict(id="0.1.0-alpha83", version="Beta 1.0.18")):
+            with self.assertRaisesRegex(SystemExit, "Expected the same number"):
+                ci_release.beta(dict(release=[wrong]))
 
     def test_keys(self):
         files = [("ui/CHMDraft.lua", "1"), ("tests/mp_probe/TurnGate.cpp", "1"), ("server/web/site_server.py", "1"), ("README.md", "1"),

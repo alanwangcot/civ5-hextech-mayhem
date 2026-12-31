@@ -1240,24 +1240,7 @@ draw=function()
     Controls.LedgerActive:SetHide(currentTab~="ledger")
     Controls.Subhead:SetText("")
     local build=Game.ChmGetBuildID()
-    local version=build=="0.1.0-alpha82" and "Beta 1.0.17"
-        or build=="0.1.0-alpha75" and "Beta 1.0.16"
-        or build=="0.1.0-alpha74" and "Beta 1.0.15"
-        or build=="0.1.0-alpha73" and "Beta 1.0.14"
-        or build=="0.1.0-alpha72" and "Beta 1.0.13"
-        or build=="0.1.0-alpha71" and "Beta 1.0.12"
-        or build=="0.1.0-alpha70" and "Beta 1.0.11"
-        or build=="0.1.0-alpha69" and "Beta 1.0.10"
-        or build=="0.1.0-alpha68" and "Beta 1.0.9"
-        or build=="0.1.0-alpha67" and "Beta 1.0.8"
-        or build=="0.1.0-alpha66" and "Beta 1.0.7"
-        or build=="0.1.0-alpha65" and "Beta 1.0.6"
-        or build=="0.1.0-alpha64" and "Beta 1.0.5"
-        or build=="0.1.0-alpha63" and "Beta 1.0.4"
-        or build=="0.1.0-alpha62" and "Beta 1.0.3"
-        or build=="0.1.0-alpha61" and "Beta 1.0.2"
-        or build=="0.1.0-alpha60" and "Beta 1.0.1" or build=="0.1.0-alpha59" and "Beta 1.0"
-    Controls.Header:SetToolTipString(version and version.." ("..build..")" or build)
+    Controls.Header:SetToolTipString(build:match("^%d+%.%d+%.%d+$") and "Beta "..build or build)
     local displayed
     if currentTab=="draft" then
         displayed=Game.ChmGetDraft(actor,true)

@@ -31,6 +31,7 @@ internal static class VersionNamesTest
             Same("0.1.0-alpha59", "Beta 1.0");
             Same("0.1.0-alpha74", "Beta 1.0.15");
             Same("0.1.0-alpha75", "Beta 1.0.16");
+            Same("1.0.18", "Beta 1.0.18");
             Same("0.1.0-23828d5f08ef-mp-probe", "对战版 23828d5");
             Same("0.1.0-23828d5f08ef-bnw-mp-probe", "原版对战版 23828d5");
             Same(null, null);

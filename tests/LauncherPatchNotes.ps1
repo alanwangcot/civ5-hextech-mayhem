@@ -16,7 +16,7 @@ try {
 
         # Both editions install into the same directory. A different channel or a rollback
         # must not replace the built-in notes with the other edition's history or an older copy.
-        $newer = '99.0.0-alpha1'
+        $newer = '99.0.0'
         $other = '99.0.0-build1-dev'
         if ($dev) { $newer, $other = $other, $newer }
         $original = $bundled.entries[0].version

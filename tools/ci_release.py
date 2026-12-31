@@ -28,15 +28,20 @@ def version(text):
     return tuple(map(int, text.split(".")))
 
 
+def beta(notes):
+    """The Build ID of the newest Beta in the patch notes, which is also its number."""
+    newest = notes["release"][0]
+    if not re.fullmatch(r"\d+\.\d+\.\d+", newest["id"]) or newest["version"] != f"Beta {newest['id']}":
+        raise SystemExit(f"The patch notes call build {newest['id']} {newest['version']}. Expected the same number.")
+    return newest["id"]
+
+
 def build_release(ssh, paths, base_id, dev, sha, origin):
     # Dev packages carry the developer panel; build.py appends "-dev" to their Build ID.
     build_id = base_id + "-dev" if dev else base_id
     mode = ["--dev-panel"] if dev else []
     route = "/chm-dev" if dev else "/chm"
     state = json.loads(subprocess.check_output([*ssh, "state"]))
-    if state["buildId"] == build_id:
-        print(f"{build_id} is already deployed.")
-        return
     brand = Path("launcher/Brand.cs").read_text(encoding="utf-8")
     launcher_version = re.search(r'const string Version = "([0-9.]+)"', brand)[1]
     new_launcher = version(launcher_version) > version(state["version"])
@@ -49,6 +54,8 @@ def build_release(ssh, paths, base_id, dev, sha, origin):
             print("Nothing in the mod or the launcher has changed. Players download nothing.")
             return
         print("Only the launcher has changed.")
+    elif state["buildId"] == build_id:
+        raise SystemExit(f"{build_id} is already deployed and the mod has changed. Add the next version to the patch notes.")
     for wav in (inputs / "sounds").glob("*.wav"):
         shutil.copy2(wav, Path("sounds/Interface") / wav.name)
 
@@ -124,9 +131,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--channel", choices=("release", "dev"), default="release")
     dev = parser.parse_args().channel == "dev"
-    # GitHub numbers every execution of each workflow, including failed or superseded pushes.
-    run = int(os.environ["GITHUB_RUN_NUMBER"])
-    base_id = f"0.1.0-build{run}" if dev else f"0.1.0-alpha{35 + run}"
+    # Dev packages are numbered by GitHub, which counts every run, including failed or superseded pushes.
+    base_id = f"0.1.0-build{os.environ['GITHUB_RUN_NUMBER']}" if dev else beta(
+        json.loads(Path("launcher/assets/PatchNotes.json").read_text(encoding="utf-8")))
     sha = os.environ["GITHUB_SHA"]
     host = os.environ["CHM_DEPLOY_HOST"]
     origin = f"http://{host}"

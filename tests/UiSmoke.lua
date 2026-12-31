@@ -1177,36 +1177,10 @@ print("Civ V Lua: card catalog, two-second draft lock, partial hands, first-city
 do
     local getBuild=Game.ChmGetBuildID
     for build,tooltip in pairs({
-        ["0.1.0-alpha59"]="Beta 1.0 (0.1.0-alpha59)",
-        ["0.1.0-alpha60"]="Beta 1.0.1 (0.1.0-alpha60)",
-        ["0.1.0-alpha61"]="Beta 1.0.2 (0.1.0-alpha61)",
-        ["0.1.0-alpha62"]="Beta 1.0.3 (0.1.0-alpha62)",
-        ["0.1.0-alpha63"]="Beta 1.0.4 (0.1.0-alpha63)",
-        ["0.1.0-alpha64"]="Beta 1.0.5 (0.1.0-alpha64)",
-        ["0.1.0-alpha65"]="Beta 1.0.6 (0.1.0-alpha65)",
-        ["0.1.0-alpha66"]="Beta 1.0.7 (0.1.0-alpha66)",
-        ["0.1.0-alpha67"]="Beta 1.0.8 (0.1.0-alpha67)",
-        ["0.1.0-alpha68"]="Beta 1.0.9 (0.1.0-alpha68)",
-        ["0.1.0-alpha69"]="Beta 1.0.10 (0.1.0-alpha69)",
-        ["0.1.0-alpha70"]="Beta 1.0.11 (0.1.0-alpha70)",
-        ["0.1.0-alpha71"]="Beta 1.0.12 (0.1.0-alpha71)",
-        ["0.1.0-alpha72"]="Beta 1.0.13 (0.1.0-alpha72)",
-        ["0.1.0-alpha73"]="Beta 1.0.14 (0.1.0-alpha73)",
-        ["0.1.0-alpha74"]="Beta 1.0.15 (0.1.0-alpha74)",
-        ["0.1.0-alpha75"]="Beta 1.0.16 (0.1.0-alpha75)",
-        ["0.1.0-alpha82"]="Beta 1.0.17 (0.1.0-alpha82)",
-        ["0.1.0-build43-dev"]="0.1.0-build43-dev",
-        ["0.1.0-build44-dev"]="0.1.0-build44-dev",
-        ["0.1.0-build45-dev"]="0.1.0-build45-dev",
-        ["0.1.0-build46-dev"]="0.1.0-build46-dev",
-        ["0.1.0-build47-dev"]="0.1.0-build47-dev",
-        ["0.1.0-build48-dev"]="0.1.0-build48-dev",
-        ["0.1.0-build49-dev"]="0.1.0-build49-dev",
-        ["0.1.0-build50-dev"]="0.1.0-build50-dev",
-        ["0.1.0-build51-dev"]="0.1.0-build51-dev",
-        ["0.1.0-build52-dev"]="0.1.0-build52-dev",
-        ["0.1.0-build53-dev"]="0.1.0-build53-dev",
-        ["0.1.0-build61-dev"]="0.1.0-build61-dev"
+        ["1.0.18"]="Beta 1.0.18",
+        ["1.10.0"]="Beta 1.10.0",
+        ["0.1.0-build62-dev"]="0.1.0-build62-dev",
+        ["0.1.0-b3e28a704a5b-mp-probe"]="0.1.0-b3e28a704a5b-mp-probe"
     }) do
         Game.ChmGetBuildID=function() return build end
         Controls.OwnedTab.click()

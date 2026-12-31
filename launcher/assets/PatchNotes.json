@@ -1,6 +1,11 @@
 {
   "release": [
     {
+      "id": "1.0.18", "version": "Beta 1.0.18", "date": "2026-12-31",
+      "title": ["統一版本編號", "One version number"],
+      "sections": ["numbers62"]
+    },
+    {
       "id": "0.1.0-alpha82", "version": "Beta 1.0.17", "date": "2026-12-30",
       "title": ["破釜沉舟再次削弱，對戰顯示延遲", "The Last Stand nerfed and pings in matches"],
       "sections": ["balance61", "matches61"]
@@ -97,6 +102,11 @@
     }
   ],
   "dev": [
+    {
+      "id": "0.1.0-build62-dev", "version": "Dev 62", "date": "2026-12-31",
+      "title": ["統一版本編號", "One version number"],
+      "sections": ["numbers62"]
+    },
     {
       "id": "0.1.0-build61-dev", "version": "Dev 61", "date": "2026-12-30",
       "title": ["破釜沉舟再次削弱，對戰顯示延遲", "The Last Stand nerfed and pings in matches"],
@@ -264,6 +274,12 @@
       "heading": ["戰鬥介面", "Combat panel"],
       "items": [
         ["選取飛機後，將滑鼠移到可攻擊的敵軍單位或城市上，即可再次查看預計造成與受到的傷害。實際傷害計算方式不變。", "With an aircraft selected, hover over an enemy unit or city in range to see the damage you can expect to deal and take. Combat damage calculations are unchanged."]
+      ]
+    },
+    "numbers62": {
+      "heading": ["版本編號", "Version numbers"],
+      "items": [
+        ["正式版不再使用 alpha 編號。完整編號現在與 Beta 版本號相同，例如 Beta 1.0.18 的編號就是 1.0.18。遊戲內容沒有變動。", "Releases no longer carry an alpha number. The full build number is now the Beta number itself, so Beta 1.0.18 is build 1.0.18. Nothing in the game has changed."]
       ]
     },
     "balance61": {
