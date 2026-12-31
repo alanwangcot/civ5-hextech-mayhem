@@ -44,6 +44,11 @@ static void cityBuildingSites() {
     GC.buildings[observatory].water=false;
     assert(!city.isValidBuildingLocation(mill) && !city.isValidBuildingLocation(hydro));
     assert(!city.isValidBuildingLocation(garden) && !city.isValidBuildingLocation(floating));
+    // Gardens from P25 stand without fresh water and rule out a Water Mill.
+    assert(ChmSilverGold::CanConstruct(city,mill,false));
+    city.buildings.free[floating]=1;
+    assert(!ChmSilverGold::CanConstruct(city,mill,false) && !ChmSilverGold::CanConstruct(city,mill,true));
+    city.buildings.free[floating]=0;
     Owned gardens={};
     gardens.player=p.id;
     gardens.card=ChmSilverGold::Gardens;

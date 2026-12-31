@@ -203,6 +203,8 @@ namespace ChmSilverGold {
     bool CanConstruct(const CvCity& c,int b,bool continuing) {
         if(b==NO_BUILDING) return true;
         int r=ReplacedBuilding(c,b);
+        // P25 can place these in the city of any civilization.
+        if(b==type("BUILDING_WATERMILL") && c.GetCityBuildings()->GetNumBuilding((BuildingTypes)type("BUILDING_FLOATING_GARDENS"))>0) return false;
         if(r==type("BUILDING_FLOATING_GARDENS") && held(c.getOwner(),Gardens) && !floatingGardensSite(c)) return false;
         return r==b || (continuing && !c.GetCityBuildings()->GetNumBuilding((BuildingTypes)r));
     }
