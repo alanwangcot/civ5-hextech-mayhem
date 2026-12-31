@@ -1,6 +1,11 @@
 {
   "release": [
     {
+      "id": "1.0.21", "version": "Beta 1.0.21", "date": "2027-01-01",
+      "title": ["修復對戰不同步，開卷有益升為黃金", "Fewer games out of sync, Required Reading is Gold"],
+      "sections": ["matches69", "balance69"]
+    },
+    {
       "id": "1.0.20", "version": "Beta 1.0.20", "date": "2026-12-31",
       "title": ["海克斯平衡調整與隨機玩家順序", "Augment balance and a random player order"],
       "sections": ["balance64", "matches64"]
@@ -112,6 +117,11 @@
     }
   ],
   "dev": [
+    {
+      "id": "0.1.0-build69-dev", "version": "Dev 69", "date": "2027-01-01",
+      "title": ["修復對戰不同步，開卷有益升為黃金", "Fewer games out of sync, Required Reading is Gold"],
+      "sections": ["matches69", "balance69"]
+    },
     {
       "id": "0.1.0-build64-dev", "version": "Dev 64", "date": "2026-12-31",
       "title": ["海克斯平衡調整與隨機玩家順序", "Augment balance and a random player order"],
@@ -294,6 +304,19 @@
       "heading": ["戰鬥介面", "Combat panel"],
       "items": [
         ["選取飛機後，將滑鼠移到可攻擊的敵軍單位或城市上，即可再次查看預計造成與受到的傷害。實際傷害計算方式不變。", "With an aircraft selected, hover over an enemy unit or city in range to see the damage you can expect to deal and take. Combat damage calculations are unchanged."]
+      ]
+    },
+    "matches69": {
+      "heading": ["線上對戰", "Online matches"],
+      "items": [
+        ["修復了玩家的遊戲在回合開始時與伺服器不同步、必須重新載入的常見原因。", "Fixed a common reason why games went out of sync with the server at the start of a turn and had to load the match again."],
+        ["若只有隨機數不同，而所有單位、城市、地圖與玩家數值都相同，伺服器會直接修正，不再重新載入。", "If only the random numbers differ while all units, cities, tiles and player values match, the server now corrects them without loading again."]
+      ]
+    },
+    "balance69": {
+      "heading": ["海克斯平衡", "Augment balance"],
+      "items": [
+        ["「開卷有益」從白銀 S61 升為黃金 G164，效果不變。舊存檔中已發出的白銀選項保留原品級。", "Required Reading moves from Silver S61 to Gold G164. Its effect is unchanged. Silver offers already dealt in older saves keep their tier."]
       ]
     },
     "balance64": {
