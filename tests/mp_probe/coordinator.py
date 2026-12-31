@@ -310,13 +310,15 @@ HANGS = 120  # Seconds. A whole turn of the computer players takes a few.
 
 
 class WineGame(Peer):
-    asked = None
+    asked = None  # Since when it has been working on a request
+    busy = 0  # Milliseconds spent on all requests, also by a copy that this one replaced
 
     def _request(self, text):
         self.asked = perf_counter()
         try:
             return super()._request(text)
         finally:
+            WineGame.busy += 1000 * (perf_counter() - self.asked)
             self.asked = None
 
     def watch(self):
@@ -363,6 +365,8 @@ class Match:
         self.clients = {}
         self.watchers = set()
         self.pulse = None
+        # By seat: presence updates still without an answer, and the last round trip in ms
+        self.asked, self.pings = {}, {}
         self.joined = set()
         self.resources = ExitStack()
         self.result = None
@@ -1685,6 +1689,17 @@ class Match:
             w["waiting"] = asyncio.Event()
         await w["waiting"].wait()
 
+    def busy(self):
+        """Milliseconds spent waiting for the game. Nobody's answer is read meanwhile."""
+        return getattr(self.game, "busy", 0)
+
+    def answered(self, seat, now):
+        """Measure a player's connection by the presence update they answer."""
+        if self.asked.get(seat):
+            asked, busy = self.asked[seat].pop(0)
+            if self.busy() - busy < 20:
+                self.pings[seat] = now - asked
+
     def publish_roster(self):
         # Use the assigned helper's existing stream, including while a turn
         # is idle. A pulse never asks the worker for a gameplay frame.
@@ -1695,8 +1710,16 @@ class Match:
             return
         connected = sum(1 << i for i in self.clients)
         joined = sum(1 << i for i in self.joined)
+        now, busy = ms(), self.busy()
         for seat in self.watchers:
             send(self.clients[seat], dict(roster=[connected, joined]))
+        if self.rules:
+            # An update without an answer already shows how long its player has been out of reach.
+            slow = {seat: now - asked[0][0] - busy + asked[0][1] for seat, asked in self.asked.items() if asked}
+            self.rules.notice("ping", *(round(max(self.pings[seat], slow.get(seat, 0))) if seat in self.pings else -1
+                                        for seat in range(self.seats)))
+            for seat in self.watchers:
+                self.asked.setdefault(seat, []).append((now, busy))
         self.pulse = asyncio.get_running_loop().call_later(3, self.publish_roster)
 
     async def connect(self, seat, reader, stream):
@@ -1726,6 +1749,7 @@ class Match:
                     elif op == "submit":
                         self.take_back(seat, req["order"][0])
                 if op == "pulse" and seat in self.watchers:
+                    self.answered(seat, now)
                     if "sent" in req:
                         send(stream, dict(clock=now, sent=req["sent"]))
                     continue
@@ -1918,6 +1942,8 @@ class Match:
                 self.verified.discard(seat)
                 self.ready_at.pop(seat, None)
             self.watchers.discard(seat)
+            self.asked.pop(seat, None)
+            self.pings.pop(seat, None)
             self.clients.pop(seat)
             stream.close()
             self.publish_roster()

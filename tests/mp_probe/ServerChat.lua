@@ -162,6 +162,10 @@ GameEvents.ChmProbeChat.Add(function(sender, text, to)
         return
     elseif sender == -2 then
         local code = text:match("^%a+")
+        if code == "ping" then
+            LuaEvents.CHMPings(text)
+            return
+        end
         if code == "remake" then LuaEvents.CHMRemake() end
         if code == "remake" or code == "concede" or code == "kicked" or code == "decided" or code == "stopped" then LuaEvents.CHMVote() end
         local notice = chmMatchNotice(text)

@@ -12,6 +12,8 @@ local function widget()
         if name == "SetHide" then f = function(_, v) self.hide = v and true or false end
         elseif name == "IsHidden" then f = function() return self.hide end
         elseif name == "SetDisabled" then f = function(_, v) self.disabled = v and true or false end
+        elseif name == "SetText" then f = function(_, v) self.shown = tostring(v) end
+        elseif name == "SetVoid1" then f = function(_, v) self.player = v end
         elseif name == "SetOffsetY" then f = function(_, v) self.top = v end
         elseif name == "GetSizeY" and rawget(self, "height") then f = function() return self.height end
         elseif name == "RegisterCallback" then f = function(_, event, call) click[event] = call end
@@ -37,7 +39,7 @@ local function run(name, extra)
                             {__call=function(_, ...) for _, f in ipairs(calls) do f(...) end end})
     end)
     local env = {
-        Controls=all(widget), Events=events, LuaEvents=all(function() return {Add=noop, Call=noop} end),
+        built={}, Controls=all(widget), Events=events, LuaEvents=all(function() return {Add=noop, Call=noop} end),
         print=noop, UserInterfaceSettings=all(function() return 1 end),
         ContentManager={IsActive=function() return true end}, ContentType={GAMEPLAY=0}
     }
@@ -46,7 +48,8 @@ local function run(name, extra)
         rawset(self, key, event)
         return event
     end})
-    env.ContextPtr = setmetatable({SetInputHandler=function(_, f) env.input = f end, BuildInstanceForControl=function(_, _, instance)
+    env.ContextPtr = setmetatable({SetInputHandler=function(_, f) env.input = f end, BuildInstanceForControl=function(_, kind, instance)
+        env.built[#env.built+1] = {kind, instance}
         setmetatable(instance, {__index=function(self, key)
             local value = type(key) == "string" and widget() or nil
             rawset(self, key, value)
@@ -137,10 +140,46 @@ local function enter(env, chat, clock, clicks)
     return table.concat(result, ",")
 end
 
+-- What both players' rows say before the first ping and after each of two. A hidden label says nothing.
+local function shown(rows, label, pings)
+    local result = {}
+    for _, text in ipairs({"", "ping|45|-1", "ping|1234|7"}) do
+        if text ~= "" then pings(text) end
+        for player = 1, 2 do
+            local control = rows[player][label]
+            result[#result+1] = string.format("%q", not control.hide and rawget(control, "shown") or "")
+        end
+    end
+    return "[" .. table.concat(result, ",") .. "]"
+end
+
+-- Civ V's own list of players
+local function list(kind)
+    local pings, rows = {}, {}
+    local env = run(kind .. " MPList", {
+        CivIconHookup=noop, Mouse={eLClick=1}, Matchmaking={IsHost=function() return true end, GetHostID=function() return 0 end},
+        Network={GetPingTime=function() return 5 end, IsPlayerConnected=function() return true end, IsPlayerHotJoining=function() return false end},
+        Modding={OpenUserData=function() return {GetValue=noop} end}, UIManager={GetScreenSizeVal=function() return 1920, 1080 end},
+        OptionsManager={GetMPScoreList=function() return true end, GetScoreList=function() return true end},
+        UI=setmetatable({ProposedDealExists=function() return false end}, {__index=UI}),
+        LuaEvents=all(function(name)
+            return setmetatable({Add=name == "CHMPings" and function(f) pings[#pings+1] = f end or noop, Call=noop}, {__call=noop})
+        end)
+    })
+    for _, built in ipairs(env.built) do
+        if built[1] == "PlayerEntry" then rows[built[2].KickButton.player + 1] = built[2] end
+    end
+    -- As after any change in the game, the whole list is drawn again.
+    env.Events.SerialEventGameDataDirty()
+    env.Events.LocalMachineAppUpdate()
+    local result = shown(rows, "Ping", function(text) for _, f in ipairs(pings) do f(text) end end)
+    return string.format('{"column":%s,"pings":%s}', tostring(not rows[1].PingBox.hide), result)
+end
+
 local function ribbon(kind)
     if not screens[kind .. " ActionInfoPanel"] then return "null" end
     local seat, peace, instances = Game.GetActivePlayer(), "none", {}
-    local now, clicks, chat = 0, 0, noop
+    local now, clicks, chat, pings = 0, 0, noop, noop
     local rival = 1 - seat
     -- Both players have met and are at war, but only for this script.
     local teams = setmetatable({}, {__index=function(_, id)
@@ -153,7 +192,8 @@ local function ribbon(kind)
         Teams=teams, Mouse={eLClick=1, eRClick=2, eMouseEnter=3, eMouseExit=4}, KeyEvents={KeyDown=1}, Keys={VK_RETURN=13},
         os=setmetatable({clock=function() return now end}, {__index=os}),
         LuaEvents=all(function(name)
-            return setmetatable({Add=name == "CHMChatEntered" and function(f) chat = f end or noop, Call=noop}, {__call=noop})
+            local add = name == "CHMChatEntered" and function(f) chat = f end or name == "CHMPings" and function(f) pings = f end
+            return setmetatable({Add=add or noop, Call=noop}, {__call=noop})
         end),
         UIManager={GetScreenSizeVal=function() return 1920, 1080 end, DequeuePopup=noop},
         Network={HasSentNetTurnAllComplete=function() return true end, HasSentNetTurnComplete=function() return false end},
@@ -181,9 +221,10 @@ local function ribbon(kind)
     instance.Button.click[1](rival)
     -- After End Turn the button must still take the turn back, whatever the engine's own turn signal says.
     env.Events.ActivePlayerTurnEnd()
-    return string.format('{"connection":%s,"offer":%s,"top":%d,"peace":"%s","locked":%s,"enter":[%s]}', tostring(not instance.Connection.hide),
+    local scores = shown(instances, "Score", pings)
+    return string.format('{"connection":%s,"offer":%s,"top":%d,"peace":"%s","locked":%s,"scores":%s,"enter":[%s]}', tostring(not instance.Connection.hide),
         tostring(not instance.Diplomacy.hide), env.Controls.CivPanelContainer.top, peace,
-        tostring(rawget(env.Controls.EndTurnButton, "disabled") or false),
+        tostring(rawget(env.Controls.EndTurnButton, "disabled") or false), scores,
         enter(env, chat, function(at) now = at end, function() return clicks end))
 end
 
@@ -208,5 +249,5 @@ function DuelRequest(text, state)
     local kind = text:match("^duel view local (%a+)$")
     if not kind then return old(text, state) end
     assert(not PreGame.IsMultiplayerGame() and Game.IsNetworkMultiPlayer())
-    return string.format('{"keys":%s,"load":%s,"names":%s,"ribbon":%s}', keys(kind), load(kind), names(kind), ribbon(kind))
+    return string.format('{"keys":%s,"load":%s,"names":%s,"list":%s,"ribbon":%s}', keys(kind), load(kind), names(kind), list(kind), ribbon(kind))
 end

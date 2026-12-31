@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """The server's turn clock, pause, votes and absent players, through two running games.
 
-CHM_TEST_RULES selects one scenario: clock, away or concede for two players, kick or admin for four.
+CHM_TEST_RULES selects one scenario: clock, away, lag or concede for two players, kick or admin for four.
 """
 from collections import deque
 from contextlib import ExitStack
@@ -39,7 +39,10 @@ local Modding = {OpenUserData = function() return {GetValue = function() end} en
 local alerts, lines, notices = 0, {}, {}
 GameEvents.ChmProbeOrderNotice.Add(function(reason) notices[#notices+1] = '"' .. reason .. '"' end)
 local Events = {GameplayAlertMessage = function() alerts = alerts + 1 end}
-local LuaEvents = setmetatable({}, {__index = function() return function() end end})
+local pings = {}
+local LuaEvents = setmetatable({}, {__index = function(_, name)
+    return function(text) if name == "CHMPings" then pings[#pings+1] = '"' .. text .. '"' end end
+end})
 local function OnChat(from, to, text) lines[#lines+1] = string.format("[%d,%q]", from, text) end
 """ + source + """
 local previous = DuelRequest
@@ -49,6 +52,7 @@ function DuelRequest(text, state)
         return tostring(chmSendChat((say:gsub("%x%x", function(byte) return string.char(tonumber(byte, 16)) end))))
     end
     if text == "duel view seat" then return tostring(Game.GetActivePlayer()) end
+    if text == "duel view pings" then return "[" .. table.concat(pings, ",") .. "]" end
     if text == "duel view heard" then return "[" .. table.concat(lines, ",") .. "]" end
     local control = text:match("^duel view control ([%u_]+)$")
     local leader = text:match("^duel view leader (%d+)$")
@@ -76,6 +80,17 @@ function DuelRequest(text, state)
             end
         end
         return "[" .. table.concat(rows, ",") .. "]"
+    end
+    local near = text:match("^duel view near (%d+)$")
+    if near then
+        -- An open tile beside this unit
+        local unit = Players[Game.GetActivePlayer()]:GetUnitByID(tonumber(near))
+        for direction = 0, 5 do
+            local p = Map.PlotDirection(unit:GetX(), unit:GetY(), direction)
+            if p and p:GetNumUnits() == 0 and not p:IsCity() and not p:IsGoody(-1) and unit:CanMoveThrough(p) then
+                return string.format("[%d,%d]", p:GetX(), p:GetY())
+            end
+        end
     end
     local far = text:match("^duel view far (%d+)$")
     if far then
@@ -228,6 +243,20 @@ class Table:
             if any(who == sender and words in text for who, text in lines):
                 return lines
             assert monotonic() < until, (seat, words, lines)
+            sleep(.05)
+
+    def pings(self, seat):
+        """The latest round trip of every player, as shown in this player's game."""
+        lines = self.games[seat].send("duel view pings")
+        return [int(ping) for ping in lines[-1].split("|")[1:]] if lines else []
+
+    def pinged(self, seat, expected, seconds=10):
+        until = monotonic() + seconds
+        while True:
+            pings = self.pings(seat)
+            if pings and expected(*pings):
+                return pings
+            assert monotonic() < until, (seat, pings)
             sleep(.05)
 
     def timer(self, seat):
@@ -395,6 +424,70 @@ def away(table):
     assert views[0] == views[1] == turn + 2
 
 
+def lag(table):
+    """A slow connection, or one that stalls, holds up only its own player. Everyone sees its ping."""
+    def move(seat):
+        """Seconds until a click shows in the game of the player who made it."""
+        game = table.games[seat]
+        unit = next(u for u in game.send(f"duel view {seat}")["player"]["units"] if u["type"] == "UNIT_WARRIOR")
+        x, y = game.send(f"duel view near {unit['id']}")
+        began = monotonic()
+        assert game.send(f"duel click {unit['id']} {x} {y}")["order"]
+        row = table.receipt(seat)
+        spent = monotonic() - began
+        assert row["command"].startswith("duel steps ") and f" {seat} {unit['id']} " in row["command"], row
+        rows.append((seat, row))
+        return round(spent, 2)
+
+    def follow():
+        """The other game gets the same move, sooner or later."""
+        seat, row = rows.pop()
+        rest = table.receipt(1 - seat)
+        assert (rest["command"], rest["settled"]) == (row["command"], row["settled"]), (row, rest)
+        table.report["decisions"].append(dict(receipts=[row, rest]))
+        full_state.check(label=row["command"])
+
+    rows, times = [], {}
+    table.opening(0)
+    table.play(0)
+    table.opening(1)
+    print("Usual pings", [table.pinged(seat, lambda a, b: 0 <= a < 150 and 0 <= b < 150) for seat in (0, 1)], flush=True)
+    times["usual"] = move(0)
+    follow()
+    table.play(1)
+    table.opening(2)
+
+    table.cables[1].delay = .2
+    print("Slow pings", [table.pinged(seat, lambda a, b: 0 <= a < 150 and 400 <= b < 700) for seat in (0, 1)], flush=True)
+    times["beside a slow player"] = move(0)
+    follow()
+    times["the slow player"] = move(1)
+    follow()
+    table.play(2)
+    began = monotonic()
+    table.opening(3)
+    print("Turn 3 opened after", round(monotonic() - began, 2), "s", flush=True)
+
+    # Nothing gets through for some seconds. The ping rises before the first answer.
+    table.cables[1].delay = 6
+    print("Stalled pings", table.pinged(0, lambda a, b: 0 <= a < 150 and b > 2500), flush=True)
+    times["beside a stalled player"] = move(0)
+    assert table.links[1].events.empty()
+    table.cables[1].delay = 0
+    follow()
+    print("Pings afterwards", [table.pinged(seat, lambda a, b: 0 <= a < 150 and 0 <= b < 150, 20) for seat in (0, 1)], flush=True)
+    print("Seconds from click to move", times, flush=True)
+    assert max(times["beside a slow player"], times["beside a stalled player"]) < times["usual"] + .15, times
+    table.play(3)
+    table.opening(4)
+    # The server's own work between two turns is nobody's lag.
+    ordinary = [int(line.split("|")[1]) for line in table.games[0].send("duel view pings")]
+    print("The steady player's pings", ordinary, flush=True)
+    assert max(ordinary) < 150, ordinary
+    table.cables[1].unplug()
+    table.pinged(0, lambda a, b: a >= 0 and b == -1)
+
+
 def concede(table):
     """Conceding opens with both capitals and ends a two-player match at once."""
     table.opening(0)
@@ -546,7 +639,7 @@ def main():
         table = Table(args, stack, run)
         for seat in table.seats:
             table.join(seat)
-        dict(clock=clock, away=away, concede=concede, kick=kick, admin=admin)[name](table)
+        dict(clock=clock, away=away, lag=lag, concede=concede, kick=kick, admin=admin)[name](table)
         (run / "results.json").write_text(json.dumps(table.report, indent=2))
     print("Passed", name, flush=True)
 

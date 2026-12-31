@@ -284,6 +284,19 @@ def server_status(game, eui, dest):
     elseif IsActiveHuman(pPlayer) then""")
     script = replace(script, b"controlTable.HostIcon:SetHide( not (", b"controlTable.HostIcon:SetHide(chmSeat ~= nil or not (")
     script = replace(script, b"local allowKick = Matchmaking", b"local allowKick = not chmSeat and Matchmaking")
+    # Civ V has a ping column but only fills it on Steam. The server measures everyone, this player too.
+    script = replace(script, b"local g_bShowPings = false;", b"local g_bShowPings = Game.ChmProbeServerStatus() ~= nil;")
+    script = replace(script, b"local iPingTime = Network.GetPingTime( playerID );", b"local iPingTime = chmPingTime( playerID );")
+    script = replace(script, b"controlTable.Ping:SetHide( not bIsHuman or bIsLocalPlayer );",
+                     b"controlTable.Ping:SetHide( not bIsHuman or bIsLocalPlayer and not chmSeat );")
+    script += b"""
+LuaEvents.CHMPings.Add(function()
+    for player, row in pairs(g_PlayerEntries) do
+        row.Ping:SetHide(false)
+        UpdatePingTimeLabel(row.Ping, player)
+    end
+end)
+"""
     for click in (b"function MPListEntryClick()", b"function OnKickPlayer( selectionIndex )"):
         script = replace(script, click, click + b"\n    if Game.ChmProbeServerStatus() then return end")
     (dest / "MPList.lua").write_bytes(source + script)
@@ -344,6 +357,8 @@ end
         script = replace(script, b"if Matchmaking.GetHostID() == playerID then", b"""if chmSeat then
                             chmConnection(instance.Connection, playerID, 4, chmReported)
                         elseif Matchmaking.GetHostID() == playerID then""")
+        script = replace(script, b"instance.Score:SetText( player:GetScore() )",
+                         b"chmScore( instance.Score, playerID, player:GetScore() )")
         (dest / "ActionInfoPanel.lua").write_bytes(source + script)
 
 

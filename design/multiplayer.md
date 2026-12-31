@@ -109,6 +109,8 @@ A custom room starts from the tournament settings of its size, so on Deity. Its 
 
 [match_rules.py](../server/multiplayer/match_rules.py) runs the turn clock, pauses, votes, absent players and the end of the match. The clock uses the engine's automatic timer lengths, or a custom room's fixed seconds or no limit. Only the server decides when time is up, and the clock stands still while the match is paused.
 
+**Lag.** Nobody waits for a slow connection during a turn. A late click joins the first window still open, up to a second after it was made. A turn opens once every connected game has reached it, so there a slow player does hold up the others. The server measures each player's round trip from its three-second presence update and the answer, leaves out the time its own game was working, and sends all of them to every game. Civ V's player list shows them in its ping column, EUI's ribbon in front of the score. An update without an answer raises the number at once. After 15 seconds without one the player counts as absent.
+
 | Chat command | Effect |
 |---|---|
 | `/pause`, `/unpause` | Any player. `/unpause` also ends the wait for an absent player |

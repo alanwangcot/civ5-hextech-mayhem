@@ -23,7 +23,8 @@ class Local(Player):
         server_chat(game, panels)
         root = eui or game / "Assets"
         old = {"LoadScreen": root / ("FrontEnd/LoadScreen.lua" if eui else "UI/FrontEnd/LoadScreen.lua"),
-               "InGame": root / ("InGame/InGame.lua" if eui else "DLC/Expansion2/UI/InGame/InGame.lua")}
+               "InGame": root / ("InGame/InGame.lua" if eui else "DLC/Expansion2/UI/InGame/InGame.lua"),
+               "MPList": game / "Assets/UI/InGame/WorldView/MPList.lua"}
         if eui:
             old["ActionInfoPanel"] = root / "ActionInfoPanel/ActionInfoPanel.lua"
         script = "do\nlocal screens, includes = {}, {}\n"
@@ -59,7 +60,12 @@ def local(games, receipt, report, outage):
         assert old["keys"] == dict(menu=True, reveal=True) and old["load"] == dict(closed=False, paused=i)
         assert new["keys"] == dict(menu=False, reveal=False) and new["load"] == dict(closed=True, paused=-9)
         assert new["names"] == ["Player 1", "Alan"], (old["names"], new["names"])
+        assert old["list"] == dict(column=False, pings=[""] * 6)
+        assert new["list"] == dict(column=True, pings=["", "", "45ms", "", "1.23s", "7ms"]), new["list"]
         if i == 1 and game.eui:
+            before, after = (r["ribbon"].pop("scores") for r in (old, new))
+            assert before == before[:2] * 3 and after == before[:2] + ["45ms   " + before[0], before[1],
+                                                                       "1.2s   " + before[0], "7ms   " + before[1]], (before, after)
             assert old["ribbon"] == dict(connection=False, offer=False, top=108, peace="computer", locked=False,
                                          enter=[1, 1, 61, 1, 2, 1, 1])
             assert new["ribbon"] == dict(connection=True, offer=True, top=278, peace="trade", locked=False,
