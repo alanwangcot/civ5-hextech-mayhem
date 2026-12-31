@@ -850,33 +850,35 @@ static void verifyRulesHeader(CvGame& game) {
     check(mismatch,"wrong rules reports the originating package");
 }
 
-static void highlandsDraft(const char* script,bool allowed) {
+static void highlandsDraft(const char* script,bool allowed,int prismatic,int gold) {
     CvGame game;
     game.mapScript=script;
     game.players[1].human=false;
-    // P13 is the only candidate for the first prismatic deal.
-    game.onlyCard=73;
+    // The first prismatic deal has one candidate.
+    game.onlyCard=prismatic;
     start(game,0);start(game,10);start(game,25);
     for(int id=0;id<2;++id) {
         const chm::Seat* hand=game.chm.draft().seat(id);
-        check((hand && hand->slots[0].card==73)==allowed,"Highlands excludes P13 for human and AI seats");
+        // AI players never draw P04.
+        const bool offered=allowed && (id==0 || chm::allowedForAI(prismatic));
+        check((hand && hand->slots[0].card==prismatic)==offered,"Highlands excludes P13 and P04 for human and AI seats");
     }
     if(allowed) deliver(game,submit(game,ChmLua::submitPick,3,1,seat(game,0).revision));
     game.chm.closeTurn(game);
-    check(game.chm.draft().owns(1,73)==allowed,"AI cannot acquire P13 on Highlands");
+    check(game.chm.draft().owns(1,prismatic)==(allowed && chm::allowedForAI(prismatic)),"AI cannot acquire P13 or P04 on Highlands");
 
-    // Give the player an ordinary gold card, then leave only G33 in the pool.
+    // Give the player an ordinary gold card, then leave one Highlands exclusion in the pool.
     game.onlyCard=42;game.turn=40;game.chm.openTurn(game);
     check(seat(game,0).slots[0].card==42,"ordinary gold still offered on Highlands");
-    game.onlyCard=124;
+    game.onlyCard=gold;
     deliver(game,submit(game,ChmLua::submitReroll,4,1,seat(game,0).revision));
-    check(seat(game,0).slots[0].card==(allowed ? 124 : 42),"Highlands excludes G33 on reroll");
+    check(seat(game,0).slots[0].card==(allowed ? gold : 42),"Highlands excludes G33 and G40 on reroll");
 
     CvGame solo;
     solo.networkGame=false;solo.mapScript=script;
     start(solo,0);
-    solo.onlyCard=124;
-    check(solo.chm.bonus(solo.players[0],1,4)==allowed,"Highlands excludes G33 from single-player random rewards");
+    solo.onlyCard=gold;
+    check(solo.chm.bonus(solo.players[0],1,4)==allowed,"Highlands excludes G33 and G40 from single-player random rewards");
 }
 
 static void polarOffers() {
@@ -1738,12 +1740,15 @@ int main(int argc,char** argv) {
     L=luaL_newstate();
     FogTest::checkMemory();
     protectedUpgrade();
-    highlandsDraft("Assets\\Maps\\Highlands.lua",false);
-    highlandsDraft("HIGHLANDS.LUA",false);
-    highlandsDraft("Assets/Maps/Highlands_zhanluepingheng.lua",false);
-    highlandsDraft("Assets/Maps/Pangaea.lua",true);
-    highlandsDraft("Assets/Maps/HighlandSeabattle/Highlands2.lua",true);
-    std::puts("Passed: Highlands P13/G33 exclusions for human and AI drafts, rerolls and random rewards; other maps unchanged.");
+    const int offMap[][2]={{73,124},{64,130}};
+    for(int i=0;i<2;++i) {
+        highlandsDraft("Assets\\Maps\\Highlands.lua",false,offMap[i][0],offMap[i][1]);
+        highlandsDraft("HIGHLANDS.LUA",false,offMap[i][0],offMap[i][1]);
+        highlandsDraft("Assets/Maps/Highlands_zhanluepingheng.lua",false,offMap[i][0],offMap[i][1]);
+        highlandsDraft("Assets/Maps/Pangaea.lua",true,offMap[i][0],offMap[i][1]);
+        highlandsDraft("Assets/Maps/HighlandSeabattle/Highlands2.lua",true,offMap[i][0],offMap[i][1]);
+    }
+    std::puts("Passed: Highlands P13, P04, G33 and G40 exclusions for human and AI drafts, rerolls and random rewards; other maps unchanged.");
     polarOffers();
     terrainOffers();
     expansionStateAndEligibility();
