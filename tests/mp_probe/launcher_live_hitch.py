@@ -22,10 +22,18 @@ class Player(StatusClient, OpeningClient):
     pass
 
 
+class Route(ThreadingTCPServer):
+    # While the route is down a new connection hears nothing: it waits in the short
+    # queue, or once that is full gets no answer at all.
+    request_queue_size = 0
+
+    def get_request(self):
+        online.wait()
+        return super().get_request()
+
+
 class LocalRoute(BaseRequestHandler):
     def handle(self):
-        if not online.is_set():
-            return
         with closing(socket.create_connection(("127.0.0.1", self.server.destination))) as upstream:
             upstream.settimeout(None)
             ends = (self.request, upstream)
@@ -56,7 +64,11 @@ def hitch(games, receipt, report, outage):
         wait(games[1], [1, 0, 2])
     finally:
         online.set()
+    back = monotonic()
     returned = receipt(0, reconnect=True)
+    waited = monotonic() - back
+    print(f"Back {waited:.1f} s after the route returned", flush=True)
+    assert waited < 10, waited
     assert returned["worker"] == report["sessions"][0]["joined"]["worker"]
     assert returned["joined"] == len(report["decisions"]) + 1, returned
     assert collect(receipt, report) == "duel complete 1"
@@ -75,7 +87,7 @@ if __name__ == "__main__":
     online = Event()
     online.set()
     runtime = Path(os.environ["RUNTIME_DIRECTORY"])
-    with TemporaryDirectory(dir=runtime) as folder, ThreadingTCPServer(("127.0.0.1", 0), LocalRoute) as relay:
+    with TemporaryDirectory(dir=runtime) as folder, Route(("127.0.0.1", 0), LocalRoute) as relay:
         first = json.loads((runtime / "seat0.chmjoin").read_bytes())
         relay.destination = first["port"]
         first["port"] = relay.server_address[1]
