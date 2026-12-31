@@ -211,11 +211,11 @@ void movedToSilver() {
 }
 // Pending offers and confirmed picks keep the tier recorded before a balance change.
 void auditTierMoves() {
-    assert(chm::tierOf(14)==1 && chm::tierOf(532)==0 && chm::tierOf(744)==1 && chm::tierOf(333)==1);
+    assert(chm::tierOf(14)==1 && chm::tierOf(532)==0 && chm::tierOf(744)==1 && chm::tierOf(333)==1 && chm::tierOf(753)==1);
     assert(chm::tierOf(57)==2 && chm::tierOf(175)==2);
     TestRules rules(1);
     assert(rules.roundMask(57)==255 && rules.roundMask(175)==112);
-    const int moved[]={14,532,744,333,57,175}, oldTier[]={0,1,2,0,1,1};
+    const int moved[]={14,532,744,333,57,175,753}, oldTier[]={0,1,2,0,1,1,2};
     for(size_t i=0;i<sizeof(moved)/sizeof(*moved);++i) {
         const int t=oldTier[i];
         const int old[]={4,1,0,8,t,t,t,t,t,t,t,t,0,
@@ -538,6 +538,51 @@ void venicePrismaticHand() {
     assert(hand->slots[0].card!=663 && hand->slots[1].card!=663);
 }
 
+void civilizationHands() {
+    // Whatever the schedule, a civilization's own card is in the first hand of its tier and rounds, and only there.
+    class CivRules : public TestRules {
+    public:
+        CivRules(unsigned seed,int c):TestRules(seed),own(c) {}
+        int own;
+        bool eligible(int player,int card) const {
+            const ChmPoolCatalog::Card* c=ChmPoolCatalog::find(card);
+            return card==own ? player==0 : !(c && c->civ[0]);
+        }
+    };
+    const int turns[]={0,10,25,40,60,85,110,130}, games=400;
+    std::set<std::string> civs;
+    std::cout<<"Own card offered in";
+    for(int i=0;i<ChmPoolCatalog::Count;++i) {
+        const ChmPoolCatalog::Card& own=ChmPoolCatalog::cards[i];
+        if(!own.civ[0]) continue;
+        assert(civs.insert(own.civ).second); // The deal makes room for one card.
+        int offered=0;
+        for(int game=0;game<games;++game) {
+            CivRules rules(7919*game+own.id,own.id);
+            chm::Draft d;
+            const int seats[]={0,1};
+            bool seen=false;
+            for(int round=1;round<=8;++round) {
+                d.openTurn(turns[round-1],std::vector<int>(seats,seats+2),rules);
+                const chm::Seat* hand=d.seat(0);
+                int found=0;
+                for(int s=0;s<3;++s) {
+                    found+=hand->slots[s].card==own.id;
+                    assert(d.seat(1)->slots[s].card!=own.id);
+                }
+                const bool first=!seen && hand->tier==own.tier && (own.mask&(1<<(round-1)));
+                assert(hand->round==round && found==(first ? 1 : 0));
+                assert(hand->slots[0].card!=hand->slots[1].card && hand->slots[1].card!=hand->slots[2].card && hand->slots[0].card!=hand->slots[2].card);
+                seen=seen || first;
+                for(int player=0;player<2;++player) assert(d.pick(player,round,1,d.seat(player)->revision));
+            }
+            offered+=seen;
+        }
+        std::cout<<" "<<(own.civ+13)<<" "<<offered*100/games<<"%";
+    }
+    std::cout<<" of matches.\n";
+}
+
 void importOldSeenCards() {
     // The old first round returned discarded S04 on another slot. S04 also
     // appeared in its second round. Preserve those actual offers on import.
@@ -695,6 +740,7 @@ int main() {
     importOldSeenCards();
     unavailableWorldWonder();
     venicePrismaticHand();
+    civilizationHands();
     for(unsigned i=1;i<=1200;++i) fullGame(i);
     std::cout << "Draft fixture and 1,200 complete two-seat schedules passed.\n";
 }

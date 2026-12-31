@@ -358,7 +358,8 @@ bool ChmEngine::eligible(int seat, int card) const
         return false;
     if (isComputerSeat(seat) && !chm::allowedForAI(card))
         return false;
-    if ((card == 73 || card == 124) && isHighlands()) // P13 Terrace Farms, G33 mountain crossing
+    // P04 deserts, P13 Terrace Farms, G33 mountain crossing, G40 Floating Gardens
+    if ((card == 64 || card == 73 || card == 124 || card == 130) && isHighlands())
         return false;
     if (card != 11 && !ChmEffects::Implemented(card))
         return false;

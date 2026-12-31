@@ -1394,16 +1394,16 @@
       <Text>Metropolis</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_EARLY">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_MID">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_LATE">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P26_NAME">
       <Text>Spend to Build</Text>
@@ -2411,13 +2411,13 @@
       <Text>Gain a Khan and 2 Keshiks. The 2 combat units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_MID">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_LATE">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P26_DETAIL_EARLY">
       <Text>Gain 240 Gold. Each turn, your first unit or building bought with Gold gives its city 15% of the price as Production, up to 60 Production.</Text>
@@ -3906,16 +3906,16 @@
       <Text>Metropolis</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_EARLY">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_MID">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_LATE">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P26_NAME">
       <Text>Spend to Build</Text>
@@ -4923,13 +4923,13 @@
       <Text>Gain a Khan and 2 Keshiks. The 2 combat units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_MID">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_LATE">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P26_DETAIL_EARLY">
       <Text>Gain 240 Gold. Each turn, your first unit or building bought with Gold gives its city 15% of the price as Production, up to 60 Production.</Text>
@@ -6418,16 +6418,16 @@
       <Text>Metropolis</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_EARLY">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_MID">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_LATE">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P26_NAME">
       <Text>Spend to Build</Text>
@@ -7435,13 +7435,13 @@
       <Text>Gain a Khan and 2 Keshiks. The 2 combat units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_MID">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_LATE">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P26_DETAIL_EARLY">
       <Text>Gain 240 Gold. Each turn, your first unit or building bought with Gold gives its city 15% of the price as Production, up to 60 Production.</Text>
@@ -8930,16 +8930,16 @@
       <Text>Metropolis</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_EARLY">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_MID">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_LATE">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P26_NAME">
       <Text>Spend to Build</Text>
@@ -9947,13 +9947,13 @@
       <Text>Gain a Khan and 2 Keshiks. The 2 combat units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_MID">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_LATE">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P26_DETAIL_EARLY">
       <Text>Gain 240 Gold. Each turn, your first unit or building bought with Gold gives its city 15% of the price as Production, up to 60 Production.</Text>
@@ -11442,16 +11442,16 @@
       <Text>Metropolis</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_EARLY">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_MID">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_LATE">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P26_NAME">
       <Text>Spend to Build</Text>
@@ -12459,13 +12459,13 @@
       <Text>Gain a Khan and 2 Keshiks. The 2 combat units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_MID">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_LATE">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P26_DETAIL_EARLY">
       <Text>Gain 240 Gold. Each turn, your first unit or building bought with Gold gives its city 15% of the price as Production, up to 60 Production.</Text>
@@ -13954,16 +13954,16 @@
       <Text>Metropolis</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_EARLY">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_MID">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_LATE">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P26_NAME">
       <Text>Spend to Build</Text>
@@ -14971,13 +14971,13 @@
       <Text>Gain a Khan and 2 Keshiks. The 2 combat units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_MID">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_LATE">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P26_DETAIL_EARLY">
       <Text>Gain 240 Gold. Each turn, your first unit or building bought with Gold gives its city 15% of the price as Production, up to 60 Production.</Text>
@@ -16466,16 +16466,16 @@
       <Text>Metropolis</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_EARLY">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_MID">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_LATE">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P26_NAME">
       <Text>Spend to Build</Text>
@@ -17483,13 +17483,13 @@
       <Text>Gain a Khan and 2 Keshiks. The 2 combat units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_MID">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_LATE">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P26_DETAIL_EARLY">
       <Text>Gain 240 Gold. Each turn, your first unit or building bought with Gold gives its city 15% of the price as Production, up to 60 Production.</Text>
@@ -18978,16 +18978,16 @@
       <Text>Metropolis</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_EARLY">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_MID">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_LATE">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P26_NAME">
       <Text>Spend to Build</Text>
@@ -19995,13 +19995,13 @@
       <Text>Gain a Khan and 2 Keshiks. The 2 combat units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_MID">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_LATE">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P26_DETAIL_EARLY">
       <Text>Gain 240 Gold. Each turn, your first unit or building bought with Gold gives its city 15% of the price as Production, up to 60 Production.</Text>
@@ -21490,16 +21490,16 @@
       <Text>Metropolis</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_EARLY">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_MID">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_LATE">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P26_NAME">
       <Text>Spend to Build</Text>
@@ -22507,13 +22507,13 @@
       <Text>Gain a Khan and 2 Keshiks. The 2 combat units keep +20% Combat Strength through upgrades and gifts. All future Great Generals are Khans.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_MID">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_LATE">
-      <Text>Each of your cities gains 1 Population. Your 2 largest cities gain another, plus a free Aqueduct, or a Medical Lab if they already have one.</Text>
+      <Text>Each of your cities gains 1 Population. Your 2 largest cities also gain a free Aqueduct, or free Aztec Floating Gardens if they already have one. The gardens need no fresh water and replace a Water Mill.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P26_DETAIL_EARLY">
       <Text>Gain 240 Gold. Each turn, your first unit or building bought with Gold gives its city 15% of the price as Production, up to 60 Production.</Text>
@@ -24002,16 +24002,16 @@
       <Text>盛世人丁</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP">
-      <Text>所有城市 +1 人口；人口最多的 2 座城市再 +1 人口，並免費獲得引水渠（已有則改為醫療實驗室）。</Text>
+      <Text>所有城市 +1 人口；人口最多的 2 座城市另免費獲得引水渠（已有則改為阿茲特克水上庭園，不需淡水，並取代現有水磨坊）。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_EARLY">
-      <Text>所有城市 +1 人口；人口最多的 2 座城市再 +1 人口，並免費獲得引水渠（已有則改為醫療實驗室）。</Text>
+      <Text>所有城市 +1 人口；人口最多的 2 座城市另免費獲得引水渠（已有則改為阿茲特克水上庭園，不需淡水，並取代現有水磨坊）。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_MID">
-      <Text>所有城市 +1 人口；人口最多的 2 座城市再 +1 人口，並免費獲得引水渠（已有則改為醫療實驗室）。</Text>
+      <Text>所有城市 +1 人口；人口最多的 2 座城市另免費獲得引水渠（已有則改為阿茲特克水上庭園，不需淡水，並取代現有水磨坊）。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_HELP_LATE">
-      <Text>所有城市 +1 人口；人口最多的 2 座城市再 +1 人口，並免費獲得引水渠（已有則改為醫療實驗室）。</Text>
+      <Text>所有城市 +1 人口；人口最多的 2 座城市另免費獲得引水渠（已有則改為阿茲特克水上庭園，不需淡水，並取代現有水磨坊）。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P26_NAME">
       <Text>消費拉動內需</Text>
@@ -25019,13 +25019,13 @@
       <Text>獲得 1 位蒙古可汗與 2 支怯薛。這兩支部隊戰鬥力 +20%，升級或贈送後保留。此後獲得的大將軍皆為可汗。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_EARLY">
-      <Text>所有城市 +1 人口；人口最多的 2 座城市再 +1 人口，並免費獲得引水渠（已有則改為醫療實驗室）。</Text>
+      <Text>所有城市 +1 人口；人口最多的 2 座城市另免費獲得引水渠（已有則改為阿茲特克水上庭園，不需淡水，並取代現有水磨坊）。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_MID">
-      <Text>所有城市 +1 人口；人口最多的 2 座城市再 +1 人口，並免費獲得引水渠（已有則改為醫療實驗室）。</Text>
+      <Text>所有城市 +1 人口；人口最多的 2 座城市另免費獲得引水渠（已有則改為阿茲特克水上庭園，不需淡水，並取代現有水磨坊）。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P25_DETAIL_LATE">
-      <Text>所有城市 +1 人口；人口最多的 2 座城市再 +1 人口，並免費獲得引水渠（已有則改為醫療實驗室）。</Text>
+      <Text>所有城市 +1 人口；人口最多的 2 座城市另免費獲得引水渠（已有則改為阿茲特克水上庭園，不需淡水，並取代現有水磨坊）。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_P26_DETAIL_EARLY">
       <Text>獲得 240 金幣。每回合首次用金幣購買單位或建築時，該城獲得價款 15% 的生產力，每回合最多 60 生產力。</Text>

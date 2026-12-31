@@ -47,7 +47,7 @@ static void pickBeforeFounding() {
 }
 static void firstCityByTransfer() {
     const int ids[]={62,70,85};
-    const int bonus[]={1,2,2};
+    const int bonus[]={1,2,1};
     for(int i=0;i<3;++i) {
         reset();
         CvPlayer& p=players[0];
@@ -158,12 +158,15 @@ static void cityOpening() {
     assert(!Use(p,51,5,1) && third.population==1 && p.units.at(p.nextID-1).type==type("UNITCLASS_SETTLER"));
     auto &fourth = found(p, 7, 22, false);
     assert(fourth.buildings.free[type("BUILDINGCLASS_GRANARY")] == 0 && fourth.buildings.free[type("BUILDINGCLASS_MONUMENT")] == 1);
-    const int aqueduct=type("BUILDINGCLASS_AQUEDUCT"),lab=type("BUILDINGCLASS_MEDICAL_LAB");
+    const int aqueduct=type("BUILDINGCLASS_AQUEDUCT"),gardens=type("BUILDING_FLOATING_GARDENS"),mill=type("BUILDING_WATERMILL");
     cap.buildings.real[aqueduct]=1;
+    cap.buildings.real[mill]=third.buildings.real[mill]=1;
     third.population=5;
     pick(p, 85, 1);
-    assert(cap.population==5 && third.population==7 && fourth.population==2);
-    assert(cap.buildings.free[lab]==1 && third.buildings.free[aqueduct]==1 && !fourth.buildings.free[aqueduct]);
+    assert(cap.population==4 && third.population==6 && fourth.population==2);
+    assert(cap.buildings.free[gardens]==1 && !cap.buildings.GetNumBuilding(mill) && !cap.buildings.free[aqueduct]);
+    assert(third.buildings.free[aqueduct]==1 && third.buildings.real[mill]==1 && !third.buildings.GetNumBuilding(gardens));
+    assert(!fourth.buildings.free[aqueduct] && !fourth.buildings.GetNumBuilding(gardens));
 }
 static void cartographer() {
     reset();

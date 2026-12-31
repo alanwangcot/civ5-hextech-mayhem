@@ -251,7 +251,7 @@ static const Card cards[]={
     {750,2,0,""},
     {751,2,7,""},
     {752,2,248,""},
-    {753,2,252,""},
+    {753,1,252,""},
     {754,2,255,""},
 };
 enum { Count=sizeof(cards)/sizeof(cards[0]), LastID=754 };

@@ -13,16 +13,18 @@ const int silverEvent[] = {0,0,2,0,0,0,0,0};
 const int skyEvent[] = {2,2,2,2,2,2,2,2};
 const int pandora = 56;
 const int nuclearGandhi = 87;
-const int VeniceRepublic = 663;
 
+bool belongsToCiv(int card) {
+    const ChmPoolCatalog::Card* c=ChmPoolCatalog::find(card);
+    return c && c->civ[0];
+}
 int take(std::vector<int>& cards, int player, Rules& rules) {
     // One roll from the seat stream. Civilization cards keep their triple
     // weight even on matching terrain. A matching site doubles a normal card.
     int total=0;
     int limits[LastCardID];
     for(size_t i=0;i<cards.size();++i) {
-        const ChmPoolCatalog::Card* c=ChmPoolCatalog::find(cards[i]);
-        total+=c && c->civ[0] ? 3 : rules.terrainMatch(player,cards[i]) ? 2 : 1;
+        total+=belongsToCiv(cards[i]) ? 3 : rules.terrainMatch(player,cards[i]) ? 2 : 1;
         limits[i]=total;
     }
     const int roll=rules.randomBelow(player,total);
@@ -379,12 +381,10 @@ bool Draft::deal(int player, int round, int elapsed, Rules& rules, std::set<std:
         std::vector<int> available(eligible);
         for (int i=0;i<count;++i) hand[i]=take(available,player,rules);
         if (count==3 && !(fixture_ && round==1)) distinguishHand(hand,eligible,dealt,player,rules);
-        // P63 is always offered to Venice in the first prismatic round. Its round mask keeps that round within T0-T25.
-        bool firstPrismatic=schedule_[round-1]==2;
-        for (int r=1;r<round;++r) if (schedule_[r-1]==2) firstPrismatic=false;
-        if (firstPrismatic && std::find(eligible.begin(),eligible.end(),VeniceRepublic)!=eligible.end() &&
-            std::find(hand,hand+count,VeniceRepublic)==hand+count)
-            hand[rules.randomBelow(player,count)]=VeniceRepublic;
+        // A civilization's own card joins the first hand that can hold it. No civilization has more than one.
+        for (size_t i=0;i<eligible.size();++i)
+            if (belongsToCiv(eligible[i]) && std::find(hand,hand+count,eligible[i])==hand+count)
+                hand[rules.randomBelow(player,count)]=eligible[i];
     }
     for (int slot=1;slot<=count;++slot) {
         const int card=hand[slot-1];
@@ -603,7 +603,7 @@ bool Draft::decode(const std::vector<int>& in) {
         const bool historicalTier=e.tier==tierOf(e.card) ||
             (e.tier==0 && (e.card==14 || e.card==16 || e.card==333)) ||
             (e.tier==1 && (e.card==57 || e.card==175 || e.card==486 || e.card==532)) ||
-            (e.tier==2 && (e.card==165 || e.card==173 || e.card==176 || e.card==744));
+            (e.tier==2 && (e.card==165 || e.card==173 || e.card==176 || e.card==744 || e.card==753));
         if(e.action==DevGrant) {
             if(!devFormat || e.player<0 || stageOfRound(e.round)<0 || tierOf(e.card)<0 ||
                !historicalTier || restored.owns(e.player,e.card)) return false;

@@ -40,6 +40,16 @@ namespace ChmCities
         if (b != NO_BUILDING && city.GetCityBuildings()->GetNumBuilding(b) == 0)
             city.GetCityBuildings()->SetNumFreeBuilding(b, 1);
     }
+    // Every civilization can receive these, with or without fresh water. They
+    // take the place of a Water Mill, which the city can't build again.
+    static void giveFloatingGardens(CvCity& city)
+    {
+        CvCityBuildings* buildings=city.GetCityBuildings();
+        const BuildingTypes mill=(BuildingTypes)GC.getInfoTypeForString("BUILDING_WATERMILL");
+        buildings->SetNumRealBuilding(mill,0);
+        buildings->SetNumFreeBuilding(mill,0);
+        buildings->SetNumFreeBuilding((BuildingTypes)GC.getInfoTypeForString("BUILDING_FLOATING_GARDENS"),1);
+    }
     void GrantProduction(CvCity& city,int production)
     {
         if(city.isProduction() && !city.isProductionProcess()) city.changeProductionTimes100(100*production);
@@ -102,13 +112,13 @@ namespace ChmCities
     static void applyCensus(CvPlayer& p, Owned& c)
     {
         std::vector<CvCity*> list = cities(p);
-        BuildingTypes aqueduct = building(p,"BUILDINGCLASS_AQUEDUCT");
+        const BuildingTypes aqueduct = building(p,"BUILDINGCLASS_AQUEDUCT");
         for (size_t i=0;i<list.size();++i)
         {
-            bool largest = (int)i < val(c,"LargestCities");
-            list[i]->changePopulation(val(c,"Population") + (largest ? val(c,"ExtraPopulation") : 0));
-            if (largest) giveBuilding(*list[i],list[i]->GetCityBuildings()->GetNumBuilding(aqueduct)>0 ?
-                                      building(p,"BUILDINGCLASS_MEDICAL_LAB") : aqueduct);
+            list[i]->changePopulation(val(c,"Population"));
+            if ((int)i >= val(c,"LargestCities")) continue;
+            if (list[i]->GetCityBuildings()->GetNumBuilding(aqueduct)>0) giveFloatingGardens(*list[i]);
+            else giveBuilding(*list[i],aqueduct);
         }
     }
 

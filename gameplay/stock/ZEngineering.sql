@@ -62,7 +62,7 @@ INSERT OR REPLACE INTO CHM_UnitText VALUES ('UNIT_CHM_DRONE','Drone',
     'Exclusive to You Spot, I Shoot. Has 1 more Sight than an Observation Balloon. Your siege units here or on adjacent tiles gain +1 Range and +10% ranged Combat Strength against cities. Range does not stack with the Range promotion. Multiple spotters grant the bonus only once.',
     '無人機','「你升空，我開砲」專屬單位。比觀測氣球多 1 格視野。同格及相鄰的己方攻城單位射程 +1，轟擊城市時戰鬥力 +10%。射程無法與射程晉升疊加。多個觀測單位的加成只計一次。');
 
--- P153. A Canal occupies the improvement slot, leaving the underlying land
+-- G163. A Canal occupies the improvement slot, leaving the underlying land
 -- and any Road intact. Use the Fort's build time.
 INSERT INTO IconTextureAtlases (Atlas,IconSize,Filename,IconsPerRow,IconsPerColumn)
 SELECT 'CHM_CANAL_ATLAS',size,'CHM_Canal' || size || '.dds',1,1
@@ -130,7 +130,7 @@ INSERT INTO Unit_Builds (UnitType,BuildType)
 SELECT 'UNIT_WORKER','BUILD_CHM_CANAL'
 WHERE NOT EXISTS (SELECT 1 FROM Unit_Builds WHERE UnitType='UNIT_WORKER' AND BuildType='BUILD_CHM_CANAL');
 INSERT OR REPLACE INTO CHM_BuildText VALUES ('BUILD_CHM_CANAL',
-    'Dig Canal (Machinery + P153)','開鑿運河（機械 + P153）');
+    'Dig Canal (Machinery + G163)','開鑿運河（機械 + G163）');
 INSERT OR REPLACE INTO CHM_ImprovementText VALUES ('IMPROVEMENT_CHM_CANAL','Canal','運河',
-    'Requires Machinery and P153 Strait Through. Workers can dig a Canal on owned flat land within 2 tiles of a coast, ocean or lake. Each tile costs 5 Gold per turn. Ships and Cargo Ships can pass through intact Canals, and adjacent cities count as coastal. Land units pay a river crossing cost on entry unless the tile has an intact Road or Railroad.[NEWLINE]Closing a Canal ends trade routes through it. Ships and Great Admirals move to the nearest valid tile. Cargo Ships return home and need a new coastal home if their city loses coastal status.[NEWLINE]Coastal buildings and Wonders keep their one-time rewards but lose ongoing benefits until coastal access returns. If the Colossus goes inactive, excess routes stop, newest first.',
-    '需要機械與 P153「一鏟通兩海」。工人可在境內距海岸、遠洋或湖泊 2 格內的平地上開鑿運河。每格每回合維護費為 5 金幣。完好的運河可供船艦與貨船通行，鄰接城市視為沿海城市。陸軍進入運河格時須支付渡河移動力，該格有完好的道路或鐵路則免。[NEWLINE]運河中斷時，途經的海上貿易路線終止，船艦與海軍上將移往最近的合法地格。貨船返回母港，若該城失去沿海資格，須改派至其他沿海城市。[NEWLINE]城市失去沿海資格時，沿海建築與奇觀的持續效果暫停，恢復沿海資格後重新生效。已獲得的一次性獎勵保留。若大銅像暫停生效且貿易路線超出上限，從最新建立的路線開始依序中止。');
+    'Requires Machinery and G163 Strait Through. Workers can dig a Canal on owned flat land within 2 tiles of a coast, ocean or lake. Each tile costs 3 Gold per turn. Ships and Cargo Ships can pass through intact Canals, and adjacent cities count as coastal. Land units pay a river crossing cost on entry unless the tile has an intact Road or Railroad.[NEWLINE]Closing a Canal ends trade routes through it. Ships and Great Admirals move to the nearest valid tile. Cargo Ships return home and need a new coastal home if their city loses coastal status.[NEWLINE]Coastal buildings and Wonders keep their one-time rewards but lose ongoing benefits until coastal access returns. If the Colossus goes inactive, excess routes stop, newest first.',
+    '需要機械與 G163「一鏟通兩海」。工人可在境內距海岸、遠洋或湖泊 2 格內的平地上開鑿運河。每格每回合維護費為 3 金幣。完好的運河可供船艦與貨船通行，鄰接城市視為沿海城市。陸軍進入運河格時須支付渡河移動力，該格有完好的道路或鐵路則免。[NEWLINE]運河中斷時，途經的海上貿易路線終止，船艦與海軍上將移往最近的合法地格。貨船返回母港，若該城失去沿海資格，須改派至其他沿海城市。[NEWLINE]城市失去沿海資格時，沿海建築與奇觀的持續效果暫停，恢復沿海資格後重新生效。已獲得的一次性獎勵保留。若大銅像暫停生效且貿易路線超出上限，從最新建立的路線開始依序中止。');

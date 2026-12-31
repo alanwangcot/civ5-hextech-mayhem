@@ -36,7 +36,7 @@ def spotter_bindings(db):
 
 def build_bindings(db):
     ids = []
-    for action, tech, card, filename in (("CANAL", "MACHINERY", "P153", "Canal"),
+    for action, tech, card, filename in (("CANAL", "MACHINERY", "G163", "Canal"),
                                           ("ATLANTIS_PLATFORM", "COMPASS", "P143", "AtlanteanPlatform")):
         row, = db.execute("""
             SELECT b.ID,i.ID,b.PrereqTech,b.ShowInTechTree,b.Kill,b.Help,b.IconAtlas,b.IconIndex,

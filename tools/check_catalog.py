@@ -49,6 +49,8 @@ def check_launcher_limits(db):
     highlands = [("高地", "Highlands"), ("戰略平衡", "Strategic Balance")]
     required = {
         "G33": highlands,
+        "G40": highlands,
+        "P04": highlands,
         "G147": [("衣索比亞不會抽到", "Not offered to Ethiopia")],
         "G162": [("種植園資源", "Plantation resource")],
         "G43": [("祖魯", "Zulu"), ("俄羅斯", "Russia")],
@@ -119,7 +121,8 @@ def check(stock):
         ("S",132,200,[7]),
         ("S",134,200,[7]),
         ("G",145,400,[31,7,124,112,240,248,255,255,255,255,30,240,255,255,63]),
-        ("P",145,600,[7,255,255,56,120,0,7,248,252,255]),
+        ("P",145,600,[7,255,255,56,120,0,7,248]),
+        ("P",154,600,[255]),
     ):
         for number,mask in enumerate(masks,first):
             row=library[base+number]
@@ -134,6 +137,10 @@ def check(stock):
     assert icon_uses[stele["sheet"],stele["cell"]]==1
     assert english["TXT_KEY_CHM_G161_NAME"]=="Faith Set in Stone"
     assert traditional["TXT_KEY_CHM_G161_NAME"]=="有碑有保庇"
+    canals=library[753]
+    assert (canals["Code"],canals["RoundMask"],pool[753]["t"])==("G163",252,"G")
+    assert icon_uses[canals["sheet"],canals["cell"]]==1
+    assert english["TXT_KEY_CHM_G163_NAME"]=="Strait Through"
     voyage=library[744]
     assert (voyage["Code"],voyage["RoundMask"],pool[744]["t"])==("G160",1,"G")
     assert icon_uses[voyage["sheet"],voyage["cell"]]==1

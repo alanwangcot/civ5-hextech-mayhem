@@ -160,10 +160,10 @@ namespace ChmEngineering
     }
 
     // The saved base maintenance total predates the fee. Count owned tiles
-    // directly so existing Canals also cost 5 GPT, independent of road rebates.
+    // directly so existing Canals also cost 3 GPT, independent of road rebates.
     int CanalMaintenance(const CvPlayer& player)
     {
-        return 5 * player.getImprovementCount(CanalType());
+        return 3 * player.getImprovementCount(CanalType());
     }
 
     bool CanalCrossing(const CvUnit& unit, const CvPlot& to)

@@ -61,7 +61,7 @@ local function check(tech, ...)
     return result
 end
 check("WRITING")
-assert(not check("MACHINERY","P153"):find("P56"))
+assert(not check("MACHINERY","G163"):find("P56"))
 assert(not check("COMPASS","P143"):find("G69"))
 check("SCIENTIFIC_THEORY","P143")
 assert(not check("THEOLOGY","S123"):find("P148"))
@@ -90,7 +90,7 @@ check("ARCHAEOLOGY", "P50")
 check("COMBINED_ARMS", "P54")
 check("NUCLEAR_FISSION", "P27")
 check("MACHINERY", "P56")
-check("MACHINERY", "P153", chinese and "開鑿運河" or "dig a Canal")
+check("MACHINERY", "G163", chinese and "開鑿運河" or "dig a Canal")
 check("COMPASS", "P143", "G69", "TXT_KEY_EXTENDS_SEA_TRADE_ROUTE_RANGE",
     chinese and "亞特蘭蒂斯平台" or "Atlantean Platform")
 check("SCIENTIFIC_THEORY", "P143", chinese and "糧食" or "+1 Food")

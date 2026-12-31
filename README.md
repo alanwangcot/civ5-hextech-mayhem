@@ -47,7 +47,7 @@
 
 每轮的三张起始牌和三次重抽合计六张。只要两组都有符合条件的新牌，六张中至少一张来自「经济与生产」「城市与地块」或「科研与文化」，至少一张来自「军事与机动」或「外交与探索」。已被换掉的牌也算在内。如果前五张都来自同一组，第六张就从另一组抽取。
 
-在同一品级内，符合地形条件的 S31、S32、S34、G32、G38、G54、G60、P04 和 P37 抽取权重为普通牌的 2 倍。城市或初始移民 3 格内已探索的己方或无主地块也会影响抽牌。丛林使 G18 权重翻倍，未改良丛林也使 S13 翻倍。沙漠资源对应 P38，种植园奢侈资源对应 S49 和 G162，猎场奢侈资源对应 G135。多格符合时只加权一次。文明专属牌保持 3 倍权重。
+在同一品级内，符合地形条件的 S31、S32、S34、G32、G38、G54、G60、P04 和 P37 抽取权重为普通牌的 2 倍。城市或初始移民 3 格内已探索的己方或无主地块也会影响抽牌。丛林使 G18 权重翻倍，未改良丛林也使 S13 翻倍。沙漠资源对应 P38，种植园奢侈资源对应 S49 和 G162，猎场奢侈资源对应 G135。多格符合时只加权一次。文明专属牌必定出现在第一手能容纳它的牌中，即品级、轮次和牌面条件都符合的第一轮。额外奖励抽到它的权重为普通牌的 3 倍。G40 和 P04 不会出现在高地地图。
 
 原生电脑文明每轮从最多 6 张不重复的候选中选 1 张。电脑结合领袖偏好、胜利战略和当前经济、军事需求评分，也会考虑城市数量、收支、快乐度、周边已探索的地形与改良，以及已选符文的搭配。建城前以移民周围的地块为准。分数接近时，少量随机变化可能改变选择，最终同分则选先抽到的牌。单人开启「读档时使用新随机种子」后，电脑尚未确认的选择也可能改变，已确认的选择保留。所有候选都计入已见记录，额外候选不消耗手动重抽次数。电脑可抽取 202 张海克斯（白银 58 张、黄金 75 张、棱彩 69 张），额外随机奖励也沿用这份白名单。读入旧档时保留已获效果，选牌前替换失效候选。真人仍用完整卡池，断线期间保留手牌和重抽状态。
 
@@ -129,7 +129,7 @@ Open **Tier odds** in the launcher encyclopedia to see all eight rounds at your 
 
 Each round counts the three starting offers and up to three rerolls, including cards you discard. When both groups have eligible, unseen cards, the six offers include at least one from Economy & Production, Cities & Terrain, or Science & Culture, and at least one from Military & Mobility or Diplomacy & Exploration. If the first five all come from one group, the sixth comes from the other.
 
-Within a tier, eligible terrain cards S31, S32, S34, G32, G38, G54, G60, P04 and P37 have twice the normal draw weight. Revealed tiles you own or can claim within three tiles of a city or your starting Settler can also double a card’s weight. Jungle favors G18, unimproved Jungle also favors S13, and Desert resources favor P38. Plantation luxuries favor S49 and G162. Camp luxuries favor G135. Multiple matches count once. Civilization-specific cards keep triple weight.
+Within a tier, eligible terrain cards S31, S32, S34, G32, G38, G54, G60, P04 and P37 have twice the normal draw weight. Revealed tiles you own or can claim within three tiles of a city or your starting Settler can also double a card’s weight. Jungle favors G18, unimproved Jungle also favors S13, and Desert resources favor P38. Plantation luxuries favor S49 and G162. Camp luxuries favor G135. Multiple matches count once. A civilization’s own card is always in the first hand that can hold it, which means the right tier, a round the card allows and any condition on it met. Bonus augments draw it at triple weight. G40 and P04 aren’t offered on Highlands maps.
 
 Free military units from augments receive the same starting XP and promotions as units purchased in your capital. Any XP from the augment stacks with that training.
 

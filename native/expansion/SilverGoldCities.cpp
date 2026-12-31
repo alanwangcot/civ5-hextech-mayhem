@@ -160,7 +160,7 @@ namespace ChmSilverGold {
     }
     int CenterYield(const CvCity& c,int y) {
         const int id=c.getOwner();int out=0;
-        if(held(id,Scouts) && y==YIELD_PRODUCTION && adjacent(c,NO_TERRAIN,type("FEATURE_FOREST"),false,true)>=2) out+=2;
+        if(held(id,Scouts) && y==YIELD_PRODUCTION && adjacent(c,NO_TERRAIN,type("FEATURE_FOREST"),false,true)>=2) ++out;
         Owned* polar=held(id,Polar);
         if(polar && y==YIELD_SCIENCE) {
             int eras=std::max(0,(int)GET_PLAYER(c.getOwner()).GetCurrentEra()-polar->aux);
@@ -203,6 +203,8 @@ namespace ChmSilverGold {
     bool CanConstruct(const CvCity& c,int b,bool continuing) {
         if(b==NO_BUILDING) return true;
         int r=ReplacedBuilding(c,b);
+        // P25 can place these in the city of any civilization.
+        if(b==type("BUILDING_WATERMILL") && c.GetCityBuildings()->GetNumBuilding((BuildingTypes)type("BUILDING_FLOATING_GARDENS"))>0) return false;
         if(r==type("BUILDING_FLOATING_GARDENS") && held(c.getOwner(),Gardens) && !floatingGardensSite(c)) return false;
         return r==b || (continuing && !c.GetCityBuildings()->GetNumBuilding((BuildingTypes)r));
     }
