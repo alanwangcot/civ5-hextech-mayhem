@@ -88,17 +88,15 @@ async function translate() {
 const stages = {open:"等待所有人确认", draft:"正在选择文明", ready:"可以进入游戏", playing:"对局进行中", aside:"对局已暂存", over:"对局已结束"};
 function roomLine() {
   if (now.waiting) return T("正在等待服务器准备对局…");
-  if (site.link === "offline") return T("无法连接对战网站");
-  if (site.link !== "open") return T("正在连接对战网站…");
-  if (!site.player) return T("请先登录");
-  if (!site.room) return T("请先创建或加入一个房间");
+  if (site.alone) return T("不进入房间");
+  if (!site.room) return T("正在连接对战网站…");
   return T("房间 {0}", site.room) + (stages[site.state] ? " · " + T(stages[site.state]) : "");
 }
 
 // Civ V can stay open between matches. Only another version of the mod needs a new start.
 function launchText() {
   if (!now.running) return T("启动游戏");
-  return now.restart && ["ready", "playing"].includes(site.state) ? T("重启并进入") : T("回到游戏");
+  return now.restart && site.link === "open" && ["ready", "playing"].includes(site.state) ? T("重启并进入") : T("回到游戏");
 }
 
 function render() {
@@ -107,7 +105,7 @@ function render() {
   $("status").className = now.problem ? "problem" : now.busy ? "busy" : "";
   $("status").lastElementChild.textContent = now.status;
   $("status").title = now.status;
-  $("launch").disabled = !now.can.includes("launch");
+  $("launch").disabled = !now.can.includes("launch") || Boolean(site.alone) && !now.running && !now.can.includes(site.alone);
   $("launch-text").textContent = launchText();
   $("room").textContent = roomLine();
   $("restart").hidden = !now.update;

@@ -1,0 +1,58 @@
+// Copyright (c) 2026 Alan Wang
+// What the launch button does with each answer from the website. LauncherButtonTest.exe LAUNCHER.exe
+// No browser runs here. Build that launcher with CHM_WEB.
+using System;
+using System.IO;
+using System.Reflection;
+using System.Runtime.Serialization;
+
+internal static class LauncherButtonTest
+{
+    private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+    private static int failed;
+
+    private static void Check(Type type, string link, bool told, string room, string stage, bool open, string wanted)
+    {
+        object shell = FormatterServices.GetUninitializedObject(type);
+        string done = null;
+        Action<string, object> set = (name, value) => type.GetField(name, Any).SetValue(shell, value);
+        set("link", link);
+        set("told", told);
+        set("room", room);
+        set("stage", stage);
+        set("Return", (Func<string, bool>)(code => {
+            if (!open) return false;
+            done = "show " + (code ?? "game");
+            return true;
+        }));
+        set("Command", (Action<string, string, bool>)((name, value, on) => done = name));
+        try { type.GetMethod("Launch", Any).Invoke(shell, null); }
+        // The website's own view is missing, so asking the website ends here.
+        catch (TargetInvocationException) { done = "website"; }
+        if (done == null && (bool)type.GetField("launching", Any).GetValue(shell)) done = "wait";
+        bool good = done == wanted;
+        if (!good) ++failed;
+        Console.WriteLine((good ? "ok: " : "FAILED: ") + link + ", " + (told ? room + " " + stage : "nothing said yet") + (open ? ", game open" : "") + " -> " + done);
+    }
+
+    private static int Main(string[] args)
+    {
+        var launcher = Assembly.Load(File.ReadAllBytes(args[0]));
+        launcher.GetType("ChmLauncher.WebParts", true).GetMethod("Register", Any).Invoke(null, null);
+        Type type = launcher.GetType("ChmLauncher.WebShell", true);
+        Check(type, "open", true, null, null, false, "play");
+        Check(type, "open", true, "7KQ2", "over", false, "play");
+        Check(type, "open", true, "7KQ2", "aside", false, "play");
+        Check(type, "open", true, "7KQ2", "draft", false, "website");
+        Check(type, "open", true, "7KQ2", null, false, "website");
+        Check(type, "open", true, "7KQ2", "playing", false, "website");
+        Check(type, "open", false, null, null, false, "website");
+        Check(type, "loading", false, null, null, false, "wait");
+        Check(type, "offline", false, null, null, false, "use");
+        Check(type, "offline", true, "7KQ2", "playing", true, "show game");
+        Check(type, "open", true, "7KQ2", "playing", true, "show 7KQ2");
+        Check(type, "open", true, "7KQ2", "draft", true, "show game");
+        Check(type, "open", true, null, null, true, "show game");
+        return failed;
+    }
+}

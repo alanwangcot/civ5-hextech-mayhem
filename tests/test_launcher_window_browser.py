@@ -75,10 +75,10 @@ class Window:
         except urllib.error.HTTPError as error:
             route.fulfill(status=error.code, body=error.read())
 
-    def push(self, link="open", player=None, room=None, stage=None, **changes):
+    def push(self, link="open", player=None, room=None, stage=None, alone=None, **changes):
         self.language = changes.get("language", "zh-Hans")
         self.page.evaluate("data => push(data)", dict(launcher=state(**changes),
-            site=dict(link=link, player=player, room=room, state=stage)))
+            site=dict(link=link, player=player, room=room, state=stage, alone=alone)))
 
     def sent(self, name):
         """The last message of this kind since the previous call."""
@@ -105,19 +105,26 @@ class Window:
 def match_page(w):
     w.push("loading")
     assert w.text("#connection-title") == "正在连接对战网站…" and w.sent("place")["on"] is True
-    w.push("offline")
-    assert "无法连接" in w.text("#connection-title") and w.text("#room") == "无法连接对战网站"
+    w.push("offline", alone="use")
+    assert "无法连接" in w.text("#connection-title") and w.text("#room") == "不进入房间"
     w.page.click("#again")
     assert w.sent("home")
-    for player, room, stage, line in (None, None, None, "请先登录"), ("甲", None, None, "请先创建或加入一个房间"), \
-            ("甲", "7KQ2", "ready", "房间 7KQ2 · 可以进入游戏"), ("甲", "<i>x</i>", "nonsense", "房间 <i>x</i>"):
-        w.push(player=player, room=room, stage=stage)
+    for player, room, stage, alone, line in (None, None, None, None, "正在连接对战网站…"), ("甲", None, None, "play", "不进入房间"), \
+            ("甲", "7KQ2", "ready", None, "房间 7KQ2 · 可以进入游戏"), ("甲", "<i>x</i>", "nonsense", None, "房间 <i>x</i>"):
+        w.push(player=player, room=room, stage=stage, alone=alone)
         assert w.text("#room") == line, w.text("#room")
+    # Without a room it starts the normal mod, which has to be possible. An open game can always be shown.
+    for running, can, off in (False, ["launch"], True), (False, ["launch", "play"], False), (True, ["launch"], False):
+        w.push(alone="play", running=running, can=can)
+        assert w.page.locator("#launch").is_disabled() == off, (running, can)
     # An open game only has to start again for a room that the player can enter.
     for stage, running, restart, words in ("playing", False, False, "启动游戏"), ("playing", True, False, "回到游戏"), \
             ("draft", True, True, "回到游戏"), ("ready", True, True, "重启并进入"), ("playing", True, True, "重启并进入"):
         w.push(player="甲", room="7KQ2", stage=stage, running=running, restart=restart)
         assert w.text("#launch-text") == words, (stage, w.text("#launch-text"))
+    # Without the website nobody can join, so the button only shows the game.
+    w.push("offline", player="甲", room="7KQ2", stage="playing", alone="use", running=True, restart=True)
+    assert w.text("#launch-text") == "回到游戏" and w.text("#room") == "不进入房间"
     w.push(player="甲", room="7KQ2", stage="playing", running=True, language="en")
     w.until("() => document.querySelector('#launch-text').textContent === 'Back to the game'")
     w.push(player="甲", room="7KQ2", stage="playing")
@@ -298,7 +305,7 @@ def look(browser, port, folder):
         common = dict(language=language, player="Player", room="7KQ2", stage="ready", update="2.0.1", retry=True, edition="开发版",
             running=True, restart=True, play=play, can=EVERYTHING + ["retry", "restart", "observer"], status=dict(en="Up to date. Launch through Steam.").get(language, "已是最新版，可通过 Steam 启动。"))
         for tab, link in ("match", "offline"), ("cards", "open"), ("notes", "open"), ("mod", "open"):
-            w.push(link, **common)
+            w.push(link, **common, alone="use" if link == "offline" else None)
             w.page.click("#tab-" + tab)
             w.page.wait_for_timeout(500)
             w.fits((name, tab))

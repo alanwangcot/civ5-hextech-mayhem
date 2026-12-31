@@ -103,7 +103,7 @@ namespace ChmLauncher
         private readonly WebView2 shell = View(), site = View();
         private CoreWebView2Environment environment;
         private LauncherState state;
-        private bool greeted, launching, wanted;
+        private bool greeted, launching, wanted, told;
         private int top, bottom, crashes;
         private string link = "loading", language, player, room, stage;
         private ulong navigation;
@@ -270,10 +270,12 @@ namespace ChmLauncher
             player = message.name;
             room = message.room;
             stage = message.state;
+            told = true;
             Push();
             if (!launching) return;
             launching = false;
-            Tell(new { launch = true });
+            if (room == null) Later(() => Command("play", null, false));
+            else Tell(new { launch = true });
         }
 
         private bool AtHome(string address)
@@ -324,10 +326,26 @@ namespace ChmLauncher
             site.CoreWebView2.Navigate(home.AbsoluteUri);
         }
 
+        // The launcher's own command for a player without a room to enter: Civ V with the normal mod. Null when
+        // there is a room, or when the website hasn't said yet. Without the website, use the installed version.
+        private string Alone
+        {
+            get
+            {
+                if (link == "offline") return "use";
+                return link == "open" && told && (room == null || stage == "over" || stage == "aside" || stage == "closed") ? "play" : null;
+            }
+        }
+
         // The website knows whether the player can start. It answers with a room code or says what is missing.
         private void Launch()
         {
             if (Return(link == "open" && (stage == "ready" || stage == "playing") ? room : null)) return;
+            if (Alone != null)
+            {
+                Command(Alone, null, false);
+                return;
+            }
             if (link == "open" && new Uri(site.CoreWebView2.Source).AbsolutePath == "/")
             {
                 Tell(new { launch = true });
@@ -372,7 +390,7 @@ namespace ChmLauncher
             }
             if (greeted && state != null)
                 shell.CoreWebView2.PostWebMessageAsJson(PageReply.Write(new {
-                    launcher = state, site = new { link, player, room, state = stage }
+                    launcher = state, site = new { link, player, room, state = stage, alone = Alone }
                 }));
         }
 
