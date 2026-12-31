@@ -2,8 +2,8 @@
   "release": [
     {
       "id": "1.0.20", "version": "Beta 1.0.20", "date": "2026-12-31",
-      "title": ["線上對戰每回合隨機排定玩家順序", "Random player order each turn in online matches"],
-      "sections": ["matches64"]
+      "title": ["海克斯平衡調整與隨機玩家順序", "Augment balance and a random player order"],
+      "sections": ["balance64", "matches64"]
     },
     {
       "id": "1.0.19", "version": "Beta 1.0.19", "date": "2026-12-31",
@@ -114,8 +114,8 @@
   "dev": [
     {
       "id": "0.1.0-build64-dev", "version": "Dev 64", "date": "2026-12-31",
-      "title": ["線上對戰每回合隨機排定玩家順序", "Random player order each turn in online matches"],
-      "sections": ["matches64"]
+      "title": ["海克斯平衡調整與隨機玩家順序", "Augment balance and a random player order"],
+      "sections": ["balance64", "matches64"]
     },
     {
       "id": "0.1.0-build63-dev", "version": "Dev 63", "date": "2026-12-31",
@@ -294,6 +294,16 @@
       "heading": ["戰鬥介面", "Combat panel"],
       "items": [
         ["選取飛機後，將滑鼠移到可攻擊的敵軍單位或城市上，即可再次查看預計造成與受到的傷害。實際傷害計算方式不變。", "With an aircraft selected, hover over an enemy unit or city in range to see the damage you can expect to deal and take. Combat damage calculations are unchanged."]
+      ]
+    },
+    "balance64": {
+      "heading": ["海克斯平衡", "Augment balance"],
+      "items": [
+        ["文明專屬牌現在必定出現在第一手能容納它的牌中，即品級、輪次與出現條件都符合的第一輪。先前只有威尼斯享有這項保證，其他 14 個文明的專屬牌只是權重較高。", "A civilization's own augment is now always in the first hand that can hold it, meaning the right tier, a round the augment allows and any condition on it met. Only Venice had this guarantee before. The other 14 civilizations merely had better odds."],
+        ["S60 護林員改為符合條件的城市 +1 生產力，原為 +2。", "S60 Forest Ranger now gives each city that qualifies +1 Production instead of +2."],
+        ["P25 盛世人丁不再讓人口最多的 2 座城市額外 +1 人口。這 2 座城市若已有引水渠，改為免費獲得阿茲特克水上庭園，而非醫療實驗室。庭園不需要淡水，也會取代現有的水磨坊。", "P25 Metropolis no longer gives your 2 largest cities a second citizen. If they already have an Aqueduct, they now gain free Aztec Floating Gardens instead of a Medical Lab. The gardens need no fresh water and replace a Water Mill."],
+        ["「一鏟通兩海」從棱彩 P153 改為黃金 G163，運河每格每回合的維護費從 5 金幣降為 3 金幣。舊存檔中已發出的棱彩選項保留原品級。", "Strait Through moves from Prismatic P153 to Gold G163, and Canals cost 3 Gold per tile per turn instead of 5. Prismatic offers already dealt in older saves keep their tier."],
+        ["G40 向水借田與 P04 佩特拉神教不再出現在高地地圖。", "G40 Floating Gardens and P04 In Petra We Trust no longer appear on Highlands maps."]
       ]
     },
     "matches64": {
