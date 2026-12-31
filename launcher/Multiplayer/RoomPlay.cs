@@ -83,7 +83,7 @@ namespace ChmLauncher
         private readonly AutoResetEvent wake = new AutoResetEvent(false);
         private volatile Place place;
         private volatile bool stop;
-        private string build;
+        private volatile string build;
         private Place current;
 
         private Task<AssignedGame> opening;
@@ -92,7 +92,7 @@ namespace ChmLauncher
         private volatile bool joined;
         private int beat, loads, playing, over, typed;
         private string load, pressed, note, atMenu, settings, chat;
-        private bool left;
+        private volatile bool left;
         private volatile bool fallen, remade, removed, replaced, stuck;
         private DateTime menuAt = DateTime.MaxValue, retryAt;
         private readonly List<DateTime> lost = new List<DateTime>();
@@ -112,6 +112,30 @@ namespace ChmLauncher
         {
             string token = RoomLink.Post<Opened>(site, "launch", new { code }).token;
             place = new Place { Token = token };
+        }
+
+        /// <summary>The same room for a new start of Civ V.</summary>
+        internal RoomPlay Again()
+        {
+            return new RoomPlay(site, profile, helper, seat) { place = new Place { Token = place.Token } };
+        }
+
+        /// <summary>The open game is in this room, or on its way there, and needs nothing more.</summary>
+        internal bool Follows(string code)
+        {
+            var here = place;
+            var room = here.Room;
+            return !here.Gone && !left && !removed && room != null && room.room == code;
+        }
+
+        /// <summary>The room's server runs another build than the open game.</summary>
+        internal bool WrongBuild
+        {
+            get
+            {
+                var room = place.Room;
+                return build != null && room != null && room.invitation != null && (string)room.invitation["build"] != build;
+            }
         }
 
         /// <summary>The build this room's server runs, or null until its map is ready.</summary>
@@ -259,12 +283,11 @@ namespace ChmLauncher
             if (started && session == null)
             {
                 if (left && clicked) { left = false; note = null; clicked = false; }
-                if ((string)room.invitation["build"] != build)
-                    note = Say("請先更新模組，再從網站重新開啟遊戲。", "Update the mod, then open the game from the website again.");
-                else if (!left) Enter(game, data, room);
+                if (!WrongBuild && !left) Enter(game, data, room);
             }
-            else if (clicked && room != null && room.match != null && room.match.state == "open" && room.match.map == 1)
+            else if (clicked && !WrongBuild && room != null && room.match != null && room.match.state == "open" && room.match.map == 1)
                 current.Ready = !current.Ready;
+            if (WrongBuild) current.Ready = false;
 
             ++beat;
             if (session != null && joined) data.Show(beat, "close", mark + "-" + beat / 5, "", "", "", "", "");
@@ -414,7 +437,7 @@ namespace ChmLauncher
 
         private void Describe(RoomData data, Room room, bool started)
         {
-            string message, button = "";
+            string message, button = "", seen = data.Get("seen") ?? "";
             var players = new string[0][];
             string title = Say("對戰房間", "Match room");
             if ((current.Gone || room == null) && chat != "") data.Set("chat", chat = "");
@@ -430,6 +453,9 @@ namespace ChmLauncher
                 else if (room.state == "aside") message = Say("對局已儲存。請在網站上選擇繼續。", "Match saved. Continue it from the website.");
                 else if (room.state == "ready") message = Say("正在等待伺服器…", "Waiting for the server…");
                 else if (room.state != "playing") message = Say("這個房間已關閉。", "This room has closed.");
+                // Nobody waits for a game that can't join.
+                else if (WrongBuild) message = Say("這場對局需要另一個版本。請在啟動器點擊「重啟並進入」。",
+                                                   "This match needs another version. Click Restart and join in the launcher.");
                 else if (started)
                 {
                     message = note ?? (left ? Say("你已離開對局。", "You left the match.") : Say("正在進入對局…", "Entering the match…"));
@@ -453,6 +479,9 @@ namespace ChmLauncher
                     else message = current.Ready ? Waiting(room)
                         : Say("所有人準備好後開始", "Starts when everyone is ready");
                     if (match.map == 1) button = current.Ready ? Say("取消準備", "Not ready") : Say("準備", "Ready");
+                    // An earlier match can still be open. Only the main menu shows this button.
+                    if (button != "" && !current.Ready && seen.StartsWith(mark + ".", StringComparison.Ordinal) && seen.Contains("|game"))
+                        message = Say("新的房間已開啟。請先返回主選單，再點擊「準備」。", "Your new room is open. Go to the main menu, then click Ready.");
                 }
                 players = room.players.Select(p => {
                     bool ready = p.ready && p.here && !started, you = p.id == room.you;
@@ -461,7 +490,7 @@ namespace ChmLauncher
                         (you ? "y" : "") + (ready ? "r" : "") };
                 }).ToArray();
             }
-            data.Show(beat, "room", menuAt == DateTime.MaxValue ? mark : "", "", "", title, message, button, players);
+            data.Show(beat, "room", menuAt == DateTime.MaxValue ? mark : mark + "." + beat / 5, "", "", title, message, button, players);
         }
     }
 }

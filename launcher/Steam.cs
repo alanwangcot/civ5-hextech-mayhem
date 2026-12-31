@@ -120,6 +120,42 @@ namespace ChmLauncher
                     throw new InvalidOperationException(Locale.Text("请先退出文明 5，再修改 Mod。"));
         }
 
+        [DllImport("user32.dll")]
+        private static extern bool IsIconic(IntPtr window);
+        [DllImport("user32.dll")]
+        private static extern bool ShowWindowAsync(IntPtr window, int command);
+        [DllImport("user32.dll")]
+        private static extern bool SetForegroundWindow(IntPtr window);
+
+        /// <summary>Bring Civ V to the front. Windows only allows it right after the player used the launcher.</summary>
+        public static void Show(Process game)
+        {
+            try
+            {
+                IntPtr window = game.MainWindowHandle;
+                if (window == IntPtr.Zero) return;  // It is still starting and comes up by itself.
+                if (IsIconic(window)) ShowWindowAsync(window, 9);  // SW_RESTORE
+                SetForegroundWindow(window);
+            }
+            catch (InvalidOperationException) {}  // It has just closed.
+        }
+
+        /// <summary>End Civ V after the player agreed to lose unsaved progress. False when it is still open.</summary>
+        public static bool Close(string root)
+        {
+            using (var game = GameProcess(root))
+                try
+                {
+                    if (game == null) return true;
+                    // Civ V answers this with its own question, which the player has already answered here.
+                    game.CloseMainWindow();
+                    if (!game.WaitForExit(3000)) game.Kill();
+                    return game.WaitForExit(15000);
+                }
+                catch (InvalidOperationException) { return true; }  // It has just closed.
+                catch (System.ComponentModel.Win32Exception) { return false; }  // It runs as administrator.
+        }
+
         [DllImport("msi.dll", CharSet = CharSet.Unicode)]
         private static extern uint MsiEnumRelatedProducts(string upgradeCode, uint reserved, uint index,
             StringBuilder productCode);

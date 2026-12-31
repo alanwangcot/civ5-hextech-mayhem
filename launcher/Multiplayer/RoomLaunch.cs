@@ -12,6 +12,8 @@ namespace ChmLauncher
     internal sealed partial class Launcher
     {
         private RoomPlay room;
+        private Task match;  // Ends once Civ V has closed and the player's mods are back.
+        private bool running;  // Civ V is open, whoever started it.
         private NotifyIcon tray;
         private bool leaving;  // The player closed the window during a match.
 
@@ -67,13 +69,90 @@ namespace ChmLauncher
                 await Run(() => StartRoom(code));
                 return;
             }
+            var here = room;
             try
             {
-                await Task.Run(() => room.Follow(code));
-                SetStatus("已在游戏中打开新的房间。");
+                await Task.Run(() => {
+                    here.Follow(code);
+                    here.Needs();
+                });
             }
-            catch (IOException) { SetStatus("请在网站上重新点击“打开游戏”。"); }
-            catch (WebException) { SetStatus("无法连接对战网站。"); }
+            catch (IOException) { SetStatus("请在网站上重新点击“打开游戏”。"); return; }
+            catch (WebException) { SetStatus("无法连接对战网站。"); return; }
+            catch (InvalidOperationException error) { Fail(error); return; }
+            if (here != room) return;  // Civ V has closed meanwhile.
+            if (here.WrongBuild)
+            {
+                await Run(() => EnterRoom(here.Again()));
+                return;
+            }
+            SetStatus("已在游戏中打开新的房间。");
+            ReturnToGame(null);
+        }
+
+        // Civ V loads its game core only when it starts. Of the versions it can have, only a match build has rooms.
+        private bool WrongGame { get { return room == null ? MatchBuild.Installed(dlc.Root) == null : room.WrongBuild; } }
+
+        // The player can also start or close Civ V without the launcher.
+        private void LookForGame()
+        {
+            var timer = new Timer { Interval = 2000 };
+            bool looking = false;
+            timer.Tick += async delegate {
+                if (looking || dlc == null) return;
+                looking = true;
+                string root = dlc.Root;
+                bool open = await Task.Run(() => { using (var game = Steam.GameProcess(root)) return game != null; });
+                looking = false;
+                // The mod folders are changing. The next look is soon enough.
+                if (IsDisposed || busy && !waiting || restoring) return;
+                if (open == running && (!open || WrongGame == state.restart)) return;
+                running = open;
+                RefreshControls();
+            };
+            Disposed += delegate { timer.Dispose(); };
+            timer.Start();
+        }
+
+        /// <summary>Show the open game. False when none is open, or when the website has to hand over a code first.</summary>
+        /// <param name="code">The player's room, if it can be entered now.</param>
+        private bool ReturnToGame(string code)
+        {
+            if (busy || dlc == null || code != null && (room == null || !room.Follows(code))) return false;
+            if (code != null && room.WrongBuild)
+            {
+                StartAgain(room.Again());
+                return true;
+            }
+            using (var game = Steam.GameProcess(dlc.Root))
+            {
+                if (game == null) return false;
+                Steam.Show(game);
+                return true;
+            }
+        }
+
+        private async void StartAgain(RoomPlay next) { await Run(() => EnterRoom(next)); }
+
+        // The player may have an unsaved game of their own, so ask first.
+        private async Task<bool> CloseGame()
+        {
+            ShowAgain();
+            if (MessageBox.Show(this, Locale.Text("这场对局需要另一个版本，所以文明 5 必须重新启动。没有存档的进度会丢失。"),
+                Locale.Text("重启并进入"), MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK)
+            {
+                SetStatus("文明 5 没有关闭。准备好后，请重新打开房间。");
+                return false;
+            }
+            SetStatus("正在关闭文明 5…");
+            if (!await Task.Run(() => Steam.Close(dlc.Root)))
+                throw new InvalidOperationException(Locale.Text("启动器无法关闭文明 5。请自己退出游戏，再点击“启动游戏”。"));
+            running = false;
+            // The earlier match first gives the player's mods back.
+            if (match != null) await match;
+            while (playing) await Task.Delay(200);
+            await Task.Run(() => MatchBuild.WaitUntilFree(dlc.Root));
+            return true;
         }
 
         private async Task StartRoom(string code)
@@ -86,30 +165,42 @@ namespace ChmLauncher
             try { await Task.Run(() => next.Follow(code)); }
             catch (RoomLink.Refused) { throw new InvalidOperationException(Locale.Text("请在网站上重新点击“打开游戏”。")); }
             catch (WebException) { throw new InvalidOperationException(Locale.Text("无法连接对战网站。")); }
+            await EnterRoom(next);
+        }
+
+        private async Task EnterRoom(RoomPlay next)
+        {
             string build = await WaitForMatch(next);
             var game = Steam.GameProcess(dlc.Root);
-            if (game == null)
+            if (game != null && (room != null || MatchBuild.Installed(dlc.Root) != build))
+            {
+                game.Dispose();
+                game = null;
+                if (!await CloseGame()) return;
+            }
+            if (game != null) Steam.Show(game);
+            else
             {
                 await StartMatch(build);
                 game = Steam.GameProcess(dlc.Root);
             }
-            else if (MatchBuild.Installed(dlc.Root) != build)
-                throw new InvalidOperationException(Locale.Text("这场对局使用另一个版本。请先退出文明 5，再从网站重新点击“打开游戏”。"));
             if (game == null)
             {
                 await GiveModsBack();
                 return;
             }
             room = next;
-            PlayRoom(game, build);
+            running = true;
+            match = PlayRoom(game, build);
         }
 
-        private async void PlayRoom(System.Diagnostics.Process game, string build)
+        private async Task PlayRoom(System.Diagnostics.Process game, string build)
         {
             using (game)
                 try { await Task.Run(() => room.Play(game, build)); }
                 catch (Exception error) { SetStatus("游戏会话已结束。{0}", error.Message); }
             room = null;
+            running = false;
             SetStatus("正在恢复你原来的 Mod…");
             try
             {

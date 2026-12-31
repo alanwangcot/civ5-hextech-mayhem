@@ -95,6 +95,12 @@ function roomLine() {
   return T("房间 {0}", site.room) + (stages[site.state] ? " · " + T(stages[site.state]) : "");
 }
 
+// Civ V can stay open between matches. Only another version of the mod needs a new start.
+function launchText() {
+  if (!now.running) return T("启动游戏");
+  return now.restart && ["ready", "playing"].includes(site.state) ? T("重启并进入") : T("回到游戏");
+}
+
 function render() {
   all("[data-do]", el => el.disabled = !now.can.includes(el.dataset.do));
   $("edition").textContent = T(now.edition);
@@ -102,6 +108,7 @@ function render() {
   $("status").lastElementChild.textContent = now.status;
   $("status").title = now.status;
   $("launch").disabled = !now.can.includes("launch");
+  $("launch-text").textContent = launchText();
   $("room").textContent = roomLine();
   $("restart").hidden = !now.update;
   $("restart").textContent = T("重启更新 {0}", now.update);

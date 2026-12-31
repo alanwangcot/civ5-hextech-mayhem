@@ -6,6 +6,7 @@ using System;
 using System.IO;
 using System.IO.Pipes;
 using System.Net;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -40,9 +41,13 @@ namespace ChmLauncher
         /// <summary>Sent instead of a code when the player starts the launcher a second time.</summary>
         internal const string Reveal = "window";
 
-        // A launcher that is already open takes the code over.
+        [DllImport("user32.dll")]
+        private static extern bool AllowSetForegroundWindow(int process);
+
+        // A launcher that is already open takes the code over, and with it the right to bring a window to the front.
         internal static bool Send(string code)
         {
+            AllowSetForegroundWindow(-1);
             try
             {
                 using (var pipe = new NamedPipeClientStream(".", Pipe, PipeDirection.Out))

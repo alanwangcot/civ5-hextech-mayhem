@@ -112,6 +112,8 @@ namespace ChmLauncher
         internal Func<Uri, PageReply> Page;
         /// <summary>A command from the launcher's own pages, with its text and its switch.</summary>
         internal Action<string, string, bool> Command;
+        /// <summary>Go back to an open Civ V. Gets the player's room if it can be entered. False when that needs a code.</summary>
+        internal Func<string, bool> Return;
         /// <summary>A room code from the website.</summary>
         internal Action<string> Join;
         /// <summary>Open an address in the player's browser.</summary>
@@ -241,7 +243,7 @@ namespace ChmLauncher
                     Place();
                     break;
                 case "home": GoHome(); break;
-                case "launch": Launch(); break;
+                case "launch": Later(Launch); break;
                 default: Later(() => Command(order.name, order.value, order.on)); break;
             }
         }
@@ -325,6 +327,7 @@ namespace ChmLauncher
         // The website knows whether the player can start. It answers with a room code or says what is missing.
         private void Launch()
         {
+            if (Return(link == "open" && (stage == "ready" || stage == "playing") ? room : null)) return;
             if (link == "open" && new Uri(site.CoreWebView2.Source).AbsolutePath == "/")
             {
                 Tell(new { launch = true });
@@ -412,6 +415,7 @@ namespace ChmLauncher
             web = new WebShell(this, Updates.Site) {
                 Page = address => address.AbsolutePath == "/api/report" ? ReportPage() : pages.Get(address, dlc),
                 Command = Command,
+                Return = ReturnToGame,
                 Join = async code => await OpenRoom(code),
                 Browse = address => Browse(address, "无法打开网页。{0}"),
                 Broken = UsePlain

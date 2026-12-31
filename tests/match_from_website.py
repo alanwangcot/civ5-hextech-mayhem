@@ -11,6 +11,7 @@ CHM_TEST_CUSTOM, such as {"map": "Oval", "timer": 90}, plays a custom room with 
 CHM_TEST_MOD=bnw plays it on plain Brave New World.
 CHM_TEST_ADMIN=1 has the administrator pause, remake and end the match from the panel.
 CHM_TEST_ROOM_STEP=update replaces the match service and its game package in the middle of the match.
+CHM_TEST_ROOM_STEP=next opens a second room for the same players once the first match is over.
 CHM_TEST_WATCH=1 gives tests/mp_probe/watch_match.py the panel's button for watching.
 """
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -73,6 +74,19 @@ def watching(panel, room, log):
             self.send_response(status)
             self.end_headers()
             self.wfile.write(value.get("code", "").encode())
+    server = HTTPServer(("127.0.0.1", 0), Button)
+    Thread(target=server.serve_forever, daemon=True).start()
+    return f"127.0.0.1:{server.server_port}"
+
+
+def another(make):
+    """Let the Windows script ask for one more room. The answer has a new code for every player."""
+    class Button(BaseHTTPRequestHandler):
+        def do_GET(self):
+            codes = make()
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(",".join(codes).encode())
     server = HTTPServer(("127.0.0.1", 0), Button)
     Thread(target=server.serve_forever, daemon=True).start()
     return f"127.0.0.1:{server.server_port}"
@@ -158,22 +172,29 @@ def main():
 
     mod = os.getenv("CHM_TEST_MOD", "chm")
     wanted = json.loads(os.getenv("CHM_TEST_CUSTOM", "null")) or (dict(map="Oval") if mod == "bnw" else None)
-    room = do(players[0], "rooms", size=size, kind="custom" if wanted else "tournament")["code"]
-    if wanted:
-        options = dict(options=custom.options(wanted["map"])) if "map" in wanted else {}
-        do(players[0], "room/settings", code=room, value=dict(custom.defaults(size), **dict(options, **wanted)))
-    if mod != "chm":
-        custom.MODS[mod] = True
-        do(players[0], "room/mod", code=room, mod=mod)
-    for player in players[1:]:
-        do(player, "room/join", code=room)
-    revision = players[0].get("room?code=" + room)[1]["revision"]
-    for player in players:
-        do(player, "room/lock", code=room, locked=True, size=size, revision=revision)
-    view = players[0].get("room?code=" + room)[1]
-    for player, member in zip(players, view["members"]):
-        do(player, "room/civ", code=room, civ=member["pool"][0])
-    codes = [do(player, "room/open", code=room)["code"] for player in players]
+    rooms = []
+
+    def make():
+        room = do(players[0], "rooms", size=size, kind="custom" if wanted else "tournament")["code"]
+        rooms.append(room)
+        if wanted:
+            options = dict(options=custom.options(wanted["map"])) if "map" in wanted else {}
+            do(players[0], "room/settings", code=room, value=dict(custom.defaults(size), **dict(options, **wanted)))
+        if mod != "chm":
+            custom.MODS[mod] = True
+            do(players[0], "room/mod", code=room, mod=mod)
+        for player in players[1:]:
+            do(player, "room/join", code=room)
+        revision = players[0].get("room?code=" + room)[1]["revision"]
+        for player in players:
+            do(player, "room/lock", code=room, locked=True, size=size, revision=revision)
+        view = players[0].get("room?code=" + room)[1]
+        for player, member in zip(players, view["members"]):
+            do(player, "room/civ", code=room, civ=member["pool"][0])
+        return [do(player, "room/open", code=room)["code"] for player in players]
+
+    codes = make()
+    room = rooms[0]
 
     with socket.create_server(("127.0.0.1", 0)) as spare:
         port = spare.getsockname()[1]
@@ -199,6 +220,8 @@ def main():
         organizer.start()
     env = dict(os.environ, CHM_TEST_SITE=f"127.0.0.1:{site.server_port}", CHM_TEST_CODES=",".join(codes),
                CHM_TEST_UPDATED="Z:" + str((folder / "updated").resolve()))
+    if os.getenv("CHM_TEST_ROOM_STEP") == "next":
+        env["CHM_TEST_NEXT"] = another(make)
     if os.getenv("CHM_TEST_WATCH"):
         env["CHM_TEST_WATCH"] = watching(panel_browser(database, folder), room, folder / "matches/1/worker.log")
     try:
@@ -207,7 +230,7 @@ def main():
         service[0].terminate()
         service[0].wait(30)
     assert code == 0 and not errors, (code, errors)
-    match = players[1].get("room?code=" + room)[1]["match"]
+    match = players[1].get("room?code=" + rooms[-1])[1]["match"]
     if admin:
         organizer.join(20)
         assert not errors and not organizer.is_alive(), errors
@@ -223,7 +246,7 @@ def main():
     # A custom match counts nowhere and still has its own page with the game's numbers.
     page = players[0].get("match?id=" + match["id"])[1]
     assert page.get("custom", False) == bool(wanted) and page["numbers"]["whole"], page
-    assert players[0].get("stats")[1]["matches"] == (0 if wanted else 1)
+    assert players[0].get("stats")[1]["matches"] == (0 if wanted else len(rooms))
     print("Website shows", json.dumps(match), "Scores", len(rows))
 
 

@@ -172,7 +172,10 @@ namespace ChmLauncher
         public string language, status, launcher, update, updateProblem, edition;
         public string game, installed, installedId, latest, latestId, play, report;
         public string observer { get; set; }  // Only the dev edition manages it.
-        public bool waiting { get; set; }  // Only with website rooms.
+        // Only with website rooms: waiting for a map, Civ V is open, and it must start again to join.
+        public bool waiting { get; set; }
+        public bool running { get; set; }
+        public bool restart { get; set; }
         public bool busy, playing, problem, pinned, automatic, retry, elevated;
     }
 
@@ -225,6 +228,7 @@ namespace ChmLauncher
                 await Run(Initialize);
 #if CHM_ROOMS
                 ReceiveRooms(room);
+                LookForGame();
 #endif
             };
             FormClosing += delegate(object sender, FormClosingEventArgs args) {
@@ -501,6 +505,8 @@ namespace ChmLauncher
 #if CHM_ROOMS
             free = free && !restoring;
             state.waiting = waiting;
+            state.running = running && dlc != null;
+            state.restart = state.running && WrongGame;
 #endif
             bool available = free && dlc != null;
             state.language = Locale.Language;

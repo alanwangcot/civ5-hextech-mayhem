@@ -200,7 +200,12 @@ ZIP 文件|*.zip	ZIP files|*.zip
 正在安装对局版本。你的 Mod 会先移到一旁，游戏结束后恢复。	Installing the match build. Your own mods are set aside and come back after the game.
 这场对局不支持你安装的 EUI 版本，将使用原版界面。游戏结束后会恢复 EUI。	This match does not support your EUI version, so it uses the standard interface. EUI comes back after the game.
 无法移开文明 5 的缓存文件 {0}，所以没有开始对局。请关闭正在使用它的程序，再从网站重新点击“打开游戏”。	Civ V's cache file {0} could not be moved, so the match was not started. Close the program that is using it, then click "Open the game" on the website again.
-这场对局使用另一个版本。请先退出文明 5，再从网站重新点击“打开游戏”。	This match uses another build. Close Civ V first, then click "Open the game" on the website again.
+回到游戏	Back to the game
+重启并进入	Restart and join
+这场对局需要另一个版本，所以文明 5 必须重新启动。没有存档的进度会丢失。	This match needs another version, so Civ V has to start again. Unsaved progress will be lost.
+文明 5 没有关闭。准备好后，请重新打开房间。	Civ V is still open. Open the room again when you are ready.
+正在关闭文明 5…	Closing Civ V…
+启动器无法关闭文明 5。请自己退出游戏，再点击“启动游戏”。	The launcher could not close Civ V. Exit the game yourself, then click Launch game.
 正在恢复你原来的 Mod…	Putting your own mods back…
 游戏已退出，你原来的 Mod 已恢复。	The game has closed. Your own mods are back.
 暂时无法恢复你原来的 Mod。重新打开启动器会再试一次。{0}	Your own mods could not be put back yet. The launcher tries again when you reopen it. {0}

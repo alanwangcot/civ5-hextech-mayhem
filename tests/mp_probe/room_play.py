@@ -3,8 +3,8 @@
 """The launcher follows a website room through ready, a match and its result.
 
 CHM_TEST_ROOM_STEP adds "return", where a player leaves and comes back, "remake", "update",
-where match_from_website.py updates the server while they play, or "rescue", where a player's
-copy of the game goes wrong five times.
+where match_from_website.py updates the server while they play, "rescue", where a player's
+copy of the game goes wrong five times, or "next", where the same games join a second room.
 
 With CHM_TEST_WATCH=1 the administrator's launcher follows the same match without a seat.
 
@@ -19,6 +19,7 @@ import subprocess
 import sys
 import tempfile
 from time import monotonic, sleep
+from urllib.request import urlopen
 
 from launcher_live_limit import develop
 from launcher_live_rules import RulesPlayer
@@ -193,6 +194,40 @@ def rescue(desks):
     moved(6)
 
 
+def finish(desks, turn=0):
+    """Everyone plays a little. A side concedes once more than half of it agrees, so ask until one has."""
+    for desk in desks:
+        seat = desk.game.send("duel view seat")
+        for expected in develop(desk.game, seat, turn):
+            sleep(1)
+    for desk in desks:
+        say(desk, "/ff")
+        end = monotonic() + 3
+        while monotonic() < end and not any(d.step()[0].startswith("Match over") for d in desks):
+            sleep(.2)
+        if monotonic() < end:
+            break
+    until(desks, lambda rows: all(text.endswith("The result is on the website.") for text, _ in rows))
+
+
+def move_on(desks):
+    """The next room opens in the same running games, which still show the finished match."""
+    with urlopen("http://" + os.environ["CHM_TEST_NEXT"]) as answer:
+        codes = answer.read().decode().split(",")
+    for desk, code in zip(desks, codes):
+        desk.launcher.stdin.write(code.encode() + b"\n")
+        desk.launcher.stdin.flush()
+    until(desks, lambda rows: all(row == ("Your new room is open. Go to the main menu, then click Ready.", "Ready") for row in rows), 90)
+    for desk in desks:
+        desk.leave()
+    until(desks, lambda rows: all(row == ("Starts when everyone is ready", "Ready") for row in rows), 10)
+    for desk in desks:
+        desk.press()
+    until(desks, lambda rows: all(d.playing(2) for d in desks), 60)
+    print("The same games play in the next room", flush=True)
+    finish(desks)
+
+
 def say(desk, text):
     assert desk.game.send("duel view say " + text.encode().hex())
 
@@ -254,7 +289,7 @@ def main():
             assert any("about to update" in text for text in heard) and "resumed" in heard[-1], heard
             assert [d.game.send("state")["units"] for d in desks] == before
             print("Every game went on after the update", flush=True)
-        else:
+        elif os.environ["CHM_TEST_ROOM_STEP"] != "next":
             first = [d.game.send("state")["units"] for d in desks]
             for desk in desks[:len(desks) // 2 + 1]:
                 say(desk, "/remake")
@@ -268,19 +303,9 @@ def main():
                 assert watcher.game.send("duel view seat") == 21
                 print("The administrator's launcher moved with them", flush=True)
 
-        for desk in desks:
-            seat = desk.game.send("duel view seat")
-            for expected in develop(desk.game, seat, turn):
-                sleep(1)
-        # A side concedes once more than half of it agrees. Ask until one has.
-        for desk in desks:
-            say(desk, "/ff")
-            end = monotonic() + 3
-            while monotonic() < end and not any(d.step()[0].startswith("Match over") for d in desks):
-                sleep(.2)
-            if monotonic() < end:
-                break
-        until(desks, lambda rows: all(text.endswith("The result is on the website.") for text, _ in rows))
+        finish(desks, turn)
+        if os.environ["CHM_TEST_ROOM_STEP"] == "next":
+            move_on(desks)
         if watcher:
             until([*desks, watcher], lambda rows: rows[-1][0].startswith("Match over"))
             print("The watcher's room said", watcher.said, flush=True)

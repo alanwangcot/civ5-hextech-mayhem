@@ -31,7 +31,7 @@ def state(**changes):
     return dict(dict(can=EVERYTHING, language="zh-Hans", status="已是最新版，可通过 Steam 启动。", launcher="2.0.0", update=None,
         updateProblem=None, edition="", game=r"C:\Program Files (x86)\Steam\steamapps\common\Sid Meier's Civilization V",
         installed="Beta 1.0.14", installedId="0.1.0-alpha73", latest="Beta 1.0.14", latestId="0.1.0-alpha73", play="启动游戏",
-        report=None, observer=None, waiting=False, busy=False, playing=False, problem=False, pinned=False, automatic=False,
+        report=None, observer=None, waiting=False, running=False, restart=False, busy=False, playing=False, problem=False, pinned=False, automatic=False,
         retry=False, elevated=False), **changes)
 
 
@@ -113,6 +113,15 @@ def match_page(w):
             ("甲", "7KQ2", "ready", "房间 7KQ2 · 可以进入游戏"), ("甲", "<i>x</i>", "nonsense", "房间 <i>x</i>"):
         w.push(player=player, room=room, stage=stage)
         assert w.text("#room") == line, w.text("#room")
+    # An open game only has to start again for a room that the player can enter.
+    for stage, running, restart, words in ("playing", False, False, "启动游戏"), ("playing", True, False, "回到游戏"), \
+            ("draft", True, True, "回到游戏"), ("ready", True, True, "重启并进入"), ("playing", True, True, "重启并进入"):
+        w.push(player="甲", room="7KQ2", stage=stage, running=running, restart=restart)
+        assert w.text("#launch-text") == words, (stage, w.text("#launch-text"))
+    w.push(player="甲", room="7KQ2", stage="playing", running=True, language="en")
+    w.until("() => document.querySelector('#launch-text').textContent === 'Back to the game'")
+    w.push(player="甲", room="7KQ2", stage="playing")
+    w.until("() => document.querySelector('#launch-text').textContent === '启动游戏'")
     w.page.click("#launch")
     assert w.sent("launch")
     # The website's view gets exactly the space between the two bars, in real pixels.
@@ -287,7 +296,7 @@ def look(browser, port, folder):
         name = f"{size[0]}x{size[1]}@{scale}-{language}"
         play = dict(en="Launch game").get(language, "启动游戏")
         common = dict(language=language, player="Player", room="7KQ2", stage="ready", update="2.0.1", retry=True, edition="开发版",
-            play=play, can=EVERYTHING + ["retry", "restart", "observer"], status=dict(en="Up to date. Launch through Steam.").get(language, "已是最新版，可通过 Steam 启动。"))
+            running=True, restart=True, play=play, can=EVERYTHING + ["retry", "restart", "observer"], status=dict(en="Up to date. Launch through Steam.").get(language, "已是最新版，可通过 Steam 启动。"))
         for tab, link in ("match", "offline"), ("cards", "open"), ("notes", "open"), ("mod", "open"):
             w.push(link, **common)
             w.page.click("#tab-" + tab)
