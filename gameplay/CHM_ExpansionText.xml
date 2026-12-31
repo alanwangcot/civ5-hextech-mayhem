@@ -179,7 +179,7 @@
       <Text>Forest Ranger</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S60_HELP">
-      <Text>Recon units in Forest gain +1 Sight. City Centers adjacent to at least 2 unimproved Forest tiles yield +2 Production.</Text>
+      <Text>Recon units in Forest gain +1 Sight. City Centers adjacent to at least 2 unimproved Forest tiles yield +1 Production.</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G48_NAME">
       <Text>Night at the Museum</Text>
@@ -709,7 +709,7 @@
       <Text>護林員</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_S60_HELP">
-      <Text>斥候類單位在森林中視野 +1。鄰接至少 2 格未改良森林的市中心 +2 生產力。</Text>
+      <Text>斥候類單位在森林中視野 +1。鄰接至少 2 格未改良森林的市中心 +1 生產力。</Text>
     </Row>
     <Row Tag="TXT_KEY_CHM_G48_NAME">
       <Text>博物館奇妙夜</Text>

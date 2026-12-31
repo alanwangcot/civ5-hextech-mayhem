@@ -160,7 +160,7 @@ namespace ChmSilverGold {
     }
     int CenterYield(const CvCity& c,int y) {
         const int id=c.getOwner();int out=0;
-        if(held(id,Scouts) && y==YIELD_PRODUCTION && adjacent(c,NO_TERRAIN,type("FEATURE_FOREST"),false,true)>=2) out+=2;
+        if(held(id,Scouts) && y==YIELD_PRODUCTION && adjacent(c,NO_TERRAIN,type("FEATURE_FOREST"),false,true)>=2) ++out;
         Owned* polar=held(id,Polar);
         if(polar && y==YIELD_SCIENCE) {
             int eras=std::max(0,(int)GET_PLAYER(c.getOwner()).GetCurrentEra()-polar->aux);

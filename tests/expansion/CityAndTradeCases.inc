@@ -37,7 +37,7 @@ static void cityAndTradeCases() {
     cap.citizens.jobs[type("SPECIALIST_ENGINEER")]=2;assert(CityYield(cap,YIELD_SCIENCE)==2);
     const int production=CityYield(cap,YIELD_PRODUCTION);pick(0,Scouts);cap.adjacency[type("FEATURE_FOREST")]=2;
     cap.unimproved[type("FEATURE_FOREST")]=1;assert(CityYield(cap,YIELD_PRODUCTION)==production && !CenterYield(cap,YIELD_PRODUCTION));
-    cap.unimproved[type("FEATURE_FOREST")]=2;assert(CityYield(cap,YIELD_PRODUCTION)==production && CenterYield(cap,YIELD_PRODUCTION)==2);
+    cap.unimproved[type("FEATURE_FOREST")]=2;assert(CityYield(cap,YIELD_PRODUCTION)==production && CenterYield(cap,YIELD_PRODUCTION)==1);
     cap.adjacency.clear();cap.unimproved.clear();
     const int science=CityYield(cap,YIELD_SCIENCE);pick(0,Lighthouse);cap.light=true; // S50 and a Lighthouse.
     cap.coastal=true;assert(CityYield(cap,YIELD_SCIENCE)==science+1);
