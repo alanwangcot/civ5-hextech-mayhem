@@ -303,7 +303,8 @@
         ["S60 護林員改為符合條件的城市 +1 生產力，原為 +2。", "S60 Forest Ranger now gives each city that qualifies +1 Production instead of +2."],
         ["P25 盛世人丁不再讓人口最多的 2 座城市額外 +1 人口。這 2 座城市若已有引水渠，改為免費獲得阿茲特克水上庭園，而非醫療實驗室。庭園不需要淡水，也會取代現有的水磨坊。", "P25 Metropolis no longer gives your 2 largest cities a second citizen. If they already have an Aqueduct, they now gain free Aztec Floating Gardens instead of a Medical Lab. The gardens need no fresh water and replace a Water Mill."],
         ["「一鏟通兩海」從棱彩 P153 改為黃金 G163，運河每格每回合的維護費從 5 金幣降為 3 金幣。舊存檔中已發出的棱彩選項保留原品級。", "Strait Through moves from Prismatic P153 to Gold G163, and Canals cost 3 Gold per tile per turn instead of 5. Prismatic offers already dealt in older saves keep their tier."],
-        ["G40 向水借田與 P04 佩特拉神教不再出現在高地地圖。", "G40 Floating Gardens and P04 In Petra We Trust no longer appear on Highlands maps."]
+        ["G40 向水借田與 P04 佩特拉神教不再出現在高地地圖。", "G40 Floating Gardens and P04 In Petra We Trust no longer appear on Highlands maps."],
+        ["某品級已沒有新的海克斯可抽時，先前輪次見過但未選的海克斯會重新出現，重抽、質變與潘朵拉的魔盒也適用。先前可能會少給選項，甚至整輪沒有選項。", "When a tier has no new augments left, those you passed over in earlier rounds can appear again, also for rerolls, Transmute and Pandora's Box. You could previously get fewer choices, or none at all."]
       ]
     },
     "matches64": {
