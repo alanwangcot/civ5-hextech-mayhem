@@ -86,20 +86,20 @@ local function chmMatchNotice(text)
     elseif code == "duel" then
         return zh and "兩人對局不能移出對手。" or "You can't vote out a player in a two-player match."
     elseif code == "vote" then
-        local count = c .. "/" .. d
-        local question = zh and (a == "ff" and side(e) .. "是否投降？" or a == "kick" and "是否移出" .. name(e) .. "？" or "是否重開？")
-            or not zh and (a == "ff" and side(e) .. ": concede?" or a == "kick" and "Vote out " .. name(e) .. "?" or "Remake the map?")
+        local count = a == "draw" and side("0") .. " " .. c .. (zh and "，" or ", ") .. side("1") .. " " .. d or c .. "/" .. d
+        local question = zh and (a == "ff" and side(e) .. "是否投降？" or a == "kick" and "是否移出" .. name(e) .. "？" or a == "draw" and "平局？" or "是否重開？")
+            or not zh and (a == "ff" and side(e) .. ": concede?" or a == "kick" and "Vote out " .. name(e) .. "?" or a == "draw" and "Draw?" or "Remake the map?")
         LuaEvents.CHMVote(question .. (zh and "　" or "  ") .. count, tonumber(f), g == "1")
         if zh then
-            return (a == "ff" and side(e) .. "投降" or a == "kick" and "移出" .. name(e) .. "的" or "重開") .. "表決：" .. count
+            return (a == "ff" and side(e) .. "投降" or a == "kick" and "移出" .. name(e) .. "的" or a == "draw" and "平局" or "重開") .. "表決：" .. count
                 .. "，剩餘 " .. f .. " 秒。輸入 /yes 或 /no。"
         end
-        return (a == "ff" and side(e) .. " vote to concede: " or a == "kick" and "Vote to remove " .. name(e) .. ": " or "Vote to remake: ")
+        return (a == "ff" and side(e) .. " vote to concede: " or a == "kick" and "Vote to remove " .. name(e) .. ": " or a == "draw" and "Vote for a draw: " or "Vote to remake: ")
             .. count .. ", " .. f .. " seconds left. Type /yes or /no."
     elseif code == "expired" or code == "rejected" then
         LuaEvents.CHMVote()
-        if zh then return (a == "ff" and "投降" or a == "kick" and "移出" .. name(b) .. "的" or "重開") .. (code == "expired" and "表決逾時，已取消。" or "表決未通過。") end
-        return "The vote to " .. (a == "ff" and "concede" or a == "kick" and "remove " .. name(b) or "remake") .. (code == "expired" and " ran out of time." or " did not pass.")
+        if zh then return (a == "ff" and "投降" or a == "kick" and "移出" .. name(b) .. "的" or a == "draw" and "平局" or "重開") .. (code == "expired" and "表決逾時，已取消。" or "表決未通過。") end
+        return "The vote to " .. (a == "ff" and "concede" or a == "kick" and "remove " .. name(b) or a == "draw" and "end in a draw" or "remake") .. (code == "expired" and " ran out of time." or " did not pass.")
     elseif code == "busy" then
         return zh and "請等目前的表決結束。" or "Wait for the current vote to finish."
     elseif code == "novote" then
@@ -127,10 +127,10 @@ local function chmMatchNotice(text)
         return table.concat(rows, zh and "；" or "; ")
     elseif code == "help" then
         return table.concat(zh and {
-            "/pause、/unpause　暫停或繼續", "/remake　表決重開", "/ff　表決投降", "/kick　表決移出玩家", "/yes、/no　回應表決", "/time　本回合延長 60 秒",
+            "/pause、/unpause　暫停或繼續", "/remake　表決重開", "/ff　表決投降", "/draw　雙方表決平局", "/kick　表決移出玩家", "/yes、/no　回應表決", "/time　本回合延長 60 秒",
             "/who　查看每位玩家的狀態", "/claim　對方全員離線滿 5 分鐘後判勝",
         } or {
-            "/pause, /unpause: stop or continue", "/remake: vote for a new map", "/ff: vote to concede", "/kick: vote a player out", "/yes, /no: answer a vote",
+            "/pause, /unpause: stop or continue", "/remake: vote for a new map", "/ff: vote to concede", "/draw: both sides vote for a draw", "/kick: vote a player out", "/yes, /no: answer a vote",
             "/time: 60 more seconds this turn", "/who: what everyone is doing", "/claim: win after the other side has been gone for 5 minutes",
         }, "[NEWLINE]")
     elseif code == "early" then
@@ -144,6 +144,8 @@ local function chmMatchNotice(text)
     elseif code == "concede" then
         return zh and side(a == "0" and "1" or "0") .. "投降，" .. side(a) .. "獲勝。"
             or side(a == "0" and "1" or "0") .. " conceded. " .. side(a) .. " wins."
+    elseif code == "draw" then
+        return zh and "雙方同意平局，對局結束，不計分。" or "Both sides agreed to a draw. The match is over and not scored."
     elseif code == "eliminated" then
         return zh and side(a) .. "獲勝。" or side(a) .. " wins."
     elseif code == "remake" then
@@ -175,7 +177,7 @@ GameEvents.ChmProbeChat.Add(function(sender, text, to)
             return
         end
         if code == "remake" then LuaEvents.CHMRemake() end
-        if code == "remake" or code == "concede" or code == "kicked" or code == "decided" or code == "stopped" then LuaEvents.CHMVote() end
+        if code == "remake" or code == "concede" or code == "draw" or code == "kicked" or code == "decided" or code == "stopped" then LuaEvents.CHMVote() end
         local notice = chmMatchNotice(text)
         if not notice then return end
         -- These two answer a line the player has just typed in the chat log.

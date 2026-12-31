@@ -666,6 +666,20 @@ class MatchSite(unittest.TestCase):
         self.assertEqual(self.ok(a.get(f"player?id=u{b.id}"))["matches"][0]["id"], f"m{decided}")
         self.assertEqual({r["name"]: r["wins"] for r in self.ok(a.get("scores"))["rows"]}, {"玩家0": 1, "玩家1": 1})
 
+    def test_a_draw(self):
+        admin, (a, b) = self.admin(), self.players(2)
+        drawn = self.finished([a.id, b.id], [[1], [0]], None, 1798459200, "draw", numbers=self.numbers((9, 1, []), (1, 9, [])))
+        self.assertEqual([r for r in self.ok(a.get("scores"))["rows"] if r["played"]], [])
+        page = self.ok(a.get(f"player?id=u{a.id}"))
+        self.assertEqual([(m["id"], m["winner"], m["reason"]) for m in page["matches"]], [(f"m{drawn}", None, "draw")])
+        shown = self.ok(a.get(f"match?id=m{drawn}"))
+        self.assertEqual((shown["reason"], [[p["id"] for p in side] for side in shown["sides"]]), ("draw", [[f"u{b.id}"], [f"u{a.id}"]]))
+        # A custom room's draw has a page too, and stays out of the history.
+        own = self.finished([a.id, b.id], [[0], [1]], None, 1798459260, "draw", custom="{}")
+        shown = self.ok(a.get(f"match?id=m{own}"))
+        self.assertEqual((shown["reason"], shown["winner"], shown["custom"]), ("draw", None, True))
+        self.assertEqual(len(self.ok(a.get(f"player?id=u{a.id}"))["matches"]), 1)
+
     def rows(self, sql):
         with self.store.read() as db:
             return db.execute(sql).fetchall()

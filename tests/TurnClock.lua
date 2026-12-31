@@ -77,7 +77,7 @@ env.Events = {GameplayAlertMessage = function(text) alert = text end}
 env.OnChat = function(from, _, text) spoken = {from, text} end
 local covered = 0
 local vote
-env.LuaEvents = {CHMRemake = function() covered = covered + 1 end, CHMVote = function(...) vote = {...} end}
+env.LuaEvents = {CHMRemake = function() covered = covered + 1 end, CHMVote = function(...) vote = {...} end, CHMPings = {Add = function() end}}
 local reported = {1}
 env.Game.ChmProbeServerStatus = function() return unpack(reported) end
 local passed  -- The website's names, by civilization
@@ -98,7 +98,7 @@ end
 local names = read("ServerName.lua")
 load_file(folder .. "/ServerChat.lua", names)()
 for _, notice in ipairs({"pause|0", "unpause|1", "away|0", "sides|1|0", "vote|ff|0|1|2|0|30|1", "vote|remake|0|1|2|-1|30|0",
-                         "early", "late|15", "concede|1", "eliminated|0", "remake", "unknown",
+                         "vote|draw|0|1/2|0/1|-1|30|1", "expired|draw|-1", "rejected|draw|-1", "draw", "early", "late|15", "concede|1", "eliminated|0", "remake", "unknown",
                          "hold|1|120", "back|1", "regent|1", "returned|1", "kicked|1", "whom|0,2", "duel", "vote|kick|0|1|2|3|30|1", "expired|kick|3", "expired|remake|-1", "expired|ff|0", "rejected|remake|-1",
                          "busy", "novote", "time|1|60|2", "notime", "nomore|3", "here", "wait|61", "absent|0", "pause|-1", "unpause|-1", "timer|0", "timer|-1", "timer|90", "replaced|1",
                          "restored|1", "remake|-1", "decided|1", "stopped"}) do
@@ -117,7 +117,9 @@ received(-2, "vote|remake|0|1|2|-1|30|1")
 assert(vote[1] == "是否重開？　1/2" and vote[2] == 30 and vote[3] == true, vote[1])
 received(-2, "vote|ff|0|1|2|1|12|0")
 assert(vote[1] == "東方是否投降？　1/2" and vote[2] == 12 and vote[3] == false, vote[1])
-for _, done in ipairs({"expired|ff|1", "rejected|remake|-1", "concede|1", "kicked|1", "decided|0", "stopped"}) do
+received(-2, "vote|draw|0|1/2|0/1|-1|30|1")
+assert(vote[1] == "平局？　西方 1/2，東方 0/1" and vote[3] == true, vote[1])
+for _, done in ipairs({"expired|ff|1", "rejected|remake|-1", "concede|1", "kicked|1", "decided|0", "stopped", "draw"}) do
     vote = nil
     received(-2, done)
     assert(vote and #vote == 0, done)

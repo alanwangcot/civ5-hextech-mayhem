@@ -456,6 +456,38 @@ class RulesTest(unittest.TestCase):
         self.assertEqual((rules.over["reason"], rules.over["winner"]), ("concede", 1))
         self.assertEqual(self.rules(4)[1].over, rules.over)
 
+    def test_draw(self):
+        Game.homes = [[0, True, 30], [1, True, 4], [2, True, 9], [3, True, 25]]
+        self.addCleanup(setattr, Game, "homes", [[0, True, 20], [1, True, 5]])
+        match, rules = self.rules(4)
+        rules.say(0, "/draw")
+        self.assertEqual(self.notices(match, 0)[-1], "noside")
+        self.tick(rules)
+        rules.say(1, "/draw")
+        rules.say(2, "/yes")
+        self.assertEqual([self.notices(match, i)[-1] for i in range(4)],
+                         [f"vote|draw|1|2/2|0/2|-1|30|{asked}" for asked in (1, 0, 0, 1)], "West agrees, East is still asked")
+        rules.say(0, "/draw")
+        self.assertIsNone(rules.over, "One of two is not more than half")
+        rules.say(3, "/no")
+        self.assertEqual((self.notices(match, 1)[-1], rules.ballot), ("rejected|draw|-1", None))
+        for seat in (0, 1, 3):
+            rules.say(seat, "/draw")
+        self.assertIsNone(rules.over)
+        rules.say(2, "/yes")
+        self.assertEqual((rules.over["reason"], rules.over["winner"], rules.over["sides"]), ("draw", None, [[1, 2], [0, 3]]))
+        self.assertEqual(self.notices(match, 0)[-1], "draw")
+
+    def test_draw_needs_both_sides(self):
+        match, rules = self.rules()
+        self.tick(rules)
+        self.leave(match, rules, 1)
+        rules.say(0, "/draw")
+        self.assertIsNone(rules.over, "Nobody on the other side can agree")
+        self.join(match, rules, 1)
+        rules.say(1, "/yes")
+        self.assertEqual(rules.over["reason"], "draw")
+
     def test_later_first_turn(self):
         """A later starting era begins on a later turn, still without a clock."""
         match, rules = self.rules(first=100, timer=60)

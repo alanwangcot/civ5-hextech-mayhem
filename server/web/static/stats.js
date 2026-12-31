@@ -25,10 +25,10 @@ Object.assign(TEXT.en, {
   measured:n => `${n} ${n === 1 ? "match has" : "matches have"} detailed numbers. Matches from the old scorekeeper only count as won or lost.`, everyone:"Players", player:"Player", matchCount:"Matches", averageTurns:"Average last turn", civsPicked:"Civilizations", noMeasured:"No match with detailed numbers yet. They appear here after the next match.",
 });
 // What the administrator decided by hand
-Object.assign(TEXT.zh, {adjusted:"主办方调整积分", scoreNow:n => `调整后 ${n}`, noResult:"没有胜负，不计分"});
-Object.assign(TEXT.en, {adjusted:"Score changed by the organizer", scoreNow:n => `now ${n}`, noResult:"No result, not scored"});
-Object.assign(TEXT.zh.reasons, {decided:"主办方判定胜负", stopped:"主办方结束对局"});
-Object.assign(TEXT.en.reasons, {decided:"Decided by the organizer", stopped:"Stopped by the organizer"});
+Object.assign(TEXT.zh, {adjusted:"主办方调整积分", scoreNow:n => `调整后 ${n}`, noResult:"没有胜负，不计分", draw:"平局"});
+Object.assign(TEXT.en, {adjusted:"Score changed by the organizer", scoreNow:n => `now ${n}`, noResult:"No result, not scored", draw:"Draw"});
+Object.assign(TEXT.zh.reasons, {decided:"主办方判定胜负", stopped:"主办方结束对局", draw:"双方同意平局，不计分"});
+Object.assign(TEXT.en.reasons, {decided:"Decided by the organizer", stopped:"Stopped by the organizer", draw:"Agreed draw, not scored"});
 TEXT.zh.errors.match_unknown = "没有找到这场对局，可能已被管理员作废。";
 TEXT.en.errors.match_unknown = "This match was not found. The administrator may have voided it.";
 TEXT.zh.errors.stats_closed = "赛事统计已关闭。";

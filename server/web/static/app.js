@@ -330,7 +330,7 @@ function roomView(code) {
     let title, detail;
     if (room.state === "over") {
       const {sides, winner, reason} = m.result, won = winner !== null && sides;
-      title = won ? t.won(t.side[winner], names(sides[winner])) : t.noWinner;
+      title = won ? t.won(t.side[winner], names(sides[winner])) : reason === "draw" ? t.draw : t.noWinner;
       detail = t.ended(t.reasons[reason], m.result.turn);
     } else if (room.state === "aside") [title, detail] = [m.failed ? t.failed : t.asideTitle, t.asideHelp];
     else if (room.state === "ready") [title, detail] = [room.ahead ? t.queue(room.ahead) : t.allReady, t.openEarly];
@@ -350,7 +350,7 @@ function roomView(code) {
       mine && room.state === "ready" && m && button(t.shelve, () => send("shelve"), "wide", {"data-key":"shelve"}),
       room.state === "over" && (room.custom ? h("p", {class:"muted"}, t.unscored)
         : h("a", {class:"button wide", href:"#/scores"}, t.scores)),
-      room.state === "over" && room.custom && m.result.winner !== null && h("a", {class:"button wide", href:"#/match/" + m.id}, t.details),
+      room.state === "over" && room.custom && h("a", {class:"button wide", href:"#/match/" + m.id}, t.details),
       mine && room.state === "aside" && button(t.resume, () => send("resume"), "primary wide", {"data-key":"resume"}));
   }
 
@@ -406,7 +406,7 @@ function matchList(matches, player) {
       h("header", {}, matchLink(m.id, sizeName(m.sides[0].length + m.sides[1].length)), h("time", {}, stamp(m.time)),
         m.mine && h("small", {}, t.ratio + " " + ratioText(m.mine)), h("span", {class:"grow"}), h("small", {}, m.reason ? t.ended(t.reasons[m.reason], m.turn) : m.added ? t.addedRecord : t.oldRecord)),
       h("div", {class:"teams"}, m.sides.filter(side => side.length).map((side, i) => h("ul", {class:i === m.winner ? "winner" : ""},
-        h("li", {class:"result"}, m.winner === null ? !i && t.noResult : i === m.winner ? t.win : t.loss),
+        h("li", {class:"result"}, m.winner === null ? m.reason === "draw" ? t.draw : !i && t.noResult : i === m.winner ? t.win : t.loss),
         side.map(p => h("li", {}, p.civ && portrait(p.civ), person(p.id, p.name), p.civ && h("small", {}, civName(p.civ)),
           h("span", {class:"grow"}), p.after !== undefined && change(p.delta), p.after !== undefined && h("small", {class:"after"}, points(p.after))))))));
   }));

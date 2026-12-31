@@ -122,6 +122,7 @@ Policy Saving is a choice in custom rooms and off by default. Tournament matches
 | `/pause`, `/unpause` | Any player. `/unpause` also ends the wait for an absent player |
 | `/remake` | More than half of the connected players, before turn 15 (1v1, 2v2) or turn 20 (3v3, 4v4). In a 1v1 both must agree |
 | `/ff` | Concede, by more than half of that side's connected players |
+| `/draw` | End without a winner. More than half of the connected players of each side must agree. The match is shown as a draw and not scored |
 | `/kick NAME` | More than half of the other connected players. Not in a 1v1. A Deity AI takes the seat for good |
 | `/yes`, `/no` | Answer the running vote. There are buttons too |
 | `/time` | One more minute for this turn, three times a match for each player |

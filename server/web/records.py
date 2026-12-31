@@ -40,13 +40,13 @@ def _old(db):
 
 def _played(db, custom=False, stopped=False):
     """Finished tournament matches of this site, in the order they ended. With custom, only the custom rooms' matches.
-    With stopped, only those the administrator ended without a winner."""
+    With stopped, only draws and those the administrator ended without a winner."""
     out = []
     for m in db.execute("""SELECT matches.*, rooms.code, rooms.size FROM matches JOIN rooms ON rooms.id = matches.room
             WHERE matches.state='over' AND (rooms.custom IS NOT NULL) = ? ORDER BY matches.ended, matches.id""", (custom,)).fetchall():
         result = json.loads(m["result"])
         # A voted remake doesn't count. Its next map has its own row.
-        if (result["reason"] == "stopped") != stopped or not stopped and (result["winner"] is None or not result["sides"]):
+        if (result["reason"] in ("stopped", "draw")) != stopped or not stopped and (result["winner"] is None or not result["sides"]):
             continue
         seats = {s["seat"]: s for s in db.execute("SELECT seat, user, civ FROM seats WHERE match=?", (m["id"],))}
         # A match stopped before the capitals stood has no sides yet.
@@ -117,7 +117,7 @@ def _shown(result):
 
 
 def _halted(db):
-    """Matches the administrator ended without a winner. They are shown and never scored."""
+    """Draws and matches the administrator ended without a winner. They are shown and never scored."""
     names = {f"u{u['id']}": u["name"] for u in db.execute("SELECT id, name FROM users")}
     return [dict({k: m[k] for k in ("id", "time", "winner", "reason", "turn")},
                  sides=[[dict(id=p, name=names[p], civ=m["civs"][p]) for p in m[side]] for side in SIDES])
@@ -258,11 +258,11 @@ def profile(store, player):
 
 def _unscored(db, number):
     """A custom room's match as its page shows it, without scores."""
-    match = next((m for m in _played(db, custom=True) if m["id"] == number and not m["void"]), None)
+    match = next((m for m in _played(db, custom=True) + _played(db, custom=True, stopped=True) if m["id"] == number and not m["void"]), None)
     if not match:
         return None, None
     names = {f"u{u['id']}": u["name"] for u in db.execute("SELECT id, name FROM users")}
-    shown = dict({k: match[k] for k in ("id", "time", "reason", "turn")}, custom=True, winner=SIDES.index(match["winner"]),
+    shown = dict({k: match[k] for k in ("id", "time", "reason", "turn")}, custom=True, winner=match["winner"] and SIDES.index(match["winner"]),
                  sides=[[dict(id=p, name=names[p], civ=match["civs"][p]) for p in match[side]] for side in SIDES])
     return shown, _numbers(db, {number: match}).get(number)
 

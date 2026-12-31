@@ -499,6 +499,10 @@ def concede(table):
     west = next(text for who, text in lines if "West: " in text)
     homes = [table.games[seat].send(f"duel view {seat}")["city"]["x"] for seat in (0, 1)]
     assert west.startswith(f"West: Player {1 + (homes[1] < homes[0])}"), (west, homes)
+    table.say(0, "/draw")
+    table.heard(1, "Vote for a draw: ")
+    table.say(1, "/no")
+    table.heard(0, "The vote to end in a draw did not pass.")
     table.say(0, "/ff")
     table.heard(1, "wins.")
     table.ended("concede", int(homes[0] < homes[1]))

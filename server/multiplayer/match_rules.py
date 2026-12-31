@@ -18,6 +18,7 @@ COMMANDS = {
     "pause": "pause", "暂停": "pause", "暫停": "pause",
     "unpause": "unpause", "resume": "unpause", "继续": "unpause", "繼續": "unpause",
     "ff": "ff", "gg": "ff", "concede": "ff", "认输": "ff", "認輸": "ff", "投降": "ff",
+    "draw": "draw", "平局": "draw", "和局": "draw",
     "remake": "remake", "重开": "remake", "重開": "remake",
     "yes": "yes", "y": "yes", "同意": "yes", "no": "no", "n": "no", "反对": "no", "反對": "no",
     "help": "help", "帮助": "help", "幫助": "help", "who": "who", "状态": "who", "狀態": "who",
@@ -462,12 +463,17 @@ class MatchRules:
                 self.notice("early", seats=[seat])
             else:
                 side = next(i for i, seats in enumerate(self.sides) if seat in seats)
-                self.vote("ff", seat, set(self.sides[side]), side)
+                self.vote("ff", seat, [self.sides[side]], side)
+        elif word == "draw":
+            if not self.sides:
+                self.notice("noside", seats=[seat])
+            else:
+                self.vote("draw", seat, self.sides)
         elif self.match.turn >= self.remake_before:
             self.notice("late", self.remake_before, seats=[seat])
         else:
             # In a 1v1 both players must agree, even while one is disconnected.
-            self.vote("remake", seat, set(range(self.match.seats)), least=2)
+            self.vote("remake", seat, [range(self.match.seats)], least=2)
         return True
 
     def host_says(self, text):
@@ -590,7 +596,7 @@ class MatchRules:
             self.notice("whom", ",".join(map(str, others)), seats=[seat])
             return
         # Everyone else decides, and never one player alone.
-        self.vote("kick", seat, set(others) - set(found) | {seat}, found[0], least=2)
+        self.vote("kick", seat, [set(others) - set(found) | {seat}], found[0], least=2)
 
     def doing(self, seat):
         m = self.match
@@ -632,10 +638,10 @@ class MatchRules:
 
     # Votes
 
-    def vote(self, kind, seat, group, side=-1, least=1):
-        """Start a vote, or agree to the same one."""
+    def vote(self, kind, seat, groups, side=-1, least=1):
+        """Start a vote, or agree to the same one. More than half of each group must agree."""
         if self.ballot is None:
-            self.ballot = SimpleNamespace(kind=kind, side=side, group=group, least=least, starter=seat,
+            self.ballot = SimpleNamespace(kind=kind, side=side, groups=[set(g) for g in groups], least=least, starter=seat,
                                           yes=set(), no=set(), ends=ms() + VOTE)
         elif (self.ballot.kind, self.ballot.side) != (kind, side):
             self.notice("busy", seats=[seat])
@@ -644,15 +650,16 @@ class MatchRules:
 
     def cast(self, seat, agree):
         b = self.ballot
-        if b is None or seat not in b.group:
+        if b is None or not any(seat in group for group in b.groups):
             self.notice("novote", seats=[seat])
             return
         (b.yes if agree else b.no).add(seat)
         (b.no if agree else b.yes).discard(seat)
         # Count only on a new vote. A teammate who drops out never passes one.
-        here = b.group & self.match.watchers
-        have, need = len(b.yes & here), max(b.least, len(here) // 2 + 1)
-        if have >= need:
+        here = [group & self.match.watchers for group in b.groups]
+        need = [max(b.least, len(group) // 2 + 1) for group in here]
+        have = [len(b.yes & group) for group in here]
+        if all(n >= least for n, least in zip(have, need)):
             self.ballot = None
             if b.kind == "ff":
                 self.end("concede", 1 - b.side)
@@ -660,14 +667,16 @@ class MatchRules:
                 self.expelled = b.side
             else:
                 self.end(b.kind)
-        elif not agree and len(here - b.no) < need:
+        elif not agree and any(len(group - b.no) < least for group, least in zip(here, need)):
             self.ballot = None
             self.notice("rejected", b.kind, b.side)
         else:
             left = max(1, round((b.ends - ms()) / 1000))
+            # A draw is counted for West and for East.
+            count = [f"{n}/{least}" for n, least in zip(have, need)] if len(need) > 1 else [have[0], need[0]]
             for i in sorted(self.match.watchers):
-                asked = i in b.group and i not in b.yes | b.no
-                self.notice("vote", b.kind, b.starter, have, need, b.side, left, int(asked), seats=[i])
+                asked = i in set().union(*b.groups) - b.yes - b.no
+                self.notice("vote", b.kind, b.starter, *count, b.side, left, int(asked), seats=[i])
 
     def count_votes(self):
         if self.ballot and ms() >= self.ballot.ends:

@@ -429,10 +429,15 @@ def run(browser, shots, art):
             match = db.execute("INSERT INTO matches (room,map,state,created,ended,result) VALUES (?,1,'over',0,1798462800,?)",
                                (room, json.dumps(dict(reason="stopped", turn=9, sides=None, winner=None)))).lastrowid
             db.executemany("INSERT INTO seats (match,seat,user,civ) VALUES (?,?,?,?)", [(match, 0, 3, "ROME"), (match, 1, 4, "CHINA")])
+            match = db.execute("INSERT INTO matches (room,map,state,created,ended,result) VALUES (?,2,'over',0,1798462860,?)",
+                               (room, json.dumps(dict(reason="draw", turn=31, sides=[[0], [1]], winner=None)))).lastrowid
+            db.executemany("INSERT INTO seats (match,seat,user,civ) VALUES (?,?,?,?)", [(match, 0, 3, "ROME"), (match, 1, 4, "CHINA")])
         records.change(store, "u3", -30.5, "第二局迟到")
         viewer.goto(f"http://127.0.0.1:{site.server_port}/#/player/u3")
         expect(viewer.get_by_text("第二局迟到")).to_be_visible()
         expect(viewer.get_by_text("−30.5")).to_be_visible()
+        expect(viewer.get_by_text("双方同意平局，不计分 · 第 31 回合")).to_be_visible()
+        expect(viewer.get_by_text("平局", exact=True)).to_have_count(2)
         assert fits()
         shot(viewer, "history-phone")
         viewer.get_by_role("link", name="← 积分榜").click()
