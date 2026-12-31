@@ -801,39 +801,42 @@ static void publicAugmentActivations() {
     std::puts("Passed: public augment activations on both peers, private Iron Curtain selections, and rejected replay.");
 }
 
+// Nine or ten Prismatic cards for eight Prismatic rounds.
 static void scarceOffers(bool lateNuclearBan) {
     CvGame host;
     host.smallPrismPool=true;
     start(host,0);
     std::auto_ptr<CvGame> guest(coldPeer(host));
     const int turns[]={0,10,25,40,60,85,110,130};
-    std::set<int> shown;
+    std::set<int> passed;
+    bool returned=false,refused=false,nuclear=false;
     for (int r=0;r<8;++r) {
         if (r==6) host.banNukes=guest->banNukes=lateNuclearBan;
         if (r) {start(host,turns[r]);start(*guest,turns[r]);}
         const chm::Seat& current=seat(host,0);
-        int count=0;
-        while(count<3 && current.slots[count].card) {
-            check(shown.insert(current.slots[count].card).second,"no initial offer repeats across eight prismatic rounds");
-            ++count;
+        std::set<int> shown;
+        for(int i=0;i<3 && current.slots[i].card;++i) {
+            const int card=current.slots[i].card;
+            check(!current.owned.count(card) && shown.insert(card).second,"a scarce hand holds different cards that the player doesn't own");
+            returned|=passed.count(card)!=0;
+            nuclear|=card==87;
         }
-        const int expected = (r==0 || (r==6 && !lateNuclearBan)) ? 2 : 1;
-        check(current.round==r+1 && count==expected,"scarce same-tier rounds retain one pick each");
+        check(current.round==r+1 && shown.size()==(r<7 ? 3u : 2u),"cards passed over in earlier rounds fill a scarce hand");
         verifyDraftView(host);
         GC.current=&host;
-        check(!host.chm.canReroll(0),"future choices cannot be spent on a refresh");
-        if (r>=1) {
-            const FDataStream before=save(host);
-            const Message refresh=submit(host,ChmLua::submitReroll,r+1,1,current.revision);
-            replay(host,*guest,refresh);
-            check(!host.receipts.back().back() && save(host).words==before.words,"rejected empty-pool refresh preserves full saved state");
-            guest.reset(coldPeer(host));
-        }
-        replay(host,*guest,submit(host,ChmLua::submitPick,r+1,count,current.revision));
+        const bool possible=host.chm.canReroll(0);
+        const FDataStream before=save(host);
+        replay(host,*guest,submit(host,ChmLua::submitReroll,r+1,1,current.revision));
+        check(host.receipts.back().back()==possible,"a scarce refresh needs a card that this round has not shown");
+        if(possible) check(!current.owned.count(current.slots[0].card) && shown.insert(current.slots[0].card).second,"a refresh shows another card");
+        else {refused=true;check(save(host).words==before.words,"rejected empty-pool refresh preserves full saved state");}
+        guest.reset(coldPeer(host));
+        passed.insert(shown.begin(),shown.end());
+        replay(host,*guest,submit(host,ChmLua::submitPick,r+1,1,current.revision));
     }
-    check(shown.size()==(lateNuclearBan ? 9u : 10u) && seat(host,0).owned.size()==8 &&
-          shown.count(87)==(lateNuclearBan ? 0u : 1u),"T110 retains a legal card if nuclear weapons become banned");
-    std::puts("Passed: real Lua 2/1-card offers, eight prismatic rounds, unavailable refresh and cold join.");
+    check(returned && refused && seat(host,0).owned.size()==8,"every scarce round gives a card");
+    check(!(lateNuclearBan && nuclear),"banned nuclear weapons stay out of a scarce hand");
+    std::puts("Passed: real Lua 3/2-card offers, returning cards in eight prismatic rounds, unavailable refresh and cold join.");
 }
 
 static void verifyRulesHeader(CvGame& game) {

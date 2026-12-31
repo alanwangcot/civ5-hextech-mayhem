@@ -79,7 +79,11 @@ private:
     void apply(const Event& event);
     void balanceLastOffer(std::vector<int>& choices, int player, const Seat& hand, Action priorDraw) const;
     int prizeFor(int card, int player, Rules& rules) const;
-    std::vector<int> pool(int player, int round, Rules& rules, bool opening) const;
+    enum Source { NewHand, Redraw, Award };
+    int maskRound(int round) const;
+    std::vector<int> pool(int player,int tier,int round,Rules& rules,Source source,bool returning) const;
+    std::vector<int> choices(int player,int tier,int round,Rules& rules,Source source) const;
+    std::vector<int> redraws(int player,Rules& rules) const;
     bool deal(int player, int round, int elapsed, Rules& rules, std::set<std::vector<int> >& dealt);
     std::map<int, Seat> seats_;
     std::map<int,int> deferred_;

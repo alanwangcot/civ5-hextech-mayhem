@@ -70,11 +70,6 @@ bool validRequest(const Seat* seat, int round, int slot, int revision) {
     return seat && seat->round == round && slot >= 1 && slot <= 3 &&
            seat->revision == revision && !seat->locked && seat->slots[slot - 1].card;
 }
-int countRounds(int mask) {
-    int count=0;
-    for (;mask;mask &= mask-1) ++count;
-    return count;
-}
 }
 
 // An AI offer must work without a human targeting it. Assigning its BNW
@@ -218,6 +213,11 @@ int Draft::powerRound(int round) const {
     // Old deals promised one of three amounts. R1/R5/R8 retain those anchors.
     return rounds_==6 ? (round<=2 ? 1 : round<=4 ? 5 : 8) : round;
 }
+int Draft::maskRound(int round) const {
+    // Legacy campaigns keep their original six turn numbers, including P27 at T110.
+    static const int modern[]={1,2,3,4,6,7};
+    return rounds_==6 ? modern[round-1] : round;
+}
 bool Draft::due(int elapsed) const { return opened_<rounds_ && elapsed==turnOf(opened_+1); }
 void Draft::setFixture(bool on) {
     if (!opened_) fixture_ = on;
@@ -234,16 +234,36 @@ bool Draft::owns(int player,int card) const {
     const Seat* current=seat(player);
     return (current && current->owned.count(card)) || devOwns(player,card);
 }
-std::vector<int> Draft::bonusPool(int player,int tier,int round,Rules& rules) const {
-    const Seat* owner=seat(player);
-    std::vector<int> options;
-    for(int card=1;card<=LastCardID;++card) {
-        if(card==267 || card==475 || card==666 || card==667) continue;
-        if(tierOf(card)!=tier || !(rules.roundMask(card)&(1<<(round-1))) ||
-           (owner && owner->seen.count(card)) || owns(player,card) || !rules.eligible(player,card)) continue;
-        options.push_back(card);
+// New cards of one tier for one round, or the ones this player passed over in earlier rounds.
+// A card they own, lost or already saw this round doesn't return.
+std::vector<int> Draft::pool(int player,int tier,int round,Rules& rules,Source source,bool returning) const {
+    const Seat* current=seat(player);
+    std::set<int> gone;
+    for(size_t i=0;returning && current && i<events_.size();++i) {
+        const Event& e=events_[i];
+        if(e.player==player && (e.action==Lost || (source!=NewHand && e.round==current->round))) gone.insert(e.card);
     }
-    return options;
+    std::vector<int> cards;
+    for(int card=1;card<=LastCardID;++card) {
+        if(source==Award && (card==267 || card==475 || card==666 || card==667)) continue;
+        if(source!=Award && fixture_ && round==1 && card!=4 && card!=6 && card!=9 && card!=21) continue;
+        const bool seen=current && current->seen.count(card)!=0;
+        if(tierOf(card)!=tier || !(rules.roundMask(card)&(1<<(round-1))) || seen!=returning ||
+           gone.count(card) || owns(player,card) || !rules.eligible(player,card)) continue;
+        cards.push_back(card);
+    }
+    return cards;
+}
+std::vector<int> Draft::choices(int player,int tier,int round,Rules& rules,Source source) const {
+    const std::vector<int> cards=pool(player,tier,round,rules,source,false);
+    return cards.empty() ? pool(player,tier,round,rules,source,true) : cards;
+}
+std::vector<int> Draft::redraws(int player,Rules& rules) const {
+    const Seat* hand=seat(player);
+    return choices(player,hand->tier,maskRound(hand->round),rules,Redraw);
+}
+std::vector<int> Draft::bonusPool(int player,int tier,int round,Rules& rules) const {
+    return choices(player,tier,round,rules,Award);
 }
 int Draft::bonus(int player,int tier,int round,int elapsed,Rules& rules) {
     Seat& owner=seats_[player];
@@ -295,66 +315,6 @@ void Draft::rollSchedule(Rules& rules) {
 int Draft::prizeFor(int card, int player, Rules& rules) const {
     return card == pandora ? 1 + rules.randomBelow(player, 6) : 0;
 }
-std::vector<int> Draft::pool(int player, int round, Rules& rules, bool opening) const {
-    const Seat* current = seat(player);
-    std::vector<int> cards;
-    const int tier=schedule_[round-1];
-    int future=0;
-    for (int r=round;r<rounds_;++r)
-        if (schedule_[r]==tier) future |= 1<<r;
-    int futureMasks[LastCardID+1]={}, flexible[3]={};
-    bool present[LastCardID+1]={};
-    for (int card=1;card<=LastCardID;++card) {
-        if(tierOf(card)!=tier) continue;
-        int mask=rules.roundMask(card);
-        if(rounds_==6) {
-            // Legacy campaigns keep their original six turn numbers, including P27 at T110.
-            const int modernBits[]={0,1,2,3,5,6};
-            int mapped=0;
-            for(int i=0;i<6;++i) if(mask&(1<<modernBits[i])) mapped|=1<<i;
-            mask=mapped;
-        }
-        if ((current && current->seen.count(card)) || devOwns(player,card)) continue;
-        if (!(mask & (future | (1<<(round-1)))) || !rules.eligible(player,card)) continue;
-        // World Congress can ban nuclear weapons before T110. P27 is an
-        // additional choice at T110, never the only card saved for it.
-        futureMasks[card]=card==nuclearGandhi ? 0 : mask & future;
-        if (futureMasks[card]==future) ++flexible[ChmPoolCatalog::draftGroup[card]];
-        if ((mask & (1<<(round-1))) &&
-            !(fixture_ && round==1 && card!=4 && card!=6 && card!=9 && card!=21)) {
-            present[card]=true;
-            cards.push_back(card);
-        }
-    }
-    // Protect one card of each group per later round of this tier. This
-    // matters especially for the computer's smaller Silver pool. In a nearly
-    // exhausted deck first preserve the ability to deal any card each round.
-    const int needed=countRounds(future)+(opening ? 3 : 1);
-    if (!future || (flexible[1]>=needed && flexible[2]>=needed)) return cards;
-    const bool byGroup=flexible[1]+flexible[2]>=needed;
-    bool reserved[LastCardID+1]={};
-    for (int r=rounds_-1;r>=round;--r) {
-        if (!(future & (1<<r))) continue;
-        int best[3]={}, bestScore[3]={99,99,99};
-        for (int card=1;card<=LastCardID;++card) {
-            if (reserved[card] || !(futureMasks[card] & (1<<r))) continue;
-            const int group=byGroup ? ChmPoolCatalog::draftGroup[card] : 0;
-            if (flexible[group]>=needed) continue;
-            // Prefer future-only cards with the fewest eligible rounds.
-            const int score=(present[card] ? 10 : 0)+countRounds(futureMasks[card]);
-            if (score<bestScore[group]) {best[group]=card;bestScore[group]=score;}
-        }
-        for(int group=0;group<3;++group)
-            if(best[group]) reserved[best[group]]=true;
-    }
-    std::vector<int> available;
-    for (size_t i=0;i<cards.size();++i)
-        if (!reserved[cards[i]]) available.push_back(cards[i]);
-    // An imported game may already have too few cards for all its rounds.
-    // Give the oldest owed round its last legal choice before future rounds.
-    if (available.empty() && opening && !cards.empty()) available.push_back(cards[0]);
-    return available;
-}
 void Draft::openTurn(int elapsed, const std::vector<int>& activeMajorSeats, Rules& rules, int newGamePercent) {
     if (!due(elapsed)) return;
     if (!researchPercent_) researchPercent_=newGamePercent;
@@ -373,22 +333,24 @@ void Draft::openTurn(int elapsed, const std::vector<int>& activeMajorSeats, Rule
     }
 }
 bool Draft::deal(int player, int round, int elapsed, Rules& rules, std::set<std::vector<int> >& dealt) {
-    const std::vector<int> eligible = pool(player, round, rules, true);
-    if (eligible.empty()) return false;
-    const int count=std::min(3, (int)eligible.size());
-    int hand[] = {4,21,9};
-    if (!(fixture_ && round==1 && eligible.size()==4)) {
-        std::vector<int> available(eligible);
-        for (int i=0;i<count;++i) hand[i]=take(available,player,rules);
-        if (count==3 && !(fixture_ && round==1)) distinguishHand(hand,eligible,dealt,player,rules);
+    const int tier=schedule_[round-1];
+    const std::vector<int> fresh=pool(player,tier,maskRound(round),rules,NewHand,false);
+    int hand[]={4,21,9},count=3;
+    if (!(fixture_ && round==1 && fresh.size()==4)) {
+        std::vector<int> available(fresh);
+        for (count=0;count<3 && !available.empty();++count) hand[count]=take(available,player,rules);
+        if (count==3 && !(fixture_ && round==1)) distinguishHand(hand,fresh,dealt,player,rules);
+        if (count<3) available=pool(player,tier,maskRound(round),rules,NewHand,true);
+        for (;count<3 && !available.empty();++count) hand[count]=take(available,player,rules);
+        if (!count) return false;
         // A civilization's own card joins the first hand that can hold it. No civilization has more than one.
-        for (size_t i=0;i<eligible.size();++i)
-            if (belongsToCiv(eligible[i]) && std::find(hand,hand+count,eligible[i])==hand+count)
-                hand[rules.randomBelow(player,count)]=eligible[i];
+        for (size_t i=0;i<fresh.size();++i)
+            if (belongsToCiv(fresh[i]) && std::find(hand,hand+count,fresh[i])==hand+count)
+                hand[rules.randomBelow(player,count)]=fresh[i];
     }
     for (int slot=1;slot<=count;++slot) {
         const int card=hand[slot-1];
-        Event event={player,round,elapsed,schedule_[round-1],Deal,slot,card,0,prizeFor(card,player,rules),slot};
+        Event event={player,round,elapsed,tier,Deal,slot,card,0,prizeFor(card,player,rules),slot};
         apply(event);
     }
     return true;
@@ -467,19 +429,19 @@ void Draft::balanceLastOffer(std::vector<int>& choices, int player, const Seat& 
     std::vector<int> missing;
     for(size_t i=0;i<choices.size();++i)
         if(!(groups & ChmPoolCatalog::draftGroup[choices[i]])) missing.push_back(choices[i]);
-    // A depleted pool must still respect eligibility, no repeats and future rounds.
+    // A depleted pool may have no other group left.
     if(!missing.empty()) choices.swap(missing);
 }
 bool Draft::replaceOffer(int player,int slot,int elapsed,Rules& rules,Replacement reason) {
     const Seat* state=seat(player);
     const bool required=reason==InvalidOffer;
     // Remove an illegal offer even if it cannot be replaced. Optional draws
-    // keep the slot and protect the fixed opening and later rounds.
+    // keep the slot and protect the fixed opening.
     if(!required && fixture_ && state->round==1) return false;
-    std::vector<int> choices=pool(player,state->round,rules,required);
-    if(!required && choices.empty()) return false;
-    if(reason==FinalComputerOffer) balanceLastOffer(choices,player,*state,ReplacedOffer);
-    const int card=choices.empty() ? 0 : take(choices,player,rules);
+    std::vector<int> cards=redraws(player,rules);
+    if(!required && cards.empty()) return false;
+    if(reason==FinalComputerOffer) balanceLastOffer(cards,player,*state,ReplacedOffer);
+    const int card=cards.empty() ? 0 : take(cards,player,rules);
     Event e={player,state->round,elapsed,state->tier,ReplacedOffer,slot,card,state->slots[slot-1].card,
              prizeFor(card,player,rules),state->revision+1};
     apply(e);
@@ -497,18 +459,18 @@ bool Draft::redrawLoadedHand(int player,int elapsed,Rules& rules) {
 }
 bool Draft::canReroll(int player, Rules& rules) const {
     const Seat* state=seat(player);
-    return state && !state->locked && !pool(player,state->round,rules,false).empty();
+    return state && !state->locked && !redraws(player,rules).empty();
 }
 bool Draft::reroll(int player, int round, int slot, int revision, Rules& rules, int elapsed) {
     const Seat* state = seat(player);
     if (!validRequest(state, round, slot, revision) ||
         state->slots[slot-1].rerolled) return false;
-    std::vector<int> choices = pool(player, round, rules, false);
-    if (choices.empty()) return false;
+    std::vector<int> cards=redraws(player,rules);
+    if (cards.empty()) return false;
     int used=0;
     for(int i=0;i<3;++i) if(state->slots[i].rerolled) ++used;
-    if(used==2) balanceLastOffer(choices,player,*state,Reroll);
-    const int card = take(choices, player, rules);
+    if(used==2) balanceLastOffer(cards,player,*state,Reroll);
+    const int card = take(cards, player, rules);
     Event event = {player,round,elapsed<0 ? state->turn : elapsed,state->tier,Reroll,slot,card,
                    state->slots[slot-1].card,prizeFor(card,player,rules),revision+1};
     apply(event);

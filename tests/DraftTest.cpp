@@ -499,6 +499,76 @@ void overdueHands() {
     assert(draft.seat(0)->owned.size()==8 && draft.seat(1)->owned.size()==8);
 }
 
+void returningCards() {
+    // Nine Silver cards for seven Silver rounds. New ones come first, then those passed over in earlier rounds.
+    class FewRules : public TestRules {
+    public:
+        FewRules(unsigned seed):TestRules(seed) {}
+        int randomBelow(int player,int limit) {return player<0 ? 99 : TestRules::randomBelow(player,limit);}
+        int roundMask(int) const {return 255;}
+        bool eligible(int,int c) const {return (c>=2 && c<=10) || (c>=64 && c<=72);}
+    };
+    const int turns[]={0,10,25,40,60,85,110,130};
+    int returned=0;
+    for(unsigned seed=1;seed<=300;++seed) {
+        FewRules rules(seed);
+        chm::Draft d;
+        std::set<int> passed,gone;
+        for(int round=1;round<=8;++round) {
+            std::set<int> now;
+            d.openTurn(turns[round-1],std::vector<int>(1,0),rules);
+            const chm::Seat* hand=d.seat(0);
+            assert(hand->round==round);
+            const bool silver=hand->tier==0;
+            // A card may appear if it is new, or if no new one was left.
+            class Check {
+            public:
+                static bool allowed(int card,const std::set<int>& passed,const std::set<int>& gone,const std::set<int>& now) {
+                    if(gone.count(card) || now.count(card)) return false;
+                    if(!passed.count(card)) return true;
+                    for(int c=2;c<=10;++c) if(!passed.count(c) && !gone.count(c) && !now.count(c)) return false;
+                    return true;
+                }
+            };
+            for(int slot=0;slot<3 && silver;++slot) {
+                const int card=hand->slots[slot].card;
+                // Six picks and a removed card leave two for the last round.
+                if(!card) {assert(round==8 && slot==2);continue;}
+                assert(now.count(card)==0 && gone.count(card)==0);
+                returned+=passed.count(card)!=0;
+                now.insert(card);
+            }
+            if(silver) {
+                int fresh=0,left=0,shown=0;
+                for(int c=2;c<=10;++c) if(!gone.count(c)) {++left;if(!passed.count(c)) {++fresh;shown+=now.count(c)!=0;}}
+                assert((int)now.size()==std::min(3,left) && shown==std::min(3,fresh));
+            }
+            if(round==5) {
+                const int card=d.bonus(0,0,round,turns[round-1],rules);
+                assert(card && Check::allowed(card,passed,gone,now));
+                assert(d.removeCard(0,card,round,turns[round-1]));
+                gone.insert(card); // A removed card doesn't return.
+            }
+            for(int slot=1;slot<=3 && silver && hand->slots[slot-1].card;++slot) {
+                const bool possible=d.canReroll(0,rules);
+                assert(d.reroll(0,round,slot,hand->revision,rules)==possible);
+                if(!possible) break;
+                const int card=hand->slots[slot-1].card;
+                assert(Check::allowed(card,passed,gone,now));
+                now.insert(card);
+            }
+            const int picked=hand->slots[0].card;
+            assert(d.pick(0,round,1,hand->revision));
+            passed.insert(now.begin(),now.end());
+            if(silver) {passed.erase(picked);gone.insert(picked);}
+            std::vector<int> saved,again;
+            d.encode(saved);assert(d.decode(saved));d.encode(again);assert(saved==again);
+        }
+        assert(gone.size()==8);
+    }
+    assert(returned);
+}
+
 void unavailableWorldWonder() {
     class WonderRules : public TestRules {
     public:
@@ -612,27 +682,36 @@ void importOldSeenCards() {
     assert(d.pick(0,2,1,4,false,chm::Unspecified,26) && d.dealNext(0,26,source));
     for (int k=0;k<3;++k) assert(!before.count(d.seat(0)->slots[k].card));
     // Reuse the imported first two rounds in a nearly empty eligible pool.
-    // Its owed silver round has no new cards; the next prismatic hand opens.
     class Limited : public TestRules {
     public:
         Limited():TestRules(19) {}
         bool eligible(int,int c) const {return (c>=4 && c<=9) || (c>=64 && c<=72);}
     } limited;
     assert(d.decode(saved));
-    const int revision=d.seat(0)->revision;
-    assert(!d.redrawLoadedHand(0,10,limited) && d.seat(0)->revision==revision);
+    // No new card is left, so the two passed over in round one return. The third slot has nothing to change to.
+    assert(d.redrawLoadedHand(0,10,limited));
+    const chm::Slot* slots=d.seat(0)->slots;
+    assert(slots[0].card+slots[1].card==6+7 && slots[0].card!=slots[1].card && slots[2].card==9);
+    assert(!d.canReroll(0,limited));
     class OneSpare : public TestRules {
     public:
         OneSpare():TestRules(19) {}
         bool eligible(int,int c) const {return c==10;}
         int roundMask(int c) const {return c==10 ? 2 : 0;}
     } spare;
+    assert(d.decode(saved));
     assert(d.redrawLoadedHand(0,10,spare));
     assert(d.seat(0)->slots[0].card==10 && d.seat(0)->slots[1].card==8 && d.seat(0)->slots[2].card==9);
     assert(d.decode(saved));
-    assert(!d.canReroll(0,limited));
     d.openTurn(25,one,limited);d.openTurn(50,one,limited);
     assert(d.pick(0,2,2,3,false,chm::Unspecified,51));
+    // The owed silver round has only returning cards. The prismatic hand follows.
+    assert(d.dealNext(0,51,limited) && d.seat(0)->round==3);
+    for(int k=0;k<3;++k) {
+        const int card=d.seat(0)->slots[k].card;
+        assert(card==4 || card==6 || card==7 || card==9);
+    }
+    assert(d.pick(0,3,1,3,false,chm::Unspecified,51));
     assert(d.dealNext(0,51,limited) && d.seat(0)->round==4 && d.seat(0)->slots[0].card>=64);
     d.encode(saved);chm::Draft reload;assert(reload.decode(saved));
     assert(reload.seat(0)->seen==d.seat(0)->seen);
@@ -738,6 +817,7 @@ int main() {
     laterPublicEvents();
     overdueHands();
     importOldSeenCards();
+    returningCards();
     unavailableWorldWonder();
     venicePrismaticHand();
     civilizationHands();
