@@ -75,7 +75,7 @@ CONDITIONS = {
     "P149": [("阿拉伯、蒙古、暹羅、桑海與西班牙不會抽到", "Excludes Arabia, Mongolia, Siam, Songhai and Spain")],
     "G43": [("祖魯與俄羅斯不會抽到", "Not offered to the Zulu or Russia")],
     "P151": [("拜占庭、迦太基、凱爾特、希臘、匈人與波斯不會抽到", "Excludes Byzantium, Carthage, the Celts, Greece, the Huns and Persia")],
-    "P153": [("境內須有距離海洋或湖泊 2 格內、可開鑿運河的平地", "Requires a suitable flat canal site in your territory within 2 tiles of a sea or lake")],
+    "G163": [("境內須有距離海洋或湖泊 2 格內、可開鑿運河的平地", "Requires a suitable flat canal site in your territory within 2 tiles of a sea or lake")],
     "S30": [RELIGION, ("第5輪起須已創立宗教、有城市信奉宗教，或有可用信仰購買的單位或建築",
                         "From round 5, requires a founded religion, a city with a majority religion, or an available Faith purchase")],
     "S31": [nearby("沼澤", "Marsh")],

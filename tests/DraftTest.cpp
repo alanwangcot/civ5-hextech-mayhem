@@ -211,11 +211,11 @@ void movedToSilver() {
 }
 // Pending offers and confirmed picks keep the tier recorded before a balance change.
 void auditTierMoves() {
-    assert(chm::tierOf(14)==1 && chm::tierOf(532)==0 && chm::tierOf(744)==1 && chm::tierOf(333)==1);
+    assert(chm::tierOf(14)==1 && chm::tierOf(532)==0 && chm::tierOf(744)==1 && chm::tierOf(333)==1 && chm::tierOf(753)==1);
     assert(chm::tierOf(57)==2 && chm::tierOf(175)==2);
     TestRules rules(1);
     assert(rules.roundMask(57)==255 && rules.roundMask(175)==112);
-    const int moved[]={14,532,744,333,57,175}, oldTier[]={0,1,2,0,1,1};
+    const int moved[]={14,532,744,333,57,175,753}, oldTier[]={0,1,2,0,1,1,2};
     for(size_t i=0;i<sizeof(moved)/sizeof(*moved);++i) {
         const int t=oldTier[i];
         const int old[]={4,1,0,8,t,t,t,t,t,t,t,t,0,

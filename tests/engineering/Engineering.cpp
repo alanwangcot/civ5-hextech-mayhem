@@ -949,12 +949,12 @@ int main(int argc,char** argv) {
     center.route=NO_ROUTE;
 
     CvTreasury treasury{&p,3};
-    assert(treasury.GetImprovementGoldMaintenance()==8);
+    assert(treasury.GetImprovementGoldMaintenance()==6);
     CvPlot& second=tiles[2];
     second.improvement=center.improvement;
-    assert(treasury.GetImprovementGoldMaintenance()==8);
+    assert(treasury.GetImprovementGoldMaintenance()==6);
     second.owner=0;
-    assert(treasury.GetImprovementGoldMaintenance()==13);
+    assert(treasury.GetImprovementGoldMaintenance()==9);
     CvAStar finder;
     TradePathInitialize(nullptr,&finder);
     CvAStarNode sea{1},first{0},next{2},exit{3};
@@ -974,7 +974,7 @@ int main(int argc,char** argv) {
     assert(!WaterRouteValid(&sea,&first,0,nullptr,&finder));
     crossing(60);
     second.improvement=NO_IMPROVEMENT;
-    assert(treasury.GetImprovementGoldMaintenance()==8);
+    assert(treasury.GetImprovementGoldMaintenance()==6);
     for (int i=0;i<14;++i) {tiles[i]=CvPlot(); tiles[i].id=i;}
 
     give(p,CaravanRoads);

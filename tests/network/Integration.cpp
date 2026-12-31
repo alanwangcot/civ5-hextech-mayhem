@@ -1091,7 +1091,7 @@ static void alphaFile(const char* bytes,bool locked) {
 }
 
 static void portMigrationAfterLoad() {
-    // The current owner need not hold P153 for the city to contain a stranded Harbor.
+    // The current owner need not hold G163 for the city to contain a stranded Harbor.
     CvGame original;
     start(original,0);
     FDataStream current=save(original),legacy=current;

@@ -17,7 +17,7 @@ local function note(tech, card, line)
 end
 -- These augment-only unlocks are listed for everyone. Replacements and
 -- changes to ordinary unlocks still follow the active player's choices.
-local visible = {S123=true, P143=true, P153=true, G156=true, P152=true}
+local visible = {S123=true, P143=true, G163=true, G156=true, P152=true}
 local function add(tech, card, english, traditional)
     local label = "[COLOR_SELECTED_TEXT]" .. card .. "[ENDCOLOR]"
     local line = chinese and ("擁有 " .. label .. " 時，" .. traditional)
@@ -67,9 +67,9 @@ add("TECH_ECONOMICS", "P61", "Kasbahs gain +2 Gold.", "北非古堡額外提供 
 add("TECH_FERTILIZER", "P61", "Kasbahs gain +1 Food.", "北非古堡額外提供 1 糧食。")
 
 local builds = GameInfo.Builds
-add(builds.BUILD_CHM_CANAL.PrereqTech, chinese and "P153「一鏟通兩海」" or "P153 Strait Through",
-    "Workers can dig a Canal on owned flat land within 2 tiles of a coast, ocean or lake. Each tile costs 5 Gold per turn. Adjacent cities count as coastal while the Canal is intact.",
-    "工人可在境內距海岸、遠洋或湖泊 2 格內的平地上開鑿運河。每格每回合維護費為 5 金幣。鄰接完好運河的城市視為沿海城市。")
+add(builds.BUILD_CHM_CANAL.PrereqTech, chinese and "G163「一鏟通兩海」" or "G163 Strait Through",
+    "Workers can dig a Canal on owned flat land within 2 tiles of a coast, ocean or lake. Each tile costs 3 Gold per turn. Adjacent cities count as coastal while the Canal is intact.",
+    "工人可在境內距海岸、遠洋或湖泊 2 格內的平地上開鑿運河。每格每回合維護費為 3 金幣。鄰接完好運河的城市視為沿海城市。")
 add(builds.BUILD_CHM_ATLANTIS_PLATFORM.PrereqTech, chinese and "P143「亞特蘭蒂斯」" or "P143 Atlantis",
     "Workers can build an Atlantean Platform on unimproved Coast or Ocean without a resource.",
     "工人可在無資源、無改良設施的近海或海洋地塊建立亞特蘭蒂斯平台。")
