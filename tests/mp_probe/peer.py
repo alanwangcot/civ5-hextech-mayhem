@@ -50,7 +50,8 @@ class Peer:
             sys.path.insert(0, str(host / "python"))
             from civ5headless.spec import resolve
             if spec is None:
-                spec = QUICK_DUEL
+                # The scripted players put their policies off.
+                spec = dict(QUICK_DUEL, gameOptions={"GAMEOPTION_POLICY_SAVING": 1})
             path = self.run / "spec.json"
             resolved = resolve(spec, db)
             if paired:

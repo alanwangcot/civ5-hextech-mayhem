@@ -70,6 +70,7 @@ namespace MissionGate
     int submitGreatPerson(lua_State* L);
     int greatPersonOrder(lua_State* L);
     int pendingIdeology(lua_State* L);
+    int policyPending(lua_State* L);
     int submitIdeology(lua_State* L);
     int submitPolicy(lua_State* L);
     int policyOrder(lua_State* L);

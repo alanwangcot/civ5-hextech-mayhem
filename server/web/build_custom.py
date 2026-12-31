@@ -28,7 +28,7 @@ DOWNLOADED = ("HorseMania",)  # A changed copy of Ring that kept its name
 # Shown on the setup screen and useful between people. match_service.py and
 # the settings below cover the turn timer, the turn order and barbarians.
 RULES = ("COMPLETE_KILLS", "NO_GOODY_HUTS", "NO_CITY_RAZING", "ONE_CITY_CHALLENGE", "NO_ESPIONAGE",
-         "DISABLE_START_BIAS", "PROMOTION_SAVING", "NO_LEAGUES")
+         "DISABLE_START_BIAS", "POLICY_SAVING", "PROMOTION_SAVING", "NO_LEAGUES")
 # The setup screen hides this one. In a match it still introduces the players (hooks.py).
 CONGRESS = dict(en="No World Congress", zh="关闭世界议会", help=dict(
     en="No proposals, sessions or Diplomatic Victory. All players still meet each other once one of them knows every "

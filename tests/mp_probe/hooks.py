@@ -691,6 +691,7 @@ def apply(edit, stage, project_file, cards=True):
     RegisterMethod(L, MissionGate::greatPersonOrder, "ChmProbeGreatPersonOrder");
     RegisterMethod(L, MissionGate::submitIdeology, "ChmProbeSubmitIdeology");
     RegisterMethod(L, MissionGate::pendingIdeology, "ChmProbePendingIdeology");
+    RegisterMethod(L, MissionGate::policyPending, "ChmProbePolicyPending");
     RegisterMethod(L, MissionGate::submitPolicy, "ChmProbeSubmitPolicy");
     RegisterMethod(L, MissionGate::policyOrder, "ChmProbePolicyOrder");
     RegisterMethod(L, MissionGate::workerPlots, "ChmProbeWorkerPlots");

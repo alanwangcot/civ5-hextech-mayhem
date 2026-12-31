@@ -102,12 +102,14 @@ A custom room starts from the tournament settings of its size, so on Deity. Its 
 | Left out | Why |
 |---|---|
 | Turn order, Pitboss | The match server only runs simultaneous turns |
-| Policy saving, quick combat, quick movement | The match server's scripts switch these on for every match |
+| Quick combat, quick movement | The match server's scripts switch these on for every match |
 | New random seed, random personalities | Only for single player or computer opponents |
 | Premade maps such as Earth | The server package has no `.Civ5Map` files |
 | Map packs and downloaded scripts | Not every player has them. Whether a retail game loads such a save is untested |
 | Hidden options such as no science | The game's own setup screen does not show them |
 | World sizes below the player count | The game gives those sizes fewer seats |
+
+Policy Saving is a choice in custom rooms and off by default. Tournament matches never have it. Civ V's reminder then blocks End Turn from the turn on which a policy comes due until one is chosen, and the server refuses such an End Turn too. Culture gained during the turn asks on the next one. The clock still ends the turn, and the culture stays.
 
 #### Clock, votes and absent players
 

@@ -16,7 +16,7 @@ SETUP = json.loads(Path(__file__).with_name("custom.json").read_text(encoding="u
 # Which games a room can play. Each needs its match build on the server and in the launcher's downloads.
 MODS = dict(chm=True, bnw=True)
 # The match server's own scripts switch these on for every match, tournament ones too.
-ALWAYS = ("GAMEOPTION_POLICY_SAVING", "GAMEOPTION_QUICK_COMBAT", "GAMEOPTION_QUICK_MOVEMENT")
+ALWAYS = ("GAMEOPTION_QUICK_COMBAT", "GAMEOPTION_QUICK_MOVEMENT")
 BARBARIANS = ("normal", "none", "raging")
 FIELDS = {"map", "options", "world", "speed", "difficulty", "era", "cityStates", "barbarians", "victories", "turns", "timer", "rules"}
 TURNS, SECONDS = (20, 1500), (30, 600)

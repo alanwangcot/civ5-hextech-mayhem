@@ -143,7 +143,7 @@ namespace ChmLauncher
                 if (beganTurn == null || beganTurn.turn != turn)
                 {
                     beganTurn = json.Deserialize<TurnStatus>(Step("turngate begin " + (turn + 1)));
-                    // The scripted duel enables policy saving. Dismiss that
+                    // The scripted duel allows policy saving. Dismiss that
                     // notification like the player right-clicking End Turn.
                     if (beganTurn.blocker == 0) Step("turngate policy");
                 }

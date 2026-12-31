@@ -520,7 +520,10 @@ def press(games, receipt, report, outage):
                     settle(i, "free policy")
                     need = game.send("duel view needs")
                 if need["policy"]:
-                    game.send("turngate policy")
+                    civic = game.send(f"duel view civic {i}")
+                    kind, choices = ("policy", civic["options"]) if civic["options"] else ("branch", civic["available"])
+                    game.send(f"duel view choose {kind} {min(choices)}")
+                    settle(i, "policy")
                 if not need["ready"]:
                     break
                 for uid in need["ready"]:

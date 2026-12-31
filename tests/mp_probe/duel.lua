@@ -1,7 +1,6 @@
 -- Copyright (c) 2026 Alan Wang
 -- SPDX-License-Identifier: GPL-3.0-only
 Game.SetOption("GAMEOPTION_SIMULTANEOUS_TURNS", true)
-Game.SetOption("GAMEOPTION_POLICY_SAVING", true)
 
 -- The archer fault fixture uses the lowest visible ID even after a reload.
 local function visibleOpponentArcher(seat)
@@ -818,6 +817,7 @@ function DuelRequest(text, state)
                                               or p:GetScienceTimes100() <= 0)
             and p:GetNumFreeGreatPeople() == 0 and p:GetNumMayaBoosts() == 0
             and not needsOrders(owner, force) and not Game.ChmProbePendingIdeology(owner)
+            and not Game.ChmProbePolicyPending(owner)
             and not Game.ChmProbePantheonPending(owner) and not Game.ChmProbePendingReligion(owner))
     end
     if text:match("^duel view produce ") then return tostring(produce(text, false)) end

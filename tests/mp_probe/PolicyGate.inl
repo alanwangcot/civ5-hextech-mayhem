@@ -106,6 +106,19 @@
         }
     }
 
+    // Without Policy Saving, Civ V's reminder blocks End Turn until a policy is chosen.
+    // Culture gained during the turn asks on the next one.
+    int policyPending(lua_State* L)
+    {
+        const int owner = luaL_checkint(L, 1);
+        CvPlayer* player = BoundSeat::isSeat(owner) ? &GET_PLAYER((PlayerTypes)owner) : NULL;
+        const CvNotifications* notices = player ? player->GetNotifications() : NULL;
+        lua_pushboolean(L, notices && !GC.getGame().isOption(GAMEOPTION_POLICY_SAVING) &&
+            notices->ChmPendingNotice(NOTIFICATION_POLICY) && player->getJONSCulture() >= player->getNextPolicyCost() &&
+            player->GetPlayerPolicies()->GetNumPoliciesCanBeAdopted() > 0);
+        return 1;
+    }
+
     int submitGreatPerson(lua_State* L)
     {
         const int owner = luaL_checkint(L, 1), item = luaL_checkint(L, 2);
