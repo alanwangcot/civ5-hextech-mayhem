@@ -921,7 +921,7 @@ namespace MissionGate
     }
 
     // Civ V skips a player whose units are still animating, so a drawn game
-    // could run seat 1 before seat 0. Wait for everyone and keep the seat order.
+    // could run them in another order. Wait for everyone and keep this turn's order.
     bool holdAutomation(int owner)
     {
         if ((!BoundSeat::active() && !isReferee()) || !BoundSeat::isSeat(owner) ||

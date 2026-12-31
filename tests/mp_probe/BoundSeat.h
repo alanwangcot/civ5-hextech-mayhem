@@ -12,6 +12,12 @@ namespace BoundSeat
     int seats();
     int countSeats(lua_State* L);
 
+    // Civ V goes through the players by number when a turn opens, so the first
+    // seat would win every wonder that two cities finish together. The seats
+    // take a new order each turn. This is the player who acts at a place in it.
+    int inTurn(int place);
+    int seatOrder(lua_State* L);
+
     // The administrator's copy has no seat. It binds as the number after the
     // last one and looks through Civ V's unused last major slot.
     const int WATCHER = MAX_SEATS;

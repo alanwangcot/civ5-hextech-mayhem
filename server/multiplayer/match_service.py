@@ -107,7 +107,7 @@ class Service:
         members = db.execute("SELECT user, civ FROM members WHERE room=?", (room["id"],)).fetchall()
         if len(members) != room["size"] or any(m["civ"] not in CIVS for m in members):
             return None
-        # The first seat has no advantage by design. Shuffle anyway.
+        # The game draws a new order of the seats each turn. Shuffle them anyway.
         secrets.SystemRandom().shuffle(members)
         number = previous["map"] + 1 if previous else 1
         match = db.execute("INSERT INTO matches (room,map,state,again,created,terms) VALUES (?,?,'making',?,?,?)",

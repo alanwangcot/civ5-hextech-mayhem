@@ -10,6 +10,7 @@ from collections import deque
 import json
 import os
 import re
+from random import shuffle
 from time import perf_counter
 from types import SimpleNamespace
 
@@ -391,7 +392,9 @@ class MatchRules:
                 print(f"Seat {seat} did not close turn {turn}", flush=True)
                 m.joined.discard(seat)
                 m.clients[seat].transport.abort()
-        for seat in sorted(waiting - self.present()):
+        absent = sorted(waiting - self.present())
+        shuffle(absent)  # Their units can be on the way to the same tile.
+        for seat in absent:
             while m.window is not None:
                 await m.held_selection(ms())
             # Another order may have settled during that wait.

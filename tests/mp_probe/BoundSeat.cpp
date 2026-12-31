@@ -212,5 +212,42 @@ namespace BoundSeat
         return 1;
     }
 
+    static unsigned mix(unsigned n)
+    {
+        n = (n ^ n >> 16) * 0x7feb352dU;
+        n = (n ^ n >> 15) * 0x846ca68bU;
+        return n ^ n >> 16;
+    }
+
+    // Every copy works the order out from the seeds in the match's save. That
+    // takes nothing from the shared random numbers and needs nothing saved.
+    static int inTurn(int place, int turn)
+    {
+        const int count = seats();
+        if (place < 0 || place >= count) return place;
+        const unsigned match = mix(CvPreGame::mapRandomSeed() ^ mix(CvPreGame::syncRandomSeed()));
+        unsigned lot[MAX_SEATS];
+        for (int i = 0; i < count; ++i) lot[i] = mix(match ^ mix(turn * MAX_SEATS + i));
+        for (int i = 0; i < count; ++i) {
+            int before = 0;
+            for (int j = 0; j < count; ++j) before += lot[j] < lot[i] || (lot[j] == lot[i] && j < i);
+            if (before == place) return i;
+        }
+        return place;
+    }
+
+    int inTurn(int place) { return inTurn(place, GC.getGame().getGameTurn()); }
+
+    int seatOrder(lua_State* L)
+    {
+        const int turn = luaL_optint(L, 1, GC.getGame().getGameTurn()), count = seats();
+        lua_createtable(L, count, 0);
+        for (int i = 0; i < count; ++i) {
+            lua_pushinteger(L, inTurn(i, turn));
+            lua_rawseti(L, -2, i + 1);
+        }
+        return 1;
+    }
+
     const Settings& settings() { return current; }
 }

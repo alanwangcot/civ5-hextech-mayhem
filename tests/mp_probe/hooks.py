@@ -77,6 +77,18 @@ def _introduce_players(edit):
                 "if (GC.getGame().isOption(GAMEOPTION_NO_LEAGUES)) return;\n\t\t\t// Optional: Set initial host")
 
 
+def _take_turns(edit):
+    """The seats act in a new order each turn: AI players, automated units, then cities, research and spies as a turn opens."""
+    moves = "void CvGame::updateMoves()"
+    seat, drawn = "GET_PLAYER((PlayerTypes)iI);", "GET_PLAYER((PlayerTypes)BoundSeat::inTurn(iI));"
+    push, whose = "push_back(static_cast<PlayerTypes>(iI));", "push_back(player.GetID());"
+    for old in (seat + "\n\t\tif(player.isAlive() && player.isTurnActive() && !player.isHuman())\n\t\t{\n\t\t\tplayersToProcess." + push,
+                seat + "\n\n\t\t\t\tplayer.checkInitialTurnAIProcessed();\n\t\t\t\tif(player.isTurnActive() && player.isHuman())\n"
+                "\t\t\t\t{\n\t\t\t\t\tplayersToProcess." + push,
+                seat + "\n\t\t\t\tif(!player.isTurnActive() && player.isHuman() && player.isAlive() && player.isSimultaneousTurns())"):
+        edit.within("CvGame.cpp", moves, old, old.replace(seat, drawn).replace(push, whose))
+
+
 def _hand_over_seats(edit, here, cards):
     """Civ V plays an absent player's seat through its ordinary AI."""
     include = '#include "CvGameCoreDLLPCH.h"'
@@ -267,6 +279,7 @@ def apply(edit, stage, project_file, cards=True):
     run = "player.AI_unitUpdate();"
     edit.within("CvGame.cpp", "void CvGame::updateMoves()", run,
                 "if (!MissionGate::holdAutomation(player.GetID())) " + run)
+    _take_turns(edit)
     for method in ("SyncUnits", "ClearUnitDeltas"):
         anchor = f"void CvDllNetworkSyncronization::{method}()\n{{"
         edit("CvDllNetworkSyncronization.cpp", anchor, anchor + f'\n    MovementProbe::trace("{method}");')
@@ -723,6 +736,7 @@ def apply(edit, stage, project_file, cards=True):
     RegisterMethod(L, MissionGate::sendChat, "ChmProbeSendChat");
     RegisterMethod(L, BoundSeat::turnClock, "ChmProbeTurnClock");
     RegisterMethod(L, BoundSeat::countSeats, "ChmProbeSeats");
+    RegisterMethod(L, BoundSeat::seatOrder, "ChmProbeSeatOrder");
     RegisterMethod(L, MissionGate::status, "ChmProbeResolved");
     RegisterMethod(L, MissionGate::gold100, "ChmProbeGold100");
     RegisterMethod(L, MissionGate::research100, "ChmProbeResearch100");
