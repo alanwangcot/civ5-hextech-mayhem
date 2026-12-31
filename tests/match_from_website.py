@@ -48,13 +48,26 @@ def panel_browser(database, folder):
 
 
 def watching(panel, room, log):
-    """Press the panel's button for the Windows script and hand it the code, or stop the server's game."""
+    """Press the panel's buttons for the Windows script and hand it the answers, or stop the server's game."""
     class Button(BaseHTTPRequestHandler):
+        def answer(self, status, value):
+            self.send_response(status)
+            self.end_headers()
+            self.wfile.write(json.dumps(value).encode())
+
         def do_GET(self):
             if self.path == "/crash":
                 os.kill(int(re.findall(r"worker (\d+)", log.read_text())[-1]), signal.SIGKILL)
                 self.send_response(200)
                 self.end_headers()
+                return
+            if self.path.startswith("/augment/"):
+                seat, card, power = map(int, self.path.split("/")[2:])
+                self.answer(*panel.post("rooms/augment", code=room, seat=seat, card=card, power=power))
+                return
+            if self.path == "/augments":
+                order = next(r for r in panel.get("state")[1]["rooms"] if r["code"] == room)["match"]["controls"][0]
+                self.answer(200, dict(order, seats=panel.get("augments?code=" + room)[1]["seats"]))
                 return
             status, value = panel.post("rooms/watch", code=room)
             self.send_response(status)

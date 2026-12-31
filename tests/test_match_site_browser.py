@@ -12,12 +12,13 @@ from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 
+from test_live_view import World
 from test_match_site import Browser, accounts, panel_server, site_server
 import records
 from store import Store
 
 
-def manage(admin, store, code, shots):
+def manage(admin, store, code, shots, matches):
     """The administrator's settings, orders and score changes. A database row stands in for the running match."""
     def shot(name):
         if shots:
@@ -95,6 +96,33 @@ def manage(admin, store, code, shots):
     row.get_by_role("button", name="恢复席位").click()
     expect(row.locator(".orders li")).to_have_count(5)
     status(controlled=5)
+    # Augments, in a match that allows it.
+    expect(row.get_by_role("button", name="修改海克斯…")).to_have_count(0)
+    status(controlled=5, tools=True, refused=[], turn=45)
+    # The server's game reports what everyone holds.
+    world = World(matches / str(match) / "live")
+    held = [[121], [753, 85]]
+    world.frame(initial=True, players=[dict(p, augments=held[p["id"]]) for p in world.players() if p["id"] < 2])
+    row.get_by_role("button", name="修改海克斯…").click()
+    expect(form.get_by_role("button", name=re.compile("移除 .* 的 S60 护林员"))).to_have_count(1)
+    expect(form.get_by_label("效果")).to_have_value("4")
+    form.get_by_label("玩家").select_option("1")
+    form.get_by_label("查找海克斯").fill("g16")
+    expect(form.get_by_label("海克斯", exact=True).locator("option")).to_have_count(5)
+    form.get_by_label("查找海克斯").fill("一铲")
+    expect(form.get_by_label("海克斯", exact=True)).to_have_value("753")
+    shot("panel-augments")
+    form.get_by_role("button", name="加入", exact=True).click()
+    expect(form.locator(".orders li")).to_have_count(1)
+    form.get_by_role("button", name=re.compile("移除 .* 的 S60 护林员")).click()
+    form.last.get_by_role("button", name="确定").click()
+    expect(form.locator(".orders li")).to_have_count(2)
+    status(controlled=7, tools=True, refused=[7], turn=45)
+    expect(form.locator(".orders li").first).to_contain_text("游戏没有接受")
+    expect(form.locator(".orders li").last).to_contain_text("已执行")
+    shot("panel-augments-done")
+    form.get_by_role("button", name="关闭").click()
+    expect(form).to_have_count(0)
     row.get_by_role("button", name="重开").click()
     expect(form.get_by_text("修改后的设置")).to_be_visible()
     form.get_by_role("button", name="取消").click()
@@ -102,9 +130,10 @@ def manage(admin, store, code, shots):
     form.get_by_role("radio").first.click()
     shot("panel-end")
     form.get_by_role("button", name="结束对局").click()
-    expect(row.locator(".orders li")).to_have_count(6)
+    # The list shows the last six.
+    expect(row.locator(".orders li").first).to_contain_text("结束，")
     assert orders() == [("timer", dict(seconds=90)), ("pause", {}), ("unpause", {}), ("computer", dict(seat=1)), ("restore", dict(seat=1)),
-                        ("end", dict(winner=0))], orders()
+                        ("augment", dict(seat=1, card=753, power=4)), ("augment", dict(seat=0, card=121, power=0)), ("end", dict(winner=0))], orders()
     with store.write() as db:
         for table in ("controls", "seats", "matches"):
             db.execute(f"DELETE FROM {table}")
@@ -179,7 +208,7 @@ def run(browser, shots, art):
                                                         site=3 * 10 ** 7, other=10 ** 7) for n in range(40)}
         counts = root / "traffic.json"
         counts.write_text(json.dumps(dict(since=time.time() - 40 * 86400, updated=time.time() - 60, days=counted)))
-        panel = panel_server.build(store.path, root, 0, traffic=counts)
+        panel = panel_server.build(store.path, root, 0, traffic=counts, matches=root / "matches")
         for server in (site, panel):
             Thread(target=server.serve_forever, daemon=True).start()
         problems = []
@@ -338,7 +367,7 @@ def run(browser, shots, art):
         assert costs.locator(".tip").evaluate("e => e.getBoundingClientRect().left >= e.parentNode.getBoundingClientRect().left - 1")
         costs.locator("summary").click()
         expect(costs.locator("details tbody tr")).to_have_count(30)
-        manage(admin, store, code, shots)
+        manage(admin, store, code, shots, root / "matches")
         add_match(admin, shots)
         admin.locator(".room").get_by_role("button", name="关闭房间").click()
         admin.get_by_role("button", name="确定").click()

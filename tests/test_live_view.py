@@ -500,7 +500,9 @@ class Access(unittest.TestCase):
         for seat in range(4):
             w.look(seat, seat * 10, 2)
             w.unit(seat, seat * 10)
-        w.frame(initial=True, players=w.players())
+        players = w.players()
+        self.held = [p["augments"] for p in players if "augments" in p]
+        w.frame(initial=True, players=players)
         w.report(initial=True)
 
     def status(self, number, sides, state="playing"):
@@ -568,6 +570,8 @@ class Access(unittest.TestCase):
         self.assertTrue(self.look(admin)[1]["admin"])
         self.assertFalse(self.look(self.people[4])[1]["admin"])
         self.assertEqual(admin.call("GET", "/live.html")[0], 200)
+        self.assertEqual(admin.get("augments?code=abc234"), (200, dict(seats=self.held)))
+        self.assertEqual((self.people[0].get("augments?code=abc234")[0], admin.get("augments?code=nothing")[0]), (404, 404))
 
     def test_remake_restart_and_finish(self):
         first = self.look(self.people[0])[1]

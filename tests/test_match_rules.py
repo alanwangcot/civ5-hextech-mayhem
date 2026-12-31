@@ -902,6 +902,27 @@ class RulesTest(unittest.TestCase):
         self.assertEqual([h for h in heard[before:] if h], ["unchanged", "unchanged"])
         self.assertEqual((len(match.augments), self.notices(match, 1)), (3, ["pause|-1", "sides|1|0"]))
 
+    def test_the_panel_changes_augments(self):
+        match, rules = self.rules(tools=True)
+        self.admin(rules, "augment", seat=1, card=56, power=2)
+        self.admin(rules, "pause")
+        self.admin(rules, "augment", seat=0, card=677, power=0)
+        self.assertEqual(match.augments, [(1, match_rules.GRANT, 562), (0, match_rules.REVOKE, 6770)])
+        # The game refuses the first of these, and there is no such player for the second. The panel hears of both.
+        self.admin(rules, "augment", seat=0, card=999, power=0)
+        self.admin(rules, "augment", seat=7, card=56, power=2)
+        self.assertEqual((rules.controlled, rules.refused), (9, [8, 9]))
+        self.assertNotIn("unchanged", match.watching.heard)
+        # A restart repeats none and remembers what was refused.
+        match, again = self.rules(tools=True)
+        again.listening()
+        self.tick(again)
+        status = json.loads((self.storage / "status.json").read_text())
+        self.assertEqual((match.augments, status["tools"], status["refused"], status["controlled"]), ([], True, [8, 9], 9))
+        match, plain = self.rules()
+        self.admin(plain, "augment", seat=1, card=56, power=2)
+        self.assertEqual((match.augments, plain.controlled), ([], 10))
+
     def test_only_a_tournament_match_has_the_tools(self):
         match, rules = self.rules()
         rules.host_says("/grant 1 56 2")

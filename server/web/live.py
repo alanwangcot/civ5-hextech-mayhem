@@ -427,6 +427,25 @@ class Live:
             entry["used"] = now
         return entry
 
+    @staticmethod
+    def _read(entry):
+        now = monotonic()
+        if entry["read"] < now - READ_SECONDS:
+            entry["read"] = now
+            entry["board"].read()
+        return entry["board"].ready
+
+    def augments(self, code):
+        """The augments of every seat, or None before the match has reported. Only for the administrator."""
+        with self.store.read() as db:
+            match = latest(db, Rooms._room(db, code)["id"])
+        if not match or self.folder is None:
+            return None
+        entry = self._open(match["id"])
+        with entry["lock"]:
+            return [p["augments"] for p in sorted(entry["board"].players, key=lambda p: p["id"])
+                    if not p["minor"] and "augments" in p] if self._read(entry) else None
+
     def look(self, code, user, wanted, session, after):
         """user=None is the administrator, who may see everything."""
         with self.store.read() as db:
@@ -457,11 +476,7 @@ class Live:
             return dict(result, waiting=True)
         entry = self._open(match["id"])
         with entry["lock"]:
-            now = monotonic()
-            if entry["read"] < now - READ_SECONDS:
-                entry["read"] = now
-                entry["board"].read()
-            if not entry["board"].ready:
+            if not self._read(entry):
                 return dict(result, waiting=True)
             key = None if view is None else frozenset(view)
             shown = entry["views"].get(key)

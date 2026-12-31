@@ -96,8 +96,9 @@ class MatchRules:
         self.away, self.skipped, self.missing = {}, set(), set()
         self.names = settings.get("names", [])
         self.regents = None  # The game itself remembers who plays each seat.
-        self.tools = settings.get("tools", False)  # The administrator can change augments while watching
+        self.tools = settings.get("tools", False)  # The administrator can change augments
         self.changes = deque()
+        self.refused = saved.get("refused", [])  # Changes ordered in the panel that the game did not make
         self.expelled = None
         self.ticked = ms()
         self.length = self.left = self.deadline = None
@@ -141,7 +142,7 @@ class MatchRules:
         m = self.match
         state = dict(turn=m.turn, seats=sorted(m.joined), paused=self.halted, sides=self.sides, over=self.over,
                      regents=self.regents, barred=sorted(self.barred), stuck=sorted(self.stuck),
-                     controlled=self.controlled, run=self.run_mark)
+                     controlled=self.controlled, tools=self.tools, refused=self.refused, run=self.run_mark)
         if self.open and state != self.reported:
             self.reported = json.loads(json.dumps(state))
             partial = m.storage / "status.partial"
@@ -291,9 +292,14 @@ class MatchRules:
         """Between two decisions. A pause does not stop the administrator."""
         m = self.match
         while self.changes and m.window is None and m.held is None and not m.result and m.open_at is not None:
-            seat, kind, value = self.changes.popleft()
-            if seat not in m.living or not m.augment(seat, kind, value):
+            seat, kind, value, order = self.changes.popleft()
+            if seat in m.living and m.augment(seat, kind, value):
+                continue
+            if order is None:
                 self.notice("unchanged", seats=[HOST])
+            else:
+                self.refused.append(order)
+                self.save("refused", self.refused)
 
     def close_absent(self):
         """End the turn of a seat Civ V has played, or one that only its absent player could go on with."""
@@ -476,7 +482,7 @@ class MatchRules:
         elif self.tools and (tool := TOOL.fullmatch(text)):
             print("Administrator:", text, flush=True)
             seat, card, power = map(int, (tool[1] or tool[4], tool[2] or tool[5], tool[3] or 0))
-            self.changes.append((seat, GRANT if tool[3] else REVOKE, card * 10 + power))
+            self.changes.append((seat, GRANT if tool[3] else REVOKE, card * 10 + power, None))
         else:
             self.notice("hosthelp", seats=[HOST])
 
@@ -553,6 +559,11 @@ class MatchRules:
             self.recalled.add(seat)
             self.save("recalled", sorted(self.recalled))
             self.notice("restored", seat)
+
+    def admin_augment(self, seat, card, power):
+        """Like the developer panel in a watching copy. A power of 0 removes the augment."""
+        if self.tools:
+            self.changes.append((seat, GRANT if power else REVOKE, card * 10 + power, self.controlled))
 
     def admin_remake(self):
         self.end("remake", host=True)

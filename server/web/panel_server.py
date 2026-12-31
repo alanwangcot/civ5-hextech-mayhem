@@ -15,6 +15,7 @@ from pathlib import Path
 import secrets
 from threading import Lock
 from time import time
+from urllib.parse import parse_qs, urlsplit
 
 import accounts
 import controls
@@ -98,7 +99,10 @@ class Panel(Page):
         if path == "live":
             return live.answer(self, None)
         if path == "setup":
-            return dict(custom.SETUP, mods=[mod for mod, ready in custom.MODS.items() if ready])
+            return dict(custom.SETUP, mods=[mod for mod, ready in custom.MODS.items() if ready],
+                        cards={card: row for card, row in records.CARDS.items() if len(row) == 4})
+        if path == "augments":
+            return dict(seats=self.live.augments(accounts.tidy(parse_qs(urlsplit(self.path).query).get("code", [""])[0][:32])))
         if path not in ("state", "rooms"):
             raise Refuse("not_found", 404)
         with self.store.read() as db:
@@ -162,6 +166,9 @@ class Panel(Page):
         if path == "rooms/control":
             return controls.send(self.store, field(body, "code", str), field(body, "kind", str),
                                  field(body, "seat", int) if body.get("seat") is not None else None)
+        if path == "rooms/augment":
+            return controls.change_augment(self.store, field(body, "code", str), field(body, "seat", int),
+                                           field(body, "card", int), field(body, "power", int))
         if path == "rooms/watch":
             # The only place that makes this code. It opens the whole map in Civ V.
             return dict(code=watch.code(self.store, field(body, "code", str)))

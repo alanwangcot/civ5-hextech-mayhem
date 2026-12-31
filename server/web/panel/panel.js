@@ -10,7 +10,7 @@ const ERRORS = {signed_out:"登录已失效。请重新双击桌面上的管理�
   room_moved_on:"房间状态刚刚变了，请再看一眼。", match_busy:"对局还没准备好，请稍后再试。", too_many_players:"房间里的人数超过了这个规模。",
   no_sides:"这场对局还没分出两方，只能不计胜负地结束。", amount:"分数需要在 0.1 到 10000 之间，最多一位小数。", reason:"请写 1 到 100 个字的原因。",
   minimum:"这名玩家已经是最低的 950 分，不能再扣。", ended:"结束时间不能在将来，也不能早于 2025 年。", teams:"双方人数必须相同，每方 1 到 4 人。",
-  twice:"同一名玩家选了两次。", added_player:"补录的对局里有这份备份没有的玩家，所以没有导入。"};
+  no_augments:"这场对局不能修改海克斯。只有海斗的比赛对局可以。", twice:"同一名玩家选了两次。", added_player:"补录的对局里有这份备份没有的玩家，所以没有导入。"};
 let state = null, fresh = [], secret = null, note = "", count = 5, backup = null, adjust = {player:"", amount:"", reason:""};
 
 // All text goes in through text nodes, never as markup.
@@ -145,22 +145,86 @@ function endForm(r) {
   box.showModal();
 }
 
+// The turns on which augment rounds open on Quick, and the length of each speed. Quick is 67 percent of Standard.
+const ROUNDS = [0, 10, 25, 40, 60, 85, 110, 130], PERCENT = {GAMESPEED_QUICK:67, GAMESPEED_STANDARD:100, GAMESPEED_EPIC:150, GAMESPEED_MARATHON:300};
+const TIERS = ["silver", "gold", "prismatic"];
+const cardName = id => setup.cards[id] ? `${setup.cards[id][3]} ${setup.cards[id][1]}` : `海克斯 ${id}`;
+function roundNow(r) {
+  const percent = PERCENT[r.match.terms.settings.speed] ?? 67;
+  return Math.max(1, ROUNDS.filter(turn => Math.floor((turn * percent + 33) / 67) <= (r.match.status?.turn ?? 0)).length);
+}
+
+// Who holds which augment, as the server's game last reported it. The game decides whether a change is possible.
+function augmentForm(code) {
+  const current = () => state.rooms.find(r => r.code === code), first = current();
+  const held = h("div"), log = h("ul", {class:"orders"}), error = h("p", {class:"error", role:"alert"});
+  const seat = h("select", {"aria-label":"玩家"}, first.match.seats.map((_, i) => h("option", {value:i}, player(first, i))));
+  const power = h("select", {"aria-label":"效果"}, ROUNDS.map((_, i) => h("option", {value:i + 1, selected:i + 1 === roundNow(first)}, `按第 ${i + 1} 轮的效果`)));
+  const list = h("select", {size:8, "aria-label":"海克斯", required:true});
+  const search = h("input", {type:"search", placeholder:"编号或名字，例如 S60", "aria-label":"查找海克斯", autocomplete:"off", spellcheck:"false", oninput:find});
+  function find() {
+    const wanted = search.value.trim().toLowerCase();
+    const rows = Object.entries(setup.cards).filter(([, [, zh, en, code]]) => `${code} ${zh} ${en}`.toLowerCase().includes(wanted));
+    list.replaceChildren(...rows.sort((a, b) => a[1][0] - b[1][0] || a[1][3].localeCompare(b[1][3], "en", {numeric:true}))
+      .map(([id, [, zh, en, code]]) => h("option", {value:id}, `${code} ${zh} · ${en}`)));
+    if (rows.length === 1) list.selectedIndex = 0;
+  }
+  async function send(body) {
+    error.textContent = "";
+    try {
+      await api("rooms/augment", {code, ...body});
+      await refreshRooms(true);
+      show();
+    } catch (failure) { error.textContent = failure.message; }
+  }
+  let drawn = "";
+  async function show() {
+    const r = current();
+    if (!r?.match?.status?.tools) return box.close();
+    log.replaceChildren(...r.match.controls.filter(c => c.kind === "augment").map(c => orderRow(r, c)));
+    try {
+      const {seats} = await api("augments?code=" + code), text = JSON.stringify([seats, r.match.seats]);
+      if (text === drawn) return;
+      drawn = text;
+      held.replaceChildren(seats ? table(["玩家", "现有海克斯"], seats.map((cards, i) => [player(r, i), h("div", {class:"cards"},
+        cards.length ? cards.map(card => h("span", {class:"card " + (TIERS[setup.cards[card]?.[0]] ?? "")}, cardName(card), button("×",
+          () => ask(`移除 ${player(r, i)} 的 ${cardName(card)}？`, "所有玩家都会收到通知。", () => send({seat:i, card, power:0})), "",
+          {"aria-label":`移除 ${player(r, i)} 的 ${cardName(card)}`}))) : h("small", {}, "还没有"))])) : h("p", {}, "还没有收到对局的数据。"));
+    } catch (failure) { error.textContent = failure.message; }
+  }
+  const box = h("dialog", {class:"wide-dialog"}, h("h2", {}, `修改海克斯 ${code}`), held,
+    h("form", {class:"grant", onsubmit:event => { event.preventDefault(); send({seat:Number(seat.value), card:Number(list.value), power:Number(power.value)}); }},
+      h("h3", {}, "加入海克斯"), h("div", {class:"row"}, seat, power, search), list, error,
+      h("div", {class:"row"}, h("small", {}, "暂停时也能修改。所有玩家都会收到通知。"), button("关闭", () => box.close()), h("button", {class:"primary"}, "加入"))), log);
+  const timer = setInterval(show, 2000);
+  box.addEventListener("close", () => { clearInterval(timer); box.remove(); });
+  find();
+  show();
+  document.body.append(box);
+  box.showModal();
+}
+
 function orderText(r, c) {
   const seat = c.seat ?? c.winner;
+  if (c.kind === "augment") return c.power ? `给 ${player(r, seat)} 加入 ${cardName(c.card)}，按第 ${c.power} 轮的效果` : `移除 ${player(r, seat)} 的 ${cardName(c.card)}`;
   return {pause:"暂停", unpause:"继续", timer:`回合计时改为 ${timerName(c.seconds)}`, computer:`电脑接管 ${player(r, seat)}`,
     restore:`恢复 ${player(r, seat)} 的席位`, remake:"重开", end:seat === null ? "结束，没有胜负" : `结束，${player(r, seat)} 一方获胜`}[c.kind];
 }
+
+const orderRow = (r, c) => h("li", {}, orderText(r, c), h("small", {class:c.refused ? "danger" : ""},
+  `${when(c.made)} ${c.refused ? "游戏没有接受" : c.done ? "已执行" : "等待执行"}`));
 
 function matchControls(r) {
   const m = r.match, live = r.state === "playing" && m.state === "open", paused = m.status?.paused;
   return h("div", {class:"controls"},
     h("div", {class:"row"}, live && button(paused ? "继续对局" : "暂停", () => control(r, paused ? "unpause" : "pause")),
       timerChoice(r, m.terms.settings),
+      live && m.status?.tools && button("修改海克斯…", () => augmentForm(r.code), "", {"data-key":"augments" + r.code}),
       live && button("重开", () => ask(`重开对局 ${r.code}？`, `当前地图作废，不计分。文明不变，用${m.waits ? "修改后的设置" : "同样的设置"}生成新地图。`,
         () => control(r, "remake")), "danger"),
       (live || r.state === "aside") && button("结束对局…", () => endForm(r), "danger")),
     h("p", {class:"hint"}, "回合计时立即生效。对局设置只用于下一张地图，也就是重开之后。", m.waits && h("b", {}, "下一张地图的设置已修改。")),
-    m.controls.length > 0 && h("ul", {class:"orders"}, m.controls.map(c => h("li", {}, orderText(r, c), h("small", {}, `${when(c.made)} ${c.done ? "已执行" : "等待执行"}`)))));
+    m.controls.length > 0 && h("ul", {class:"orders"}, m.controls.map(c => orderRow(r, c))));
 }
 
 function seatRow(r, m) {

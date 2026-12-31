@@ -46,6 +46,23 @@ def send(store, code, kind, seat=None):
              dict(winner=seat) if kind == "end" else dict(seat=seat))
 
 
+def change_augment(store, code, seat, card, power):
+    """Give a player an augment with the strength of one round, 1 to 8. A strength of 0 removes it."""
+    if not 0 < card < 10000 or power not in range(9):
+        raise Refuse("bad_request")
+    with store.write() as db:
+        room = rooms.Rooms._room(db, code, "playing")
+        match = rooms.latest(db, room["id"])
+        if not match or match["state"] != "open":
+            raise Refuse("match_busy", 409)
+        # The match says whether its rules allow this. Only tournament matches do.
+        if not json.loads(match["status"] or "{}").get("tools"):
+            raise Refuse("no_augments", 409)
+        if seat not in range(room["size"]):
+            raise Refuse("bad_request")
+        _add(db, match["id"], "augment", dict(seat=seat, card=card, power=power))
+
+
 def sides(room, match):
     """The two sides as the match last reported them. In a two-player match they are clear from the start."""
     status = json.loads(match["status"] or "{}")
@@ -53,9 +70,11 @@ def sides(room, match):
 
 
 def recent(db, match):
-    """The latest orders for the panel, and whether each was carried out."""
-    last = json.loads(match["status"] or "{}").get("controlled", 0)
-    return [dict(id=c["id"], kind=c["kind"], made=c["made"], done=c["id"] <= last or match["state"] == "over", **json.loads(c["data"]))
+    """The latest orders for the panel, and whether each was carried out or refused by the game."""
+    status = json.loads(match["status"] or "{}")
+    last, refused = status.get("controlled", 0), status.get("refused", ())
+    return [dict(id=c["id"], kind=c["kind"], made=c["made"], done=c["id"] <= last or match["state"] == "over",
+                 refused=c["id"] in refused, **json.loads(c["data"]))
             for c in db.execute("SELECT * FROM controls WHERE match=? ORDER BY id DESC LIMIT 6", (match["id"],))]
 
 

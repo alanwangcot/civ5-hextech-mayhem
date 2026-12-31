@@ -29,6 +29,7 @@ from website_match import SiteTable, finished, post
 FOOT = "UNIT_WARRIOR", "UNIT_AZTEC_JAGUAR", "UNIT_POLYNESIAN_MAORI_WARRIOR"
 # These act at once: a Settler, a Spearman, a Hun Horse Archer, gold, population, a Market and a new tile improvement.
 AUGMENTS = [61, 75, 671, 13, 85, 692, 82, 467]
+BOOTS = 4
 TOOLS = """
 ChatTargetTypes = ChatTargetTypes or {CHATTARGET_PLAYER = 1, CHATTARGET_TEAM = 2}
 g_iLocalPlayer = Game.GetActivePlayer()
@@ -152,6 +153,11 @@ class Watcher:
             assert not any(words in text for _, text in table.games[seat].send("duel view heard")), seat
         print("The watcher and the players talked", flush=True)
 
+    @staticmethod
+    def panel():
+        """The panel's last order, and the augments it shows for each player."""
+        return json.loads(code("/augments"))
+
     def change(self):
         """Give and take augments, also while the match is paused and after a player ended the turn."""
         table = self.table
@@ -175,19 +181,36 @@ class Watcher:
         self.agree("after new augments")
         self.say("/pause")
         table.heard(0, "paused the match")
-        click(1, 4, 2)
+        click(1, BOOTS, 2)
         click(1, AUGMENTS[1])
         self.agree("after changes during a pause")
         # What the game refuses never becomes an order.
-        self.say("/grant 1 4 2")
+        self.say(f"/grant 1 {BOOTS} 2")
         self.heard("was not changed")
+        # The panel outside the game gives the same orders, without a word in the watching copy.
+        for seat, card, power in (0, BOOTS, 3), (0, BOOTS, 0), (0, BOOTS, 5):
+            code(f"/augment/{seat}/{card}/{power}")
+            command = f"duel regent {seat} {3 if power else 4} {card * 10 + power}"
+            assert (done := table.collect()) == command, (done, command)
+            made.append([21, seat, card, power or None, not power])
+        self.agree("after changes from the panel")
+        assert not self.panel()["refused"]
+        code(f"/augment/1/{BOOTS}/2")
+        until = monotonic() + 20
+        while not (order := self.panel())["refused"]:
+            assert monotonic() < until, order
+            sleep(.2)
         self.say("/unpause")
         table.heard(0, "resumed the match")
         for seat in table.seats:
-            held = [card for i, card in enumerate(AUGMENTS) if i % 2 == seat and [21, seat, card, None, True] not in made] + [4] * seat
+            held = [card for i, card in enumerate(AUGMENTS) if i % 2 == seat and [21, seat, card, None, True] not in made] + [BOOTS]
             for game in (self.game, *table.games):
                 assert sorted(game.send(f"duel view granted {seat}")) == sorted(held), (seat, held)
                 assert [row[1:3] + row[4:] for row in game.send("duel view changes")] == [row[1:3] + row[4:] for row in made]
+            until = monotonic() + 30  # The live map reports every few seconds.
+            while not set(held) <= set((rows := self.panel()["seats"] or [[], []])[seat]) or seat and AUGMENTS[1] in rows[seat]:
+                assert monotonic() < until, (seat, held, rows)
+                sleep(.5)
         print("Changed augments:", len(made), flush=True)
 
     def restart(self):

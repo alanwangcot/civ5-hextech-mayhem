@@ -407,6 +407,32 @@ class MatchService(unittest.TestCase):
                 controls.set_timer(self.store, value, seconds)
         self.assertEqual(len(self.orders()), 3)
 
+    def test_administrator_changes_augments(self):
+        value = self.ready_room(1, 2)
+        change = lambda *order: controls.change_augment(self.store, value, *order)
+        with self.assertRaises(Refuse):
+            change(1, 121, 3)
+        self.opened(value)
+        # A custom match, or one from an earlier release, doesn't offer it.
+        with self.assertRaises(Refuse) as refused:
+            change(1, 121, 3)
+        self.assertEqual(refused.exception.code, "no_augments")
+        self.tell(turn=3, controlled=0, tools=True, refused=[], sides=[[0], [1]])
+        self.until(lambda: self.match(value)["status"].get("tools"))
+        for wrong in ((2, 121, 3), (-1, 121, 3), (1, 0, 3), (1, 10000, 3), (1, 121, 9), (1, 121, -1)):
+            with self.assertRaises(Refuse, msg=wrong):
+                change(*wrong)
+        change(1, 121, 3)
+        change(0, 85, 0)
+        self.service.step()
+        self.assertEqual([(o["kind"], o["data"]) for o in self.orders()],
+                         [("augment", dict(seat=1, card=121, power=3)), ("augment", dict(seat=0, card=85, power=0))])
+        self.tell(turn=3, controlled=2, tools=True, refused=[2], sides=[[0], [1]])
+        self.until(lambda: self.match(value)["status"]["controlled"] == 2)
+        with self.store.read() as db:
+            match = db.execute("SELECT * FROM matches").fetchone()
+            self.assertEqual([(c["card"], c["done"], c["refused"]) for c in controls.recent(db, match)], [(85, True, True), (121, True, False)])
+
     def test_administrator_ends_a_saved_match(self):
         value = self.ready_room(1, 2)
         self.opened(value)

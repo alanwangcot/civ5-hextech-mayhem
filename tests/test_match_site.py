@@ -28,7 +28,7 @@ from store import Store
 SITE_POSTS = ("password", "name", "username", "rooms", "room/join", "room/leave", "room/remove", "room/size", "room/lock",
               "room/civ", "room/offer", "room/accept", "room/withdraw", "room/open", "room/resume", "room/shelve")
 PANEL_POSTS = ("invites", "invites/revoke", "players/reset", "players/update", "players/names", "rooms/close", "rooms/aside", "rooms/remove", "rules", "house",
-               "rooms/change", "rooms/timer", "rooms/control",
+               "rooms/change", "rooms/timer", "rooms/control", "rooms/augment",
                "scores/try", "scores/add", "scores/check", "scores/import", "scores/link", "scores/reset", "scores/count", "scores/stats", "scores/change", "scores/undo")
 
 
@@ -228,7 +228,7 @@ class MatchSite(unittest.TestCase):
 
     def test_no_player_reaches_administration(self):
         player = self.player("Ordinary")
-        for path in PANEL_POSTS + ("enter", "state"):
+        for path in PANEL_POSTS + ("enter", "state", "augments"):
             self.refused(player.post(path, code="", player=1, disabled=False, host=True), 404, "not_found")
         for path in ("state", "../panel/state", "admin", "invites"):
             self.assertEqual(player.get(path)[0], 404)
@@ -237,7 +237,8 @@ class MatchSite(unittest.TestCase):
         # A player's session means nothing to the panel, even from the server itself.
         thief = Browser(self.panel)
         thief.jar = dict(player.jar, chm_panel=player.jar["chm"])
-        self.refused(thief.get("state"), 401, "signed_out")
+        for path in ("state", "augments?code=ABC234"):
+            self.refused(thief.get(path), 401, "signed_out")
         for path in PANEL_POSTS:
             self.refused(thief.post(path), 401, "signed_out")
         self.refused(thief.post("enter", ticket="guess"), 401, "signed_out")
