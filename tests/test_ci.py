@@ -186,6 +186,21 @@ class Workflow(unittest.TestCase):
                 push(older, "d", "2.0.3")
         self.assertEqual(push("1.1.0", "d", "2.0.3"), ("1.1.0", "2.0.3", [], True, False))
 
+    def test_a_download_waits_for_the_match_installer(self):
+        bundle, manifest = self.work / "bundle.zip", self.root / "public/chm/updates/v1/launcher.json"
+        result = self.root / "ci/match-result/latest.json"
+        with ZipFile(bundle, "w") as out:
+            out.writestr("文明海斗启动器-2.0.0.exe", b"launcher")
+        result.write_text(json.dumps(dict(state="installing")))
+        with bundle.open("rb") as data:
+            publisher = subprocess.Popen([*self.ssh, "publish", "b" * 40], stdin=data, stdout=subprocess.DEVNULL)
+        with self.assertRaises(subprocess.TimeoutExpired):
+            publisher.wait(3)
+        self.assertFalse(manifest.exists())
+        result.write_text(json.dumps(dict(state="installed")))
+        self.assertEqual(publisher.wait(20), 0)
+        self.assertTrue(manifest.exists())
+
     def test_the_patch_notes_number_the_next_beta(self):
         notes = json.loads((ROOT / "launcher/assets/PatchNotes.json").read_text(encoding="utf-8"))
         self.assertEqual("Beta " + ci_release.beta(notes), notes["release"][0]["version"])

@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from urllib.request import Request, urlopen
 from zipfile import BadZipFile, ZipFile
 
@@ -82,6 +83,15 @@ def match_state():
         return path.read_text(encoding="ascii").strip() if path.is_file() else None
     return dict(release=text("VERSION"), game=text("GAME"), builds=json.loads(text("games.json") or "null"),
                 result=json.loads(MATCH_RESULT.read_text(encoding="utf-8")) if MATCH_RESULT.is_file() else None)
+
+
+def wait_for_match_server(seconds=180):
+    """Its installer compares the files here before and after its own work, and takes a change for a mistake of its own."""
+    until = time.monotonic() + seconds
+    while (MATCH / "ready").exists() or (match_state()["result"] or {}).get("state") == "installing":
+        if time.monotonic() > until:
+            break
+        time.sleep(1)
 
 
 def hand_over(sha):
@@ -211,6 +221,7 @@ def publish(channel, sha, made_from=None):
                 assets.append(launcher)
                 manifests.append((stage_manifest(stage, launcher, "launcher.json", "version", launch_version),
                                   previous_launcher))
+            wait_for_match_server()
             install(channel, manifests, assets)
             if game is not None:
                 # What this package was made from. The next run compares it before it builds another.
