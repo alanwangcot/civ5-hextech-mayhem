@@ -213,7 +213,7 @@ class MatchService(unittest.TestCase):
         self.assertEqual(self.state(two), "ready")
         self.assertEqual(sorted(match["seats"]), [1, 2])
         after = self.play.follow(token, False)
-        self.assertGreater(after["starts"], 5)
+        self.assertEqual(after["starts"], 0)
         self.assertNotEqual(after["invitation"]["ticket"], before["ticket"])
 
     def test_numbers_are_saved_with_the_result(self):

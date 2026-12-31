@@ -29,7 +29,6 @@ EMPTY_SECONDS = 1800
 # A player in the room screen has not joined the game yet, but is not gone.
 MENU_SECONDS = 60
 REMAKE_BEFORE = {2: 15, 4: 15, 6: 20, 8: 20}
-COUNTDOWN = 10
 
 
 class Worker:
@@ -179,10 +178,11 @@ class Service:
                     db.execute("UPDATE seats SET invitation=? WHERE match=? AND seat=?",
                                (json.dumps(invitation), self.match["id"], seat))
                 watch.keep(db, self.match["id"], self.worker.folder)
-                # Players already in a game follow a remake without pressing ready again.
-                # A countdown cut short by an interruption starts over with the ready check.
-                db.execute("UPDATE matches SET state='open', starts=CASE WHEN again AND starts IS NULL THEN ? "
-                           "WHEN starts < ? THEN starts END WHERE id=?", (time() + COUNTDOWN, time(), self.match["id"]))
+                # Players already in a game go to a remake's map at once, without a ready check or countdown.
+                # A first countdown cut short by an interruption starts over with the ready check.
+                now = time()
+                db.execute("UPDATE matches SET state='open', starts=CASE WHEN starts < ? THEN starts WHEN again THEN ? END "
+                           "WHERE id=?", (now, now, self.match["id"]))
                 print(f"Room {self.room['code']}, map {self.match['map']}: open", flush=True)
         self.shown = status
 
