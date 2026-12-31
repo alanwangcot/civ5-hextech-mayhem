@@ -77,8 +77,17 @@ static void poolCombatPreview(CvPlayer& p,CvUnit& attacker,CvUnit& enemy,CvUnit&
     assert(rows.size()==1 && rows[0].card==ChmPoolP::HomeField && rows[0].value==35);
     rows.clear();
     attacker.dmg=51;
-    assert(ChmPoolP::combatBonus(attacker,&road,false,&rows)==75);
-    assert(rows.size()==2 && rows[0].card==ChmPoolP::LastStand && rows[0].value==50 && rows[1].value==25);
+    assert(ChmPoolP::combatBonus(attacker,&road,false,&rows)==40);
+    assert(rows.size()==2 && rows[0].card==ChmPoolP::LastStand && rows[0].value==15 && rows[1].value==25);
+    attacker.dmg=67;
+    assert(ChmPoolP::combatBonus(attacker,&road,false)==40);
+    attacker.dmg=68;
+    assert(ChmPoolP::combatBonus(attacker,&road,false)==50);
+    // A ranged attack keeps the other bonuses only. Defending with ranged strength gets this one too.
+    rows.clear();
+    assert(ChmPoolP::combatBonus(attacker,&road,false,&rows,true)==25);
+    assert(rows.size()==1 && rows[0].card==ChmPoolP::HomeField);
+    assert(ChmPoolP::combatBonus(attacker,&road,true,NULL,true)==60);
     assert(ChmPoolP::doubleFlanking(attacker) && !ChmPoolP::doubleFlanking(support));
     rows.clear();
     attacker.dmg=damage;
