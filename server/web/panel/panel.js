@@ -135,11 +135,12 @@ function endForm(r) {
   const m = r.match, sides = m.sides, note = r.custom ? "自定义对局不计入积分。" : "判定胜负后照常计入积分，之后可以在积分里改为不计分。";
   const options = sides ? sides.map((side, i) => [side[0], `${t.side[i]}获胜：${names(r, side)}`])
     : r.state === "playing" ? m.seats.map((_, seat) => [seat, `${player(r, seat)} 所在的一方获胜`]) : [];
-  let chosen = null;
-  const box = h("dialog", {}, h("h2", {}, `结束对局 ${r.code}`), h("p", {}, "对局立即结束，不能撤销。", note),
+  let chosen;
+  const end = button("结束对局", () => { box.close(); control(r, "end", chosen); }, "danger", {disabled:true});
+  const box = h("dialog", {}, h("h2", {}, `判定胜负或结束对局 ${r.code}`), h("p", {}, "对局立即结束，不能撤销。", note),
     h("div", {class:"options"}, [...options, [null, "没有胜负，不计分"]].map(([seat, text]) => h("label", {},
-      h("input", {type:"radio", name:"winner", checked:seat === null, onchange:() => { chosen = seat; }}), text))),
-    h("div", {class:"row"}, button("取消", () => box.close()), button("结束对局", () => { box.close(); control(r, "end", chosen); }, "danger")));
+      h("input", {type:"radio", name:"winner", onchange:() => { chosen = seat; end.disabled = false; }}), text))),
+    h("div", {class:"row"}, button("取消", () => box.close()), end));
   box.addEventListener("close", () => box.remove());
   document.body.append(box);
   box.showModal();
@@ -222,7 +223,7 @@ function matchControls(r) {
       live && m.status?.tools && button("修改海克斯…", () => augmentForm(r.code), "", {"data-key":"augments" + r.code}),
       live && button("重开", () => ask(`重开对局 ${r.code}？`, `当前地图作废，不计分。文明不变，用${m.waits ? "修改后的设置" : "同样的设置"}生成新地图。`,
         () => control(r, "remake")), "danger"),
-      (live || r.state === "aside") && button("结束对局…", () => endForm(r), "danger")),
+      (live || r.state === "aside") && button("判定胜负 / 结束对局…", () => endForm(r), "danger")),
     h("p", {class:"hint"}, "回合计时立即生效。对局设置只用于下一张地图，也就是重开之后。", m.waits && h("b", {}, "下一张地图的设置已修改。")),
     m.controls.length > 0 && h("ul", {class:"orders"}, m.controls.map(c => orderRow(r, c))));
 }

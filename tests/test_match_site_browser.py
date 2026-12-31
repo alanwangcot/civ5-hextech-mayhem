@@ -126,7 +126,9 @@ def manage(admin, store, code, shots, matches):
     row.get_by_role("button", name="重开").click()
     expect(form.get_by_text("修改后的设置")).to_be_visible()
     form.get_by_role("button", name="取消").click()
-    row.get_by_role("button", name="结束对局…").click()
+    row.get_by_role("button", name="判定胜负 / 结束对局…").click()
+    # The result has no default.
+    expect(form.get_by_role("button", name="结束对局")).to_be_disabled()
     form.get_by_role("radio").first.click()
     shot("panel-end")
     form.get_by_role("button", name="结束对局").click()
