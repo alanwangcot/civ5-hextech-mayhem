@@ -93,7 +93,7 @@ local function open(inGame, store)
         IconHookup = function(index, size, atlas, image) assert(size == 64) seen.icons[image] = atlas .. index end,
         UIManager = { SetUICursor = function() end, GetScreenSizeVal = function() return 1920, seen.screen or 1200 end },
         SystemUpdateUIType = { ScreenResize = 9 },
-        Events = { PlayerChoseToLoadGame = function(p) seen.loaded[#seen.loaded + 1] = p end,
+        Events = { ExitToMainMenu = function() seen.left = (seen.left or 0) + 1 end, PlayerChoseToLoadGame = function(p) seen.loaded[#seen.loaded + 1] = p end,
                    UserRequestClose = function() seen.exit = true end, AudioPlay2DSound = function() seen.sounds = seen.sounds + 1 end,
                    SystemUpdateUI = { Add = function(f) seen.resize = f end } },
     }, { __index = _G })
@@ -286,6 +286,24 @@ assert(#voted.loaded == 1 and not voted.controls.Veil.hidden and not voted.contr
 voted.tick(13)
 assert(voted.controls.Veil.hidden and voted.controls.Notice.hidden)
 store = earlier
+
+-- After a match the game goes to the main menu once. The menu shows the room and answers.
+local over = { state = state(1, "room") }
+local ended = open(true, over)
+ended.tick()
+over.state = state(2, "room", "", "", rows, "o1")
+ended.tick()
+assert(not ended.controls.Notice.hidden and not ended.left)
+for beat = 3, 4 do
+    over.state = state(beat, "menu", "", "", rows, "o2")
+    ended.tick()
+end
+assert(ended.left == 1 and over.seen:find("^o2|game"), over.seen)
+local after = open(false, over)
+after.tick()
+over.state = state(5, "menu", "", "", rows, "o3")
+after.tick()
+assert(over.seen == "o3|menu" and not after.controls.Panel.hidden and not after.left)
 
 -- A missing save, or one needing other content, is reported instead of loaded.
 store.state = state(9, "load", "s-3", "bad")

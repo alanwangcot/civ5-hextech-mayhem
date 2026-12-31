@@ -59,6 +59,7 @@ class Desk:
         self.folder.mkdir()
         self.save = self.folder / "CHM Match/Match.Civ5Save"
         self.game, self.games, self.presses, self.loads, self.said = None, 0, 0, set(), []
+        self.out = False  # Whether the launcher ever sent the game to the main menu
         self.faults = {}  # By the number of the game that has one
         # This process stands for Civ V, which stays open the whole time.
         self.civ = subprocess.Popen([sys.executable, "-c", "input()"], stdin=subprocess.PIPE)
@@ -109,6 +110,9 @@ class Desk:
         _, phase, ask, load, path, _, message, button = lines[:8]
         if ask:
             self.values(seen=ask + ("|game" if self.game else "|menu"))
+        if phase == "menu" and self.game:
+            self.leave()
+            self.out = True
         if message and message not in self.said:
             self.said.append(message)
         if self.save.exists() and (self.games == 0 or self.save.stat().st_mtime_ns != self.stamp):
@@ -207,20 +211,21 @@ def finish(desks, turn=0):
             sleep(.2)
         if monotonic() < end:
             break
-    until(desks, lambda rows: all(text.endswith("The result is on the website.") for text, _ in rows))
+    until(desks, lambda rows: all(row == ("Match over. The result is on the website.", "Main menu") for row in rows) and all(d.out for d in desks))
+    assert all(any("The result is on the website. Back to the main menu in " in text for text in d.said) for d in desks), [d.said for d in desks]
 
 
 def move_on(desks):
-    """The next room opens in the same running games, which still show the finished match."""
+    """The next room opens in the same running games, which are back at the main menu."""
+    # One player also closes the finished room's screen.
+    desks[0].press()
+    until(desks, lambda rows: rows[0] == ("", ""), 5)
     with urlopen("http://" + os.environ["CHM_TEST_NEXT"]) as answer:
         codes = answer.read().decode().split(",")
     for desk, code in zip(desks, codes):
         desk.launcher.stdin.write(code.encode() + b"\n")
         desk.launcher.stdin.flush()
-    until(desks, lambda rows: all(row == ("Your new room is open. Go to the main menu, then click Ready.", "Ready") for row in rows), 90)
-    for desk in desks:
-        desk.leave()
-    until(desks, lambda rows: all(row == ("Starts when everyone is ready", "Ready") for row in rows), 10)
+    until(desks, lambda rows: all(row == ("Starts when everyone is ready", "Ready") for row in rows), 90)
     for desk in desks:
         desk.press()
     until(desks, lambda rows: all(d.playing(2) for d in desks), 60)

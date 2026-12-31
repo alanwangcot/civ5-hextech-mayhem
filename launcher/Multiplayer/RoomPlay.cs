@@ -69,6 +69,7 @@ namespace ChmLauncher
         {
             internal string Token;
             internal volatile bool Ready, Gone;
+            internal bool Closed;  // The player closed the screen of a finished room
             internal volatile Room Room;
             internal string Mark;  // Only the thread that asks uses it
             internal readonly Queue<Typed> Typed = new Queue<Typed>();
@@ -95,6 +96,11 @@ namespace ChmLauncher
         private volatile bool left;
         private volatile bool fallen, remade, removed, replaced, stuck;
         private DateTime menuAt = DateTime.MaxValue, retryAt;
+        // The map of a finished match stays open this many seconds, so that everyone can read the result.
+        private const int Reading = 10;
+        private bool inside;  // The game still shows a map from this launcher
+        private string before;  // What it had answered when its session ended
+        private DateTime? leaveAt;
         private readonly List<DateTime> lost = new List<DateTime>();
 
         // A test can name another process for the seat. Players use Civ V itself.
@@ -271,13 +277,14 @@ namespace ChmLauncher
                 left = true;
                 note = Say("遊戲無法載入這場對局。", "The game could not load this match.");
             }
-            // An eliminated player's game stays open. A remake still moves it.
-            else if (session != null && joined && (AtMenu(data.Get("seen")) || session.Finished && Moved(room)))
+            // A victory's and an eliminated player's game stay open until the match is over. A remake still moves them.
+            else if (session != null && (joined && (AtMenu(data.Get("seen")) || session.Finished && Moved(room)) || Ended(room)))
             {
-                if (session.Finished) over = playing;
+                if (session.Finished || Ended(room)) over = playing;
                 else left = true;
                 End();
             }
+            FindEnd(data.Get("seen") ?? "", room);
 
             bool started = room != null && room.invitation != null && room.starts == 0 && room.match.id != over;
             if (started && session == null)
@@ -285,6 +292,7 @@ namespace ChmLauncher
                 if (left && clicked) { left = false; note = null; clicked = false; }
                 if (!WrongBuild && !left) Enter(game, data, room);
             }
+            else if (clicked && Ended(room)) current.Closed = true;
             else if (clicked && !WrongBuild && room != null && room.match != null && room.match.state == "open" && room.match.map == 1)
                 current.Ready = !current.Ready;
             if (WrongBuild) current.Ready = false;
@@ -293,7 +301,28 @@ namespace ChmLauncher
             if (session != null && joined) data.Show(beat, "close", mark + "-" + beat / 5, "", "", "", "", "");
             else if (session != null && load != null)
                 data.Show(beat, "load", "", load, Path.Combine(folder, "Match.Civ5Save"), "", "", "");
+            else if (current.Closed && leaveAt == null) data.Show(beat, "close", mark + "." + beat / 5, "", "", "", "", "");
             else Describe(data, room, started);
+        }
+
+        private static bool Ended(Room room) { return room != null && (room.state == "over" || room.state == "closed"); }
+
+        // Once a match is over for this player, its map closes after a moment. A remake loads the next one instead.
+        private void FindEnd(string seen, Room room)
+        {
+            if (session != null)
+            {
+                inside = true;
+                before = null;
+            }
+            else if (inside)
+            {
+                if (before == null) before = seen;
+                // Only a new answer shows where the game is now.
+                if (seen != before && seen.StartsWith(mark + ".", StringComparison.Ordinal) && seen.Contains("|menu")) inside = false;
+            }
+            if (!inside || session != null || !(over == playing && !remade || Ended(room))) leaveAt = null;
+            else if (leaveAt == null) leaveAt = DateTime.UtcNow.AddSeconds(Reading);
         }
 
         // The room screen answers from the main menu or from a running game. Two
@@ -449,6 +478,7 @@ namespace ChmLauncher
                 Write(data, room);
                 var match = room.match;
                 bool waiting = match != null && match.state == "open" && room.state == "playing" && !started;
+                if (Ended(room)) button = Say("主選單", "Main menu");
                 if (room.state == "over") message = Say("對局結束，結果已儲存到網站。", "Match over. The result is on the website.");
                 else if (room.state == "aside") message = Say("對局已儲存。請在網站上選擇繼續。", "Match saved. Continue it from the website.");
                 else if (room.state == "ready") message = Say("正在等待伺服器…", "Waiting for the server…");
@@ -490,7 +520,9 @@ namespace ChmLauncher
                         (you ? "y" : "") + (ready ? "r" : "") };
                 }).ToArray();
             }
-            data.Show(beat, "room", menuAt == DateTime.MaxValue ? mark : mark + "." + beat / 5, "", "", title, message, button, players);
+            double rest = leaveAt == null ? 0 : (leaveAt.Value - DateTime.UtcNow).TotalSeconds;
+            if (rest > 0) message += String.Format(Say("{0} 秒後返回主選單。", " Back to the main menu in {0}."), Math.Ceiling(rest));
+            data.Show(beat, leaveAt != null && rest <= 0 ? "menu" : "room", menuAt == DateTime.MaxValue ? mark : mark + "." + beat / 5, "", "", title, message, button, players);
         }
     }
 }

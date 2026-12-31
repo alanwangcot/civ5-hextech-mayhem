@@ -8,7 +8,7 @@ include("IconSupport")
 local data = Modding.OpenUserData("CHM Room", 1)
 local PERIOD, STALE = .5, 6
 local elapsed, silent = PERIOD, 0
-local last, shown, asked, pressed, leaving, remaking
+local last, shown, asked, pressed, leaving, remaking, left
 local you, others, settings, chat = nil, {}, {}, {}
 local seated, written, heard, newest
 
@@ -210,6 +210,12 @@ local function poll()
         load(lines[4], lines[5])
     elseif lines[2] == "close" then
         hide()
+    elseif lines[2] == "menu" and inGame then
+        -- The match is over. The launcher repeats this until the main menu answers.
+        if left then return end
+        left = true
+        UIManager:SetUICursor(1)
+        Events.ExitToMainMenu()
     else
         show(lines)
     end
