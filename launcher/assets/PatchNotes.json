@@ -1,6 +1,11 @@
 {
   "release": [
     {
+      "id": "0.1.0-alpha82", "version": "Beta 1.0.17", "date": "2026-12-30",
+      "title": ["破釜沉舟再次削弱，對戰顯示延遲", "The Last Stand nerfed and pings in matches"],
+      "sections": ["balance61", "matches61"]
+    },
+    {
       "id": "0.1.0-alpha75", "version": "Beta 1.0.16", "date": "2026-12-30",
       "title": ["啟動器 2.0 與線上對戰", "Launcher 2.0 and online matches"],
       "sections": ["launcher202", "chronoRider53"]
@@ -92,6 +97,11 @@
     }
   ],
   "dev": [
+    {
+      "id": "0.1.0-build61-dev", "version": "Dev 61", "date": "2026-12-30",
+      "title": ["破釜沉舟再次削弱，對戰顯示延遲", "The Last Stand nerfed and pings in matches"],
+      "sections": ["balance61", "matches61"]
+    },
     {
       "id": "0.1.0-build53-dev", "version": "Dev 53", "date": "2026-12-30",
       "title": ["啟動器 2.0 與線上對戰", "Launcher 2.0 and online matches"],
@@ -254,6 +264,19 @@
       "heading": ["戰鬥介面", "Combat panel"],
       "items": [
         ["選取飛機後，將滑鼠移到可攻擊的敵軍單位或城市上，即可再次查看預計造成與受到的傷害。實際傷害計算方式不變。", "With an aircraft selected, hover over an enemy unit or city in range to see the damage you can expect to deal and take. Combat damage calculations are unchanged."]
+      ]
+    },
+    "balance61": {
+      "heading": ["海克斯平衡", "Augment balance"],
+      "items": [
+        ["P76 破釜沉舟再次削弱。己方陸上軍事單位生命值低於 50% 時戰鬥力 +15%，低於 33% 時改為 +25%，原為低於一半時 +50%。遠程攻擊不再獲得此加成，防禦時不論受到近戰或遠程攻擊均有效。擊殺後恢復 15 點生命的效果不變。", "P76 The Last Stand now gives land military units +15% Combat Strength below 50% HP, or +25% below 33%. It was +50% below half HP. Ranged attacks no longer get the bonus. Every defense still does, against melee and ranged attacks alike. The 15 HP heal is unchanged."]
+      ]
+    },
+    "matches61": {
+      "heading": ["線上對戰", "Online matches"],
+      "items": [
+        ["玩家列表現在顯示每位玩家到伺服器的延遲。使用 EUI 時，延遲顯示在分數前方。", "The player list now shows every player's ping to the server. With EUI, it appears in front of the score."],
+        ["使用 EUI 時，送出聊天訊息後按住或重複按下 Enter 不再結束回合。", "With EUI, holding or repeating Enter after sending a chat message no longer ends your turn."]
       ]
     },
     "balance51": {
