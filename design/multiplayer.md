@@ -62,7 +62,7 @@ The [website](../server/web/) keeps accounts, rooms and drafts in one SQLite dat
 | aside | Saved and unfinished. Any of its players can queue it again |
 | over, closed | Finished with a result, or ended without one |
 
-The [match service](../server/multiplayer/match_service.py) takes one ready room at a time. [run_match.py](../server/multiplayer/run_match.py) creates the map and runs the coordinator in its own process and folder, without the website's database. It leaves the invitations, `status.json` and the journal there. A remake is a new map for the same room, created at once. A match with nobody connected for 30 minutes is set aside. A lost worker resumes from its journal three times before the match is set aside with an error. A restarted service resumes the match it was running.
+The [match service](../server/multiplayer/match_service.py) takes one ready room at a time. [run_match.py](../server/multiplayer/run_match.py) creates the map and runs the coordinator in its own process and folder, without the website's database. It leaves the invitations, `status.json` and the journal there. A remake is a new map for the same room, created at once. It opens as soon as it is ready, without another countdown. A match with nobody connected for 30 minutes is set aside. A lost worker resumes from its journal three times before the match is set aside with an error. A restarted service resumes the match it was running.
 
 **Open game** creates a code that works once within ten minutes. The link `chm://join/CODE` hands it to the launcher, which trades it for a token limited to that player and room. [RoomPlay.cs](../launcher/Multiplayer/RoomPlay.cs) then shows the room over Civ V's main menu, sends the ready button and loads each map the server assigns. The match starts ten seconds after everyone is ready. The same running game follows a remake or returns after leaving.
 
@@ -93,6 +93,7 @@ A custom room starts from the tournament settings of its size, so on Deity. Its 
 - A draft deals pools from the room's own ban list, or lets everyone pick freely without repeats. Each account can save its settings and its drafts as presets.
 - A later starting era begins on a later turn, such as 125 for Medieval at Standard speed. The clock and the remake limit count from there. From the Industrial Era on there is no religion.
 - The game drops city-states that don't fit, so a small map can have fewer than asked for.
+- Tournament rooms play without the World Congress and so without a Diplomatic Victory. Its founding still introduces everyone, on Civ V's own conditions: someone has met every major civilization and someone has Printing Press. A custom room can turn it back on.
 - `mod` is `chm`, or `bnw` for Brave New World without the mod. A custom room's creator chooses it. `MODS` in custom.py can switch either off.
 
 | Left out | Why |
@@ -200,11 +201,15 @@ The administrator can also follow a match inside the game. **进入游戏观战*
 
 A watching copy has no seat. It uses Civ V's own observer mode in the last civilization slot, which no match fills, so no player's state is touched ([BoundSeat.cpp](../tests/mp_probe/BoundSeat.cpp)). It loads the server's last checkpoint, replays the orders since and then gets each order when the players do. The checkpoint is at most ten turns old. The server doesn't save for a watcher, because a save holds the match for about 0.3 s.
 
-[match_watch.py](../server/multiplayer/match_watch.py) gives each watcher its own writer. The match never waits for one, never counts one and takes no order from one. A connection that stops reading is dropped after 15 s. The players' own state checks supply the answers for the watcher's checks. A copy that differs loads the match again. Players get one chat notice.
+[match_watch.py](../server/multiplayer/match_watch.py) gives each watcher its own writer. The match never waits for one, never counts one and takes no player's order from one. A connection that stops reading is dropped after 15 s. The players' own state checks supply the answers for the watcher's checks. A copy that differs loads the match again. Players get one chat notice.
+
+A watcher reads the public chat and can write to everyone or to one player, as "Administrator". The players' chat list has an entry to write back in private. `/pause`, `/unpause` and `/who` work there too. A side's own chat and private lines between players stay hidden from the watcher.
+
+In a tournament match the watching copy also has the developer panel. Each click asks the server, which adds or removes the augment between two decisions, also during a pause. The order is `duel regent SEAT 3|4 VALUE` in the journal, so every copy, a returning player and a restarted server repeat it. Every player is told. The game refuses what a player can't have, and S66 stays in place while Civ V plays its three turns. The save's mark decides whether the panel shows (`CHT-` instead of `CHW-`), and the server checks the kind of match again on each click. A player who types the same words gets "Unknown command".
 
 Match builds contain the observer panel, but the game DLL opens the map only for the server's watching connection. A player who changes a slot in their own copy sees nothing more. As before, every copy holds the whole match in memory, so this doesn't stop a modified DLL.
 
-In local tests, a copy that joined on turn 12 followed 109 turns, mostly played by the AI. All 109 worlds and 436 player views matched the server. In a real two-player match the watcher joined in the middle of a turn, left, returned while a player was away, moved to a remake and saw the end ([watch_match.py](../tests/mp_probe/watch_match.py)). Alternating blocks of 96 orders took a median of 48 ms with and without a stuck watcher. This has not run in the real Civ V yet.
+In local tests, a copy that joined on turn 12 followed 109 turns, mostly played by the AI. All 109 worlds and 436 player views matched the server. In a real two-player match the watcher joined in the middle of a turn, left, returned while a player was away, moved to a remake and saw the end ([watch_match.py](../tests/mp_probe/watch_match.py)). In the same match the administrator chatted with both players and changed ten augments, and the server's game was killed and repeated all 68 orders in under two seconds. [watch_copy.py](../tests/mp_probe/watch_copy.py) `--augments` changes random augments every turn: over 1,000 changes on more than 160 turns left server, players and watcher equal. Alternating blocks of 96 orders took a median of 48 ms with and without a stuck watcher. This has not run in the real Civ V yet.
 
 ### Administration
 

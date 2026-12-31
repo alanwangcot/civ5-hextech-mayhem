@@ -1,6 +1,11 @@
 {
   "release": [
     {
+      "id": "1.0.19", "version": "Beta 1.0.19", "date": "2026-12-31",
+      "title": ["管理員私訊與符文工具，錦標賽取消世界議會", "Administrator chat and augment tools, no World Congress in tournaments"],
+      "sections": ["matches63", "augments63"]
+    },
+    {
       "id": "1.0.18", "version": "Beta 1.0.18", "date": "2026-12-31",
       "title": ["統一版本編號", "One version number"],
       "sections": ["numbers62"]
@@ -102,6 +107,11 @@
     }
   ],
   "dev": [
+    {
+      "id": "0.1.0-build63-dev", "version": "Dev 63", "date": "2026-12-31",
+      "title": ["管理員私訊與符文工具，錦標賽取消世界議會", "Administrator chat and augment tools, no World Congress in tournaments"],
+      "sections": ["matches63", "augments63"]
+    },
     {
       "id": "0.1.0-build62-dev", "version": "Dev 62", "date": "2026-12-31",
       "title": ["統一版本編號", "One version number"],
@@ -274,6 +284,21 @@
       "heading": ["戰鬥介面", "Combat panel"],
       "items": [
         ["選取飛機後，將滑鼠移到可攻擊的敵軍單位或城市上，即可再次查看預計造成與受到的傷害。實際傷害計算方式不變。", "With an aircraft selected, hover over an enemy unit or city in range to see the damage you can expect to deal and take. Combat damage calculations are unchanged."]
+      ]
+    },
+    "matches63": {
+      "heading": ["線上對戰", "Online matches"],
+      "items": [
+        ["管理員在遊戲內觀看對局時，可以向所有玩家或單一玩家發送訊息。玩家也可以在聊天對象中選擇管理員，私下回覆。", "An administrator who watches a match in the game can write to everyone or to one player. Players can write back in private by choosing the administrator in the chat list."],
+        ["在錦標賽對局中，觀看的管理員可以為玩家加入或移除符文。每次變更都會通知所有玩家。", "In tournament matches, a watching administrator can add and remove players' augments. Every player is told about each change."],
+        ["投票重賽通過後不再倒數 10 秒。新地圖準備好後會立即載入。", "After a vote for a remake there is no 10-second countdown any more. The new map loads as soon as it is ready."],
+        ["錦標賽房間不再有世界議會與外交勝利。當有玩家遇見所有主要文明，且有玩家研發印刷術後，所有玩家仍會互相認識。自訂房間可以重新開啟世界議會。", "Tournament rooms no longer have the World Congress or a Diplomatic Victory. All players still meet once someone has met every major civilization and someone has researched Printing Press. Custom rooms can turn the World Congress back on."]
+      ]
+    },
+    "augments63": {
+      "heading": ["符文修正", "Augment fix"],
+      "items": [
+        ["P70 掀桌啦！不能在 S66 拔線了，神來玩由 AI 代打的三回合內移除它。先前這樣做會讓該玩家的回合無法結束。", "P70 Flip the Table can't remove S66 Rage Quit during its three AI turns. Doing so could leave that player's turn stuck."]
       ]
     },
     "numbers62": {
