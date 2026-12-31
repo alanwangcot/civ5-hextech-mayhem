@@ -617,13 +617,13 @@ def apply(edit, stage, project_file, cards=True):
                 """if (eMessage == GAMEMESSAGE_DO_TASK && iData2 == TASK_RANGED_ATTACK &&
         MissionGate::holdBombard(iData3, iData4)) return;
     """ + anchor)
-    # Leave m_sentAutoMoves clear while the queued move awaits adjudication.
-    # The SDK will check again before enabling the End Turn button.
+    # In a match, queued routes wait for End Turn as in Civ V. The tests without an assigned
+    # seat take them here. m_sentAutoMoves stays clear until their move is settled.
     edit.within("CvGame.cpp", "void CvGame::updateTestEndTurn()", "if(!(gDLL->shiftKey()))",
-                "if(!(gDLL->shiftKey()) && !TurnGate::holdAuto())")
+                "if(!(gDLL->shiftKey()) && !TurnGate::holdAutoMoves())")
     for signature in ("void CvGame::cycleUnits(", "void CvGame::doControl(ControlTypes eControl)"):
         edit.within("CvGame.cpp", signature, "gDLL->sendAutoMoves();",
-                    "if (!TurnGate::holdAuto()) gDLL->sendAutoMoves();")
+                    "if (!TurnGate::holdAutoMoves()) gDLL->sendAutoMoves();")
     anchor = "gDLL->sendAutoMission(pkSelectedUnit->GetID());"
     edit.within("CvGame.cpp", "void CvGame::selectionListGameNetMessage(", anchor,
                 "if (!TurnGate::holdAuto(pkSelectedUnit->GetID())) " + anchor)

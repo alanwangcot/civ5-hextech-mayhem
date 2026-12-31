@@ -184,7 +184,7 @@ def orders(table):
     # A new turn starts counting again, and the route from the last one is no click.
     decisions = []
     table.ready(2)
-    table.end(0, 2)
+    zero.send("duel view endnow")
     while not decisions or decisions[-1] != "duel complete 0":
         decisions.append(table.collect())
     assert not any(d.startswith("duel reopen") for d in decisions), decisions

@@ -26,6 +26,7 @@ namespace TurnGate
     bool hold(int control, bool manual = false);
     const MissionData* pendingRoute(int owner, int id);
     bool holdAuto(int selected = -1);
+    bool holdAutoMoves();
     void proceed(CvUnit& unit);
     int enableAutoMoves(lua_State* L);
     int autoOrder(lua_State* L);

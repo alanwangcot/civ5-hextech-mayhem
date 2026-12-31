@@ -6,7 +6,7 @@ from launcher_live_greatperson import PersonClient
 from launcher_live_ideology import IdeologyClient
 from launcher_live_opening import collect
 from launcher_live_pantheon import BeliefClient
-from launcher_retail import develop, finish_turn, research
+from launcher_retail import close_turn, develop, research
 from league_live import LeagueClient
 from online import arguments
 from promotion_live import PromotionPlayer
@@ -21,21 +21,6 @@ class Player(LeagueClient, PromotionPlayer, BeliefClient, IdeologyClient, Person
 do
     local previous = DuelRequest
     function DuelRequest(text, state)
-        if text == "duel view travel" then
-            local owner = Game.GetActivePlayer()
-            for u in Players[owner]:Units() do
-                local head = {Game.ChmProbeAutoOrder(owner, u:GetID())}
-                if #head > 0 and head[6] < Game.GetGameTurn() then
-                    -- Auto Moves is also available while a different unit
-                    -- still needs orders and the End Turn button is disabled.
-                    if not Game.ChmProbeOrder(owner) then Game.DoControl(GameInfoTypes.CONTROL_AUTOMOVES) end
-                    local pending = {Game.ChmProbeOrder(owner)}
-                    assert(pending[3] == -16 and pending[4] == u:GetID())
-                    return "[" .. table.concat(head, ",") .. "]"
-                end
-            end
-            return "[]"
-        end
         local id = text:match("^duel view standby (%d+)$")
         if not id then return previous(text, state) end
         local player = Players[Game.GetActivePlayer()]
@@ -184,20 +169,9 @@ def match(games, receipt, report, outage):
     for turn in range(initial, start["turns"]):
         if turn > initial:
             shared_opening(turn, receipt, report)
-        # Civ V may wake a unit instead of continuing its previous route.
-        # Only wait for an AutoMoves order that still exists this turn.
-        while True:
-            routes = [game.send("duel view travel") for game in games]
-            pending = {"duel resume " + " ".join(map(str, order)) for order in routes if order}
-            if not pending:
-                break
-            while pending:
-                pending.remove(collect(receipt, report))
         for i, game in enumerate(games):
             prepare_turn(game, i, turn, receipt, report)
-            for expected in finish_turn(game, i, turn):
-                actual = collect(receipt, report)
-                assert actual == expected, (actual, expected)
+            close_turn(game, i, turn, lambda: collect(receipt, report))
 
     final = [receipt(i) for i in (0, 1)]
     assert final[0] == final[1] and final[0]["settled"] == report["initialSequence"] + len(report["decisions"]), final

@@ -1,8 +1,8 @@
 # Copyright (c) 2026 Alan Wang
 # SPDX-License-Identifier: GPL-3.0-only
 """Resume or cancel multi-turn map clicks on both assigned games."""
-from launcher_live import play
-from launcher_live_bound import finish
+from launcher_live import play, shared_opening
+from launcher_live_bound import finish, press
 from launcher_live_opening import collect, opening
 from launcher_live_turns import Player
 from online import arguments
@@ -52,7 +52,7 @@ def route(games, receipt, report, outage):
         assert all(len(rows) == 1 and rows[0]["joined"] == first for rows in report["recoveries"])
 
     # An extra warrior from a capital reward would need an order before
-    # Civ V visits the route in AutoMoves. Leave it guarding the capital.
+    # End Turn. Leave it guarding the capital.
     for i, game in enumerate(games):
         for u in game.send(f"duel view {i}")["player"]["units"]:
             if u["type"] == "UNIT_WARRIOR" and u["id"] != units[i]["id"]:
@@ -70,14 +70,22 @@ def route(games, receipt, report, outage):
         finish(games, receipt, report, 2, 1, "moves")
         return
 
-    # Both queues resume after the same opening. Either order is valid.
-    assert {collect(receipt, report) for _ in games} == resumes
-    assert warrior(0) == dict(units[0], x=5, y=5, moves=0)
+    # End Turn sends both on. Rome's warrior arrives with movement left, so its turn stays open.
+    press(games[1])
+    assert collect(receipt, report) in resumes
     assert warrior(1) == dict(units[1], x=28, y=15, moves=60)
     skip(1)
-    # Carthage's route ended at zero. Its closing check must repair -1
-    # without another step, even after the coordinator replayed the route.
-    finish(games, receipt, report, 2, 0, "moves")
+    # Carthage's route ends at zero and its End Turn follows. The closing check must repair
+    # -1 without another step, even after the coordinator replayed the route.
+    press(games[0])
+    assert collect(receipt, report) in resumes
+    assert warrior(0) == dict(units[0], x=5, y=5, moves=0)
+    assert collect(receipt, report) == "duel complete 0"
+    assert games[0].send(f"unit drift 0 {units[0]['id']} -1") == [0, -1]
+    press(games[1])
+    assert collect(receipt, report) == "duel complete 1"
+    shared_opening(3, receipt, report)
+    assert [r["correction"] for r in report["checks"][0] if r["closing"] and r["verified"] == 2][-1] == "moves"
     if outage == "resume":
         for i, events in enumerate(report["recoveries"]):
             recovery, = events

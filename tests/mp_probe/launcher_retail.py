@@ -11,6 +11,7 @@ from pathlib import Path
 from queue import Empty, Queue
 import subprocess
 import tempfile
+from time import sleep
 from threading import Thread
 
 from launcher_live import Network, shared_opening
@@ -102,9 +103,37 @@ def finish_turn(game, seat, turn):
         click = game.send(f"duel view promote {uid} {item}")
         assert click == dict(sent=0, order=[turn, seat, -20, uid, item, 0, 0, 0]), click
         yield f"duel promote {seat} {uid} {item}"
-    if game.send("duel view endnow") != [turn+1, turn, seat, 13]:
+    walks = game.send("duel view needs").get("walks")
+    # Units on their way go on first, as in Civ V. End Turn follows them by itself.
+    if walks:
+        sleep(.3)  # Civ V needs a few frames after the last order to open the button.
+    if game.send("duel view endnow") != ([] if walks else [turn+1, turn, seat, 13]):
         raise RuntimeError(f"SDK seat {seat} cannot end turn {turn}. Outstanding orders {game.send('duel view needs')}")
     yield f"duel complete {seat}"
+
+
+def after_walks(game, seat, turn, collect):
+    """The next order, once units on their way went on and those that arrived with movement left are skipped."""
+    while (command := collect()).startswith("duel resume "):
+        sleep(.3)
+        needs = game.send("duel view needs")
+        if needs["ready"] and not needs["walks"]:
+            # They ask for an order before the turn can end.
+            for uid in needs["ready"]:
+                assert game.send(f"duel view action {uid} 4")["order"]
+                while (skipped := collect()).startswith("duel resume "):
+                    pass
+                assert skipped.startswith(f"duel skip {seat} {uid} "), skipped
+            sleep(.3)
+            game.send("duel view endnow")
+    return command
+
+
+def close_turn(game, seat, turn, collect):
+    """finish_turn for a player whose units may still be on their way."""
+    for expected in finish_turn(game, seat, turn):
+        actual = after_walks(game, seat, turn, collect)
+        assert actual == expected, (actual, expected)
 
 
 class GameClosed(Exception):

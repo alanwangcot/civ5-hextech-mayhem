@@ -198,7 +198,7 @@ py -3.12 -B tests/mp_probe/local_launcher.py --dedicated --stage $cities launche
 
 These need a fresh assigned stage and no preparation:
 
-- `launcher_live_turnkeys` covers Shift+Enter with idle units (`CHM_TEST_TURNKEYS=idle`), End Turn right after an order (`pending`), clicks made before the last one was answered (`clicks`) and clicks that meet the last End Turn on its way (`late`).
+- `launcher_live_turnkeys` covers Shift+Enter with idle units (`CHM_TEST_TURNKEYS=idle`), End Turn right after an order (`pending`), clicks made before the last one was answered (`clicks`), clicks that meet the last End Turn on its way (`late`), a unit on a long way (`walk`) and a due policy (`policy`, with `CHM_MATCH_RULES='{"timer":20,"remakeBefore":15}'`).
 - `launcher_live_reopen` goes on after End Turn. `CHM_TEST_REOPEN` is `orders`, `race`, `slow`, `crossing` or `lost`. `restart` also needs `CHM_TEST_OUTAGE=reopen`.
 - `launcher_live_turnstorm` presses, takes back and gives orders at random while connections fail. `CHM_TEST_STORM` is a seed, or `'SEED TURNS DELAY'` with the seconds player 2's line takes each way. A failure prints what was pressed. The same seed repeats the presses, not their exact timing. `CHM_TEST_COPIES` adds games that close and load again (`1`), players who stay away (`leave`) or losses in turn zero and during a pause (`zero`).
 

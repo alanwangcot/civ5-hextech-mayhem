@@ -214,8 +214,7 @@ def standing(games, receipt, report, outage, plan):
         tile = unit(i, uid)["tile"]
         return order(turn, i, uid, f"alt {uid} {command}", [-91, uid, tile, command], f"duel sametype {i} {uid} {tile} {command}")
 
-    def close(turn, resumes=()):
-        waiting = set(resumes)
+    def close(turn, resumes=(None, None)):
         for i, game in enumerate(games):
             science = game.send("duel view research")
             if science:
@@ -223,13 +222,14 @@ def standing(games, receipt, report, outage, plan):
                 assert collect(receipt, report) == f"duel research {i} {min(science)}"
             for uid in game.send("duel view needs")["ready"]:
                 assert game.send(f"duel view action {uid} 4")["order"]
-                while (command := collect(receipt, report)) in waiting:
-                    waiting.remove(command)
+                command = collect(receipt, report)
                 assert command.startswith(f"duel skip {i} {uid} "), command
-        while waiting:
-            waiting.remove(collect(receipt, report))
         for i, game in enumerate(games):
-            assert game.send("duel view endnow") == [turn+1, turn, i, 13], game.send("duel view needs")
+            # A unit on its way goes on first. End Turn follows it.
+            sent = game.send("duel view endnow")
+            assert sent == ([] if resumes[i] else [turn+1, turn, i, 13]), game.send("duel view needs")
+            if resumes[i]:
+                assert collect(receipt, report) == resumes[i]
             assert collect(receipt, report) == f"duel complete {i}"
         shared_opening(turn + 1, receipt, report)
 

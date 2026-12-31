@@ -236,10 +236,8 @@ def fights(games, receipt, report, outage):
     chase = both(("chaser", "slinger"), ("slinger", "refuge", 0))
     print("Order against a unit that may leave:", chase, flush=True)
 
-    # Next turn the walker comes closer on its own. As in Civ V, it does not strike without a new order.
+    # Next turn End Turn sends the walker closer. As in Civ V, it does not strike without a new order.
     post = plan["post"]
-    resume = f"duel resume 1 0 {plan['walker']['id']} {post['x']} {post['y']} 0 0"
-    seen = []
 
     def skip(turn):
         for i, game in enumerate(games):
@@ -247,9 +245,7 @@ def fights(games, receipt, report, outage):
                 if turn and uid == plan["walker"]["id"] and i == 0:
                     continue
                 assert game.send(f"duel view action {uid} 4")["order"]
-                while not (command := collect(receipt, report)).startswith(f"duel skip {i} {uid} "):
-                    assert command == resume, command
-                    seen.append(command)
+                assert (command := collect(receipt, report)).startswith(f"duel skip {i} {uid} "), command
 
     skip(0)
     for i, game in enumerate(games):
@@ -257,8 +253,8 @@ def fights(games, receipt, report, outage):
         assert collect(receipt, report) == f"duel complete {i}"
     shared_opening(1, receipt, report)
     skip(1)
-    if not seen:
-        assert collect(receipt, report) == resume
+    games[0].send("duel view endnow")
+    assert collect(receipt, report) == f"duel resume 1 0 {plan['walker']['id']} {post['x']} {post['y']} 0 0"
     walker = unit("walker")
     assert distance("post", walker) == 1 and not walker["xp"] and unit("post")["hp"] == 100, walker
     print("The walker stands beside its target", flush=True)

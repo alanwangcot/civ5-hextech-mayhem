@@ -1069,6 +1069,12 @@ Civ V sends every click at once. Here the server settles one order of a player a
 
 Up to eight clicks wait. A ninth, a deal or a name is dropped with a notice. The same order to a unit repeated before its answer counts once. As in Civ V, every click on a specialist or on an item for the production queue counts, so two quick ones add two.
 
+### When queued routes go on
+
+As in Civ V, a unit on a long way stands still during the next turn and goes on when its owner presses End Turn or the clock runs out. Until then the player can change the order. Before, the match sent it on as soon as no other unit needed an order. `CvGame::updateTestEndTurn` asks for that with `sendAutoMoves`, but the game's handler of the resulting NetAutoMoves message is empty. Excavations and cities ordered on an earlier turn wait in the same way.
+
+Each route is one `duel resume` in the journal. End Turn follows by itself after the last one. When a unit arrives with movement left, or Civ V asks for a choice such as a finished dig, the turn stays open. Civ V runs these moves only after every player has ended the turn. Here each player's own End Turn runs them, so no move can reopen a turn that others have closed. `CHM_TEST_TURNKEYS=walk` tests it.
+
 ### Going on after End Turn
 
 As in Civ V, a player who has ended the turn can go on while another player is still playing. Their next order takes the turn back first, and so does a second click on End Turn. The journal records `duel reopen SEAT` before the order, so every copy, a restarted server and a new copy of the game agree. The server refuses it once everyone has finished, time is up, or Civ V or the server plays the seat. The player then sees that orders are closed. Queued routes, automated units and refused clicks leave End Turn alone. In Civ V a few orders, such as religion, spies, congress votes and names, do not take back End Turn. Here every order does. `launcher_live_reopen` and `launcher_live_zero` test this with two running games.

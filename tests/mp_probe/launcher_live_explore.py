@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Explore through fog, encounter a mountain and continue a legal route next turn."""
 from launcher_live import play
-from launcher_live_bound import finish
+from launcher_live_bound import finish, press
 from launcher_live_opening import OpeningClient, collect, opening
 from online import arguments
 
@@ -59,8 +59,10 @@ def explore(games, receipt, report, outage):
     uid = click(1, 29, 16, (27, 15, -60))
     assert games[1].send("duel terrain 29 16") == "open"
     finish(games, receipt, report, 1, 0, "city")
+    press(games[1])
     assert collect(receipt, report) == f"duel resume 2 1 {uid} 29 16 1 0"
     assert warrior(1) == dict(start, x=29, y=16, moves=0)
+    assert collect(receipt, report) == "duel complete 1"
 
 
 if __name__ == "__main__":

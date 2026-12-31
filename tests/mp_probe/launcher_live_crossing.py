@@ -10,7 +10,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 from launcher_live import play
-from launcher_live_bound import finish
+from launcher_live_bound import finish, press
 from launcher_live_opening import OpeningClient, collect, opening
 from online import arguments
 from peer import Peer
@@ -130,10 +130,12 @@ def crossing(games, receipt, report, outage):
         assert (result["x"], result["y"], result["moves"]) == (x, 14, 0)
 
     def skip_guards():
+        # An augment can bring a second one.
         for i in (0, 1):
-            guard = unit(games[i].send(f"duel view {i}"), "WARRIOR")
-            assert games[i].send(f"duel view action {guard['id']} 4")["order"]
-            assert collect(receipt, report) == f"duel skip {i} {guard['id']} {guard['x']} {guard['y']}"
+            for guard in games[i].send(f"duel view {i}")["player"]["units"]:
+                if guard["type"] == "UNIT_WARRIOR":
+                    assert games[i].send(f"duel view action {guard['id']} 4")["order"]
+                    assert collect(receipt, report) == f"duel skip {i} {guard['id']} {guard['x']} {guard['y']}"
 
     original = rider()
     uid = original["id"]
@@ -143,6 +145,8 @@ def crossing(games, receipt, report, outage):
     finish(games, receipt, report, 0, 0, "city")
     shore(1, 25)
     skip_guards()
+    # End Turn sends the rider on. It stops with movement left, so the turn stays open.
+    press(games[1])
     assert collect(receipt, report) == f"duel resume 1 1 {uid} 23 15 0 0"
     afloat = rider()
     assert afloat["embarked"] and (afloat["x"], afloat["y"], afloat["moves"]) == (23, 15, 60), afloat
@@ -152,8 +156,10 @@ def crossing(games, receipt, report, outage):
     assert games[1].send(f"duel view action {wid} 4")["order"]
     assert collect(receipt, report) == f"duel skip 1 {wid} 25 14"
     skip_guards()
+    press(games[1])
     assert collect(receipt, report) == f"duel resume 2 1 {uid} 25 15 1 0"
     assert rider() == dict(original, moves=0)
+    assert collect(receipt, report) == "duel complete 1"
 
 
 def test(stage, folder):

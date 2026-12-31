@@ -188,12 +188,13 @@ function DuelRequest(text, state)
     end
     if text == "duel view needs" then
         local player = Players[Game.GetActivePlayer()]
-        local ready = {}
+        local ready, walks = {}, 0
         for unit in player:Units() do
             if unit:IsReadyToMove() then ready[#ready+1] = unit:GetID() end
+            if Game.ChmProbeAutoOrder(player:GetID(), unit:GetID()) then walks = walks + 1 end
         end
-        return string.format('{"blocker":%d,"ready":[%s],"policy":%s,"cost":%d,"free":%d,"pantheon":%s}',
-            player:GetEndTurnBlockingType(), table.concat(ready, ","),
+        return string.format('{"blocker":%d,"ready":[%s],"walks":%d,"policy":%s,"cost":%d,"free":%d,"pantheon":%s}',
+            player:GetEndTurnBlockingType(), table.concat(ready, ","), walks,
             tostring(player:GetEndTurnBlockingType() == EndTurnBlockingTypes.ENDTURN_BLOCKING_POLICY),
             player:GetNextPolicyCost(), player:GetNumFreePolicies(), tostring(player:CanCreatePantheon(true)))
     end

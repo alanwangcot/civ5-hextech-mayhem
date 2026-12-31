@@ -75,7 +75,7 @@ do
                 -- Scouts pay one move per tile. This one has a single move left.
                 local scout, _, path = place(seat, GameInfoTypes.UNIT_SCOUT, 4, used)
                 scout:SetMoves(GameDefines.MOVE_DENOMINATOR)
-                -- An idle guard delays the automatic resume until it has orders.
+                -- An idle guard delays End Turn until it has orders.
                 place(seat, GameInfoTypes.UNIT_WARRIOR, 1, used)
                 rows[#rows+1] = string.format('{"scout":%d,"path":%s,"worker":%d,"roads":%s}',
                     scout:GetID(), path, worker:GetID(), roads)
@@ -172,17 +172,13 @@ def waypoints(games, receipt, report, outage, plan):
         assert after["last"] == index and after["build"] == road and not after["ready"], after
         return after
 
-    def idle(i, resumes=()):
-        # The other seat's route can resume while this one is still skipping.
-        waiting = set(resumes)
+    def idle(i):
         for uid in games[i].send("duel view needs")["ready"]:
             assert games[i].send(f"duel view action {uid} 4")["order"]
-            while (command := collect(receipt, report)) in waiting:
-                waiting.remove(command)
+            command = collect(receipt, report)
             assert command.startswith(f"duel skip {i} {uid} "), command
-        return waiting
 
-    def close(turn):
+    def close(turn, resumed=None):
         for i, game in enumerate(games):
             science = game.send("duel view research")
             if science:
@@ -190,7 +186,11 @@ def waypoints(games, receipt, report, outage, plan):
                 assert collect(receipt, report) == f"duel research {i} {min(science)}"
             idle(i)
         for i, game in enumerate(games):
-            assert game.send("duel view endnow") == [turn+1, turn, i, 13], game.send("duel view needs")
+            sent = game.send("duel view endnow")
+            if resumed and not i:
+                resumed()
+            else:
+                assert sent == [turn+1, turn, i, 13], game.send("duel view needs")
             assert collect(receipt, report) == f"duel complete {i}"
         # This also proves that no further order reached the journal.
         shared_opening(turn + 1, receipt, report)
@@ -214,7 +214,7 @@ def waypoints(games, receipt, report, outage, plan):
         assert after["tile"] == site[2] and not after["road"], after
     close(0)
 
-    # Seat 1 replaces its route with a plain click. Seat 0 resumes both legs with one order.
+    # Seat 1 replaces its route with a plain click. Seat 0's End Turn resumes both legs with one order.
     (start, _, b, c), uid = plan["units"][0]["path"], plan["units"][0]["scout"]
     back, turned = plan["units"][1]["path"][0], plan["units"][1]["scout"]
     click = games[1].send(f"duel click {turned} {back[0]} {back[1]}")
@@ -224,14 +224,12 @@ def waypoints(games, receipt, report, outage, plan):
     after = unit(1, turned)
     assert after["tile"] == after["last"] == back[2] and after["ready"], after
 
-    resume = f"duel resume 1 0 {uid} {b[0]} {b[1]} 0 0"
-    waiting = idle(0, [resume])
-    waiting = idle(1, waiting)
-    if waiting:
-        assert collect(receipt, report) == resume
-    after = unit(0, uid)
-    assert after["tile"] == after["last"] == c[2] and after["moves"] <= 0, after
-    close(1)
+    def resumed():
+        assert collect(receipt, report) == f"duel resume 1 0 {uid} {b[0]} {b[1]} 0 0"
+        after = unit(0, uid)
+        assert after["tile"] == after["last"] == c[2] and after["moves"] <= 0, after
+
+    close(1, resumed)
 
     # The end-of-turn pass finishes the road, then takes the last step. That
     # step leaves movement to spare and must not reopen either player's turn.

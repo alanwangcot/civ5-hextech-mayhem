@@ -51,6 +51,7 @@ namespace TurnGate
         // End Turn clicked before an earlier order was settled. It follows that order.
         int early = NO_CONTROL, earlyTurn = -1;
         DWORD earlyAt = 0;
+        int walker = -1;
 
         // A live test consumes the same four integers as ChmProbeTurnOrder.
         struct Request { int sequence, turn, seat, control; };
@@ -277,7 +278,7 @@ namespace TurnGate
         sequence = 0;
         control = NO_CONTROL;
         releasing = sent = restoredHold = false;
-        autoSeat = autoTurn = autoUnit = expiring = keptOpen = earlyTurn = -1;
+        autoSeat = autoTurn = autoUnit = expiring = keptOpen = earlyTurn = walker = -1;
     }
 
     int enableAutoMoves(lua_State* L)
@@ -327,7 +328,10 @@ namespace TurnGate
                 // Hold End Turn until this route has a journal receipt. A unit can also
                 // stop with movement left on a route from this turn, as when it began
                 // with more than its maximum. Civ V continues it here in the same way.
-                MissionGate::submitResume(owner, unit->GetID(), head->iData1, head->iData2, head->iPushTurn);
+                // A kept End Turn waits as long as one route after another settles.
+                if (walker != unit->GetID()) earlyAt = GetTickCount();
+                walker = unit->GetID();
+                MissionGate::submitResume(owner, walker, head->iData1, head->iData2, head->iPushTurn);
             } else {
                 autoTurn = game.getGameTurn();
                 autoUnit = unit->GetID();
@@ -335,6 +339,14 @@ namespace TurnGate
             return true;
         }
         return false;
+    }
+
+    // Civ V sends NetAutoMoves once no unit needs an order, but nothing in the game acts on it.
+    // Queued routes stand still until End Turn, so the player can still change them.
+    // Only the local tests without an assigned seat move them here.
+    bool holdAutoMoves()
+    {
+        return !BoundSeat::active() && holdAuto();
     }
 
     int autoOrder(lua_State* L)
@@ -484,6 +496,18 @@ namespace TurnGate
         submit(CONTROL_FORCEENDTURN);
     }
 
+    // What holds the End Turn button in CvGame::updateTestEndTurn. A unit that stopped with
+    // movement left or a finished dig asks for its order first, and the turn stays open.
+    static bool asked(CvPlayer& player, int requested)
+    {
+        EndTurnBlockingTypes kind = NO_ENDTURN_BLOCKING_TYPE;
+        int index = -1;
+        player.GetNotifications()->GetEndTurnBlockedType(kind, index);
+        return kind != NO_ENDTURN_BLOCKING_TYPE ||
+            (player.hasPromotableUnit() && !GC.getGame().isOption(GAMEOPTION_PROMOTION_SAVING)) ||
+            (requested != CONTROL_FORCEENDTURN && player.hasReadyUnit());
+    }
+
     // Send a kept End Turn once the orders and routes before it have settled.
     static void follow()
     {
@@ -498,7 +522,7 @@ namespace TurnGate
         const ControlTypes control = (ControlTypes)early;
         early = NO_CONTROL;
         if (open && late) MissionGate::orderNotice(BoundSeat::settings().seat, "endPending");
-        else if (open) game.doControl(control);
+        else if (open && !asked(GET_PLAYER((PlayerTypes)BoundSeat::settings().seat), control)) game.doControl(control);
     }
 
     void update()

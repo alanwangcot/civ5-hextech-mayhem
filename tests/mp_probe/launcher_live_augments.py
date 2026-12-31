@@ -13,7 +13,7 @@ import time
 
 from launcher_live import play, shared_opening
 from launcher_live_opening import collect
-from launcher_retail import develop, finish_turn
+from launcher_retail import after_walks, develop, finish_turn
 from online import arguments
 from peer import Peer
 from promotion_live import PromotionPlayer
@@ -359,8 +359,7 @@ def exercise(games, receipt, report, outage):
                 count[0] += leave(turn, i, game)
             for command in orders(game, i, turn):
                 # A unit the AI sent somewhere may take another step first.
-                while (result := collect(receipt, report)).startswith("duel resume "):
-                    pass
+                result = after_walks(game, i, turn, lambda: collect(receipt, report))
                 assert result.split()[:4] == command.split()[:4], (result, command)
         shared_opening(turn+1, receipt, report)
         if not window or turn:

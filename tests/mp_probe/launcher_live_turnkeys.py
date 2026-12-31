@@ -46,6 +46,33 @@ function DuelRequest(text, state)
     end
     if text == "duel view capital" then return tostring(Players[Game.GetActivePlayer()]:GetCapitalCity():GetID()) end
     if text == "duel view turn" then return tostring(Game.GetGameTurn()) end
+    local walker = text:match("^duel view route (%d+)$")
+    if walker then return "[" .. table.concat({Game.ChmProbeAutoOrder(Game.GetActivePlayer(), tonumber(walker))}, ",") .. "]" end
+    local gap = {text:match("^duel view gap (%d+) (%d+) (%d+) (%d+)$")}
+    if gap[1] then return tostring(Map.PlotDistance(unpack(gap))) end
+    walker = text:match("^duel view near far (%d+)$")
+    if walker then
+        -- Known open land three steps away over land.
+        local unit, rows, seen = Players[Game.GetActivePlayer()]:GetUnitByID(tonumber(walker)), {}, {}
+        local edge = {unit:GetPlot()}
+        seen[unit:GetPlot():GetPlotIndex()] = true
+        for step = 1, 3 do
+            local following = {}
+            for _, p in ipairs(edge) do
+                for direction = 0, 5 do
+                    local q = Map.PlotDirection(p:GetX(), p:GetY(), direction)
+                    if q and not seen[q:GetPlotIndex()] and q:IsRevealed(unit:GetTeam(), false) and not q:IsWater()
+                        and unit:CanMoveThrough(q) and q:GetNumUnits() == 0 then
+                        seen[q:GetPlotIndex()] = true
+                        following[#following+1] = q
+                        if step == 3 then rows[#rows+1] = string.format("[%d,%d]", q:GetX(), q:GetY()) end
+                    end
+                end
+            end
+            edge = following
+        end
+        return "[" .. table.concat(rows, ",") .. "]"
+    end
     if text == "duel view blocker" then
         local player = Players[Game.GetActivePlayer()]
         for name, kind in pairs(EndTurnBlockingTypes) do
@@ -237,6 +264,101 @@ def clicks(table):
     assert one.send("duel view told") == ["closed", "closed"]
 
 
+def walk(table):
+    """As in Civ V, a unit on a long way goes on when End Turn is pressed, not before."""
+    table.ready(1)
+    zero, unit = table.games[0], warrior(table, 0)
+    turn, walked, tiles = 1, 0, zero.send(f"duel view near far {unit['id']}")
+    while True:
+        # A tile that needs at least two more turns, without a long way round.
+        x, y = tiles.pop(0)
+        assert zero.send(f"duel click {unit['id']} {x} {y}")["order"]
+        if len(steps := table.collect().split()) > 3:
+            left = zero.send(f"duel view gap {x} {y} {steps[8]} {steps[9]}")
+            print("Goal", x, y, "still", left, "tiles away", flush=True)
+            if left > 0:
+                break
+    for seat in table.seats:
+        table.ended(seat, turn)
+    while True:
+        turn += 1
+        table.opening(turn)
+        before, route = warrior(table, 0), zero.send(f"duel view route {unit['id']}")
+        assert route[3:5] == [x, y] and unit["id"] not in zero.send("duel view needs")["ready"], (before, route)
+        table.ready(turn)
+        # Nothing else needs an order now. The unit still waits.
+        sleep(1.5)
+        assert all(link.events.empty() for link in table.links)
+        assert warrior(table, 0) == before and zero.send(f"duel view route {unit['id']}") == route
+        zero.send("duel view endnow")
+        assert table.collect() == "duel resume " + " ".join(map(str, route))
+        after, walked = warrior(table, 0), walked + 1
+        print("Turn", turn, before, after, flush=True)
+        assert (after["x"], after["y"]) != (before["x"], before["y"])
+        if after["moves"] > 0:
+            break
+        assert table.collect() == "duel complete 0"
+        table.ended(1, turn)
+        if (after["x"], after["y"]) == (x, y):
+            table.opening(turn + 1)
+            return
+    # It arrived with movement left, so it asks for an order and the turn stays open.
+    assert (after["x"], after["y"]) == (x, y), after
+    sleep(1)
+    assert all(link.events.empty() for link in table.links)
+    assert unit["id"] in zero.send("duel view needs")["ready"] and zero.send("duel view told") == []
+    table.finished(False, False)
+    table.skip(0, turn)
+    for seat in table.seats:
+        table.ended(seat, turn)
+    table.opening(turn + 1)
+
+
+def policy(table):
+    """Without Policy Saving, a due policy holds End Turn, but not the clock. Needs CHM_MATCH_RULES with a timer of 20."""
+    turn = 1
+    while not any(due := [game.send("duel view needs")["policy"] for game in table.games]):
+        table.ready(turn)
+        for seat in table.seats:
+            table.ended(seat, turn)
+        turn += 1
+        table.opening(turn)
+        assert turn < 40, "No policy came due"
+    seat = due.index(True)
+    game = table.games[seat]
+
+    def refused():
+        for uid in game.send("duel view needs")["ready"]:
+            assert game.send(f"duel view action {uid} 4")["order"]
+            assert table.collect().startswith(f"duel skip {seat} {uid} ")
+        assert game.send("duel view blocker") == "ENDTURN_BLOCKING_POLICY"
+        # A right-click does not put it off.
+        assert not game.send("turngate policy").get("applied")
+        # Neither End Turn nor Shift+Enter leaves this game. policy_test.py asks the server itself.
+        for press in ("endnow", "force"):
+            game.send("duel view " + press)
+        sleep(1)
+        assert table.links[seat].events.empty() and not game.send("duel view turngate")["held"], game.send("duel view turngate")
+
+    print("Turn", turn, "seat", seat, due, game.send(f"duel view civic {seat}"), flush=True)
+    refused()
+    culture = game.send(f"duel view civic {seat}")["culture"]
+    table.play(turn, end=False, seats=(1 - seat,))
+    began = monotonic()
+    rows = sorted(table.collect() for _ in table.seats)
+    assert rows == ["duel complete 0", "duel complete 1"], rows
+    turn += 1
+    table.opening(turn)
+    civic = game.send(f"duel view civic {seat}")
+    print("The clock closed the turn after", round(monotonic() - began, 1), "s. Culture", culture, "then", civic["culture"], flush=True)
+    assert civic["culture"] >= culture >= civic["cost"] and not civic["policies"][1:], civic
+    refused()
+    table.ready(turn)
+    assert not game.send("duel view needs")["policy"]
+    game.send("duel view endnow")
+    assert table.collect() == f"duel complete {seat}"
+
+
 def main():
     args = arguments(__doc__)
     args.stage = args.stage.resolve()
@@ -250,7 +372,7 @@ def main():
         table.opening(0)
         table.play(0)
         table.opening(1)
-        dict(idle=idle, pending=pending, late=late, clicks=clicks)[name](table)
+        dict(idle=idle, pending=pending, late=late, clicks=clicks, walk=walk, policy=policy)[name](table)
         (run / "results.json").write_text(json.dumps(table.report, indent=2))
     print("Passed", name, flush=True)
 

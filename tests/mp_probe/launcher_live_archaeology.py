@@ -176,7 +176,10 @@ def capture(games, receipt, report, turn, uid, tile):
                 if u["type"] == "UNIT_WARRIOR" and (u["x"], u["y"]) == (7, 8))
     wake = attacker.send(f"duel view posture {warrior} COMMAND_WAKE")["order"]
     assert wake[:4] == [turn, 0, -15, warrior], wake
-    assert collect(receipt, report) == f"duel wake 0 {warrior} 7 8"
+    woken = collect(receipt, report)
+    if woken == "duel reopen 0":  # Its own dig took longer, so it had ended the turn.
+        woken = collect(receipt, report)
+    assert woken == f"duel wake 0 {warrior} 7 8"
     for y, mission, target in ((7, 0, 0), (6, -22, uid)):
         if target:
             war = attacker.send("duel view war list 1")
@@ -221,20 +224,23 @@ def exercise(games, receipt, report, outage):
     interrupted = os.getenv("CHM_TEST_DIG_CAPTURE") == "1"
     done = set()
     for turn in range(16):
-        if turn:
-            # The normal Auto Moves button submits excavation work while
-            # the infantry still have their own turns to take.
-            pending = set()
-            for i, game in enumerate(games):
-                order = game.send("duel view travel")
-                if i in done:
-                    assert not order
-                    continue
-                expected = [turn, i, sites[i][0], build, -1, 0, 0]
-                assert not order or order == expected, order
-                pending.add("duel resume " + " ".join(map(str, expected)))
-            while pending:
-                pending.remove(collect(receipt, report))
+        ended = set()
+        for i, game in enumerate(games):
+            prepare_turn(game, i, turn, receipt, report)
+            if not turn or i in done:
+                assert not game.send("duel view needs")["walks"]
+                continue
+            # End Turn first sends the excavation on. A finished one asks for a choice and keeps the turn open.
+            for expected in finish_turn(game, i, turn):
+                actual = collect(receipt, report)
+                if expected == f"duel complete {i}":
+                    assert actual == f"duel resume {turn} {i} {sites[i][0]} {build} -1 0 0", actual
+                    if "archaeology" in view(i):
+                        break
+                    actual = collect(receipt, report)
+                assert actual == expected, (actual, expected)
+            else:
+                ended.add(i)
         for i, game in enumerate(games):
             before = view(i)
             if "archaeology" not in before:
@@ -244,6 +250,9 @@ def exercise(games, receipt, report, outage):
             assert not game.send(f"duel view can end {i}")
             if interrupted and i == 1:
                 capture(games, receipt, report, turn, uid, tile)
+                if 0 in ended:
+                    games[0].send("duel view endnow")
+                    assert collect(receipt, report) == "duel complete 0"
                 done.add(i)
                 continue
             # Ordinary relics cannot be converted to culture. Camps have no second origin.
@@ -264,8 +273,7 @@ def exercise(games, receipt, report, outage):
             done.add(i)
             print("Completed", turn, i, site, after["city"].get("works", "landmark"), flush=True)
         for i, game in enumerate(games):
-            prepare_turn(game, i, turn, receipt, report)
-            for expected in finish_turn(game, i, turn):
+            for expected in () if i in ended else finish_turn(game, i, turn):
                 assert collect(receipt, report) == expected
 
         shared_opening(turn+1, receipt, report)

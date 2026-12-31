@@ -1,20 +1,28 @@
 # Copyright (c) 2026 Alan Wang
 # SPDX-License-Identifier: GPL-3.0-only
 """Load a server-assigned local save in both games without forcing player or network mode."""
+from time import sleep
+
 from launcher_live import play, shared_opening
 from launcher_live_opening import OpeningClient, collect, opening
 from online import arguments
 
 
+def press(game):
+    """End Turn, a moment after the last order. Civ V needs a few frames to open the button."""
+    sleep(.3)
+    return game.send("turngate click")
+
+
 def finish(games, receipt, report, turn, first, fault):
     # Only the in-game control is pressed. Neither the referee nor the
     # helpers receive a request for a check from this test.
-    def press(i):
+    def click_end(i):
         click = games[i].send("turngate click")
         assert click["held"] == [turn + 1, turn, i, 13] and not click["sent"], click
         report["clicks"].append(click)
 
-    press(first)
+    click_end(first)
     assert collect(receipt, report) == f"duel complete {first}"
     affected = first
     game = games[affected]
@@ -29,7 +37,7 @@ def finish(games, receipt, report, turn, first, fault):
     else:
         raise ValueError(fault)
     report.setdefault("faults", []).append(dict(turn=turn, seat=affected, field=fault, error=error))
-    press(1-first)
+    click_end(1-first)
     assert collect(receipt, report) == f"duel complete {1-first}"
     shared_opening(turn + 1, receipt, report)
     for i, game in enumerate(games):
