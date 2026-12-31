@@ -320,11 +320,18 @@ end
         script = replace(script, b"if g_isNetworkMultiPlayer and Network.HasSentNetTurnAllComplete() then",
                          b"if PreGame.IsMultiplayerGame() and Network.HasSentNetTurnAllComplete() then")
         # The chat box sends and clears its line before this handler sees the same Enter.
-        script = replace(script, b"\tContextPtr:SetInputHandler( function( uiMsg, wParam )", b"""\tlocal chatAt = -1
+        # That key repeats while it is held, and is easily pressed once more.
+        script = replace(script, b"\tContextPtr:SetInputHandler( function( uiMsg, wParam )", b"""\tlocal chatAt, keyAt = -9, -9
 \tLuaEvents.CHMChatEntered.Add( function() chatAt = os.clock() end )
+\tlocal function chmChatKey()
+\t\tlocal now = os.clock()
+\t\tif now - chatAt > 1.5 and now - keyAt > 0.6 then return false end
+\t\tkeyAt = now
+\t\treturn true
+\tend
 \tContextPtr:SetInputHandler( function( uiMsg, wParam )""")
         script = replace(script, b"if not (g_isChatOpen and ChatEntry and #ChatEntry:GetText()>0) then",
-                         b"if os.clock() - chatAt > 0.3 and not (g_isChatOpen and ChatEntry and #ChatEntry:GetText()>0) then")
+                         b"if not chmChatKey() and not (g_isChatOpen and ChatEntry and #ChatEntry:GetText()>0) then")
         # Ctrl+click asks for peace. Between players that is the trade screen, not an answer from Civ V's AI.
         ask = b"Game.DoFromUIDiploEvent( FROM_UI_DIPLO_EVENT_HUMAN_NEGOTIATE_PEACE, playerID, 0, 0 )"
         script = replace(script, ask, b"if player:IsHuman() then Events.OpenPlayerDealScreenEvent( playerID ) else " + ask + b" end")

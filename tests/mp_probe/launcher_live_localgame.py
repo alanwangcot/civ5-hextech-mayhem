@@ -60,8 +60,10 @@ def local(games, receipt, report, outage):
         assert new["keys"] == dict(menu=False, reveal=False) and new["load"] == dict(closed=True, paused=-9)
         assert new["names"] == ["Player 1", "Alan"], (old["names"], new["names"])
         if i == 1 and game.eui:
-            assert old["ribbon"] == dict(connection=False, offer=False, top=108, peace="computer", locked=False)
-            assert new["ribbon"] == dict(connection=True, offer=True, top=278, peace="trade", locked=False)
+            assert old["ribbon"] == dict(connection=False, offer=False, top=108, peace="computer", locked=False,
+                                         enter=[1, 1, 61, 1, 2, 1, 1])
+            assert new["ribbon"] == dict(connection=True, offer=True, top=278, peace="trade", locked=False,
+                                         enter=[1, 0, 0, 1, 0, 0, 0])
 
 
 if __name__ == "__main__":

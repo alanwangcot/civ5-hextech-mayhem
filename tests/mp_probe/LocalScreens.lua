@@ -46,7 +46,7 @@ local function run(name, extra)
         rawset(self, key, event)
         return event
     end})
-    env.ContextPtr = setmetatable({BuildInstanceForControl=function(_, _, instance)
+    env.ContextPtr = setmetatable({SetInputHandler=function(_, f) env.input = f end, BuildInstanceForControl=function(_, _, instance)
         setmetatable(instance, {__index=function(self, key)
             local value = type(key) == "string" and widget() or nil
             rawset(self, key, value)
@@ -56,6 +56,7 @@ local function run(name, extra)
     env.LookUpControl = function(path)
         local control = widget()
         if path:find("ChatPanel") then control.height = 170 end
+        if path:find("ChatEntry") then control.GetText = function() return env.typed or "" end end
         if path:find("LeaderHeadRoot") then control.hide = true end
         return control
     end
@@ -107,9 +108,39 @@ local function load(kind)
     return string.format('{"closed":%s,"paused":%d}', tostring(closed), paused)
 end
 
+-- How many of these Enter keys reach the End Turn button?
+local function enter(env, chat, clock, clicks)
+    local function keys(times, typed)
+        local before = clicks()
+        env.typed = typed
+        for _, at in ipairs(times) do
+            clock(at)
+            env.input(1, 13)
+        end
+        return clicks() - before
+    end
+    local held = {}
+    for i = 0, 60 do held[i+1] = 20.5 + i / 30 end
+    local result = {keys({10})}
+    clock(20)
+    chat()
+    result[2] = keys({20})      -- The key that sent the line
+    result[3] = keys(held)      -- The same key, held for another two and a half seconds
+    result[4] = keys({24})      -- A key of its own
+    clock(30)
+    chat()
+    result[5] = keys({30, 31})  -- Pressed twice
+    result[6] = keys({33}, "hi")
+    clock(33)
+    chat()
+    result[7] = keys({33.5})    -- The panel may also see the key before the chat box does.
+    return table.concat(result, ",")
+end
+
 local function ribbon(kind)
     if not screens[kind .. " ActionInfoPanel"] then return "null" end
     local seat, peace, instances = Game.GetActivePlayer(), "none", {}
+    local now, clicks, chat = 0, 0, noop
     local rival = 1 - seat
     -- Both players have met and are at war, but only for this script.
     local teams = setmetatable({}, {__index=function(_, id)
@@ -119,7 +150,11 @@ local function ribbon(kind)
             {__index=function(_, name) return function(_, ...) return team[name](team, ...) end end})
     end})
     local env = run(kind .. " ActionInfoPanel", {
-        Teams=teams, Mouse={eLClick=1, eRClick=2, eMouseEnter=3, eMouseExit=4}, KeyEvents={}, Keys={},
+        Teams=teams, Mouse={eLClick=1, eRClick=2, eMouseEnter=3, eMouseExit=4}, KeyEvents={KeyDown=1}, Keys={VK_RETURN=13},
+        os=setmetatable({clock=function() return now end}, {__index=os}),
+        LuaEvents=all(function(name)
+            return setmetatable({Add=name == "CHMChatEntered" and function(f) chat = f end or noop, Call=noop}, {__call=noop})
+        end),
         UIManager={GetScreenSizeVal=function() return 1920, 1080 end, DequeuePopup=noop},
         Network={HasSentNetTurnAllComplete=function() return true end, HasSentNetTurnComplete=function() return false end},
         Modding={OpenUserData=function() return {GetValue=noop, SetValue=noop} end},
@@ -129,7 +164,11 @@ local function ribbon(kind)
             ProposedDealExists=function(from, to) return from == rival and to == seat end, HasMadeProposal=function() return -1 end,
             CtrlKeyDown=function() return true end, RebroadcastNotifications=noop, WaitingForRemotePlayers=function() return false end
         }, {__index=UI}),
-        Game=setmetatable({DoFromUIDiploEvent=function() peace = "computer" end}, {__index=Game})
+        Game=setmetatable({
+            DoFromUIDiploEvent=function() peace = "computer" end,
+            -- The first question the button asks after a click. Stop there.
+            IsProcessingMessages=function() clicks = clicks + 1 return true end
+        }, {__index=Game})
     })
     local build = env.ContextPtr.BuildInstanceForControl
     env.ContextPtr.BuildInstanceForControl = function(context, name, instance, parent)
@@ -142,9 +181,10 @@ local function ribbon(kind)
     instance.Button.click[1](rival)
     -- After End Turn the button must still take the turn back, whatever the engine's own turn signal says.
     env.Events.ActivePlayerTurnEnd()
-    return string.format('{"connection":%s,"offer":%s,"top":%d,"peace":"%s","locked":%s}', tostring(not instance.Connection.hide),
+    return string.format('{"connection":%s,"offer":%s,"top":%d,"peace":"%s","locked":%s,"enter":[%s]}', tostring(not instance.Connection.hide),
         tostring(not instance.Diplomacy.hide), env.Controls.CivPanelContainer.top, peace,
-        tostring(rawget(env.Controls.EndTurnButton, "disabled") or false))
+        tostring(rawget(env.Controls.EndTurnButton, "disabled") or false),
+        enter(env, chat, function(at) now = at end, function() return clicks end))
 end
 
 -- The launcher passed on one name, for the second player's civilization.
