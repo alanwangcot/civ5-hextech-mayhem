@@ -9,8 +9,8 @@ from store import Refuse
 
 CIVS = json.loads(Path(__file__).with_name("civs.json").read_text(encoding="utf-8"))
 SIZES = (2, 4, 6, 8)
-_SMALL = ("INCA", "SPAIN", "SHOSHONE", "HUNS", "BABYLON", "ARABIA", "MONGOL", "CARTHAGE", "POLAND")
-_LARGE = tuple(c for c in _SMALL if c != "CARTHAGE")
+_LARGE = ("INCA", "SPAIN", "SHOSHONE", "HUNS", "BABYLON", "ARABIA", "MONGOL", "POLAND")
+_SMALL = (*_LARGE, "CARTHAGE", "KOREA", "AZTEC")  # 1v1 and 2v2
 
 
 def rules(db, size):

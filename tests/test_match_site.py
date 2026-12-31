@@ -152,13 +152,14 @@ class MatchSite(unittest.TestCase):
     def test_draft_rules(self):
         with self.store.read() as db:
             by_size = {size: draft.rules(db, size) for size in draft.SIZES}
-        nine = {"INCA", "SPAIN", "SHOSHONE", "HUNS", "BABYLON", "ARABIA", "MONGOL", "CARTHAGE", "POLAND"}
-        for size, options, bans in ((2, 5, nine), (4, 5, nine), (6, 5, nine - {"CARTHAGE"}), (8, 4, nine - {"CARTHAGE"})):
+        large = {"INCA", "SPAIN", "SHOSHONE", "HUNS", "BABYLON", "ARABIA", "MONGOL", "POLAND"}
+        small = large | {"CARTHAGE", "KOREA", "AZTEC"}
+        for size, options, bans in ((2, 5, small), (4, 5, small), (6, 5, large), (8, 4, large)):
             self.assertEqual((by_size[size]["options"], set(by_size[size]["bans"])), (options, bans))
             pools = draft.deal("seed", size, options, by_size[size]["bans"])
             self.assertEqual((len(pools), {len(p) for p in pools}), (size, {options}))
         self.assertEqual(len(draft.CIVS), 43)
-        self.assertNotIn("VENICE", nine)
+        self.assertNotIn("VENICE", small)
         seen = Counter(civ for i in range(400) for pool in draft.deal(str(i), 8, 4, by_size[8]["bans"]) for civ in pool)
         self.assertEqual(len(seen), 35)
         self.assertTrue(all(330 < n < 398 for n in seen.values()), seen)
