@@ -24,7 +24,8 @@ function DuelRequest(text, state)
         local engine = {SendResearch=function() sent = sent + 1 end}
         Network = engine
         include("TechButtonInclude")
-        assert(CHMTechButtonsLoaded and type(AddSmallButtonsToTechButton) == "function")
+        -- Plain Brave New World keeps its own copy of this file.
+        assert((CHMTechButtonsLoaded or not Game.ChmGetHistory) and type(AddSmallButtonsToTechButton) == "function")
         assert((Network == engine) == (id == "TechPanel"))
         Network.SendResearch(4, 0, -1, false)
         assert(sent == 1)
