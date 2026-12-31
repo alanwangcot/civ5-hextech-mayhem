@@ -148,7 +148,7 @@ int main() {
     home.buildings.slot=-1;Building(home,lib);assert(home.buildings.slot==-1);
     CvCity other;other.tile.index=21;other.buildings.built.insert(lib);other.buildings.slot=7;
     Building(other,lib);other.buildings.slot=-1;Building(other,lib);assert(other.buildings.slot==-1 && GC.game.culture.works.size()==1);
-    give(0,Library).aux=4;CvCity fifth;fifth.tile.index=22;fifth.buildings.built.insert(lib); // S61: at most 4 manuscripts
+    give(0,Library).aux=4;CvCity fifth;fifth.tile.index=22;fifth.buildings.built.insert(lib); // G164: at most 4 manuscripts
     Building(fifth,lib);assert(fifth.buildings.slot==-1 && GC.game.culture.works.size()==1);
     give(0,Republic);u.type=key("UNIT_VENETIAN_MERCHANT");assert(MerchantFounder(u) && PuppetPrice(home,81)==81);
     GC.minors={{"ACTIVE"},{"ABSENT1"},{"ABSENT2"}};players[6].ever=players[6].minor=true;players[6].minorType.id=0;

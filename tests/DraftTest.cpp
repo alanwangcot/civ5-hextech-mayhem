@@ -211,11 +211,11 @@ void movedToSilver() {
 }
 // Pending offers and confirmed picks keep the tier recorded before a balance change.
 void auditTierMoves() {
-    assert(chm::tierOf(14)==1 && chm::tierOf(532)==0 && chm::tierOf(744)==1 && chm::tierOf(333)==1 && chm::tierOf(753)==1);
+    assert(chm::tierOf(14)==1 && chm::tierOf(532)==0 && chm::tierOf(744)==1 && chm::tierOf(333)==1 && chm::tierOf(753)==1 && chm::tierOf(261)==1);
     assert(chm::tierOf(57)==2 && chm::tierOf(175)==2);
     TestRules rules(1);
     assert(rules.roundMask(57)==255 && rules.roundMask(175)==112);
-    const int moved[]={14,532,744,333,57,175,753}, oldTier[]={0,1,2,0,1,1,2};
+    const int moved[]={14,532,744,333,57,175,753,261}, oldTier[]={0,1,2,0,1,1,2,0};
     for(size_t i=0;i<sizeof(moved)/sizeof(*moved);++i) {
         const int t=oldTier[i];
         const int old[]={4,1,0,8,t,t,t,t,t,t,t,t,0,
@@ -785,7 +785,12 @@ static void computerCardPool() {
                 assert(card && chm::allowedForAI(card) && seen.insert(card).second);
                 groups|=ChmPoolCatalog::draftGroup[card];
             }
-            assert(groups==3);
+            // Eight Silver rounds can use up one group. Then there is nothing of it left to offer.
+            bool left=false;
+            for(int id=1;id<=ChmPoolCatalog::LastID;++id)
+                if(!(groups&ChmPoolCatalog::draftGroup[id]) && ChmPoolCatalog::draftGroup[id] && chm::tierOf(id)==hand->tier &&
+                   (rules.roundMask(id)&(1<<r)) && rules.eligible(1,id) && !seen.count(id)) left=true;
+            assert(groups==3 || !left);
             for(int i=0;i<3;++i) assert(!hand->slots[i].rerolled);
             const std::vector<int> bonuses=draft.bonusPool(1,hand->tier,r+1,rules);
             for(size_t i=0;i<bonuses.size();++i) assert(chm::allowedForAI(bonuses[i]));

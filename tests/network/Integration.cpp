@@ -960,7 +960,7 @@ static void terrainOffers() {
 static void expansionStateAndEligibility() {
     CvGame host;host.regular=true;GC.current=&host;host.init(125);start(host,0);
     CvGame gates;start(gates,0);gates.onlyCard=261;
-    for(int id=0;id<2;++id) gates.chm.bonus(gates.players[id],0,6);
+    for(int id=0;id<2;++id) gates.chm.bonus(gates.players[id],1,6);
     check(gates.chm.draft().owns(0,261) && !gates.chm.draft().owns(1,261),"Assyrian entitlement belongs only to Assyria");
     gates.onlyCard=465;
     for(int id=0;id<2;++id) gates.chm.bonus(gates.players[id],1,6);

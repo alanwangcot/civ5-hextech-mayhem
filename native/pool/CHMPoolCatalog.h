@@ -3,7 +3,7 @@
 namespace ChmPoolCatalog {
 struct Card { int id, tier, mask; const char* civ; };
 static const Card cards[]={
-    {261,0,255,"CIVILIZATION_ASSYRIA"},
+    {261,1,255,"CIVILIZATION_ASSYRIA"},
     {262,0,255,"CIVILIZATION_JAPAN"},
     {263,0,255,""},
     {264,0,255,""},

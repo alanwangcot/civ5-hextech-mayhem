@@ -563,7 +563,7 @@ bool Draft::decode(const std::vector<int>& in) {
         // A hand or public award recorded before a tier change retains its
         // original grade, including a later confirmation of that saved hand.
         const bool historicalTier=e.tier==tierOf(e.card) ||
-            (e.tier==0 && (e.card==14 || e.card==16 || e.card==333)) ||
+            (e.tier==0 && (e.card==14 || e.card==16 || e.card==261 || e.card==333)) ||
             (e.tier==1 && (e.card==57 || e.card==175 || e.card==486 || e.card==532)) ||
             (e.tier==2 && (e.card==165 || e.card==173 || e.card==176 || e.card==744 || e.card==753));
         if(e.action==DevGrant) {

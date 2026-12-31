@@ -37,6 +37,9 @@ def main():
         if "P153" in previous:
             assert previous.pop("P153")==753
             previous["G163"]=753
+        if "S61" in previous:
+            assert previous.pop("S61")==261
+            previous["G164"]=261
         if "P144" in previous:
             assert previous.pop("P144")==744
             previous["G160"]=744
@@ -62,6 +65,7 @@ def main():
             assert db.execute("SELECT Code,Tier,RoundMask FROM CHM_Augments WHERE CardID=333").fetchone()==("G161","GOLD",7)
             assert db.execute("SELECT Code,Tier,RoundMask FROM CHM_Augments WHERE CardID=744").fetchone()==("G160","GOLD",1)
             assert db.execute("SELECT Code,Tier,RoundMask FROM CHM_Augments WHERE CardID=753").fetchone()==("G163","GOLD",252)
+            assert db.execute("SELECT Code,Tier,RoundMask FROM CHM_Augments WHERE CardID=261").fetchone()==("G164","GOLD",255)
             assert db.execute("SELECT count(*) FROM CHM_Augments WHERE Code='P144'").fetchone()==(0,)
             assert db.execute("SELECT Domain,PrereqTech FROM Units WHERE Type='UNIT_CHM_ATLANTIS_WORKBOAT'").fetchone()==("DOMAIN_SEA",None)
             platform="IMPROVEMENT_CHM_ATLANTIS_PLATFORM"

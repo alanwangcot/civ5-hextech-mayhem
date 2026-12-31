@@ -141,6 +141,10 @@ def check(stock):
     assert (canals["Code"],canals["RoundMask"],pool[753]["t"])==("G163",252,"G")
     assert icon_uses[canals["sheet"],canals["cell"]]==1
     assert english["TXT_KEY_CHM_G163_NAME"]=="Strait Through"
+    library_card=library[261]
+    assert (library_card["Code"],library_card["RoundMask"],pool[261]["t"])==("G164",255,"G")
+    assert english["TXT_KEY_CHM_G164_NAME"]=="Required Reading"
+    assert traditional["TXT_KEY_CHM_G164_NAME"]=="開卷有益"
     voyage=library[744]
     assert (voyage["Code"],voyage["RoundMask"],pool[744]["t"])==("G160",1,"G")
     assert icon_uses[voyage["sheet"],voyage["cell"]]==1
