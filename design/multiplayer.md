@@ -94,6 +94,7 @@ A custom room starts from the tournament settings of its size, so on Deity. Its 
 - A later starting era begins on a later turn, such as 125 for Medieval at Standard speed. The clock and the remake limit count from there. From the Industrial Era on there is no religion.
 - The game drops city-states that don't fit, so a small map can have fewer than asked for.
 - Tournament rooms play without the World Congress and so without a Diplomatic Victory. Its founding still introduces everyone, on Civ V's own conditions: someone has met every major civilization and someone has Printing Press. A custom room can turn it back on.
+- The seats act in a new random order each turn. Civ V goes through the players by number, so the first seat would win every wonder that two cities finish on the same turn, and its automated units would move first. A turn now opens in the drawn order: production, gold, culture, research, spies and faith of one player, then of the next. Automated units and players the AI stands in for follow the same order. Every copy works it out from the seeds in the match's save and the turn number, so nothing is sent or saved. An absent player's AI still finishes before the people begin, as AI players do in Civ V.
 - `mod` is `chm`, or `bnw` for Brave New World without the mod. A custom room's creator chooses it. `MODS` in custom.py can switch either off.
 
 | Left out | Why |

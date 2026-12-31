@@ -1,6 +1,11 @@
 {
   "release": [
     {
+      "id": "1.0.20", "version": "Beta 1.0.20", "date": "2026-12-31",
+      "title": ["線上對戰每回合隨機排定玩家順序", "Random player order each turn in online matches"],
+      "sections": ["matches64"]
+    },
+    {
       "id": "1.0.19", "version": "Beta 1.0.19", "date": "2026-12-31",
       "title": ["管理員私訊與符文工具，錦標賽取消世界議會", "Administrator chat and augment tools, no World Congress in tournaments"],
       "sections": ["matches63", "augments63"]
@@ -107,6 +112,11 @@
     }
   ],
   "dev": [
+    {
+      "id": "0.1.0-build64-dev", "version": "Dev 64", "date": "2026-12-31",
+      "title": ["線上對戰每回合隨機排定玩家順序", "Random player order each turn in online matches"],
+      "sections": ["matches64"]
+    },
     {
       "id": "0.1.0-build63-dev", "version": "Dev 63", "date": "2026-12-31",
       "title": ["管理員私訊與符文工具，錦標賽取消世界議會", "Administrator chat and augment tools, no World Congress in tournaments"],
@@ -284,6 +294,13 @@
       "heading": ["戰鬥介面", "Combat panel"],
       "items": [
         ["選取飛機後，將滑鼠移到可攻擊的敵軍單位或城市上，即可再次查看預計造成與受到的傷害。實際傷害計算方式不變。", "With an aircraft selected, hover over an enemy unit or city in range to see the damage you can expect to deal and take. Combat damage calculations are unchanged."]
+      ]
+    },
+    "matches64": {
+      "heading": ["線上對戰", "Online matches"],
+      "items": [
+        ["每回合開始時，玩家的處理順序改為隨機。先前順序固定，若兩座城市在同一回合完成同一座奇觀，總是由順位較前的玩家取得。現在每位玩家的機會相同。", "The order in which players are handled at the start of a turn is now random. It used to be fixed, so if two cities finished the same wonder on the same turn, the player with the lower slot always got it. Now every player has the same chance."],
+        ["自動探索的單位與自動工人也依照這個隨機順序行動，不再總是由同一位玩家先走。", "Automated explorers and workers follow the same random order, so the same player no longer always moves first."]
       ]
     },
     "matches63": {
