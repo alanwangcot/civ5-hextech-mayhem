@@ -562,6 +562,12 @@ void ChmEngine::randomBonus(CvPlayer& owner,int minTier,int round)
     if(!tiers.empty()) bonus(owner,tiers[randomBelow(owner.GetID(),(int)tiers.size())],round);
 }
 
+bool ChmEngine::canRemoveCard(int seat,int card) const
+{
+    // S66 stays until its AI turns end. Without it this turn would go back to a player who can no longer play it.
+    return draft_.owns(seat,card) && !(card==266 && delegatesCardActions(seat));
+}
+
 bool ChmEngine::removeCard(CvPlayer& owner,int card,int round)
 {
     if(!draft_.removeCard(owner.GetID(),card,round,GC.getGame().getElapsedGameTurns())) return false;
@@ -677,7 +683,7 @@ bool ChmEngine::applyCommand(int player, int command, int a, int b, int c, int d
         int round=b;
         if(command==RevokeCard) {
             round=b ? 0 : ownedRound(c,a);
-            if(!round || !removeCard(seat,a,round)) return false;
+            if(!round || !canRemoveCard(c,a) || !removeCard(seat,a,round)) return false;
         } else {
             if((a==64 || a==152 || a==162 || a==ChmHeritage::Bolts || a==ChmHeritage::Impi) && !eligible(c,a)) return false;
             if(!draft_.devGrant(c,a,b,GC.getGame().getElapsedGameTurns(),*this)) return false;

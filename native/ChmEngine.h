@@ -36,6 +36,7 @@ public:
     bool bonus(CvPlayer& owner,int tier,int round,int replace=0);
     void randomBonus(CvPlayer& owner,int minTier,int round);
     int random(int player,int exclusive,const char* label);
+    bool canRemoveCard(int seat,int card) const;
     bool removeCard(CvPlayer& owner,int card,int round);
     int historyUnit(int event) const;
     int ownedRound(int player,int card) const;

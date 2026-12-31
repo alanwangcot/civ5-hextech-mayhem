@@ -206,7 +206,7 @@ bool CanUse(CvPlayer& p,const Owned& item,int target,int option) {
     case 664:return option==1 ? target==-1 && !item.cityCredits.empty() : option==0 && target>=0 && p.getUnit(target) && !p.getUnit(target)->isDelayedDeath() && item.cityCredits.size()<3 && !item.cityCredits.count(target);
     case 268:{int quote=Quote(p,target);return quote>0 && p.GetTreasury()->GetGold()>=quote;}
     case 477:return DuelCooldown(item)==0 && target>=0 && target<MAX_MAJOR_CIVS && GET_PLAYER((PlayerTypes)target).isAlive() && GET_TEAM(p.getTeam()).isAtWar(GET_PLAYER((PlayerTypes)target).getTeam());
-    case 670:return target>=0 && target<MAX_MAJOR_CIVS && target!=p.GetID() && GET_PLAYER((PlayerTypes)target).isAlive() && GC.getGame().GetChmEngine().draft().owns(target,option);
+    case 670:return target>=0 && target<MAX_MAJOR_CIVS && target!=p.GetID() && GET_PLAYER((PlayerTypes)target).isAlive() && GC.getGame().GetChmEngine().canRemoveCard(target,option);
     }
     return false;
 }
