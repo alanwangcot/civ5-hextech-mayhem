@@ -267,12 +267,13 @@ def apply(edit, stage, project_file, cards=True):
     """ + anchor + """
     MovementProbe::moved(probeOwner, probeId, probeFrom, targetPlot.GetPlotIndex());""")
     anchor = "void CvGame::update()\n{"
-    edit("CvGame.cpp", anchor, anchor + "\n    MovementProbe::update();\n    MissionGate::update();\n    TurnGate::update();\n    FontGuard::update();")
-    edit("CvGame.cpp", include, include + '\n#include "FontGuard.h"')
+    edit("CvGame.cpp", anchor, anchor + "\n    MovementProbe::update();\n    MissionGate::update();\n    TurnGate::update();\n    FontGuard::update();\n    LuaGuard::update();")
+    edit("CvGame.cpp", include, include + '\n#include "FontGuard.h"\n#include "LuaGuard.h"')
     # Guard the game's font code for as long as this core is loaded.
-    edit("CvGameCoreDLL.cpp", include, include + '\n#include "FontGuard.h"')
-    for anchor, call in (("CvDllGameContext::InitializeSingleton();", "install"), ("CvDllGameContext::DestroySingleton();", "remove")):
-        edit("CvGameCoreDLL.cpp", anchor, f"FontGuard::{call}();\n\t\t" + anchor)
+    edit("CvGameCoreDLL.cpp", include, include + '\n#include "FontGuard.h"\n#include "LuaGuard.h"')
+    for anchor, call in (("CvDllGameContext::InitializeSingleton();", "FontGuard::install();"),
+                         ("CvDllGameContext::DestroySingleton();", "FontGuard::remove();\n\t\tLuaGuard::remove();")):
+        edit("CvGameCoreDLL.cpp", anchor, call + "\n\t\t" + anchor)
     anchor = "void CvGame::uninit()\n{"
     edit("CvGame.cpp", anchor, anchor + "\n    MissionGate::reset();\n    TurnGate::reset();")
     # Several players' automated units can compete for a tile or a random draw.
@@ -763,7 +764,7 @@ def apply(edit, stage, project_file, cards=True):
         _build_engine(edit, here, stage, project_file)
     for name in ("DraftGate.inl", "ProductionGate.inl", "CitizenGate.inl", "PurchaseGate.inl", "CaptureGate.inl", "UnitGate.inl", "CityTaskGate.inl", "RenameGate.inl", "EspionageGate.inl", "WorkGate.inl", "ResearchGate.inl", "PolicyGate.inl", "WarGate.inl", "PeaceGate.inl", "PantheonGate.inl", "ReligionGate.inl", "LeagueGate.inl"):
         shutil.copyfile(here / name, stage / name)
-    probes = ("BoundSeat", "MovementProbe", "MissionGate", "DamageProbe", "TurnGate", "FontGuard", "Regency")
+    probes = ("BoundSeat", "MovementProbe", "MissionGate", "DamageProbe", "TurnGate", "FontGuard", "LuaGuard", "Regency")
     edit(project_file, anchor, anchor + "".join(f'\n    <ClCompile Include="{p}.cpp" />' for p in probes))
     for probe in probes:
         for suffix in (".h", ".cpp"):

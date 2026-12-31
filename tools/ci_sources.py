@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 NEITHER = re.compile(r"(server|design|docs|packaging|\.github)/|tests/(?!mp_probe/)|launcher/(?!assets/PatchNotes\.json)|"
                      r"tools/(ci_\w+\.py|launcher\w*|spectator/|scorekeeper/|wonders/)|[^/]+$")
 # What makes the match server's game: its hooks, the headless host and the interface files.
-MATCH = re.compile(r"tests/mp_probe/(?:\w+\.(?:h|inl|xml)|(?!font_guard_test|font_race_test)\w+\.cpp|(?:Denounce|DraftHud|JoinServer|OrderFeedback|PolicyInput|ResearchInput|"
+MATCH = re.compile(r"tests/mp_probe/(?:\w+\.(?:h|inl|xml)|(?!font_guard_test|font_race_test|lua_guard_test)\w+\.cpp|(?:Denounce|DraftHud|JoinServer|OrderFeedback|PolicyInput|ResearchInput|"
                    r"RoomScreen|Server\w+)\.lua|(?:build_host|fresh_stage|hooks|join_ui|stage|run|choice_fields)\.(?:py|txt))")
 
 

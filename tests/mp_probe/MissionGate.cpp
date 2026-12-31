@@ -4,6 +4,7 @@
 #include "BoundSeat.h"
 #include "TurnGate.h"
 #include "Regency.h"
+#include "LuaGuard.h"
 #include "CvAStar.h"
 #include "CvBuilderTaskingAI.h"
 #include "CvTacticalAnalysisMap.h"

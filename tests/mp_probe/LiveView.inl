@@ -332,7 +332,13 @@
             static const char view[] =
 #include "ViewLua.inl"
             ;
-            if (luaL_loadbuffer(L, view, sizeof(view) - 1, "CHM state")) return lua_error(L);
+            LuaGuard::install(L);
+            static int script = LUA_NOREF;
+            if (script == LUA_NOREF) {
+                if (luaL_loadbuffer(L, view, sizeof(view) - 1, "CHM state")) return lua_error(L);
+                script = luaL_ref(L, LUA_REGISTRYINDEX);
+            }
+            lua_rawgeti(L, LUA_REGISTRYINDEX, script);
             // Capture and update under the game lock, after taking the Lua lock.
             bool acquire = !gDLL->HasGameCoreLock();
             if (acquire) gDLL->GetGameCoreLock();
@@ -400,11 +406,11 @@
             // As in LuaSupport::CallHook, enter the engine without the core lock.
             bool locked = gDLL->HasGameCoreLock();
             if (locked) gDLL->ReleaseGameCoreLock();
-            lua_State* L = scripts->CreateLuaThread("CHM state");
-            if (L) {
-                scripts->CallCFunction(L, readView, &q);
-                scripts->FreeLuaThread(L);
-            }
+            // Civ V collects all of its Lua memory at once whenever a thread is
+            // freed. This runs after every order, so keep one thread for it.
+            static lua_State* L = NULL;
+            if (!L) L = scripts->CreateLuaThread("CHM state");
+            if (L) scripts->CallCFunction(L, readView, &q);
             if (locked) gDLL->GetGameCoreLock();
         }
     }
