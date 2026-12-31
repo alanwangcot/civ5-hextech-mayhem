@@ -20,7 +20,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "server/multiplayer"))
 import match_watch
 import seat_access
-from match_watch import Watching, watch_save
+from match_watch import HEADER, Watching, watch_save
 
 ROOM, BUILD = "0123456789abcdef" * 2, "0.1.0-test-mp-probe"
 
@@ -37,17 +37,25 @@ def save(turn, body, *, kind=1, name=b"My Game"):
 
 
 class Rules:
-    over = None
+    over, tools = None, False
 
     def __init__(self):
-        self.notices = []
+        self.notices, self.typed = [], []
 
     def notice(self, *words, seats=None):
         self.notices.append((words, seats))
 
+    def host_says(self, text):
+        self.typed.append(text)
+
 
 class Match:
     """What a watcher may see of the real one."""
+    spoken = staticmethod(lambda text: text.strip() or None if isinstance(text, str) else None)
+
+    @staticmethod
+    def send(lines, message):
+        lines.append(message)
 
     def __init__(self, folder, body=b"x" * 1000):
         self.game = SimpleNamespace(p=SimpleNamespace(pid=7), run=folder, send=self.ask)
@@ -186,6 +194,39 @@ class WatchTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.match.asked, ["seat save"], "Watching asks the game core for nothing")
         self.assertEqual(self.match.clients, {})
         self.assertEqual(self.match.rules.notices, [(("watching",), [0, 1])])
+
+    async def test_writes_in_the_chat(self):
+        self.match.clients, self.match.watchers = {0: [], 1: []}, {0, 1}
+        await self.client.open()
+        self.client.send(dict(op="enter", local_load=True, build=BUILD))
+        opening = await self.client.read()
+        self.assertIn(b"CHW-", b64decode(opening["save"])[:HEADER])
+        self.client.send(dict(op="chat", text="too early", to=-1))
+        self.assertFalse(self.match.watching.here)
+        await self.client.ask(dict(op="catchup", room=ROOM, build=BUILD, sequence=0))
+        self.assertTrue(self.match.watching.here)
+
+        async def say(text, to):
+            return await self.client.ask(dict(op="chat", text=text, to=to), "roster")
+        line = dict(sender=8, chat="hi", to=-1)
+        self.assertEqual((await say("hi", -1), self.match.clients), (line, {0: [line], 1: [line]}))
+        private = dict(sender=8, chat="psst", to=1)
+        self.assertEqual((await say("psst", 1), self.match.clients), (private, {0: [line], 1: [line, private]}))
+        self.match.watchers.discard(1)
+        self.assertEqual(await say("psst", 1), dict(sender=-2, chat="gone|1"))
+        for text, to in ((" ", -1), (5, -1), ("side", -2), ("self", 8), ("none", 2), ("true", True), ("text", "0")):
+            self.assertEqual(await say(text, to), dict(sender=-1, chat=""), (text, to))
+        self.client.send(dict(op="chat", text="/pause", to=-1))
+        self.client.send(dict(op="chat", text="/grant 1 56 2", to=0))
+        self.assertEqual((await say("hi", 0))["to"], 0)
+        self.assertEqual((self.match.rules.typed, len(self.match.clients[0]), len(self.match.clients[1])), (["/pause", "/grant 1 56 2"], 2, 2))
+        self.assertEqual((self.match.sequence, self.match.asked), (0, ["seat save"]))
+
+    async def test_a_tournament_match_marks_the_copy(self):
+        self.match.rules.tools = True
+        await self.client.open()
+        opening, _ = await self.client.watch()
+        self.assertEqual(b64decode(opening["save"]), save(0, self.body, kind=0, name=b"CHT-" + ROOM.encode()))
 
     async def test_returns_after_a_lost_connection_without_a_second_notice(self):
         await self.client.open()

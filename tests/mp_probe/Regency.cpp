@@ -32,8 +32,23 @@ bool Regency::runs(int seat)
     return active(seat) || ChmConcept::Window(seat, 266);
 }
 
-bool Regency::apply(int seat, int kind, int side)
+// The administrator adds or removes an augment in a tournament match.
+static bool augment(int seat, bool revoke, int value)
 {
+#ifdef CHM_PLAIN_MATCH
+    return false;
+#else
+    const int GRANT_CARD = 1174, REVOKE_CARD = 1175;  // ChmEngine's commands
+    // The watching copy's own slot stands for the administrator in every game.
+    return BoundSeat::isSeat(seat) && GC.getGame().GetChmEngine().receive(MAX_MAJOR_CIVS - 1, revoke ? REVOKE_CARD : GRANT_CARD,
+        value / 10, value % 10, seat, 0);
+#endif
+}
+
+bool Regency::apply(int seat, int kind, int value)
+{
+    if (kind == GRANT || kind == REVOKE) return augment(seat, kind == REVOKE, value);
+    const int side = value;
     if (!BoundSeat::isSeat(seat) || kind < BACK || kind > REMOVED || side < 0 || side > SEATS || (side && kind != REMOVED) ||
         !GET_PLAYER((PlayerTypes)seat).isAlive() || (kind == REMOVED && removed(seat))) return false;
     CvGame& game = GC.getGame();

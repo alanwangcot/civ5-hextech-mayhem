@@ -1791,6 +1791,39 @@ Controls.LedgerTab.click()
 assert(Controls.DevSeat:IsHidden())
 assert(ContextPtr.input(KeyEvents.KeyUp,0x44) and not Controls.DevToolbar:IsHidden())
 assert(ContextPtr.input(KeyEvents.KeyUp,0x44) and Controls.Shade:IsHidden())
+-- The administrator of a match has this panel in the copy that watches, and no civilization.
+do
+    local active,sent=Game.GetActivePlayer,#notifications
+    GameDefines.MAX_MAJOR_CIVS=3
+    Players[2]=setmetatable({IsAlive=function() return false end},{__index=player})
+    Game.GetActivePlayer=function() return 2 end
+    Game.ChmCanAct=function() return false end
+    assert(ContextPtr.input(KeyEvents.KeyUp,0x44) and not Controls.DevToolbar:IsHidden())
+    search("s21")
+    assert(Controls.DevSeatName.text=="P0" and not firstDevCard().Row.disabled)
+    Controls.DevSeatPrev.click()
+    assert(Controls.DevSeatName.text=="P1")
+    firstDevCard().Row.click()
+    assert(grantSent[1]==s21 and grantSent[3]==1 and Controls.Status.text==CHMStrings.TXT_KEY_CHM_UI_SENDING)
+    assert(not firstDevCard().Row.disabled,"A lost answer must not lock the panel")
+    LuaEvents.CHMAugmentRefused()
+    assert(Controls.Status.text==CHMStrings.TXT_KEY_CHM_UI_REJECTED)
+    grantsByPlayer[1][2]={player=1,card=s21,round=6,tier=0}
+    GameEvents.ChmTestChange(2,1,s21,6,false)
+    assert(hasText(Controls.Status.text,s21Name) and hasText(Controls.Status.text,"P1") and not Controls.Status.text:find("{",1,true))
+    firstDevCard().Row.rclick()
+    assert(revokeSent[1]==s21 and revokeSent[2]==1)
+    grantsByPlayer[1][2]=nil
+    GameEvents.ChmTestChange(2,1,s21,6,true)
+    assert(hasText(Controls.Status.text,s21Name) and #notifications==sent)
+    assert(ContextPtr.input(KeyEvents.KeyUp,0x44) and Controls.Shade:IsHidden())
+    -- Every player reads who made the change.
+    Game.GetActivePlayer=active
+    GameEvents.ChmTestChange(2,1,s21,6,false)
+    assert(#notifications==sent+1 and hasText(notifications[sent+1][1],s21Name) and hasText(notifications[sent+1][1],"P1"))
+    assert(not notifications[sent+1][1]:find("P0",1,true))
+    GameDefines.MAX_MAJOR_CIVS,Players[2],Game.ChmCanAct=2,nil,canAct
+end
 assertSoundsDefined()
 shutdownDraft()
 print("Civ V Lua: developer catalog, search, filters, strength, matched network receipts, active effects and public ledger passed.")

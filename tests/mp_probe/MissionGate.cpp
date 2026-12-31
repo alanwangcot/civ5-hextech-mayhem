@@ -1327,7 +1327,7 @@ namespace MissionGate
         if (!active() || order.sequence != sequence || order.turn != turn || order.shift ||
             (seed && !rolls && order.unit != -78 && order.unit != COUP)) return false;
         if (order.unit == -113) {
-            // The server hands over a seat. Nobody's own click can ask for this.
+            // The server hands over a seat or changes its augments. Nobody's own click can ask for this.
             if (order.owner != -2 || order.flags || !Regency::apply(order.mission, order.x, order.y)) return false;
             resolved = true;
             resultCount = 0;

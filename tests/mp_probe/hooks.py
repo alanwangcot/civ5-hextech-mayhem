@@ -47,6 +47,14 @@ def _build_engine(edit, here, stage, project_file):
         raise ValueError("Expected one computer seat test")
     engine = engine.replace(human, b"(Regency::removed(seat) || !(humanSeats_ & (1 << seat))) && !GET_PLAYER")
     engine = engine.replace(b"!gDLL->HasSentTurnComplete()", b"((!TurnGate::localDone() || TurnGate::reopens()) && !BoundSeat::waiting())")
+    # In a match these clicks are the administrator's, from the copy that watches a tournament match.
+    for old, new in ((b"lua_pushboolean(L,chm::developerBuild());", b"lua_pushboolean(L,chm::developerBuild() || BoundSeat::tools());"),
+                     (b"        if (!chm::developerBuild() || !game.isFinalInitialized()",
+                      b"        if (BoundSeat::active()) return MissionGate::sendTool(command == RevokeCard, card, round, seat);\n"
+                      b"        if (!chm::developerBuild() || !game.isFinalInitialized()")):
+        if engine.count(old) != 1:
+            raise ValueError("Expected one developer check")
+        engine = engine.replace(old, new)
     engine = engine.replace(send, b"""        bool queued = false;
         if ((command == PickCard || command == RerollSlot || command == UseCard) &&
             MissionGate::holdChm(player, command, a, b, c, d, queued)) return queued;

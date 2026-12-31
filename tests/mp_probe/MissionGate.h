@@ -127,6 +127,7 @@ namespace MissionGate
     int reopenTurn(lua_State* L);
     int turnEnded(lua_State* L);
     int sendChat(lua_State* L);
+    bool sendTool(bool revoke, int card, int round, int seat);
     int status(lua_State* L);
     int gold100(lua_State* L);
     int research100(lua_State* L);

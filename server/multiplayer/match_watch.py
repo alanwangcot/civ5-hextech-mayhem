@@ -4,7 +4,9 @@
 
 A watcher has no seat. Their game loads the server's last saved copy of the match,
 replays the orders since and then gets each order when the players do. The match
-never waits for a watcher, asks the game core nothing for one and takes no order.
+never waits for a watcher and asks the game core nothing for one. A watcher gives no
+order of a player's. They can write in the chat and, in a tournament match, ask for a
+change to a player's augments, which the match rules make as the server's own order.
 """
 import asyncio
 from base64 import b64encode
@@ -44,8 +46,9 @@ def pieces(parts):
         yield bytes(piece)
 
 
-def watch_save(data, room):
+def watch_save(data, room, tools=False):
     """The server's own save in the form a watching copy accepts, in parts. The state in it is the same."""
+    mark = b"CHT-" if tools else b"CHW-"  # The game shows the developer panel for the first.
     data, rest = data[:HEADER], memoryview(data)[HEADER:]
     at = 8
     for _ in range(2):  # The game's version and build
@@ -57,7 +60,7 @@ def watch_save(data, room):
     if data[:4] != b"CIV5" or len(found) != 1 or data[kind] > 1:
         raise ValueError("Unexpected header in the server's save")
     name = found[0]
-    return [data[:kind], b"\0", data[kind + 1:name.start()], b"\x24\0\0\0CHW-", room.encode(), name[1], bytes(4),
+    return [data[:kind], b"\0", data[kind + 1:name.start()], b"\x24\0\0\0" + mark, room.encode(), name[1], bytes(4),
             data[name.end():], *(rest[i:i + PIECE] for i in range(0, len(rest), PIECE))]
 
 
@@ -109,6 +112,11 @@ class Watching:
             viewer.notes.append(pack(message))
         self.wake()
 
+    @property
+    def here(self):
+        """Someone's game has loaded and follows the match."""
+        return any(viewer.place is not None for viewer in self.viewers)
+
     def wake(self):
         for viewer in self.viewers:
             viewer.news.set()
@@ -146,7 +154,10 @@ class Watching:
                     if await self.catch_up(viewer, req):
                         task = asyncio.get_running_loop().create_task(self.follow(viewer))
                         self.announce()
-                elif op != "chat":
+                elif op == "chat":
+                    if task:
+                        self.say(req.get("text"), req.get("to"))
+                else:
                     print("A watcher sent", str(op)[:20], flush=True)
                     break
         except (asyncio.TimeoutError, ConnectionError):
@@ -161,6 +172,22 @@ class Watching:
                 self.seen = ms()
             # Do not wait for a stuck connection to take what is left.
             stream.transport.abort() if stream.transport.get_write_buffer_size() else stream.close()
+
+    def say(self, text, to):
+        """The administrator writes to every player or to one, or types a command."""
+        m = self.match
+        text, everyone = m.spoken(text), to == -1
+        if text and text[0] in "/／" and m.rules:
+            m.rules.host_says(text)
+        elif text and type(to) is int and (everyone or to in m.watchers):
+            line = dict(sender=WATCHER, chat=text, to=to)
+            for seat in m.watchers if everyone else [to]:
+                m.send(m.clients[seat], line)
+            self.tell(line)
+        elif text and type(to) is int and 0 <= to < m.seats:
+            self.tell(dict(sender=-2, chat=f"gone|{to}"))
+        else:
+            self.tell(dict(sender=-1, chat=""))
 
     async def send(self, viewer, parts):
         """A long message in short steps, so that every other connection keeps its turn."""
@@ -179,7 +206,7 @@ class Watching:
             data, sequence, turn = self.saved
             head = dict(room=m.room, build=m.build, sequence=sequence, turn=turn, seats=m.seats, completed=0, held=False, seed=0)
             await self.send(viewer, chain([pack(head)[:-1] + b',"save":"'],
-                                          map(b64encode, pieces(watch_save(data, m.room))), [b'"}\n']))
+                                          map(b64encode, pieces(watch_save(data, m.room, bool(m.rules and m.rules.tools)))), [b'"}\n']))
             return
         viewer.stream.write(pack(answer) + b"\n")
 

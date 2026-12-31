@@ -17,7 +17,9 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 import os
 from pathlib import Path
+import re
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -45,10 +47,15 @@ def panel_browser(database, folder):
     return panel
 
 
-def watching(panel, room):
-    """Press the panel's button for the Windows script and hand it the code."""
+def watching(panel, room, log):
+    """Press the panel's button for the Windows script and hand it the code, or stop the server's game."""
     class Button(BaseHTTPRequestHandler):
         def do_GET(self):
+            if self.path == "/crash":
+                os.kill(int(re.findall(r"worker (\d+)", log.read_text())[-1]), signal.SIGKILL)
+                self.send_response(200)
+                self.end_headers()
+                return
             status, value = panel.post("rooms/watch", code=room)
             self.send_response(status)
             self.end_headers()
@@ -180,7 +187,7 @@ def main():
     env = dict(os.environ, CHM_TEST_SITE=f"127.0.0.1:{site.server_port}", CHM_TEST_CODES=",".join(codes),
                CHM_TEST_UPDATED="Z:" + str((folder / "updated").resolve()))
     if os.getenv("CHM_TEST_WATCH"):
-        env["CHM_TEST_WATCH"] = watching(panel_browser(database, folder), room)
+        env["CHM_TEST_WATCH"] = watching(panel_browser(database, folder), room, folder / "matches/1/worker.log")
     try:
         code = subprocess.run(command, env=env).returncode
     finally:

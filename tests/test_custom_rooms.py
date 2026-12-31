@@ -245,7 +245,7 @@ class CustomRooms(unittest.TestCase):
         service, folder = self.serve()
         sent = json.loads((folder / "1/match.json").read_text())
         self.assertEqual((sent["settings"], sent["mod"]), (dict(custom.defaults(2), timer=0), "chm"))
-        self.assertEqual(sent["rules"]["timer"], 0)
+        self.assertEqual((sent["rules"]["timer"], sent["rules"]["tools"]), (0, True))
         self.finish(dict(reason="concede", turn=30, sides=[[0], [1]], winner=0))
         self.assertEqual(len(records.table(self.store)["rows"]), 2)
 
@@ -337,7 +337,7 @@ class CustomRooms(unittest.TestCase):
         _, folder = self.serve()
         sent = json.loads((folder / "1/match.json").read_text())
         self.assertEqual(sorted(sent["rules"].pop("names")), ["玩家0", "玩家1"])
-        self.assertEqual((sent["settings"], sent["mod"], sent["rules"]), (value, "chm", dict(timer=90, remakeBefore=15)))
+        self.assertEqual((sent["settings"], sent["mod"], sent["rules"]), (value, "chm", dict(timer=90, remakeBefore=15, tools=False)))
         self.finish(dict(reason="concede", turn=30, sides=[[0], [1]], winner=0))
         self.assertEqual(records.table(self.store)["rows"], [])
         with self.store.write() as db:

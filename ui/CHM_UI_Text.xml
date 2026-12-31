@@ -409,6 +409,8 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester} gave {4_Civ} {2_Augment} ({3_Stage}) with the test tools.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_REMOVED"><Text>{1_Tester} removed {2_Augment} from {3_Civ} with the test tools.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADMIN_GRANTED"><Text>The administrator gave {3_Civ} {1_Augment} ({2_Stage}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADMIN_REMOVED"><Text>The administrator removed {1_Augment} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>Test grants ({1_Count})</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>Test grant</Text></Row>
@@ -911,6 +913,8 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester} gave {4_Civ} {2_Augment} ({3_Stage}) with the test tools.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_REMOVED"><Text>{1_Tester} removed {2_Augment} from {3_Civ} with the test tools.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADMIN_GRANTED"><Text>The administrator gave {3_Civ} {1_Augment} ({2_Stage}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADMIN_REMOVED"><Text>The administrator removed {1_Augment} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>Test grants ({1_Count})</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>Test grant</Text></Row>
@@ -1411,6 +1415,8 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester} gave {4_Civ} {2_Augment} ({3_Stage}) with the test tools.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_REMOVED"><Text>{1_Tester} removed {2_Augment} from {3_Civ} with the test tools.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADMIN_GRANTED"><Text>The administrator gave {3_Civ} {1_Augment} ({2_Stage}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADMIN_REMOVED"><Text>The administrator removed {1_Augment} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>Test grants ({1_Count})</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>Test grant</Text></Row>
@@ -1911,6 +1917,8 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester} gave {4_Civ} {2_Augment} ({3_Stage}) with the test tools.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_REMOVED"><Text>{1_Tester} removed {2_Augment} from {3_Civ} with the test tools.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADMIN_GRANTED"><Text>The administrator gave {3_Civ} {1_Augment} ({2_Stage}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADMIN_REMOVED"><Text>The administrator removed {1_Augment} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>Test grants ({1_Count})</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>Test grant</Text></Row>
@@ -2411,6 +2419,8 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester} gave {4_Civ} {2_Augment} ({3_Stage}) with the test tools.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_REMOVED"><Text>{1_Tester} removed {2_Augment} from {3_Civ} with the test tools.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADMIN_GRANTED"><Text>The administrator gave {3_Civ} {1_Augment} ({2_Stage}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADMIN_REMOVED"><Text>The administrator removed {1_Augment} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>Test grants ({1_Count})</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>Test grant</Text></Row>
@@ -2911,6 +2921,8 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester} gave {4_Civ} {2_Augment} ({3_Stage}) with the test tools.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_REMOVED"><Text>{1_Tester} removed {2_Augment} from {3_Civ} with the test tools.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADMIN_GRANTED"><Text>The administrator gave {3_Civ} {1_Augment} ({2_Stage}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADMIN_REMOVED"><Text>The administrator removed {1_Augment} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>Test grants ({1_Count})</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>Test grant</Text></Row>
@@ -3411,6 +3423,8 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester} gave {4_Civ} {2_Augment} ({3_Stage}) with the test tools.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_REMOVED"><Text>{1_Tester} removed {2_Augment} from {3_Civ} with the test tools.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADMIN_GRANTED"><Text>The administrator gave {3_Civ} {1_Augment} ({2_Stage}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADMIN_REMOVED"><Text>The administrator removed {1_Augment} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>Test grants ({1_Count})</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>Test grant</Text></Row>
@@ -3911,6 +3925,8 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester} gave {4_Civ} {2_Augment} ({3_Stage}) with the test tools.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_REMOVED"><Text>{1_Tester} removed {2_Augment} from {3_Civ} with the test tools.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADMIN_GRANTED"><Text>The administrator gave {3_Civ} {1_Augment} ({2_Stage}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADMIN_REMOVED"><Text>The administrator removed {1_Augment} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>Test grants ({1_Count})</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>Test grant</Text></Row>
@@ -4411,6 +4427,8 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>Removed {1_Card} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester} gave {4_Civ} {2_Augment} ({3_Stage}) with the test tools.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_REMOVED"><Text>{1_Tester} removed {2_Augment} from {3_Civ} with the test tools.</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADMIN_GRANTED"><Text>The administrator gave {3_Civ} {1_Augment} ({2_Stage}).</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADMIN_REMOVED"><Text>The administrator removed {1_Augment} from {2_Civ}.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>Already granted in testing. Choosing it records this round without granting a second copy.</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>Test grants ({1_Count})</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>Test grant</Text></Row>
@@ -4919,6 +4937,8 @@
     <Row Tag="TXT_KEY_CHM_UI_DEV_REMOVED"><Text>已移除{2_Civ}的「{1_Card}」。</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_GRANTED"><Text>{1_Tester}以測試工具授予{4_Civ}「{2_Augment}」（{3_Stage}）。</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_TEST_REMOVED"><Text>{1_Tester}以測試工具移除了{3_Civ}的「{2_Augment}」。</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADMIN_GRANTED"><Text>管理員授予{3_Civ}「{1_Augment}」（{2_Stage}）。</Text></Row>
+    <Row Tag="TXT_KEY_CHM_UI_ADMIN_REMOVED"><Text>管理員移除了{2_Civ}的「{1_Augment}」。</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_OVERLAP"><Text>測試時已取得。選下此牌會記錄本輪選擇，效果只會生效一次。</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_PUBLIC"><Text>測試授予（{1_Count}）</Text></Row>
     <Row Tag="TXT_KEY_CHM_UI_DEV_SOURCE"><Text>測試授予</Text></Row>

@@ -16,6 +16,7 @@ namespace BoundSeat
     namespace
     {
         Settings current = {};
+        bool allowsTools = false;
         int announcedTurn = -1, openedTurn = -1;
         LONGLONG opens = 0;
         struct Clock { int turn, length, flags; LONGLONG at; } clock = {};
@@ -58,8 +59,8 @@ namespace BoundSeat
         if (CvPreGame::gameType() != GAME_SINGLE_PLAYER || game.isOption(GAMEOPTION_NEW_RANDOM_SEED) ||
             CvPreGame::isPitBoss()) return false;
         const char* marker = CvPreGame::gameName().GetCString();
-        // Only the server's watching connection hands out a save marked CHW.
-        const bool watcher = marker && !strncmp(marker, "CHW-", 4);
+        // Only the server's watching connection hands out a save marked CHW, or CHT with the tools of a tournament match.
+        const bool tools = marker && !strncmp(marker, "CHT-", 4), watcher = tools || (marker && !strncmp(marker, "CHW-", 4));
         if (!marker || (!watcher && strncmp(marker, "CHM-", 4)) || strlen(marker + 4) != 32 ||
             strspn(marker + 4, "0123456789abcdef") != 32) return false;
         Settings s = {};
@@ -93,10 +94,13 @@ namespace BoundSeat
             }
         }
         current = s;
+        allowsTools = tools;
         return true;
     }
 
     bool watches() { return active() && current.seat == WATCHER; }
+
+    bool tools() { return watches() && allowsTools; }
 
     int player() { return watches() ? MAX_MAJOR_CIVS - 1 : current.seat; }
 

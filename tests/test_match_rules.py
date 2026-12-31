@@ -50,7 +50,8 @@ class Match:
     storage = Path("no folder")
 
     def __init__(self, log, seats=2):
-        self.log, self.game, self.regents = log, Game(), []
+        self.log, self.game, self.regents, self.augments = log, Game(), [], []
+        self.watching = SimpleNamespace(heard=[], tell=lambda message: self.watching.heard.append(message.get("chat")))
         self.game.seats = seats
         self.turn, self.sequence = 1, 10
         self.seats, self.living = seats, set(range(seats))
@@ -77,6 +78,10 @@ class Match:
 
     def regent(self, seat, kind, side):
         self.regents.append((seat, kind, side))
+
+    def augment(self, seat, kind, value):
+        self.augments.append((seat, kind, value))
+        return value != 9990
 
     def rescue(self, seat, sequence, cause):
         assert sequence == self.sequence
@@ -863,6 +868,46 @@ class RulesTest(unittest.TestCase):
         self.assertEqual(self.notices(restarted.match, 0)[-1], "nomore|3")
         restarted.say(1, "/time")
         self.assertEqual(restarted.length, 100000)
+
+    def test_the_watching_administrator_types(self):
+        match, rules = self.rules(tools=True)
+        heard = match.watching.heard
+        rules.host_says("/pause")
+        self.assertTrue(rules.paused)
+        self.assertEqual((heard[-1], self.notices(match, 1)), ("pause|-1", ["pause|-1"]))
+        rules.host_says("/who")
+        self.assertEqual((heard[-1], self.notices(match, 1)), ("who|0:playing,1:playing", ["pause|-1"]))
+        self.tick(rules)
+        for text in ("/help", "/", "/remake", "/ff", "/what", "/grant", "/grant 1 56", "/grant 1 56 2 3", "/grant x 56 2",
+                     "/grant -1 56 2", "/grant 1 ５６ 2", "/grant 1 5600000 2", "/revoke 1 56 2"):
+            rules.host_says(text)
+            self.assertEqual(heard.pop(), "hosthelp", text)
+        # The pause stays, and the change waits only for a decision that is being made.
+        match.window = {}
+        rules.host_says("/grant 1 56 2")
+        rules.host_says("/revoke 0 677")
+        self.tick(rules)
+        self.assertEqual(match.augments, [])
+        match.window = None
+        self.tick(rules)
+        self.assertEqual(match.augments, [(1, match_rules.GRANT, 562), (0, match_rules.REVOKE, 6770)])
+        self.assertTrue(rules.paused)
+        self.tick(rules)
+        self.assertEqual(len(match.augments), 2)
+        # The game refuses it, or there is no such player.
+        before = len(heard)
+        rules.host_says("/revoke 0 999")
+        rules.host_says("/grant 7 56 2")
+        self.tick(rules)
+        self.assertEqual([h for h in heard[before:] if h], ["unchanged", "unchanged"])
+        self.assertEqual((len(match.augments), self.notices(match, 1)), (3, ["pause|-1", "sides|1|0"]))
+
+    def test_only_a_tournament_match_has_the_tools(self):
+        match, rules = self.rules()
+        rules.host_says("/grant 1 56 2")
+        rules.say(0, "/grant 1 56 2")
+        self.tick(rules)
+        self.assertEqual((match.augments, match.watching.heard[0], self.notices(match, 0)), ([], "hosthelp", ["unknown", "sides|1|0"]))
 
     def test_who_and_help(self):
         match, rules = self.rules(4)

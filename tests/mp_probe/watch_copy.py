@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Follow one match in a copy of the game that has no seat of its own.
 
-The referee plays a recorded journal, or lets Civ V play every seat. The watching copy
+The referee plays a recorded journal, or lets Civ V play every seat. With --augments the
+administrator also adds and removes random augments every turn. The watching copy
 loads a save from the start of a turn and gets the same orders through the real helper.
 Every player's view and every unit, city and tile must stay equal to the referee's.
 """
@@ -13,6 +14,7 @@ import json
 import os
 from pathlib import Path
 from queue import Empty
+from random import Random
 import socket
 import sqlite3
 import sys
@@ -22,7 +24,7 @@ from time import monotonic, perf_counter, sleep
 from uuid import uuid4
 
 import peer
-from coordinator import SETTLE_ACTIONS, hands_over_city
+from coordinator import SETTLE_ACTIONS, changes_augments, hands_over_city
 from launcher_live import Network
 from peer import Peer
 from run import DLL, ROOT
@@ -40,6 +42,12 @@ function DuelRequest(text, state)
         -- What someone could try in their own copy.
         PreGame.SetSlotStatus(Game.GetActivePlayer(), SlotStatus.SS_OBSERVER)
         return tostring(Players[Game.GetActivePlayer()]:IsObserver())
+    end
+    local seat = text:match("^duel view granted (%d)$")
+    if seat then
+        local cards = {}
+        for _, grant in ipairs(Game.ChmGetDevGrants(tonumber(seat))) do cards[#cards+1] = grant.card end
+        return "[" .. table.concat(cards, ",") .. "]"
     end
     if text == "duel view sight" then
         local team, seen, known = Game.GetActiveTeam(), 0, 0
@@ -202,7 +210,7 @@ class Referee:
                     if state.get("result") or not self.game.send("duel view units busy"):
                         break
                 self.result = state.get("result")
-            elif words[1] in SETTLE_ACTIONS:
+            elif words[1] in SETTLE_ACTIONS or changes_augments(command):
                 self.result = self.game.send("duel state").get("result")
         self.sequence += 1
         update = dict(sequence=self.sequence, command=command, turn=self.turn, advance=advance, room=self.feed.room)
@@ -219,6 +227,10 @@ class Referee:
         self.feed.push(update)
 
 
+choice = Random()
+CARDS = range(1, 760)
+
+
 def journal(path):
     log = sqlite3.connect(f"file:{Path(path).as_posix()}?mode=ro", uri=True)
     opening = log.execute("SELECT seed FROM saved_match").fetchone()[0]
@@ -226,7 +238,7 @@ def journal(path):
     return opening, [(t, c, bool(a), s, json.loads(g) if g else None) for t, c, a, s, g in rows]
 
 
-def computer(referee, seats, turns):
+def computer(referee, seats, turns, augments):
     """Civ V plays every seat but the first, which founds a city and then only ends its turns."""
     game = referee.game
     for u in game.send("duel view 0")["player"]["units"]:
@@ -238,6 +250,13 @@ def computer(referee, seats, turns):
     for _ in range(turns):
         alive = game.send("duel view alive")
         living = [i for i in range(seats - 1, -1, -1) if alive[i]]
+        for i in range(augments):
+            seat = choice.choice(living)
+            held = game.send(f"duel view granted {seat}")
+            if held and i % 4 == 3:
+                yield f"duel regent {seat} 4 {choice.choice(held) * 10}", False
+            else:
+                yield f"duel regent {seat} 3 {choice.choice(CARDS) * 10 + choice.randint(1, 8)}", False
         for seat in living:
             yield f"duel complete {seat}", seat == living[-1]
 
@@ -249,9 +268,12 @@ def main():
     parser.add_argument("--journal", type=Path)
     parser.add_argument("--turns", type=int, default=30)
     parser.add_argument("--join", type=int, default=2, help="turn changes before the copy is started")
+    parser.add_argument("--augments", type=int, default=0, help="changes by the administrator each turn")
+    parser.add_argument("--seed", type=int, default=2026, help="of the random augments")
     parser.add_argument("--limit", type=float, default=600)
     args = parser.parse_args()
     began = monotonic()
+    choice.seed(args.seed)
     stage = args.stage.resolve()
     run = Path(tempfile.mkdtemp(prefix="watch-", dir=stage))
     print(run, flush=True)
@@ -280,7 +302,7 @@ def main():
         os.environ[f"CHM_TEST_LOCAL_PORT_{WATCHER}"] = str(feed.port)
         args.host, args.unit = "127.0.0.1", "local"
         copy = link = None
-        changes, worlds, slow = 0, 0, 0
+        changes, worlds, slow, given, refused = 0, 0, 0, 0, 0
 
         def agree():
             nonlocal worlds
@@ -297,11 +319,18 @@ def main():
         if args.journal:
             source = recorded
         else:
-            source = ((None, command, advance, None, None) for command, advance in computer(referee, seats, args.turns))
+            source = ((None, command, advance, None, None) for command, advance in computer(referee, seats, args.turns, args.augments))
         for turn, command, advance, before, targets in source:
             if turn is not None and turn != referee.turn:
                 raise AssertionError(f"The journal has turn {turn}, the game {referee.turn}")
-            referee.order(command, advance, before, targets)
+            try:
+                referee.order(command, advance, before, targets)
+            except RuntimeError as error:
+                if not args.augments or not changes_augments(command) or not str(error).startswith("Refused"):
+                    raise
+                refused += 1  # The player already has it or can't.
+                continue
+            given += changes_augments(command)
             if not advance:
                 continue
             changes += 1
@@ -346,6 +375,8 @@ def main():
         print(f"Turn {referee.turn}, {referee.sequence} orders, {changes} turn changes. {worlds} worlds and {feed.matched} views equal, "
               f"{len(feed.wrong)} different, {feed.unknown} not compared. Slowest turn {slow:.1f} s. "
               f"Result {referee.result}. Units {strength}", flush=True)
+        if args.augments:
+            print("Augments changed:", given, "refused:", refused, flush=True)
         assert copy and not feed.wrong and worlds and feed.matched >= worlds * 2
 
 

@@ -125,7 +125,8 @@ class Service:
         timer = chosen["settings"]["timer"]
         settings = dict(civs=["CIVILIZATION_" + seat["civ"] for seat in seats], host=self.host, port=self.port, listen=self.listen,
                         rules=dict(timer=True if timer == "auto" else timer, remakeBefore=REMAKE_BEFORE[room["size"]],
-                                   names=[seat["name"] for seat in seats]), settings=chosen["settings"], mod=chosen["mod"])
+                                   names=[seat["name"] for seat in seats], tools=not room["custom"] and chosen["mod"] == "chm"),
+                        settings=chosen["settings"], mod=chosen["mod"])
         (folder / "match.json").write_text(json.dumps(settings), encoding="utf-8")
         self.room, self.match, self.shown, self.quiet = room, match, None, time()
         self.worker = Worker(self.package(room, match, folder), folder, self.folder / "prefix")

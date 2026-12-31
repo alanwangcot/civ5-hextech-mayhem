@@ -63,8 +63,11 @@ RIVALS = {"steal": "target", "workswap": "partner", "denounce": "other"}
 # Delayed deaths and movement must settle on the same frame after a restart.
 SETTLE_ACTIONS = {"race", "build", "pillage", "goody", "returncivilian", "archaeology", "upgrade", "traderoute", "rebase", "draft",
                   "expend", "spaceship", "prophet", "spread", "purge", "buyout", "deal", "unitpresent", "use"}
-# Chat for no single player. A seat number is a private message.
-EVERYONE, OWN_SIDE = -1, -2
+# Chat for no single player. A seat number is a private message, and the number after
+# the last possible seat is the administrator who watches (WATCHER in match_watch.py).
+EVERYONE, OWN_SIDE, ADMINISTRATOR = -1, -2, 8
+# From this kind on, the server's own order for a seat changes its augments (Regency.h).
+GRANT = 3
 # A player's game loads the server's state this often within this time. Then it is left out.
 RESCUES, RESCUE_TIME = 4, 600_000
 
@@ -79,6 +82,19 @@ def hands_over_city(command):
     # their only city.
     words = command.split()
     return words[-1] == "liberate" or (words[1:4:2] == ["deal", "accept"] and any(int(n) >> 2 == CITY for n in words[5::4]))
+
+
+def changes_augments(command):
+    words = command.split()
+    return words[1] == "regent" and int(words[3]) >= GRANT
+
+
+def spoken(text):
+    """A chat line as every game shows it, or None. As in the room before the match."""
+    if isinstance(text, str):
+        # A Chinese keyboard types wide spaces.
+        text = "".join(c for c in " ".join(text.split()) if c.isprintable())
+        return text if 0 < len(text) <= 255 else None
 
 
 def ms():
@@ -408,7 +424,7 @@ class Match:
             from match_rules import MatchRules
             self.rules = MatchRules(self, json.loads(settings))
 
-    send = staticmethod(send)
+    send, spoken = staticmethod(send), staticmethod(spoken)
 
     def clear_match(self):
         with self.log:
@@ -578,7 +594,7 @@ class Match:
                                              "duel routeto ", "duel sametype "))
                     or hands_over_city(order["command"])):
                 self.result = self.settle_movement()
-            elif order["command"].split(" ", 2)[1] in SETTLE_ACTIONS:
+            elif order["command"].split(" ", 2)[1] in SETTLE_ACTIONS or changes_augments(order["command"]):
                 # Match the live referee's next SDK update, so movement and
                 # delayed removals finish before the next decision.
                 self.result = self.game.send("duel state").get("result")
@@ -1192,12 +1208,9 @@ class Match:
     def chat(self, seat, stream, text, to):
         # The sender is the authenticated seat. Room chat has no journal
         # entry, so a rejoining game sees no old messages.
-        readers, reason = set(), ()
-        if isinstance(text, str):
-            # As in the room before the match. A Chinese keyboard types wide spaces.
-            text = "".join(c for c in " ".join(text.split()) if c.isprintable())
-        if (seat in self.watchers and isinstance(text, str) and 0 < len(text) <= 255 and
-                type(to) is int and OWN_SIDE <= to < self.seats and to != seat):
+        readers, reason, text = set(), (), spoken(text)
+        if (seat in self.watchers and text and type(to) is int and
+                (OWN_SIDE <= to < self.seats or to == ADMINISTRATOR) and to != seat):
             # A command goes to the server alone, whoever the line was meant for.
             if self.rules and self.rules.say(seat, text):
                 return
@@ -1207,13 +1220,17 @@ class Match:
             elif to == OWN_SIDE:
                 side = next((side for side in (self.rules and self.rules.sides) or () if seat in side), ())
                 readers, reason = self.watchers & set(side), ("noside",)
+            elif to == ADMINISTRATOR:
+                if self.watching and self.watching.here:
+                    readers = {seat}
+                reason = ("unwatched",)
             elif to in self.watchers:
                 readers = {seat, to}
             else:
                 reason = ("gone", to)
         for i in readers:
             send(self.clients[i], dict(sender=seat, chat=text, to=to))
-        if readers and to == EVERYONE and self.watching:
+        if readers and to in (EVERYONE, ADMINISTRATOR) and self.watching:
             self.watching.tell(dict(sender=seat, chat=text, to=to))
         if not readers:
             if reason and self.rules:
@@ -1244,6 +1261,24 @@ class Match:
         self.deciding = [command]
         self.game.duel_order(command, self.turn, False)
         self.record(command, False, started, "regent")
+
+    def augment(self, seat, kind, value):
+        """The administrator adds or removes an augment. The game decides whether it can."""
+        command = f"duel regent {seat} {kind} {value}"
+        if command in self.refused:
+            return False
+        started = ms()
+        self.deciding = [command]
+        if self.game.send(command) is False:
+            self.deciding = None
+            return False
+        # A card can place or replace units. The SDK finishes that on its next update.
+        state = self.game.send("duel state")
+        self.result = state.get("result")
+        if not self.result and not self.game.human_phase(state, self.turn):
+            raise RuntimeError(f"Unexpected human phase at {command}: {state}")
+        self.record(command, False, started, "augment")
+        return True
 
     def record(self, command, advance, started, action, following=False, before=None, targets=None, waiting=None, apply_at=None,
                stand_in=None):

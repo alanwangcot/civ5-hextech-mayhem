@@ -7,7 +7,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "server/multiplayer"))
-from coordinator import EVERYONE, Match, OWN_SIDE
+from coordinator import ADMINISTRATOR, EVERYONE, Match, OWN_SIDE
 from match_rules import command
 
 
@@ -33,6 +33,14 @@ class Rules:
     def notice(self, *values, seats):
         for seat in seats:
             self.match.clients[seat].lines.append(values)
+
+
+class Watching:
+    def __init__(self, here):
+        self.here, self.heard = here, []
+
+    def tell(self, message):
+        self.heard.append(message)
 
 
 class Chat(unittest.TestCase):
@@ -83,6 +91,20 @@ class Chat(unittest.TestCase):
         self.assertEqual(self.say(match, 1, 3), {1: [("gone", 3)]})
         self.assertEqual(self.say(self.room(2, away=(1,)), 0, EVERYONE), self.line(0, EVERYONE, 0))
 
+    def test_the_administrator_reads_public_lines_and_their_own(self):
+        match = self.room(8, [[0, 1, 2, 3], [4, 5, 6, 7]])
+        self.assertEqual(self.say(match, 1, ADMINISTRATOR), {1: [("unwatched",)]})
+        match.watching = Watching(False)
+        self.assertEqual(self.say(match, 1, ADMINISTRATOR), {1: [("unwatched",)]})
+        self.assertEqual(match.watching.heard, [])
+        match.watching.here = True
+        self.assertEqual(self.say(match, 1, ADMINISTRATOR), self.line(1, ADMINISTRATOR, 1))
+        self.say(match, 2, OWN_SIDE)
+        self.say(match, 2, 5)
+        self.say(match, 2, EVERYONE, "/pause")
+        self.say(match, 7, EVERYONE)
+        self.assertEqual(match.watching.heard, [dict(sender=1, chat="hello", to=8), dict(sender=7, chat="hello", to=-1)])
+
     def test_commands_are_never_repeated(self):
         match = self.room(4, [[0, 1], [2, 3]])
         for to in (EVERYONE, OWN_SIDE, 2):
@@ -95,7 +117,7 @@ class Chat(unittest.TestCase):
         refused = {1: [dict(sender=-1, chat="")]}
         for text in ("", " \u3000 ", "x" * 256, None, 5):
             self.assertEqual(self.say(match, 1, EVERYONE, text), refused, text)
-        for to in (1, 8, -3, True, "2", None, 2.0):
+        for to in (1, 4, 9, -3, True, "2", None, 2.0):
             self.assertEqual(self.say(match, 1, to), refused, to)
         # A connection that has not joined can neither talk nor use commands.
         match.watchers.discard(1)

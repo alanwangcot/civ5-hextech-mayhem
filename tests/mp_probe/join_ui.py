@@ -567,12 +567,20 @@ def server_chat(game, dest):
     script = replace(script, b"pPlayer:GetTeam() == g_iLocalTeam ) then",
                      b"(pPlayer:GetTeam() == g_iLocalTeam or Game.ChmProbeServerStatus()) ) then")
     script = replace(script, b"if( iTeamCount > 0 ) then",
-                     b"if( iTeamCount > (Game.ChmProbeServerStatus() and 1 or 0) ) then")
+                     b"if( iTeamCount > (Game.ChmProbeServerStatus() and 1 or 0) and Game.ChmProbeServerStatus() ~= 8 ) then")
     script = replace(script, b"SetVoids( g_iLocalTeam, -1 );",
                      b"SetVoids( Game.ChmProbeServerStatus() and -2 or g_iLocalTeam, -1 );")
     # Rebuilding the list must not show All while the next line is still private.
     script = replace(script, b'    Controls.ChatPull:GetButton():LocalizeAndSetText( "TXT_KEY_DIPLO_TO_ALL" );\r\n    Controls',
                      b"    OnChatTarget( g_iChatTeam, g_iChatPlayer );\r\n    Controls")
+    # The administrator may be watching. They have no player of their own to list.
+    script = replace(script, b"    Controls.ChatPull:CalculateInternals();", b"""    if (Game.ChmProbeServerStatus() or 8) ~= 8 then
+        controlTable = {};
+        Controls.ChatPull:BuildEntry( "InstanceOne", controlTable );
+        controlTable.Button:SetVoids( -1, 8 );
+        TruncateString( controlTable.Button:GetTextControl(), Controls.ChatPull:GetSizeX()-20, Locale.ConvertTextKey("TXT_KEY_DIPLO_TO_PLAYER", chmPlayerName(8, Game.ChmProbeServerStatus())));
+    end
+    Controls.ChatPull:CalculateInternals();""")
     # Civ V's notices, the trade screen and many other screens use the lobby names,
     # which a new map does not have. Give this game the names the chat shows.
     script += b"""

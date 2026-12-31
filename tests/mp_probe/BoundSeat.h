@@ -16,6 +16,7 @@ namespace BoundSeat
     // last one and looks through Civ V's unused last major slot.
     const int WATCHER = MAX_SEATS;
     bool watches();
+    bool tools();  // It may change augments. The match server decides on each click.
     int player();
     bool reveal();
 

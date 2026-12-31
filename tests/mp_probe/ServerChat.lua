@@ -151,6 +151,14 @@ local function chmMatchNotice(text)
             return zh and "主辦方要求重開。文明不變，正在準備新地圖。" or "The organizer asked for a remake. Preparing a new map with the same civilizations."
         end
         return zh and "表決通過。文明不變，正在準備新地圖。" or "The vote passed. Preparing a new map with the same civilizations."
+    elseif code == "unwatched" then
+        return zh and "管理員目前沒有觀看這場對局，沒有收到你的私訊。" or "The administrator is not watching right now and did not get your message."
+    elseif code == "hosthelp" then
+        return zh and "觀看時可以輸入 /pause、/unpause 和 /who。其他操作請使用管理面板。"
+            or "While watching you can type /pause, /unpause and /who. The admin panel has everything else."
+    elseif code == "unchanged" then
+        LuaEvents.CHMAugmentRefused()
+        return zh and "符文沒有變更。請確認該玩家是否已擁有或能夠使用它。" or "The augment was not changed. Check whether the player already has it or can have it."
     elseif code == "unknown" then
         return zh and "沒有這個指令。輸入 /help 查看全部指令。" or "Unknown command. Type /help to see them all."
     end
@@ -178,5 +186,6 @@ GameEvents.ChmProbeChat.Add(function(sender, text, to)
     end
     -- A player's words are plain text, including Civ's inline markup.
     text = text:gsub("%[", "［"):gsub("%]", "］")
+    if to >= 0 and to == Game.ChmProbeServerStatus() then to = g_iLocalPlayer end
     OnChat(sender, to, text, to >= 0 and ChatTargetTypes.CHATTARGET_PLAYER or to == -2 and ChatTargetTypes.CHATTARGET_TEAM or -1)
 end)

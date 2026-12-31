@@ -970,8 +970,8 @@ function DuelRequest(text, state)
         local action = ({offer = 0, accept = 1, decline = 2, withdraw = 3, counter = 4})[kind]
         local fields = numbers(text)
         if not action or not Game.ChmProbeDealOrder(fields[1], action, unpack(fields, 2)) then return "false" end
-    elseif text:match("^duel regent [0-7] [0-2] %d+$") then
-        assert(Game.ChmProbeRegentOrder(unpack(numbers(text))), text)
+    elseif text:match("^duel regent [0-7] [0-4] %d+$") then
+        if not Game.ChmProbeRegentOrder(unpack(numbers(text))) then return "false" end
     elseif text:match("^duel denounce [0-7] [0-7]$") then
         if not Game.ChmProbeDenounceOrder(unpack(numbers(text))) then return "false" end
     elseif text:match("^duel unitpresent [0-7] %d+ %d+ %d+ %d+$") then

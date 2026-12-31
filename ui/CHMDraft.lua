@@ -528,8 +528,11 @@ local function addTarget(lead,body,callback,tip,info)
 end
 local function sendTest(command,card,round,seat)
     if pending then return end
-    pending={player=actor,command=command,a=card,b=round,c=seat,d=0}
-    notice=nil
+    -- The administrator of a match watches without a civilization. The server answers each
+    -- of their clicks with the change itself or with a refusal.
+    local watching=not Players[actor]:IsAlive()
+    if not watching then pending={player=actor,command=command,a=card,b=round,c=seat,d=0} end
+    notice=watching and ui("SENDING") or nil
     draw()
     local sent=command==DEV_GRANT and Game.ChmDevGrant(card,round,seat) or
         command==DEV_REVOKE and Game.ChmDevRevoke(card,seat)
@@ -1106,9 +1109,10 @@ local function testSeats()
     return seats
 end
 local function testSeat()
-    for _,id in ipairs(testSeats()) do if id==dev.seat then return id end end
-    dev.seat=actor
-    return actor
+    local seats=testSeats()
+    for _,id in ipairs(seats) do if id==dev.seat then return id end end
+    dev.seat=Players[actor]:IsAlive() and actor or seats[1]
+    return dev.seat
 end
 local function seatLabel(id)
     local label=Game.ChmGetPlayerLabel(id) or ""
@@ -1355,10 +1359,19 @@ Events.SerialEventUnitTeleportedToHex.Add(function(x,y,player,id) unitMoved(play
 GameEvents.ChmTestChange.Add(function(tester,seat,card,round,removed)
     local recipient=Game.GetActivePlayer()
     if recipient<0 then return end
-    local message=removed and ui("TEST_REMOVED",playerLabel(tester),name(card),playerLabel(seat))
-        or ui("TEST_GRANTED",playerLabel(tester),name(card),stageLabel(round,Game.ChmGetRoundTurns()),playerLabel(seat))
-    notifyPlayer(recipient,message,message)
+    local message
+    if tester==GameDefines.MAX_MAJOR_CIVS-1 and not Players[tester]:IsAlive() then
+        -- The match server made this change for its administrator.
+        message=removed and ui("ADMIN_REMOVED",name(card),playerLabel(seat))
+            or ui("ADMIN_GRANTED",name(card),stageLabel(round,Game.ChmGetRoundTurns()),playerLabel(seat))
+    else
+        message=removed and ui("TEST_REMOVED",playerLabel(tester),name(card),playerLabel(seat))
+            or ui("TEST_GRANTED",playerLabel(tester),name(card),stageLabel(round,Game.ChmGetRoundTurns()),playerLabel(seat))
+    end
+    if recipient==tester and not Players[tester]:IsAlive() then notice=message;draw()
+    else notifyPlayer(recipient,message,message) end
 end)
+LuaEvents.CHMAugmentRefused.Add(function() notice=ui("REJECTED");draw() end)
 GameEvents.ChmCommandResult.Add(function(player,command,a,b,c,d,accepted)
     local sent=pending
     if not sent or sent.player~=player or sent.command~=command or sent.a~=a or sent.b~=b or sent.c~=c or sent.d~=d then return end

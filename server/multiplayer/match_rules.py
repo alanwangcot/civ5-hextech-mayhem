@@ -6,8 +6,10 @@ The game core still decides every order. This file decides when a turn's time
 is up, whose turn the server finishes, and when the players end the match.
 """
 import asyncio
+from collections import deque
 import json
 import os
+import re
 from time import perf_counter
 from types import SimpleNamespace
 
@@ -42,6 +44,10 @@ MORE, MORE_USES = 60000, 3
 # left, until they return, and for good after a vote to remove them. A player
 # barred by the administrator counts as absent and can't return until restored.
 BACK, ABSENT, REMOVED = 0, 1, 2
+# The same kind of order changes a player's augments.
+GRANT, REVOKE = 3, 4
+# What the developer panel in the watching copy sends: a seat, a card and for a grant the round whose power it uses.
+TOOL = re.compile(r"/(?:grant (\d) (\d{1,4}) (\d)|revoke (\d) (\d{1,4}))", re.ASCII)
 # Stands for the administrator where a notice names a player.
 HOST = -1
 
@@ -89,6 +95,8 @@ class MatchRules:
         self.away, self.skipped, self.missing = {}, set(), set()
         self.names = settings.get("names", [])
         self.regents = None  # The game itself remembers who plays each seat.
+        self.tools = settings.get("tools", False)  # The administrator can change augments while watching
+        self.changes = deque()
         self.expelled = None
         self.ticked = ms()
         self.length = self.left = self.deadline = None
@@ -156,6 +164,7 @@ class MatchRules:
         self.find_silent()
         self.find_missing()
         self.run_clock()
+        self.change_augments()
         if self.present():
             m.try_open()
             m.release_held()
@@ -276,6 +285,14 @@ class MatchRules:
     def regent(self, seat, kind, side=0):
         self.match.regent(seat, kind, side)
         self.regents[seat] = kind
+
+    def change_augments(self):
+        """Between two decisions. A pause does not stop the administrator."""
+        m = self.match
+        while self.changes and m.window is None and m.held is None and not m.result and m.open_at is not None:
+            seat, kind, value = self.changes.popleft()
+            if seat not in m.living or not m.augment(seat, kind, value):
+                self.notice("unchanged", seats=[HOST])
 
     def close_absent(self):
         """End the turn of a seat Civ V has played, or one that only its absent player could go on with."""
@@ -403,7 +420,7 @@ class MatchRules:
         for i in list(self.match.watchers) if seats is None else seats:
             if i in self.match.clients:
                 self.match.send(self.match.clients[i], message)
-        if seats is None and getattr(self.match, "watching", None):
+        if (seats is None or HOST in seats) and getattr(self.match, "watching", None):
             self.match.watching.tell(message)
 
     def notice(self, code, *values, seats=None):
@@ -424,7 +441,7 @@ class MatchRules:
         elif word in ("yes", "no"):
             self.cast(seat, word == "yes")
         elif word == "who":
-            self.notice("who", ",".join(f"{i}:{self.doing(i)}" for i in sorted(self.match.living)), seats=[seat])
+            self.who(seat)
         elif word == "time":
             self.extend(seat)
         elif word == "claim":
@@ -443,6 +460,25 @@ class MatchRules:
             # In a 1v1 both players must agree, even while one is disconnected.
             self.vote("remake", seat, set(range(self.match.seats)), least=2)
         return True
+
+    def host_says(self, text):
+        """A command from the administrator who is watching. The panel on the website has all the others."""
+        word = command(text)[0]
+        if self.over:
+            return
+        if word in ("pause", "unpause"):
+            self.pause(HOST, word)
+        elif word == "who":
+            self.who(HOST)
+        elif self.tools and (tool := TOOL.fullmatch(text)):
+            print("Administrator:", text, flush=True)
+            seat, card, power = map(int, (tool[1] or tool[4], tool[2] or tool[5], tool[3] or 0))
+            self.changes.append((seat, GRANT if tool[3] else REVOKE, card * 10 + power))
+        else:
+            self.notice("hosthelp", seats=[HOST])
+
+    def who(self, seat):
+        self.notice("who", ",".join(f"{i}:{self.doing(i)}" for i in sorted(self.match.living)), seats=[seat])
 
     def pause(self, seat, word):
         if word == "unpause" and self.missing:
