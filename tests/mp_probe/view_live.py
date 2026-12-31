@@ -73,7 +73,7 @@ def main():
     with ExitStack() as stack:
         mode = dict(CHM_TEST_MP="1", CHM_TEST_SEAT="server")
         server = stack.enter_context(Peer(stage.parent, DLL, run / "server", save, mode, "duel"))
-        match = SimpleNamespace(game=server, scenario="duel", sequence=0, turn=0, room="test")
+        match = SimpleNamespace(game=server, scenario="duel", sequence=0, turn=0, room="test", watching=None, note_gaps=lambda *a: None)
         games = [Client(stack, stage, run, i, save) for i in range(2)]
         views = [server.send(f"duel view {i}") for i in range(2)]
         pids = [g.game.p.pid for g in games]
@@ -98,23 +98,23 @@ def main():
             client.game.send(fault)
             nonce = 10*n
             bad = client.poll(nonce)
-            reply = Match.compare(match, i, dict(sequence=0, observed=bad))
+            reply = Match.compare(match, i, dict(sequence=0, observed=dict(bad)))
             assert reply["room"] == match.room and reply["sequence"] == match.sequence
             assert reply[name][:2] == [0, i]
             fields = reply[name][2:]
             if kind in (-7, -9):
                 assert abs(fields[-1] - fields[-2]) > 1
-                assert Match.compare(match, i, dict(sequence=-1, observed=bad)) == dict(stale=True)
+                assert Match.compare(match, i, dict(sequence=-1, observed=dict(bad))) == dict(stale=True)
                 for extra in (dict(owner=1-i), dict(id=0), dict(type="UNIT_SCOUT"), dict(y=unit["y"]+1),
                               dict(xp=unit["xp"]+1), dict(hp=0), dict(hp=unit["maxHp"]+1),
                               dict(moves=-1), dict(moves=unit["maxMoves"]+1),
                               dict(moves=0, hp=5, xp=unit["xp"]+1)):
                     units = [dict(u, **extra) if u["id"] == fields[0] else u for u in bad["player"]["units"]]
                     mixed = dict(bad, player=dict(bad["player"], units=units))
-                    assert Match.compare(match, i, dict(sequence=0, observed=mixed)) == dict(unhandled=True)
+                    assert Match.compare(match, i, dict(sequence=0, observed=dict(mixed))) == dict(unhandled=True)
                 units = [dict(u, moves=0, hp=5) if u["id"] == fields[0] else u for u in bad["player"]["units"]]
                 same_unit = dict(bad, player=dict(bad["player"], units=units))
-                first = Match.compare(match, i, dict(sequence=0, observed=same_unit))
+                first = Match.compare(match, i, dict(sequence=0, observed=dict(same_unit)))
                 assert first["remaining"] == 1 and first["moves"][-2:] == [0, unit["moves"]]
                 assert Match.compare(match, i, dict(sequence=0, observed=dict(same_unit, culture=bad["culture"]+1))) == dict(unhandled=True)
             assert observer.poll(nonce) == views[1-i]
@@ -129,7 +129,7 @@ def main():
             assert client.poll(nonce+1) == bad
             good = client.poll(nonce+1, kind, fields)
             assert good == expected
-            assert Match.compare(match, i, dict(sequence=0, observed=good)) == dict(matched=True)
+            assert Match.compare(match, i, dict(sequence=0, observed=dict(good))) == dict(matched=True)
             assert observer.poll(nonce+1) == views[1-i]
             assert not archives(observer.game, 1-i, n)
             checks = archives(client.game, i, n)

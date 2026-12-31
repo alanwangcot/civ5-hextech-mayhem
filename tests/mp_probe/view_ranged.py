@@ -39,7 +39,7 @@ def play(stage, run, winner):
     with ExitStack() as stack:
         env = dict(CHM_TEST_MP="1", CHM_TEST_SEAT="server")
         server = stack.enter_context(Peer(stage.parent, DLL, run / "server", save, env, "duel"))
-        match = SimpleNamespace(game=server, scenario="duel", turn=0, sequence=0, room="test")
+        match = SimpleNamespace(game=server, scenario="duel", turn=0, sequence=0, room="test", watching=None, note_gaps=lambda *a: None)
         clients = [Client(stack, stage, run, i, save) for i in range(2)]
         expected = [server.send(f"duel view {i}") for i in range(2)]
         assert [g.poll(1) for g in clients] == expected
@@ -62,7 +62,7 @@ def play(stage, run, winner):
                 continue
             assert game.send(fault)
             bad = client.poll(2)
-            repair = Match.compare(match, i, dict(sequence=0, observed=bad))
+            repair = Match.compare(match, i, dict(sequence=0, observed=dict(bad)))
             assert repair[field][:2] == [0, winner]
             fields = repair[field][2:]
             assert fields == [archer["id"], archer["x"], archer["y"], 2, 1]
@@ -81,10 +81,10 @@ def play(stage, run, winner):
         # Advance the fixture together to test both signed and unsigned
         # transport values. The second winner starts above INT32_MAX.
         if winner == 1:
-            for _ in range(2):
+            draw = 0
+            while draw < 1 << 31:
                 draw = server.send("rng fault")
                 assert all(client.game.send("rng fault") == draw for client in clients)
-            assert draw >= 1 << 31
             expected = [server.send(f"duel view {i}") for i in range(2)]
         for i, client in enumerate(clients):
             game = client.game
@@ -93,7 +93,7 @@ def play(stage, run, winner):
             assert game.send("rng fault") == mark["next"]
             bad = client.poll(5)
             assert bad == dict(expected[i], seed=mark["next"])
-            repair = Match.compare(match, i, dict(sequence=0, observed=bad))
+            repair = Match.compare(match, i, dict(sequence=0, observed=dict(bad)))
             assert repair["random"] == [0, mark["next"], mark["seed"]]
             fields = [0, 0, 0, word(mark["next"]), word(mark["seed"])]
             wrong = [*fields[:-1], fields[-1] ^ 1]
@@ -106,7 +106,7 @@ def play(stage, run, winner):
             assert game.send("rng fault") == mark["next"]
             extra = game.send("rng fault")
             twice = client.poll(7)
-            assert Match.compare(match, i, dict(sequence=0, observed=twice)) == dict(unhandled=True)
+            assert Match.compare(match, i, dict(sequence=0, observed=dict(twice))) == dict(unhandled=True)
             assert client.poll(7, -11, [0, 0, 0, word(extra), word(mark["seed"])]) == twice
             repairs.append(repair)
             print("Recovered draw", i, repair["random"], "refused two", extra, flush=True)
