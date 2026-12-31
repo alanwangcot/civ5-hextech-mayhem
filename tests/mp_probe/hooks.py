@@ -55,6 +55,20 @@ def _build_engine(edit, here, stage, project_file):
     edit(project_file, '<ClCompile Include="ChmEngine.cpp" />', '<ClCompile Include="ProbeChmEngine.cpp" />')
 
 
+def _introduce_players(edit):
+    """Without the World Congress its founding still makes every player known to the others, once."""
+    off = "if (!GC.getGame().isOption(GAMEOPTION_NO_LEAGUES))"
+    edit.within("CvVotingClasses.cpp", "void CvGameLeagues::DoTurn()", off, """const bool congress = !GC.getGame().isOption(GAMEOPTION_NO_LEAGUES);
+	if (congress || !m_iNumLeaguesEverFounded)""")
+    edit.within("CvVotingClasses.cpp", "void CvGameLeagues::DoTurn()", "GC.getGame().DoUpdateDiploVictory();",
+                "if (congress) GC.getGame().DoUpdateDiploVictory();")
+    found = "void CvGameLeagues::FoundLeague(PlayerTypes eFounder)"
+    edit.within("CvVotingClasses.cpp", found, off + "\n", "")
+    # Joining is what introduces a member. This league is never kept.
+    edit.within("CvVotingClasses.cpp", found, "// Optional: Set initial host",
+                "if (GC.getGame().isOption(GAMEOPTION_NO_LEAGUES)) return;\n\t\t\t// Optional: Set initial host")
+
+
 def _hand_over_seats(edit, here, cards):
     """Civ V plays an absent player's seat through its ordinary AI."""
     include = '#include "CvGameCoreDLLPCH.h"'
@@ -437,6 +451,7 @@ def apply(edit, stage, project_file, cards=True):
         edit(source, include, include + '\n#include "BoundSeat.h"')
     edit("CvPlayer.cpp", include, include + '\n#include "TurnGate.h"')
     edit("Lua/CvLuaPlayer.cpp", "#include \"CvLuaPlayer.h\"", "#include \"CvLuaPlayer.h\"\n#include \"../TurnGate.h\"")
+    _introduce_players(edit)
     _hand_over_seats(edit, here, cards)
     # Preserve an earned choice even on the referee without a local popup.
     # The goody popup ID is negative. Only -1 denotes an ordinary v9 unit.

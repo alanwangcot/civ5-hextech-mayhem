@@ -95,6 +95,11 @@ class CustomRooms(unittest.TestCase):
                      victories=["VICTORY_CULTURAL", "VICTORY_TIME", "VICTORY_TIME"], rules=sorted(custom.SETUP["rules"])))
         room = self.view(host, code)
         self.assertEqual((room["revision"], room["settings"]["victories"]), (1, ["VICTORY_TIME", "VICTORY_CULTURAL"]))
+        # Diplomatic Victory is a vote in the World Congress.
+        chosen = dict(custom.defaults(4), victories=["VICTORY_TIME", "VICTORY_DIPLOMATIC"])
+        self.assertEqual(custom.settings(chosen, 4)["victories"], ["VICTORY_TIME"])
+        chosen["rules"] = []
+        self.assertEqual(custom.settings(chosen, 4)["victories"], ["VICTORY_TIME", "VICTORY_DIPLOMATIC"])
         ban = lambda **change: host.post("room/draft", code=code, value=dict(dict(free=False, options=5, bans=[]), **change))
         for change in (dict(options=0), dict(options=11), dict(options=True), dict(bans=["ATLANTIS"]), dict(bans="ROME"),
                        dict(free=1), dict(seed=4)):

@@ -28,7 +28,12 @@ DOWNLOADED = ("HorseMania",)  # A changed copy of Ring that kept its name
 # Shown on the setup screen and useful between people. match_service.py and
 # the settings below cover the turn timer, the turn order and barbarians.
 RULES = ("COMPLETE_KILLS", "NO_GOODY_HUTS", "NO_CITY_RAZING", "ONE_CITY_CHALLENGE", "NO_ESPIONAGE",
-         "DISABLE_START_BIAS", "PROMOTION_SAVING")
+         "DISABLE_START_BIAS", "PROMOTION_SAVING", "NO_LEAGUES")
+# The setup screen hides this one. In a match it still introduces the players (hooks.py).
+CONGRESS = dict(en="No World Congress", zh="关闭世界议会", help=dict(
+    en="No proposals, sessions or Diplomatic Victory. All players still meet each other once one of them knows every "
+       "other civilization and has researched Printing Press.",
+    zh="没有提案、会议和外交胜利。只要有一名玩家认识所有其他文明并研究了印刷术，所有玩家仍会互相认识。"))
 
 
 def read_texts(game, language):
@@ -73,13 +78,13 @@ def collect(db, name):
     for short in RULES:
         kind, text, about = db.execute("SELECT Type, Description, Help FROM GameOptions WHERE Type=?",
                                        ("GAMEOPTION_" + short,)).fetchone()
-        rules[kind] = dict(name(text), help=name(about))
+        rules[kind] = CONGRESS if short == "NO_LEAGUES" else dict(name(text), help=name(about))
     most, = db.execute("SELECT Value FROM Defines WHERE Name='MAX_MINOR_CIVS'").fetchone()
     return dict(maps=dict(sorted(chosen.items(), key=lambda item: item[1]["en"])), worlds=worlds,
                 speeds={kind: dict(entry, turns=length(db, kind)) for kind, entry in plain("GameSpeeds").items()},
                 difficulties=plain("HandicapInfos"), eras=eras(db, name), victories=plain("Victories"), rules=rules,
                 cityStates=int(most), texts=texts,
-                tournament={str(size): tournament(size, db) for size in WORLDS})
+                tournament={str(size): tournament(size) for size in WORLDS})
 
 
 def eras(db, name):
@@ -92,7 +97,7 @@ def length(db, speed):
     return db.execute("SELECT SUM(TurnsPerIncrement) FROM GameSpeed_Turns WHERE GameSpeedType=?", (speed,)).fetchone()[0]
 
 
-def tournament(size, db):
+def tournament(size):
     """A new custom room starts from the tournament settings of its size."""
     spec = match_spec([str(i) for i in range(size)])
     rules = set(spec["gameOptions"])
@@ -100,7 +105,7 @@ def tournament(size, db):
     return dict(
         map=Path(spec["map"]["script"]).stem, options=spec["map"]["options"], world=spec["map"]["size"], speed=spec["speed"],
         difficulty=spec["difficulty"], era="ERA_ANCIENT", cityStates=spec.get("cityStates"), barbarians=barbarians,
-        victories=[kind for kind, in db.execute("SELECT Type FROM Victories ORDER BY ID")], turns=0, timer="auto",
+        victories=spec["victories"], turns=0, timer="auto",
         rules=sorted(rules - {"GAMEOPTION_NO_BARBARIANS"}))
 
 

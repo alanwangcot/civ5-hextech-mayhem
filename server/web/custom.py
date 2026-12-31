@@ -82,6 +82,8 @@ def settings(value, size):
         raise Refuse("settings")
     clean = dict(value, options={option: chosen[option] for option in known},
                  victories=_some(value["victories"], list(SETUP["victories"])), rules=_some(value["rules"], list(SETUP["rules"])))
+    if "GAMEOPTION_NO_LEAGUES" in clean["rules"]:
+        clean["victories"] = [name for name in clean["victories"] if name != "VICTORY_DIPLOMATIC"]
     if not _whole(value["turns"], *TURNS) and not _whole(value["turns"], 0, 0):
         raise Refuse("turns")
     if SETUP["worlds"][value["world"]]["players"] < size:

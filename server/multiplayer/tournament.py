@@ -19,6 +19,8 @@ PANGAEA = dict(script="Assets/Maps/Pangaea.lua", options={
     "4": 2,  # Medium sea level
     "5": 5,  # Strategic balance
 })
+# Civ V has no Diplomatic Victory without the World Congress.
+VICTORIES = ["VICTORY_TIME", "VICTORY_SPACE_RACE", "VICTORY_DOMINATION", "VICTORY_CULTURAL"]
 WORLDS = {2: "WORLDSIZE_DUEL", 4: "WORLDSIZE_TINY", 6: "WORLDSIZE_SMALL", 8: "WORLDSIZE_STANDARD"}
 
 
@@ -32,7 +34,8 @@ def match_spec(civs, seeds=None):
         speed="GAMESPEED_QUICK",
         difficulty="HANDICAP_DEITY",
         slots=[dict(slot=i, civ=civ) for i, civ in enumerate(civs)],
-        gameOptions={"GAMEOPTION_COMPLETE_KILLS": 1},
+        gameOptions={"GAMEOPTION_COMPLETE_KILLS": 1, "GAMEOPTION_NO_LEAGUES": 1},
+        victories=VICTORIES,
     )
     if small:
         # Six and eight players keep the world size's own city-state count.

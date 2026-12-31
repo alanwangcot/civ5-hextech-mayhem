@@ -170,6 +170,8 @@ function settingsForm(source, save) {
     const timed = s.victories.includes("VICTORY_TIME");
     if (marathon && s.timer === "auto") s.timer = 120;
     if (!timed) s.turns = 0;
+    // Diplomatic Victory is a vote in the World Congress.
+    const victories = Object.entries(setup.victories).filter(([key]) => key !== "VICTORY_DIPLOMATIC" || !s.rules.includes("GAMEOPTION_NO_LEAGUES"));
     return [h("h3", {}, t.map), h("div", {class:"fields"},
       choice(t.map, "map", entries(setup.maps), s.map, value => {
         s.map = value;
@@ -193,7 +195,7 @@ function settingsForm(source, save) {
     s.cityStates !== 0 && h("p", {class:"muted"}, t.fewerStates),
     s.timer === 0 && h("p", {class:"muted"}, t.noTimerHelp),
     setup.eras[s.era].noReligion && h("p", {class:"muted"}, t.noReligion),
-    h("h3", {}, t.victories), checks(setup.victories, s.victories, draw),
+    h("h3", {}, t.victories), checks(Object.fromEntries(victories), s.victories, draw),
     timed && h("div", {class:"fields"}, h("label", {}, h("span", {}, t.turnLimit), h("input", {type:"number", min:20, max:1500, inputmode:"numeric",
       "data-key":"turns", value:s.turns || null, placeholder:setup.speeds[s.speed].turns, onchange:event => { s.turns = Math.round(Number(event.target.value)); }}))),
     timed && h("p", {class:"muted"}, t.turnHelp),
