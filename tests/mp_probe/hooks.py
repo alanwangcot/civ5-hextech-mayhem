@@ -587,6 +587,9 @@ def apply(edit, stage, project_file, cards=True):
     for file, count in (("CvDiplomacyAI.cpp", 2), ("CvDiplomacyRequests.cpp", 2),
                         ("CvPlayer.cpp", 3), ("CvUnit.cpp", 1), ("CvUnitMission.cpp", 1)):
         edit(file, "CvPreGame::isNetworkMultiplayerGame()", "GC.getGame().isNetworkMultiPlayer()", count=count)
+    # Civ V also rates every other player for a human, and nothing reads those ratings. They took a varying
+    # number of shared random draws, so a hidden difference between two copies moved everything drawn afterwards.
+    edit("CvDiplomacyAI.cpp", "if(iRandAmount > 0)", "if(iRandAmount > 0 && !GetPlayer()->isHuman())", count=2)
     for prefix in ("!", "&& "):
         edit.within("CvGame.cpp", "void CvGame::update()",
                     prefix + "CvPreGame::isNetworkMultiplayerGame()", prefix + "isNetworkMultiPlayer()")

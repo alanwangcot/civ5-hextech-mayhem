@@ -150,6 +150,8 @@ Six checks need only a game core and two new folders. `turn_order_test.py WORK R
 
 `launcher_live_crowd` moves the units of every player for several turns and compares the whole world, with city-states and barbarians, in all games after each one. Run it on a four-player stage with `--seats 4`. `CHM_TEST_TURNS` sets the number of turns.
 
+`launcher_live_drift` makes one player's game use three more random numbers than the server on three turns. The server puts it right without a reload. `python3 -B tests/mp_probe/random_repair_test.py` checks when it may do so, without a game. `hidden_ratings_test.py WORK SAVE [TURNS]` changes what the players' civilizations secretly think of each other in one of two copies, which must not move the random numbers. It needs a save in which players have met.
+
 `launcher_live_hang` freezes one player's game. 20 seconds change nothing, 30 count as a disconnect, and the player gets the seat back once the game runs steadily. Run it on a two-player stage with `CHM_MATCH_RULES` set to `{"timer":300,"remakeBefore":15,"wait":12}`.
 
 `launcher_live_empire` plays a turn with a player whose state no longer fits in one network packet. Prepare it from a two-player stage and run it with `CHM_MATCH_RULES` set to `{"timer":20,"remakeBefore":15}`.

@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Alan Wang
 # SPDX-License-Identifier: GPL-3.0-only
-"""Check visible archer HP and one discarded synchronized draw in a ranged fight."""
+"""Check visible archer HP and a wrong position in the random numbers in a ranged fight."""
 import argparse
 from contextlib import ExitStack
 import json
@@ -96,20 +96,25 @@ def play(stage, run, winner):
             repair = Match.compare(match, i, dict(sequence=0, observed=dict(bad)))
             assert repair["random"] == [0, mark["next"], mark["seed"]]
             fields = [0, 0, 0, word(mark["next"]), word(mark["seed"])]
-            wrong = [*fields[:-1], fields[-1] ^ 1]
+            wrong = [*fields[:3], fields[3] ^ 1, fields[4]]  # A reply to some other report.
             assert client.poll(5, -11, wrong) == bad
             assert client.poll(6) == bad
             assert client.poll(6, -11, fields) == expected[i]
             assert game.send("rng check")
-            # A second draw gives neither the server nor the client a valid
-            # one-draw rollback to the previous reference.
+            # Several draws are corrected only while the whole game is the same.
             assert game.send("rng fault") == mark["next"]
             extra = game.send("rng fault")
             twice = client.poll(7)
-            assert Match.compare(match, i, dict(sequence=0, observed=dict(twice))) == dict(unhandled=True)
-            assert client.poll(7, -11, [0, 0, 0, word(extra), word(mark["seed"])]) == twice
-            repairs.append(repair)
-            print("Recovered draw", i, repair["random"], "refused two", extra, flush=True)
+            for part in range(4):
+                whole = [value + (k == part) for k, value in enumerate(twice["whole"])]
+                assert Match.compare(match, i, dict(sequence=0, observed=dict(twice, whole=whole))) == dict(unhandled=True)
+            several = Match.compare(match, i, dict(sequence=0, observed=dict(twice)))
+            assert several["random"] == [0, extra, mark["seed"]]
+            assert client.poll(7, -11, [0, 0, 0, word(extra ^ 1), word(mark["seed"])]) == twice
+            assert client.poll(8) == twice
+            assert client.poll(8, -11, [0, 0, 0, word(extra), word(mark["seed"])]) == expected[i]
+            repairs += [repair, several]
+            print("Recovered draw", i, repair["random"], "and two", several["random"], flush=True)
         (run / "results.json").write_text(json.dumps(dict(views=expected, repairs=repairs), indent=2))
 
 

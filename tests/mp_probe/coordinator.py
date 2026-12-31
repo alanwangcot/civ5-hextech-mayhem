@@ -805,15 +805,20 @@ class Match:
         actual = req["observed"]
         if self.scenario == "duel":
             expected = self.game.send(f"duel view {seat}")
-            whole_game(self, seat, actual.pop("whole", None), expected.pop("whole", None))
+            seen, own = actual.pop("whole", None), expected.pop("whole", None)
+            whole_game(self, seat, seen, own)
             if self.watching:
                 self.watching.view(seat, self.sequence, expected)
             if actual == expected:
                 return dict(matched=True)
             if dict(actual, seed=expected["seed"]) == expected:
-                # Only a single discarded draw since a matching view is covered.
-                # Never overwrite the stream when any other observed value differs.
-                if actual.get("seed") == self.game.send("rng mark")["next"]:
+                # Never overwrite the stream when any other observed value differs. Beyond a single
+                # discarded draw, every unit, city, tile and player in the whole game has to match too.
+                once = actual.get("seed") == self.game.send("rng mark")["next"]
+                if once or own and seen == own:
+                    if not once:
+                        print(f"Seat {seat}'s random numbers alone differ on turn {self.turn} after {self.sequence}: "
+                              f"{expected['seed']}, {actual['seed']}. Corrected", flush=True)
                     return dict(room=self.room, sequence=self.sequence,
                                 random=[self.turn, actual["seed"], expected["seed"]])
                 self.note_gaps(seat, expected, actual)

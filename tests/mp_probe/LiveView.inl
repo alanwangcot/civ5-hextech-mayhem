@@ -356,9 +356,13 @@
                     if (q.unit == -40) restoreResearch(q);
                     if (q.unit == -48 || q.unit == -49) restoreEarnings(q);
                     if (q.unit == -54) restoreExperience(q);
-                    if (q.unit == -11 && !q.mission && !q.x && !q.y &&
-                        GC.getGame().getJonRand().getSeed() == (unsigned long)q.flags)
-                        alignDraw((unsigned long)q.shift);
+                    if (q.unit == -11 && !isReferee() && !q.mission && !q.x && !q.y &&
+                        GC.getGame().getJonRand().getSeed() == (unsigned long)q.flags &&
+                        !alignDraw((unsigned long)q.shift)) {
+                        // The server found every unit, city, tile and player equal, so only the position differs.
+                        GC.getGame().getJonRand().reseed((unsigned long)q.shift);
+                        drawTurn = -1;
+                    }
                     if (q.unit == -23 && !isReferee() && !q.mission && !q.x && !q.y &&
                         q.flags >= 0 && q.shift >= 0) {
                         // Restore this seat's exact balance. Never reapply the source reward.
