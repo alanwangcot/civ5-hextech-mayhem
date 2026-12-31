@@ -104,7 +104,7 @@ function DuelRequest(text, state)
         local inside, count = nil, 0
         for i = 0, home:GetNumUnits()-1 do
             local u = home:GetUnit(i)
-            if u:IsCombatUnit() then count = count + 1; if not inside or u:GetID() > inside:GetID() then inside = u end end
+            if u:IsCombatUnit() and u:GetDomainType() == DomainTypes.DOMAIN_LAND then count = count + 1; if not inside or u:GetID() > inside:GetID() then inside = u end end
         end
         if count < 2 then return "[]" end
         for d = 0, 5 do
