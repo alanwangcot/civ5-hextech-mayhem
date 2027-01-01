@@ -1,6 +1,11 @@
 {
   "release": [
     {
+      "id": "1.0.23", "version": "Beta 1.0.23", "date": "2027-01-01",
+      "title": ["網頁觀戰顯示駐城飛機與艦載機", "Aircraft counts on the spectator map"],
+      "sections": ["aircraft71"]
+    },
+    {
       "id": "1.0.22", "version": "Beta 1.0.22", "date": "2027-01-01",
       "title": ["鐵幕守軍撤退與傳武不藏私調整", "Iron Curtain retreats and Field Manual changes"],
       "sections": ["balance70"]
@@ -122,6 +127,11 @@
     }
   ],
   "dev": [
+    {
+      "id": "0.1.0-build71-dev", "version": "Dev 71", "date": "2027-01-01",
+      "title": ["網頁觀戰顯示駐城飛機與艦載機", "Aircraft counts on the spectator map"],
+      "sections": ["aircraft71"]
+    },
     {
       "id": "0.1.0-build70-dev", "version": "Dev 70", "date": "2027-01-01",
       "title": ["鐵幕守軍撤退與傳武不藏私調整", "Iron Curtain retreats and Field Manual changes"],
@@ -314,6 +324,12 @@
       "heading": ["戰鬥介面", "Combat panel"],
       "items": [
         ["選取飛機後，將滑鼠移到可攻擊的敵軍單位或城市上，即可再次查看預計造成與受到的傷害。實際傷害計算方式不變。", "With an aircraft selected, hover over an enemy unit or city in range to see the damage you can expect to deal and take. Combat damage calculations are unchanged."]
+      ]
+    },
+    "aircraft71": {
+      "heading": ["網頁觀戰", "Spectator map"],
+      "items": [
+        ["城市與航空母艦分別顯示飛機數量，航母靠港時也分開計算。滑鼠移到飛機圖示上或點按圖示，即可查看每架飛機的機型與生命值。", "City banners and carriers show separate aircraft counts, even in port. Hover over or tap a plane icon to see each aircraft’s type and HP."]
       ]
     },
     "balance70": {
