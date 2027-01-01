@@ -260,6 +260,12 @@ def apply(edit, stage, project_file, cards=True):
     for source in ("CvUnit.cpp", "CvGame.cpp", "CvDllNetworkSyncronization.cpp"):
         include = '#include "CvGameCoreDLLPCH.h"'
         edit(source, include, include + '\n#include "MovementProbe.h"')
+    # Show each committed position immediately in the watching copy. Use
+    # BNW's direct placement for the model and skip the corresponding queued
+    # animation, without changing the match's movement or combat options.
+    for method in ("void CvUnit::setXY(", "bool CvUnit::UnitMove("):
+        edit.within("CvUnit.cpp", method, "if(CvPreGame::quickMovement())",
+                    "if(CvPreGame::quickMovement() || BoundSeat::watches())")
     signature = "void CvUnit::move(CvPlot& targetPlot, bool bShow)"
     anchor = "setXY(targetPlot.getX(), targetPlot.getY(), true, true, bShow && targetPlot.isVisibleToWatchingHuman(), bShow);"
     edit.within("CvUnit.cpp", signature, anchor, """const PlayerTypes probeOwner = getOwner();

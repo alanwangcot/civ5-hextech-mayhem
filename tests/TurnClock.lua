@@ -35,6 +35,10 @@ local function load_file(path, prefix, suffix)
     if setfenv then return setfenv(assert(loadstring(text, path)), env) end
     return assert(load(text, path, "t", env))
 end
+local onLoad, onMove, seat
+env.Events.LoadScreenClose.Add = function(f) onLoad = f end
+env.GameEvents = {UnitSetXY = {Add = function(f) onMove = f end}}
+env.Game.ChmProbeServerStatus = function() return seat end
 load_file(panel)()
 
 -- GetPlayer returns nil for the administrator's observer slot.
@@ -73,6 +77,37 @@ assert(not root.hide and label.text == "已暫停")
 clock = {false}
 update(1)
 assert(root.hide)
+
+-- The first turn can be untimed. Two steps in a frame need one flag refresh
+-- at the final plot, without waiting for the next clock tick or End Turn.
+seat = 0
+onLoad()
+assert(not onMove)
+seat = 8
+onLoad()
+local positioned, finished = 0, 0
+env.Players[1] = {GetUnitByID = function(_, id)
+    if id == 7 then return {GetX = function() return 5 end, GetY = function() return 6 end,
+        GetPlot = function() return {} end, IsDelayedDeath = function() return false end} end
+end}
+env.GridToWorld = function(x, y) return x*10, y*10, 12 end
+env.Events.LocalMachineUnitPositionChanged = function(owner, id, pos)
+    assert(owner == 1 and id == 7 and pos.x == 50 and pos.y == 60 and pos.z == 12)
+    positioned = positioned + 1
+end
+env.Events.UnitMoveQueueChanged = function(owner, id, moving)
+    assert(owner == 1 and id == 7 and moving == false and positioned == 1)
+    finished = finished + 1
+end
+onMove(1, 7, 4, 6)
+onMove(1, 7, 5, 6)
+onMove(1, 8, 3, 4)
+onMove(1, 8, -1, -1)
+assert(positioned == 0)
+update(.01)
+assert(positioned == 1 and finished == 1)
+update(.01)
+assert(positioned == 1 and finished == 1)
 
 -- Every notice the server can send has words in both languages.
 local received, spoken, alert
