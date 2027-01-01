@@ -326,9 +326,8 @@
             return true;
         }
 
-        int readView(lua_State* L)
+        int readView(lua_State* L, const Order& q)
         {
-            const Order& q = *static_cast<Order*>(lua_touserdata(L, 1));
             static const char view[] =
 #include "ViewLua.inl"
             ;
@@ -397,24 +396,14 @@
             return 0;
         }
 
-        void sampleView(Order& q)
+        bool validView(const Order& q)
         {
             // [nonce, turn, owner, -6, 0...], or -7 through -10 followed
             // by [id, x or unit, y or building, observed, expected].
             // A project uses [id, project, queue length, observed, expected].
             // The -11 draw repair uses [0, 0, 0, observedSeed, expectedSeed].
             if (q.sequence <= 0 || q.turn != turn || !viewOwner(q) ||
-                (q.unit == -6 && ((q.mission && !BoundSeat::watches()) || q.x || q.y || q.flags || q.shift))) return;
-            ICvEngineScriptSystem1* scripts = gDLL->GetScriptSystem();
-            if (!scripts) return;
-            // As in LuaSupport::CallHook, enter the engine without the core lock.
-            bool locked = gDLL->HasGameCoreLock();
-            if (locked) gDLL->ReleaseGameCoreLock();
-            // Civ V collects all of its Lua memory at once whenever a thread is
-            // freed. This runs after every order, so keep one thread for it.
-            static lua_State* L = NULL;
-            if (!L) L = scripts->CreateLuaThread("CHM state");
-            if (L) scripts->CallCFunction(L, readView, &q);
-            if (locked) gDLL->GetGameCoreLock();
+                (q.unit == -6 && ((q.mission && !BoundSeat::watches()) || q.x || q.y || q.flags || q.shift))) return false;
+            return true;
         }
     }

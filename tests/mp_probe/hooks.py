@@ -26,7 +26,7 @@ end
 return '{"nonce":' .. nonce .. ',"view":' .. view(state) .. '}'""")
     literals = (json.dumps(line) for line in view.splitlines(True))
     (stage / "ViewLua.inl").write_text("\n".join(literals), encoding="ascii")
-    for name in ("LiveView.inl", "ServerStatus.inl", "ServerChat.inl"):
+    for name in ("LiveView.inl", "LiveDispatch.inl", "ServerStatus.inl", "ServerChat.inl"):
         shutil.copyfile(here / name, stage / name)
 
 

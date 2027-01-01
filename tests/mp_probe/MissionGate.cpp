@@ -1716,6 +1716,9 @@ namespace MissionGate
         return unit && unit->IsBusy();
     }
 
+    static void receive(Order& view);
+#include "LiveDispatch.inl"
+
     void update()
     {
         if (channel == INVALID_SOCKET && !sequence) liveInput();
@@ -1750,7 +1753,20 @@ namespace MissionGate
                 transmitSelection();
                 lastContact = GetTickCount();
             }
+
+            // Don't enter Lua on idle frames. The nonblocking receive loop
+            // still leaves orders for moving units queued on the socket.
+            u_long bytes = 0;
+            if (ioctlsocket(channel, FIONREAD, &bytes) == SOCKET_ERROR || !bytes) return;
+            dispatchLive();
+            return;
         }
+        Order unused = {};
+        receive(unused);
+    }
+
+    static void receive(Order& view)
+    {
 #ifdef CHM_SP_SMOKE
         const bool waiting = localPending() && requestReceipt && orders[0].sequence;
         if (waiting && GC.getGame().isPaused()) return;
@@ -1813,7 +1829,7 @@ namespace MissionGate
                 ((reply.single.unit <= -6 && reply.single.unit >= -11) || reply.single.unit == -23 ||
                  reply.single.unit == -36 || reply.single.unit == -37 || reply.single.unit == -40 ||
                  reply.single.unit == -48 || reply.single.unit == -49 || reply.single.unit == -54)) {
-                sampleView(reply.single);
+                if (validView(reply.single)) view = reply.single;
                 return;
             }
 #ifdef CHM_SP_SMOKE
