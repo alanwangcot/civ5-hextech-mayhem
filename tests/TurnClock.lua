@@ -37,6 +37,10 @@ local function load_file(path, prefix, suffix)
 end
 load_file(panel)()
 
+-- GetPlayer returns nil for the administrator's observer slot.
+env.Players[0] = {IsHuman = function() return false end}
+env.OnRemotePlayerTurnEnd()
+
 local root, label, meter = env.Controls.TurnTimeRoot, env.Controls.TimerCountDown, env.Controls.EndTurnTimeMeter_TurnEnded
 showHide(false)
 assert(root.hide, "An ordinary game without a timer shows none")

@@ -597,6 +597,9 @@ def turn_clock(game, dest):
     for name in (b"function showEndTurnTimer()", b"function OnEndTurnTimerUpdate(percentComplete)", b"getEndTurnTimerLength()"):
         if name not in source:
             raise ValueError(f"Unsupported turn timer near {name!r}")
+    # The observer has no turn of its own. BNW's GetPlayer returns nil for it.
+    source = replace(source, b"if( pPlayer:HasReceivedNetTurnComplete()",
+                     b"if( not pPlayer or pPlayer:HasReceivedNetTurnComplete()")
     # The sound that opens every multiplayer turn.
     sound = b'if(PreGame.IsMultiplayerGame()) then\r\n\t\tEvents.AudioPlay2DSound("AS2D_EVENT_ACTIVE_PLAYER_TURN_START")'
     source = replace(source, sound, sound.replace(b"if(", b"if(Game.ChmProbeServerStatus() or "))
