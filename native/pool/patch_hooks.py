@@ -114,6 +114,10 @@ def apply(edit):
       'else if(!pDefender->IsCanDefend())','else if(ChmConcept::Shelters(targetPlot,kAttacker))\n\t{\n\t}\n\telse if(!pDefender->IsCanDefend())')
     a='bool bCanAdvance = kCombatInfo.getAttackerAdvances() && pkTargetPlot->getNumVisibleEnemyDefenders(pkAttacker) == 0;'
     w(f,'void CvUnitCombat::ResolveMeleeCombat(const CvCombatInfo& kCombatInfo, uint uiParentEventID)',a,a[:-1]+' && !ChmConcept::Shelters(*pkTargetPlot,*pkAttacker);')
+    # A healthy garrison is killed directly on city capture, bypassing the damage hook.
+    # Use the same relocation as a displaced defender in the field.
+    w(u,'void CvUnit::setXY(','if(!pNewPlot->isCity())',
+      'if(!pNewPlot->isCity() || ChmConcept::Shield(*pLoopUnit))')
     w(u,'void CvUnit::setXY(','bool bDisplaced = false;','bool bDisplaced = ChmConcept::Shield(*pLoopUnit);\n\t\t\t\t\t\t\t\t\tif(bDisplaced) pLoopUnit->jumpToNearestValidPlot();')
     before('CvStructs.cpp','int CvCombatInfo::getDamageInflicted(', 'return m_iDamageInflicted[unitType];','''if(m_iDamageInflicted[unitType]>0) {
         BattleUnitTypes victim=unitType==BATTLE_UNIT_ATTACKER ? BATTLE_UNIT_DEFENDER : BATTLE_UNIT_ATTACKER;

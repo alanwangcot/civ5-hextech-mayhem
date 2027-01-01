@@ -139,6 +139,9 @@ public:
     }
     int setDamage(int value,int source=NO_PLAYER,float delay=0,const char* message=NULL,bool restore=false);
     void convertWounds(CvUnit* from,bool upgrade);
+    bool retreated,blocked;
+    bool jumpToNearestValidPlot() {retreated=!blocked;return retreated;}
+    void kill(bool,int) {dying=true;}
 };
 // Opening Settler with three reachable Desert tiles for the scarce Prismatic pool.
 inline CvPlot* plotXYWithRangeCheck(int x,int,int dx,int dy,int radius) {

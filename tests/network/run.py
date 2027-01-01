@@ -89,6 +89,8 @@ def run(args, temp):
     convert=unit[unit.index("void CvUnit::convert("):]
     health=convert[convert.index("setDamage(pUnit->getDamage()"):convert.index("setMoves(pUnit->getMoves())")]
     guard=next(line.strip() for line in unit.splitlines() if "restoreHealthState" in line and "ChmConcept::Shield" in line)
+    capture=unit.index("// Unit somehow ended up on top of an enemy combat unit")
+    retreat=unit[unit.index("if(!pNewPlot->isCity()",capture):unit.index("kPlayer.DoYieldsFromKill",capture)]
     concept=(ROOT/"native/pool/ChmConcept.cpp").read_text(encoding="utf-8")
     funcs=[]
     for sig in ("bool Window(", "bool Shield(","bool Shelters(","void IronCurtain(","static int duelTurns(","bool Duel(","void Upgrade("):
@@ -98,6 +100,8 @@ def run(args, temp):
     received=preview[preview.index("    int Received("):]
     received=received[:received.index("\n    }")+6]
     (temp/"Protection.inc").write_text("namespace ChmConcept {\n"+"\n".join(funcs)+"\n}\n"+
+        "static void displaceDefender(CvUnit* pLoopUnit,CvPlot* pNewPlot){\n"+
+        retreat.replace("getOwner()", "1")+"pLoopUnit->kill(false,1);\n}}\n"+
         "namespace ChmCombat {\n"+received+"\n}\n"+
         "int CvUnit::setDamage(int iNewValue,int ePlayer,float,const char*,bool restoreHealthState){ int iOldValue=getDamage();\n"+
         guard+"\n damage=iNewValue;return damage-iOldValue;}\n"+

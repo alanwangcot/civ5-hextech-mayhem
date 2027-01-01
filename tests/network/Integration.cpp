@@ -244,7 +244,16 @@ static void protectedUpgrade() {
     guard.dying=true;assert(ChmConcept::Shelters(field,raider));
     CvPlot town=field;town.city=true;assert(!ChmConcept::Shelters(town,raider));
     CvPlot camp;camp.city=false;camp.units.push_back(&old);assert(!ChmConcept::Shelters(camp,raider));
-    game.turn=12;assert(!ChmConcept::Shield(veteran) && !ChmConcept::Shelters(field,raider));
+    CvUnit defender=veteran;defender.combat=true;
+    displaceDefender(&defender,&town);
+    assert(defender.retreated && !defender.dying && defender.damage==43 && ChmConcept::Shield(defender));
+    CvUnit trapped=defender;trapped.blocked=true;
+    displaceDefender(&trapped,&town);assert(!trapped.retreated && trapped.dying);
+    CvUnit normal={0,10,0,0,true};
+    displaceDefender(&normal,&field);assert(normal.retreated && !normal.dying);
+    game.turn=12;
+    defender.retreated=false;displaceDefender(&defender,&town);assert(!defender.retreated && defender.dying);
+    assert(!ChmConcept::Shield(veteran) && !ChmConcept::Shelters(field,raider));
     marked.clear();shielded.clear();ChmConcept::IronCurtain(0,marked,shielded);
     assert(marked.size()==1 && shielded.empty());
     assert(!ChmConcept::Duel(0,1) && !ChmConcept::Duel(0,2) && ChmConcept::Duel(0,3));
