@@ -195,7 +195,7 @@ void experience(CvUnit& u,int amount) {
     if(amount<=0 || !has(u.getOwner(),Manual) || !land(u)) return;
     for(int d=0;d<6;++d) {CvPlot* t=plotDirection(u.getX(),u.getY(),(DirectionTypes)d);if(!t) continue;
         for(int i=0;i<t->getNumUnits();++i) {CvUnit* x=t->getUnitByIndex(i);
-            if(x && x->getOwner()==u.getOwner() && land(*x) && !x->isDelayedDeath()) x->changeExperience(amount);}}
+            if(x && x->getOwner()==u.getOwner() && land(*x) && !x->isDelayedDeath()) x->changeExperience(1);}}
 }
 bool passage(const CvUnit& u,int team) {
     if(team==NO_TEAM) return false;

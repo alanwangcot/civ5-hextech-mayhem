@@ -321,7 +321,11 @@ static void poolEconomyAndArmy() {
     CvUnit& secondGuard=*p.initUnit(warrior,17,0,0,0,true);
     left.dmg=33;right.dmg=80;
     ChmPoolP::experience(middle,5);
-    assert(left.xp==5 && right.xp==5 && secondGuard.xp==0);
+    assert(left.xp==1 && right.xp==1 && secondGuard.xp==0);
+    ChmPoolP::experience(middle,0);
+    assert(left.xp==1 && right.xp==1);
+    ChmPoolP::experience(middle,1);
+    assert(left.xp==2 && right.xp==2 && middle.xp==0 && secondGuard.xp==0);
     // Each healthy unit covers every wounded neighbour, and cover from several neighbours adds up.
     ChmPoolP::endTurn(p);
     assert(right.dmg==60 && left.dmg==23 && middle.dmg==0 && secondGuard.dmg==0);
