@@ -1,6 +1,11 @@
 {
   "release": [
     {
+      "id": "1.0.22", "version": "Beta 1.0.22", "date": "2027-01-01",
+      "title": ["鐵幕守軍撤退與傳武不藏私調整", "Iron Curtain retreats and Field Manual changes"],
+      "sections": ["balance70"]
+    },
+    {
       "id": "1.0.21", "version": "Beta 1.0.21", "date": "2027-01-01",
       "title": ["修復對戰不同步，開卷有益升為黃金", "Fewer games out of sync, Required Reading is Gold"],
       "sections": ["matches69", "balance69"]
@@ -117,6 +122,11 @@
     }
   ],
   "dev": [
+    {
+      "id": "0.1.0-build70-dev", "version": "Dev 70", "date": "2027-01-01",
+      "title": ["鐵幕守軍撤退與傳武不藏私調整", "Iron Curtain retreats and Field Manual changes"],
+      "sections": ["balance70"]
+    },
     {
       "id": "0.1.0-build69-dev", "version": "Dev 69", "date": "2027-01-01",
       "title": ["修復對戰不同步，開卷有益升為黃金", "Fewer games out of sync, Required Reading is Gold"],
@@ -304,6 +314,13 @@
       "heading": ["戰鬥介面", "Combat panel"],
       "items": [
         ["選取飛機後，將滑鼠移到可攻擊的敵軍單位或城市上，即可再次查看預計造成與受到的傷害。實際傷害計算方式不變。", "With an aircraft selected, hover over an enemy unit or city in range to see the damage you can expect to deal and take. Combat damage calculations are unchanged."]
+      ]
+    },
+    "balance70": {
+      "heading": ["海克斯平衡", "Augment balance"],
+      "items": [
+        ["P64 鐵幕降臨：城市陷落時，受保護的守軍如有安全格可退，會撤至最近的安全格。", "P64 Iron Curtain Device allows protected defenders to retreat to the nearest valid tile when their city falls, if one is available."],
+        ["P79 傳武不藏私：己方陸上軍事單位獲得戰鬥經驗時，相鄰的己方陸上軍事單位各獲得 1 點經驗。", "P79 Field Manual now grants each adjacent friendly land military unit 1 XP whenever one of your land military units earns combat XP."]
       ]
     },
     "matches69": {

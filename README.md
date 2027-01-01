@@ -1,6 +1,6 @@
 <div align="center">
 
-# 文明海斗 · Hextech Mayhem · Beta 1.0.21
+# 文明海斗 · Hextech Mayhem · Beta 1.0.22
 
 **在《文明 5：美丽新世界》的对局中，每隔数回合从候选海克斯里选一张。**
 
@@ -16,7 +16,7 @@
 
 ## 快速开始
 
-稳定版为 **Beta 1.0.21**，联机 Build ID 与版本号相同，即 `1.0.21`。
+稳定版为 **Beta 1.0.22**，联机 Build ID 与版本号相同，即 `1.0.22`。
 
 需要 Windows Steam 版《文明 5》1.0.3.279、《美丽新世界》和全部 DLC。
 
@@ -121,7 +121,7 @@ $package = 'dist/HextechMayhem-0.1.0.zip'
 
 ## English
 
-**Beta 1.0.21** is the stable release. Its multiplayer Build ID is the same number, `1.0.21`.
+**Beta 1.0.22** is the stable release. Its multiplayer Build ID is the same number, `1.0.22`.
 
 Hextech Mayhem adds eight augment drafts to single-player and multiplayer games in Civilization V: Brave New World. Choose one augment each round, reroll individual slots, and view your table's confirmed picks. The launcher includes all 415 augments (126 Silver, 148 Gold and 141 Prismatic) and patch notes from Alpha 58 onward. Search by code, English or Chinese name, or effect. For example, P56 Rain of Bolts is unavailable to England and China. Wonder completion cards use still illustrations and the original narration.
 

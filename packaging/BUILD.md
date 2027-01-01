@@ -21,7 +21,7 @@ Firaxis SDK 安装在其他位置时，用 `--sdk` 指向其 `CvGameCoreSource`�
 开发面板包沿用普通局随机发牌，用下列命令独立编译。构建器会在 `build/dev/` 中定义 `CHM_DEV_PANEL`，并在 DLL 和 ZIP 的版本号末尾添加 `-dev`。各方需使用同一份开发包测试。
 
 ```powershell
-python tools/build.py --vc $vc --windows-sdk $sdk --build-id 1.0.21 --dev-panel
+python tools/build.py --vc $vc --windows-sdk $sdk --build-id 1.0.22 --dev-panel
 python tools/package.py --game $game --dev-panel
 ```
 
@@ -55,10 +55,10 @@ python tests/test_observer_display.py --sdk $source --game $game
 生成普通联机版 ZIP 后，在 Windows 上使用 WiX 3.14.1 和 Visual Studio 2022 的 x86 C++ 生成工具构建 MSI。
 
 ```powershell
-python tools/build_msi.py dist/HextechMayhem-1.0.21.zip --wix 'C:/Tools/WiX314/bin'
+python tools/build_msi.py dist/HextechMayhem-1.0.22.zip --wix 'C:/Tools/WiX314/bin'
 ```
 
-输出在 ZIP 同目录。安装程序读取 Steam 的游戏注册表项和 `steamapps/libraryfolders.vdf`，通过游戏程序与 BNW 清单确认根目录。静默安装可用 `msiexec /i HextechMayhem-1.0.21.msi /qn`，或附加 `CIV5DIR="D:\Games\Sid Meier's Civilization V"` 指定根目录。普通双击安装可在向导中浏览和修改目录。
+输出在 ZIP 同目录。安装程序读取 Steam 的游戏注册表项和 `steamapps/libraryfolders.vdf`，通过游戏程序与 BNW 清单确认根目录。静默安装可用 `msiexec /i HextechMayhem-1.0.22.msi /qn`，或附加 `CIV5DIR="D:\Games\Sid Meier's Civilization V"` 指定根目录。普通双击安装可在向导中浏览和修改目录。
 
 安装时比较目标目录 `Assets/DLC/HextechMayhem/build-id.txt` 和 MSI 的完整版本号。相同版本直接成功结束，保留目标文件。版本不同或找不到版本文件时，安装包覆盖同名模组文件。若另一个版本由 MSI 安装，Windows Installer 同时更新安装登记。主动卸载仍可从 Windows 的应用列表执行。
 
