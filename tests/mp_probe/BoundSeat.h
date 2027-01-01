@@ -24,7 +24,8 @@ namespace BoundSeat
     bool watches();
     bool tools();  // It may change augments. The match server decides on each click.
     int player();
-    bool reveal();
+    void prepareObserverMap();
+    bool refreshObserverMap();
 
     // Little-endian 68-byte PID assignment written by the private launcher.
     struct Settings {

@@ -104,14 +104,35 @@ namespace BoundSeat
 
     int player() { return watches() ? MAX_MAJOR_CIVS - 1 : current.seat; }
 
-    // Civ V shows an observer the whole map when it sets up a new game. Do so
-    // for a loaded one, without the rewards and news of a real discovery.
-    bool reveal()
+    static TeamTypes observerTeam()
     {
+        if (!watches()) return NO_TEAM;
         const TeamTypes team = GET_PLAYER((PlayerTypes)player()).getTeam();
-        if (team == NO_TEAM || GET_TEAM(team).isAlive()) return false;
+        return team != NO_TEAM && !GET_TEAM(team).isAlive() ? team : NO_TEAM;
+    }
+
+    // The minimap reads terrain before the first live frame. Give only the
+    // unused observer team vision, without rewards or news for discoveries.
+    void prepareObserverMap()
+    {
+        const TeamTypes team = observerTeam();
+        if (team == NO_TEAM) return;
         CvMap& map = GC.getMap();
         for (int i = 0; i < map.numPlots(); ++i) map.plotByIndexUnchecked(i)->ChmShowTo(team);
+    }
+
+    bool refreshObserverMap()
+    {
+        if (observerTeam() == NO_TEAM) return false;
+        if (!GC.IsGraphicsInitialized()) return true;
+        CvMap& map = GC.getMap();
+        for (int i = 0; i < map.numPlots(); ++i) {
+            CvPlot* plot = map.plotByIndexUnchecked(i);
+            plot->updateSymbols();
+            plot->updateFog();
+            plot->updateVisibility();
+        }
+        GC.GetEngineUserInterface()->setDirty(MinimapSection_DIRTY_BIT, true);
         return true;
     }
 

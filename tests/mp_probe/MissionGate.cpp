@@ -257,7 +257,7 @@ namespace MissionGate
             if (BoundSeat::active()) {
                 const BoundSeat::Settings& s = BoundSeat::settings();
                 liveSeat = s.seat;
-                if (liveReady() && (!BoundSeat::watches() || BoundSeat::reveal()) && connectLauncher(s.missionPort)) {
+                if (liveReady() && (!BoundSeat::watches() || BoundSeat::refreshObserverMap()) && connectLauncher(s.missionPort)) {
                     if (!BoundSeat::watches()) restoreResearchPrompt();
                     registerLive(s.sequence);
                     joining = true;

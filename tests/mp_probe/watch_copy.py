@@ -36,6 +36,15 @@ WATCHER = 8
 WORLD = r"""
 do
 local previous = DuelRequest
+-- Sample before LoadScreenClose and before the helper's first live frame.
+-- Later visibility alone misses an ocean-only minimap on a loaded observer.
+local initialLand, team = 0, Game.GetActiveTeam()
+for i = 0, Map.GetNumPlots()-1 do
+    local plot = Map.GetPlotByIndex(i)
+    if not plot:IsWater() and plot:IsRevealed(team, false) and plot:IsVisible(team, false) then
+        initialLand = initialLand + 1
+    end
+end
 local function add(hash, value) return (hash * 31 + (value or -7) + 1000) % 2147483629 end
 function DuelRequest(text, state)
     if text == "duel view pretend" then
@@ -59,8 +68,8 @@ function DuelRequest(text, state)
                 if what ~= -1 then known = known + 1 end
             end
         end
-        return string.format('{"player":%d,"team":%d,"observer":%s,"civ":%d,"seen":%d,"known":%d,"plots":%d}', Game.GetActivePlayer(), team,
-            tostring(Players[Game.GetActivePlayer()]:IsObserver()), Players[Game.GetActivePlayer()]:GetCivilizationType(), seen, known, Map.GetNumPlots())
+        return string.format('{"player":%d,"team":%d,"observer":%s,"civ":%d,"seen":%d,"known":%d,"plots":%d,"initialLand":%d,"land":%d}', Game.GetActivePlayer(), team,
+            tostring(Players[Game.GetActivePlayer()]:IsObserver()), Players[Game.GetActivePlayer()]:GetCivilizationType(), seen, known, Map.GetNumPlots(), initialLand, Map.GetLandPlots())
     end
     if text == "duel view setup" then
         local rows = {}
@@ -365,6 +374,7 @@ def main():
                 assert event.get("joined") == referee.sequence, event
                 sight = copy.send("duel view sight")
                 assert sight["observer"] and sight["civ"] >= 0 and sight["seen"] == sight["plots"], sight
+                assert sight["initialLand"] == sight["land"] > 0, sight
                 print("Turn", referee.turn, "the copy joined after", round(monotonic() - start, 1), "s. The save took",
                       round(spent * 1000), "ms,", len(data) // 1024, "KiB.", sight, flush=True)
                 agree()

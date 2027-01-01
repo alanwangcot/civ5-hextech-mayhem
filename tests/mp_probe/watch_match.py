@@ -102,6 +102,7 @@ class Watcher:
         assert event["joined"] == table.sequence, (event, table.sequence)
         sight = self.game.send("duel view sight")
         assert sight["observer"] and sight["seen"] == sight["plots"], sight
+        assert sight["initialLand"] == sight["land"] > 0, sight
         self.agree("after joining", info["next"])
         print("The watcher joined in", round(monotonic() - started, 1), "s", flush=True)
 
@@ -382,6 +383,7 @@ def main():
 
         player = table.games[0]
         before = player.send("duel view sight")
+        assert before["initialLand"] < before["land"], before
         assert player.send("duel view pretend") is True
         after = player.send("duel view sight")
         assert after == dict(before, observer=True) and after["seen"] < after["plots"], (before, after)

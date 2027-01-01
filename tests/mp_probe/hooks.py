@@ -539,7 +539,10 @@ def apply(edit, stage, project_file, cards=True):
     anchor = "kStream >> m_iNumSessions;"
     edit.within("CvGame.cpp", "void CvGame::Read(FDataStream& kStream)", anchor,
                 anchor + "\n\tif (BoundSeat::load()) setActivePlayer((PlayerTypes)BoundSeat::player());")
-    # The whole map, for the unused team of a watching copy only.
+    # The map, teams and players are loaded here, before the renderer starts.
+    anchor = "CvGoodyHuts::Read(kStream, uiVersion);"
+    edit.within("CvGame.cpp", "void CvGame::ReadSupportingClassData(", anchor,
+                anchor + "\n\tBoundSeat::prepareObserverMap();")
     show = "\tvoid ChmShowTo(TeamTypes eTeam);"
     edit("CvPlot.h", "\tbool isRevealedBarbarian() const;", "\tbool isRevealedBarbarian() const;\n" + show)
     anchor = "void CvPlot::updateFog(bool bDefer)\n{"
@@ -548,11 +551,6 @@ def apply(edit, stage, project_file, cards=True):
 	m_aiVisibilityCount[eTeam] = 1;
 	for (int i = 0; i < NUM_INVISIBLE_TYPES; ++i) m_apaiInvisibleVisibilityCount[eTeam][i] = 1;
 	m_bfRevealed.SetBit(eTeam);
-	if (!GC.IsGraphicsInitialized()) return;
-	updateSymbols();
-	updateFog(true);
-	updateVisibility();
-	setLayoutDirty(true);
 }
 
 """ + anchor)
