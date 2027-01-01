@@ -1,6 +1,11 @@
 {
   "release": [
     {
+      "id": "1.0.24", "version": "Beta 1.0.24", "date": "2027-01-01",
+      "title": ["逢水搭橋調整", "Cross That Bridge balance change"],
+      "sections": ["balance72"]
+    },
+    {
       "id": "1.0.23", "version": "Beta 1.0.23", "date": "2027-01-01",
       "title": ["網頁觀戰顯示駐城飛機與艦載機", "Aircraft counts on the spectator map"],
       "sections": ["aircraft71"]
@@ -127,6 +132,11 @@
     }
   ],
   "dev": [
+    {
+      "id": "0.1.0-build72-dev", "version": "Dev 72", "date": "2027-01-01",
+      "title": ["逢水搭橋調整", "Cross That Bridge balance change"],
+      "sections": ["balance72"]
+    },
     {
       "id": "0.1.0-build71-dev", "version": "Dev 71", "date": "2027-01-01",
       "title": ["網頁觀戰顯示駐城飛機與艦載機", "Aircraft counts on the spectator map"],
@@ -324,6 +334,12 @@
       "heading": ["戰鬥介面", "Combat panel"],
       "items": [
         ["選取飛機後，將滑鼠移到可攻擊的敵軍單位或城市上，即可再次查看預計造成與受到的傷害。實際傷害計算方式不變。", "With an aircraft selected, hover over an enemy unit or city in range to see the damage you can expect to deal and take. Combat damage calculations are unchanged."]
+      ]
+    },
+    "balance72": {
+      "heading": ["海克斯平衡", "Augment balance"],
+      "items": [
+        ["G70 逢水搭橋的糧食加成從每個沿河地塊 +1 糧食改為每座沿河城市 +2 糧食。沿河城市仍有 +5% 生產力，道路跨河仍可在研究工程學前保留移動加成。", "G70 Cross That Bridge now grants +2 Food per riverside city instead of +1 Food per riverside tile. Riverside cities keep +5% Production, and roads still retain their movement bonus across rivers before Engineering."]
       ]
     },
     "aircraft71": {
