@@ -186,6 +186,7 @@ namespace ChmLauncher
         public string game { get; set; }
         public string pinnedBuild { get; set; }
         public bool automaticReports { get; set; }
+        public bool? hangReports { get; set; }
         public string language { get; set; }
 
         public static Settings Read(string file)
@@ -217,7 +218,7 @@ namespace ChmLauncher
         public bool waiting { get; set; }
         public bool running { get; set; }
         public bool restart { get; set; }
-        public bool busy, playing, problem, pinned, automatic, retry, elevated;
+        public bool busy, playing, problem, pinned, automatic, hangs, retry, elevated;
     }
 
     /// <summary>
@@ -228,6 +229,7 @@ namespace ChmLauncher
     {
         private readonly string data = Settings.DataDirectory;
         private string Queue { get { return Path.Combine(data, "reports"); } }
+        private string HangQueue { get { return Path.Combine(data, "hang-reports"); } }
         private string ManualReports { get { return Path.Combine(data, "manual-reports"); } }
         private string SettingsFile { get { return Path.Combine(data, "settings.json"); } }
         private readonly LauncherState state = new LauncherState();
@@ -237,7 +239,7 @@ namespace ChmLauncher
         private string latest;
         private bool busy;
         private bool playing;
-        private bool retrying;
+        private bool retrying, retryingHangs;
         private LauncherUpdate launcherUpdate;
         private BugReport report;
         private string statusKey = "正在读取 Steam 游戏与发布版本…";
@@ -330,6 +332,7 @@ namespace ChmLauncher
                     case "report-close": CloseReport(); break;
                     case "retry": await Run(RetryManualReport); break;
                     case "automatic": ChangeReportPreference(on); break;
+                    case "hangs": ChangeHangPreference(on); break;
                     case "restart": RestartForUpdate(); break;
                     case "language": ChangeLanguage(value); break;
                     case "video": SaveVideo(value); break;
@@ -392,6 +395,8 @@ namespace ChmLauncher
                         await PerformChange("--recover");
             if (settings.automaticReports)
                 RetryReports();
+            if (settings.hangReports == true)
+                RetryReports(true);
             await CheckGameUpdate();
         }
 
@@ -563,6 +568,7 @@ namespace ChmLauncher
                 installed != null && installed == latest && dlc.Managed ? Locale.Text("启动游戏") : Locale.Text("安装最新版并启动");
             state.update = launcherUpdate == null ? null : launcherUpdate.ReleaseVersion.ToString();
             state.automatic = settings != null && settings.automaticReports;
+            state.hangs = settings != null && settings.hangReports == true;
             state.retry = PendingManualReport() != null;
             state.report = report == null ? null : report.Id;
             state.status = Locale.Text(statusKey, statusValues);
@@ -577,7 +583,7 @@ namespace ChmLauncher
             if (free && launcherUpdate != null) can.Add("restart");
             if (free) can.Add("video");
             if (!busy) can.Add("check");
-            if (settings != null) can.Add("automatic");
+            if (settings != null) can.AddRange(new[] { "automatic", "hangs" });
             if (!busy && settings != null)
             {
                 can.AddRange(new[] { "language", "launch" });
@@ -766,10 +772,17 @@ namespace ChmLauncher
             }
         }
 
+        // Ask before setting aside the player's mods. Steam may start while the dialog is open.
+        private void PrepareGameStart()
+        {
+            if (!settings.hangReports.HasValue) ChangeHangPreference(true);
+            Steam.RequireGameClosed(dlc.Root);
+        }
+
         private async Task StartCurrent()
         {
             await PerformChange("--recover");
-            Steam.RequireGameClosed(dlc.Root);
+            PrepareGameStart();
             if (dlc.Current == null)
                 throw new InvalidOperationException(Locale.Text("没有完整的 Mod 可以启动。"));
             await StartGame(dlc.Current);
@@ -788,6 +801,7 @@ namespace ChmLauncher
                     throw;
                 loggingFailed = true;
             }
+            DateTime requested = DateTime.UtcNow;
             WindowsAccess.During("通过 Steam 启动文明 5", Steam.Start);
             SetStatus(loggingFailed ? "等待 Steam 启动游戏…（无法写入日志设置）" : "等待 Steam 启动游戏…");
             for (int i = 0; i < 60; i++)
@@ -797,7 +811,7 @@ namespace ChmLauncher
                 {
                     playing = true;
                     SetStatus(loggingFailed ? "游戏运行中 {0}（无法写入日志设置）" : "游戏运行中 {0}", Brand.DisplayBuild(build));
-                    FollowGame(process, build);
+                    FollowGame(process, build, requested);
                     return;
                 }
                 await Task.Delay(1000);
@@ -805,7 +819,7 @@ namespace ChmLauncher
             SetStatus("尚未检测到游戏。请检查 Steam 的启动或 DirectX 选项。");
         }
 
-        private async void FollowGame(Process process, string build)
+        private async void FollowGame(Process process, string build, DateTime requested)
         {
             using (process)
             {
@@ -814,6 +828,8 @@ namespace ChmLauncher
                     DateTime started = process.StartTime.ToUniversalTime();
                     string path = process.MainModule.FileName;
                     int pid = process.Id;
+                    if (Steam.IsNewGame(dlc.Root, path, started, requested))
+                        await WatchHangs(process, build);
                     await Task.Run(() => process.WaitForExit());
                     SetStatus("游戏已退出。");
                     if (settings.automaticReports && process.ExitCode != 0)
@@ -843,6 +859,45 @@ namespace ChmLauncher
             }
         }
 
+        private void ChangeHangPreference(bool on)
+        {
+            bool allow = on && MessageBox.Show(this,
+                Locale.Text("由本启动器启动的文明 5 持续无响应 30 秒时，会在本机保留最近一次小型转储。是否自动将转储和版本号发送给 CHM 维护者？") +
+                Environment.NewLine + Locale.Text("转储可能包含游戏内存中的个人信息。") +
+                (Updates.Origin.Scheme == "http" ? " " + Locale.Text("当前服务器使用未加密的 HTTP 传输。") : "") +
+                Environment.NewLine + Locale.Text("接收的报告保留 30 天。") + " " + Locale.Text("选择“否”只保存在本机。可随时更改此设置。"),
+                Locale.Text("自动发送卡死转储"), MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+            settings.hangReports = allow;
+            try { SaveSettings(); }
+            catch { settings.hangReports = false; throw; }
+            finally { RefreshControls(); }
+            if (allow) RetryReports(true);
+        }
+
+        private async Task WatchHangs(Process process, string build)
+        {
+            var monitor = new GameHang();
+            try
+            {
+                while (await Task.Run(() => monitor.Wait(process)))
+                {
+                    string file = await Task.Run(() => GameHang.Capture(process, data));
+                    SetStatus("卡死转储已保存到 {0}", file);
+                    if (settings.hangReports != true) continue;
+                    if (await Task.Run(() => BugReport.QueueHang(build, file, HangQueue)))
+                        RetryReports(true);
+                    else SetStatus("卡死转储超过 4 MiB，仅保存在 {0}", file);
+                }
+            }
+            catch (Exception error)
+            {
+                // A diagnostics failure must never end game tracking or restore mods early.
+                if (!process.HasExited)
+                    SetStatus("无法生成卡死报告。{0}", WindowsAccess.Describe("保存卡死报告", error));
+            }
+        }
+
         private void ChangeReportPreference(bool on)
         {
             if (on && MessageBox.Show(this,
@@ -860,24 +915,25 @@ namespace ChmLauncher
                 RetryReports();
         }
 
-        private async void RetryReports()
+        private async void RetryReports(bool hangs = false)
         {
-            if (retrying)
-                return;
-            retrying = true;
+            if (hangs ? retryingHangs : retrying) return;
+            if (hangs) retryingHangs = true;
+            else retrying = true;
             try
             {
-                Directory.CreateDirectory(Queue);
-                foreach (string file in Directory.GetFiles(Queue, "*.zip"))
+                string queue = hangs ? HangQueue : Queue;
+                if (!Directory.Exists(queue)) return;
+                foreach (string file in Directory.GetFiles(queue, "*.zip"))
                 {
                     if (File.GetLastWriteTimeUtc(file) < DateTime.UtcNow.AddDays(-7))
                     {
                         File.Delete(file);
                         continue;
                     }
-                    if (!settings.automaticReports)
+                    if (hangs ? settings.hangReports != true : !settings.automaticReports)
                         return;
-                    SetStatus("正在发送崩溃日志…");
+                    SetStatus(hangs ? "正在发送卡死报告…" : "正在发送崩溃日志…");
                     string id = await Task.Run(() => BugReport.Send(file));
                     File.Delete(file);
                     SetStatus("已发送报告 {0}", id);
@@ -885,11 +941,12 @@ namespace ChmLauncher
             }
             catch (Exception)
             {
-                SetStatus("崩溃报告仍在本机，下次打开启动器时重试。");
+                SetStatus(hangs ? "卡死报告仍在本机，下次打开启动器时重试。" : "崩溃报告仍在本机，下次打开启动器时重试。");
             }
             finally
             {
-                retrying = false;
+                if (hangs) retryingHangs = false;
+                else retrying = false;
             }
         }
 

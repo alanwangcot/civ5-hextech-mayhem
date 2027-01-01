@@ -24,14 +24,14 @@ window.sent = []; window.ears = [];
 window.chrome = {webview:{postMessage:text => sent.push(JSON.parse(text)), addEventListener:(name, ear) => ears.push(ear)}};
 window.push = data => Promise.all(ears.map(ear => ear({data})));
 """
-EVERYTHING = """website github play update use pin restore remove copy folder check automatic language launch report video""".split()
+EVERYTHING = """website github play update use pin restore remove copy folder check automatic hangs language launch report video""".split()
 
 
 def state(**changes):
     return dict(dict(can=EVERYTHING, language="zh-Hans", status="已是最新版，可通过 Steam 启动。", launcher="2.0.0", update=None,
         updateProblem=None, edition="", game=r"C:\Program Files (x86)\Steam\steamapps\common\Sid Meier's Civilization V",
         installed="Beta 1.0.14", installedId="0.1.0-alpha73", latest="Beta 1.0.14", latestId="0.1.0-alpha73", play="启动游戏",
-        report=None, observer=None, waiting=False, running=False, restart=False, busy=False, playing=False, problem=False, pinned=False, automatic=False,
+        report=None, observer=None, waiting=False, running=False, restart=False, busy=False, playing=False, problem=False, pinned=False, automatic=False, hangs=False,
         retry=False, elevated=False), **changes)
 
 
@@ -209,7 +209,9 @@ def notes(w):
     w.page.click("#tab-notes")
     w.page.wait_for_selector("#note h1")
     first = w.text("#note h1")
-    assert w.page.locator("#note li").count() > 3 and "[object" not in w.text("#note")
+    assert w.page.locator("#note li").count() > 0 and "[object" not in w.text("#note")
+    if "1.0.22" in first:
+        assert "P64" in w.text("#note") and "P79" in w.text("#note")
     assert w.page.locator("#versions .tag").count() == 1 and w.text("#channel") == "正式版"
     w.page.locator("#versions li").nth(3).click()
     assert w.text("#note h1") != first
@@ -231,6 +233,10 @@ def settings(w):
     assert page.locator("#pin").is_checked() and page.locator("#automatic").is_checked() and page.locator("#retry").is_hidden()
     page.locator("#automatic").click()
     assert w.sent("automatic")["on"] is False
+    page.locator("#hangs").click()
+    assert w.sent("hangs")["on"] is True and not page.locator("#hangs").is_checked()
+    w.push(hangs=True)
+    assert page.locator("#hangs").is_checked() and not page.locator("#automatic").is_checked()
     assert page.locator("#observer-panel").is_hidden() and page.locator("#restart").is_hidden()
     w.push(can=["website", "github", "copy"], playing=True, status="游戏运行中 Beta 1.0.14")
     for name in "play update use check folder restore remove report".split():

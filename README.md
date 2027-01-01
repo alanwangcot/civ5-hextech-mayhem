@@ -67,6 +67,10 @@
 
 **怎么切回原版？** 退出游戏后，在启动器里点「移除模组」。手动安装的玩家可移出 `Assets/DLC/HextechMayhem`。
 
+**卡死时会发送什么？** 用启动器启动文明 5 并保持启动器运行。游戏窗口持续无响应至少 30 秒时，启动器会把最近一次小型转储保存在 `%LocalAppData%\HextechMayhem\Launcher\last-hang.mdmp`（开发版使用 `LauncherDev`）。首次启动游戏时会询问是否自动发送。你可以在「报告问题」下更改「自动发送卡死转储」。这与崩溃日志开关分开。
+
+同意后，启动器会发送转储和版本信息。转储可能含个人信息，当前服务器使用未加密的 HTTP，收到的报告保留 30 天。超过 4 MiB 的转储只留在本机。上传失败后，启动器在 7 天内重新打开时会重试。
+
 **闪退后怎么反馈？** 打开「报告问题」，预览日志并导出 ZIP。报告里附上回合和闪退前的最后一个操作，便于与日志对照。
 
 ## 离线赛事记分台
@@ -142,6 +146,10 @@ Combat previews show active augment bonuses for both sides. Units gifted to a te
 For the standalone [tournament scorekeeper](tools/scorekeeper/), run `python tools/scorekeeper/build.py` and open `dist/文明海斗记分台.html` in a browser. You can record matches and export leaderboard images offline.
 
 Download the Windows launcher from [the download server](http://8.163.92.76/chm/releases/%E6%96%87%E6%98%8E%E6%B5%B7%E6%96%97%E5%90%AF%E5%8A%A8%E5%99%A8-2.0.6.exe). It requires the Steam version of Civilization V, Brave New World, and all DLC. Multiplayer seats should use the same Build ID.
+
+**Game hangs.** Keep the launcher open after starting Civ V through it. If the game window stops responding for at least 30 seconds, the launcher saves the latest minidump in `%LocalAppData%\HextechMayhem\Launcher\last-hang.mdmp` (`LauncherDev` for dev). On first launch, choose whether to send hang dumps automatically. Change this later under **Report a problem → Auto-send hang dumps**, independently of crash logs.
+
+With permission, the launcher sends the dump and version information. Dumps may contain personal information. The current server uses unencrypted HTTP and keeps reports for 30 days. Dumps over 4 MiB stay on your PC. If an upload fails, reopening the launcher within seven days retries it.
 
 The [Hextech Mayhem Noncommercial + NO CLAUDE License](LICENSE) permits noncommercial use of the original code, documentation and artwork. It excludes Anthropic, its affiliates and parties acting on their behalf. Third-party components retain their own licenses.
 

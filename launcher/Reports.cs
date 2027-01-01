@@ -72,6 +72,27 @@ namespace ChmLauncher
                 CollectDump(gameDirectory);
         }
 
+        // Hang reports contain only the new dump and version metadata. Manual reports
+        // still let the player preview logs and choose the latest crash from Civ V.
+        private BugReport(string build, string hang)
+        {
+            this.build = build;
+            dumpName = "hang.mdmp";
+            dumpTime = File.GetLastWriteTimeUtc(hang);
+            dump = File.ReadAllBytes(hang);
+        }
+
+        internal static bool QueueHang(string build, string hang, string queue)
+        {
+            if (new FileInfo(hang).Length > DumpLimit) return false;
+            var report = new BugReport(build, hang);
+            Directory.CreateDirectory(queue);
+            string path = Path.Combine(queue, report.Id + ".zip");
+            report.Save(path + ".tmp", String.Empty, true);
+            File.Move(path + ".tmp", path);
+            return true;
+        }
+
         private void CollectDump(string gameDirectory)
         {
             dumpStatus = Locale.Text("未找到文明 5 的崩溃转储。");

@@ -113,6 +113,13 @@ namespace ChmLauncher
             return found;
         }
 
+        // GameProcess can also return an older game or one whose path Windows hid.
+        internal static bool IsNewGame(string root, string path, DateTime started, DateTime requested)
+        {
+            return started >= requested && Executables.Any(name =>
+                String.Equals(path, Path.Combine(root, name + ".exe"), StringComparison.OrdinalIgnoreCase));
+        }
+
         public static void RequireGameClosed(string root)
         {
             using (var game = GameProcess(root))

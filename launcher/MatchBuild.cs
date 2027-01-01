@@ -219,7 +219,7 @@ namespace ChmLauncher
                     if (File.GetLastWriteTimeUtc(old) < DateTime.UtcNow.AddDays(-30)) File.Delete(old);
             });
             // The download took a while. Nothing is installed yet, so the player's game stays as it is if this fails.
-            Steam.RequireGameClosed(dlc.Root);
+            PrepareGameStart();
             await Task.Run(() => MatchBuild.SetCacheAside(GameDiagnostics.Profile, build));
             SetStatus("正在安装对局版本。你的 Mod 会先移到一旁，游戏结束后恢复。");
             string eui = MatchBuild.Folder(dlc.Root, MatchBuild.Eui);

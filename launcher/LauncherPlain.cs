@@ -92,7 +92,15 @@ namespace ChmLauncher
             var restart = add("restart", null);
             var retry = add("retry", "重试发送报告");
             body.Controls.Add(row(new[] { add("check", "检查更新"), add("report", "报告问题"), add("folder", "更改游戏目录") }), 0, 6);
-            body.Controls.Add(row(new[] { restart, retry }), 0, 7);
+            var hangs = new CheckBox { Dock = DockStyle.Fill, ForeColor = Brand.Text, AutoCheck = false };
+            hangs.Click += delegate { Command("hangs", null, !state.hangs); };
+            var options = row(new[] { restart, retry });
+            var settingsRow = Grid(2, 1);
+            settingsRow.ColumnStyles[0].Width = 62;
+            settingsRow.ColumnStyles[1].Width = 38;
+            settingsRow.Controls.Add(options, 0, 0);
+            settingsRow.Controls.Add(hangs, 1, 0);
+            body.Controls.Add(settingsRow, 0, 7);
             status.Dock = DockStyle.Fill;
             status.TextAlign = ContentAlignment.MiddleLeft;
             status.AutoEllipsis = true;
@@ -115,6 +123,9 @@ namespace ChmLauncher
                 restart.Visible = state.update != null;
                 restart.Text = Locale.Text("重启更新 {0}", state.update);
                 retry.Visible = state.retry;
+                hangs.Enabled = state.can.Contains("hangs");
+                hangs.Text = Locale.Text("自动发送卡死转储");
+                hangs.Checked = state.hangs;
                 versions.Text = Locale.Text("本机已装") + "  " + (state.installed ?? Locale.Text("未安装")) + "      " +
                     Locale.Text("最新发布") + "  " + (state.latest ?? "—");
                 tips.SetToolTip(versions, state.installedId + Environment.NewLine + state.latestId);

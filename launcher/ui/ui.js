@@ -124,6 +124,7 @@ function render() {
   $("pin").checked = now.pinned;
   $("game").textContent = now.game ?? T("Steam 游戏目录未找到");
   $("automatic").checked = now.automatic;
+  $("hangs").checked = now.hangs;
   $("retry").hidden = !now.retry;
   $("observer-panel").hidden = !now.edition;
   $("observer").textContent = now.observer ?? T("未安装");
@@ -450,7 +451,7 @@ const report = (() => {
 all("button[data-do]", button => {
   if (!["report-send", "report-save", "video-save"].includes(button.id)) button.addEventListener("click", () => send(button.dataset.do));
 });
-for (const id of ["pin", "automatic"]) $(id).addEventListener("change", () => {
+for (const id of ["pin", "automatic", "hangs"]) $(id).addEventListener("change", () => {
   // The launcher may ask first. The switch moves once it agrees.
   const on = $(id).checked;
   $(id).checked = !on;

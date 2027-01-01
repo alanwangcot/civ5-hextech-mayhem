@@ -112,12 +112,13 @@
 
         <div class="panel">
           <h2 data-t>报告问题</h2>
-          <p class="muted" data-t>发送前会显示报告的全部内容。</p>
+          <p class="muted" data-t>手动发送前可以预览日志。</p>
           <div class="row">
             <button data-do="report" data-t>报告问题</button>
             <button data-do="retry" id="retry" class="aqua" data-t>重试发送报告</button>
           </div>
           <label class="switch"><input type="checkbox" id="automatic" data-do="automatic"><span data-t>自动发送崩溃日志</span></label>
+          <label class="switch"><input type="checkbox" id="hangs" data-do="hangs"><span data-t>自动发送卡死转储</span></label>
         </div>
 
         <div class="panel" id="observer-panel" hidden>
