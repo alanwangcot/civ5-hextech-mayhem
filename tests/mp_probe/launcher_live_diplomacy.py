@@ -96,6 +96,16 @@ do
                    Locale.ConvertTextKey("TXT_KEY_NOTIFICATION_NEW_CONSTRUCTION", name) then count = count + 1 end
             end
             return tostring(count)
+        elseif text:match("^duel view notice ") then
+            local title, body = text:match("^duel view notice (%u[%u_]+) (%u[%u_]+)$")
+            local p = Players[seat]
+            local i = p:GetNumNotifications()-1
+            assert(i >= 0 and not p:GetNotificationDismissed(i))
+            assert(p:GetNotificationSummaryStr(i) == Locale.ConvertTextKey("TXT_KEY_DEAL_" .. title),
+                   p:GetNotificationSummaryStr(i))
+            assert(p:GetNotificationStr(i) == Locale.ConvertTextKey("TXT_KEY_DEAL_" .. body, Players[1-seat]:GetNickName()),
+                   p:GetNotificationStr(i))
+            return tostring(p:GetNotificationIndex(i))
         elseif text == "duel view wealth" then
             return string.format("[%d,%d,%d,%d]", Players[0]:GetGold(), Players[1]:GetGold(),
                 Players[0]:GetGoldPerTurnFromDiplomacy(), Players[1]:GetGoldPerTurnFromDiplomacy())
@@ -291,11 +301,22 @@ def exercise(games, receipt, report, outage):
 
     # Answer an offer with another. The first one is gone.
     first, second = deal(*both(RESEARCH)), deal(*both(RESEARCH, PACT), (GOLD, 1, 10))
+    def notices(left, right):
+        return [g.send("duel view notice " + keys) for g, keys in zip(games, (left, right))]
+
     act(0, "offer", first)
-    act(1, "counter", deal(*both(RESEARCH, PACT), (GOLD, 0, 10)), sent="offer")
-    act(1, "withdraw", deal(*both(RESEARCH, PACT), (GOLD, 0, 10)))
+    original = notices("OFFERED OFFERED_BY_YOU", "OFFERED OFFERED_BY_THEM")
+    revised = deal(*both(RESEARCH, PACT), (GOLD, 0, 10))
+    act(1, "counter", revised, sent="offer")
+    # BNW spells the received title RECIEVED. Neither side should also see a rejection.
+    counter = notices("COUNTER_RECIEVED COUNTER_BY_THEM", "COUNTER_SENT COUNTER_BY_YOU")
+    assert counter == [index + 1 for index in original], (original, counter)
+    assert all(offers(v) == [[1, 0, -1, *revised]] for v in views())
+    act(1, "withdraw", revised)
+    notices("WITHDRAWN WITHDRAWN_BY_THEM", "WITHDRAWN WITHDRAWN_BY_YOU")
     act(0, "offer", second)
     act(1, "decline", second)
+    notices("REJECTED REJECTED_BY_THEM", "REJECTED REJECTED_BY_YOU")
     act(0, "offer", second)
     act(1, "accept", second)
     assert all(r["pact"] and r["research"] and r["friends"] and r["ourBorders"] for r in between()), between()

@@ -208,11 +208,14 @@
             return a.isAlive() && a.isHuman() && b.isAlive() && b.isHuman();
         }
 
-        void dealNotice(PlayerTypes owner, PlayerTypes other, bool received)
+        void dealNotice(PlayerTypes owner, PlayerTypes other, bool received, bool counter)
         {
-            Localization::String title = Localization::Lookup("TXT_KEY_DEAL_OFFERED");
-            Localization::String body = Localization::Lookup(received ?
-                "TXT_KEY_DEAL_OFFERED_BY_THEM" : "TXT_KEY_DEAL_OFFERED_BY_YOU");
+            // RECIEVED is the spelling in Civ V's localization database.
+            Localization::String title = Localization::Lookup(counter ?
+                (received ? "TXT_KEY_DEAL_COUNTER_RECIEVED" : "TXT_KEY_DEAL_COUNTER_SENT") : "TXT_KEY_DEAL_OFFERED");
+            Localization::String body = Localization::Lookup(counter ?
+                (received ? "TXT_KEY_DEAL_COUNTER_BY_THEM" : "TXT_KEY_DEAL_COUNTER_BY_YOU") :
+                (received ? "TXT_KEY_DEAL_OFFERED_BY_THEM" : "TXT_KEY_DEAL_OFFERED_BY_YOU"));
             body << GET_PLAYER(other).getNickName();
             GET_PLAYER(owner).GetNotifications()->Add(received ? NOTIFICATION_PLAYER_DEAL_RECEIVED :
                 NOTIFICATION_PLAYER_DEAL, body.toUTF8(), title.toUTF8(), other, -1, -1);
@@ -263,10 +266,13 @@
                 if (action == ACCEPT) declineProposals(owner);
                 return true;
             }
-            if (action == COUNTER && !settleProposal(rival, actor, actor, false)) return false;
+            const bool counter = action == COUNTER;
+            // Replace the incoming proposal without the network handler's rejection notices.
+            // FinalizeDeal removes it even when the old terms have expired.
+            if (counter) deals->FinalizeDeal(rival, actor, false);
             deals->AddProposedDeal(deal);
-            dealNotice(from, to, false);
-            dealNotice(to, from, true);
+            dealNotice(from, to, false, counter);
+            dealNotice(to, from, true, counter);
             return true;
         }
 
