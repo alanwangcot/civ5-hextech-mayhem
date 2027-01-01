@@ -11,6 +11,47 @@ using System.Windows.Forms;
 
 namespace ChmLauncher
 {
+    internal static class WindowsAccess
+    {
+        internal static bool Denied(Exception error)
+        {
+            var win = error as Win32Exception;
+            return error is UnauthorizedAccessException || error is System.Security.SecurityException ||
+                (win != null && win.NativeErrorCode == 5) || error.HResult == unchecked((int)0x80070005);
+        }
+
+        internal static string Describe(string step, Exception error)
+        {
+            return Denied(error) ? Locale.Text("Windows 拒绝了以下操作：{0}。{1}", Locale.Text(step), error.Message)
+                                 : error.Message;
+        }
+
+        internal static void During(string step, Action action)
+        {
+            try { action(); }
+            catch (Exception error)
+            {
+                if (!Denied(error)) throw;
+                throw new InvalidOperationException(Describe(step, error), error);
+            }
+        }
+
+        internal static string ModStep(string verb)
+        {
+            switch (verb)
+            {
+                case "--install-match": return "安装对局版本";
+                case "--install": return "安装模组";
+                case "--restore": return "恢复上一版模组";
+                case "--recover": return "恢复原来的模组目录";
+                case "--remove": return "移除模组";
+                case "--install-observer": return "安装观战工具";
+                case "--remove-observer": return "移除观战工具";
+                default: return "更新启动器";
+            }
+        }
+    }
+
     internal static class Program
     {
         internal const string LauncherMutex = @"Local\HextechMayhemLauncher";
@@ -43,7 +84,7 @@ namespace ChmLauncher
                 }
                 catch (Exception error)
                 {
-                    MessageBox.Show(error.Message, Locale.Text(Brand.Name), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(WindowsAccess.Describe(WindowsAccess.ModStep(args[0]), error), Locale.Text(Brand.Name), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return 1;
                 }
             }
@@ -304,7 +345,7 @@ namespace ChmLauncher
         {
             using (var running = dlc == null ? null : Steam.GameProcess(dlc.Root))
                 if (running != null) throw new InvalidOperationException(Locale.Text("文明 5 正在运行。请退出后再改，或者在游戏的选项里修改。"));
-            VideoSettings.Save(GameDiagnostics.Profile, PageReply.Read<Dictionary<string, string>>(changes));
+            WindowsAccess.During("保存画面设置", () => VideoSettings.Save(GameDiagnostics.Profile, PageReply.Read<Dictionary<string, string>>(changes)));
             SetStatus("画面设置已保存，下次启动文明 5 时生效。");
         }
 
@@ -327,10 +368,10 @@ namespace ChmLauncher
 
         private async Task Initialize()
         {
-            Directory.CreateDirectory(data);
+            WindowsAccess.During("创建启动器数据目录", () => Directory.CreateDirectory(data));
             try
             {
-                settings = Settings.Read(SettingsFile);
+                WindowsAccess.During("读取启动器设置", () => settings = Settings.Read(SettingsFile));
             }
             catch (ArgumentException)
             {
@@ -604,7 +645,7 @@ namespace ChmLauncher
                 try
                 {
                     SetStatus("正在下载 {0}…", Brand.DisplayBuild(release.buildId));
-                    await Task.Run(() => Updates.Download(release, file, Updates.SavedPackages(data).ToArray()));
+                    await Task.Run(() => WindowsAccess.During("下载模组更新包", () => Updates.Download(release, file, Updates.SavedPackages(data).ToArray())));
                     bool legacy = Steam.HasLegacyMsi();
                     if (legacy && !ConfirmLegacyMigration())
                         return;
@@ -623,7 +664,7 @@ namespace ChmLauncher
                         SetStatus("正在安装 {0}…", Brand.DisplayBuild(release.buildId));
                         await PerformChange("--install", file, release.buildId, release.signature);
                     }
-                    Updates.SavePackage(data, file, release.buildId);
+                    WindowsAccess.During("保存模组更新包", () => Updates.SavePackage(data, file, release.buildId));
                 }
                 finally
                 {
@@ -697,8 +738,9 @@ namespace ChmLauncher
                 await Task.Run(() => Program.Change(args));
                 return;
             }
-            catch (UnauthorizedAccessException)
+            catch (Exception error)
             {
+                if (!WindowsAccess.Denied(error)) throw;
                 // Retry the file operation in a separate process with administrator permissions.
             }
             var elevated = new ProcessStartInfo(Application.ExecutablePath) {
@@ -712,14 +754,15 @@ namespace ChmLauncher
                 {
                     await Task.Run(() => process.WaitForExit());
                     if (process.ExitCode != 0)
-                        throw new IOException(Locale.Text("未完成 Mod 操作。"));
+                        throw new IOException(Locale.Text("未完成 Mod 操作。") + Locale.Text(WindowsAccess.ModStep(verb)));
                 }
             }
             catch (Win32Exception error)
             {
-                if (error.NativeErrorCode != 1223)
-                    throw;
-                throw new InvalidOperationException(Locale.Text("已取消管理员授权。"));
+                if (error.NativeErrorCode == 1223)
+                    throw new InvalidOperationException(Locale.Text("已取消管理员授权。"));
+                if (!WindowsAccess.Denied(error)) throw;
+                throw new InvalidOperationException(WindowsAccess.Describe("启动管理员助手", error), error);
             }
         }
 
@@ -745,7 +788,7 @@ namespace ChmLauncher
                     throw;
                 loggingFailed = true;
             }
-            Steam.Start();
+            WindowsAccess.During("通过 Steam 启动文明 5", Steam.Start);
             SetStatus(loggingFailed ? "等待 Steam 启动游戏…（无法写入日志设置）" : "等待 Steam 启动游戏…");
             for (int i = 0; i < 60; i++)
             {
@@ -779,16 +822,18 @@ namespace ChmLauncher
                         Crash crash = await Task.Run(() => Crash.Find(pid, started, path));
                         if (crash != null && settings.automaticReports)
                         {
-                            Directory.CreateDirectory(Queue);
-                            var bundle = new BugReport(build, crash, started, GameDiagnostics.Profile);
-                            bundle.Save(Path.Combine(Queue, bundle.Id + ".zip"), String.Empty);
+                            WindowsAccess.During("保存诊断报告", () => {
+                                Directory.CreateDirectory(Queue);
+                                var bundle = new BugReport(build, crash, started, GameDiagnostics.Profile);
+                                bundle.Save(Path.Combine(Queue, bundle.Id + ".zip"), String.Empty);
+                            });
                             RetryReports();
                         }
                     }
                 }
                 catch (Exception error)
                 {
-                    SetStatus("游戏会话已结束。{0}", error.Message);
+                    SetStatus("游戏会话已结束。{0}", WindowsAccess.Describe("读取文明 5 进程信息", error));
                 }
                 finally
                 {
@@ -863,9 +908,11 @@ namespace ChmLauncher
 
         private async Task SendReport(string steps, bool dump)
         {
-            Directory.CreateDirectory(ManualReports);
             string file = Path.Combine(ManualReports, report.Id + ".zip");
-            report.Save(file, Steps(steps), dump);
+            WindowsAccess.During("保存诊断报告", () => {
+                Directory.CreateDirectory(ManualReports);
+                report.Save(file, Steps(steps), dump);
+            });
             report = null;
             await SendManualReport(file);
         }
@@ -885,7 +932,7 @@ namespace ChmLauncher
                 {
                     if (!(error is IOException) && !(error is UnauthorizedAccessException))
                         throw;
-                    MessageBox.Show(this, error.Message, Locale.Text("导出报告"));
+                    MessageBox.Show(this, WindowsAccess.Describe("导出报告", error), Locale.Text("导出报告"));
                     return;
                 }
                 SetStatus("已导出报告到 {0}", file.FileName);
@@ -929,6 +976,11 @@ namespace ChmLauncher
         }
 
         private void SaveSettings()
+        {
+            WindowsAccess.During("保存启动器设置", WriteSettings);
+        }
+
+        private void WriteSettings()
         {
             string temp = SettingsFile + ".tmp";
             File.WriteAllText(temp, Updates.Json.Serialize(settings));

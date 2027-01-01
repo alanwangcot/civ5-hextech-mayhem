@@ -210,10 +210,14 @@ namespace ChmLauncher
             await PerformChange("--recover");
             string folder = Path.Combine(data, "matches"), archive = Path.Combine(folder, build + ".zip");
             SetStatus("正在下载对局版本 {0}…", build);
-            var release = await Task.Run(() => MatchBuild.Fetch(build, archive, Updates.SavedPackages(data).ToArray()));
-            File.SetLastWriteTimeUtc(archive, DateTime.UtcNow);
-            foreach (string old in Directory.GetFiles(folder, "*.zip"))
-                if (File.GetLastWriteTimeUtc(old) < DateTime.UtcNow.AddDays(-30)) File.Delete(old);
+            Updates.Release release = null;
+            await Task.Run(() => WindowsAccess.During("下载对局版本", () =>
+                release = MatchBuild.Fetch(build, archive, Updates.SavedPackages(data).ToArray())));
+            WindowsAccess.During("整理对局版本缓存", () => {
+                File.SetLastWriteTimeUtc(archive, DateTime.UtcNow);
+                foreach (string old in Directory.GetFiles(folder, "*.zip"))
+                    if (File.GetLastWriteTimeUtc(old) < DateTime.UtcNow.AddDays(-30)) File.Delete(old);
+            });
             // The download took a while. Nothing is installed yet, so the player's game stays as it is if this fails.
             Steam.RequireGameClosed(dlc.Root);
             await Task.Run(() => MatchBuild.SetCacheAside(GameDiagnostics.Profile, build));

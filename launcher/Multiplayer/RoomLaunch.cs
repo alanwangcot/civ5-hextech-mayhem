@@ -196,16 +196,18 @@ namespace ChmLauncher
 
         private async Task PlayRoom(System.Diagnostics.Process game, string build)
         {
+            string failure = null;
             using (game)
                 try { await Task.Run(() => room.Play(game, build)); }
-                catch (Exception error) { SetStatus("游戏会话已结束。{0}", error.Message); }
+                catch (Exception error) { failure = WindowsAccess.Describe("读写对局文件", error); }
             room = null;
             running = false;
             SetStatus("正在恢复你原来的 Mod…");
             try
             {
                 await GiveModsBack();
-                SetStatus("游戏已退出，你原来的 Mod 已恢复。");
+                if (failure == null) SetStatus("游戏已退出，你原来的 Mod 已恢复。");
+                else Fail(new InvalidOperationException(failure));
                 // A crash report is saved after the game has exited.
                 while (playing) await Task.Delay(200);
                 if (leaving) Close();

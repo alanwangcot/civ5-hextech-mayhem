@@ -158,7 +158,7 @@ namespace ChmLauncher
         {
             build = installed;
             settings = chat = null;
-            Directory.CreateDirectory(folder);
+            WindowsAccess.During("创建对局目录", () => Directory.CreateDirectory(folder));
             stop = false;
             var poll = Task.Factory.StartNew(Poll, TaskCreationOptions.LongRunning);
             try
@@ -350,23 +350,24 @@ namespace ChmLauncher
                 var invitation = MatchInvitation.Read(new JavaScriptSerializer().Serialize(room.invitation));
                 playing = room.match.id;
                 fallen = remade = removed = replaced = stuck = false;
-                File.Delete(Path.Combine(folder, "Match.Civ5Save"));
+                WindowsAccess.During("清理上次的对局存档", () => File.Delete(Path.Combine(folder, "Match.Civ5Save")));
                 opening = Task.Run(() => new AssignedGame(folder, null, invitation, helper));
                 return;
             }
             if (!opening.IsCompleted) return;
             if (opening.IsFaulted)
             {
-                bool done = opening.Exception.InnerException is GameFinished;
+                var failure = opening.Exception.InnerException;
                 opening = null;
-                if (done)
+                if (failure is GameFinished)
                 {
                     over = playing;
                     fallen = true;
                     return;
                 }
                 retryAt = DateTime.UtcNow.AddSeconds(5);
-                note = Say("暫時無法連接對局，正在重試…", "Can't reach the match yet. Trying again…");
+                note = WindowsAccess.Denied(failure) ? WindowsAccess.Describe("启动对局网络助手", failure) :
+                    Say("暫時無法連接對局，正在重試…", "Can't reach the match yet. Trying again…");
                 return;
             }
             int process = seat(game, data);

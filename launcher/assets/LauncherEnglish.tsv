@@ -276,3 +276,27 @@ WebView2 无法运行，所以启动器显示不了完整界面。请重新安�
 画面设置已保存，下次启动文明 5 时生效。	Video settings saved. They apply the next time Civ V starts.
 对战版 {0}	Match version {0}
 原版对战版 {0}	Stock match version {0}
+Windows 拒绝了以下操作：{0}。{1}	Windows denied this operation: {0}. {1}
+安装对局版本	Install the match build
+安装模组	Install the mod
+恢复上一版模组	Restore the previous mod version
+恢复原来的模组目录	Restore the original mod folders
+安装观战工具	Install the observer
+移除观战工具	Remove the observer
+更新启动器	Update the launcher
+通过 Steam 启动文明 5	Start Civ V through Steam
+创建启动器数据目录	Create the launcher data folder
+读取启动器设置	Read launcher settings
+保存画面设置	Save video settings
+下载模组更新包	Download the mod package
+保存模组更新包	Save the mod package
+启动管理员助手	Start the administrator helper
+读取文明 5 进程信息	Read the Civ V process information
+保存启动器设置	Save launcher settings
+下载对局版本	Download the match build
+整理对局版本缓存	Update the match download cache
+创建对局目录	Create the match folder
+清理上次的对局存档	Clear the previous match save
+启动对局网络助手	Start the match network helper
+读写对局文件	Access the match files
+保存诊断报告	Save the diagnostic report
