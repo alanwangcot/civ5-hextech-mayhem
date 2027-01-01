@@ -22,7 +22,8 @@ window.CHMWorldMap = function(canvas, mini, api) {
     mtfuji:"fuji",mtkailash:"mountkailash",mtsinai:"mountsinai",kilimanjaro:"mountkilimanjaro",potosi:"cerrodepatosi"};
   let world,players,cities,occupied,width=1,height=1,dpr=1,scale=100,zoomLevel=1;
   let camera={u:0,v:0},travel,drag,hover,raf=0,dirty=true,disposed=false,showYields=true,resources=true;
-  const units=new Map(), impacts=[];
+  const units=new Map(), aircraft=new Map(), impacts=[];
+  const unitKey=u=>u.owner+"/"+u.id;
   const pos=(x,y)=>({u:x+(y&1)*.5,v:-y*step});
   const nearby=(u,base=camera.u)=>world.wrapX ? u+Math.round((base-u)/world.width)*world.width : u;
   const idAt=(x,y)=>y*world.width+x;
@@ -399,6 +400,19 @@ window.CHMWorldMap = function(canvas, mini, api) {
     ctx.fillStyle=color;
     ctx.fillRect(x,y+h*.4-filled,w,filled);
   }
+  const plane=new Path2D("M0 -10 Q1.5 -10 1.5 -6 L1.5 -2 9 3 9 5 1.5 2 1 7 4 9 4 10 0 9 -4 10 -4 9 -1 7 -1.5 2 -9 5 -9 3 -1.5 -2 -1.5 -6 Q-1.5 -10 0 -10Z");
+  function airBadge(base,i,left,y,h) {
+    const planes=aircraft.get(base);
+    if(!planes)return;
+    const count=String(planes.length),w=h*(1.25+.44*count.length);
+    banners.push({i,base,y,h,left,right:left+w});
+    box(ctx,left,y-h/2,w,h,h/2,"#102737","#d5b777",1.25);
+    ctx.save();
+    ctx.translate(left+h*.51,y);ctx.rotate(.55);ctx.scale(h*.04,h*.04);
+    ctx.fillStyle="#bdeaff";ctx.fill(plane);
+    ctx.restore();
+    text(ctx,count,left+(w+h*.82)/2,y+h*.04,h*.66,"#fff3d1",w-h);
+  }
   function banner(c,x,y,k) {
     const {fg,bg}=palette(c.owner);
     if(k<39){circle(ctx,x,y,4,bg,fg,1.5);return}
@@ -413,7 +427,9 @@ window.CHMWorldMap = function(canvas, mini, api) {
     const left=x-(w+work)/2, right=left+w, end=right+work;
     const symbolX=left+h+food+faith/2;
     y-=k*(showYields ? .20:.39);
-    banners.push({i:idAt(c.x,c.y),y,h,left,right:end,symbolX,faith});
+    const i=idAt(c.x,c.y);
+    banners.push({i,y,h,left,right:end,symbolX,faith});
+    airBadge(i,i,x+h*(compact ? .12:1.24),y-h*.87,h*.77);
     box(ctx,left-1,y-h/2+2,w+work+2,h+2,h/2,"#0c1117b0");
     box(ctx,left,y-h/2,w+work,h,h/2,bg,fg,1.6);
     if(!compact&&c.strength){
@@ -466,7 +482,7 @@ window.CHMWorldMap = function(canvas, mini, api) {
     const {fg,bg}=palette(u.owner);
     let r=clamp(6,k*.207,36)*(slot ? .68:1);
     if(k<40){if(!slot&&!inCity)circle(ctx,x,y,4,bg,fg,1.5);return}
-    if(slot){x+=r*1.95;y+=r*1.56}
+    if(slot){x+=slot*r*1.95;y+=r*1.56}
     else if(inCity){x+=k*.22;y+=k*.05}
     else if(u.hp<u.maxHp)y-=r*(showYields ? .16:.31);
     if(showYields)r*=.86;
@@ -499,6 +515,7 @@ window.CHMWorldMap = function(canvas, mini, api) {
         text(ctx,u.hp,x,y+r+7+h*.5,h*.86,"#fff5ce",1.85*h);
       }
     }
+    airBadge(unitKey(u),idAt(u.x,u.y),x+r*.70,y+r*.47,clamp(14,k*.19,26));
   }
   const atlasMap=document.createElement("canvas"), overview=atlasMap.getContext("2d");
   let miniDirty=true;
@@ -550,6 +567,7 @@ window.CHMWorldMap = function(canvas, mini, api) {
     return {u:unit.move.u+q*(unit.end.u-unit.move.u),v:unit.move.v+q*(unit.end.v-unit.move.v)};
   }
   function drawUnits(now) {
+    banners.length=0;
     let moving=false;
     const groups=new Map();
     for(const unit of units.values()){
@@ -561,16 +579,18 @@ window.CHMWorldMap = function(canvas, mini, api) {
       groups.get(tile).push({point,u:unit.data});
     }
     for(const [tile,group] of groups){
-      if(group.length>1)group.sort((a,b)=>Number(a.u.civilian)-Number(b.u.civilian));
+      if(group.length>1)group.sort((a,b)=>Number(aircraft.has(unitKey(b.u)))-Number(aircraft.has(unitKey(a.u)))
+        ||Number(a.u.civilian)-Number(b.u.civilian));
       const {point:[x,y,k]}=group[0];
-      group.slice(0,2).forEach(({point,u},i)=>badge(u,...point,i,cities.has(tile),hover?.i===tile));
+      // Keep the second flag clear of the aircraft count on the right.
+      const side=group.length>1&&aircraft.has(unitKey(group[0].u)) ? -1:1;
+      group.slice(0,2).forEach(({point,u},i)=>badge(u,...point,i*side,cities.has(tile),hover?.i===tile));
       if(group.length>2&&k>48){
-        const r=clamp(9,k*.077,13);
-        circle(ctx,x-r*2,y+r,r,"#0a2631","#d5c39f");
-        text(ctx,"+"+(group.length-2),x-r*2,y+r,r,"#fff",2*r);
+        const r=clamp(9,k*.077,13),left=x-(side<0 ? k*.42+r:r*2);
+        circle(ctx,left,y+r,r,"#0a2631","#d5c39f");
+        text(ctx,"+"+(group.length-2),left,y+r,r,"#fff",2*r);
       }
     }
-    banners.length=0;
     for(const city of world.cities){
       const point=screenPoint(pos(city.x,city.y));
       if(point)banner(city,...point);
@@ -648,9 +668,18 @@ window.CHMWorldMap = function(canvas, mini, api) {
       focus(start?.x??Math.floor(world.width/2),start?.y??Math.floor(world.height/2),true);
     }
     const alive=new Set(),nextOccupied=new Set();
+    aircraft.clear();
     for(const u of world.units) {
-      const key=u.owner+"/"+u.id;
-      alive.add(key);nextOccupied.add(idAt(u.x,u.y));
+      const tile=idAt(u.x,u.y);
+      // A docked carrier and the city have distinct air groups, even on the same tile.
+      if(u.air&&(u.carrier||cities.has(tile))){
+        const base=u.carrier??tile;
+        if(!aircraft.has(base))aircraft.set(base,[]);
+        aircraft.get(base).push(u);
+        continue;
+      }
+      const key=unitKey(u);
+      alive.add(key);nextOccupied.add(tile);
       const prev=units.get(key);
       if(prev&&prev.data.x===u.x&&prev.data.y===u.y){prev.data=u;continue}
       const end=pos(u.x,u.y),unit={end,data:u};
@@ -753,8 +782,18 @@ window.CHMWorldMap = function(canvas, mini, api) {
       tip.append(note);
     }
   }
-  let hoverReligion=false;
-  function inspect(p,x,y,religion=hoverReligion){
+  function inspectAt(x,y){
+    const hit=banners.find(b=>x>=b.left&&x<=b.right&&Math.abs(y-b.y)<=b.h*.52);
+    const religion=!!hit?.faith&&Math.abs(x-hit.symbolX)<hit.faith/2;
+    inspect(hit?world.plots[hit.i]:tileAt(x,y),x,y,religion,hit?.base);
+  }
+  const unitLine=u=>api.name("unit",u.type)+" · "+u.hp+"/"+u.maxHp;
+  function airLabel(base){
+    const label=typeof base==="number"?(api.zh?"驻城飞机":"City aircraft"):(api.zh?"舰载机":"Carrier aircraft");
+    return label+" · "+aircraft.get(base).length;
+  }
+  let hoverReligion=false,hoverBase;
+  function inspect(p,x,y,religion=hoverReligion,base){
     if(!p){if(hover)request();hover=null;tip.hidden=true;return}
     if(x!==undefined){
       tip.style.left=x+"px";tip.style.top=y+"px";
@@ -763,14 +802,23 @@ window.CHMWorldMap = function(canvas, mini, api) {
     }
     const c=cities.get(p.i);
     religion=!!(religion&&c?.majority>=0&&c.religions?.length);
-    if(p===hover&&x!==undefined&&religion===hoverReligion)return;
-    hover=p;hoverReligion=religion;request();tip.hidden=false;
+    if(x===undefined){
+      const first=aircraft.get(hoverBase)?.[0];
+      if(first&&idAt(first.x,first.y)===p.i)base=hoverBase;
+    }
+    if(p===hover&&x!==undefined&&religion===hoverReligion&&base===hoverBase)return;
+    hover=p;hoverReligion=religion;hoverBase=base;request();tip.hidden=false;
     tip.classList.toggle("cx-religion-tip",religion);
     if(religion){religionTip(c);return}
     const title=[];
     if(p.hidden){tip.textContent=api.zh?"未探索":"Unexplored";return}
+    if(aircraft.has(base)){
+      tip.textContent=[airLabel(base),...aircraft.get(base).map(unitLine)].join("\n");
+      return;
+    }
     if(c){
       title.push(c.name+(c.hp==null?"":" · "+c.hp+"/"+c.maxHp));
+      if(aircraft.has(p.i))title.push(airLabel(p.i));
       if(c.foodNeeded>0){
         const turns=c.growthTurns>0?(api.zh?" · "+c.growthTurns+" 回合后增长":" · Growth in "+c.growthTurns+" turns"):"";
         title.push((api.zh?"存粮  ":"Stored food  ")+c.foodStored+"/"+c.foodNeeded+turns);
@@ -796,7 +844,9 @@ window.CHMWorldMap = function(canvas, mini, api) {
     }
     if(p.feature>=0)title.push(api.name("feature",p.feature));
     for(const {data:u} of units.values())if(idAt(u.x,u.y)===p.i){
-      title.push(api.name("unit",u.type)+" · "+u.hp+"/"+u.maxHp);
+      title.push(unitLine(u));
+      const key=unitKey(u);
+      if(aircraft.has(key))title.push(airLabel(key));
     }
     if(p.resource>=0&&resources)title.push(api.name("resource",p.resource));
     if(p.improvement>=0)title.push(api.name("improvement",p.improvement));
@@ -844,12 +894,7 @@ window.CHMWorldMap = function(canvas, mini, api) {
       camera.u+=under.u-b.u;camera.v+=under.v-b.v;
       pinch=next;constrain();request(true);return;
     }
-    if(!drag){
-      const [x,y]=pointer(e);
-      const city=banners.find(b=>x>=b.left&&x<=b.right&&Math.abs(y-b.y)<=b.h*.52);
-      const religion=!!city&&Math.abs(x-city.symbolX)<city.faith/2;
-      inspect(city?world.plots[city.i]:tileAt(x,y),x,y,religion);return;
-    }
+    if(!drag){inspectAt(...pointer(e));return}
     const b=unproject(...pointer(e));
     camera.u+=drag.u-b.u;camera.v+=drag.v-b.v;
     constrain();request(true);
@@ -859,7 +904,7 @@ window.CHMWorldMap = function(canvas, mini, api) {
     // The finger left after a pinch must not make the map jump.
     if(pinch){if(!fingers.size)pinch=null;return}
     drag=null;canvas.style.cursor="grab";
-    if(tapped)inspect(tileAt(...tapped),...tapped,false);
+    if(tapped)inspectAt(...tapped);
     tapped=null;
   });
   listen(canvas,"pointerleave",e=>{if(e.pointerType==="mouse")inspect(null)});
@@ -880,7 +925,7 @@ window.CHMWorldMap = function(canvas, mini, api) {
     toggleYields(){showYields=!showYields;request(true);return showYields},
     destroy(){
       disposed=true;observer.disconnect();wait.abort();cancelAnimationFrame(raf);
-      tip.remove();units.clear();images.clear();atlas.clear();flags.clear();gpu?.destroy();gpu=null;
+      tip.remove();units.clear();aircraft.clear();images.clear();atlas.clear();flags.clear();gpu?.destroy();gpu=null;
     }
   };
 };

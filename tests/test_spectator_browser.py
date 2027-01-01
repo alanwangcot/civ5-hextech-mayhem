@@ -273,8 +273,18 @@ def exercise(page, folder, args):
         # Identical local IDs must retain each owner's own production.
         ai = dict(city, owner=players[1]["id"], x=2, name="Computer", progress=15, productionTurns=12, foodStored=10, growthTurns=14)
         minor = dict(city, owner=22, x=8, name="Geneva", progress=45, productionTurns=1, foodStored=30, growthTurns=2)
+        # The city and a docked carrier share a hex, but not their aircraft.
+        fighter, ship, infantry = page.evaluate("""['UNIT_FIGHTER','UNIT_CARRIER','UNIT_INFANTRY'].map(code=>
+            Number(Object.keys(maps.types.unit).find(i=>maps.types.unit[i]===code)))""")
+        carrier = dict(owner=city["owner"], id=11, type=ship, x=5, y=5, hp=100, maxHp=100, civilian=False)
+        coast = page.evaluate("Number(Object.keys(maps.types.terrain).find(i=>maps.types.terrain[i]==='TERRAIN_COAST'))")
+        plots[59].update(terrain=coast, kind=3, yields=[1, 0, 1, 0, 0, 0])
+        garrison = dict(carrier, id=12, type=infantry)
+        planes = [dict(carrier, type=fighter, id=i, air=True, hp=90+i) for i in range(6)]
+        for plane in planes[4:]:
+            plane["carrier"] = f"{carrier['owner']}/{carrier['id']}"
         world = dict(initial=True, turn=93, ms=1000, width=11, height=11, plots=plots,
-                     players=players, cities=[city, ai, minor], units=[])
+                     players=players, cities=[city, ai, minor], units=[garrison, carrier, *planes])
         path = log.with_name("CHMWorld.jsonl")
         path.write_bytes(line(world).encode("utf8"))
         # The canvas must paint the order to the right of the name before hover.
@@ -284,6 +294,7 @@ def exercise(page, folder, args):
           window.icons = new Set();
           window.symbols = {};
           window.populations = new Set();
+          window.airCounts = {};
           window.bars = {};
           window.foodBars = {};
           const fill = CanvasRenderingContext2D.prototype.fillRect;
@@ -312,6 +323,7 @@ def exercise(page, folder, args):
             if(this.canvas.classList.contains('cx-map')) {
               painted[label]=x;
               if(label==='8')populations.add(x);
+              if(this.fillStyle==='#fff3d1')airCounts[label]=[x,args[0]];
             }
             return draw.call(this,label,x,...args);
           };
@@ -348,6 +360,27 @@ def exercise(page, folder, args):
         tip = page.locator(".cx-tooltip")
         tip.wait_for()
         assert all(text in tip.inner_text() for text in ("50%", "20/40", "7 回合后增长", "Moon", "6 人", "+12/回合", "信条", "食物 3", "产能 2")), tip.inner_text()
+        assert "驻城飞机 · 4" in tip.inner_text() and "舰载机 · 2" in tip.inner_text()
+        counts = page.evaluate("airCounts")
+        assert set(counts) == {"4", "2"} and counts["4"][1] < symbols[1][1] < counts["2"][1]
+        assert not page.evaluate("Object.keys(painted).some(s=>s.startsWith('+'))")
+        fighter_name = page.evaluate("id => names.unit[id]", fighter)
+        for count, group in (("4", planes[:4]), ("2", planes[4:])):
+            page.mouse.move(*counts[count])
+            assert tip.inner_text().splitlines()[1:] == [
+                f"{fighter_name} · {p['hp']}/100" for p in group]
+        # Rebase one plane in port, then send the ship and its remaining plane west.
+        del planes[4]["carrier"]
+        carrier["x"] = planes[5]["x"] = 4
+        with path.open("ab") as f:
+            f.write(line(dict(turn=93, ms=1050, unitChanges=[carrier, *planes[4:]])).encode("utf8"))
+        wait_for("airCounts['5'] && airCounts['1'] && airCounts['1'][0]<670")
+        assert page.evaluate("airCounts['1'][1] > 450")
+        assert "驻城飞机 · 5" in tip.inner_text() and "舰载机" not in tip.inner_text()
+        page.mouse.move(*page.evaluate("airCounts['1']"))
+        assert "舰载机 · 1" in tip.inner_text() and "95/100" in tip.inner_text()
+        page.mouse.move(*page.evaluate("airCounts['5']"))
+        assert "驻城飞机 · 5" in tip.inner_text() and "94/100" in tip.inner_text()
         page.mouse.move(*symbols[1])
         assert tip.locator(".cx-holy").inner_text() == "Moon的圣城"
         rows = tip.locator("div").all_inner_texts()
@@ -380,7 +413,7 @@ def exercise(page, folder, args):
                                          item=2, cost=23, progress=8, production=6, productionBonus=3.5))
         page.evaluate("window.painted={}")
         with path.open("ab") as f:
-            f.write(line(dict(turn=94, ms=1200, cities=[legacy])).encode("utf8"))
+            f.write(line(dict(turn=94, ms=1200, cities=[legacy], unitRemoved=[garrison, carrier, *planes])).encode("utf8"))
         wait_for("portraits.has('/art/unit/2')")
         wait_for("!!painted.LegacyTown")
         assert page.evaluate("painted['6'] < painted['5'] && painted['5'] < painted.LegacyTown && painted.LegacyTown < painted['2']")

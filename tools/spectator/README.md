@@ -116,6 +116,8 @@ Keep EUI in its own folder. Install `HextechMayhem` alongside the observer for C
 
 横幅右侧显示生产项目图标，旁边的金色竖条从下往上填充。竖条左边的小数字是预计剩余回合数。新版直接读取游戏的预计回合数，溢出和砍树产能只计入第一回合。持续转换产能的项目只显示图标。悬停可查看项目名和具体进度。
 
+城名横幅上方的飞机图标显示驻城飞机数量，航母图标旁单独显示舰载机数量。航母停靠城市时，舰载机仍只计入航母。悬停或点按飞机图标可查看每架飞机的机型和生命值。旧日志没有记录飞机的驻扎位置，无法显示这两个数字。
+
 人口和城名之间显示多数宗教或万神殿的白色符号。悬停符号可查看圣城信息、多数宗教的信条，以及各宗教的信众人数和每回合压力。没有多数宗教时，悬停城市仍可查看信众分布。悬停地块可查看地块产出和自然奇观名称。
 
 使用 build50 开发版的本机默认日志时，网页会只读匹配同回合的多人自动存档，按城市所属玩家、编号、坐标和名称核对。主要文明的增长取自回合快照。多人自动存档写入时，人类玩家通常还没结算生产。网页核对玩家状态和上一回合的生产项目、进度后，补算这一次结算。已结算的城邦不会重复计算。缺少对应自动存档时，城邦进度留空。
@@ -147,6 +149,8 @@ Only the recording machine needs the developer build. Use the same CHM gameplay 
 Open **Broadcast** in the local viewer to watch an independent map drawn from your Civ V installation. The CHM development build writes the complete starting map to CHMWorld.jsonl beside the statistics log, then records changes. The in-game camera and actions are unaffected. Reloading a save starts a fresh map timeline. The director uses the in-game camera rules and the original groups. Moving players between sides affects the browser display only.
 
 Drag to pan, scroll to zoom or click the minimap. A resumes the director. C opens city selection. Y and U toggle yields and resources. F toggles full screen, Backspace hides or restores the overlay and Esc returns to the dashboard. Use [ and ] to step through recorded turns. Choose **Go live** to resume following.
+
+The plane icon above a city banner counts aircraft based in the city. Aircraft aboard a carrier count toward the ship's badge even in port. Hover over or tap either badge to see each aircraft's type and HP. Older logs lack the basing information needed for these counts.
 
 The green bar beside the population shows stored food. The gold bar beside the production icon shows progress on the current order. The small numbers give turns until growth and completion. New logs use the game's own countdowns. On build 50 the local viewer can supplement turn reports from matching multiplayer autosaves, including overflow, chops and city-state orders. For human cities still awaiting production at save time, it estimates one production step and follows received orders from the local `Logs/net_message_debug.log` if available. Queue edits, special modifiers and worker reassignments can affect these estimates.
 

@@ -235,18 +235,22 @@ local function formations()
         local player=Players[owner]
         if player and player:IsAlive() and not player:IsObserver() then
             for u in player:Units() do
-                if not u:IsDelayedDeath() and not u:IsDead() and not u:IsCargo() then
+                if not u:IsDelayedDeath() and not u:IsDead() then
+                    local air=u:GetDomainType()==DomainTypes.DOMAIN_AIR
+                    local transport=u:IsCargo() and u:GetTransportUnit()
                     local plot=u:GetPlot()
-                    if plot then
+                    if plot and (not transport or air) then
+                        -- A carrier can share a city tile. Track rebasing even when the plot stays the same.
+                        local carrier=transport and (transport:GetOwner().."/"..transport:GetID()) or nil
                         local id,x,y=u:GetID(),plot:GetX(),plot:GetY()
                         local key=owner.."/"..id
                         local row=units[key]
                         local maxHp,kind=u:GetMaxHitPoints(),u:GetUnitType()
                         local hp,embarked=maxHp-u:GetDamage(),u:IsEmbarked()
                         if not row or row.x~=x or row.y~=y or row.hp~=hp or row.maxHp~=maxHp
-                            or row.type~=kind or row.embarked~=embarked then
+                            or row.type~=kind or row.embarked~=embarked or row.carrier~=carrier then
                             row={id=id,owner=owner,x=x,y=y,type=kind,hp=hp,maxHp=maxHp,embarked=embarked,
-                                civilian=not (u:IsCombatUnit() or u:IsCanAttackRanged())}
+                                air=air or nil,carrier=carrier,civilian=not (u:IsCombatUnit() or u:IsCanAttackRanged())}
                             changes[#changes+1]=row
                         end
                         nextUnits[key]=row

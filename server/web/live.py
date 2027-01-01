@@ -36,7 +36,7 @@ STATS = ("science", "gold", "gpt", "faith", "fpt", "pantheon", "religion", "reli
 # What anyone can read on another civilization's banner and flag.
 BANNER = ("owner", "x", "y", "name", "nameKey", "capital", "population", "hp", "maxHp", "strength")
 MEMORY = ("owner", "x", "y", "name", "nameKey", "capital", "population")
-FLAG = ("owner", "x", "y", "type", "hp", "maxHp", "embarked", "civilian")
+FLAG = ("owner", "x", "y", "type", "hp", "maxHp", "embarked", "civilian", "air")
 ROSTER = ("id", "civ", "team", "name", "minor", "barbarian", "alive", "color", "secondary")
 
 

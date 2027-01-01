@@ -138,6 +138,7 @@ function minor:IsThreateningBarbariansEventActiveForPlayer() return false end
 function minor:IsProxyWarActiveForMajor() return false end
 Teams[3].IsAtWar=function(_,team) return war and team==1 end
 
+DomainTypes={DOMAIN_AIR=1,DOMAIN_LAND=2}
 local function unit(owner,kind,x)
     local list=Players[owner].units
     local u={id=#list+1,t=kind,x=x,hurt=0}
@@ -149,7 +150,10 @@ local function unit(owner,kind,x)
     function u:GetMaxHitPoints() return 100 end
     function u:GetDamage() return self.hurt end
     function u:IsGreatPerson() return self.t==3 end
-    function u:IsCargo() return false end
+    function u:GetDomainType() return self.air and DomainTypes.DOMAIN_AIR or DomainTypes.DOMAIN_LAND end
+    function u:GetOwner() return owner end
+    function u:IsCargo() return self.ship~=nil end
+    function u:GetTransportUnit() return self.ship end
     function u:IsDead() return self.hurt>=100 end
     function u:IsDelayedDeath() return false end
     function u:IsInvisible() return false end
@@ -307,6 +311,21 @@ assert(#outputs==writes,"failed writer should not busy-loop")
 blocked=false
 local fixed=tick()
 assert(#outputs==writes+1 and fixed:find('"initial":true') and fixed:find('"units"'))
+-- Aircraft can switch bases without changing plots. Other cargo stays hidden.
+local ship=unit(0,2,0)
+local plane=unit(0,2,0)
+plane.air=true
+local cargo=unit(0,555,0)
+cargo.ship=ship
+local parked=tick()
+assert(not parked:find('"type":555'))
+assert(parked:find('"air":true') and not parked:find('"carrier"'))
+plane.ship=ship
+local loaded=tick()
+assert(loaded:find('"carrier":"0/'..ship.id..'"',1,true) and loaded:find('"air":true'))
+plane.ship=nil
+local unloaded=tick()
+assert(unloaded:find('"unitChanges"') and unloaded:find('"air":true') and not unloaded:find('"carrier"'))
 return table.concat(shots,"|")
 end
 

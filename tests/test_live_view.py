@@ -220,6 +220,22 @@ class LiveView(unittest.TestCase):
         self.assertTrue(all(u["id"] >= 1000000 for u in seen), "Engine numbers count every unit ever built")
         del spy
 
+    def test_aircraft_visibility(self):
+        w = self.start()
+        own = w.unit(0, 0, air=True, carrier="0/123")
+        w.look(0, 8, 2)
+        w.unit(1, 8, air=True)
+        hidden = w.unit(1, 8, air=True, carrier="1/456")
+        w.sight[0]["unseen"] = [list(hidden)]
+        w.frame()
+        text = self.text()
+        self.clean(WEST, text)
+        units = client({}, json.loads(text))["units"]
+        self.assertEqual(units[own]["carrier"], "0/123")
+        visible = [u for u in units.values() if u["owner"] == 1 and u.get("air")]
+        self.assertEqual(len(visible), 1)
+        self.assertNotIn("carrier", visible[0])
+
     def test_resources_nobody_has_discovered(self):
         w = self.start()
         w.plots[0].update(resource=IRON)
