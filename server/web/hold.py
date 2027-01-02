@@ -4,7 +4,7 @@
 
     hold.py DATABASE pause          prints what resume needs, or nothing when there is no match to pause
     hold.py DATABASE resume TEXT
-    hold.py DATABASE games FOLDER   prints the releases that unfinished matches still play on
+    hold.py DATABASE games FOLDER   prints releases needed for play or offline save exports
 """
 import json
 from pathlib import Path
@@ -66,11 +66,16 @@ def resume(store, text, seconds=RETURN_SECONDS):
 
 
 def games(store, folder):
-    """The release name in each unfinished match's note, as /opt/chm-match/releases/NAME/games/chm/run_match.py."""
+    """Keep the original worker, game core and signed player package together.
+
+    A finished map can be reconstructed from its orders only with its original game.
+    The note names /opt/chm-match/releases/NAME/games/chm/run_match.py.
+    """
     found = set()
     with store.read() as db:
-        for row in db.execute("SELECT matches.id FROM matches JOIN rooms ON rooms.id = matches.room "
-                              "WHERE matches.state != 'over' AND rooms.state NOT IN ('over','closed')").fetchall():
+        for row in db.execute("""SELECT m.id FROM matches m JOIN rooms r ON r.id=m.room
+                              WHERE (m.state != 'over' AND r.state NOT IN ('over','closed'))
+                              OR (m.state='over' AND NOT m.void AND json_extract(m.result,'$.reason')!='remake')"""):
             note = folder / str(row["id"]) / "package"
             if note.is_file() and (parts := Path(note.read_text(encoding="utf-8")).parts)[-4:-3]:
                 found.add(parts[-4])
