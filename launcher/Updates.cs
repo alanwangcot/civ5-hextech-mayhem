@@ -232,19 +232,30 @@ namespace ChmLauncher
             stage = Path.Combine(work, "stage");
         }
 
-        // The normal mod lives beside the game while multiplayer is installed.
+        // The developer panel is its own package. The Beta launcher always shows the active game.
         private string Normal
         {
             get
             {
-#if CHM_ROOMS
+#if CHM_ROOMS && CHM_DEV
                 var folders = new MatchFolders(Root);
                 if (folders.Retained || folders.ManualInstall) return Path.Combine(Root, "CHM-Set-Aside", "HextechMayhem");
 #endif
                 return active;
             }
         }
-        public string Current { get { return BuildAt(Normal); } }
+        public string Current
+        {
+            get
+            {
+#if CHM_ROOMS && !CHM_DEV
+                // BNW and earlier room packages need not carry the ordinary CHM manifest.
+                return MatchBuild.Installed(Root) ?? BuildAt(active);
+#else
+                return BuildAt(Normal);
+#endif
+            }
+        }
         public string Previous { get { return BuildAt(previous); } }
         public bool Managed { get { return File.Exists(Path.Combine(Normal, Marker)); } }
         public bool Exists { get { return Directory.Exists(active); } }

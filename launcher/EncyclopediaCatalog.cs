@@ -98,7 +98,7 @@ namespace ChmLauncher
 
         public static EncyclopediaCatalog Open(Dlc dlc)
         {
-            string installed = dlc == null ? null : dlc.Current;
+            string installed = dlc == null ? null : VersionNames.ReleaseId(dlc.Current);
             EncyclopediaCatalog local = null;
             if (installed != null && File.Exists(dlc.EncyclopediaFile))
             {
@@ -106,7 +106,7 @@ namespace ChmLauncher
                 {
                     using (var reader = File.OpenText(dlc.EncyclopediaFile))
                         local = Read(reader);
-                    if (local.buildId != installed)
+                    if (VersionNames.ReleaseId(local.buildId) != installed)
                         local = null;
                     else if (File.Exists(dlc.EncyclopediaIcons))
                     {
@@ -125,7 +125,7 @@ namespace ChmLauncher
             EncyclopediaCatalog builtIn;
             using (var reader = new StreamReader(assembly.GetManifestResourceStream(FileName)))
                 builtIn = Read(reader);
-            if (installed != null && installed != builtIn.buildId)
+            if (installed != null && installed != VersionNames.ReleaseId(builtIn.buildId))
             {
                 using (var stream = assembly.GetManifestResourceStream(PreviousFileName))
                 {
@@ -134,7 +134,7 @@ namespace ChmLauncher
                         EncyclopediaCatalog previous;
                         using (var reader = new StreamReader(stream))
                             previous = Read(reader);
-                        if (previous.buildId == installed)
+                        if (VersionNames.ReleaseId(previous.buildId) == installed)
                         {
                             using (var icons = assembly.GetManifestResourceStream(PreviousIconsName) ??
                                 assembly.GetManifestResourceStream(IconsName))
@@ -144,7 +144,7 @@ namespace ChmLauncher
                     }
                 }
             }
-            if (local != null && local.buildId != builtIn.buildId)
+            if (local != null && VersionNames.ReleaseId(local.buildId) != VersionNames.ReleaseId(builtIn.buildId))
                 return local; // A previously published text-only catalog still matches its installed game.
             using (var stream = assembly.GetManifestResourceStream(IconsName))
                 builtIn.LoadIcons(stream);

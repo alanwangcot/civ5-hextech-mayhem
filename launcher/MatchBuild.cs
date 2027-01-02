@@ -27,6 +27,11 @@ namespace ChmLauncher
             return Regex.IsMatch(build ?? "", @"\A[A-Za-z0-9._-]{1,80}-mp-probe\z");
         }
 
+        internal static bool OlderBeta(string candidate, string installed)
+        {
+            return Updates.IsOlder(VersionNames.ReleaseId(candidate), VersionNames.ReleaseId(installed));
+        }
+
         internal static string Folder(string root, string name) { return Path.Combine(root, "Assets", "DLC", name); }
 
         /// <summary>The match build in the game folder now, or null.</summary>
@@ -72,15 +77,15 @@ namespace ChmLauncher
             return release;
         }
 
-        private static void Verify(string archive, Updates.Release release)
+        internal static void Verify(string archive, Updates.Release release)
         {
-            using (var input = File.OpenRead(archive)) Updates.VerifySignature(input, release.signature);
+            // Check the identity inside the signed ZIP as well as the signature on it.
+            using (Signed(archive, release)) { }
         }
 
         /// <summary>Set the player's own mods aside and put the match build in their place.</summary>
         internal static void Install(string root, string archive, Updates.Release release, bool keep = false)
         {
-            Verify(archive, release);
             string dlc = Path.Combine(root, "Assets", "DLC"), package = Folder(root, "HextechMayhem");
             bool eui = FitsEui(archive, Folder(root, Eui));
             var folders = new MatchFolders(root);
@@ -181,7 +186,7 @@ namespace ChmLauncher
             string folder = Folder(root, "HextechMayhem");
             var folders = new MatchFolders(root);
             if (Installed(root) != release.buildId || !(folders.ManualInstall || folders.Retained))
-                throw new InvalidOperationException(Locale.Text("请先安装对局版本 {0}。", release.buildId));
+                throw new InvalidOperationException(Locale.Text("请先安装版本 {0}。", Brand.DisplayBuild(release.buildId)));
             if (folders.ManualInstall && folders.Pending)
                 throw new IOException(Locale.Text("请先将手动安装的对局模组移出 Assets/DLC。"));
             string ui = File.ReadAllText(Path.Combine(folder, folders.ManualInstall ? MatchFolders.Manual : MatchFolders.Keep)).Trim();
@@ -313,11 +318,14 @@ namespace ChmLauncher
             System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
         }
 
-        internal void InstallMatch(string archive, Updates.Release release, bool keep = false)
+        internal void InstallMatch(string archive, Updates.Release release, bool keep = false, bool migrateLegacy = false)
         {
-            using (Lock())
+            // Verify before moving an existing Beta or uninstalling a legacy MSI, including on elevated retry.
+            MatchBuild.Verify(archive, release);
+            using (Lock(migrateLegacy))
             {
                 RecoverSwap();
+                if (migrateLegacy) MigrateLegacy();
                 MatchBuild.Install(Root, archive, release, keep);
             }
         }
@@ -361,7 +369,7 @@ namespace ChmLauncher
         private async Task<Updates.Release> DownloadMatch(string build)
         {
             string archive = MatchArchive(build);
-            SetStatus("正在获取对局版本 {0}…", build);
+            SetStatus("正在获取版本 {0}…", Brand.DisplayBuild(build));
             Updates.Release release = null;
             await Task.Run(() => WindowsAccess.During("下载对局版本", () =>
                 release = MatchBuild.Fetch(build, archive, Updates.SavedPackages(data).ToArray())));
@@ -373,15 +381,25 @@ namespace ChmLauncher
             return release;
         }
 
-        private async Task<string> ResolveMatch(string selection)
+        private async Task<string> ResolveMatch(string selection, bool installing = false)
         {
             if (selection == "bnw" || selection == "chm")
             {
-                SetStatus("正在检查联机版本…");
+                SetStatus("正在检查模组更新…");
                 try
                 {
                     string build = await Task.Run(() => MatchBuild.Latest(selection));
-                    if (selection == "chm") state.matchLatest = build;
+                    if (selection == "chm")
+                    {
+                        state.matchLatest = build;
+#if !CHM_DEV
+                        latest = build;
+                        // Only the default update channel is monotonic. A resumed room or
+                        // archived save can explicitly request its older, exact package.
+                        if (installing && MatchBuild.OlderBeta(build, dlc.Current))
+                            throw new InvalidOperationException(Locale.Text("发布源当前版本较早。可使用当前版本启动。"));
+#endif
+                    }
                     else state.bnwLatest = build;
                     return build;
                 }
@@ -412,7 +430,7 @@ namespace ChmLauncher
         private async Task CheckLatestMatch(string selection)
         {
             string build = await ResolveMatch(selection);
-            SetStatus(state.matchInstalled == build ? "已安装联机版本 {0}。" : "可下载联机版本 {0}。", build);
+            SetStatus(state.matchInstalled == build ? "已安装 {0}。" : "可下载版本 {0}。", Brand.DisplayBuild(build));
         }
 
         private async Task CheckMatch(string selection)
@@ -420,7 +438,7 @@ namespace ChmLauncher
             string build = await ResolveMatch(selection);
             var release = await DownloadMatch(build);
             await Task.Run(() => MatchBuild.VerifyInstalled(dlc.Root, MatchArchive(build), release));
-            SetStatus("对局模组已验证：{0}", build);
+            SetStatus("模组已验证：{0}", Brand.DisplayBuild(build));
         }
 
         // A matching build ID alone cannot tell whether EUI or other loaded mods changed between launches.
@@ -435,6 +453,7 @@ namespace ChmLauncher
             }
         }
 
+#if CHM_DEV
         private async Task KeepMatch(bool keep)
         {
             if (!keep && dlc.CanRestoreMatch) await RestoreMatch();
@@ -442,6 +461,14 @@ namespace ChmLauncher
             SaveSettings();
             SetStatus(keep ? "联机模组会保留在电脑上。" : "退出文明 5 时会恢复原来的 Mod。");
         }
+#else
+        private async Task InstallBeta(string selection)
+        {
+            string build = await ResolveMatch(selection, true);
+            if (await PrepareMatch(build, false))
+                SetStatus("已安装 {0}。", Brand.DisplayBuild(build));
+        }
+#endif
 
         private async Task RestoreMatch()
         {
@@ -461,7 +488,7 @@ namespace ChmLauncher
 
         private async Task StartMultiplayer(string selection)
         {
-            string build = await ResolveMatch(selection);
+            string build = await ResolveMatch(selection, true);
             using (var game = Steam.GameProcess(dlc.Root))
             {
                 if (game != null)
@@ -481,6 +508,13 @@ namespace ChmLauncher
 
         private async Task StartMatch(string build)
         {
+            if (await PrepareMatch(build, true))
+                await dlc.StartInstalledMatch(GameDiagnostics.Profile, build, StartGame, GiveModsBack);
+        }
+
+        // The settings page and a room invitation install the very same signed game.
+        private async Task<bool> PrepareMatch(string build, bool launch)
+        {
             Steam.RequireGameClosed(dlc.Root);
             var folders = new MatchFolders(dlc.Root);
             state.matchRequested = build;
@@ -488,10 +522,10 @@ namespace ChmLauncher
             if (manual && MatchBuild.Installed(dlc.Root) != build)
             {
                 OfferMatch(build);
-                throw new InvalidOperationException(Locale.Text("请先安装对局版本 {0}。", build));
+                throw new InvalidOperationException(Locale.Text("请先安装版本 {0}。", Brand.DisplayBuild(build)));
             }
-            PrepareGameStart();
-            if (manual || state.keepMatch && folders.Retained && MatchBuild.Installed(dlc.Root) == build)
+            if (launch) PrepareGameStart();
+            if (manual || launch && state.keepMatch && folders.Retained && MatchBuild.Installed(dlc.Root) == build)
             {
                 await VerifyForLaunch(build);
             }
@@ -501,13 +535,16 @@ namespace ChmLauncher
                 {
                     await PerformChange("--recover");
                     var release = await DownloadMatch(build);
-                    SetStatus(state.keepMatch ? "正在安装对局版本。原来的 Mod 会保留，随时可以恢复。" :
-                        "正在安装对局版本。你的 Mod 会先移到一旁，游戏结束后恢复。");
+                    bool migrate = Steam.HasLegacyMsi();
+                    if (migrate && !ConfirmLegacyMigration()) return false;
+                    if (state.keepMatch) SetStatus("正在安装 {0}。原来的 Mod 会保留，随时可以恢复。", Brand.DisplayBuild(build));
+                    else SetStatus("正在安装对局版本。你的 Mod 会先移到一旁，游戏结束后恢复。");
                     string eui = MatchBuild.Folder(dlc.Root, MatchBuild.Eui);
                     bool hadEui = Directory.Exists(eui);
-                    if (state.keepMatch)
-                        await PerformChange("--install-match", MatchArchive(build), release.buildId, release.signature, "--keep");
-                    else await PerformChange("--install-match", MatchArchive(build), release.buildId, release.signature);
+                    var args = new List<string> { MatchArchive(build), release.buildId, release.signature };
+                    if (state.keepMatch) args.Add("--keep");
+                    if (migrate) args.Add("--migrate-msi");
+                    await PerformChange("--install-match", args.ToArray());
                     if (hadEui && !Directory.Exists(eui))
                         MessageBox.Show(this, Locale.Text("当前 EUI 版本不匹配，将使用原版界面。恢复原来的 Mod 时会一并恢复 EUI。"),
                             Locale.Text(Brand.Name), MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -519,7 +556,7 @@ namespace ChmLauncher
                     throw;
                 }
             }
-            await dlc.StartInstalledMatch(GameDiagnostics.Profile, build, StartGame, GiveModsBack);
+            return true;
         }
 
         private async Task GiveModsBack()

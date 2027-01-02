@@ -177,9 +177,14 @@ namespace ChmLauncher
             {
                 try
                 {
-                    // A matching process launched directly by Steam has not been checked by this launcher.
-                    // Once following a room, the same process takes the fast path above for subsequent rooms.
+#if CHM_DEV
+                    // The developer launcher already installed or verified its temporary game.
                     if (!playing) await VerifyForLaunch(build);
+#else
+                    // A local launch (even by this launcher) can be entirely offline. Verify its files
+                    // before the first room. Subsequent rooms in this process use the fast path above.
+                    await VerifyForLaunch(build);
+#endif
                     Steam.Show(game);
                 }
                 catch { game.Dispose(); throw; }
@@ -212,7 +217,7 @@ namespace ChmLauncher
             {
                 await GiveModsBack();
                 if (failure == null) SetStatus(MatchBuild.Installed(dlc.Root) == null ?
-                    "游戏已退出，你原来的 Mod 已恢复。" : "游戏已退出。可继续使用已安装的联机版本。");
+                    "游戏已退出，你原来的 Mod 已恢复。" : "游戏已退出。已安装的模组会保留。");
                 else Fail(new InvalidOperationException(failure));
                 // A crash report is saved after the game has exited.
                 while (playing) await Task.Delay(200);

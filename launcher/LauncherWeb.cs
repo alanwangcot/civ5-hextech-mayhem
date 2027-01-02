@@ -297,7 +297,7 @@ namespace ChmLauncher
             Push();
             if (!launching) return;
             launching = false;
-            if (room == null) Later(() => Command("multi", null, false));
+            if (room == null) Later(() => Command(OutsideRoom, null, false));
             else Tell(new { launch = true });
         }
 
@@ -366,14 +366,25 @@ namespace ChmLauncher
             site.CoreWebView2.Navigate(home.AbsoluteUri);
         }
 
-        // Warm up Civ V with the current multiplayer build before the player joins a room. Null when
-        // there is a room, or when the website hasn't said yet. Without the website, use the installed version.
+        // The Beta installation can start locally whether or not the website is reachable.
+        private string OutsideRoom
+        {
+            get
+            {
+#if CHM_DEV
+                return link == "offline" ? "use" : "multi";
+#else
+                return "play";
+#endif
+            }
+        }
+
         private string Alone
         {
             get
             {
-                if (link == "offline") return "use";
-                return link == "open" && told && (room == null || stage == "over" || stage == "aside" || stage == "closed") ? "multi" : null;
+                if (link == "offline") return OutsideRoom;
+                return link == "open" && told && (room == null || stage == "over" || stage == "aside" || stage == "closed") ? OutsideRoom : null;
             }
         }
 

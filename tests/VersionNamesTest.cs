@@ -34,6 +34,9 @@ internal static class VersionNamesTest
             Same("1.0.18", "Beta 1.0.18");
             Same("0.1.0-23828d5f08ef-mp-probe", "对战版 23828d5");
             Same("0.1.0-23828d5f08ef-bnw-mp-probe", "原版对战版 23828d5");
+            Same("1.0.25-23828d5f08ef-mp-probe", "Beta 1.0.25");
+            Same("1.0.26-6735432f0000-mp-probe", "Beta 1.0.26");
+            Same("1.0.25-23828d5f08ef-bnw-mp-probe", "原版对战版 23828d5");
             Same(null, null);
             Same("0.1.0-alpha99", "0.1.0-alpha99");
             Learn("0.1.0-alpha99", "Beta 1.0.40");  // From the update server
@@ -41,6 +44,27 @@ internal static class VersionNamesTest
             Learn("0.1.0-alpha98", "<b>x</b>");
             Same("0.1.0-alpha98", "0.1.0-alpha98");
             string notes = Path.Combine(args[1], "CHM_PatchNotes.json");
+            const string installed = "1.0.999-23828d5f08ef-mp-probe";
+            string id = (string)names.GetMethod("ReleaseId", Any).Invoke(null, new object[] { installed });
+            if (id != "1.0.999") throw new Exception("Wrong Beta release identifier");
+            File.WriteAllText(notes, "{\"buildId\":\"1.0.999\",\"entries\":[{\"version\":\"Beta 1.0.999\"," +
+                "\"title\":[\"new\",\"new\"],\"sections\":[{\"heading\":[\"title\",\"title\"],\"items\":[]}]}]}");
+            var history = launcher.GetType("ChmLauncher.PatchNotes", true);
+            var current = history.GetMethod("Open", Any).Invoke(null, new object[] { installed, notes });
+            if ((string)history.GetProperty("buildId").GetValue(current, null) != id)
+                throw new Exception("Newer local patch notes for the installed match package should be used");
+            Console.WriteLine("ok: numeric Beta notes for a signed room package");
+            var match = launcher.GetType("ChmLauncher.MatchBuild");
+            if (match != null)
+            {
+                var older = match.GetMethod("OlderBeta", Any);
+                if (!(bool)older.Invoke(null, new object[] { "1.0.25-23828d5f08ef-mp-probe", installed }) ||
+                    !(bool)older.Invoke(null, new object[] { "0.1.0-23828d5f08ef-mp-probe", installed }) ||
+                    (bool)older.Invoke(null, new object[] { installed, "1.0.24" }) ||
+                    (bool)older.Invoke(null, new object[] { installed, id }))
+                    throw new Exception("Beta updates must respect version order across both ID formats");
+                Console.WriteLine("ok: no downgrading a newer Beta from the update service");
+            }
             File.WriteAllText(notes, "{\"buildId\":\"x\",\"entries\":[{\"id\":\"0.1.0-alpha97\",\"version\":\"Beta 1.0.38\"}]}");
             names.GetMethod("LearnFrom", Any).Invoke(null, new object[] { notes });
             Same("0.1.0-alpha97", "Beta 1.0.38");

@@ -50,14 +50,15 @@ namespace ChmLauncher
         public static PatchNotes Open(string installed, string path)
         {
             var bundled = Updates.Json.Deserialize<PatchNotes>(Updates.Resource(FileName));
+            installed = VersionNames.ReleaseId(installed);
             // Both editions share one game folder. Keep our own history after a channel switch or rollback.
-            if (!Updates.IsOlder(bundled.buildId, installed) || !File.Exists(path))
+            if (!Updates.IsOlder(VersionNames.ReleaseId(bundled.buildId), installed) || !File.Exists(path))
                 return bundled;
 
             try
             {
                 var local = Updates.Json.Deserialize<PatchNotes>(File.ReadAllText(path));
-                if (local != null && local.buildId == installed && local.entries != null &&
+                if (local != null && VersionNames.ReleaseId(local.buildId) == installed && local.entries != null &&
                     local.entries.Length > 0 && local.entries.All(Readable))
                     return local;
             }

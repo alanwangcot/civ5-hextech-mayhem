@@ -85,7 +85,11 @@ namespace ChmLauncher
             actions.ColumnStyles[1].Width = 38;
             actions.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             actions.Controls.Add(play, 0, 0);
+#if CHM_ROOMS && !CHM_DEV
+            var update = add("update", "安装或更新");
+#else
             var update = add("update", "仅更新模组");
+#endif
             update.Margin = new Padding(0, 6, 8, 6);
             actions.Controls.Add(update, 1, 0);
             body.Controls.Add(actions, 0, 5);

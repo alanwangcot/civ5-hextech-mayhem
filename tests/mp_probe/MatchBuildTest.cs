@@ -68,6 +68,9 @@ namespace ChmLauncher
             }
             string before = Tree(target);
             var dlc = new Dlc(target);
+#if !CHM_DEV
+            Check(dlc.Current == release.buildId, "manual installation is also the local Play version");
+#endif
             dlc.Recover();
             dlc.RestoreNormal();
             // The core may be read, but the launcher cannot obtain an exclusive write lock.
@@ -92,12 +95,36 @@ namespace ChmLauncher
         private static void Recovery(string game, string archive, Updates.Release release)
         {
             dlc = Path.Combine(game, "Assets", "DLC");
+            Put("HextechMayhem/CHM.Civ5Pkg", "<Package><GUID>{D44C5353-E6D0-402A-A6B7-4E4DC88A4C51}</GUID></Package>");
+            Put("HextechMayhem/build-id.txt", "1.0.24");
+            Put("HextechMayhem/CvGameCore_Expansion2.dll", "standalone");
+            Put("HextechMayhem/CHM_Gameplay.sql", "old rules");
+            Put("HextechMayhem/.chm-launcher-installed", "1.0.24");
             Put("HextechMayhem/UI/Mine.lua", "my original mod");
             Put("UI_bc1/InGame/InGame.lua", "eui 1");
             Put("Some Mod/Some.Civ5Pkg", "a personal mod");
             string before = Tree(dlc);
             var mod = new Dlc(game);
+            string profile = Path.Combine(game, "test-profile");
+            Check(mod.Current == "1.0.24", "the existing Beta remains launchable before upgrading");
             mod.InstallMatch(archive, release, true);
+            mod = new Dlc(game);
+            mod.Recover();
+#if CHM_DEV
+            Check(mod.Current == "1.0.24", "the developer channel still tracks its own mod");
+#else
+            Check(mod.Current == release.buildId && mod.PatchNotesFile == Path.Combine(dlc, "HextechMayhem", PatchNotes.FileName),
+                "a restart picks up the installed game and its own patch notes");
+            string started = null;
+            mod.StartInstalledMatch(profile, mod.Current, build => { started = build; return Task.FromResult(0); },
+                () => { throw new Exception("unexpected restore"); }).GetAwaiter().GetResult();
+            Check(started == release.buildId && mod.Current == started && mod.CanRestoreMatch && !mod.ChangePending,
+                "local Play uses the retained room build and keeps the original mods set aside");
+#endif
+            string retained = Tree(dlc);
+            var wrong = new Updates.Release { buildId = "other-mp-probe", signature = release.signature };
+            Check(Fails(() => mod.InstallMatch(archive, wrong, true)) != null && Tree(dlc) == retained,
+                "a mismatched update leaves the installed game intact");
             Put("UI_bc1/InGame/InGame.lua", "different EUI");
             string changed = Tree(dlc);
             Check(Fails(() => MatchBuild.VerifyInstalled(game, archive, release)) != null && changed == Tree(dlc),
@@ -113,9 +140,8 @@ namespace ChmLauncher
             Directory.Move(package, Path.Combine(game, "CHM-Match-Removed"));
             Check(!new MatchFolders(game).Retained && new Dlc(game).CanRestoreMatch, "an interrupted restore is retryable");
             new Dlc(game).RestoreNormal();
-            Check(!new Dlc(game).CanRestoreMatch && Tree(dlc) == before, "a retry restores all personal folders");
+            Check(mod.Current == "1.0.24" && !new Dlc(game).CanRestoreMatch && Tree(dlc) == before, "a retry restores all personal folders");
 
-            string profile = Path.Combine(game, "test-profile");
             Func<Task> recover = () => Task.Run(() => new Dlc(game).Recover());
             Func<string, Task> fail = build => { throw new IOException("Steam failed"); };
             Action start = () => mod.StartInstalledMatch(profile, release.buildId, fail, recover).GetAwaiter().GetResult();

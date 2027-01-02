@@ -12,17 +12,28 @@ namespace ChmLauncher
     /// </summary>
     internal static class VersionNames
     {
-        private static readonly Regex MatchBuild = new Regex(@"\A[0-9.]+-([0-9a-f]{7})[0-9a-f]*(-bnw)?-mp-probe\z");
+        private static readonly Regex MatchBuild = new Regex(@"\A(\d{1,6}\.\d{1,6}\.\d{1,6})-([0-9a-f]{7})[0-9a-f]*(-bnw)?-mp-probe\z");
         private static readonly Dictionary<string, string> Known = new Dictionary<string, string>();
 
         static VersionNames() { Learn(Updates.Resource(PatchNotes.FileName)); }
+
+        // A Beta number identifies the patch notes. Invitations and signed packages use the entire ID.
+        internal static string ReleaseId(string build)
+        {
+            var match = MatchBuild.Match(build ?? "");
+            return match.Success && !match.Groups[3].Success ? match.Groups[1].Value : build;
+        }
 
         internal static string Of(string build)
         {
             if (build == null) return null;
             var match = MatchBuild.Match(build);
             if (match.Success)
-                return Locale.Text(match.Groups[2].Success ? "原版对战版 {0}" : "对战版 {0}", match.Groups[1].Value);
+            {
+                if (!match.Groups[3].Success && !match.Groups[1].Value.StartsWith("0.", StringComparison.Ordinal))
+                    return "Beta " + match.Groups[1].Value;
+                return Locale.Text(match.Groups[3].Success ? "原版对战版 {0}" : "对战版 {0}", match.Groups[2].Value);
+            }
             string name;
             lock (Known) return Known.TryGetValue(build, out name) ? name : build;
         }
