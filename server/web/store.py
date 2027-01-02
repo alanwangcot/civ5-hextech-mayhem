@@ -92,6 +92,11 @@ CREATE TABLE IF NOT EXISTS watches (
   hash BLOB PRIMARY KEY, room INTEGER NOT NULL REFERENCES rooms(id), code INTEGER NOT NULL, expires REAL NOT NULL
 );
 CREATE TABLE IF NOT EXISTS watch_tickets (match INTEGER PRIMARY KEY REFERENCES matches(id), invitation TEXT NOT NULL);
+-- A replay is requested by a participant (0 for the panel). Save files stay out of the site database.
+CREATE TABLE IF NOT EXISTS save_exports (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, owner INTEGER UNIQUE NOT NULL, match INTEGER NOT NULL REFERENCES matches(id),
+  turn INTEGER NOT NULL, requested REAL NOT NULL, state TEXT NOT NULL
+);
 """
 # Columns that a database from an earlier release still lacks.
 ADDED = (("rooms", "terms"), ("matches", "terms"))

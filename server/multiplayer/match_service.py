@@ -24,6 +24,7 @@ from rooms import latest, played, terms
 import stats
 from store import Store
 import watch
+from save_replay import SaveJobs
 
 EMPTY_SECONDS = 1800
 # A player in the room screen has not joined the game yet, but is not gone.
@@ -67,6 +68,7 @@ class Service:
         self.store, self.folder, self.command = store, Path(folder), command
         self.host, self.port, self.listen, self.empty = host, port, listen, empty
         self.worker = self.match = self.room = self.shown = self.quiet = None
+        self.exports = SaveJobs(store, self.folder, Worker)
 
     def step(self):
         if ended := controls.settled(self.store):
@@ -75,7 +77,10 @@ class Service:
         if self.worker:
             self.watch()
         elif chosen := self.take():
+            self.exports.interrupt()
             self.launch(*chosen)
+        else:
+            self.exports.idle()
 
     def take(self):
         with self.store.write() as db:
@@ -222,6 +227,7 @@ class Service:
 
     def close(self):
         """Stop the game but leave its room playing. The next start resumes it."""
+        self.exports.interrupt()
         if self.worker:
             self.worker.stop()
 

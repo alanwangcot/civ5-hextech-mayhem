@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Small JSON server shared by the public site and the administrator panel."""
 import gzip
+from dataclasses import dataclass
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from http.cookies import CookieError, SimpleCookie
@@ -37,6 +38,12 @@ def field(body, name, kind):
     if type(value) is not kind or kind is str and len(value) > 200:
         raise Refuse("bad_request")
     return value
+
+
+@dataclass(frozen=True)
+class Attachment:
+    filename: str
+    data: bytes
 
 
 class Page(BaseHTTPRequestHandler):
@@ -105,6 +112,9 @@ class Page(BaseHTTPRequestHandler):
             if not self.allowed_host():
                 raise Refuse("bad_request", 403)
             result = work()
+            if isinstance(result, Attachment):
+                return self.reply(200, "application/octet-stream", result.data,
+                                  **{"Content-Disposition": f'attachment; filename="{result.filename}"'})
             value, cookies = result if isinstance(result, tuple) else (result, ())
             self.answer(200, value if value is not None else {}, cookies)
         except Refuse as refusal:

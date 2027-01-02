@@ -11,6 +11,7 @@ from accounts import SESSION_DAYS, Accounts, tidy
 from custom import MODS, SETUP, Presets
 from draft import CIVS, SIZES, rules
 import live
+import match_exports
 from pages import HERE, Page, field, load, serve
 from play import Play
 import records
@@ -20,6 +21,7 @@ from store import Refuse, Store
 
 class Site(Page):
     accounts = rooms = play = presets = store = live = None
+    matches = None
     proxied = False
 
     def address(self):
@@ -41,11 +43,15 @@ class Site(Page):
         return {}, [self._cookie("chm", token, SESSION_DAYS), self._cookie("chm_device", mark, 365)]
 
     def get(self, path):
+        if path == "builds":
+            return match_exports.builds()
         if path == "civs":
             return CIVS
         if path == "setup":
             return dict(SETUP, mods=[mod for mod, ready in MODS.items() if ready])
         user = self.player()
+        if path == "save":
+            return match_exports.download(self.store, self.matches, user["id"], parse_qs(urlsplit(self.path).query))
         if path == "me":
             with self.store.read() as db:
                 stats = records.stats_open(db)
@@ -100,6 +106,8 @@ class Site(Page):
             return {}, [self._cookie("chm", "", 0)]
 
         user = self.player()["id"]
+        if path == "save":
+            return match_exports.request(self.store, self.matches, user, body)
         if path == "password":
             return self._signed_in(self.accounts.change_password(self.address(), user, text("old"), text("password")))
         if path == "name":
@@ -155,7 +163,7 @@ def build(database, port, *, proxied=False, art=None, matches=None):
     store = Store(database)
     page = type("SitePage", (Site,), dict(
         store=store, accounts=Accounts(store), rooms=Rooms(store), play=Play(store),
-        presets=Presets(store), proxied=proxied, live=live.Live(store, matches),
+        presets=Presets(store), proxied=proxied, live=live.Live(store, matches), matches=matches,
         files=load(HERE / "static", *([art] if art else [])) | live.shared()))
     return serve(page, port)
 

@@ -60,7 +60,8 @@ def build_game(inputs, work, build):
 
 def checks():
     """Quick tests of the server's own code. They need no game."""
-    for name in ("match_service", "match_rules", "match_site", "custom_rooms", "scoring", "match_stats"):
+    for name in ("match_service", "match_rules", "match_site", "custom_rooms", "scoring", "match_stats",
+                 "match_exports", "recording_backups"):
         run(sys.executable, "-B", f"tests/test_{name}.py")
 
 
