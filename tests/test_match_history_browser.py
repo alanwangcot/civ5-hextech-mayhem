@@ -66,7 +66,7 @@ def fixture(match):
                 assert pending and pending["turn"] == body["turn"]
                 pending = None
                 return dict(state="ready")
-            return dict(first=0, last=13, checkpoint=10, replay=True, build="0.1.0-abcdef123456-bnw-mp-probe", export=pending)
+            return dict(first=0, last=13, checkpoint=10, replay=True, build="1.0.25-abcdef123456-mp-probe", export=pending)
 
     return serve(HistorySite, 0)
 
@@ -87,6 +87,8 @@ def check(browser, port, shots):
         saves = page.locator(".match-exports")
         link = saves.locator("a[download]")
         expect(link).to_have_attribute("href", "/api/save?id=m1&turn=0")
+        expect(saves).to_contain_text("Beta 1.0.25")
+        expect(saves.locator('a[href^="chm:"]')).to_have_attribute("href", "chm://package/1.0.25-abcdef123456-mp-probe")
         expect(saves.locator("button")).to_be_hidden()
         saves.locator("select").select_option("select")
         expect(link).to_be_hidden()

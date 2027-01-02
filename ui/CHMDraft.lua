@@ -1244,7 +1244,8 @@ draw=function()
     Controls.LedgerActive:SetHide(currentTab~="ledger")
     Controls.Subhead:SetText("")
     local build=Game.ChmGetBuildID()
-    Controls.Header:SetToolTipString(build:match("^%d+%.%d+%.%d+$") and "Beta "..build or build)
+    local beta=build:match("^%d+%.%d+%.%d+$") or build:match("^([1-9]%d*%.%d+%.%d+)%-%x+%-mp%-probe$")
+    Controls.Header:SetToolTipString(beta and "Beta "..beta or build)
     local displayed
     if currentTab=="draft" then
         displayed=Game.ChmGetDraft(actor,true)

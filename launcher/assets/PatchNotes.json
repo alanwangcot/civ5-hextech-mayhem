@@ -1,6 +1,11 @@
 {
   "release": [
     {
+      "id": "1.0.25", "version": "Beta 1.0.25", "date": "2027-01-02",
+      "title": ["單人與聯機共用海斗模組", "One CHM install for solo play and multiplayer"],
+      "sections": ["unifiedBeta"]
+    },
+    {
       "id": "1.0.24", "version": "Beta 1.0.24", "date": "2027-01-02",
       "title": ["逢水搭橋調整", "Cross That Bridge balance change"],
       "sections": ["balance73"]
@@ -132,6 +137,11 @@
     }
   ],
   "dev": [
+    {
+      "id": "0.1.0-build74-dev", "version": "Dev 74", "date": "2027-01-02",
+      "title": ["海斗正式版合併單人與聯機安裝", "Unified Beta installation"],
+      "sections": ["unifiedDev"]
+    },
     {
       "id": "0.1.0-build73-dev", "version": "Dev 73", "date": "2027-01-02",
       "title": ["逢水搭橋調整", "Cross That Bridge balance change"],
@@ -334,6 +344,20 @@
       "heading": ["戰鬥介面", "Combat panel"],
       "items": [
         ["選取飛機後，將滑鼠移到可攻擊的敵軍單位或城市上，即可再次查看預計造成與受到的傷害。實際傷害計算方式不變。", "With an aircraft selected, hover over an enemy unit or city in range to see the damage you can expect to deal and take. Combat damage calculations are unchanged."]
+      ]
+    },
+    "unifiedBeta": {
+      "heading": ["啟動器與存檔", "Launcher and saves"],
+      "items": [
+        ["啟動器 2.0.8 在「模組與設定」中安裝一份海斗，即可離線單人遊玩、進入同版本的多人遊戲或加入網站房間。", "Install CHM once in Mods & Settings in launcher 2.0.8. Play solo offline, host a multiplayer game with friends on the same build or join a server room."],
+        ["可以繼續載入舊版海斗單人存檔。原版《美麗新世界》房間和部分舊對局仍需切換版本。", "Continue your existing single-player CHM saves. Plain Brave New World rooms and some older matches still require a different build."],
+        ["需要手動安裝時，可以下載原版介面或 EUI 的 ZIP。", "For manual installation, choose a Stock or EUI ZIP."]
+      ]
+    },
+    "unifiedDev": {
+      "heading": ["開發版", "Developer edition"],
+      "items": [
+        ["網站的海斗房間使用與正式版單人遊戲相同的 Beta 模組。開發面板和觀戰工具繼續使用獨立的開發版。", "CHM server rooms use the same Beta as single-player games. The developer panel and observer tools remain in the separate developer edition."]
       ]
     },
     "balance73": {

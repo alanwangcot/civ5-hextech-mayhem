@@ -56,7 +56,9 @@ window.adminExports = async function(root, number, en) {
   controls.append(choices, turn, prepare, download);
   const mod = node("a", tr("用启动器下载配套版本", "Get matching build in launcher"));
   mod.href = "chm://package/" + info.build;
-  const details = node("p", tr("需要相同版本 ", "Required build ") + info.build, "muted");
+  const beta = /^([1-9]\d*\.\d+\.\d+)-[0-9a-f]{12}-mp-probe$/.exec(info.build);
+  const details = node("p", tr("需要相同版本 ", "Required build ") + (beta ? "Beta " + beta[1] : info.build), "muted");
+  details.title = info.build;
   if (info.replay) details.append(" · ", mod);
   const help = node("p", tr("将文件放入文明 5 用户目录的 Saves\\multi。所有人使用相同版本，在多人游戏中载入。导出的对局不会影响积分。",
     "Place the file in Saves\\multi in your Civ V profile. Use Multiplayer to load it with the same build on every PC. Local results do not change the standings."), "muted");

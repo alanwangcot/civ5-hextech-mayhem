@@ -1179,6 +1179,7 @@ do
     for build,tooltip in pairs({
         ["1.0.18"]="Beta 1.0.18",
         ["1.10.0"]="Beta 1.10.0",
+        ["1.0.25-123456abcdef-mp-probe"]="Beta 1.0.25",
         ["0.1.0-build62-dev"]="0.1.0-build62-dev",
         ["0.1.0-b3e28a704a5b-mp-probe"]="0.1.0-b3e28a704a5b-mp-probe"
     }) do
