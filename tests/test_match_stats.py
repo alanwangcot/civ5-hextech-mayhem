@@ -185,6 +185,7 @@ class MatchStats(unittest.TestCase):
         player = lambda i, *cards: dict(id=i, minor=False, augments=cards)
         rows = [dict(players=[player(0, 5), player(1), dict(id=22, minor=True)], turn=0), dict(plots=[], turn=0),
                 dict(players=[player(0, 5, 261), player(1, 8), dict(id=22, minor=True)], turn=9), dict(news=[], turn=9)]
+        rows += [dict(turn=10, sight=dict(players=[dict(id=i)])) for i in SEATS]
         world = self.root / "cards" / stats.WORLD
         world.write_text("".join(json.dumps(r, separators=(",", ":")) + "\n" for r in rows) + '{"players":[{"id":0,"aug')
         seats = self.numbers("cards")["seats"]

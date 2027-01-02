@@ -7,7 +7,6 @@ for everything the players own as each turn ends. A match that continues from a 
 plays the turns since that save again, so its file repeats them. The line "initial"
 starts each run. The line "saved" holds what the saved turn had counted by then.
 """
-from collections import deque
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -139,20 +138,24 @@ def _ledger(path, first):
     return line.count, line.whole
 
 
-def _cards(path):
+def cards(path):
     """The augments of each seat in the last full list. The game rebuilds it from its own history."""
+    latest = {}
     try:
         with path.open("rb") as stream:
-            lines = deque((line for line in stream if b'"players":[' in line), 3)
+            for line in stream:
+                # Sight also has a nested players list. It can change many times between roster updates.
+                if b'"augments"' not in line:
+                    continue
+                row = parse(line)
+                if not row or "players" not in row:
+                    continue
+                roster = {p["id"]: p["augments"] for p in row["players"] if not p["minor"] and isinstance(p.get("augments"), list)}
+                if roster:
+                    latest = roster
     except FileNotFoundError:
         return {}
-    for line in reversed(lines):
-        try:
-            return {p["id"]: p["augments"] for p in json.loads(line.decode("utf-8", "replace"))["players"]
-                    if not p["minor"] and "augments" in p}
-        except (ValueError, KeyError):
-            continue
-    return {}
+    return latest
 
 
 def summary(folder, first=0):
@@ -166,7 +169,7 @@ def summary(folder, first=0):
     count, whole = _ledger(folder / LEDGER, first)
     if not count:
         return None
-    cards, seats = _cards(folder / WORLD), {}
+    picks, seats = cards(folder / WORLD), {}
     for number, seat in sorted(count.seats.items()):
         if not seat["now"]:
             continue
@@ -175,5 +178,5 @@ def summary(folder, first=0):
         seats[str(number)] = dict(
             seat["now"], **{k: seat[k] / 100 if k in ("military", "other") else seat[k] for k in SPENT}, **dict(zip(COMBAT, dealt)),
             received=taken[0], lost=taken[1] + seat["disbanded"], losses=taken[2] + seat["disbandedValue"],
-            against={str(k): v for k, v in sorted(seat["against"].items())}, augments=cards.get(number))
+            against={str(k): v for k, v in sorted(seat["against"].items())}, augments=picks.get(number))
     return dict(turn=count.turn, whole=whole, seats=seats)
