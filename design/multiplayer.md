@@ -189,6 +189,8 @@ Remakes and voided matches have no public report. Voiding a match preserves its 
 
 To fill in missing reports and picks from earlier recordings, run `python3 -B server/web/backfill.py DATABASE MATCHES` under the account with access to the database and numbered match folders. It previews changes without writing. To apply them, add `--apply --backup NEW_DATABASE_COPY` with a fresh path for a private SQLite copy. The tool verifies that copy before writing and preserves every existing pick list and report. Scoring and aggregate statistics use the updated numbers on the next request.
 
+Participants can [export a multiplayer save](multiplayer-saves.md) from a finished match. The daily database backup keeps the results and reports. The separate [recording backup](../server/recordings/README.md) includes the raw journals and game logs. It stays disabled until the operator mounts the data drive and enables it.
+
 A match continues from its last checkpoint, which is saved every tenth turn after that turn has opened. The game then counts from zero and plays the later orders again. By then the turn already has its production and any deficit losses, and neither happens again. The game therefore writes a `saved` line with each save. The reader returns to the first one of that turn. Later saves of the same turn are for players who join it. [ledger_from_website.py](../tests/ledger_from_website.py) crashes a real match on the checkpoint turn, sets it aside a turn later, and compares the saved numbers with one uninterrupted run of the same orders.
 
 赛事统计 (`#/stats`) is for the tournament. A switch in the panel's 积分 section closes and reopens it. While it is closed, the server refuses the request and the website shows no link. Scores, player pages, match pages and saved numbers stay.
@@ -244,7 +246,11 @@ The panel can change every setting of any room. Once a map exists, new settings 
 
 **Installed on Aliyun on 29 December 2026.** [server/deploy](../server/deploy/README.md) installs the website, the match service and the panel beside the update service. Each has its own account, and the website and the matches have no network of their own beyond one public port each. A failed update is taken back.
 
-A room's invitation names the exact build its server runs. The launcher fetches `releases/CHM-Match-BUILD.json` and `.zip` from the existing update address, checks the release signature and puts the build into the normal Civ V folder. Other mods are set aside and come back when the game closes, or the next time the launcher opens. The launcher stays open until they are back. `latest.json` never changes for a match. One package made by [match_package.py](../tools/match_package.py) serves players with and without EUI. It fits one EUI version. With any other version the match uses the standard interface.
+A room's invitation names the exact build its server runs. `/api/builds` gives the launcher the current CHM and Brave New World multiplayer builds before the player joins a room. The launcher fetches `releases/CHM-Match-BUILD.json` and `.zip` from the update address and verifies the release signature. `latest.json` remains independent of room invitations.
+
+By default the installed multiplayer build stays in place. Return to the menu after a match to join another room with the same build in the running Civ V process. Room codes and seats can change. Switching between CHM and Brave New World, updating the loaded DLL or returning to a match pinned to a different build requires a restart. Close Civ V to restore personal mods, or opt into automatic restoration on exit.
+
+For a manual installation, use the launcher to save a Stock or EUI ZIP from the same [signed package](../tools/match_package.py). Close the game, restore managed mods and move conflicting mods and the previous `HextechMayhem` directory aside. Extract the ZIP directly into `Assets/DLC` and verify the installation in the launcher. EUI needs an existing compatible `UI_bc1` directory. For Stock, move `UI_bc1` aside. The player manages files installed manually. Civ V still needs write access to its own profile.
 
 ## How an order should work
 
