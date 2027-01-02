@@ -251,7 +251,7 @@ namespace ChmLauncher
         public bool RecoveryPending { get { return Directory.Exists(displaced); } }
 #if CHM_ROOMS
         // A fully installed multiplayer mod stays in place until a requested change.
-        public bool ChangePending { get { return RecoveryPending || (MatchPending && !new MatchFolders(Root).Retained); } }
+        public bool ChangePending { get { return RecoveryPending || (CanRestoreMatch && !new MatchFolders(Root).Retained); } }
 #else
         public bool ChangePending { get { return RecoveryPending; } }
 #endif

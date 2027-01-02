@@ -173,7 +173,17 @@ namespace ChmLauncher
                 game = null;
                 if (!await CloseGame()) return;
             }
-            if (game != null) Steam.Show(game);
+            if (game != null)
+            {
+                try
+                {
+                    // A matching process launched directly by Steam has not been checked by this launcher.
+                    // Once following a room, the same process takes the fast path above for subsequent rooms.
+                    if (!playing) await VerifyForLaunch(build);
+                    Steam.Show(game);
+                }
+                catch { game.Dispose(); throw; }
+            }
             else
             {
                 await StartMatch(build);

@@ -73,7 +73,7 @@ namespace ChmLauncher
             // The core may be read, but the launcher cannot obtain an exclusive write lock.
             using (File.Open(Path.Combine(mod, "CvGameCore_Expansion2.dll"), FileMode.Open, FileAccess.Read, FileShare.Read))
                 MatchBuild.VerifyInstalled(target, archive, release);
-            Check(!dlc.ChangePending && Tree(target) == before && Fails(() => dlc.InstallMatch(archive, release, true)) != null &&
+            Check(!dlc.CanRestoreMatch && !dlc.ChangePending && Tree(target) == before && Fails(() => dlc.InstallMatch(archive, release, true)) != null &&
                 Tree(target) == before, "no recovery, reinstallation or write to manual folders");
             string extra = Path.Combine(mod, "UI", "Old.lua");
             File.WriteAllText(extra, "another version");
@@ -85,6 +85,54 @@ namespace ChmLauncher
             long size = new FileInfo(download).Length;
             Check(Fails(() => MatchBuild.Export(archive, new Updates.Release { buildId = release.buildId, signature = wrong },
                 download, eui)) != null && new FileInfo(download).Length == size, "bad signature leaves the original ZIP in place");
+        }
+
+        // A failed operation can restart in a fresh elevated process. Exercise each filesystem state
+        // with a new Dlc, without requiring administrator privileges or starting Steam.
+        private static void Recovery(string game, string archive, Updates.Release release)
+        {
+            dlc = Path.Combine(game, "Assets", "DLC");
+            Put("HextechMayhem/UI/Mine.lua", "my original mod");
+            Put("UI_bc1/InGame/InGame.lua", "eui 1");
+            Put("Some Mod/Some.Civ5Pkg", "a personal mod");
+            string before = Tree(dlc);
+            var mod = new Dlc(game);
+            mod.InstallMatch(archive, release, true);
+            Put("UI_bc1/InGame/InGame.lua", "different EUI");
+            string changed = Tree(dlc);
+            Check(Fails(() => MatchBuild.VerifyInstalled(game, archive, release)) != null && changed == Tree(dlc),
+                  "incompatible EUI is detected without touching the running game");
+            Put("UI_bc1/InGame/InGame.lua", "eui 1");
+            Put("New Mod/Extra.Civ5Pkg", "another package");
+            Check(Fails(() => MatchBuild.VerifyInstalled(game, archive, release)) != null, "new conflicting DLC is detected");
+            Directory.Move(Path.Combine(dlc, "New Mod"), Path.Combine(game, "New Mod"));
+            MatchBuild.VerifyInstalled(game, archive, release);
+            string package = Path.Combine(dlc, "HextechMayhem");
+            File.Move(Path.Combine(package, "build-id.txt"), Path.Combine(game, "missing-id.txt"));
+            Check(MatchBuild.Installed(game) == null && mod.CanRestoreMatch, "a missing build ID still allows restoration");
+            Directory.Move(package, Path.Combine(game, "CHM-Match-Removed"));
+            Check(!new MatchFolders(game).Retained && new Dlc(game).CanRestoreMatch, "an interrupted restore is retryable");
+            new Dlc(game).RestoreNormal();
+            Check(!new Dlc(game).CanRestoreMatch && Tree(dlc) == before, "a retry restores all personal folders");
+
+            string profile = Path.Combine(game, "test-profile");
+            Func<Task> recover = () => Task.Run(() => new Dlc(game).Recover());
+            Func<string, Task> fail = build => { throw new IOException("Steam failed"); };
+            Action start = () => mod.StartInstalledMatch(profile, release.buildId, fail, recover).GetAwaiter().GetResult();
+            mod.InstallMatch(archive, release, false);
+            if (release.buildId.EndsWith("-bnw-mp-probe", StringComparison.Ordinal))
+            {
+                string folder = Path.Combine(profile, "cache");
+                Directory.CreateDirectory(folder);
+                using (File.Create(Path.Combine(folder, "Civ5DebugDatabase.db")))
+                    Check((Fails(start) ?? "").Contains("Civ5DebugDatabase.db") && Tree(dlc) == before,
+                        "locked cache restores temporary mods before Steam is called");
+                mod.InstallMatch(archive, release, false);
+            }
+            Check(Fails(start) == "Steam failed" && Tree(dlc) == before, "Steam failure restores a temporary install");
+            mod.InstallMatch(archive, release, true);
+            Check(Fails(start) == "Steam failed" && new MatchFolders(game).Retained, "persistent install survives a launch failure");
+            mod.RestoreNormal();
         }
 
         // The local website fixture supplies rooms A and B on the same build and C on a different one.
@@ -166,6 +214,15 @@ namespace ChmLauncher
         {
             if (args.Length == 1 && args[0] == "--menu") { Console.ReadLine(); return 0; }
             Locale.Select(Locale.English);
+            // --recovery EMPTY_GAME SIGNED_ARCHIVE MANIFEST exercises restoration and verification offline.
+            if (args.Length == 4 && args[0] == "--recovery")
+            {
+                var fixture = Updates.Json.Deserialize<Updates.Release>(File.ReadAllText(args[3]));
+                Recovery(args[1], args[2], fixture);
+                Manual(args[1], args[2], fixture, false);
+                Manual(args[1], args[2], fixture, true);
+                return 0;
+            }
             string game = args[0], archive = args[1], build = args[2];
             dlc = Path.Combine(game, "Assets", "DLC");
             Put("Expansion2/Expansion2.Civ5Pkg", "official");

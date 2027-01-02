@@ -157,6 +157,9 @@ def multiplayer(w):
     assert w.sent("mod-keep") == dict(name="mod-keep", value="", on=False)
     w.push(language="en", keepMatch=False)
     assert not page.is_checked("#match-keep")
+    assert page.is_visible("#match-restore")  # a partial managed folder has no build ID
+    w.push(language="en", can=[verb for verb in EVERYTHING if verb != "mod-restore"], matchInstalled="one-mp-probe")
+    assert page.is_hidden("#match-restore")
     page.click("#match-zip")
     assert w.sent("mod-zip") == dict(name="mod-zip", value="chm", on=False)
     page.click("#eui-ui")
@@ -166,6 +169,7 @@ def multiplayer(w):
     assert w.sent("mod-zip") == dict(name="mod-zip", value="bnw", on=True)
     page.keyboard.press("Escape")
     w.push(language="en", matchPrompt=1, matchRequested="older-mp-probe", matchManual=True,
+           can=[verb for verb in EVERYTHING if verb != "mod-restore"],
            problem=True, status="Access denied.")
     page.wait_for_selector("#multiplayer[open]")
     assert page.input_value("#match-rules") == "older-mp-probe" and page.is_hidden("#match-restore")

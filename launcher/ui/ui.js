@@ -463,7 +463,7 @@ const multiplayer = (() => {
     const latest = ["chm", "bnw"].includes(rules.value);
     $("match-installed").textContent = now.matchInstalled || T("未安装");
     $("match-target").textContent = latest ? (rules.value === "chm" ? now.matchLatest : now.bnwLatest) || "—" : rules.value;
-    $("match-restore").hidden = now.matchManual || !now.matchInstalled || !now.keepMatch;
+    $("match-restore").hidden = !now.can.includes("mod-restore");
     $("match-keep-row").hidden = $("match-policy").hidden = now.matchManual;
     $("match-keep").checked = now.keepMatch !== false;
     $("match-launch").textContent = T(latest ? "启动联机游戏" : "启动所选版本");

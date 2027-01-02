@@ -612,7 +612,7 @@ namespace ChmLauncher
                     if (!state.running && !playing) can.Add("mod-verify");
                 }
             }
-            if (available && !state.running && new MatchFolders(dlc.Root).Retained) can.Add("mod-restore");
+            if (available && !state.running && dlc.CanRestoreMatch) can.Add("mod-restore");
             if (state.matchManual || state.running) available = false;
             if (available && settings != null) can.Add("mod-keep");
 #endif

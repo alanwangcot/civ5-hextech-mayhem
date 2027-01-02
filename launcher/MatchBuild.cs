@@ -280,11 +280,37 @@ namespace ChmLauncher
 
     internal sealed partial class Dlc
     {
-        private bool MatchPending { get { return new MatchFolders(Root).Pending; } }
+        // After moving a managed package out of DLC, an elevated retry may see only the aside folder.
+        internal bool CanRestoreMatch
+        {
+            get
+            {
+                var folders = new MatchFolders(Root);
+                return !folders.ManualInstall && folders.Pending;
+            }
+        }
 
         public void RestoreNormal()
         {
-            if (new MatchFolders(Root).Retained) using (Lock()) RecoverSwap();
+            if (CanRestoreMatch) using (Lock()) RecoverSwap();
+        }
+
+        internal async Task StartInstalledMatch(string profile, string build, Func<string, Task> launch, Func<Task> recover)
+        {
+            Exception failure;
+            try
+            {
+                await Task.Run(() => MatchBuild.SetCacheAside(profile, build));
+                await launch(build);
+                return;
+            }
+            catch (Exception error) { failure = error; }
+
+            // The launcher targets C# 5, so async recovery runs outside the catch clause.
+            if (CanRestoreMatch && ChangePending)
+                using (var game = Steam.GameProcess(Root))
+                    if (game == null) await recover();
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
         }
 
         internal void InstallMatch(string archive, Updates.Release release, bool keep = false)
@@ -397,9 +423,21 @@ namespace ChmLauncher
             SetStatus("对局模组已验证：{0}", build);
         }
 
+        // A matching build ID alone cannot tell whether EUI or other loaded mods changed between launches.
+        private async Task VerifyForLaunch(string build)
+        {
+            try { await CheckMatch(build); }
+            catch (Exception error)
+            {
+                if (error is IOException || error is InvalidDataException || error is InvalidOperationException)
+                    OfferMatch(build);
+                throw;
+            }
+        }
+
         private async Task KeepMatch(bool keep)
         {
-            if (!keep && new MatchFolders(dlc.Root).Retained) await RestoreMatch();
+            if (!keep && dlc.CanRestoreMatch) await RestoreMatch();
             settings.keepMatch = keep;
             SaveSettings();
             SetStatus(keep ? "联机模组会保留在电脑上。" : "退出文明 5 时会恢复原来的 Mod。");
@@ -428,7 +466,12 @@ namespace ChmLauncher
             {
                 if (game != null)
                 {
-                    if (MatchBuild.Installed(dlc.Root) == build) { Steam.Show(game); return; }
+                    if (MatchBuild.Installed(dlc.Root) == build)
+                    {
+                        if (room == null && !playing) await VerifyForLaunch(build);
+                        Steam.Show(game);
+                        return;
+                    }
                     if (!await CloseGame()) return;
                 }
             }
@@ -448,30 +491,26 @@ namespace ChmLauncher
                 throw new InvalidOperationException(Locale.Text("请先安装对局版本 {0}。", build));
             }
             PrepareGameStart();
-            if (manual)
+            if (manual || state.keepMatch && folders.Retained && MatchBuild.Installed(dlc.Root) == build)
             {
-                // The stock and EUI overlays use the same build ID. Verify the selected files before first load.
-                await CheckMatch(build);
+                await VerifyForLaunch(build);
             }
             else
             {
                 try
                 {
                     await PerformChange("--recover");
-                    if (!state.keepMatch || !folders.Retained || MatchBuild.Installed(dlc.Root) != build)
-                    {
-                        var release = await DownloadMatch(build);
-                        SetStatus(state.keepMatch ? "正在安装对局版本。原来的 Mod 会保留，随时可以恢复。" :
-                            "正在安装对局版本。你的 Mod 会先移到一旁，游戏结束后恢复。");
-                        string eui = MatchBuild.Folder(dlc.Root, MatchBuild.Eui);
-                        bool hadEui = Directory.Exists(eui);
-                        if (state.keepMatch)
-                            await PerformChange("--install-match", MatchArchive(build), release.buildId, release.signature, "--keep");
-                        else await PerformChange("--install-match", MatchArchive(build), release.buildId, release.signature);
-                        if (hadEui && !Directory.Exists(eui))
-                            MessageBox.Show(this, Locale.Text("当前 EUI 版本不匹配，将使用原版界面。恢复原来的 Mod 时会一并恢复 EUI。"),
-                                Locale.Text(Brand.Name), MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    }
+                    var release = await DownloadMatch(build);
+                    SetStatus(state.keepMatch ? "正在安装对局版本。原来的 Mod 会保留，随时可以恢复。" :
+                        "正在安装对局版本。你的 Mod 会先移到一旁，游戏结束后恢复。");
+                    string eui = MatchBuild.Folder(dlc.Root, MatchBuild.Eui);
+                    bool hadEui = Directory.Exists(eui);
+                    if (state.keepMatch)
+                        await PerformChange("--install-match", MatchArchive(build), release.buildId, release.signature, "--keep");
+                    else await PerformChange("--install-match", MatchArchive(build), release.buildId, release.signature);
+                    if (hadEui && !Directory.Exists(eui))
+                        MessageBox.Show(this, Locale.Text("当前 EUI 版本不匹配，将使用原版界面。恢复原来的 Mod 时会一并恢复 EUI。"),
+                            Locale.Text(Brand.Name), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 catch (Exception error)
                 {
@@ -480,8 +519,7 @@ namespace ChmLauncher
                     throw;
                 }
             }
-            await Task.Run(() => MatchBuild.SetCacheAside(GameDiagnostics.Profile, build));
-            await StartGame(build);
+            await dlc.StartInstalledMatch(GameDiagnostics.Profile, build, StartGame, GiveModsBack);
         }
 
         private async Task GiveModsBack()
