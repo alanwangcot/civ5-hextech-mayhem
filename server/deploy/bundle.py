@@ -36,27 +36,6 @@ def scripts():
     return list(worker_files())
 
 
-def art_files(folder):
-    """Older CI art bundles predate the match report's research tab. Use the game's own technology IDs."""
-    catalog = None
-    db = folder.parent / "cache/Civ5DebugDatabase.db"
-    languages = {"live/names-zh.json": "zh-CN", "live/names-en.json": "en"}
-    for path in sorted(folder.rglob("*")):
-        if not path.is_file():
-            continue
-        name, data = path.relative_to(folder).as_posix(), path.read_bytes()
-        if name in languages and db.is_file():
-            book = json.loads(data)
-            if "tech" not in book["names"]:
-                if catalog is None:
-                    sys.path.insert(0, str(ROOT / "tools/spectator"))
-                    from catalog import catalogs
-                    catalog = catalogs(db)
-                book["names"]["tech"] = catalog[languages[name]]["tech"]
-                data = json.dumps(book, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-        yield "art/" + name, data
-
-
 def add_game(source, add):
     """Add one game package. Return the build of each game it can play."""
     builds = {}
@@ -107,8 +86,9 @@ def main():
             place = path.removeprefix("server/") if path.startswith("server/deploy/") else path
             data = subprocess.check_output(["git", "-C", ROOT, "cat-file", "blob", "HEAD:" + path])
             add(place, data, 0o755 if path.endswith("/chm-match") else 0o644)
-        for path, data in art_files(args.art):
-            add(path, data)
+        for path in sorted(args.art.rglob("*")):
+            if path.is_file():
+                add("art/" + path.relative_to(args.art).as_posix(), path.read_bytes())
         if args.game:
             builds = add_game(args.game, add)
         else:

@@ -12,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -73,10 +74,33 @@ def missing_pictures(inputs):
     return sorted(code for code in codes if code.isdigit() and code not in have) if have else []
 
 
+def report_art(inputs, folder):
+    """Add technology names to older website art in the temporary build folder."""
+    art = inputs / "match/art"
+    db = inputs / "match/cache/Civ5DebugDatabase.db"
+    if not db.is_file():
+        return art
+    names = None
+    for language, code in (("zh", "zh-CN"), ("en", "en")):
+        page = art / "live" / f"names-{language}.json"
+        if not page.is_file():
+            continue
+        book = json.loads(page.read_bytes())
+        if "tech" in book["names"]:
+            continue
+        if names is None:
+            from spectator.catalog import catalogs
+            names = catalogs(db, inputs / "match/game")
+            art = shutil.copytree(art, folder / "art")
+        book["names"]["tech"] = names[code]["tech"]
+        (art / "live" / page.name).write_text(json.dumps(book, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return art
+
+
 def make(inputs, state, sha, folder, inputs_key):
     """The bundle that the server's installer accepts."""
     source, build = ci_sources.key(True, inputs_key), f"0.1.0-{sha[:12]}"
-    out, art = folder / "out", inputs / "match/art"
+    out, art = folder / "out", report_art(inputs, folder)
     out.mkdir()
     if state["game"] == source:
         print("The game has not changed. Players download nothing.", flush=True)

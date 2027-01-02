@@ -359,7 +359,7 @@ receive() {
     fi
 }
 
-# Keep the last two releases and those used by unfinished games and historical exports.
+# Keep the last two releases and those of unfinished matches. The players' packages go with their release.
 prune() {
     local kept folder name build
     kept=$(as chm-match python3 -B $BASE/current/server/web/hold.py $DB/site.db games $MATCHES/matches) || return 0
