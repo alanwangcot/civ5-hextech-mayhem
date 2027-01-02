@@ -6,6 +6,7 @@
 #include <iostream>
 #include <set>
 #include "../../native/engineering/CHMEngineering.h"
+#include "../../native/poolciv/ChmPoolCiv.h"
 
 using PlayerTypes=int; using BuildTypes=int; using ImprovementTypes=int;
 using TechTypes=int; using TeamTypes=int; using DirectionTypes=int; using RouteTypes=int;
@@ -188,7 +189,8 @@ struct CvTreasury {
     int GetImprovementGoldMaintenance() const;
 };
 struct CvTeamTechs {
-    bool isBridgeBuilding() const {return true;} int getRouteChange(int) const {return 0;}
+    bool bridges=true;
+    bool isBridgeBuilding() const {return bridges;} int getRouteChange(int) const {return 0;}
     int openTo=NO_TEAM,enemy=1;
     bool isBorderObstacle() const {return false;} bool IsAllowsOpenBordersToTeam(int other) const {return openTo==other;}
     std::set<int> known;
@@ -292,7 +294,10 @@ namespace ChmEffects {
 }
 namespace ChmPrismatic {enum {Alpine=153}; bool Has(int p,int c) {return GC.state.Find(p,c)!=nullptr;}}
 namespace ChmConcept {bool Shield(const CvUnit&) {return false;}}
-namespace ChmPoolCiv {enum {Rivers}; bool Has(int,int) {return false;} bool EarlierBuild(const CvPlayer&,int) {return false;}}
+namespace ChmPoolCiv {
+    bool Has(int p,int c) {return GC.state.Find(p,c)!=nullptr;}
+    bool EarlierBuild(const CvPlayer&,int) {return false;}
+}
 namespace ChmPoolSG {
     bool RiverRoad(const CvUnit&,const CvPlot&,const CvPlot&) {return false;}
     int RoadCost100(const CvPlayer&,int base) {return 100*base;}
@@ -359,7 +364,14 @@ static void checkAlpine(CvPlayer& p) {
     compare(180,60);
     from.rivers={directionXY(&from,&to)};
     compare(240,240);
+    teams[p.team].bridges=false;
+    GC.state.owned.push_back({p.id,ChmPoolCiv::Rivers});
+    cost(240); // G70 still needs roads on both banks.
     from.route=to.route=ROUTE_ROAD;
+    cost(30);  // G70 keeps road movement across rivers before Engineering.
+    GC.state.owned.pop_back();
+    cost(240);
+    teams[p.team].bridges=true;
     compare(30,30); // Bridged roads still use the cheaper route.
     from.route=to.route=NO_ROUTE;
     from.rivers.clear();

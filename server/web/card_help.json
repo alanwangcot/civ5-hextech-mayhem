@@ -256,7 +256,7 @@
   "467": ["工人立即可建圩田。圩田 +1 粮食，修筑圩田时工作速度 +50%。", "Workers can build Polders immediately. Polders yield +1 Food and are built 50% faster."],
   "468": ["近战海军击败可俘获的敌舰时，「船只奖赏」的俘获机率提高至 100%。", "Prize Ships has a 100% capture chance when your melee naval unit defeats a ship eligible for capture."],
   "469": ["研发罗盘后可建商站：陆上由工人、海上消耗工作船，在任何领土（含敌境）的奢侈资源上修建。每座商站供应你 1 份该资源，遭劫掠或被替换即失效。", "Compass unlocks Feitorias. Workers on land, or Work Boats at sea, can build one on a luxury in any territory, even an enemy’s. Each supplies you one copy of that luxury until it is pillaged or replaced."],
-  "470": ["沿河地块 +1 粮食。沿河城市 +5% 生产力。道路跨河时保留移动加成，毋须工程学。", "Your riverside tiles yield +1 Food. River cities gain +5% Production. Roads cross rivers without losing their movement bonus, even before Engineering."],
+  "470": ["沿河城市 +2 粮食、+5% 生产力。道路跨河时保留移动加成，毋须工程学。", "Your riverside cities gain +2 Food and +5% Production. Roads cross rivers without losing their movement bonus, even before Engineering."],
   "471": ["每份有效的友好宣言使城市伟人点数 +20%（原为 +10%），最多计 4 份（+80%）。", "Each active Declaration of Friendship gives your cities +20% Great Person generation instead of +10%, counting up to 4 friendships (+80%)."],
   "472": ["你的城市遭核武攻击时不损失人口。", "Your cities lose no population to nuclear attacks."],
   "473": ["接下来 15 回合，你不产出科技值、文化值、信仰值与金币，但金币赤字照扣；期间训练军事单位的城市 +3 生产力，训练生产力 +50%。之后 10 回合仍 +3 生产力，训练生产力改为 +25%。", "For 15 turns you earn no Science, Culture, Faith or Gold, though Gold deficits still apply. Meanwhile, cities training military units gain +3 Production and +50% Production toward them. For 10 more turns they keep +3 Production and +25% toward military units."],

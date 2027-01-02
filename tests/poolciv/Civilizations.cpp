@@ -135,11 +135,18 @@ int main() {
     assert(plot(nullptr,"IMPROVEMENT_POLDER",YIELD_FOOD)==1);
     give(0,Fleet);u.domain=DOMAIN_SEA;assert(CaptureChance(u,25)==100 && CaptureChance(u,0)==0);
     u.ranged=true;assert(CaptureChance(u,25)==25);
-    give(0,Rivers);home.tile.river=true;assert(RiverProduction(home)==5 && plot(nullptr,nullptr,YIELD_FOOD)==1 && plot(nullptr,nullptr,YIELD_GOLD)==0);
-    home.tile.river=tile.river=false;
-    assert(!RiverProduction(home));
+    // G70 grants food once per river city, including cities that count as riverside.
+    home.tile.river=true;
+    assert(!CityYield(home,YIELD_FOOD) && !RiverProduction(home));
+    give(0,Rivers);
+    assert(CityYield(home,YIELD_FOOD)==2 && RiverProduction(home)==5);
+    assert(!plot(nullptr,nullptr,YIELD_FOOD) && !plot(nullptr,nullptr,YIELD_GOLD));
+    assert(plot(nullptr,"IMPROVEMENT_FARM",YIELD_FOOD)==1); // Only the desert farm bonus.
+    home.tile.river=false;
+    assert(!CityYield(home,YIELD_FOOD) && !RiverProduction(home));
     ChmTerrain::virtualRiver=true;
-    assert(RiverProduction(home)==5 && !plot(nullptr,nullptr,YIELD_FOOD));
+    assert(CityYield(home,YIELD_FOOD)==2 && RiverProduction(home)==5);
+    tile.river=false;
     ChmTerrain::virtualRiver=false;
     give(0,Nobel);assert(FriendshipModifier(p,10)==20 && FriendshipModifier(players[1],10)==10);
     assert(FriendshipCount(p,6)==4 && FriendshipCount(p,3)==3 && FriendshipCount(players[1],6)==6);
