@@ -171,15 +171,24 @@ def apply(edit, stage, project_file, cards=True):
 			m_pPlayer = pPlayer;""")
     # The computer players look at last turn's decisions. Civ V left them out of
     # the save, so they played on differently in the game of a player who rejoined.
-    edit.within("CvTacticalAI.cpp", "void CvTacticalAI::Write(", "uint uiVersion = 1;", "uint uiVersion = 2;")
+    # Keep the original single-player layout. A server also writes per-seat
+    # copies while the game type is temporarily single-player, so check its role.
+    for source, cls in (("CvTacticalAI", "CvTacticalAI"), ("CvMilitaryAI", "CvMilitaryAI"),
+                        ("CvAIOperation", "CvAINavalEscortedOperation")):
+        edit(source + ".cpp", include, include + '\n#include "MissionGate.h"')
+        edit.within(source + ".cpp", f"void {cls}::Write(", "uint uiVersion = 1;",
+                    "uint uiVersion = (GC.getGame().isNetworkMultiPlayer() || MissionGate::isReferee()) ? 2 : 1;")
     edit.within("CvTacticalAI.cpp", "void CvTacticalAI::Write(", "\tkStream << m_TempZones;", """\tkStream << m_TempZones;
-	kStream << (int)m_Postures.size();
-	for(unsigned int i = 0; i < m_Postures.size(); i++)
+	if(uiVersion >= 2)
 	{
-		kStream << (int)m_Postures[i].GetPlayer();
-		kStream << m_Postures[i].IsWater();
-		kStream << m_Postures[i].GetCityID();
-		kStream << (int)m_Postures[i].GetPosture();
+		kStream << (int)m_Postures.size();
+		for(unsigned int i = 0; i < m_Postures.size(); i++)
+		{
+			kStream << (int)m_Postures[i].GetPlayer();
+			kStream << m_Postures[i].IsWater();
+			kStream << m_Postures[i].GetCityID();
+			kStream << (int)m_Postures[i].GetPosture();
+		}
 	}""")
     edit.within("CvTacticalAI.cpp", "void CvTacticalAI::Read(", "\tkStream >> m_TempZones;", """\tkStream >> m_TempZones;
 	m_Postures.clear();
@@ -195,16 +204,14 @@ def apply(edit, stage, project_file, cards=True):
 		kStream >> iPosture;
 		m_Postures.push_back(CvTacticalPosture((PlayerTypes)iPlayer, bWater, iCity, (AITacticalPosture)iPosture));
 	}""")
-    edit.within("CvMilitaryAI.cpp", "void CvMilitaryAI::Write(", "uint uiVersion = 1;", "uint uiVersion = 2;")
     edit.within("CvMilitaryAI.cpp", "void CvMilitaryAI::Write(", "\tkStream << m_iTotalThreatWeight;",
-                "\tkStream << m_iNumAirUnits;\n\tkStream << m_iTotalThreatWeight;")
+                "\tif(uiVersion >= 2) kStream << m_iNumAirUnits;\n\tkStream << m_iTotalThreatWeight;")
     edit.within("CvMilitaryAI.cpp", "void CvMilitaryAI::Read(", "\tkStream >> m_iTotalThreatWeight;",
                 "\tif(uiVersion >= 2) kStream >> m_iNumAirUnits;\n\tkStream >> m_iTotalThreatWeight;")
     # A settlement across the sea forgot which land its settler came from, so
     # after a load that player no longer bought the last unit it needs.
-    edit.within("CvAIOperation.cpp", "void CvAINavalEscortedOperation::Write(", "uint uiVersion = 1;", "uint uiVersion = 2;")
     edit.within("CvAIOperation.cpp", "void CvAINavalEscortedOperation::Write(", "\tkStream << m_eCivilianType;",
-                "\tkStream << m_eCivilianType;\n\tkStream << m_iInitialAreaID;")
+                "\tkStream << m_eCivilianType;\n\tif(uiVersion >= 2) kStream << m_iInitialAreaID;")
     edit.within("CvAIOperation.cpp", "void CvAINavalEscortedOperation::Read(", "\tkStream >> m_eCivilianType;",
                 "\tkStream >> m_eCivilianType;\n\tif(uiVersion >= 2) kStream >> m_iInitialAreaID;")
     # Civ V ends the turn of a stuck computer unit some frames after the last
