@@ -23,7 +23,7 @@ SIZES = {"civ": 96, "augment": 96, "wonder": 480, "terrain": 256, "flag": 32}
 LIVE = ("civ", "yield", "unit", "building", "project", "process", "specialist", "religion", "resource",
         "improvement", "flag", "wonder", "augment", "terrain")
 NAMES = ("civ", "unit", "building", "project", "process", "specialist", "religion", "cities", "terrain", "feature",
-         "resource", "improvement", "unitclass", "branch", "belief", "augment")
+         "resource", "improvement", "unitclass", "branch", "belief", "augment", "tech")
 TYPES = ("terrain", "feature", "improvement", "route", "unitclass", "branch")
 # City-states and their quests arrive as English words from the match server.
 WORDS = ("civ", "resource", "building", "feature", "unitclass", "religion")
