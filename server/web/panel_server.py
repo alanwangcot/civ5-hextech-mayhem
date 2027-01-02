@@ -22,6 +22,7 @@ import controls
 import custom
 from draft import CIVS, SIZES, rules, set_rules
 import live
+import match_exports
 from pages import HERE, TYPES, Page, field, load, serve
 import records
 import rooms
@@ -34,7 +35,7 @@ SESSION_SECONDS = 12 * 3600
 PRICE, GB, CHINA = 0.8, 10 ** 9, timezone(timedelta(hours=8))
 SENT = ("game", "download", "workflow", "site", "other")
 # The site's own settings forms
-FORMS = ("text.js", "custom.js", "custom.css")
+FORMS = ("text.js", "custom.js", "custom.css", "exports.js")
 
 
 def ticket(folder, port):
@@ -63,7 +64,7 @@ def traffic(path, now):
 
 
 class Panel(Page):
-    store = folder = live = traffic = None
+    store = folder = live = traffic = matches = None
     sessions, lock = {}, Lock()
     # A scorekeeper backup is the largest thing sent here.
     largest = 4 << 20
@@ -96,6 +97,8 @@ class Panel(Page):
 
     def get(self, path):
         self._require()
+        if path == "save":
+            return match_exports.download(self.store, self.matches, None, parse_qs(urlsplit(self.path).query))
         if path == "live":
             return live.answer(self, None)
         if path == "setup":
@@ -138,6 +141,8 @@ class Panel(Page):
         if path == "enter":
             return self._admit(field(body, "ticket", str))
         self._require()
+        if path == "save":
+            return match_exports.request(self.store, self.matches, None, body)
         if path == "invites":
             count = field(body, "count", int)
             if not 1 <= count <= 50:
@@ -204,7 +209,7 @@ class Panel(Page):
 def build(database, folder, port, *, matches=None, art=None, traffic=None):
     store = Store(database)
     page = type("PanelPage", (Panel,), dict(
-        store=store, folder=Path(folder), sessions={}, lock=Lock(), live=live.Live(store, matches), traffic=traffic,
+        store=store, folder=Path(folder), sessions={}, lock=Lock(), live=live.Live(store, matches), matches=matches, traffic=traffic,
         files=load(HERE / "panel", *([art] if art else [])) | live.shared(page=True) | {
             "/" + name: (TYPES[Path(name).suffix], (HERE / "static" / name).read_bytes()) for name in FORMS}))
     return serve(page, port)

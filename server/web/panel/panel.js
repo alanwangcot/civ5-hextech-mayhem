@@ -390,6 +390,15 @@ function readBackup(event) {
     draw();
   }).catch(error => say(error instanceof SyntaxError ? ERRORS.bad_file : error.message));
 }
+function exportGame(m) {
+  const pane = h("div");
+  const box = h("dialog", {}, h("h2", {}, `导出存档 · 第 ${m.id} 场`), pane, button("关闭", () => box.close()));
+  box.addEventListener("close", () => box.remove());
+  document.body.append(box);
+  box.showModal();
+  window.adminExports(pane, m.id, false);
+}
+
 function scores() {
   const {rows, old, oldMatches, matches, stats} = state.scores;
   const changed = backup?.players.filter(p => total(p.old) !== total(p.new)).length;
@@ -417,9 +426,10 @@ function scores() {
       [r.rank ?? "–", h("b", {}, r.name), points(r.score), `${r.wins} 胜 ${r.losses} 负`, button("重置到 1000 分", () =>
         ask(`把 ${r.name} 重置到 1000 分？`, `当前 ${points(r.score)} 分。对局和胜负保留，之后的对局从 1000 分开始计算。`,
           () => act("scores/reset", {player:r.id})), "danger")]))),
-    matches.length > 0 && h("details", {}, h("summary", {}, `对局，最近 ${matches.length} 场`), table(["结束时间", "房间", "胜方", "负方", "", ""], matches.map(m =>
+    matches.length > 0 && h("details", {}, h("summary", {}, `对局，最近 ${matches.length} 场`), table(["结束时间", "房间", "胜方", "负方", "", "", "存档"], matches.map(m =>
       [when(m.ended), m.added ? h("span", {class:"tag"}, "补录") : h("span", {class:"code"}, m.room), m.sides[m.winner].join("、"), m.sides[1 - m.winner].join("、"),
-        m.void ? "不计分" : m.added ? "–" : `第 ${m.turn} 回合`, button(m.void ? "恢复计分" : "不计分", () => act("scores/count", {match:m.id, counts:Boolean(m.void), added:m.added}))]))));
+        m.void ? "不计分" : m.added ? "–" : `第 ${m.turn} 回合`, button(m.void ? "恢复计分" : "不计分", () => act("scores/count", {match:m.id, counts:Boolean(m.void), added:m.added})),
+        m.void || m.added ? "–" : button("导出", () => exportGame(m))]))));
 }
 
 const SENT = [["game", "对局", "玩家和服务器之间的对局连接"], ["download", "游戏下载", "启动器、Mod 和对局包"],
