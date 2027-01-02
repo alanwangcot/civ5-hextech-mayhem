@@ -227,7 +227,7 @@ function matchHistory(match) {
       parts.push(section(t.augments,h("div",{class:"picked"},ids.map(p => {
         const cards = match.numbers.players[p.id]?.augments;
         return h("div",{},user(p),h("div",{class:"chips"},cards?.length ? cards.map((id,i) =>
-          h("span",{class:"row"},h("small",{},i+1),cardChip(id,match.cards))) :
+          historicPick(id,i,match)) :
           h("small",{},cards ? say("未选择海克斯","No picks") : t.noAugments)));
       }))));
     }

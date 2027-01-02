@@ -211,6 +211,8 @@ class MatchStats(unittest.TestCase):
         self.assertEqual((seats["0"]["augments"], seats["1"]["augments"]), ([5, 261], [8]))
 
     def test_card_names_are_current(self):
+        self.assertEqual(build_cards.HELP.read_text(encoding="utf-8"), build_cards.encode(build_cards.effects()),
+                         "Run server/web/build_cards.py after updating augment effects")
         self.assertEqual(build_cards.OUTPUT.read_text(encoding="utf-8"), build_cards.encode(build_cards.cards()),
                          "Run server/web/build_cards.py")
 

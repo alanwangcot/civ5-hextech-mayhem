@@ -21,6 +21,7 @@ from store import Refuse
 BEIJING = timezone(timedelta(hours=8))
 SIDES = ("left", "right")
 CARDS = json.loads(Path(__file__).with_name("cards.json").read_text(encoding="utf-8"))
+CARD_HELP = json.loads(Path(__file__).with_name("card_help.json").read_text(encoding="utf-8"))
 ADDED = ("destroyed", "losses", "kills", "lost", "damage", "received", "gold", "faith")
 TOTALS = ("score", "rank", "prize", "wins", "losses", "played", "teamPlayed", "duels", "lastDelta")
 
@@ -291,7 +292,8 @@ def game(store, number):
     if not shown:
         raise Refuse("match_unknown", 404)
     cards = {card for p in (numbers or {"players": {}})["players"].values() for card in p["augments"] or ()}
-    return dict(shown, numbers=numbers, cards=_names(cards))
+    return dict(shown, numbers=numbers, cards=_names(cards),
+                effects={k: CARD_HELP[k] for k in map(str, cards) if k in CARD_HELP})
 
 
 def overall(store):

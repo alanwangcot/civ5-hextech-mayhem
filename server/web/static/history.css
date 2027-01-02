@@ -8,6 +8,12 @@
 .match-exports .button {text-decoration:none}
 .match-exports [role=status]:empty {display:none}
 .match-report {gap:14px}
+.historic-pick {max-width:100%;overflow-wrap:anywhere}
+.historic-pick summary {cursor:pointer;color:var(--muted)}
+.historic-pick summary small {margin-right:5px}
+.historic-pick[open] {flex-basis:100%;background:var(--raised);padding:10px;border-radius:8px}
+.historic-pick[open] summary {margin-bottom:7px}
+.historic-pick p {margin:6px 0;line-height:1.55}
 .report-toolbar {padding:14px 18px}
 .report-tabs,.report-amounts,.report-legend,.report-filter,.report-turns {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .report-tabs button {color:var(--muted);font-weight:600}

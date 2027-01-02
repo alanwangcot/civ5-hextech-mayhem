@@ -59,6 +59,15 @@ function cardChip(id, cards) {
   const [tier, zh, en] = cards[id] ?? [];
   return h("span", {class:"augment" + (tier === undefined ? "" : " tier" + tier), title:t.tiers[tier]}, (lang === "zh" ? zh : en) ?? t.unknownCard(id));
 }
+function historicPick(id, order, match) {
+  const label = [h("small",{},order+1), cardChip(id,match.cards)];
+  const effect = match.effects?.[id]?.[lang === "zh" ? 0 : 1];
+  if (!effect) return h("span",{class:"row"},label);
+  const tier = t.tiers[match.cards[id][0]];
+  return h("details",{class:"historic-pick"}, h("summary",{},label),
+    h("small",{},tier, lang === "zh" ? " · 当前版本快速速度参考" : " · Current Quick reference"),
+    h("p",{},effect));
+}
 const picksTable = data => sheet([t.augments, t.picks, t.winRate], sheetRows(data.augments.map(row =>
   [cardChip(row.card, data.cards), row.played, rate(row.wins, row.played)])));
 
@@ -108,7 +117,7 @@ function matchOverview(m, numbers) {
       note(t.asOf(m.numbers.turn))),
     numbers && all.some(p => numbers[p.id]?.augments) && h("section", {class:"card"}, h("h2", {}, t.augments),
       h("div", {class:"picked"}, all.map(p => h("div", {}, h("span", {class:"row"}, p.civ && portrait(p.civ), person(p.id, p.name)),
-        h("div", {class:"chips"}, numbers[p.id]?.augments?.length ? numbers[p.id].augments.map(c => cardChip(c, m.cards)) : h("small", {}, t.noAugments)))))),
+        h("div", {class:"chips"}, numbers[p.id]?.augments?.length ? numbers[p.id].augments.map((c,i) => historicPick(c,i,m)) : h("small", {}, t.noAugments)))))),
   ].filter(Boolean);
 }
 

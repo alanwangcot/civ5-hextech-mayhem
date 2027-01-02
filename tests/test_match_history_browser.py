@@ -39,7 +39,7 @@ def duel(folder):
     report["players"] = {"0": "u1", "1": "u2"}
     summary["players"] = {report["players"][i]: seat for i, seat in summary.pop("seats").items()}
     return dict(id="m1", time="2026-12-20T12:00", turn=13, winner=0, reason="concede", numbers=summary,
-                report=report, cards={"77": [1, "测试", "Test pick"]}, duration=840,
+                report=report, cards={"77": [1, "测试", "Test pick"]}, effects={"77": ["测试效果", "Test effect"]}, duration=840,
                 sides=[[dict(id="u1", name="Ada", civ="ROME")], [dict(id="u2", name="Max", civ="CHINA")]])
 
 
@@ -121,6 +121,9 @@ def check(browser, port, shots):
         assert fits()
         tab("augments").click()
         expect(panel).to_contain_text("测试" if language == "zh" else "Test pick")
+        panel.locator("summary").first.click()
+        expect(panel.locator("details[open]")).to_contain_text("测试效果" if language == "zh" else "Test effect")
+        assert fits()
         assert not errors, errors
         page.close()
 
