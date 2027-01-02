@@ -1,0 +1,62 @@
+/* Copyright (c) 2027 Alan Wang */
+/* SPDX-License-Identifier: GPL-3.0-only */
+.match-report [hidden],.match-exports [hidden] {display:none}
+.match-exports {gap:12px;overflow-wrap:anywhere}
+.match-exports .row {flex-wrap:wrap}
+.match-exports select {width:auto;max-width:100%}
+.match-exports input {width:105px}
+.match-exports .button {text-decoration:none}
+.match-exports [role=status]:empty {display:none}
+.match-report {gap:14px}
+.report-toolbar {padding:14px 18px}
+.report-tabs,.report-amounts,.report-legend,.report-filter,.report-turns {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.report-tabs button {color:var(--muted);font-weight:600}
+.report-tabs [aria-pressed="true"] {background:var(--raised);color:var(--gold);border-color:var(--line)}
+.report-filter,.report-turns {margin-top:14px;gap:12px}
+.report-filter {justify-content:space-between}
+.match-report select {width:auto;max-width:100%;min-height:38px;border:1px solid var(--line);border-radius:8px;padding:6px 30px 6px 12px;
+  font:inherit;background:#0b141d;color:var(--text)}
+.report-turns output {color:var(--gold);min-width:75px;font-weight:700}
+.report-turns input {flex:1;min-width:85px;margin:0;padding:0;min-height:32px;accent-color:var(--aqua);cursor:pointer}
+.report-section {overflow-wrap:anywhere}
+.report-section h3 {margin-bottom:8px;color:var(--gold);font-size:16px}
+.report-section .portrait,.report-section .report-splits .portrait {--size:32px}
+.report-section details {padding:12px;background:var(--back);margin-top:14px;border-radius:8px}
+.report-section summary {cursor:pointer;color:var(--aqua)}
+.report-section details p {margin-top:10px;line-height:1.8}
+.report-splits {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(355px,100%),1fr));gap:14px}
+.report-splits>div,.report-facts>div {min-width:0;background:#0f1c26;border:1px solid var(--line);border-radius:10px;padding:14px}
+.report-splits strong {color:var(--aqua);font-size:20px}
+.report-splits .report-empty-bar {height:12px;border-radius:6px;margin:12px 0;background:var(--raised)}
+.report-splits progress {width:100%;height:12px;appearance:none;margin:12px 0;border:0;border-radius:6px;
+  overflow:hidden;background:var(--gold);color:var(--aqua)}
+.report-splits progress::-webkit-progress-bar {background:var(--gold)}
+.report-splits progress::-webkit-progress-value {background:var(--aqua)}
+.report-splits progress::-moz-progress-bar {background:var(--aqua)}
+.report-amounts {justify-content:space-between;font-size:14px}
+.report-amounts span:first-child {color:var(--aqua)}
+.report-amounts span:nth-child(2) {color:var(--gold)}
+.report-facts {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.report-facts strong {display:block;font-size:17px;margin-top:4px}
+.report-plot>svg {display:block;width:100%;font:16px "Segoe UI",sans-serif;fill:var(--muted);margin-top:12px;cursor:crosshair}
+.report-legend {gap:8px 28px;justify-content:center}
+.report-legend strong {color:var(--gold)}
+@media(max-width:700px) {
+  .match-exports select,.match-report select {width:100%}
+  .match-exports .row>* {min-width:0}
+  .match-exports .button,.match-exports button {flex:1}
+  .report-toolbar {padding:12px}
+  .report-facts {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .report-facts>div,.report-splits>div {padding:10px}
+  .report-amounts {font-size:13px}
+  .report-tabs {gap:4px}
+  .report-tabs button {padding:4px 8px}
+  .report-legend {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));font-size:13px;gap:8px}
+  .report-legend .row {gap:6px}
+  .report-plot>svg {font-size:17px}
+  .report-toolbar>.report-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .report-toolbar>.report-tabs button {font-size:12.5px;padding:4px 2px}
+}
+@media(min-width:365px) and (max-width:700px) {
+  :lang(zh) .report-toolbar>.report-tabs {display:flex;justify-content:space-between}
+}

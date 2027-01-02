@@ -66,42 +66,50 @@ function matchView(id) {
   const root = h("div", {class:"stack"});
   $("page").replaceChildren(root);
   return {every:300000, load:() => api("match?id=" + encodeURIComponent(id)), show:m => {
-    const size = m.sides[0].length + m.sides[1].length, all = m.sides.flat(), numbers = m.numbers?.players;
+    const size = m.sides[0].length + m.sides[1].length, numbers = m.numbers?.players;
     document.title = `${sizeName(size)} · ${t.title}`;
-    // One row for each player, and one for each team of several.
-    const rows = cells => m.sides.flatMap((side, i) => {
-      const known = side.map(p => numbers[p.id]);
-      return [...side.map(p => ({cells:[h("span", {class:"row"}, p.civ && portrait(p.civ), person(p.id, p.name)), ...(numbers[p.id] ? cells([numbers[p.id]]) : [])]})),
-        ...(side.length > 1 ? [{kind:"total", cells:[t.team(t.side[i]), ...cells(known)]}] : [])];
-    });
-    const combat = known => {
-      const sum = {destroyed:total(known, "destroyed"), losses:total(known, "losses")};
-      return [h("b", {}, ratioText(sum)), whole(sum.destroyed), whole(sum.losses), pairOf(total(known, "kills"), total(known, "lost")),
-        pairOf(total(known, "damage"), total(known, "received"))];
-    };
-    const economy = known => [...["cities", "population"].map(k => whole(total(known, k))),
-      known.length > 1 ? "" : whole(total(known, "techs")), whole(total(known, "science")), `${whole(total(known, "units"))} (${whole(total(known, "army"))})`,
-      ...["military", "other", "gold", "faith", "upgradeGold", "ruins"].map(k => whole(total(known, k)))];
-    const hitsOn = (a, b) => numbers[a.id]?.against[b.id];
     root.replaceChildren(...[
-      heading(m.custom ? ["", t.back] : ["scores", t.scores], sizeName(size), m.custom && h("small", {class:"tag"}, t.custom)),
+      heading(m.custom ? ["", t.back] : ["scores", t.scores], sizeName(size), m.duration > 0 && h("small", {class:"tag"}, t.duration(Math.round(m.duration / 60))), m.custom && h("small", {class:"tag"}, t.custom)),
       matchList([m]),
       m.custom && h("p", {class:"card muted"}, t.unscored),
       !numbers && h("p", {class:"card muted"}, m.reason ? t.noStats : t.oldStats),
       numbers && !m.numbers.whole && h("p", {class:"card down"}, t.partial),
-      numbers && h("section", {class:"card"}, h("h2", {}, t.combat), sheet([t.player, t.ratio, t.destroyed, t.losses, t.killsLost, t.hits], rows(combat)),
-        note(t.ratioHelp, t.majorsHelp)),
-      numbers && size > 2 && all.some(p => numbers[p.id]?.kills) && h("section", {class:"card"}, h("h2", {}, t.against), sheet(["", ...all.map(p => p.name)],
-        sheetRows(all.map(a => [a.name, ...all.map(b => hitsOn(a, b)?.[1] ? `${whole(hitsOn(a, b)[2])} (${hitsOn(a, b)[1]})` : "–")]))),
-        note(t.againstHelp)),
-      numbers && h("section", {class:"card"}, h("h2", {}, t.economy),
-        sheet([t.player, t.cities, t.population, t.techs, t.science, t.army, t.military, t.other, t.spentGold, t.spentFaith, t.upgrades, t.ruins], rows(economy)),
-        note(t.asOf(m.numbers.turn))),
-      numbers && all.some(p => numbers[p.id]?.augments) && h("section", {class:"card"}, h("h2", {}, t.augments),
-        h("div", {class:"picked"}, all.map(p => h("div", {}, h("span", {class:"row"}, p.civ && portrait(p.civ), person(p.id, p.name)),
-          h("div", {class:"chips"}, numbers[p.id]?.augments?.length ? numbers[p.id].augments.map(c => cardChip(c, m.cards)) : h("small", {}, t.noAugments)))))),
+      numbers && matchHistory(m),
+      matchExports(m),
     ].filter(Boolean));
   }};
+}
+
+function matchOverview(m, numbers) {
+  const all = m.sides.flat(), size = all.length;
+  // One row for each player, and one for each team of several.
+  const rows = cells => m.sides.flatMap((side, i) => {
+    const known = side.map(p => numbers[p.id]);
+    return [...side.map(p => ({cells:[h("span", {class:"row"}, p.civ && portrait(p.civ), person(p.id, p.name)), ...(numbers[p.id] ? cells([numbers[p.id]]) : [])]})),
+      ...(side.length > 1 ? [{kind:"total", cells:[t.team(t.side[i]), ...cells(known)]}] : [])];
+  });
+  const combat = known => {
+    const sum = {destroyed:total(known, "destroyed"), losses:total(known, "losses")};
+    return [h("b", {}, ratioText(sum)), whole(sum.destroyed), whole(sum.losses), whole(sum.destroyed - sum.losses), pairOf(total(known, "kills"), total(known, "lost")),
+      pairOf(total(known, "damage"), total(known, "received")), ratioText({destroyed:total(known,"damage"), losses:total(known,"received")})];
+  };
+  const economy = known => [...["cities", "population"].map(k => whole(total(known, k))),
+    known.length > 1 ? "" : whole(total(known, "techs")), whole(total(known, "science")), `${whole(total(known, "units"))} (${whole(total(known, "army"))})`,
+    rate(total(known, "military"), total(known, "military") + total(known, "other")), ...["military", "other", "gold", "faith", "upgradeGold", "ruins"].map(k => whole(total(known, k)))];
+  const hitsOn = (a, b) => numbers[a.id]?.against[b.id];
+  return [
+    numbers && h("section", {class:"card"}, h("h2", {}, t.combat), sheet([t.player, t.ratio, t.destroyed, t.losses, t.netProduction, t.killsLost, t.hits, t.hpRatio], rows(combat)),
+      note(t.ratioHelp, t.majorsHelp)),
+    numbers && size > 2 && all.some(p => numbers[p.id]?.kills) && h("section", {class:"card"}, h("h2", {}, t.against), sheet(["", ...all.map(p => p.name)],
+      sheetRows(all.map(a => [a.name, ...all.map(b => hitsOn(a, b)?.[1] ? `${whole(hitsOn(a, b)[2])} (${hitsOn(a, b)[1]})` : "–")]))),
+      note(t.againstHelp)),
+    numbers && h("section", {class:"card"}, h("h2", {}, t.economy),
+      sheet([t.player, t.cities, t.population, t.techs, t.science, t.army, t.militaryShare, t.military, t.other, t.spentGold, t.spentFaith, t.upgrades, t.ruins], rows(economy)),
+      note(t.asOf(m.numbers.turn))),
+    numbers && all.some(p => numbers[p.id]?.augments) && h("section", {class:"card"}, h("h2", {}, t.augments),
+      h("div", {class:"picked"}, all.map(p => h("div", {}, h("span", {class:"row"}, p.civ && portrait(p.civ), person(p.id, p.name)),
+        h("div", {class:"chips"}, numbers[p.id]?.augments?.length ? numbers[p.id].augments.map(c => cardChip(c, m.cards)) : h("small", {}, t.noAugments)))))),
+  ].filter(Boolean);
 }
 
 // Matches and score changes in one list, newest first.
