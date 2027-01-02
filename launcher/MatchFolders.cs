@@ -11,6 +11,9 @@ namespace ChmLauncher
     internal sealed class MatchFolders
     {
         internal const string Marker = "CHM-MATCH.txt";
+        // A ready managed installation survives launcher restarts. A manual ZIP never gets Marker.
+        internal const string Keep = "CHM-KEEP.txt";
+        internal const string Manual = "CHM-MANUAL.txt";
         private const string Off = ".chm-off";
         private readonly string dlc, aside, package, removed;
 
@@ -23,6 +26,13 @@ namespace ChmLauncher
             removed = Path.Combine(game, "CHM-Match-Removed");
         }
 
+        internal bool Retained
+        {
+            get { return File.Exists(Path.Combine(package, Marker)) && File.Exists(Path.Combine(package, Keep)) && !ManualInstall; }
+        }
+
+        internal bool ManualInstall { get { return File.Exists(Path.Combine(package, Manual)); } }
+
         internal bool Pending
         {
             get { return Directory.Exists(aside) || File.Exists(Path.Combine(package, Marker)); }
@@ -32,6 +42,7 @@ namespace ChmLauncher
         internal string[] Install(string[] setAside, params string[] sources)
         {
             var inUse = new List<string>();
+            if (ManualInstall) throw new IOException(Locale.Text("请先将手动安装的对局模组移出 Assets/DLC。"));
             if (Pending) throw new InvalidOperationException("Restore the earlier folders first.");
             Directory.CreateDirectory(aside);
             foreach (string name in new[] { "HextechMayhem" }.Concat(setAside))
@@ -59,6 +70,8 @@ namespace ChmLauncher
 
         internal void Restore()
         {
+            if (ManualInstall)
+                throw new IOException(Locale.Text("请先将手动安装的对局模组移出 Assets/DLC。"));
             // Leave DLC in one step. A file still in use then stops this before anything is lost.
             if (Directory.Exists(removed)) Directory.Delete(removed, true);
             if (Directory.Exists(package))

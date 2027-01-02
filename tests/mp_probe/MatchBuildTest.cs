@@ -2,9 +2,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // A match build's way into a stand-in game folder and back out again.
 using System;
+using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace ChmLauncher
 {
@@ -36,6 +40,85 @@ namespace ChmLauncher
             try { action(); }
             catch (Exception error) { return error.Message; }
             return null;
+        }
+
+        private static void Manual(string game, string archive, Updates.Release release, bool eui)
+        {
+            string target = game + (eui ? "-EUI" : "-stock"), download = target + ".zip";
+            MatchBuild.Export(archive, release, download, eui);
+            string folder = Path.Combine(target, "Assets", "DLC"), mod = Path.Combine(folder, "HextechMayhem");
+            using (var zip = new ZipArchive(File.OpenRead(download), ZipArchiveMode.Read))
+                foreach (var entry in zip.Entries)
+                {
+                    Check(entry.FullName.StartsWith("HextechMayhem/", StringComparison.Ordinal), "one top-level folder");
+                    string file = Path.Combine(folder, entry.FullName.Replace('/', Path.DirectorySeparatorChar));
+                    Directory.CreateDirectory(Path.GetDirectoryName(file));
+                    using (var source = entry.Open())
+                    using (var output = File.Create(file)) source.CopyTo(output);
+                }
+            Check(!File.Exists(Path.Combine(mod, MatchFolders.Marker)) && new MatchFolders(target).ManualInstall &&
+                MatchBuild.Installed(target) == release.buildId, "manual folder recognized without automatic cleanup");
+            Check(File.Exists(Path.Combine(mod, "UI", "ForEui.lua")) == eui &&
+                File.Exists(Path.Combine(mod, "UI", "ForStock.lua")) != eui, "only selected interface");
+            if (eui)
+            {
+                Check(Fails(() => MatchBuild.VerifyInstalled(target, archive, release)) != null, "EUI requires UI_bc1");
+                Directory.CreateDirectory(Path.Combine(folder, "UI_bc1", "InGame"));
+                File.WriteAllText(Path.Combine(folder, "UI_bc1", "InGame", "InGame.lua"), "eui 1");
+            }
+            string before = Tree(target);
+            var dlc = new Dlc(target);
+            dlc.Recover();
+            dlc.RestoreNormal();
+            // The core may be read, but the launcher cannot obtain an exclusive write lock.
+            using (File.Open(Path.Combine(mod, "CvGameCore_Expansion2.dll"), FileMode.Open, FileAccess.Read, FileShare.Read))
+                MatchBuild.VerifyInstalled(target, archive, release);
+            Check(!dlc.ChangePending && Tree(target) == before && Fails(() => dlc.InstallMatch(archive, release, true)) != null &&
+                Tree(target) == before, "no recovery, reinstallation or write to manual folders");
+            string extra = Path.Combine(mod, "UI", "Old.lua");
+            File.WriteAllText(extra, "another version");
+            Check(Fails(() => MatchBuild.VerifyInstalled(target, archive, release)) != null, "old overlay is detected");
+            File.Move(extra, target + "-leftover.lua");
+            File.AppendAllText(Path.Combine(mod, "CvGameCore_Expansion2.dll"), "changed");
+            Check(Fails(() => MatchBuild.VerifyInstalled(target, archive, release)) != null, "incomplete manual install is rejected");
+            string wrong = Convert.ToBase64String(Encoding.ASCII.GetBytes(new string('x', 384)));
+            long size = new FileInfo(download).Length;
+            Check(Fails(() => MatchBuild.Export(archive, new Updates.Release { buildId = release.buildId, signature = wrong },
+                download, eui)) != null && new FileInfo(download).Length == size, "bad signature leaves the original ZIP in place");
+        }
+
+        // The local website fixture supplies rooms A and B on the same build and C on a different one.
+        // A waiting copy of this executable stands in for the open Civ V menu.
+        private static void Rooms(string profile, string build, string nextBuild)
+        {
+            Func<string, RoomPlay> room = code => {
+                var enter = new RoomPlay(Updates.Site, profile, "unused");
+                enter.Follow(code);
+                Check(enter.Needs() == (code == "C" ? nextBuild : build), "invitation for room " + code);
+                return enter;
+            };
+            var active = room("A");
+            using (var game = Process.Start(new ProcessStartInfo(typeof(MatchBuildTest).Assembly.Location, "--menu") {
+                UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true
+            }))
+            {
+                var loop = Task.Run(() => active.Play(game, build));
+                try
+                {
+                    Check(SpinWait.SpinUntil(() => File.Exists(RoomData.FileIn(profile)), 5000), "game menu is following the launcher");
+                    active.SwitchTo(room("B"));
+                    Check(active.Follows("B") && !active.WrongBuild && !loop.IsCompleted, "same process follows B");
+                    active.SwitchTo(room("C"));
+                    Check(active.Follows("C") && active.WrongBuild && !loop.IsCompleted, "different core requires a restart");
+                    active.SwitchTo(room("A"));
+                    Check(active.Follows("A") && !active.WrongBuild && !loop.IsCompleted, "the first build still works in this process");
+                }
+                finally
+                {
+                    game.StandardInput.Close();
+                    Check(loop.Wait(10000), "room follower exits with the game");
+                }
+            }
         }
 
         // CACHES has two copies of Civ V's rules cache: chm.db with CHM's tables and plain.db without.
@@ -81,6 +164,7 @@ namespace ChmLauncher
         // GAME ARCHIVE BUILD MISSING PROFILE CACHES. The server in origin.txt offers BUILD. Its eui.json fits "eui 1".
         private static int Main(string[] args)
         {
+            if (args.Length == 1 && args[0] == "--menu") { Console.ReadLine(); return 0; }
             Locale.Select(Locale.English);
             string game = args[0], archive = args[1], build = args[2];
             dlc = Path.Combine(game, "Assets", "DLC");
@@ -95,6 +179,10 @@ namespace ChmLauncher
 
             Check(Fails(() => MatchBuild.Fetch(args[3], archive)).Contains(args[3]), "a missing build is named");
             var release = MatchBuild.Fetch(build, archive);
+            Check(RoomLink.Package("chm://package/" + build) == build &&
+                RoomLink.Package("chm://package/other/" + build) == null &&
+                RoomLink.Package("chm://package/" + build + "?x") == null && RoomLink.Code("chm://package/" + build) == null,
+                "a history link accepts just the multiplayer build");
             Check(release.buildId == build && File.Exists(archive), "download");
             File.AppendAllText(archive, "damage");
             MatchBuild.Fetch(build, archive);
@@ -113,6 +201,25 @@ namespace ChmLauncher
             Check(Tree(dlc) == before && !mod.ChangePending, "everything is back");
             Check(!Directory.GetDirectories(game, "CHM-*").Any(), "no folder of ours is left in the game");
 
+            mod.InstallMatch(archive, release, true);
+            var reopened = new Dlc(game);
+            reopened.Recover();
+            Check(!reopened.ChangePending && MatchBuild.Installed(game) == build && new MatchFolders(game).Retained,
+                "normal launcher restart keeps a persistent match build");
+            MatchBuild.VerifyInstalled(game, archive, release);
+            if (args.Length > 6)
+            {
+                Check(MatchBuild.Latest("chm") == build && MatchBuild.Latest("bnw") == args[6], "current multiplayer builds");
+                Rooms(game + "-menu", build, args[6]);
+                var newer = MatchBuild.Fetch(args[6], archive + ".bnw.zip");
+                reopened.InstallMatch(archive + ".bnw.zip", newer, true);
+                Check(MatchBuild.Installed(game) == args[6] && !reopened.ChangePending, "different managed build replaces a retained build");
+                MatchBuild.VerifyInstalled(game, archive + ".bnw.zip", newer);
+            }
+            reopened.RestoreNormal();
+            Check(!reopened.ChangePending && Tree(dlc) == before, "the original mods are restored on explicit request");
+            Manual(game, archive, release, false);
+            Manual(game, archive, release, true);
             Put("UI_bc1/InGame/InGame.lua", "eui 2");
             before = Tree(dlc);
             mod.InstallMatch(archive, release);

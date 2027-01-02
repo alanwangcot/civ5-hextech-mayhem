@@ -88,6 +88,7 @@ async function translate() {
 const stages = {open:"等待所有人确认", draft:"正在选择文明", ready:"可以进入游戏", playing:"对局进行中", aside:"对局已暂存", over:"对局已结束"};
 function roomLine() {
   if (now.waiting) return T("正在等待服务器准备对局…");
+  if (site.alone === "multi") return T("联机模组");
   if (site.alone) return T("不进入房间");
   if (!site.room) return T("正在连接对战网站…");
   return T("房间 {0}", site.room) + (stages[site.state] ? " · " + T(stages[site.state]) : "");
@@ -132,6 +133,7 @@ function render() {
   $("launcher").textContent = T("启动器 {0}", now.launcher);
   $("launcher-news").textContent = [now.update ? T("新版本 {0} 已下载，重启后生效。", now.update) : now.updateProblem ?? T("启动器会自动检查更新。"),
     now.elevated && T("启动器正以管理员身份运行。平时不需要这样做。")].filter(Boolean).join(" ");
+  multiplayer.render();
   video.render();
   report.render();
 }
@@ -446,10 +448,68 @@ const report = (() => {
   }};
 })();
 
+// ---- Persistent and manual multiplayer installation ----
+
+const multiplayer = (() => {
+  const rules = $("match-rules");
+  let lastPrompt = 0, eui = false;
+  function choose(wanted) {
+    const builds = [{id:"chm", name:T("最新联机版本")}, {id:"bnw", name:T("最新原版对战版本")}];
+    for (const id of [now.matchRequested, now.matchInstalled])
+      if (id && !builds.some(row => row.id === id)) builds.push({id, name:id});
+    choices(rules, builds, builds.some(row => row.id === wanted) ? wanted : "chm");
+  }
+  function refresh() {
+    const latest = ["chm", "bnw"].includes(rules.value);
+    $("match-installed").textContent = now.matchInstalled || T("未安装");
+    $("match-target").textContent = latest ? (rules.value === "chm" ? now.matchLatest : now.bnwLatest) || "—" : rules.value;
+    $("match-restore").hidden = now.matchManual || !now.matchInstalled || !now.keepMatch;
+    $("match-keep-row").hidden = $("match-policy").hidden = now.matchManual;
+    $("match-keep").checked = now.keepMatch !== false;
+    $("match-launch").textContent = T(latest ? "启动联机游戏" : "启动所选版本");
+    $("stock-ui").setAttribute("aria-pressed", !eui);
+    $("eui-ui").setAttribute("aria-pressed", eui);
+    $("match-help").textContent = T(eui ? "EUI 版需要已安装兼容的 UI_bc1。ZIP 不包含 EUI。" : "使用原版界面时，请将 UI_bc1 移出 Assets/DLC。");
+    if (now.matchManual) $("match-help").textContent += " " + T("启动器会保留你手动安装的文件。切换版本前请自行移出。");
+    $("match-message").textContent = now.status;
+    $("match-message").className = now.problem ? "problem" : "muted";
+  }
+  function open(id) {
+    choose(id);
+    refresh();
+    show("multiplayer");
+  }
+  $("show-multiplayer").addEventListener("click", () => {
+    open("chm");
+    if (now.can.includes("mod-check")) send("mod-check", "chm");
+  });
+  rules.addEventListener("change", () => {
+    refresh();
+    if (["chm", "bnw"].includes(rules.value) && now.can.includes("mod-check")) send("mod-check", rules.value);
+  });
+  $("stock-ui").addEventListener("click", () => { eui = false; refresh(); });
+  $("eui-ui").addEventListener("click", () => { eui = true; refresh(); });
+  $("match-keep").addEventListener("change", () => send("mod-keep", "", $("match-keep").checked));
+  for (const element of $("multiplayer").querySelectorAll("button[data-do]"))
+    element.addEventListener("click", () => {
+      send(element.dataset.do, rules.value, eui);
+      if (element.dataset.do === "multi") $("multiplayer").close();
+    });
+  return {render() {
+    if (now.matchPrompt && lastPrompt !== now.matchPrompt) {
+      lastPrompt = now.matchPrompt;
+      open(now.matchRequested);
+    } else if ($("multiplayer").open) {
+      choose(rules.value);
+      refresh();
+    }
+  }};
+})();
+
 // ---- Buttons ----
 
 all("button[data-do]", button => {
-  if (!["report-send", "report-save", "video-save"].includes(button.id)) button.addEventListener("click", () => send(button.dataset.do));
+  if (!button.closest("#multiplayer") && !["report-send", "report-save", "video-save"].includes(button.id)) button.addEventListener("click", () => send(button.dataset.do));
 });
 for (const id of ["pin", "automatic", "hangs"]) $(id).addEventListener("change", () => {
   // The launcher may ask first. The switch moves once it agrees.

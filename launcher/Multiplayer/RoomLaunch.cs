@@ -12,7 +12,7 @@ namespace ChmLauncher
     internal sealed partial class Launcher
     {
         private RoomPlay room;
-        private Task match;  // Ends once Civ V has closed and the player's mods are back.
+        private Task match;  // Ends after Civ V and the connection helper have closed.
         private bool running;  // Civ V is open, whoever started it.
         private NotifyIcon tray;
         private bool leaving;  // The player closed the window during a match.
@@ -35,7 +35,7 @@ namespace ChmLauncher
         }
 
         // The match is connected through this launcher, so closing the window only hides it.
-        // It closes by itself once Civ V has exited and the player's mods are back.
+        // It closes by itself once Civ V has exited.
         private void StayForMatch()
         {
             leaving = true;
@@ -48,7 +48,7 @@ namespace ChmLauncher
             tray.Visible = true;
             Hide();
             tray.ShowBalloonTip(10000, Locale.Text(Brand.Name),
-                Locale.Text("对局通过启动器连接，所以它会留在后台。退出文明 5 后，它会恢复你原来的 Mod，然后自动关闭。"), ToolTipIcon.Info);
+                Locale.Text("对局通过启动器连接，所以它会留在后台。退出文明 5 后，启动器会自动关闭。"), ToolTipIcon.Info);
         }
 
         private void ShowAgain()
@@ -64,30 +64,13 @@ namespace ChmLauncher
         {
             queued = busy ? code : null;
             if (busy) return;
-            if (room == null)
+            if (MatchBuild.IsBuild(code))
             {
-                await Run(() => StartRoom(code));
+                OfferMatch(code);
                 return;
             }
-            var here = room;
-            try
-            {
-                await Task.Run(() => {
-                    here.Follow(code);
-                    here.Needs();
-                });
-            }
-            catch (IOException) { SetStatus("请在网站上重新点击“打开游戏”。"); return; }
-            catch (WebException) { SetStatus("无法连接对战网站。"); return; }
-            catch (InvalidOperationException error) { Fail(error); return; }
-            if (here != room) return;  // Civ V has closed meanwhile.
-            if (here.WrongBuild)
-            {
-                await Run(() => EnterRoom(here.Again()));
-                return;
-            }
-            SetStatus("已在游戏中打开新的房间。");
-            ReturnToGame(null);
+            // Exchange and check the new invitation before handing it to an open game.
+            await Run(() => StartRoom(code));
         }
 
         // Civ V loads its game core only when it starts. Of the versions it can have, only a match build has rooms.
@@ -148,7 +131,7 @@ namespace ChmLauncher
             if (!await Task.Run(() => Steam.Close(dlc.Root)))
                 throw new InvalidOperationException(Locale.Text("启动器无法关闭文明 5。请自己退出游戏，再点击“启动游戏”。"));
             running = false;
-            // The earlier match first gives the player's mods back.
+            // Wait until the previous match lets go of its game and room files.
             if (match != null) await match;
             while (playing) await Task.Delay(200);
             await Task.Run(() => MatchBuild.WaitUntilFree(dlc.Root));
@@ -172,6 +155,18 @@ namespace ChmLauncher
         {
             string build = await WaitForMatch(next);
             var game = Steam.GameProcess(dlc.Root);
+            if (game != null && room != null)
+            {
+                // Let the existing connection thread follow the new room, even when launched from history.
+                // A pending request for a different build remains available if the player declines the restart.
+                room.SwitchTo(next);
+                if (!room.WrongBuild)
+                {
+                    using (game) Steam.Show(game);
+                    SetStatus("已在游戏中打开新的房间。");
+                    return;
+                }
+            }
             if (game != null && (room != null || MatchBuild.Installed(dlc.Root) != build))
             {
                 game.Dispose();
@@ -202,11 +197,12 @@ namespace ChmLauncher
                 catch (Exception error) { failure = WindowsAccess.Describe("读写对局文件", error); }
             room = null;
             running = false;
-            SetStatus("正在恢复你原来的 Mod…");
+            if (dlc.ChangePending) SetStatus("正在恢复你原来的 Mod…");
             try
             {
                 await GiveModsBack();
-                if (failure == null) SetStatus("游戏已退出，你原来的 Mod 已恢复。");
+                if (failure == null) SetStatus(MatchBuild.Installed(dlc.Root) == null ?
+                    "游戏已退出，你原来的 Mod 已恢复。" : "游戏已退出。可继续使用已安装的联机版本。");
                 else Fail(new InvalidOperationException(failure));
                 // A crash report is saved after the game has exited.
                 while (playing) await Task.Delay(200);

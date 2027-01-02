@@ -136,9 +136,44 @@
 
 <footer>
   <div id="status" role="status"><i></i><span></span></div>
+  <button id="show-multiplayer" class="aqua" data-t>联机模组</button>
   <button id="show-video" data-t>画面设置</button>
   <button id="launch"><strong id="launch-text"></strong><small id="room"></small></button>
 </footer>
+
+<dialog id="multiplayer" aria-labelledby="multiplayer-title">
+  <div class="row spread">
+    <h2 id="multiplayer-title" data-t>联机模组</h2>
+    <form method="dialog"><button class="plain" data-t>关闭</button></form>
+  </div>
+  <div class="match-builds">
+    <div><small class="muted" data-t>本机已装</small><strong id="match-installed"></strong></div>
+    <div><small class="muted" data-t>所选版本</small><strong class="aqua" id="match-target"></strong></div>
+  </div>
+  <div class="row">
+    <select id="match-rules" data-name="对局版本"></select>
+    <button data-do="mod-check" data-t>检查更新</button>
+    <button data-do="mod-restore" id="match-restore" data-t>恢复原来的 Mod</button>
+  </div>
+  <label id="match-keep-row" class="switch"><input type="checkbox" id="match-keep" data-do="mod-keep"><span data-t>退出游戏后保留联机模组</span></label>
+  <p class="muted" id="match-policy" data-t>同一版本的房间可以直接切换。取消勾选后，退出游戏时会恢复原来的 Mod。</p>
+  <h2 data-t>手动安装</h2>
+  <p class="muted" data-t>如果 Windows 拒绝安装，请下载 ZIP。关闭文明 5，先恢复原来的 Mod，再将旧模组和其他冲突模组移出 Assets/DLC。将 ZIP 中的 HextechMayhem 文件夹解压到 Assets/DLC，然后验证安装。</p>
+  <div class="row">
+    <div id="match-ui" class="segments" role="group" data-name="界面版本">
+      <button id="stock-ui" aria-pressed="true" data-t>原版界面</button>
+      <button id="eui-ui" aria-pressed="false">EUI</button>
+    </div>
+    <button id="match-zip" class="gold" data-do="mod-zip" data-t>下载模组 ZIP</button>
+    <button data-do="mod-folder" data-t>打开 DLC 文件夹</button>
+    <button id="match-verify" data-do="mod-verify" data-t>验证安装</button>
+  </div>
+  <p class="muted" id="match-help"></p>
+  <div class="row">
+    <p class="grow" id="match-message" role="status"></p>
+    <button class="aqua" data-do="multi" id="match-launch" data-t>启动联机游戏</button>
+  </div>
+</dialog>
 
 <dialog id="odds" aria-labelledby="odds-title">
   <div class="row spread"><h2 id="odds-title" data-t>各轮品级概率</h2><select id="odds-speed" data-name="游戏速度"></select></div>

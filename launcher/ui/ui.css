@@ -179,3 +179,12 @@ th:first-child,td:first-child {text-align:left;padding-left:0}
   .wordmark {display:none}
 }
 @media (prefers-reduced-motion:reduce) {* {animation-duration:0s !important;transition:none !important}}
+
+/* Multiplayer packages share one build across rooms. */
+#multiplayer {overflow:auto}
+#multiplayer .match-builds {display:grid;grid-template-columns:1fr 1fr;gap:18px;background:var(--deep);padding:14px 18px;border-radius:9px}
+#multiplayer strong {display:block;overflow-wrap:anywhere;user-select:text}
+#multiplayer .segments button[aria-pressed=true] {background:var(--raised);color:var(--aqua)}
+#match-message {flex:1 1 260px;font-size:13px;overflow-wrap:anywhere;user-select:text}
+#match-help {min-height:2em}
+#match-rules {max-width:100%}

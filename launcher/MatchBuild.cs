@@ -1,7 +1,5 @@
 // Copyright (c) 2026 Alan Wang
-// A room runs one exact build. Fetch it through the signed release path, play
-// it in the normal Civ V, then give the player's own mods back. The build in
-// latest.json, which everyone else plays, is never replaced by this.
+// New rooms share the current multiplayer build. A resumed room names its original build.
 #if CHM_ROOMS
 using System;
 using System.Collections.Generic;
@@ -35,13 +33,18 @@ namespace ChmLauncher
         internal static string Installed(string root)
         {
             string package = Folder(root, "HextechMayhem"), id = Path.Combine(package, "build-id.txt");
-            return File.Exists(Path.Combine(package, MatchFolders.Marker)) && File.Exists(id) ? File.ReadAllText(id).Trim() : null;
+            if (!File.Exists(id) || !File.Exists(Path.Combine(package, "CvGameCore_Expansion2.dll")) ||
+                !(File.Exists(Path.Combine(package, MatchFolders.Marker)) || File.Exists(Path.Combine(package, MatchFolders.Manual)))) return null;
+            string build = File.ReadAllText(id).Trim();
+            return IsBuild(build) ? build : null;
         }
 
         /// <summary>Get the signed package, or use the copy from an earlier match.</summary>
         internal static Updates.Release Fetch(string build, string archive, string[] saved = null)
         {
-            string route = Brand.Route + "/releases/CHM-Match-" + build;
+            if (!IsBuild(build)) throw new InvalidDataException(Locale.Text("对局版本号无效。"));
+            // Both launcher editions play the same rooms and use the same signed package.
+            string route = "/chm/releases/CHM-Match-" + build;
             Updates.Release release;
             try { release = Updates.ReadManifest<Updates.Release>(route + ".json"); }
             catch (WebException error)
@@ -75,7 +78,7 @@ namespace ChmLauncher
         }
 
         /// <summary>Set the player's own mods aside and put the match build in their place.</summary>
-        internal static void Install(string root, string archive, Updates.Release release)
+        internal static void Install(string root, string archive, Updates.Release release, bool keep = false)
         {
             Verify(archive, release);
             string dlc = Path.Combine(root, "Assets", "DLC"), package = Folder(root, "HextechMayhem");
@@ -91,11 +94,129 @@ namespace ChmLauncher
                 Updates.ExtractFolder(archive, release, package, eui ? "eui/" : "stock/");
                 if (Installed(root) != release.buildId)
                     throw new InvalidDataException(Locale.Text("包内 Build ID 与发布版本不符，或缺少必需文件。"));
+                // Only a complete installation can be kept. Interrupted installs recover on the next launch.
+                if (keep) File.WriteAllText(Path.Combine(package, MatchFolders.Keep), eui ? "eui" : "stock");
             }
             catch
             {
                 folders.Restore();
                 throw;
+            }
+        }
+
+        internal static string Latest(string rules)
+        {
+            var request = WebRequest.CreateHttp(new Uri(Updates.Site, "/api/builds"));
+            request.Timeout = request.ReadWriteTimeout = 12000;
+            request.AllowAutoRedirect = false;
+            request.Headers[HttpRequestHeader.CacheControl] = "no-cache";
+            using (var response = request.GetResponse())
+            using (var reader = new StreamReader(response.GetResponseStream(), Encoding.UTF8))
+            {
+                var releases = Updates.Json.Deserialize<Dictionary<string, string>>(reader.ReadToEnd());
+                string build;
+                if (releases == null || !releases.TryGetValue(rules, out build) || !IsBuild(build) ||
+                    (rules == "bnw") != build.EndsWith("-bnw-mp-probe", StringComparison.Ordinal))
+                    throw new InvalidDataException(Locale.Text("对局版本号无效。"));
+                return build;
+            }
+        }
+
+        // Read the verified file handle through to the last entry, even when the destination is elsewhere.
+        private static ZipArchive Signed(string archive, Updates.Release release)
+        {
+            var input = File.OpenRead(archive);
+            try
+            {
+                Updates.VerifySignature(input, release.signature);
+                input.Position = 0;
+                var zip = new ZipArchive(input, ZipArchiveMode.Read);
+                var id = zip.GetEntry("common/build-id.txt");
+                if (id == null || zip.GetEntry("common/CvGameCore_Expansion2.dll") == null)
+                    throw new InvalidDataException(Locale.Text("包内 Build ID 与发布版本不符，或缺少必需文件。"));
+                using (var reader = new StreamReader(id.Open()))
+                    if (reader.ReadToEnd().Trim() != release.buildId)
+                        throw new InvalidDataException(Locale.Text("包内 Build ID 与发布版本不符，或缺少必需文件。"));
+                return zip;
+            }
+            catch { input.Dispose(); throw; }
+        }
+
+        private static IEnumerable<ZipArchiveEntry> Files(ZipArchive zip, string ui)
+        {
+            return zip.Entries.Where(entry => entry.Name != "" && (entry.FullName.StartsWith("common/", StringComparison.Ordinal) ||
+                entry.FullName.StartsWith(ui + "/", StringComparison.Ordinal)));
+        }
+
+        // A manual installation is owned by the player. It never gets the automatic recovery marker.
+        internal static void Export(string archive, Updates.Release release, string destination, bool eui)
+        {
+            string ui = eui ? "eui" : "stock", draft = destination + "." + Guid.NewGuid().ToString("N") + ".partial";
+            try
+            {
+                using (var zip = Signed(archive, release))
+                using (var output = new ZipArchive(File.Open(draft, FileMode.CreateNew, FileAccess.Write), ZipArchiveMode.Create))
+                {
+                    foreach (var entry in Files(zip, ui))
+                    {
+                        string name = entry.FullName.Substring(entry.FullName.IndexOf('/') + 1);
+                        if (name == MatchFolders.Marker || name == MatchFolders.Keep || name == MatchFolders.Manual ||
+                            name.StartsWith("/", StringComparison.Ordinal) || name.IndexOfAny(new[] { '\\', ':' }) >= 0 ||
+                            name.Split('/').Contains("..")) throw new InvalidDataException(Locale.Text("更新包含无效路径。"));
+                        using (var input = entry.Open())
+                        using (var file = output.CreateEntry("HextechMayhem/" + name).Open()) input.CopyTo(file);
+                    }
+                    using (var marker = new StreamWriter(output.CreateEntry("HextechMayhem/" + MatchFolders.Manual).Open()))
+                        marker.Write(ui);
+                }
+                if (File.Exists(destination)) File.Replace(draft, destination, null);
+                else File.Move(draft, destination);
+            }
+            finally { File.Delete(draft); }
+        }
+
+        // Verification never writes into the game folder. Check contents against the signed distribution.
+        internal static void VerifyInstalled(string root, string archive, Updates.Release release)
+        {
+            string folder = Folder(root, "HextechMayhem");
+            var folders = new MatchFolders(root);
+            if (Installed(root) != release.buildId || !(folders.ManualInstall || folders.Retained))
+                throw new InvalidOperationException(Locale.Text("请先安装对局版本 {0}。", release.buildId));
+            if (folders.ManualInstall && folders.Pending)
+                throw new IOException(Locale.Text("请先将手动安装的对局模组移出 Assets/DLC。"));
+            string ui = File.ReadAllText(Path.Combine(folder, folders.ManualInstall ? MatchFolders.Manual : MatchFolders.Keep)).Trim();
+            if (ui != "stock" && ui != "eui") throw new InvalidDataException(Locale.Text("对局界面版本无效。"));
+            string eui = Folder(root, Eui);
+            if (ui == "eui" ? !FitsEui(archive, eui) : Directory.Exists(eui))
+                throw new InvalidOperationException(Locale.Text("EUI 版需要匹配的 UI_bc1。使用原版界面时，请将 UI_bc1 移出 Assets/DLC。"));
+            foreach (string path in Directory.GetDirectories(Path.GetDirectoryName(folder)))
+            {
+                string name = Path.GetFileName(path);
+                if (!Official.IsMatch(name) && !name.Equals("HextechMayhem", StringComparison.OrdinalIgnoreCase) &&
+                    !name.Equals(Eui, StringComparison.OrdinalIgnoreCase) &&
+                    Directory.EnumerateFiles(path, "*.Civ5Pkg", SearchOption.AllDirectories).Any())
+                    throw new InvalidOperationException(Locale.Text("请先将冲突的模组移出 Assets/DLC：{0}", name));
+            }
+            using (var zip = Signed(archive, release))
+            using (var sha = SHA256.Create())
+            {
+                var contents = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var entry in Files(zip, ui))
+                {
+                    string name = entry.FullName.Substring(entry.FullName.IndexOf('/') + 1);
+                    string path = Path.Combine(folder, name.Replace('/', Path.DirectorySeparatorChar));
+                    contents.Add(path);
+                    bool matches = false;
+                    if (File.Exists(path))
+                        using (var installed = File.OpenRead(path))
+                        using (var source = entry.Open())
+                            matches = installed.Length == entry.Length && sha.ComputeHash(installed).SequenceEqual(sha.ComputeHash(source));
+                    if (!matches) throw new InvalidDataException(Locale.Text("对局模组文件缺失或不匹配：{0}", name));
+                }
+                // Old Lua and XML files can override the selected interface after extracting onto an older mod.
+                foreach (var path in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories))
+                    if (!contents.Contains(path) && Regex.IsMatch(path, @"\.(lua|xml|dll|sql|Civ5Pkg)$", RegexOptions.IgnoreCase))
+                        throw new InvalidDataException(Locale.Text("对局模组文件缺失或不匹配：{0}", path.Substring(folder.Length + 1)));
             }
         }
 
@@ -161,12 +282,17 @@ namespace ChmLauncher
     {
         private bool MatchPending { get { return new MatchFolders(Root).Pending; } }
 
-        internal void InstallMatch(string archive, Updates.Release release)
+        public void RestoreNormal()
+        {
+            if (new MatchFolders(Root).Retained) using (Lock()) RecoverSwap();
+        }
+
+        internal void InstallMatch(string archive, Updates.Release release, bool keep = false)
         {
             using (Lock())
             {
                 RecoverSwap();
-                MatchBuild.Install(Root, archive, release);
+                MatchBuild.Install(Root, archive, release, keep);
             }
         }
     }
@@ -204,36 +330,164 @@ namespace ChmLauncher
             throw new InvalidOperationException(Locale.Text("服务器还没有准备好这场对局。轮到你们时，请在网站上重新点击“打开游戏”。"));
         }
 
-        private async Task StartMatch(string build)
+        private string MatchArchive(string build) { return Path.Combine(data, "matches", build + ".zip"); }
+
+        private async Task<Updates.Release> DownloadMatch(string build)
         {
-            Steam.RequireGameClosed(dlc.Root);
-            await PerformChange("--recover");
-            string folder = Path.Combine(data, "matches"), archive = Path.Combine(folder, build + ".zip");
-            SetStatus("正在下载对局版本 {0}…", build);
+            string archive = MatchArchive(build);
+            SetStatus("正在获取对局版本 {0}…", build);
             Updates.Release release = null;
             await Task.Run(() => WindowsAccess.During("下载对局版本", () =>
                 release = MatchBuild.Fetch(build, archive, Updates.SavedPackages(data).ToArray())));
             WindowsAccess.During("整理对局版本缓存", () => {
                 File.SetLastWriteTimeUtc(archive, DateTime.UtcNow);
-                foreach (string old in Directory.GetFiles(folder, "*.zip"))
+                foreach (string old in Directory.GetFiles(Path.GetDirectoryName(archive), "*.zip"))
                     if (File.GetLastWriteTimeUtc(old) < DateTime.UtcNow.AddDays(-30)) File.Delete(old);
             });
-            // The download took a while. Nothing is installed yet, so the player's game stays as it is if this fails.
+            return release;
+        }
+
+        private async Task<string> ResolveMatch(string selection)
+        {
+            if (selection == "bnw" || selection == "chm")
+            {
+                SetStatus("正在检查联机版本…");
+                try
+                {
+                    string build = await Task.Run(() => MatchBuild.Latest(selection));
+                    if (selection == "chm") state.matchLatest = build;
+                    else state.bnwLatest = build;
+                    return build;
+                }
+                catch (WebException error) { throw new IOException(Locale.Text("无法连接对战网站。"), error); }
+            }
+            if (!MatchBuild.IsBuild(selection)) throw new InvalidOperationException(Locale.Text("对局版本号无效。"));
+            return selection;
+        }
+
+        private async Task ExportMatch(string selection, bool eui)
+        {
+            string build = await ResolveMatch(selection);
+            using (var dialog = new SaveFileDialog {
+                FileName = "HextechMayhem-" + build + (eui ? "-EUI.zip" : "-Stock.zip"),
+                Filter = Locale.Text("ZIP 文件|*.zip"), DefaultExt = "zip", OverwritePrompt = true
+            })
+            {
+                if (dialog.ShowDialog(this) != DialogResult.OK) { SetStatus("已取消下载。"); return; }
+                string path = dialog.FileName;
+                var release = await DownloadMatch(build);
+                SetStatus("正在准备手动安装包…");
+                await Task.Run(() => WindowsAccess.During("写入对局模组 ZIP", () =>
+                    MatchBuild.Export(MatchArchive(build), release, path, eui)));
+                SetStatus("已保存 {0}。将压缩包中的 HextechMayhem 文件夹解压到 Assets/DLC。", path);
+            }
+        }
+
+        private async Task CheckLatestMatch(string selection)
+        {
+            string build = await ResolveMatch(selection);
+            SetStatus(state.matchInstalled == build ? "已安装联机版本 {0}。" : "可下载联机版本 {0}。", build);
+        }
+
+        private async Task CheckMatch(string selection)
+        {
+            string build = await ResolveMatch(selection);
+            var release = await DownloadMatch(build);
+            await Task.Run(() => MatchBuild.VerifyInstalled(dlc.Root, MatchArchive(build), release));
+            SetStatus("对局模组已验证：{0}", build);
+        }
+
+        private async Task KeepMatch(bool keep)
+        {
+            if (!keep && new MatchFolders(dlc.Root).Retained) await RestoreMatch();
+            settings.keepMatch = keep;
+            SaveSettings();
+            SetStatus(keep ? "联机模组会保留在电脑上。" : "退出文明 5 时会恢复原来的 Mod。");
+        }
+
+        private async Task RestoreMatch()
+        {
+            Steam.RequireGameClosed(dlc.Root);
+            await PerformChange("--restore-match");
+            SetStatus("已恢复你原来的 Mod。");
+        }
+
+        // Installation errors point to the manual ZIP for this room, including an older resumed game.
+        private void OfferMatch(string build)
+        {
+            ShowAgain();
+            state.matchRequested = build;
+            state.matchPrompt++;
+            RefreshControls();
+        }
+
+        private async Task StartMultiplayer(string selection)
+        {
+            string build = await ResolveMatch(selection);
+            using (var game = Steam.GameProcess(dlc.Root))
+            {
+                if (game != null)
+                {
+                    if (MatchBuild.Installed(dlc.Root) == build) { Steam.Show(game); return; }
+                    if (!await CloseGame()) return;
+                }
+            }
+            await StartMatch(build);
+            if (!playing) await GiveModsBack();
+        }
+
+        private async Task StartMatch(string build)
+        {
+            Steam.RequireGameClosed(dlc.Root);
+            var folders = new MatchFolders(dlc.Root);
+            state.matchRequested = build;
+            bool manual = folders.ManualInstall;
+            if (manual && MatchBuild.Installed(dlc.Root) != build)
+            {
+                OfferMatch(build);
+                throw new InvalidOperationException(Locale.Text("请先安装对局版本 {0}。", build));
+            }
             PrepareGameStart();
+            if (manual)
+            {
+                // The stock and EUI overlays use the same build ID. Verify the selected files before first load.
+                await CheckMatch(build);
+            }
+            else
+            {
+                try
+                {
+                    await PerformChange("--recover");
+                    if (!state.keepMatch || !folders.Retained || MatchBuild.Installed(dlc.Root) != build)
+                    {
+                        var release = await DownloadMatch(build);
+                        SetStatus(state.keepMatch ? "正在安装对局版本。原来的 Mod 会保留，随时可以恢复。" :
+                            "正在安装对局版本。你的 Mod 会先移到一旁，游戏结束后恢复。");
+                        string eui = MatchBuild.Folder(dlc.Root, MatchBuild.Eui);
+                        bool hadEui = Directory.Exists(eui);
+                        if (state.keepMatch)
+                            await PerformChange("--install-match", MatchArchive(build), release.buildId, release.signature, "--keep");
+                        else await PerformChange("--install-match", MatchArchive(build), release.buildId, release.signature);
+                        if (hadEui && !Directory.Exists(eui))
+                            MessageBox.Show(this, Locale.Text("当前 EUI 版本不匹配，将使用原版界面。恢复原来的 Mod 时会一并恢复 EUI。"),
+                                Locale.Text(Brand.Name), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                }
+                catch (Exception error)
+                {
+                    if (error is IOException || error is UnauthorizedAccessException || error is InvalidOperationException)
+                        OfferMatch(build);
+                    throw;
+                }
+            }
             await Task.Run(() => MatchBuild.SetCacheAside(GameDiagnostics.Profile, build));
-            SetStatus("正在安装对局版本。你的 Mod 会先移到一旁，游戏结束后恢复。");
-            string eui = MatchBuild.Folder(dlc.Root, MatchBuild.Eui);
-            bool hadEui = Directory.Exists(eui);
-            await PerformChange("--install-match", archive, release.buildId, release.signature);
-            if (hadEui && !Directory.Exists(eui))
-                MessageBox.Show(this, Locale.Text("这场对局不支持你安装的 EUI 版本，将使用原版界面。游戏结束后会恢复 EUI。"),
-                    Locale.Text(Brand.Name), MessageBoxButtons.OK, MessageBoxIcon.Information);
             await StartGame(build);
         }
 
         private async Task GiveModsBack()
         {
-            // Closing the window now would leave the player's mods set aside until the next start.
+            if (!dlc.ChangePending) return;
+            // Only a temporary or incomplete installation needs recovery after a game.
             restoring = true;
             RefreshControls();
             try

@@ -232,20 +232,32 @@ namespace ChmLauncher
             stage = Path.Combine(work, "stage");
         }
 
-        public string Current { get { return BuildAt(active); } }
+        // The normal mod lives beside the game while multiplayer is installed.
+        private string Normal
+        {
+            get
+            {
+#if CHM_ROOMS
+                var folders = new MatchFolders(Root);
+                if (folders.Retained || folders.ManualInstall) return Path.Combine(Root, "CHM-Set-Aside", "HextechMayhem");
+#endif
+                return active;
+            }
+        }
+        public string Current { get { return BuildAt(Normal); } }
         public string Previous { get { return BuildAt(previous); } }
-        public bool Managed { get { return File.Exists(Path.Combine(active, Marker)); } }
+        public bool Managed { get { return File.Exists(Path.Combine(Normal, Marker)); } }
         public bool Exists { get { return Directory.Exists(active); } }
         public bool RecoveryPending { get { return Directory.Exists(displaced); } }
 #if CHM_ROOMS
-        // Also true while a match build stands in for the player's own mods.
-        public bool ChangePending { get { return RecoveryPending || MatchPending; } }
+        // A fully installed multiplayer mod stays in place until a requested change.
+        public bool ChangePending { get { return RecoveryPending || (MatchPending && !new MatchFolders(Root).Retained); } }
 #else
         public bool ChangePending { get { return RecoveryPending; } }
 #endif
-        public string PatchNotesFile { get { return Path.Combine(active, PatchNotes.FileName); } }
-        public string EncyclopediaFile { get { return Path.Combine(active, EncyclopediaCatalog.FileName); } }
-        public string EncyclopediaIcons { get { return Path.Combine(active, EncyclopediaCatalog.IconsName); } }
+        public string PatchNotesFile { get { return Path.Combine(Normal, PatchNotes.FileName); } }
+        public string EncyclopediaFile { get { return Path.Combine(Normal, EncyclopediaCatalog.FileName); } }
+        public string EncyclopediaIcons { get { return Path.Combine(Normal, EncyclopediaCatalog.IconsName); } }
 
         private static bool IsChm(string path)
         {
@@ -369,7 +381,9 @@ namespace ChmLauncher
             Steam.RequireGameClosed(Root);
 #if CHM_ROOMS
             // Every change starts from the player's own mods.
-            if (MatchPending) new MatchFolders(Root).Restore();
+            var folders = new MatchFolders(Root);
+            if (folders.ManualInstall) throw new IOException(Locale.Text("请先将手动安装的对局模组移出 Assets/DLC。"));
+            if (folders.Pending) folders.Restore();
 #endif
             if (!migrateLegacy && Steam.HasLegacyMsi())
                 throw new InvalidOperationException(Locale.Text("检测到旧版 Hextech Mayhem MSI，请从启动器确认迁移后重试。"));

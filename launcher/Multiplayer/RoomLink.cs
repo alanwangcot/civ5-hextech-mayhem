@@ -24,6 +24,13 @@ namespace ChmLauncher
             return match.Success ? match.Groups[1].Value : null;
         }
 
+        // A match history link selects a signed build. It never specifies a URL or a local path.
+        internal static string Package(string link)
+        {
+            var match = Regex.Match(link ?? "", @"\Achm://package/([0-9A-Za-z._-]{1,80}-mp-probe)/?\z");
+            return match.Success ? match.Groups[1].Value : null;
+        }
+
         // Windows sends the links to whichever launcher ran last.
         internal static void Register(string launcher)
         {
@@ -73,8 +80,8 @@ namespace ChmLauncher
                         using (var pipe = new NamedPipeServerStream(Pipe, PipeDirection.In, 1))
                         {
                             pipe.WaitForConnection();
-                            var data = new byte[64];
-                            string text = Encoding.ASCII.GetString(data, 0, pipe.Read(data, 0, 64)), code = Code("chm://join/" + text);
+                            var data = new byte[128];
+                            string text = Encoding.ASCII.GetString(data, 0, pipe.Read(data, 0, data.Length)), code = Code("chm://join/" + text) ?? Package("chm://package/" + text);
                             if (code != null || text == Reveal) opened(code);
                         }
                     }

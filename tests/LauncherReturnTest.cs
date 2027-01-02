@@ -133,7 +133,9 @@ internal static class LauncherReturnTest
         await Until(() => Running() != 0 && Running() != game && Installed() == build && !(bool)Field("busy").GetValue(window), "then it does");
 
         using (var last = Process.GetProcessById(Running())) last.Kill();
-        await Until(() => Installed() == "own" && Field("room").GetValue(window) == null && !State("running"), "at the end the player's own mod is back");
+        await Until(() => Installed() == build && Field("room").GetValue(window) == null && !State("running"), "at the end the multiplayer installation stays");
+        await (Task)Call("RestoreMatch");
+        Check(Installed() == "own", "restoring the normal mod returns the original files");
         Check(!Return(null), "without a game the button launches one");
         result = 0;
     }

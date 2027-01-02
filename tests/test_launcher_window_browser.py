@@ -24,14 +24,14 @@ window.sent = []; window.ears = [];
 window.chrome = {webview:{postMessage:text => sent.push(JSON.parse(text)), addEventListener:(name, ear) => ears.push(ear)}};
 window.push = data => Promise.all(ears.map(ear => ear({data})));
 """
-EVERYTHING = """website github play update use pin restore remove copy folder check automatic hangs language launch report video""".split()
+EVERYTHING = """website github play update use pin restore remove copy folder check automatic hangs language launch report video multi mod-check mod-zip mod-verify mod-folder mod-restore mod-keep""".split()
 
 
 def state(**changes):
     return dict(dict(can=EVERYTHING, language="zh-Hans", status="已是最新版，可通过 Steam 启动。", launcher="2.0.0", update=None,
         updateProblem=None, edition="", game=r"C:\Program Files (x86)\Steam\steamapps\common\Sid Meier's Civilization V",
         installed="Beta 1.0.14", installedId="0.1.0-alpha73", latest="Beta 1.0.14", latestId="0.1.0-alpha73", play="启动游戏",
-        report=None, observer=None, waiting=False, running=False, restart=False, busy=False, playing=False, problem=False, pinned=False, automatic=False, hangs=False,
+        report=None, observer=None, keepMatch=True, waiting=False, running=False, restart=False, busy=False, playing=False, problem=False, pinned=False, automatic=False, hangs=False,
         retry=False, elevated=False), **changes)
 
 
@@ -143,6 +143,45 @@ def match_page(w):
     assert w.page.locator("#launch").is_disabled()
     w.push(can=["website"], busy=True, waiting=True)
     assert w.text("#room") == "正在等待服务器准备对局…"
+
+
+def multiplayer(w):
+    page = w.page
+    w.push(language="en", alone="multi", matchInstalled="one-mp-probe", matchLatest="two-mp-probe")
+    page.click("#show-multiplayer")
+    assert w.sent("mod-check")["value"] == "chm"
+    assert w.text("#match-installed") == "one-mp-probe" and w.text("#match-target") == "two-mp-probe"
+    assert w.text("#match-zip") == "Download ZIP"
+    assert page.is_checked("#match-keep") and page.is_visible("#match-restore")
+    page.click("#match-keep")
+    assert w.sent("mod-keep") == dict(name="mod-keep", value="", on=False)
+    w.push(language="en", keepMatch=False)
+    assert not page.is_checked("#match-keep")
+    page.click("#match-zip")
+    assert w.sent("mod-zip") == dict(name="mod-zip", value="chm", on=False)
+    page.click("#eui-ui")
+    page.select_option("#match-rules", "bnw")
+    assert w.sent("mod-check")["value"] == "bnw"
+    page.click("#match-zip")
+    assert w.sent("mod-zip") == dict(name="mod-zip", value="bnw", on=True)
+    page.keyboard.press("Escape")
+    w.push(language="en", matchPrompt=1, matchRequested="older-mp-probe", matchManual=True,
+           problem=True, status="Access denied.")
+    page.wait_for_selector("#multiplayer[open]")
+    assert page.input_value("#match-rules") == "older-mp-probe" and page.is_hidden("#match-restore")
+    assert "Access denied" in w.text("#match-message") and w.text("#match-launch") == "Launch selected build"
+    assert page.is_hidden("#match-keep-row")
+    page.click("#match-zip")
+    assert w.sent("mod-zip")["value"] == "older-mp-probe"
+    page.click("#match-verify")
+    assert w.sent("mod-verify")["value"] == "older-mp-probe"
+    page.click("#match-launch")
+    assert w.sent("multi")["value"] == "older-mp-probe"
+    w.push(matchPrompt=2, matchRequested="older-mp-probe", busy=True, can=[])
+    assert page.is_disabled("#match-zip")
+    page.keyboard.press("Escape")
+    w.push(matchPrompt=2)
+    assert page.is_hidden("#multiplayer")
 
 
 def encyclopedia(w):
@@ -327,6 +366,12 @@ def look(browser, port, folder):
         w.fits((name, "video"))
         if folder: w.page.screenshot(path=f"{folder}/{name}-video.png")
         w.page.keyboard.press("Escape")
+        w.push(**dict(common, matchInstalled="0.1.0-0123456789ab-bnw-mp-probe", matchLatest="0.1.0-0123456789ab-mp-probe"))
+        w.page.click("#show-multiplayer")
+        w.page.wait_for_selector("#multiplayer[open]")
+        w.fits((name, "multiplayer"))
+        if folder: w.page.screenshot(path=f"{folder}/{name}-multiplayer.png")
+        w.page.keyboard.press("Escape")
         w.push(**dict(common, report="r1"))
         w.page.wait_for_selector("#report[open]")
         w.fits((name, "report"))
@@ -339,10 +384,11 @@ def main():
     options = argparse.ArgumentParser(description=__doc__)
     options.add_argument("port", type=int)
     options.add_argument("--shots", type=Path)
+    options.add_argument("--browser", default="/usr/bin/chromium")
     options = options.parse_args()
     with sync_playwright() as play:
-        browser = play.chromium.launch(executable_path="/usr/bin/chromium")
-        for check in match_page, encyclopedia, notes, settings, video:
+        browser = play.chromium.launch(executable_path=options.browser)
+        for check in match_page, multiplayer, encyclopedia, notes, settings, video:
             w = Window(browser, options.port, (1280, 760))
             check(w)
             assert not w.problems, (check.__name__, w.problems)

@@ -31,9 +31,9 @@ namespace ChmLauncher
             window.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             Controls.Add(window);
             window.Controls.Add(CreateCampaign(), 0, 0);
-            var body = Grid(1, 9);
+            var body = Grid(1, 10);
             body.Padding = new Padding(30, 22, 30, 18);
-            foreach (int height in new[] { 46, 74, 48, 24, 46, 62, 46, 46 })
+            foreach (int height in new[] { 43, 64, 46, 8, 38, 56, 44, 44, 44 })
                 body.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
             body.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             window.Controls.Add(body, 1, 0);
@@ -105,7 +105,10 @@ namespace ChmLauncher
             status.TextAlign = ContentAlignment.MiddleLeft;
             status.AutoEllipsis = true;
             status.UseMnemonic = false;
-            body.Controls.Add(status, 0, 8);
+#if CHM_ROOMS
+            body.Controls.Add(row(new[] { add("mod-stock", "原版界面 ZIP"), add("mod-eui", "EUI ZIP"), add("mod-restore", "恢复原来的 Mod") }), 0, 8);
+#endif
+            body.Controls.Add(status, 0, 9);
             AcceptButton = play;
 
             show = delegate {

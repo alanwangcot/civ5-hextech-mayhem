@@ -120,6 +120,14 @@ namespace ChmLauncher
             place = new Place { Token = token };
         }
 
+        // Needs() has resolved the replacement's room and build. Publish both together
+        // so a late response from our previous poll cannot overwrite the new invitation.
+        internal void SwitchTo(RoomPlay next)
+        {
+            place = new Place { Token = next.place.Token, Room = next.place.Room };
+            wake.Set();
+        }
+
         /// <summary>The same room for a new start of Civ V.</summary>
         internal RoomPlay Again()
         {

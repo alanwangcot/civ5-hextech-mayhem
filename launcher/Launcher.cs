@@ -40,6 +40,7 @@ namespace ChmLauncher
         {
             switch (verb)
             {
+                case "--restore-match": return "恢复原来的模组目录";
                 case "--install-match": return "安装对局版本";
                 case "--install": return "安装模组";
                 case "--restore": return "恢复上一版模组";
@@ -69,7 +70,7 @@ namespace ChmLauncher
 #if CHM_ROOMS
             // The launcher is also its own network helper, so it stays a single file.
             if (args.Length == 1 && args[0] == "--invite") return GameLink.Main(args);
-            if (args.Length == 1) room = RoomLink.Code(args[0]);
+            if (args.Length == 1) room = RoomLink.Code(args[0]) ?? RoomLink.Package(args[0]);
 #endif
             if (args.Length > 0 && !restarting && room == null)
             {
@@ -158,9 +159,13 @@ namespace ChmLauncher
 #endif
 #if CHM_ROOMS
                 case "--install-match":
-                    if (args.Length != 5 || !MatchBuild.IsBuild(args[3]))
-                        break;
-                    dlc.InstallMatch(args[2], new Updates.Release { buildId = args[3], signature = args[4] });
+                    bool keep = args.Length == 6 && args[5] == "--keep";
+                    if ((!keep && args.Length != 5) || !MatchBuild.IsBuild(args[3])) break;
+                    dlc.InstallMatch(args[2], new Updates.Release { buildId = args[3], signature = args[4] }, keep);
+                    return;
+                case "--restore-match":
+                    if (args.Length != 2) break;
+                    dlc.RestoreNormal();
                     return;
 #endif
                 case "--restore":
@@ -186,6 +191,7 @@ namespace ChmLauncher
         public string game { get; set; }
         public string pinnedBuild { get; set; }
         public bool automaticReports { get; set; }
+        public bool? keepMatch { get; set; }
         public bool? hangReports { get; set; }
         public string language { get; set; }
 
@@ -219,6 +225,11 @@ namespace ChmLauncher
         public bool running { get; set; }
         public bool restart { get; set; }
         public bool busy, playing, problem, pinned, automatic, hangs, retry, elevated;
+#if CHM_ROOMS
+        public string matchInstalled, matchRequested, matchLatest, bnwLatest;
+        public bool matchManual, keepMatch;
+        public int matchPrompt;
+#endif
     }
 
     /// <summary>
@@ -276,7 +287,8 @@ namespace ChmLauncher
             };
             FormClosing += delegate(object sender, FormClosingEventArgs args) {
 #if CHM_ROOMS
-                if (this.room != null && args.CloseReason == CloseReason.UserClosing)
+                if ((this.room != null || playing && dlc != null && dlc.ChangePending) &&
+                    args.CloseReason == CloseReason.UserClosing)
                 {
                     args.Cancel = true;
                     StayForMatch();
@@ -306,6 +318,18 @@ namespace ChmLauncher
             {
                 switch (name)
                 {
+#if CHM_ROOMS
+                    case "multi": await Run(() => StartMultiplayer(String.IsNullOrEmpty(value) ? "chm" : value)); break;
+                    case "mod-check": await Run(() => CheckLatestMatch(value)); break;
+                    case "mod-keep": await Run(() => KeepMatch(on)); break;
+                    case "mod-stock": case "mod-eui": await Run(() => ExportMatch(state.matchRequested ?? "chm", name == "mod-eui")); break;
+                    case "mod-zip": await Run(() => ExportMatch(value, on)); break;
+                    case "mod-verify": await Run(() => CheckMatch(value)); break;
+                    case "mod-restore": await Run(RestoreMatch); break;
+                    case "mod-folder":
+                        using (Process.Start(new ProcessStartInfo(Path.Combine(dlc.Root, "Assets", "DLC")) { UseShellExecute = true })) {}
+                        break;
+#endif
                     case "play": await Run(() => UpdateLatest(true)); break;
                     case "update": await Run(() => UpdateLatest(false)); break;
                     case "use": await Run(StartCurrent); break;
@@ -553,6 +577,9 @@ namespace ChmLauncher
             state.waiting = waiting;
             state.running = running && dlc != null;
             state.restart = state.running && WrongGame;
+            state.matchInstalled = dlc == null ? null : MatchBuild.Installed(dlc.Root);
+            state.matchManual = dlc != null && new MatchFolders(dlc.Root).ManualInstall;
+            state.keepMatch = settings == null || settings.keepMatch != false;
 #endif
             bool available = free && dlc != null;
             state.language = Locale.Language;
@@ -574,6 +601,21 @@ namespace ChmLauncher
             state.status = Locale.Text(statusKey, statusValues);
 
             var can = new List<string> { "website", "github" };
+#if CHM_ROOMS
+            if (!busy && settings != null)
+            {
+                can.AddRange(new[] { "mod-check", "mod-zip", "mod-stock", "mod-eui" });
+                if (dlc != null)
+                {
+                    can.Add("mod-folder");
+                    if (!restoring) can.Add("multi");
+                    if (!state.running && !playing) can.Add("mod-verify");
+                }
+            }
+            if (available && !state.running && new MatchFolders(dlc.Root).Retained) can.Add("mod-restore");
+            if (state.matchManual || state.running) available = false;
+            if (available && settings != null) can.Add("mod-keep");
+#endif
             if (available) can.AddRange(new[] { "play", "update" });
             if (available && installed != null) can.AddRange(new[] { "use", "pin" });
             if (available && dlc.Previous != null) can.Add("restore");
@@ -631,6 +673,9 @@ namespace ChmLauncher
         private async Task UpdateLatest(bool launch)
         {
             Steam.RequireGameClosed(dlc.Root);
+#if CHM_ROOMS
+            if (new MatchFolders(dlc.Root).Retained) await RestoreMatch();
+#endif
             await PerformChange("--recover");
             string installed = dlc.Current;
             bool pinned = installed != null && settings.pinnedBuild == installed;
@@ -781,6 +826,9 @@ namespace ChmLauncher
 
         private async Task StartCurrent()
         {
+#if CHM_ROOMS
+            if (new MatchFolders(dlc.Root).Retained) await RestoreMatch();
+#endif
             await PerformChange("--recover");
             PrepareGameStart();
             if (dlc.Current == null)
@@ -851,11 +899,24 @@ namespace ChmLauncher
                 {
                     SetStatus("游戏会话已结束。{0}", WindowsAccess.Describe("读取文明 5 进程信息", error));
                 }
-                finally
+#if CHM_ROOMS
+                // A temporary multiplayer installation may have been launched before a room was chosen.
+                // PlayRoom handles its own cleanup for a connected game.
+                if (room == null && !restoring && MatchBuild.IsBuild(build) && dlc.ChangePending)
                 {
-                    playing = false;
-                    RefreshControls();
+                    try { await GiveModsBack(); }
+                    catch (Exception error)
+                    {
+                        SetStatus("暂时无法恢复你原来的 Mod。重新打开启动器会再试一次。{0}", error.Message);
+                        if (leaving) ShowAgain();
+                    }
                 }
+#endif
+                playing = false;
+                RefreshControls();
+#if CHM_ROOMS
+                if (leaving && room == null && !restoring) Close();
+#endif
             }
         }
 
