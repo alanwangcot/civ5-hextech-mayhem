@@ -11,6 +11,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 import re
+import zlib
 
 LEDGER, WORLD = "CHMSpectator.jsonl", "CHMWorld.jsonl"
 START = re.compile(rb'\{"(?:turn|event|player)":')
@@ -48,11 +49,13 @@ def _hundredths(production):
 class _Count:
     def __init__(self):
         self.turn, self.seats, self.early = None, {}, {}
+        self.events = 0
 
     def seat(self, number):
         return self.seats.setdefault(number, dict(dict.fromkeys(SPENT, 0), ruinsBefore=0, against={}, now=None))
 
     def add(self, row):
+        self.events += 1
         seat, event = self.seat(row["player"]), row["event"]
         if event == "damage":
             hits = seat["against"].setdefault(row["target"], [0, 0, 0])
@@ -130,11 +133,14 @@ class Timeline:
             self.saves = {t: save for t, save in self.saves.items() if t <= turn}
 
 
-def _ledger(path, first):
+def _ledger(path, first, history):
     line = Timeline(first)
     with path.open("rb") as stream:
         for text in stream:
-            line.add(parse(text))
+            row = parse(text)
+            line.add(row)
+            if history is not None and row and line.count:
+                history.record(row, line.count)
     return line.count, line.whole
 
 
@@ -158,7 +164,7 @@ def cards(path):
     return latest
 
 
-def summary(folder, first=0):
+def summary(folder, first=0, history=None):
     """What the website keeps of a finished match, or None without any readable file.
 
     first is the turn the match started on. A later starting era begins on a later one. Hits and purchases count to the last moment. Everything else is as the last complete turn ended.
@@ -166,7 +172,7 @@ def summary(folder, first=0):
     folder = Path(folder)
     if not (folder / LEDGER).exists():
         return None
-    count, whole = _ledger(folder / LEDGER, first)
+    count, whole = _ledger(folder / LEDGER, first, history)
     if not count:
         return None
     picks, seats = cards(folder / WORLD), {}
@@ -180,3 +186,42 @@ def summary(folder, first=0):
             received=taken[0], lost=taken[1] + seat["disbanded"], losses=taken[2] + seat["disbandedValue"],
             against={str(k): v for k, v in sorted(seat["against"].items())}, augments=picks.get(number))
     return dict(turn=count.turn, whole=whole, seats=seats)
+
+
+def _empire(player, seat):
+    """One seat's end-of-turn values. Unit counts per type keep long games small."""
+    info = {k: player[k] for k in ("alive", "gold", "gpt", "faith", "fpt", "religion", "religionName", "pantheon",
+                                    "beliefs", "prophets", "techs", "research", "researchCost", "researchProgress",
+                                    "greatPeople", "cities", "science") if k in player}
+    forces = {}
+    for unit in player["units"]:
+        group = forces.setdefault(unit.get("type", -1), dict(count=0, hp=0, maxHp=0, strength=0, ranged=0, value=0))
+        group["count"] += 1
+        for key in ("hp", "maxHp", "strength", "ranged", "value"):
+            group[key] += unit.get(key, 0)
+    return dict(info, forces=forces, military=seat["military"] / 100, other=seat["other"] / 100, ruins=seat["ruins"])
+
+
+class History:
+    """Keep the settled sequence of end turns and individual events, including the final open turn."""
+
+    def __init__(self):
+        self.frames, self.events = {}, []
+
+    def record(self, row, count):
+        turn = row["turn"]
+        if row.get("initial"):
+            # The checkpoint already includes this turn's early transactions. Drop only abandoned actions.
+            del self.events[count.events:]
+            self.frames = {n: frame for n, frame in self.frames.items() if n < turn}
+            if count.turn is not None:
+                return
+        elif row.get("event"):
+            if row["event"] != "saved":
+                self.events.append(row)
+            return
+        self.frames[turn] = dict(turn=turn, seats={str(p["id"]): _empire(p, count.seats[p["id"]]) for p in row["players"]})
+
+    def pack(self):
+        data = dict(frames=list(self.frames.values()), events=self.events)
+        return zlib.compress(json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))

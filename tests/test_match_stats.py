@@ -7,6 +7,7 @@ import random
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "server/web")]
@@ -92,6 +93,11 @@ class MatchStats(unittest.TestCase):
     def numbers(self, name):
         return stats.summary(self.root / name)
 
+    def report(self, name):
+        history = stats.History()
+        stats.summary(self.root / name, history=history)
+        return json.loads(zlib.decompress(history.pack()))
+
     def test_interruptions_change_nothing(self):
         plain = self.game("plain")
         plain.play(34)
@@ -126,6 +132,13 @@ class MatchStats(unittest.TestCase):
         broken.play(34)
         broken.act("orders", 8)
         self.assertEqual(self.numbers("broken"), expected)
+        report = self.report("broken")
+        self.assertEqual(report, self.report("plain"))
+        self.assertEqual([f["turn"] for f in report["frames"]], list(range(34)))
+        for key, seat in report["frames"][-1]["seats"].items():
+            for field in ("ruins", "military", "other", "science"):
+                self.assertEqual(seat[field], expected["seats"][key][field])
+        self.assertEqual(report["events"][-1]["turn"], 34)
 
     def test_later_first_turn(self):
         """A match that starts in a later era is whole from its own first turn."""
@@ -158,6 +171,9 @@ class MatchStats(unittest.TestCase):
         self.assertEqual(seats["0"]["against"], {"1": [100, 1, 40]})
         self.assertEqual((seats["3"]["cities"], seats["3"]["population"], seats["3"]["army"]), (4, 4, 86))
         self.assertIsNone(seats["0"]["augments"])
+        report = self.report("small")
+        self.assertEqual([f["turn"] for f in report["frames"]], [0])
+        self.assertEqual(len(report["events"]), 6)
 
     def test_missing_lines_are_reported(self):
         self.assertIsNone(self.numbers("nothing"))

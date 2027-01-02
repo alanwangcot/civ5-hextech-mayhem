@@ -12,6 +12,7 @@ import json
 from math import isfinite
 from pathlib import Path
 from time import time
+import zlib
 
 from draft import CIVS
 import scoring
@@ -275,6 +276,18 @@ def game(store, number):
             result, stopped = _replay(db), {m["id"]: m for m in _played(db, stopped=True)}
             numbers = _numbers(db, result["played"] | stopped).get(number)
             shown = next((m for m in _shown(result) + _halted(db) if m["id"] == number), None)
+        if shown and number.startswith("m"):
+            # Do not read the per-turn report for the standings or for an inaccessible game.
+            key = int(number[1:])
+            row = db.execute("""SELECT starts,ended,data FROM matches LEFT JOIN match_reports ON match=matches.id
+                                WHERE matches.id=?""", (key,)).fetchone()
+            if row["starts"] is not None:
+                shown["duration"] = round(row["ended"] - row["starts"])
+            if row["data"]:
+                report = json.loads(zlib.decompress(row["data"]))
+                report["players"] = {str(s["seat"]): f"u{s['user']}" for s in db.execute(
+                    "SELECT seat,user FROM seats WHERE match=?", (key,))}
+                shown["report"] = report
     if not shown:
         raise Refuse("match_unknown", 404)
     cards = {card for p in (numbers or {"players": {}})["players"].values() for card in p["augments"] or ()}

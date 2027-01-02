@@ -238,6 +238,10 @@ class MatchService(unittest.TestCase):
         ledger = "".join(json.dumps(row) + "\n" for row in rows).encode()
         self.assertEqual(play((1, 2), dict(reason="concede"), ledger), "concede")
         self.assertEqual([(s["destroyed"], s["losses"]) for s in saved()[1]["seats"].values()], [(0, 40), (40, 0)])
+        report = records.game(self.store, "m1")["report"]
+        self.assertEqual(set(report["players"].values()), {"u1", "u2"})
+        self.assertEqual(report["frames"][0]["seats"]["0"]["cities"], [])
+        self.assertEqual(report["events"], rows[1:])
         # The result never waits for the numbers.
         self.assertEqual(play((1, 2), dict(reason="victory"), None), "victory")
         self.assertEqual(play((1, 2), dict(reason="eliminated"), b'{"turn":0,"initial":true}\n'), "eliminated")

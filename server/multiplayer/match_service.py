@@ -197,17 +197,22 @@ class Service:
 
     def finish(self, room, match, folder, over):
         """Save the result. The seats table names the player and civilization of each seat."""
-        numbers = None
+        numbers, report = None, None
         if over["reason"] != "remake":
             try:
                 first = json.loads((folder / "baseline.json").read_text(encoding="utf-8"))["turn"]
-                numbers = stats.summary(folder / "live", first)
+                history = stats.History()
+                numbers = stats.summary(folder / "live", first, history)
+                if numbers:
+                    report = history.pack()
             except Exception as error:
                 # The result counts without them.
                 print(f"Room {room['code']}: no match numbers, {error!r}", flush=True)
         with self.store.write() as db:
             if numbers:
                 db.execute("INSERT OR REPLACE INTO match_stats VALUES (?,?)", (match["id"], json.dumps(numbers)))
+            if report:
+                db.execute("INSERT OR REPLACE INTO match_reports VALUES (?,?)", (match["id"], report))
             db.execute("UPDATE matches SET state='over', ended=?, result=? WHERE id=?",
                        (time(), json.dumps(over), match["id"]))
             # A voted remake keeps the room at the front. take() then makes its next map.
