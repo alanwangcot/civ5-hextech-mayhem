@@ -117,7 +117,9 @@ def request(store, matches, user, body):
     if not package(info["build"]):
         raise Refuse("save_build_missing", 409)
     with (store.read() if body.get("check") else store.write()) as db:
-        previous = db.execute("SELECT * FROM save_exports WHERE owner=? AND requested>?", (owner, time() - LIFETIME)).fetchone()
+        previous = db.execute("""SELECT s.* FROM save_exports s JOIN matches m ON m.id=s.match
+                               WHERE owner=? AND NOT m.void AND (s.state='queued' OR requested>?)""",
+                              (owner, time() - LIFETIME)).fetchone()
         if previous and (previous["match"], previous["turn"]) == (number, turn):
             if previous["state"] != "failed" or body.get("check"):
                 return dict(state=previous["state"])

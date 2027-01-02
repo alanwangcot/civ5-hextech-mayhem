@@ -101,7 +101,10 @@ class SaveJobs:
         if now >= self.clean_at:
             self.clean_at = now + 300
             with self.store.write() as db:
-                db.execute("DELETE FROM save_exports WHERE requested<?", (now - LIFETIME,))
+                # The download window starts at completion. A live match may occupy
+                # the worker for many hours before an export gets its first chance.
+                db.execute("""DELETE FROM save_exports WHERE (state!='queued' AND requested<?)
+                           OR match IN (SELECT id FROM matches WHERE void)""", (now - LIFETIME,))
                 wanted = {f"{r[0]}.Civ5Save" for r in db.execute("SELECT id FROM save_exports WHERE state='ready'")}
             for path in self.cache.glob("*.Civ5Save"):
                 if path.name not in wanted:

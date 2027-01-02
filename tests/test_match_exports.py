@@ -149,6 +149,10 @@ class Exports(unittest.TestCase):
                 self.assertEqual(self.site.post("save", id="m7", turn=number)[1]["state"], "queued")
                 self.assertEqual(self.site.post("save", id="m7", turn=35)[0], 409)
                 self.assertEqual(self.site.get(endpoint)[0], 404)
+                with self.store.write() as db:
+                    db.execute("UPDATE save_exports SET requested=?", (time() - 2 * saves.LIFETIME,))
+                self.assertEqual(self.site.post("save", id="m7", turn=number, check=True)[1]["state"], "queued")
+                jobs.clean_at = 0
                 jobs.idle()
                 jobs.interrupt()
                 jobs.idle()
