@@ -14,9 +14,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from time import monotonic, sleep
 from urllib.parse import quote
 from urllib.request import Request, urlopen
-from zipfile import ZIP_STORED, ZipFile
+from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 import ci_inputs
 import ci_sources
@@ -36,10 +37,55 @@ def beta(notes):
     return newest["id"]
 
 
+def installed_beta(ssh, source, number, sha, wait=1500):
+    """The match workflow publishes one signed core shared by all CHM players."""
+    deadline = monotonic() + wait
+    while True:
+        active = json.loads(subprocess.check_output([*ssh, "match-state"]))
+        result = active.get("result") or {}
+        if active.get("game") == source and result.get("state") != "installing":
+            build = active["builds"]["chm"]
+            if not re.fullmatch(re.escape(number) + r"-[0-9a-f]{12}-mp-probe", build):
+                raise SystemExit(f"Expected Beta {number}, but the server has {build}.")
+            return build
+        if result.get("sha") == sha and result["state"] == "failed":
+            raise SystemExit("The match release failed. " + result["text"])
+        if monotonic() >= deadline:
+            raise SystemExit("The matching Beta is not live. Check the match workflow, then retry this release.")
+        print(f"Waiting for the match server to publish Beta {number}…", flush=True)
+        sleep(15)
+
+
+def stock_package(archive, build, number, out):
+    """Adapt the signed Stock payload to the older updater's folder and numeric metadata.
+
+    Keep the exact game DLL, gameplay SQL and UI. EUI installations use the new launcher.
+    """
+    folder = "HextechMayhem/"
+    out.mkdir(exist_ok=True)
+    target = out / f"HextechMayhem-{number}.zip"
+    with ZipFile(archive) as package:
+        if package.read("common/build-id.txt").decode("ascii").strip() != build:
+            raise ValueError("The signed archive belongs to a different CHM build.")
+        with ZipFile(target, "w", ZIP_DEFLATED) as flat:
+            for entry in package.infolist():
+                section, _, name = entry.filename.partition("/")
+                if section not in ("common", "stock") or entry.is_dir():
+                    continue
+                data = package.read(entry)
+                if name == "build-id.txt":
+                    data = number.encode("ascii")
+                elif name in ("CHM_Encyclopedia.json", "CHM_PatchNotes.json"):
+                    book = json.loads(data)
+                    book["buildId"] = number
+                    data = json.dumps(book, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+                flat.writestr(folder + name, data)
+    return target
+
+
 def build_release(ssh, paths, base_id, dev, sha, origin):
     # Dev packages carry the developer panel; build.py appends "-dev" to their Build ID.
     build_id = base_id + "-dev" if dev else base_id
-    mode = ["--dev-panel"] if dev else []
     route = "/chm-dev" if dev else "/chm"
     state = json.loads(subprocess.check_output([*ssh, "state"]))
     brand = Path("launcher/Brand.cs").read_text(encoding="utf-8")
@@ -48,7 +94,7 @@ def build_release(ssh, paths, base_id, dev, sha, origin):
     inputs = paths / "inputs"
     inputs_key = ci_inputs.fetch(ssh, inputs, paths)
     ci_inputs.forget_key()
-    source = ci_sources.key(False, "dev" if dev else "release", inputs_key)
+    source = ci_sources.key(False, "dev", inputs_key) if dev else ci_sources.key(True, inputs_key)
     if state["source"] == source:
         if not new_launcher:
             print("Nothing in the mod or the launcher has changed. Players download nothing.")
@@ -66,17 +112,21 @@ def build_release(ssh, paths, base_id, dev, sha, origin):
              "--windows-sdk", toolchain / "Microsoft SDKs/Windows/v6.0A"]
     if state["source"] == source:
         game_zip, assets = previous_package(ssh, state["buildId"]), []
-    else:
-        subprocess.run([sys.executable, "tools/build.py", *flags, *mode, "--build-id", base_id], check=True)
-        checks = ["--check-dev-panel"] if dev else []
-        subprocess.run([sys.executable, "tests/network/run.py", *flags, "--game", game, *checks], check=True)
-        if dev:
-            subprocess.run([sys.executable, "tools/build.py", *flags, "--bnw-observer", "--build-id", base_id], check=True)
-            mode.append("--with-observer")
-        subprocess.run([sys.executable, "tools/package.py", "--game", game, *mode], check=True)
+    elif dev:
+        subprocess.run([sys.executable, "tools/build.py", *flags, "--dev-panel", "--build-id", base_id], check=True)
+        subprocess.run([sys.executable, "tests/network/run.py", *flags, "--game", game, "--check-dev-panel"], check=True)
+        subprocess.run([sys.executable, "tools/build.py", *flags, "--bnw-observer", "--build-id", base_id], check=True)
+        subprocess.run([sys.executable, "tools/package.py", "--game", game, "--dev-panel", "--with-observer"], check=True)
         game_zip = Path("dist") / f"HextechMayhem-{build_id}.zip"
-        if dev:
-            subprocess.run([sys.executable, "tests/test_observer_package.py", "--game", game, game_zip], check=True)
+        subprocess.run([sys.executable, "tests/test_observer_package.py", "--game", game, game_zip], check=True)
+        assets = [game_zip]
+    else:
+        build = installed_beta(ssh, source, base_id, sha)
+        signed = paths / "beta.zip"
+        subprocess.run(["pwsh", "-NoProfile", "-File", "tools/launcher.ps1", "fetch-beta",
+                        "-PublicKey", inputs / "public-key.xml", "-Origin", origin, "-BuildId", build,
+                        "-Archive", signed], check=True)
+        game_zip = stock_package(signed, build, base_id, Path("dist"))
         assets = [game_zip]
 
     name = re.search(r'const string Name = "([^"]+)"', brand)[1]

@@ -20,6 +20,7 @@ from time import sleep, time
 from zipfile import ZIP_STORED, ZipFile
 
 import ci_inputs
+from ci_release import beta, version
 import ci_sources
 
 ROOT = ci_sources.ROOT
@@ -40,6 +41,8 @@ def build_game(inputs, work, build):
     """Both game cores, the headless host and one checked opening. Returns the server's game package."""
     game, tools = inputs / "match/game", inputs / "toolchain"
     flags = ["--sdk", inputs / "sdk", "--vc", tools / "Microsoft Visual Studio 9.0/VC", "--windows-sdk", tools / "Microsoft SDKs/Windows/v6.0A"]
+    # Run the regular release checks before the unified game can reach players.
+    python("tests/network/run.py", *flags, "--game", inputs / "game")
     with ThreadPoolExecutor() as pool:
         def host():
             if ready := os.environ.get("CHM_BUILD_HOST"):  # A tested host, for a run away from GitHub
@@ -99,7 +102,7 @@ def report_art(inputs, folder):
 
 def make(inputs, state, sha, folder, inputs_key):
     """The bundle that the server's installer accepts."""
-    source, build = ci_sources.key(True, inputs_key), f"0.1.0-{sha[:12]}"
+    source = ci_sources.key(True, inputs_key)
     out, art = folder / "out", report_art(inputs, folder)
     out.mkdir()
     if state["game"] == source:
@@ -108,6 +111,11 @@ def make(inputs, state, sha, folder, inputs_key):
         known.write_text(json.dumps(state["builds"]), encoding="utf-8")
         run(sys.executable, "-B", "server/deploy/bundle.py", "--keep-game", known, "--art", art, "--output", out, "--game-key", source)
     else:
+        number = beta(json.loads((ROOT / "launcher/assets/PatchNotes.json").read_text(encoding="utf-8")))
+        previous = (state.get("builds") or {}).get("chm")
+        if previous and version(number) <= version(previous.split("-")[0]):
+            raise SystemExit("The game changed. Add the next Beta to the patch notes before deploying.")
+        build = f"{number}-{sha[:12]}"
         package = build_game(inputs, folder / "work", build)
         run(sys.executable, "-B", "server/deploy/bundle.py", "--game", package, "--art", art, "--output", out, "--game-key", source)
         for flavor in ("mp-probe", "mp-bnw"):

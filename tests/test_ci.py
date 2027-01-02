@@ -111,6 +111,30 @@ class Workflow(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "It says failed"):
             self.quiet(ci_match.hand_over, self.ssh, self.work / "release.zip", sha)
 
+    def test_beta_requires_a_matching_completed_game_release(self):
+        sha, source = "a" * 40, "b" * 20
+        result = self.root / "ci/match-result/latest.json"
+        self.live(source)
+
+        def installed():
+            return ci_release.installed_beta(self.ssh, source, "1.0.25", sha, wait=0)
+
+        with self.assertRaisesRegex(SystemExit, "Expected Beta 1.0.25"):
+            installed()
+        build = "1.0.25-aaaaaaaaaaaa-mp-probe"
+        (self.root / "live/games.json").write_text(json.dumps(dict(chm=build)))
+        result.write_text(json.dumps(dict(sha=sha, state="installing")))
+        with self.assertRaisesRegex(SystemExit, "not live"):
+            installed()
+        result.write_text(json.dumps(dict(sha=sha, state="installed")))
+        self.assertEqual(installed(), build)
+        self.live("c" * 20)
+        with self.assertRaisesRegex(SystemExit, "not live"):
+            installed()
+        result.write_text(json.dumps(dict(sha=sha, state="failed", text="Rolled back")))
+        with self.assertRaisesRegex(SystemExit, "Rolled back"):
+            installed()
+
     def test_only_what_changed_is_published(self):
         """The mod's own build is a stand-in here. Everything around it is real."""
         built = []
@@ -119,13 +143,19 @@ class Workflow(unittest.TestCase):
             command = [str(part) for part in command]
             if command[0] == sys.executable and command[1] == "-B":
                 return real(command, **more)
-            if command[1:2] == ["tools/package.py"]:
-                Path("dist").mkdir(exist_ok=True)
-                with ZipFile(f"dist/HextechMayhem-{self.number}.zip", "w") as package:
-                    package.writestr("HextechMayhem/build-id.txt", self.number)
+            if command[0] == "pwsh" and "fetch-beta" in command:
+                build = command[command.index("-BuildId") + 1]
+                self.assertEqual(build, self.number + "-bbbbbbbbbbbb-mp-probe")
+                with ZipFile(command[command.index("-Archive") + 1], "w") as package:
+                    package.writestr("common/build-id.txt", build)
                     for name in ("CvGameCore_Expansion2.dll", "CHM_Encyclopedia.json", "CHM_EncyclopediaIcons.png"):
-                        package.writestr("HextechMayhem/" + name, "x" * 1000)
-                    package.writestr("HextechMayhem/CHM_PatchNotes.json", json.dumps(dict(entries=[dict(id="0.1.0-alpha40", version="Beta 1.0")])))
+                        package.writestr("common/" + name, json.dumps(dict(buildId=build)) if name.endswith(".json") else "x" * 1000)
+                    package.writestr("common/CHM_PatchNotes.json", json.dumps(dict(entries=[dict(id="1.0.0", version="Beta 1.0.0")])))
+                    package.writestr("common/CHM_Gameplay.sql", build)
+                    package.writestr("stock/UI/test.lua", "Stock")
+                    package.writestr("eui/UI/test.lua", "EUI")
+                built.append("fetch-beta")
+                return subprocess.CompletedProcess(command, 0)
             if command[0] == "pwsh":
                 Path("dist").mkdir(exist_ok=True)
                 Path(f"dist/文明海斗启动器-{self.launcher}.exe").write_bytes(b"launcher " + self.launcher.encode())
@@ -158,6 +188,8 @@ class Workflow(unittest.TestCase):
         def push(number, source, launcher):
             self.number, self.launcher = number, launcher
             ci_sources.key = lambda *_: source * 20
+            self.live(source * 20)
+            (self.root / "live/games.json").write_text(json.dumps(dict(chm=number + "-bbbbbbbbbbbb-mp-probe")))
             for name in ("launcher", "sounds/Interface", "dist"):
                 shutil.rmtree(name, ignore_errors=True)
                 Path(name).mkdir(parents=True)
@@ -168,12 +200,18 @@ class Workflow(unittest.TestCase):
             paths = Path(mkdtemp(dir=self.work))
             self.quiet(ci_release.build_release, self.ssh, paths, number, False, "b" * 40, "http://test")
             state = json.loads(subprocess.check_output([*self.ssh, "state"]))
-            return state["buildId"], state["version"], [c for c in self.asked() if c in ("inputs", "previous")], "package.py" in built, "launcher" in built
-        self.assertEqual(push("0.1.0-alpha40", "a", "2.0.0"), ("0.1.0-alpha40", "2.0.0", ["inputs"], True, True))
+            self.assertNotIn("build.py", built)
+            return state["buildId"], state["version"], [c for c in self.asked() if c in ("inputs", "previous")], "fetch-beta" in built, "launcher" in built
+        self.assertEqual(push("1.0.0", "a", "2.0.0"), ("1.0.0", "2.0.0", ["inputs"], True, True))
         latest = self.root / "public/chm/updates/v1/latest.json"
-        self.assertEqual(json.loads(latest.read_text())["label"], "Beta 1.0")
-        self.assertEqual(push("1.0.18", "a", "2.0.0"), ("0.1.0-alpha40", "2.0.0", [], False, False))
-        self.assertEqual(push("1.0.18", "a", "2.0.1"), ("0.1.0-alpha40", "2.0.1", [], False, True))
+        self.assertEqual(json.loads(latest.read_text())["label"], "Beta 1.0.0")
+        with ZipFile(self.root / "public/chm/releases/HextechMayhem-1.0.0.zip") as archive:
+            read = lambda name: archive.read("HextechMayhem/" + name)
+            self.assertEqual(read("UI/test.lua"), b"Stock")
+            self.assertEqual(read("CHM_Gameplay.sql"), b"1.0.0-bbbbbbbbbbbb-mp-probe")
+            self.assertEqual(json.loads(read("CHM_Encyclopedia.json"))["buildId"], "1.0.0")
+        self.assertEqual(push("1.0.18", "a", "2.0.0"), ("1.0.0", "2.0.0", [], False, False))
+        self.assertEqual(push("1.0.18", "a", "2.0.1"), ("1.0.0", "2.0.1", [], False, True))
         self.assertEqual(push("1.0.18", "b", "2.0.2"), ("1.0.18", "2.0.2", [], True, True))
         self.assertNotIn("label", json.loads(latest.read_text()))  # Its notes don't name it
         shutil.rmtree(ci_release.PREVIOUS)  # GitHub forgot its copy

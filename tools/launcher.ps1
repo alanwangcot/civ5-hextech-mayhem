@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('key', 'build', 'release', 'release-launcher')]
+    [ValidateSet('key', 'build', 'release', 'release-launcher', 'fetch-beta')]
     [string]$Action,
     [string]$PrivateKey,
     [string]$PublicKey,
@@ -11,6 +11,7 @@ param(
     # server has the current mod package for -Archive.
     [string]$From,
     [string]$Archive,
+    [string]$BuildId,
     [string]$PreviousArchive,
     [string]$Executable,
     # dev builds the dev edition: its own name, server routes and settings, for dev branch packages.
@@ -98,11 +99,16 @@ function Get-CurrentPackage([string]$Origin, [string]$KeyXml) {
     if ($release.buildId -notmatch '\A[A-Za-z0-9.-]+\z') { throw 'The update server returned no build.' }
     $zip = Join-Path $buildDir "HextechMayhem-$($release.buildId).zip"
     $web.DownloadFile("${Origin}$route/releases/HextechMayhem-$($release.buildId).zip", $zip)
+    Confirm-SignedPackage $zip $KeyXml $release.signature
+    return $zip
+}
+
+function Confirm-SignedPackage([string]$Path, [string]$KeyXml, [string]$Signature) {
     $key = [Security.Cryptography.RSACng]::new()
-    $file = [IO.File]::OpenRead($zip)
+    $file = [IO.File]::OpenRead($Path)
     try {
         $key.FromXmlString($KeyXml)
-        if (!$key.VerifyData($file, [Convert]::FromBase64String($release.signature),
+        if (!$key.VerifyData($file, [Convert]::FromBase64String($Signature),
             [Security.Cryptography.HashAlgorithmName]::SHA256, [Security.Cryptography.RSASignaturePadding]::Pkcs1)) {
             throw 'The downloaded package has a wrong signature.'
         }
@@ -110,10 +116,18 @@ function Get-CurrentPackage([string]$Origin, [string]$KeyXml) {
         $file.Dispose()
         $key.Dispose()
     }
-    return $zip
 }
 
 switch ($Action) {
+    'fetch-beta' {
+        # Older launchers still need a flat Stock ZIP of exactly the game the server runs.
+        if ($BuildId -cnotmatch '\A\d+\.\d+\.\d+-[a-f0-9]{12}-mp-probe\z') { throw 'Expected a CHM Beta build.' }
+        $url = (Get-Address $Origin) + 'chm/releases/CHM-Match-' + $BuildId
+        $release = Invoke-RestMethod -Uri "$url.json" -TimeoutSec 30
+        if ($release.buildId -cne $BuildId) { throw 'Match version mismatch.' }
+        Invoke-WebRequest -Uri "$url.zip" -OutFile $Archive -TimeoutSec 180
+        Confirm-SignedPackage $Archive (Get-Content -LiteralPath $PublicKey -Raw) $release.signature
+    }
     'key' {
         if (!$PrivateKey -or !$PublicKey) { throw 'Set -PrivateKey and -PublicKey.' }
         $privatePath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($PrivateKey)
