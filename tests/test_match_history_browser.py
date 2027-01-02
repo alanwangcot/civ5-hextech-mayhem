@@ -44,6 +44,8 @@ def duel(folder):
 
 
 def fixture(match):
+    pending = None
+
     class HistorySite(Page):
         files = load(WEB / "static")
         for code, name in (("en", "Test army"), ("zh", "测试部队")):
@@ -55,10 +57,16 @@ def fixture(match):
             return {"civs": {}, "me": dict(id=1, name="Ada"), "match": match}[path]
 
         def post(self, path, body):
+            nonlocal pending
             assert path == "save" and body["id"] == "m1"
             if "turn" in body:
+                if not body.get("check"):
+                    pending = dict(turn=body["turn"], state="queued")
+                    return pending
+                assert pending and pending["turn"] == body["turn"]
+                pending = None
                 return dict(state="ready")
-            return dict(first=0, last=13, checkpoint=10, replay=True, build="0.1.0-abcdef123456-bnw-mp-probe")
+            return dict(first=0, last=13, checkpoint=10, replay=True, build="0.1.0-abcdef123456-bnw-mp-probe", export=pending)
 
     return serve(HistorySite, 0)
 
@@ -84,7 +92,10 @@ def check(browser, port, shots):
         expect(link).to_be_hidden()
         saves.locator("input").fill("7")
         assert fits()
-        saves.locator("button").click()
+        with page.expect_response(lambda res: res.url.endswith("/api/save")):
+            saves.locator("button").click()
+        page.reload()
+        expect(saves.locator("input")).to_have_value("7")
         expect(link).to_have_attribute("href", "/api/save?id=m1&turn=7")
         with page.expect_download() as event:
             link.click()

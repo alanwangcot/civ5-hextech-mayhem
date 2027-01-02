@@ -152,6 +152,7 @@ class Exports(unittest.TestCase):
                 with self.store.write() as db:
                     db.execute("UPDATE save_exports SET requested=?", (time() - 2 * saves.LIFETIME,))
                 self.assertEqual(self.site.post("save", id="m7", turn=number, check=True)[1]["state"], "queued")
+                self.assertEqual(self.site.post("save", id="m7")[1]["export"], dict(turn=number, state="queued"))
                 jobs.clean_at = 0
                 jobs.idle()
                 jobs.interrupt()
@@ -162,6 +163,7 @@ class Exports(unittest.TestCase):
                 worker.returncode = 0
                 jobs.idle()
                 self.assertEqual(self.site.post("save", id="m7", turn=number, check=True)[1]["state"], "ready")
+                self.assertEqual(self.site.post("save", id="m7")[1]["export"], dict(turn=number, state="ready"))
                 self.assertEqual(self.site.get(endpoint), (200, save(turn)))
             with self.store.write() as db:
                 db.execute("UPDATE save_exports SET requested=0")
@@ -169,6 +171,7 @@ class Exports(unittest.TestCase):
             jobs.idle()
             self.assertFalse(list(jobs.cache.glob("*.Civ5Save")))
             self.assertEqual(self.site.get(endpoint)[0], 404)
+            self.assertNotIn("export", self.site.post("save", id="m7")[1])
 
 
 if __name__ == "__main__":

@@ -109,6 +109,12 @@ def request(store, matches, user, body):
     owner = user or 0
     with store.read() as db:
         number, folder, info = _match(db, matches, user, body.get("id"))
+        if "turn" not in body:
+            job = db.execute("""SELECT turn,state FROM save_exports WHERE owner=? AND match=?
+                              AND (state='queued' OR (state='ready' AND requested>?))""",
+                             (owner, number, time() - LIFETIME)).fetchone()
+            if job:
+                info["export"] = dict(job)
     if "turn" not in body:
         return dict(info, replay=package(info["build"]) is not None)
     turn = body["turn"]

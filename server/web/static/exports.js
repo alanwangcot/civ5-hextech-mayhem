@@ -77,18 +77,17 @@ window.adminExports = async function(root, number, en) {
     status.textContent = info.replay ? "" : tr("原始版本已不在服务器上。可以下载保留的存档，载入需要自备相同版本。", "This build is no longer on the server. You can download stored saves and load them if you kept the matching version.");
   }
   choices.onchange = turn.oninput = change;
-  prepare.onclick = async () => {
+  async function prepareSave(check) {
     const version = ++revision, n = selected();
     prepare.disabled = true;
     status.textContent = tr("等待服务器空闲后重建存档…", "Waiting for the server to be idle to recreate this save…");
     try {
-      let check = false;
       while (root.isConnected && version === revision) {
         const result = await send({turn:n, check});
         if (version !== revision) return;
         if (result.state === "ready") {
           ready(n);
-          status.textContent = tr("存档已生成，请在一小时内下载。", "Save prepared. Download within one hour.");
+          status.textContent = tr("存档已生成，可在生成后一小时内下载。", "Save ready. Available for one hour after preparation.");
           return;
         }
         if (result.state !== "queued") throw new Error(result.state);
@@ -103,6 +102,14 @@ window.adminExports = async function(root, number, en) {
           : tr("无法重建这一回合，请选择其他回合或下载检查点。", "This turn could not be recreated. Try another turn or the checkpoint.");
       }
     }
-  };
+  }
+  prepare.onclick = () => prepareSave(false);
+  // A live match can keep a request queued long after its owner leaves this page.
+  const job = info.replay && info.export;
+  if (job) {
+    choices.value = job.turn === -1 ? "final" : "select";
+    if (job.turn !== -1) turn.value = job.turn;
+  }
   change();
+  if (job) prepareSave(true);
 };
