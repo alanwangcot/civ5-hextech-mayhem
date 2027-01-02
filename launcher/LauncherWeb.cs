@@ -184,8 +184,31 @@ namespace ChmLauncher
             Optional(() => settings.IsReputationCheckingRequired = false);
             view.PermissionRequested += (sender, args) => args.State = CoreWebView2PermissionState.Deny;
             view.DownloadStarting += (sender, args) => {
-                args.Cancel = true;
-                args.Handled = true;
+                string name = SaveName(args.DownloadOperation.Uri, args.DownloadOperation.ContentDisposition);
+                // Only a same-site match export may open a file dialog. Keep the embedded login session.
+                if (view != site.CoreWebView2 || name == null || window.IsDisposed || !window.IsHandleCreated)
+                {
+                    args.Cancel = true;
+                    args.Handled = true;
+                    return;
+                }
+                var deferred = args.GetDeferral();
+                Later(() => {
+                    try
+                    {
+                        using (var dialog = new SaveFileDialog {
+                            FileName = name, Filter = "Civilization V|*.Civ5Save", DefaultExt = "Civ5Save",
+                            InitialDirectory = Path.Combine(GameDiagnostics.Profile, "Saves", "multi")
+                        })
+                        {
+                            if (dialog.ShowDialog(window) == DialogResult.OK &&
+                                dialog.FileName.EndsWith(".Civ5Save", StringComparison.OrdinalIgnoreCase))
+                                args.ResultFilePath = dialog.FileName;
+                            else args.Cancel = true;
+                        }
+                    }
+                    finally { deferred.Complete(); }
+                });
             };
             view.ContextMenuRequested += (sender, args) => {
                 for (int i = args.MenuItems.Count - 1; i >= 0; i--)
@@ -274,7 +297,7 @@ namespace ChmLauncher
             Push();
             if (!launching) return;
             launching = false;
-            if (room == null) Later(() => Command("play", null, false));
+            if (room == null) Later(() => Command("multi", null, false));
             else Tell(new { launch = true });
         }
 
@@ -285,21 +308,38 @@ namespace ChmLauncher
                 uri.Host == home.Host && uri.Port == home.Port;
         }
 
+        private string SaveName(string address, string disposition)
+        {
+            if (!IsSave(address)) return null;
+            var match = System.Text.RegularExpressions.Regex.Match(disposition ?? "",
+                @"\Aattachment; filename=""(CHM-m[0-9]+-T[0-9]+(?:-final)?\.Civ5Save)""\z");
+            return match.Success ? match.Groups[1].Value : null;
+        }
+
+        private bool IsSave(string address)
+        {
+            return AtHome(address) && new Uri(address).AbsolutePath == "/api/save";
+        }
+
         private void Leaving(object sender, CoreWebView2NavigationStartingEventArgs args)
         {
             if (AtHome(args.Uri))
             {
-                navigation = args.NavigationId;
+                // A download cancels browser navigation while leaving the match page in place.
+                if (!IsSave(args.Uri)) navigation = args.NavigationId;
                 return;
             }
             args.Cancel = true;
-            string code = RoomLink.Code(args.Uri);
+            string code = RoomLink.Code(args.Uri) ?? RoomLink.Package(args.Uri);
             if (code != null) Later(() => Join(code));
             else if (args.IsUserInitiated) Outside(args.Uri);
         }
 
         private void Outside(string address)
         {
+            string package = RoomLink.Package(address);
+            if (package != null) { Later(() => Join(package)); return; }
+            if (IsSave(address)) { Later(() => site.CoreWebView2.Navigate(address)); return; }
             Uri uri;
             if (Uri.TryCreate(address, UriKind.Absolute, out uri) &&
                 (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
@@ -326,14 +366,14 @@ namespace ChmLauncher
             site.CoreWebView2.Navigate(home.AbsoluteUri);
         }
 
-        // The launcher's own command for a player without a room to enter: Civ V with the normal mod. Null when
+        // Warm up Civ V with the current multiplayer build before the player joins a room. Null when
         // there is a room, or when the website hasn't said yet. Without the website, use the installed version.
         private string Alone
         {
             get
             {
                 if (link == "offline") return "use";
-                return link == "open" && told && (room == null || stage == "over" || stage == "aside" || stage == "closed") ? "play" : null;
+                return link == "open" && told && (room == null || stage == "over" || stage == "aside" || stage == "closed") ? "multi" : null;
             }
         }
 

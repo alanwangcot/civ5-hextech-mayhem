@@ -40,9 +40,9 @@ internal static class LauncherButtonTest
         var launcher = Assembly.Load(File.ReadAllBytes(args[0]));
         launcher.GetType("ChmLauncher.WebParts", true).GetMethod("Register", Any).Invoke(null, null);
         Type type = launcher.GetType("ChmLauncher.WebShell", true);
-        Check(type, "open", true, null, null, false, "play");
-        Check(type, "open", true, "7KQ2", "over", false, "play");
-        Check(type, "open", true, "7KQ2", "aside", false, "play");
+        Check(type, "open", true, null, null, false, "multi");
+        Check(type, "open", true, "7KQ2", "over", false, "multi");
+        Check(type, "open", true, "7KQ2", "aside", false, "multi");
         Check(type, "open", true, "7KQ2", "draft", false, "website");
         Check(type, "open", true, "7KQ2", null, false, "website");
         Check(type, "open", true, "7KQ2", "playing", false, "website");
@@ -53,6 +53,17 @@ internal static class LauncherButtonTest
         Check(type, "open", true, "7KQ2", "playing", true, "show 7KQ2");
         Check(type, "open", true, "7KQ2", "draft", true, "show game");
         Check(type, "open", true, null, null, true, "show game");
+        object shell = FormatterServices.GetUninitializedObject(type);
+        const string site = "https://match.invalid/";
+        type.GetField("home", Any).SetValue(shell, new Uri(site));
+        Func<string, string, string> download = (url, file) => (string)type.GetMethod("SaveName", Any)
+            .Invoke(shell, new object[] { url, "attachment; filename=\"" + file + "\"" });
+        string path = site + "api/save?id=m5&turn=final";
+        const string final = "CHM-m5-T98-final.Civ5Save", first = "CHM-m5-T0.Civ5Save";
+        if (download(path, final) != final || download(site + "api/save?id=m5&turn=0", first) != first ||
+            download(path, final + ".exe") != null || download(site + "api/profile", first) != null ||
+            download("https://outside.invalid/api/save", first) != null) throw new Exception("Unexpected download allowance");
+        Console.WriteLine("ok: native multiplayer start and final save downloads");
         return failed;
     }
 }
