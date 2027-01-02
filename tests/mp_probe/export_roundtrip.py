@@ -80,9 +80,9 @@ def main(stage, dll, tmp):
         data = recreate(storage, n, 12, build, launch)
         assert turn_of(data) == turn and b"CHM-" + game.room.encode() not in data
         output.write_bytes(data)
-        # The SDK host requires CHM_TEST_MP to accept a network header (see build_host.py).
+        # Permit a network header but require the game to load it without forcing the type.
         # Verify the native slots before enabling test controls for reading all hands.
-        env = dict(CHM_TEST_MP="1")
+        env = dict(CHM_TEST_MP="saved")
         with Peer(stage.parent, dll, tmp / f"unbound-{turn}", output, env, "duel") as plain:
             setup = plain.send("duel view setup")
             assert len(setup) == seats and all(p["human"] and p["active"] for p in setup), setup

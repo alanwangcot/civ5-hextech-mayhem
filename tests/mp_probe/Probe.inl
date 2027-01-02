@@ -248,7 +248,15 @@ namespace
 
     bool ProbeRun(HHNewGameInterfaces& game, HHNewGameResult& result)
     {
-        if (getenv("CHM_TEST_MP")) game.pPreGame->setGameType(GAME_NETWORK_MULTIPLAYER);
+        const char* mode = getenv("CHM_TEST_MP");
+        if (mode && !strcmp(mode, "saved")) {
+            // The exporter must preserve the network game type in the serialized
+            // pregame too. Never force it for this test.
+            if (game.pPreGame->gameType() != GAME_NETWORK_MULTIPLAYER) {
+                result.error = "Expected a native network game after load";
+                return false;
+            }
+        } else if (mode) game.pPreGame->setGameType(GAME_NETWORK_MULTIPLAYER);
         const char* seat = getenv("CHM_TEST_SEAT");
         if (seat) {
             ProbeSecondHuman(game);
