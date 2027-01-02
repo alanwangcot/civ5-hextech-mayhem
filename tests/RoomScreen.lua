@@ -25,7 +25,7 @@ end)
 local ids = { menu = names(screen), game = names((screen:gsub('(<Box ID="Panel"[^>]*>).-\n\t</Box>', "%1"))) }
 assert(ids.menu.ChatEntry and not ids.game.ChatEntry and ids.game.Panel and ids.game.Vote)
 
-local function open(inGame, store)
+local function open(inGame, store, native)
     local update
     -- A label is 20 high for every 40 letters. A stack adds up what it shows.
     local function widget()
@@ -86,7 +86,7 @@ local function open(inGame, store)
                      Leaders = { LEADER_AUGUSTUS = { PortraitIndex = 12, IconAtlas = "LEADERS", Description = "奥古斯都" } } },
         Players = { [0] = player },
         Game = { GetActivePlayer = function() return 0 end, GetGameTurn = function() return 0 end,
-                 ChmProbeServerStatus = function() return 1 end,
+                 ChmProbeServerStatus = function() if not native then return 1 end end,
                  ChmProbeSendChat = function(text, to) assert(to == -1) seen.said = text return true end },
         Locale = { ConvertTextKey = function(s, a, b) return s == "TXT_KEY_RANDOM_LEADER_CIV" and a .. " - " .. b or s end,
                    GetCurrentLanguage = function() return { Type = "en_US" } end },
@@ -313,4 +313,13 @@ game.blocked = true
 store.state = state(10, "load", "s-4", "good")
 game.tick()
 assert(#game.loaded == 1 and store.failed == "s-4")
+-- Previous room activity must never replace a player's locally hosted multiplayer save.
+local standalone = { state = state(1, "room") }
+local personal = open(true, standalone, true)
+personal.tick()
+standalone.state = state(2, "menu", "", "", rows, "old")
+personal.tick()
+standalone.state = state(3, "load", "stale", "good")
+personal.tick()
+assert(not personal.left and not standalone.seen and #personal.loaded == 0)
 print("Room screen passed")

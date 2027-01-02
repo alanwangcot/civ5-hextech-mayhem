@@ -186,6 +186,9 @@ local function show(lines)
 end
 
 local function poll()
+    -- A native multiplayer save uses Civ V's own lobby. It has no assigned server
+    -- seat, even if the launcher is still following a previous room.
+    if inGame and Game.ChmProbeServerStatus() == nil then return end
     local text = data.GetValue("state")
     -- The launcher changes this every second. A value left by an earlier
     -- session stays still, so it never opens a room or loads a game.
