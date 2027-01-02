@@ -60,6 +60,7 @@ function openTab(name) {
     $(button.getAttribute("aria-controls")).hidden = !open;
   });
   place();
+  renderLaunch();
   if (name === "cards") cards.open();
   if (name === "notes") notes.open();
 }
@@ -86,8 +87,17 @@ async function translate() {
 }
 
 const stages = {open:"等待所有人确认", draft:"正在选择文明", ready:"可以进入游戏", playing:"对局进行中", aside:"对局已暂存", over:"对局已结束"};
+// The settings page can open an installed game while the website is still loading.
+function localPlay() {
+  return !now.edition && tab === "mod" && !now.running && (!site.room || site.alone);
+}
+
 function roomLine() {
   if (now.waiting) return T("正在等待服务器准备对局…");
+  if (!now.edition && (site.alone || localPlay())) {
+    if (site.link === "offline" && now.installedId) return T("离线游玩");
+    return now.installed || now.latest || T("文明海斗");
+  }
   if (site.alone === "multi") return T("联机模组");
   if (site.alone) return T("不进入房间");
   if (!site.room) return T("正在连接对战网站…");
@@ -96,31 +106,59 @@ function roomLine() {
 
 // Civ V can stay open between matches. Only another version of the mod needs a new start.
 function launchText() {
+  if (!now.edition && !now.running && !now.installedId && (site.alone || localPlay())) return T("安装并启动");
   if (!now.running) return T("启动游戏");
   return now.restart && site.link === "open" && ["ready", "playing"].includes(site.state) ? T("重启并进入") : T("回到游戏");
 }
 
+function renderLaunch() {
+  const action = localPlay() ? "play" : site.alone;
+  $("launch").disabled = !now.can.includes("launch") || Boolean(action) && !now.running && !now.can.includes(action);
+  $("launch-text").textContent = launchText();
+  $("room").textContent = roomLine();
+}
+
 function render() {
   all("[data-do]", el => el.disabled = !now.can.includes(el.dataset.do));
+  const dev = !!now.edition;
   $("edition").textContent = T(now.edition);
   $("status").className = now.problem ? "problem" : now.busy ? "busy" : "";
   $("status").lastElementChild.textContent = now.status;
   $("status").title = now.status;
-  $("launch").disabled = !now.can.includes("launch") || Boolean(site.alone) && !now.running && !now.can.includes(site.alone);
-  $("launch-text").textContent = launchText();
-  $("room").textContent = roomLine();
+  renderLaunch();
   $("restart").hidden = !now.update;
   $("restart").textContent = T("重启更新 {0}", now.update);
 
   const offline = site.link === "offline";
   $("connection-title").textContent = offline ? T("无法连接对战网站") : T("正在连接对战网站…");
-  $("connection-text").textContent = offline ? T("请检查网络，然后重试。百科、更新和单独启动仍可使用。") : "";
+  $("connection-text").textContent = offline ? T(now.installedId ? "已安装的模组仍可离线游玩。进入对战房间需要网络连接。" : "请检查网络连接，然后重试。") : "";
   $("connection-actions").hidden = !offline;
 
   $("installed").textContent = now.installed ?? T("未安装");
   $("installed").title = now.installedId ?? "";
+  $("copy").hidden = !now.installedId;
   $("latest").textContent = now.latest ?? "—";
   $("latest").title = now.latestId ?? "";
+  const current = now.installedId && now.installedId === now.latestId;
+  const plain = now.matchInstalled?.endsWith("-bnw-mp-probe");
+  $("mod-use").textContent = T(dev ? "不经过网站房间，直接用 Steam 打开装好模组的文明 5。" :
+    plain ? "已安装原版 BNW。安装文明海斗后即可使用海克斯。" :
+    now.matchManual ? "当前版本由你手动安装。更新时，请下载新版 ZIP 并替换原文件。" :
+    now.installedId && !now.matchInstalled ? "旧版仍可离线游玩。更新一次即可使用同一个版本玩单人游戏和加入对战房间。" :
+    "单人和联机共用同一个版本。安装后也能离线玩单人游戏。");
+  $("mod-options").hidden = dev;
+  $("dev-options").hidden = !dev;
+  $("show-multiplayer").hidden = !dev;
+  $("dev-restore").hidden = $("dev-remove").hidden = !dev;
+  $("dlc-folder").hidden = dev;
+  $("restore-mods").hidden = dev || !now.can.includes("mod-restore");
+  $("update").textContent = T(dev ? "仅更新模组" : !now.installedId || plain ? "安装模组" : "更新模组");
+  $("update").className = dev ? "" : "gold";
+  $("update").hidden = !dev && (current || now.matchManual);
+  $("mod-current").hidden = dev || !current;
+  $("mod-current").textContent = T("已是最新版");
+  $("manual").disabled = !now.can.includes("mod-zip");
+  $("other-builds").disabled = !now.can.includes("mod-check");
   $("play").textContent = now.play;
   $("pin").checked = now.pinned;
   $("game").textContent = now.game ?? T("Steam 游戏目录未找到");
@@ -337,7 +375,8 @@ const notes = (() => {
     page = await get("/api/notes");
     $("channel").textContent = page.channel;
     label = list.fill(page.entries.map(entry => ({key:entry.label, view:h("li", {}, h("span", {}, entry.label, h("small", {}, entry.date)),
-      entry.id === now.installedId && h("span", {class:"tag"}, T("已安装")))})), label);
+      (entry.id === now.installedId || now.installedId?.startsWith(entry.id + "-") && entry.label === now.installed) &&
+        h("span", {class:"tag"}, T("已安装")))})), label);
     draw();
   }
 
@@ -448,25 +487,43 @@ const report = (() => {
   }};
 })();
 
-// ---- Persistent and manual multiplayer installation ----
+// ---- Manual ZIPs, plain BNW and specific versions for old saves ----
 
 const multiplayer = (() => {
   const rules = $("match-rules");
-  let lastPrompt = 0, eui = false;
+  let lastPrompt = 0, eui = false, manual = false;
+  function label(id) {
+    if (!now.edition && id === now.latestId) return now.latest;
+    if (!now.edition && id === now.installedId) return now.installed;
+    return id;
+  }
   function choose(wanted) {
-    const builds = [{id:"chm", name:T("最新联机版本")}, {id:"bnw", name:T("最新原版对战版本")}];
+    const builds = [{id:"bnw", name:T("最新原版对战版本")}];
+    if (now.edition || manual) builds.unshift({id:"chm", name:T("最新联机版本")});
     for (const id of [now.matchRequested, now.matchInstalled])
-      if (id && !builds.some(row => row.id === id)) builds.push({id, name:id});
-    choices(rules, builds, builds.some(row => row.id === wanted) ? wanted : "chm");
+      if (id && !builds.some(row => row.id === id) && (id === wanted || id !== now.matchLatest)) builds.push({id, name:label(id)});
+    choices(rules, builds, builds.some(row => row.id === wanted) ? wanted : builds[0].id);
   }
   function refresh() {
+    const dev = !!now.edition;
     const latest = ["chm", "bnw"].includes(rules.value);
-    $("match-installed").textContent = now.matchInstalled || T("未安装");
-    $("match-target").textContent = latest ? (rules.value === "chm" ? now.matchLatest : now.bnwLatest) || "—" : rules.value;
+    const target = latest ? (rules.value === "chm" ? now.matchLatest : now.bnwLatest) : rules.value;
+    const installed = target && target === now.matchInstalled;
+    $("multiplayer-title").textContent = T(dev ? "联机模组" : manual ? "手动安装" : "其他版本");
+    $("match-builds").hidden = manual;
+    $("match-installed").textContent = (dev ? now.matchInstalled : now.installed) || T("未安装");
+    $("match-target").textContent = target ? label(target) : "—";
+    $("match-target").title = target || "";
+    $("match-check").hidden = !latest;
+    $("match-install").hidden = dev || installed || now.matchManual;
+    $("match-zip").className = manual || now.problem || $("match-install").hidden ? "gold" : "aqua";
     $("match-restore").hidden = !now.can.includes("mod-restore");
-    $("match-keep-row").hidden = $("match-policy").hidden = now.matchManual;
+    $("match-actions").hidden = manual;
+    $("match-keep-row").hidden = $("match-policy").hidden = !dev || now.matchManual;
     $("match-keep").checked = now.keepMatch !== false;
-    $("match-launch").textContent = T(latest ? "启动联机游戏" : "启动所选版本");
+    $("manual-title").hidden = manual;
+    $("match-launch").hidden = !dev && (manual || !installed);
+    $("match-launch").textContent = T(dev && latest ? "启动联机游戏" : "启动所选版本");
     $("stock-ui").setAttribute("aria-pressed", !eui);
     $("eui-ui").setAttribute("aria-pressed", eui);
     $("match-help").textContent = T(eui ? "EUI 版需要已安装兼容的 UI_bc1。ZIP 不包含 EUI。" : "使用原版界面时，请将 UI_bc1 移出 Assets/DLC。");
@@ -474,15 +531,19 @@ const multiplayer = (() => {
     $("match-message").textContent = now.status;
     $("match-message").className = now.problem ? "problem" : "muted";
   }
-  function open(id) {
+  function open(id, zipOnly = false) {
+    manual = zipOnly;
     choose(id);
     refresh();
     show("multiplayer");
   }
-  $("show-multiplayer").addEventListener("click", () => {
-    open("chm");
-    if (now.can.includes("mod-check")) send("mod-check", "chm");
-  });
+  $("manual").addEventListener("click", () => open("chm", true));
+  function newest(id) {
+    open(id);
+    if (now.can.includes("mod-check")) send("mod-check", id);
+  }
+  $("other-builds").addEventListener("click", () => newest("bnw"));
+  $("show-multiplayer").addEventListener("click", () => newest("chm"));
   rules.addEventListener("change", () => {
     refresh();
     if (["chm", "bnw"].includes(rules.value) && now.can.includes("mod-check")) send("mod-check", rules.value);
@@ -520,6 +581,7 @@ for (const id of ["pin", "automatic", "hangs"]) $(id).addEventListener("change",
 $("language").addEventListener("change", () => send("language", $("language").value));
 $("again").addEventListener("click", () => send("home"));
 $("launch").addEventListener("click", () => {
+  if (localPlay()) return send("play");
   if (tab !== "match") openTab("match");
   send("launch");
 });

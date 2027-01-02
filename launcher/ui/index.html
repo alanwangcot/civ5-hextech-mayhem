@@ -73,19 +73,25 @@
             <p><span class="muted" data-t>本机已装</span><strong id="installed"></strong></p>
             <p><span class="muted" data-t>最新发布</span><strong id="latest" class="aqua"></strong></p>
           </div>
-          <div class="row">
-            <button data-do="update" data-t>仅更新模组</button>
+          <p class="muted" id="mod-use"></p>
+          <div class="row mod-actions">
+            <button id="update" data-do="update"></button>
+            <strong id="mod-current" class="aqua" hidden></strong>
             <button data-do="check" data-t>检查更新</button>
-            <button data-do="copy" class="plain" data-t>复制版本号</button>
+            <button id="copy" data-do="copy" class="plain" data-t>复制版本号</button>
           </div>
           <hr>
-          <h2 data-t>单独启动</h2>
-          <p class="muted"><span data-t>不经过网站房间，直接用 Steam 打开装好模组的文明 5。</span><span data-t>联机玩家须使用相同版本。</span></p>
-          <div class="row">
-            <button id="play" data-do="play" class="aqua"></button>
-            <button data-do="use" data-t>使用已装版本</button>
+          <div id="mod-options" class="row">
+            <button id="manual" class="aqua" data-t>手动下载 ZIP</button>
+            <button id="other-builds" class="plain" data-t>其他版本</button>
           </div>
-          <label class="switch"><input type="checkbox" id="pin" data-do="pin"><span data-t>固定当前版本</span></label>
+          <div id="dev-options" hidden>
+            <div class="row">
+              <button id="play" data-do="play" class="aqua"></button>
+              <button data-do="use" data-t>使用已装版本</button>
+            </div>
+            <label class="switch"><input type="checkbox" id="pin" data-do="pin"><span data-t>固定当前版本</span></label>
+          </div>
         </div>
 
         <div class="panel">
@@ -103,10 +109,12 @@
         <div class="panel">
           <h2 data-t>Steam 游戏目录</h2>
           <p id="game" class="path"></p>
-          <div class="row">
+          <div class="row mod-actions">
             <button data-do="folder" data-t>更改</button>
-            <button data-do="restore" data-t>恢复上一版</button>
-            <button data-do="remove" class="danger" data-t>移除模组</button>
+            <button id="dlc-folder" data-do="mod-folder" data-t>打开 DLC 文件夹</button>
+            <button id="restore-mods" data-do="mod-restore" class="aqua" data-t>恢复原来的 Mod</button>
+            <button id="dev-restore" data-do="restore" data-t>恢复上一版</button>
+            <button id="dev-remove" data-do="remove" class="danger" data-t>移除模组</button>
           </div>
         </div>
 
@@ -136,29 +144,28 @@
 
 <footer>
   <div id="status" role="status"><i></i><span></span></div>
-  <button id="show-multiplayer" class="aqua" data-t>联机模组</button>
+  <button id="show-multiplayer" class="aqua" data-t hidden>联机模组</button>
   <button id="show-video" data-t>画面设置</button>
   <button id="launch"><strong id="launch-text"></strong><small id="room"></small></button>
 </footer>
 
 <dialog id="multiplayer" aria-labelledby="multiplayer-title">
   <div class="row spread">
-    <h2 id="multiplayer-title" data-t>联机模组</h2>
+    <h2 id="multiplayer-title"></h2>
     <form method="dialog"><button class="plain" data-t>关闭</button></form>
   </div>
-  <div class="match-builds">
+  <div class="match-builds" id="match-builds">
     <div><small class="muted" data-t>本机已装</small><strong id="match-installed"></strong></div>
     <div><small class="muted" data-t>所选版本</small><strong class="aqua" id="match-target"></strong></div>
   </div>
-  <div class="row">
-    <select id="match-rules" data-name="对局版本"></select>
-    <button data-do="mod-check" data-t>检查更新</button>
-    <button data-do="mod-restore" id="match-restore" data-t>恢复原来的 Mod</button>
+  <div class="row" id="match-actions">
+    <select id="match-rules" data-name="所选版本"></select>
+    <button id="match-check" data-do="mod-check" data-t>检查更新</button>
+    <button id="match-install" class="gold" data-do="mod-install" data-t>安装所选版本</button>
   </div>
   <label id="match-keep-row" class="switch"><input type="checkbox" id="match-keep" data-do="mod-keep"><span data-t>退出游戏后保留联机模组</span></label>
   <p class="muted" id="match-policy" data-t>同一版本的房间可以直接切换。取消勾选后，退出游戏时会恢复原来的 Mod。</p>
-  <h2 data-t>手动安装</h2>
-  <p class="muted" data-t>如果 Windows 拒绝安装，请下载 ZIP。关闭文明 5，先恢复原来的 Mod，再将旧模组和其他冲突模组移出 Assets/DLC。将 ZIP 中的 HextechMayhem 文件夹解压到 Assets/DLC，然后验证安装。</p>
+  <h2 id="manual-title" data-t>手动安装</h2>
   <div class="row">
     <div id="match-ui" class="segments" role="group" data-name="界面版本">
       <button id="stock-ui" aria-pressed="true" data-t>原版界面</button>
@@ -169,6 +176,11 @@
     <button id="match-verify" data-do="mod-verify" data-t>验证安装</button>
   </div>
   <p class="muted" id="match-help"></p>
+  <ol class="steps muted">
+    <li><span data-t>关闭文明 5。</span> <button id="match-restore" class="aqua" data-do="mod-restore" data-t>恢复原来的 Mod</button></li>
+    <li data-t>将旧版 HextechMayhem 和冲突模组移出 Assets/DLC。</li>
+    <li data-t>把 ZIP 中的 HextechMayhem 文件夹解压到 Assets/DLC，再验证安装。</li>
+  </ol>
   <div class="row">
     <p class="grow" id="match-message" role="status"></p>
     <button class="aqua" data-do="multi" id="match-launch" data-t>启动联机游戏</button>

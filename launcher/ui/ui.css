@@ -118,8 +118,12 @@ article h2 {margin-bottom:10px;color:var(--gold);font-size:15px}
 .hero {overflow:hidden}
 .hero::before {content:"";height:138px;margin:-20px -22px -38px;background:linear-gradient(#14222e00 30%,var(--panel)),url(/campaign.jpg) center 46%/cover}
 .versions {position:relative;display:flex;flex-wrap:wrap;gap:12px 40px}
-.versions p {display:grid}
-.versions strong {font-size:23px;line-height:1.35;text-shadow:0 1px 6px #000a;overflow-wrap:anywhere}
+.versions p {display:grid;min-width:0}
+.versions strong {font-size:23px;line-height:1.35;text-shadow:0 1px 6px #000a;overflow-wrap:anywhere;user-select:text}
+.mod-actions button {padding-inline:13px}
+#mod-current {display:inline-flex;align-items:center;gap:8px;padding-right:8px}
+#mod-current::before {content:"";width:11px;height:6px;border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-2px) rotate(-45deg)}
+#dev-options {display:grid;gap:13px}
 .path {color:var(--muted);overflow-wrap:anywhere;user-select:text}
 
 footer {position:relative;display:flex;align-items:center;gap:24px;padding:0 20px;border-top:1px solid var(--line);
@@ -173,6 +177,15 @@ th:first-child,td:first-child {text-align:left;padding-left:0}
   :lang(en) .wordmark>span {display:none}
   [role=tab][aria-selected=true]::after {left:12px;right:12px}
   .columns {grid-template-columns:290px minmax(0,1fr)}
+  .mod-actions {gap:8px}
+  .mod-actions button {padding-inline:10px}
+  .versions {gap:10px 28px}
+}
+@media (max-height:710px) {
+  #mod {padding:14px 16px}
+  .panel {gap:10px;padding:15px 18px}
+  .panels,.panels>div {gap:12px}
+  .hero::before {height:99px;margin:-15px -18px -28px}
 }
 @media (max-width:900px) {
   .panels {grid-template-columns:minmax(0,1fr)}
@@ -180,11 +193,14 @@ th:first-child,td:first-child {text-align:left;padding-left:0}
 }
 @media (prefers-reduced-motion:reduce) {* {animation-duration:0s !important;transition:none !important}}
 
-/* Multiplayer packages share one build across rooms. */
+/* Manual installation and builds selected from match history. */
 #multiplayer {overflow:auto}
 #multiplayer .match-builds {display:grid;grid-template-columns:1fr 1fr;gap:18px;background:var(--deep);padding:14px 18px;border-radius:9px}
 #multiplayer strong {display:block;overflow-wrap:anywhere;user-select:text}
 #multiplayer .segments button[aria-pressed=true] {background:var(--raised);color:var(--aqua)}
 #match-message {flex:1 1 260px;font-size:13px;overflow-wrap:anywhere;user-select:text}
-#match-help {min-height:2em}
+#match-help {color:var(--aqua)}
 #match-rules {max-width:100%}
+.steps {margin:0;padding:12px 16px 12px 38px;background:var(--deep);border-radius:8px;display:grid;gap:5px}
+.steps li::marker {color:var(--gold)}
+#match-restore {margin-left:4px;min-height:28px;padding:2px 9px;font-size:inherit}

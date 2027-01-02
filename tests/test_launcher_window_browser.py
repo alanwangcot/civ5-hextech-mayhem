@@ -24,11 +24,14 @@ window.sent = []; window.ears = [];
 window.chrome = {webview:{postMessage:text => sent.push(JSON.parse(text)), addEventListener:(name, ear) => ears.push(ear)}};
 window.push = data => Promise.all(ears.map(ear => ear({data})));
 """
-EVERYTHING = """website github play update use pin restore remove copy folder check automatic hangs language launch report video multi mod-check mod-zip mod-verify mod-folder mod-restore mod-keep""".split()
+EVERYTHING = """website github play update use pin restore remove copy folder check automatic hangs language launch report video multi mod-check mod-install mod-zip mod-verify mod-folder mod-restore mod-keep""".split()
+BETA = "1.0.25-0123456789ab-mp-probe"
+UNIFIED = dict(installed="Beta 1.0.25", installedId=BETA, matchInstalled=BETA, latest="Beta 1.0.25",
+               latestId=BETA, matchLatest=BETA)
 
 
 def state(**changes):
-    return dict(dict(can=EVERYTHING, language="zh-Hans", status="已是最新版，可通过 Steam 启动。", launcher="2.0.0", update=None,
+    return dict(dict(can=EVERYTHING, language="zh-Hans", status="已是最新版，可通过 Steam 启动。", launcher="2.0.8", update=None,
         updateProblem=None, edition="", game=r"C:\Program Files (x86)\Steam\steamapps\common\Sid Meier's Civilization V",
         installed="Beta 1.0.14", installedId="0.1.0-alpha73", latest="Beta 1.0.14", latestId="0.1.0-alpha73", play="启动游戏",
         report=None, observer=None, keepMatch=True, waiting=False, running=False, restart=False, busy=False, playing=False, problem=False, pinned=False, automatic=False, hangs=False,
@@ -105,11 +108,12 @@ class Window:
 def match_page(w):
     w.push("loading")
     assert w.text("#connection-title") == "正在连接对战网站…" and w.sent("place")["on"] is True
-    w.push("offline", alone="use")
-    assert "无法连接" in w.text("#connection-title") and w.text("#room") == "不进入房间"
+    w.push("offline", alone="play")
+    assert "无法连接" in w.text("#connection-title") and w.text("#room") == "离线游玩"
+    assert "离线" in w.text("#connection-text")
     w.page.click("#again")
     assert w.sent("home")
-    for player, room, stage, alone, line in (None, None, None, None, "正在连接对战网站…"), ("甲", None, None, "play", "不进入房间"), \
+    for player, room, stage, alone, line in (None, None, None, None, "正在连接对战网站…"), ("甲", None, None, "play", "Beta 1.0.14"), \
             ("甲", "7KQ2", "ready", None, "房间 7KQ2 · 可以进入游戏"), ("甲", "<i>x</i>", "nonsense", None, "房间 <i>x</i>"):
         w.push(player=player, room=room, stage=stage, alone=alone)
         assert w.text("#room") == line, w.text("#room")
@@ -123,8 +127,8 @@ def match_page(w):
         w.push(player="甲", room="7KQ2", stage=stage, running=running, restart=restart)
         assert w.text("#launch-text") == words, (stage, w.text("#launch-text"))
     # Without the website nobody can join, so the button only shows the game.
-    w.push("offline", player="甲", room="7KQ2", stage="playing", alone="use", running=True, restart=True)
-    assert w.text("#launch-text") == "回到游戏" and w.text("#room") == "不进入房间"
+    w.push("offline", player="甲", room="7KQ2", stage="playing", alone="play", running=True, restart=True)
+    assert w.text("#launch-text") == "回到游戏" and w.text("#room") == "离线游玩"
     w.push(player="甲", room="7KQ2", stage="playing", running=True, language="en")
     w.until("() => document.querySelector('#launch-text').textContent === 'Back to the game'")
     w.push(player="甲", room="7KQ2", stage="playing")
@@ -145,9 +149,72 @@ def match_page(w):
     assert w.text("#room") == "正在等待服务器准备对局…"
 
 
+def unified(w):
+    page = w.page
+    w.push("loading", language="en", installed="Beta 1.0.24", installedId="1.0.24", latest="Beta 1.0.25", latestId=BETA)
+    page.click("#tab-mod")
+    assert w.text("#installed") == "Beta 1.0.24" and w.text("#latest") == "Beta 1.0.25"
+    assert "offline" in w.text("#mod-use")
+    assert page.is_hidden("#show-multiplayer") and page.is_hidden("#dev-options") and page.is_hidden("#observer-panel")
+    assert page.is_hidden("#dev-restore") and page.is_hidden("#dev-remove")
+    page.click("#launch")
+    assert w.sent("play") and page.is_visible("#mod")
+    assert w.text("#update") == "Update mod"
+    page.click("#update")
+    assert w.sent("update")
+    w.push("offline", alone="play", language="en", installed=None, installedId=None)
+    assert w.text("#launch-text") == "Install and play" and w.text("#update") == "Install the mod"
+    assert page.is_hidden("#copy") and "offline" not in w.text("#room")
+    w.push("offline", alone="play", language="en", **UNIFIED)
+    assert page.is_hidden("#update") and w.text("#mod-current") == "Up to date"
+    assert page.is_visible("#restore-mods")
+    page.click("#restore-mods")
+    assert w.sent("mod-restore")
+    page.click("#launch")
+    assert w.sent("play")
+    # One manual download path serves the two interface options, even with an existing installation.
+    page.click("#manual")
+    assert page.is_visible("#multiplayer") and page.is_hidden("#match-keep-row")
+    assert page.is_visible("#match-restore")
+    assert page.is_hidden("#match-rules") and page.is_hidden("#match-install") and page.is_hidden("#match-launch")
+    page.click("#match-zip")
+    assert w.sent("mod-zip") == dict(name="mod-zip", value="chm", on=False)
+    page.click("#eui-ui")
+    assert "UI_bc1" in w.text("#match-help")
+    page.click("#match-zip")
+    assert w.sent("mod-zip") == dict(name="mod-zip", value="chm", on=True)
+    page.click("#match-verify")
+    assert w.sent("mod-verify")["value"] == "chm"
+    page.keyboard.press("Escape")
+    w.push(language="en", matchManual=True, can=[n for n in EVERYTHING if n not in ("mod-restore", "update")], **UNIFIED)
+    assert "manually" in w.text("#mod-use") and page.is_hidden("#update") and page.is_hidden("#restore-mods")
+    w.push(language="en", **UNIFIED)
+    page.click("#other-builds")
+    assert w.sent("mod-check")["value"] == "bnw"
+    page.click("#match-install")
+    assert w.sent("mod-install")["value"] == "bnw"
+    page.keyboard.press("Escape")
+    w.push(language="en", matchPrompt=1, matchRequested="older-mp-probe", **UNIFIED)
+    assert page.is_visible("#multiplayer") and w.text("#match-target") == "older-mp-probe"
+    page.click("#match-install")
+    assert w.sent("mod-install")["value"] == "older-mp-probe"
+    page.click("#match-zip")
+    assert w.sent("mod-zip")["value"] == "older-mp-probe"
+    w.push(language="en", matchPrompt=1, matchRequested="older-mp-probe", matchInstalled="older-mp-probe")
+    assert page.is_hidden("#match-install")
+    page.click("#match-launch")
+    assert w.sent("multi")["value"] == "older-mp-probe"
+    assert page.is_hidden("#multiplayer")
+    w.push(language="en", matchPrompt=2, matchRequested=BETA, installedId=None, installed=None,
+           matchLatest=BETA, latest="Beta 1.0.25", latestId=BETA, problem=True, status="Access denied.")
+    assert w.text("#match-target") == "Beta 1.0.25" and w.text("#match-message") == "Access denied."
+    page.click("#match-zip")
+    assert w.sent("mod-zip")["value"] == BETA
+
+
 def multiplayer(w):
     page = w.page
-    w.push(language="en", alone="multi", matchInstalled="one-mp-probe", matchLatest="two-mp-probe")
+    w.push(language="en", edition="开发版", alone="multi", matchInstalled="one-mp-probe", matchLatest="two-mp-probe")
     page.click("#show-multiplayer")
     assert w.sent("mod-check")["value"] == "chm"
     assert w.text("#match-installed") == "one-mp-probe" and w.text("#match-target") == "two-mp-probe"
@@ -155,10 +222,10 @@ def multiplayer(w):
     assert page.is_checked("#match-keep") and page.is_visible("#match-restore")
     page.click("#match-keep")
     assert w.sent("mod-keep") == dict(name="mod-keep", value="", on=False)
-    w.push(language="en", keepMatch=False)
+    w.push(language="en", edition="开发版", keepMatch=False)
     assert not page.is_checked("#match-keep")
     assert page.is_visible("#match-restore")  # a partial managed folder has no build ID
-    w.push(language="en", can=[verb for verb in EVERYTHING if verb != "mod-restore"], matchInstalled="one-mp-probe")
+    w.push(language="en", edition="开发版", can=[verb for verb in EVERYTHING if verb != "mod-restore"], matchInstalled="one-mp-probe")
     assert page.is_hidden("#match-restore")
     page.click("#match-zip")
     assert w.sent("mod-zip") == dict(name="mod-zip", value="chm", on=False)
@@ -168,7 +235,7 @@ def multiplayer(w):
     page.click("#match-zip")
     assert w.sent("mod-zip") == dict(name="mod-zip", value="bnw", on=True)
     page.keyboard.press("Escape")
-    w.push(language="en", matchPrompt=1, matchRequested="older-mp-probe", matchManual=True,
+    w.push(language="en", edition="开发版", matchPrompt=1, matchRequested="older-mp-probe", matchManual=True,
            can=[verb for verb in EVERYTHING if verb != "mod-restore"],
            problem=True, status="Access denied.")
     page.wait_for_selector("#multiplayer[open]")
@@ -181,10 +248,10 @@ def multiplayer(w):
     assert w.sent("mod-verify")["value"] == "older-mp-probe"
     page.click("#match-launch")
     assert w.sent("multi")["value"] == "older-mp-probe"
-    w.push(matchPrompt=2, matchRequested="older-mp-probe", busy=True, can=[])
+    w.push(edition="开发版", matchPrompt=2, matchRequested="older-mp-probe", busy=True, can=[])
     assert page.is_disabled("#match-zip")
     page.keyboard.press("Escape")
-    w.push(matchPrompt=2)
+    w.push(edition="开发版", matchPrompt=2)
     assert page.is_hidden("#multiplayer")
 
 
@@ -261,18 +328,20 @@ def notes(w):
     w.push(installedId="0.1.0-alpha72")
     # By name, as every release adds a row above it.
     w.until("() => document.querySelector('#versions li:has(.tag)')?.textContent.includes('Beta 1.0.13')")
+    w.push(**UNIFIED)
+    w.until("() => document.querySelector('#versions li:has(.tag)')?.textContent.includes('Beta 1.0.25')")
 
 
 def settings(w):
     page = w.page
-    w.push(retry=True, update="2.0.1", can=EVERYTHING + ["retry", "restart"])
+    w.push(edition="开发版", retry=True, update="2.0.1", can=EVERYTHING + ["retry", "restart"])
     page.click("#tab-mod")
     for name in "play update use check copy folder restore remove report retry website github restart".split():
         page.locator(f"button[data-do={name}]:visible").click()
         assert w.sent(name), name
     page.locator("#pin").click()
     assert w.sent("pin")["on"] is True and not page.locator("#pin").is_checked()  # It waits for the launcher.
-    w.push(pinned=True, automatic=True, play="启动固定版本", retry=False)
+    w.push(edition="开发版", pinned=True, automatic=True, play="启动固定版本", retry=False)
     assert page.locator("#pin").is_checked() and page.locator("#automatic").is_checked() and page.locator("#retry").is_hidden()
     page.locator("#automatic").click()
     assert w.sent("automatic")["on"] is False
@@ -346,7 +415,7 @@ def video(w):
 
 def look(browser, port, folder):
     """Every page at every size, in every language that size is likely to break."""
-    for size, scale, language in ((1280, 760), 1, "zh-Hans"), ((984, 611), 1, "en"), ((984, 611), 1, "zh-Hans"), \
+    for size, scale, language in ((1280, 760), 1, "zh-Hans"), ((1280, 760), 1, "en"), ((984, 611), 1, "en"), ((984, 611), 1, "zh-Hans"), \
             ((1900, 1130), 1, "zh-Hant"), ((1264, 681), 1.5, "en"), ((984, 611), 1.5, "zh-Hans"):
         w = Window(browser, port, size, scale)
         name = f"{size[0]}x{size[1]}@{scale}-{language}"
@@ -380,6 +449,19 @@ def look(browser, port, folder):
         w.page.wait_for_selector("#report[open]")
         w.fits((name, "report"))
         if folder: w.page.screenshot(path=f"{folder}/{name}-report.png")
+        w.push(language=language, alone="play", status=dict(en="Ready to play.").get(language, "已是最新版，可通过 Steam 启动。"), **UNIFIED)
+        w.page.click("#tab-mod")
+        w.page.evaluate("document.querySelector('#mod').scrollTop = 0")
+        w.fits((name, "unified"))
+        if folder: w.page.screenshot(path=f"{folder}/{name}-unified.png")
+        w.page.click("#manual")
+        w.fits((name, "manual"))
+        if folder: w.page.screenshot(path=f"{folder}/{name}-manual.png")
+        w.page.keyboard.press("Escape")
+        w.push(language=language, alone="play", installed="Beta 1.0.24", installedId="1.0.24", latest="Beta 1.0.25", latestId=BETA,
+               can=[name for name in EVERYTHING if name != "mod-restore"], status=dict(en="Beta 1.0.25 is available.").get(language, "可更新至 Beta 1.0.25。"))
+        w.fits((name, "upgrade"))
+        if folder: w.page.screenshot(path=f"{folder}/{name}-upgrade.png")
         assert not w.problems, (name, w.problems)
         w.context.close()
 
@@ -392,7 +474,7 @@ def main():
     options = options.parse_args()
     with sync_playwright() as play:
         browser = play.chromium.launch(executable_path=options.browser)
-        for check in match_page, multiplayer, encyclopedia, notes, settings, video:
+        for check in match_page, unified, multiplayer, encyclopedia, notes, settings, video:
             w = Window(browser, options.port, (1280, 760))
             check(w)
             assert not w.problems, (check.__name__, w.problems)
