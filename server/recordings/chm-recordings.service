@@ -1,0 +1,47 @@
+# The recording disk is optional. Install by hand once it has been mounted.
+[Unit]
+Description=CHM match recordings on the data drive
+
+[Service]
+Type=oneshot
+User=chm-panel
+SupplementaryGroups=chm-match
+Environment=CHM_RECORDING_DRIVE=/mnt/chm-data
+ExecStart=/usr/bin/python3 -B /opt/chm-match/current/server/web/recording_backups.py daily --panel /var/lib/chm-panel/private/recordings --matches /var/lib/chm-match/matches --drive $CHM_RECORDING_DRIVE
+LogNamespace=chm
+UMask=0077
+Nice=15
+CPUWeight=10
+IOWeight=10
+MemoryMax=160M
+TimeoutStartSec=30min
+
+# Read only match data. No access to site.db, the panel ticket or the deployment keys.
+NoNewPrivileges=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=none
+CapabilityBoundingSet=
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+TemporaryFileSystem=/var:ro /srv:ro /opt:ro
+BindReadOnlyPaths=/opt/chm-match /var/lib/chm-match/matches
+BindPaths=/var/lib/chm-panel/private/recordings
+ReadWritePaths=-/mnt/chm-data/chm-recordings
+InaccessiblePaths=-/etc/ssh -/etc/nginx -/run/dbus
+ProtectProc=invisible
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM

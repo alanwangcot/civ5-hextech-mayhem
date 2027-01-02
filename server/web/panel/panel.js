@@ -5,6 +5,7 @@ let civs = {};
 const $ = id => document.getElementById(id);
 const STATES = {open:"等待玩家", draft:"选择文明", ready:"等待开局", playing:"对局中", aside:"已保存"};
 const ERRORS = {signed_out:"登录已失效。请重新双击桌面上的管理快捷方式。", too_many_bans:"禁用太多，剩下的文明不够分配。",
+  drive_missing:"请先挂载数据盘并重新运行磁盘检查。尚未启用录像备份。",
   room_unknown:"房间已经关闭。", not_member:"这名玩家已不在房间里。", invite_unknown:"邀请码已被使用或撤销。",
   bad_file:"这个文件不是记分台的备份，或内容有误。", same_match:"这两个名字在同一场比赛里出现过，不能是同一个人。",
   room_moved_on:"房间状态刚刚变了，请再看一眼。", match_busy:"对局还没准备好，请稍后再试。", too_many_players:"房间里的人数超过了这个规模。",
@@ -487,6 +488,41 @@ function traffic() {
     h("p", {class:"muted"}, `从 ${when(data.since)} 开始统计，每 5 分钟更新一次，最近更新于 ${when(data.updated)}。只算服务器发到公网的数据，每 GB ¥${(data.price * 1e9).toFixed(2)}，接收免费。和阿里云账单可能相差约 5%，以账单为准。`));
 }
 
+function recordings() {
+  const {policy, history} = state.recordings, last = history[0];
+  const stale = last && Date.now() / 1000 - last.at > 36 * 3600;
+  const ready = last?.mounted && !stale;
+  const enabled = h("input", {type:"checkbox", checked:policy.enabled, disabled:!ready && !policy.enabled});
+  const field = (value, min, max) => h("input", {type:"number", min, max, required:true, value});
+  const days = field(policy.days, 0, 36500), limit = field(policy.limitGiB, 0, 100000), reserve = field(policy.reserveMiB, 64, 1048576);
+  function save(e) {
+    e.preventDefault();
+    const next = {enabled:enabled.checked, days:Number(days.value), limitGiB:Number(limit.value), reserveMiB:Number(reserve.value)};
+    const submit = () => act("recordings", next, () => say("录像备份设置已保存，下次定时任务生效。"));
+    if (next.enabled && next.days && (!policy.enabled || !policy.days || next.days < policy.days))
+      ask("缩短录像保留时间？", `下次备份会删除数据盘上结束已超过 ${next.days} 天的对局备份。原始录像不受影响。`, submit);
+    else submit();
+  }
+  const status = run => run.error ? h("span", {class:"danger"}, {
+    drive_missing:"数据盘未就绪", low_space:"数据盘空间不足", limit:"达到备份容量上限", archive:"读取或校验失败"
+  }[run.error], run.failed.length ? " · 对局 " + run.failed.join("、") : "") : run.enabled ? "完成" : "仅检查磁盘";
+  return h("section", {}, h("h2", {}, "对局录像备份 · " + (policy.enabled ? "已启用" : "已关闭")),
+    h("p", {}, "每日单独备份地图、回合记录、存档和指令。网站数据库的每日备份独立运行。"),
+    !last && h("p", {class:"muted"}, "尚未设置数据盘。请在服务器挂载数据盘并运行磁盘检查，再启用备份。"),
+    last && h("div", {class:"fresh"}, h("b", {}, last.drive), when(last.at), status(last),
+      last.free != null && h("span", {}, `${last.count} 份，占用 ${volume(last.bytes)}，磁盘剩余 ${volume(last.free)}`)),
+    stale && h("p", {class:"danger"}, "已超过 36 小时没有新报告，请检查定时任务。"),
+    h("form", {onsubmit:save}, h("div", {class:"row"},
+      h("label", {}, enabled, " 每日备份录像"), h("label", {}, "保留天数 ", days),
+      h("label", {}, "容量上限 ", limit, " GiB"), h("label", {}, "预留空间 ", reserve, " MiB"),
+      h("button", {type:"submit", class:"primary"}, "保存设置"))),
+    h("p", {class:"muted"}, "保留天数和容量填 0 表示不限。只清理已结束且过期的备份。空间不足时会停止写入。"),
+    history.length > 0 && h("details", {}, h("summary", {}, "备份记录，最近 " + history.length + " 次"),
+      table(["时间", "状态", "新增或更新", "清理", "已用", "可用"], history.map(run => [
+        when(run.at), status(run), run.written, run.expired, run.bytes == null ? "–" : volume(run.bytes),
+        run.free == null ? "–" : volume(run.free)]))));
+}
+
 function draw() {
   // Keep opened sections open while the page is redrawn, also when another one comes or goes.
   const sections = () => {
@@ -497,7 +533,7 @@ function draw() {
     });
   };
   const open = new Set(sections().filter(([, d]) => d.open).map(([title]) => title));
-  $("page").replaceChildren(rooms(), traffic(), scores(), players(), invites(), draftRules());
+  $("page").replaceChildren(rooms(), traffic(), recordings(), scores(), players(), invites(), draftRules());
   for (const [title, d] of sections()) d.open ||= open.has(title);
 }
 async function reload() {

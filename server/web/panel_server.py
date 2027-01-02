@@ -23,6 +23,7 @@ import custom
 from draft import CIVS, SIZES, rules, set_rules
 import live
 import match_exports
+import recording_backups
 from pages import HERE, TYPES, Page, field, load, serve
 import records
 import rooms
@@ -118,7 +119,8 @@ class Panel(Page):
                 players=rows("""SELECT id, name, key AS username, created, disabled, host,
                     (SELECT MAX(seen) FROM sessions WHERE user = users.id) AS seen FROM users ORDER BY key"""),
                 rooms=self._rooms(db), civs=CIVS, scores=records.overview(db), rules={size: rules(db, size) for size in SIZES},
-                house={size: custom.house(db, size) for size in SIZES}, traffic=traffic(self.traffic, time()))
+                house={size: custom.house(db, size) for size in SIZES}, traffic=traffic(self.traffic, time()),
+                recordings=recording_backups.view(self.folder / "recordings"))
 
     @staticmethod
     def _rooms(db):
@@ -143,6 +145,12 @@ class Panel(Page):
         self._require()
         if path == "save":
             return match_exports.request(self.store, self.matches, None, body)
+        if path == "recordings":
+            try:
+                recording_backups.configure(self.folder / "recordings", body)
+            except ValueError as error:
+                raise Refuse(str(error)) from None
+            return {}
         if path == "invites":
             count = field(body, "count", int)
             if not 1 <= count <= 50:
