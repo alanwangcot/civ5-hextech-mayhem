@@ -4,6 +4,7 @@
 import json
 from pathlib import Path
 import random
+import sqlite3
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -12,7 +13,9 @@ import zlib
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "server/web")]
 import build_cards
+import backfill
 import stats
+from store import Store
 
 SEATS = (0, 1, 2, 3)
 
@@ -210,6 +213,43 @@ class MatchStats(unittest.TestCase):
     def test_card_names_are_current(self):
         self.assertEqual(build_cards.OUTPUT.read_text(encoding="utf-8"), build_cards.encode(build_cards.cards()),
                          "Run server/web/build_cards.py")
+
+    def test_recover_picks_and_reports_only_once(self):
+        path, backup = self.root / "site.db", self.root / "before.db"
+        site = Store(path)
+        restored, existing = [71, 81, 23], [5]
+        with site.write() as db:
+            db.execute("INSERT INTO users(id,name,key,salt,hash,created) VALUES(1,'p','p',x'',x'',1)")
+            db.execute("INSERT INTO rooms(id,code,owner,size,state,created) VALUES(1,'abc',1,2,'over',1)")
+            for number, reason in enumerate(("remake", "decided", "concede"), 1):
+                db.execute("INSERT INTO matches(id,room,map,state,created,result,void) VALUES(?,1,?,'over',1,?,?)",
+                           (number, number, json.dumps(dict(reason=reason)), number == 3))
+                db.execute("INSERT INTO match_stats VALUES (?,?)", (number, json.dumps(
+                    dict(seats={"0": dict(augments=None, kills=50), "1": dict(augments=existing), "2": dict(augments=[])}))))
+                folder = self.root / str(number)
+                folder.mkdir()
+                (folder / "baseline.json").write_text('{"turn":0}')
+                self.game(f"{number}/live").play(12)
+                roster = [dict(id=i, augments=restored, minor=False) for i in range(3)]
+                (folder / "live" / stats.WORLD).write_text(json.dumps(dict(turn=12, players=roster)))
+            db.execute("DROP TABLE match_reports")  # The database before the new release.
+        backfill.recover(path, self.root)
+        self.assertFalse(backup.exists())
+        with site.read() as db:
+            self.assertFalse(db.execute("SELECT 1 FROM sqlite_master WHERE name='match_reports'").fetchone())
+        backfill.recover(path, self.root, backup)
+        with sqlite3.connect(backup) as db:
+            old = db.execute("SELECT data FROM match_stats WHERE match=2").fetchone()[0]
+            self.assertIsNone(json.loads(old)["seats"]["0"]["augments"])
+        db.close()
+        backfill.recover(path, self.root, backup)  # No second write or redundant backup.
+        with site.read() as db:
+            self.assertEqual([r[0] for r in db.execute("SELECT match FROM match_reports ORDER BY match")], [2, 3])
+            self.assertEqual(db.execute("SELECT data FROM match_stats WHERE match=1").fetchone()[0], old)
+            for number in (2, 3):
+                seats = json.loads(db.execute("SELECT data FROM match_stats WHERE match=?", (number,)).fetchone()[0])["seats"]
+                self.assertEqual(seats, {"0": dict(augments=restored, kills=50), "1": dict(augments=existing), "2": dict(augments=[])})
+            self.assertEqual(db.execute("SELECT void FROM matches WHERE id=3").fetchone()[0], 1)
 
 
 if __name__ == "__main__":
