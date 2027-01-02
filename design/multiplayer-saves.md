@@ -20,6 +20,16 @@ The [web service](../server/web/match_exports.py) checks access on every request
 
 The [release retention list](../server/web/hold.py) includes original packages referenced by eligible completed matches. Check disk usage as more builds accumulate. An older match whose package was already removed can still supply stored saves. Playing those files requires a copy of the matching mod. Reconstructing other positions requires restoring the original server release as well.
 
+## Single-player compatibility
+
+Beta 1.0.25 loads existing single-player CHM saves through the regular Civ V load menu. Offline play keeps the earlier AI save format. Network games and the match server keep their additional AI state. The shared DLL reads both formats. An exported server game still needs the multiplayer lobby and its matching build.
+
+Use the [SDK host](../tests/mp_probe/README.md) with a previous Beta archive to exercise an interrupted opening draft, a settled city and a second save after upgrading. The test generates its own saves. It also checks that Beta 1.0.24 can reopen an offline save written by the unified game.
+
+```powershell
+py -3.12 -B tests/mp_probe/single_player_saves.py --work build/peer-test --previous dist/HextechMayhem-1.0.24.zip --unified build/mp-probe
+```
+
 ## Verification
 
 Run `python tests/test_match_exports.py` for participant and admin downloads, retention, turn bounds, queue interruption and expiry. Run `python tests/mp_probe/export_roundtrip.py --stage PATH` with a fresh SDK host, the matching DLL and a tournament map covering at least 16 turns. The test checks the saved network type, human slots, recorded state, continued play in two SDK copies and another save and reload.

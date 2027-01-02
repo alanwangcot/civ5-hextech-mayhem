@@ -1,10 +1,12 @@
 # 自动发布
 
-GitHub 的 [Deploy CHM](https://github.com/alanwangcot/civ5-hextech-mayhem/actions/workflows/deploy.yml) 在 `main` 更新后运行，也可从 `main` 手动运行。Windows 构建机检出该次提交，运行 Win32 联机及 Lua 验收，构建普通联机 ZIP。联机 Build ID 由工作流运行编号加 35 得出，跳过的运行会留下版本号空档。需要发布新版启动器时，在同一次提交中提高 `launcher/Brand.cs` 的版本号。
+`main` 更新后，[对局工作流](../.github/workflows/deploy-match.yml) 运行 Win32 联机和 Lua 验收，构建服务器和玩家共用的海斗核心。启动器 2.0.8 起从网站 `/api/builds` 读取当前海斗版本，用同一份签名包安装单人和多人游戏。包内含原版界面和 EUI 适配文件。
+
+[Deploy CHM](../.github/workflows/deploy.yml) 等待服务器启用对应版本，再下载并验证同一份签名包。它为旧启动器提取原版界面和共用文件，沿用 `HextechMayhem-版本号.zip` 和 `latest.json`。旧包只有版本文件、图鉴和更新记录使用纯数字版本号，DLL、规则和原版界面与新版相同。需要更新启动器时，在同一次提交中提高 `launcher/Brand.cs` 的版本号。对局发布失败时，先修复对局发布，再重跑下载发布。
 
 玩家会下载每一个新版本，所以只发布有变化的部分。[ci_sources.py](../tools/ci_sources.py) 为联机包的全部来源算出一个标识，服务器保存上次发布的标识。标识相同且启动器版本未提高时，工作流不发布任何内容。
 
-正式版的 Build ID 就是 [PatchNotes.json](../launcher/assets/PatchNotes.json) 中最新一条的 Beta 版本号，例如 Beta 1.0.18 对应 `1.0.18`。联机包有变化时，需先在更新记录中加入下一个版本，否则工作流会报错并停止。
+玩家看到的版本取自 [PatchNotes.json](../launcher/assets/PatchNotes.json) 中最新一条 Beta 记录，例如 `Beta 1.0.25`。海斗的完整 Build ID 为 `1.0.25-提交号前12位-mp-probe`，用于房间、缓存和存档的精确匹配。游戏包有变化时，需先在更新记录中加入下一个 Beta 版本，否则工作流会报错并停止。
 
 GitHub 的 `chm-production` 环境仅允许 `main` 和 `dev` 使用。其 `CHM_DEPLOY_KEY` 对应阿里云服务器上 `chm-deploy` 的专用 SSH key。服务器将此 key 限定到 [publish.py](../launcher/server/publish.py) 的发布命令。环境变量 `CHM_DEPLOY_HOST` 和 `CHM_DEPLOY_HOST_KEY` 分别填公网主机名和经管理员核对的完整 `known_hosts` 记录。
 

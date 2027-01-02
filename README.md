@@ -1,6 +1,6 @@
 <div align="center">
 
-# 文明海斗 · Hextech Mayhem · Beta 1.0.24
+# 文明海斗 · Hextech Mayhem · Beta 1.0.25
 
 **在《文明 5：美丽新世界》的对局中，每隔数回合从候选海克斯里选一张。**
 
@@ -8,7 +8,7 @@
 
 [![License: Noncommercial + NO CLAUDE](https://img.shields.io/badge/license-Noncommercial%20%2B%20NO%20CLAUDE-blue.svg)](LICENSE)
 [![Steam on Windows](https://img.shields.io/badge/platform-Windows%20%2B%20Steam-187795)](#快速开始)
-[![Launcher download](https://img.shields.io/badge/launcher-2.0.7-blue.svg)](http://8.163.92.76/chm/releases/%E6%96%87%E6%98%8E%E6%B5%B7%E6%96%97%E5%90%AF%E5%8A%A8%E5%99%A8-2.0.7.exe)
+[![Launcher download](https://img.shields.io/badge/launcher-2.0.8-blue.svg)](http://8.163.92.76/chm/releases/%E6%96%87%E6%98%8E%E6%B5%B7%E6%96%97%E5%90%AF%E5%8A%A8%E5%99%A8-2.0.8.exe)
 
 [快速开始](#快速开始) · [特色](#特色) · [怎么玩](#怎么玩) · [常见问题](#常见问题) · [开发](#开发) · [English](#english)
 
@@ -16,15 +16,16 @@
 
 ## 快速开始
 
-稳定版为 **Beta 1.0.24**，单独启动时的 Build ID 为 `1.0.24`。
+稳定版 **Beta 1.0.25** 只需安装一次，即可离线玩单人游戏、与朋友联机或加入网站房间。
 
 需要 Windows Steam 版《文明 5》1.0.3.279、《美丽新世界》和全部 DLC。
 
-1. 从阿里云 [下载文明海斗启动器 2.0.7](http://8.163.92.76/chm/releases/%E6%96%87%E6%98%8E%E6%B5%B7%E6%96%97%E5%90%AF%E5%8A%A8%E5%99%A8-2.0.7.exe)。
-2. 打开启动器，确认 Steam 游戏目录。网站房间使用专门的联机模组。可以先点「启动游戏」进入文明 5 主菜单，再回启动器选房。同一联机版本的房间之间无需重启。旧对局恢复时需要开局时的版本，切换到原版《美丽新世界》也可能需要重启。
-3. 自动安装的联机模组默认会保留。在「联机模组」取消勾选「退出游戏后保留联机模组」，可在每次退出游戏时恢复原来的模组。退出游戏后，点「联机模组」→「恢复原来的 Mod」可还原此前的模组。用「模组与设置」中的单独启动也会还原。
+1. 从阿里云 [下载文明海斗启动器 2.0.8](http://8.163.92.76/chm/releases/%E6%96%87%E6%98%8E%E6%B5%B7%E6%96%97%E5%90%AF%E5%8A%A8%E5%99%A8-2.0.8.exe)。
+2. 打开「模组与设置」，确认 Steam 游戏目录，点「安装模组」。已安装旧版的玩家可点「更新模组」，之后从游戏内照常载入原有单人存档。没有网络时仍能启动已安装的版本。
+3. 点「启动游戏」。同版本的房间之间可以回到主菜单再选房，无需重启。原版《美丽新世界》和部分旧对局需要换版本，切换时请先关闭游戏。可在「其他版本」中选择原版。
+4. 退出游戏后，启动器会保留已安装的版本。要恢复安装前的模组，请关闭游戏，点「模组与设置」→「恢复原来的 Mod」。
 
-**手动安装。** Windows 拒绝安装时，点「联机模组」，选择所需版本和「原版界面」或「EUI」，再点「下载模组 ZIP」。关闭游戏，先还原启动器代管的模组，将现有的 `HextechMayhem` 和冲突模组移出 `Assets/DLC`。把 ZIP 中的 `HextechMayhem` 文件夹解压到 `Assets/DLC`，再点「验证安装」。EUI 版需要已有的兼容 `UI_bc1`，原版界面则需要将它移出。手动安装的文件由玩家保管，切换版本前请自行移出。
+**手动安装。** 如果 Windows 拒绝安装，点「模组与设置」→「手动下载 ZIP」，选择「原版界面」或「EUI」，再点「下载模组 ZIP」。关闭游戏，先还原启动器代管的模组，将现有的 `HextechMayhem` 和冲突模组移出 `Assets/DLC`。把 ZIP 中的 `HextechMayhem` 文件夹解压到 `Assets/DLC`，再点「验证安装」。EUI 版需要已有的兼容 `UI_bc1`，原版界面则需要将它移出。手动安装的文件由玩家保管，更新时请自行替换。
 
 ## 特色
 
@@ -33,7 +34,7 @@
 - **一局八轮选牌。** 白银、黄金、棱彩三档海克斯可以改变城市经营、科技、外交和战斗。每人独立抽牌，每个候选槽可刷新一次。
 - **联机公开记录。** 候选只对自己可见。选定的海克斯会出现在所有人的总览里，存档重载或掉线重返后可继续选择。
 - **内置海克斯百科。** 可按编号、中英文牌名或效果搜索，也可按品级、分类和轮次筛选。搜索 P56 可查看「万箭齐发」的限制。中国和英格兰均无法抽到这张牌。
-- **便携启动器。** 支持通过 Steam 启动、安装和移除模组、恢复上一版，以及导出崩溃诊断 ZIP。
+- **便携启动器。** 支持通过 Steam 启动、安装和更新模组、恢复原来的模组，以及导出崩溃诊断 ZIP。
 
 ## 怎么玩
 
@@ -81,53 +82,48 @@
 
 ## 开发
 
-GitHub 的 main 更新后会自动构建和发布普通联机包。见[自动发布说明](packaging/DEPLOY.md)。
+GitHub 的 `main` 更新后会自动构建和发布稳定版。见[自动发布说明](packaging/DEPLOY.md)。
 
-仓库包含玩法补丁、Lua 界面、卡牌数据、测试和 WinForms 启动器。编译需要 Steam 中的 Civilization V SDK、Visual C++ 2008 SP1 x86、配套 Windows SDK 和 Python 3.10 或更新版本。启动器使用 .NET Framework 4.8。
+仓库包含玩法补丁、Lua 界面、卡牌数据、测试和 WinForms 启动器。编译需要 Steam 中的 Civilization V SDK、Visual C++ 2008 SP1 x86、配套 Windows SDK 和 Python 3.11 或更新版本。启动器使用 .NET Framework 4.8。
 
 <details>
-<summary><b>构建联机包并运行测试</b></summary>
+<summary><b>构建稳定版并运行测试</b></summary>
 
-在仓库根目录运行 PowerShell，将路径改成你的本机路径。
+在仓库根目录运行 PowerShell，将路径改成你的本机路径。构建机需要在 `Assets/DLC/UI_bc1` 中安装兼容的 EUI，以便同时制作两种界面。
 
 ```powershell
 python -m pip install Pillow NumPy
 $game = 'C:/Games/Steam/steamapps/common/Sid Meier''s Civilization V'
 $vc = 'C:/Toolchains/Visual Studio 9.0/VC'
 $windowsSdk = 'C:/Toolchains/Windows SDK/v6.0A'
-python tools/build.py --vc $vc --windows-sdk $windowsSdk --build-id 0.1.0
-python tools/package.py --game $game
+$build = "1.0.25-$(git rev-parse --short=12 HEAD)"
+python tools/build.py --vc $vc --windows-sdk $windowsSdk --mp-probe --build-id $build
+python tools/match_package.py --game $game
 python tests/network/run.py --vc $vc --windows-sdk $windowsSdk --game $game
 ```
 
-若 SDK 位于非默认 Steam 库，传入 `--sdk <CvGameCoreSource>`。制作开发面板包或固定首轮包时，给编译和打包命令同时加上 `--dev-panel` 或 `--fixture`。设置 `CHM_UI_TEST_EUI` 可用本机 `UI_bc1` 目录测试 EUI。
+若 SDK 位于非默认 Steam 库，传入 `--sdk <CvGameCoreSource>`。开发面板和固定首轮测试包使用独立的[构建命令](packaging/BUILD.md)。设置 `CHM_UI_TEST_EUI` 可用本机 `UI_bc1` 目录测试 EUI。
 
-打包器从本机游戏读取基础界面、音频定义和揭晓音效所需的录音，产物写到 `dist/`。手动安装和开发面板用法见[试玩说明](packaging/PLAYTEST.md)。
+`dist/CHM-Match-*.zip` 是供启动器选择界面的发行包。玩家手动安装时使用启动器导出的 ZIP。开发面板用法见[试玩说明](packaging/PLAYTEST.md)。
 
 </details>
 
 <details>
-<summary><b>构建启动器和发布清单</b></summary>
+<summary><b>本地构建启动器</b></summary>
 
-将密钥路径指向仓库外已有目录。以下地址和版本为示例。
+用已有的正式启动器读取公钥和下载地址，并获取已签名的图鉴和更新记录。也可用 `-Archive` 指定已下载的旧启动器兼容包。请将示例路径和对战网站地址换成实际值。
 
 ```powershell
-$privateKey = 'C:/Keys/chm-private.xml'
-$publicKey = 'C:/Keys/chm-public.xml'
-$package = 'dist/HextechMayhem-0.1.0.zip'
-.\tools\launcher.ps1 key -PrivateKey $privateKey -PublicKey $publicKey
-.\tools\launcher.ps1 build -PublicKey $publicKey -Origin 'http://chm.example.test' -Site 'http://chm.example.test:8080' -Archive $package
-.\tools\launcher.ps1 release -PrivateKey $privateKey -Archive $package
-.\tools\launcher.ps1 release-launcher -PrivateKey $privateKey -Executable 'dist/文明海斗启动器-2.0.7.exe'
+.\tools\launcher.ps1 build -From 'C:/CHM/文明海斗启动器-2.0.7.exe' -Site 'http://chm.example.test:8080'
 ```
 
-发布源先在 `/chm/releases/` 放置版本化的 ZIP 和 EXE，再在 `/chm/updates/v1/` 切换 `latest.json` 和 `launcher.json`。诊断上传可使用 [`launcher/server/`](launcher/server/) 中的接收服务及 Nginx 示例配置。私钥由发布者保管，启动器只嵌入公钥。
+正式发布由[两个工作流](packaging/DEPLOY.md)完成。诊断上传可使用 [`launcher/server/`](launcher/server/) 中的接收服务及 Nginx 示例配置。私钥由发布者保管，启动器只嵌入公钥。
 
 </details>
 
 ## English
 
-**Beta 1.0.24** is the stable release. Its standalone Build ID is `1.0.24`.
+**Beta 1.0.25** uses one installation for single-player, regular multiplayer and website rooms.
 
 Hextech Mayhem adds eight augment drafts to single-player and multiplayer games in Civilization V: Brave New World. Choose one augment each round, reroll individual slots, and view your table's confirmed picks. The launcher includes all 415 augments (126 Silver, 148 Gold and 141 Prismatic) and patch notes from Alpha 58 onward. Search by code, English or Chinese name, or effect. For example, P56 Rain of Bolts is unavailable to England and China. Wonder completion cards use still illustrations and the original narration.
 
@@ -147,11 +143,13 @@ Combat previews show active augment bonuses for both sides. Units gifted to a te
 
 For the standalone [tournament scorekeeper](tools/scorekeeper/), run `python tools/scorekeeper/build.py` and open `dist/文明海斗记分台.html` in a browser. You can record matches and export leaderboard images offline.
 
-Download the Windows launcher from [the download server](http://8.163.92.76/chm/releases/%E6%96%87%E6%98%8E%E6%B5%B7%E6%96%97%E5%90%AF%E5%8A%A8%E5%99%A8-2.0.7.exe). It requires the Steam version of Civilization V, Brave New World, and all DLC. Multiplayer seats should use the same Build ID.
+Download the Windows launcher from [the download server](http://8.163.92.76/chm/releases/%E6%96%87%E6%98%8E%E6%B5%B7%E6%96%97%E5%90%AF%E5%8A%A8%E5%99%A8-2.0.8.exe). It requires the Steam version of Civilization V, Brave New World, and all DLC. Multiplayer seats should use the same Build ID.
 
-**Website rooms.** Launch from the Play tab to load the current multiplayer build before choosing a room. Stay at the Civ V menu between matches and join other rooms using that build without restarting. Older matches may need an earlier build. Switching between CHM and plain Brave New World requires a different game core. The launcher keeps the multiplayer installation by default. Clear **Keep multiplayer installed after exiting Civ V** to restore your previous mods on exit. Close Civ V and choose Multiplayer mod → Restore my mods to return to your previous setup.
+**Install once.** Open **Mod & settings** and choose **Install the mod** or **Update mod**. Select **Launch game** and load your existing single-player saves as usual. You can keep playing offline with the installed version.
 
-**Manual installation.** If Windows blocks the install, open Multiplayer mod, choose the build and Stock or EUI and select Download ZIP. Exit Civ V and restore any launcher-managed mods first. Move the old HextechMayhem folder and conflicting mods out of Assets/DLC. Extract the ZIP's HextechMayhem folder into Assets/DLC and select Verify installation. EUI needs a compatible UI_bc1 folder. Move UI_bc1 out for Stock. The launcher leaves manual installs in place. Move yours out before switching builds. The launcher still needs write access to your Civ V profile and local application data.
+**Website rooms.** Return to the Civ V menu between matches to join another room on the same build. Plain Brave New World and some older matches require a different build and a restart. Find plain Brave New World under **Other versions**. The launcher keeps your installation when you exit. To return to your previous setup, close Civ V and choose **Restore my mods**.
+
+**Manual installation.** If Windows blocks the install, open **Mod & settings → Download ZIP manually**, choose Stock or EUI and select **Download ZIP**. Exit Civ V and restore any launcher-managed mods first. Move the old `HextechMayhem` folder and conflicting mods out of `Assets/DLC`. Extract the ZIP's `HextechMayhem` folder into `Assets/DLC` and select **Verify installation**. EUI needs a compatible `UI_bc1` folder. Move `UI_bc1` out for Stock. Replace manual installations yourself when updating. The launcher still needs write access to your Civ V profile and local application data.
 
 **Game hangs.** Keep the launcher open after starting Civ V through it. If the game window stops responding for at least 30 seconds, the launcher saves the latest minidump in `%LocalAppData%\HextechMayhem\Launcher\last-hang.mdmp` (`LauncherDev` for dev). On first launch, choose whether to send hang dumps automatically. Change this later under **Report a problem → Auto-send hang dumps**, independently of crash logs.
 

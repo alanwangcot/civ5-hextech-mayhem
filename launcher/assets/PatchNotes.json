@@ -349,7 +349,7 @@
     "unifiedBeta": {
       "heading": ["啟動器與存檔", "Launcher and saves"],
       "items": [
-        ["啟動器 2.0.8 在「模組與設定」中安裝一份海斗，即可離線單人遊玩、進入同版本的多人遊戲或加入網站房間。", "Install CHM once in Mods & Settings in launcher 2.0.8. Play solo offline, host a multiplayer game with friends on the same build or join a server room."],
+        ["啟動器 2.0.8 在「模組與設定」中安裝一份海斗，即可離線單人遊玩、進入同版本的多人遊戲或加入網站房間。", "Install CHM once under Mod & settings in launcher 2.0.8. Play solo offline, host a multiplayer game with friends on the same build or join a server room."],
         ["可以繼續載入舊版海斗單人存檔。原版《美麗新世界》房間和部分舊對局仍需切換版本。", "Continue your existing single-player CHM saves. Plain Brave New World rooms and some older matches still require a different build."],
         ["需要手動安裝時，可以下載原版介面或 EUI 的 ZIP。", "For manual installation, choose a Stock or EUI ZIP."]
       ]

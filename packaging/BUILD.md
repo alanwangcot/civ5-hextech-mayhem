@@ -1,6 +1,6 @@
-# 构建五代联机包
+# 构建文明海斗
 
-从项目根目录执行。需要 Windows、Python 3.10+、Firaxis 的 Civilization V SDK，以及 VC++ 2008 SP1 x86 工具链和匹配的 Windows SDK。打包时使用 Pillow 从游戏 DDS 转换图鉴缩略图，可运行 `python -m pip install Pillow` 安装。SDK 副本、对象和 DLL 写入 `build/`，联机包写入 `dist/`。游戏安装只用于读取 BNW 原版资源。
+从项目根目录执行。需要 Windows、Python 3.11+、Firaxis 的 Civilization V SDK，以及 VC++ 2008 SP1 x86 工具链和匹配的 Windows SDK。打包时使用 Pillow 从游戏 DDS 转换图鉴缩略图，可运行 `python -m pip install Pillow` 安装。SDK 副本、对象和 DLL 写入 `build/`，发行包写入 `dist/`。游戏安装只用于读取 BNW 原版资源。
 
 ## 编译
 
@@ -12,16 +12,24 @@ python tools/build_vc90_from_iso.py 'D:/Downloads/VS2008ExpressWithSP1ENUX150472
 $vc = Join-Path $toolDir 'Microsoft Visual Studio 9.0/VC'
 $sdk = Join-Path $toolDir 'Microsoft SDKs/Windows/v6.0A'
 $game = "D:/SteamLibrary/steamapps/common/Sid Meier's Civilization V"
+$build = "1.0.25-$(git rev-parse --short=12 HEAD)"
+python tools/build.py --vc $vc --windows-sdk $sdk --mp-probe --build-id $build
+python tools/match_package.py --game $game
+```
+
+正式版的单人游戏、普通多人游戏和网站房间共用这一份 DLL。版本号取自更新记录，末尾的提交号用于精确匹配。构建机的 `Assets/DLC/UI_bc1` 需包含兼容的 EUI。`dist/CHM-Match-*.zip` 同时包含原版界面和 EUI 适配文件，由启动器解出一种。玩家手动安装时使用启动器导出的 ZIP。
+
+Firaxis SDK 安装在其他位置时，用 `--sdk` 指向其 `CvGameCoreSource`。要测试未改玩法的 SDK 构建，可单独传 `--stock`。固定首轮测试包使用以下命令。
+
+```powershell
 python tools/build.py --vc $vc --windows-sdk $sdk --fixture
 python tools/package.py --game $game --fixture
 ```
 
-Firaxis SDK 安装在其他位置时，用 `--sdk` 指向其 `CvGameCoreSource`。要测试未改玩法的 SDK 构建，可单独传 `--stock`。生成普通随机模式时，在构建及打包两条命令中同时省略 `--fixture`。固定首轮包的 Build ID 和 ZIP 文件名带 `-fixture`。
-
 开发面板包沿用普通局随机发牌，用下列命令独立编译。构建器会在 `build/dev/` 中定义 `CHM_DEV_PANEL`，并在 DLL 和 ZIP 的版本号末尾添加 `-dev`。各方需使用同一份开发包测试。
 
 ```powershell
-python tools/build.py --vc $vc --windows-sdk $sdk --build-id 1.0.24 --dev-panel
+python tools/build.py --vc $vc --windows-sdk $sdk --build-id 0.1.0-build74 --dev-panel
 python tools/package.py --game $game --dev-panel
 ```
 
@@ -50,9 +58,9 @@ python tests/test_observer_display.py --sdk $source --game $game
 
 用进程的已加载模块路径核对实际选择。原版观战应加载 `GameObserver` 下的 DLL，提供 `Game.ChmObserverLedger`。海克斯应加载 `HextechMayhem` 下的 DLL，开发版提供 `Game.ChmObserverSnapshot`。两者都只允许观察者读取。正式联机验收应让纯原版房主和带补丁的观察者分开运行，检查进房、交战、赤字解散、连续回合和重连。离线测试无法覆盖大厅准入和真实网络同步。
 
-## Windows 安装程序
+## 旧版 Windows 安装程序
 
-生成普通联机版 ZIP 后，在 Windows 上使用 WiX 3.14.1 和 Visual Studio 2022 的 x86 C++ 生成工具构建 MSI。
+以下命令用于复现旧版安装程序和测试升级。使用旧版单层 ZIP、WiX 3.14.1 和 Visual Studio 2022 的 x86 C++ 生成工具。
 
 ```powershell
 python tools/build_msi.py dist/HextechMayhem-1.0.24.zip --wix 'C:/Tools/WiX314/bin'
