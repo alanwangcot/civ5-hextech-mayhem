@@ -170,7 +170,9 @@ Civ V keeps the last modified rules in `cache/Civ5DebugDatabase.db` in the playe
 
 ### Match numbers
 
-The match server's game writes a line to `live/CHMSpectator.jsonl` for every hit, purchase and forced disband, and one for everything the players own as each turn ends. When a match ends, [stats.py](../server/web/stats.py) reads that file once and the match service saves under 1 KB per player with the result. The website never opens the live files for these pages. They can be deleted once the match has a result. A failure here never holds back the result.
+The match server's game writes a line to `live/CHMSpectator.jsonl` for every hit, purchase and forced disband, and one for everything the players own as each turn ends. When a match ends, [stats.py](../server/web/stats.py) reads that ledger once. The match service saves player totals in `match_stats` and a compressed turn report in `match_reports`. If a recording is missing, the match still gets a result. Keep the recording files for recovery and future analysis.
+
+Open a match from the scores or a player's history to compare players and teams. The overview and ordered augment picks describe the finished match. The other tabs share a turn slider and player selector. Combat, production and spending can cover one turn, the last ten or everything up to that point. The final open turn includes spending and battles through the end of play. Empire values come from the last completed turn, or from the opening if the first turn never ended. Selecting a point in a graph moves the slider. A game without a report still shows whatever summary was recorded.
 
 | Number | Definition |
 |---|---|
@@ -178,10 +180,14 @@ The match server's game writes a line to `live/CHMSpectator.jsonl` for every hit
 | Production destroyed and lost | Production cost of each combat loss between players at war, for its owner at that moment. Units disbanded by a gold deficit are losses without a killer. Captured units, city-states and barbarians don't count |
 | Overall ratio | The sum destroyed ÷ the sum lost over all counted matches. Ratios are not averaged |
 | Gold and faith spent | Every charge the recorder reports, including deals, gifts and upgrades, to the end of the match |
+| HP ratio | Damage dealt ÷ damage received, with the same zero rules as the loss ratio |
+| Military share | Production applied to military units ÷ all applied production. Overflow counts when used. Purchases and free units contribute nothing |
 | Cities, population, technologies, science, units, production, ruins | As the last complete turn ended |
 | Augments | The picks in the game's own history, from the last full player list in `CHMWorld.jsonl` |
 
-Remakes, voided matches and old records have no numbers. Old records still count as won or lost by player and match size.
+Remakes and voided matches have no public report. Voiding a match preserves its stored numbers and excludes them from the standings. Imported and manually entered results still count as won or lost by player and match size. They have no recorded turns.
+
+To fill in missing reports and picks from earlier recordings, run `python3 -B server/web/backfill.py DATABASE MATCHES` under the account with access to the database and numbered match folders. It previews changes without writing. To apply them, add `--apply --backup NEW_DATABASE_COPY` with a fresh path for a private SQLite copy. The tool verifies that copy before writing and preserves every existing pick list and report. Scoring and aggregate statistics use the updated numbers on the next request.
 
 A match continues from its last checkpoint, which is saved every tenth turn after that turn has opened. The game then counts from zero and plays the later orders again. By then the turn already has its production and any deficit losses, and neither happens again. The game therefore writes a `saved` line with each save. The reader returns to the first one of that turn. Later saves of the same turn are for players who join it. [ledger_from_website.py](../tests/ledger_from_website.py) crashes a real match on the checkpoint turn, sets it aside a turn later, and compares the saved numbers with one uninterrupted run of the same orders.
 
